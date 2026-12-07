@@ -1,7 +1,7 @@
 # Invisible Wars — Project Plan
 
 Status: Planning
-Current phase: Phase 0 — Establish the foundation
+Current phase: Phase 2 — Build the trivia system
 
 ## 1. Project goal
 
@@ -601,7 +601,11 @@ Complete when:
 
 The player can traverse the board and trigger different space types.
 
+Prototype verified in Unity Play mode. Open `Assets/Scenes/GeneratedBoardPrototype.unity` and press Play to roll a six-sided die, choose a route when movement reaches the fork, and stop at the boss. Destination spaces display placeholder outcomes. Reset returns the hero to Start.
+
 ### Phase 2 — Build the trivia system
+
+First milestone: landing on the lower route opens one reviewed, four-choice Bible question. The player submits one answer and sees the result and Scripture reference. Add timed questions and repeat handling after that flow works.
 
 Tasks:
 
