@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.npm-cache/
+
+# Unity-generated files and local build output
+/Invisible Wars/[Ll]ibrary/
+/Invisible Wars/[Tt]emp/
+/Invisible Wars/[Oo]bj/
+/Invisible Wars/[Bb]uild/
+/Invisible Wars/[Bb]uilds/
+/Invisible Wars/[Ll]ogs/
+/Invisible Wars/[Uu]ser[Ss]ettings/
+/Invisible Wars/[Mm]emoryCaptures/
+/Invisible Wars/[Rr]ecordings/
+/Invisible Wars/.vs/
+/Invisible Wars/*.csproj
+/Invisible Wars/*.sln
+/Invisible Wars/*.slnx
+/Invisible Wars/*.user
