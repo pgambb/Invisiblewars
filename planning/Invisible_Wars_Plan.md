@@ -27,6 +27,7 @@ Support abilities target the hero in single-player and may target allies in mult
 - Make each occupation enjoyable and viable alone.
 - Reward knowledge, resource management, and tactical decisions.
 - Build a small working game before expanding its content.
+- Use short playtests to discover how the game should work. Build only what each playtest needs and keep experimental rules easy to change.
 - Keep artwork, questions, and balance values separate from game rules.
 - Prepare the architecture for multiplayer without building networking
   in version 1.
@@ -36,6 +37,7 @@ Support abilities target the hero in single-player and may target allies in mult
 - Detailed illustrated boards with animated environments, lighting, and atmospheric effects.
 - Dedicated battle scenes with animated heroes and enemies, dramatic angel appearances, and combat effects.
 - Polished dice, hero movement, treasure cards, menus, music, and sound.
+- Show the six-sided die tumbling and bouncing on the board before it settles on the rolled number. Start hero movement after the result is visible.
 
 Exploration follows connected board spaces with branching routes. The choice between animated 2D characters and 3D characters against illustrated backgrounds remains open, along with the production art pipeline.
 
@@ -117,7 +119,7 @@ Not included in the initial release:
 - Other spaces provide treasure, rest, or story events.
 - Encounters can contain more than one enemy.
 - The last square always contains a fallen-angel boss.
-- Reaching the final square stops movement and starts the boss encounter.
+- Reaching the final square stops movement and immediately starts the fallen angel's trivia battle, even when the hero has moves left.
 
 ### Space types
 
@@ -605,7 +607,13 @@ Prototype verified in Unity Play mode. Open `Assets/Scenes/GeneratedBoardPrototy
 
 ### Phase 2 — Build the trivia system
 
-First milestone: landing on the lower route opens one reviewed, four-choice Bible question. The player submits one answer and sees the result and Scripture reference. Add timed questions and repeat handling after that flow works.
+First milestone: reaching the lower route opens one reviewed, four-choice Bible question. The player submits one answer and sees the result and Scripture reference. Add timed questions and repeat handling after that flow works.
+
+The lower route pauses movement for the prototype question even if the die roll would carry the hero farther. Continue uses any remaining moves. This is a prototype rule. The general rule for spaces passed during movement remains open. The question is based on Genesis 4:8 (KJV). Both correct and incorrect answers lock the choices and show the Scripture explanation before the player returns to the board.
+
+Countdown verified in Unity Play mode. The prototype shows a 15-second countdown and timer bar after the question and choices appear. Submitting an answer stops the clock. Reaching zero locks the choices, counts as an incorrect result, and displays the same Scripture explanation. Each new attempt starts with the full time allowance.
+
+Question rotation verified in Unity Play mode. The prototype uses four reviewed questions from Genesis 4 (KJV), one per difficulty, in Easy to Very Hard order so playtesters can compare them. Each shown question advances the rotation, including on timeout. Reset returns the hero to Start and keeps the question rotation for the current Play session. The fifth encounter starts the cycle again.
 
 Tasks:
 
@@ -658,7 +666,7 @@ Tasks:
 - Build the Genesis board.
 - Add resting places and treasure.
 - Add fictional story scenes.
-- Add the fallen-angel boss.
+- Add the fallen-angel boss and connect the final square to its trivia battle.
 - Connect the board scene, dedicated battle scenes, and rewards through the game session.
 - Add saving and loading with versioned runtime data.
 
@@ -689,6 +697,7 @@ Tasks:
 - Add lighting, atmospheric effects, angel appearances, and combat effects.
 - Add music and sound.
 - Polish dice, hero movement, treasure cards, and menus. Improve readability and accessibility.
+- Animate the die rolling, bouncing, and settling on the board. Verify that the face shown matches the movement roll.
 - Add a tutorial.
 
 Complete when:
@@ -785,6 +794,7 @@ timing, or existing behavior.
 - Illustrated boards, animated environments, and dedicated animated battle scenes.
 - Period-based boards.
 - Fallen-angel boss on the final square.
+- Reaching the boss square always starts a trivia battle and ends board movement for that roll.
 - Biblical history remains intact.
 - Abel is already dead before the fictional Cain mission begins.
 - Four difficulty levels earn 1, 2, 3, or 4 Faith.

@@ -463,6 +463,7 @@ MonoBehaviour:
   - {fileID: 772587788}
   - {fileID: 783443849}
   font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  questionBank: {fileID: 11400000, guid: f5bbd9285e8141c5918ae9a31b7529b8, type: 2}
 --- !u!1 &280631208
 GameObject:
   m_ObjectHideFlags: 0

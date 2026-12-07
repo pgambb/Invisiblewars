@@ -14,6 +14,7 @@ namespace InvisibleWars.Editor
         private const string ScenePath = "Assets/Scenes/GeneratedBoardPrototype.unity";
         private const string SpritePath = "Assets/Scenes/BoardPlaceholder.png";
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+        private const string QuestionBankPath = "Assets/Content/Questions/Genesis Prototype Questions.asset";
 
         private static readonly (string Name, Vector2 Position, Color Color)[] Spaces =
         {
@@ -41,6 +42,10 @@ namespace InvisibleWars.Editor
             if (font == null)
                 throw new InvalidOperationException("Import TMP Essentials before generating the board.");
 
+            var questionBank = AssetDatabase.LoadAssetAtPath<BibleQuestionBank>(QuestionBankPath);
+            if (questionBank == null)
+                throw new InvalidOperationException("The prototype Bible question bank is missing.");
+
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
             {
                 var existingScene = EditorSceneManager.OpenScene(ScenePath);
@@ -48,7 +53,7 @@ namespace InvisibleWars.Editor
                 if (existingBoard == null)
                     throw new InvalidOperationException("The generated scene has no Practice Board object.");
 
-                ConfigureMovement(existingScene, existingBoard.transform, font);
+                ConfigureBoard(existingScene, existingBoard.transform, font, questionBank);
                 return;
             }
 
@@ -82,22 +87,37 @@ namespace InvisibleWars.Editor
                 new Color32(247, 208, 108, 255), 2);
             hero.localRotation = Quaternion.Euler(0f, 0f, 45f);
 
-            ConfigureMovement(scene, root, font);
+            ConfigureBoard(scene, root, font, questionBank);
 
             Debug.Log($"Generated {ScenePath} with {Spaces.Length} spaces and {routes} connections.");
         }
 
-        private static void ConfigureMovement(Scene scene, Transform board, TMP_FontAsset font)
+        private static void ConfigureBoard(Scene scene, Transform board, TMP_FontAsset font, BibleQuestionBank questionBank)
         {
-            if (board.TryGetComponent<BoardPrototypeController>(out _))
+            bool added = !board.TryGetComponent<BoardPrototypeController>(out var controller);
+            if (added)
+            {
+                var spaces = Array.ConvertAll(Spaces, space => board.Find(space.Name));
+                var hero = board.Find("Hero");
+                if (hero == null || Array.Exists(spaces, space => space == null))
+                    throw new InvalidOperationException("The practice board is missing a space or the hero marker.");
+
+                controller = board.gameObject.AddComponent<BoardPrototypeController>();
+                controller.Configure(hero, spaces, font);
+            }
+
+            var serializedController = new SerializedObject(controller);
+            var bankField = serializedController.FindProperty("questionBank");
+            if (bankField.objectReferenceValue != questionBank)
+            {
+                bankField.objectReferenceValue = questionBank;
+                serializedController.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else if (!added)
+            {
                 return;
+            }
 
-            var spaces = Array.ConvertAll(Spaces, space => board.Find(space.Name));
-            var hero = board.Find("Hero");
-            if (hero == null || Array.Exists(spaces, space => space == null))
-                throw new InvalidOperationException("The practice board is missing a space or the hero marker.");
-
-            board.gameObject.AddComponent<BoardPrototypeController>().Configure(hero, spaces, font);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new IOException($"Unity could not save {ScenePath}.");

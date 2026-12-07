@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Land-of-Nod
+  m_EditorClassIdentifier:
+  id: genesis.4.16.cains-land
+  prompt: 'In which land did Cain settle after leaving the Lord’s presence?'
+  difficulty: 1
+  choices:
+  - id: canaan
+    text: 'Canaan'
+  - id: shinar
+    text: 'Shinar'
+  - id: nod
+    text: 'Nod'
+  - id: egypt
+    text: 'Egypt'
+  correctAnswerId: nod
+  scriptureReference: 'Genesis 4:16'
+  translation: KJV
+  explanation: 'Cain settled in the land of Nod, east of Eden.'
+  review: 1

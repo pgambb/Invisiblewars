@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Lamechs-Claim
+  m_EditorClassIdentifier:
+  id: genesis.4.24.lamechs-claim
+  prompt: 'According to Lamech, how many times would he be avenged if Cain was avenged seven times?'
+  difficulty: 3
+  choices:
+  - id: fourteen
+    text: '14'
+  - id: forty-nine
+    text: '49'
+  - id: seventy
+    text: '70'
+  - id: seventy-seven
+    text: '77'
+  correctAnswerId: seventy-seven
+  scriptureReference: 'Genesis 4:24'
+  translation: KJV
+  explanation: 'Lamech said he would be avenged seventy-seven times.'
+  review: 1
