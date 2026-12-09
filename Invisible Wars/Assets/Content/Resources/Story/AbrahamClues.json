@@ -1,0 +1,24 @@
+{
+  "clues": [
+    {
+      "space": "CampWatch",
+      "heading": "A voice in the darkness",
+      "text": "A servant heard Abraham tell Sarah to leave before the household woke. Abraham was at the night watch and gave no such order."
+    },
+    {
+      "space": "TetherLines",
+      "heading": "The grazing grounds",
+      "text": "A shepherd saw Sarah’s escort turn east instead of taking the safer road. He points out the path they took across the scrub."
+    },
+    {
+      "space": "BurntCart",
+      "heading": "The overturned cart",
+      "text": "Spilled supplies block the track. A water jar from Sarah’s tent lies in the wheel ruts. Her escort passed this way."
+    },
+    {
+      "space": "Rejoin",
+      "heading": "The abandoned waystation",
+      "text": "Inside an empty shelter you find prepared restraints and weapons hidden under a blanket. The trail leads from here to an isolated watering place."
+    }
+  ]
+}

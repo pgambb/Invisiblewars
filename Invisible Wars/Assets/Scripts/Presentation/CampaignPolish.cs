@@ -1,0 +1,222 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using Random = UnityEngine.Random;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private const int CacheUpgradeChance = 30;
+        private const int DropUpgradeChance = 25;
+        private HeroGear gear;
+        private readonly HashSet<string> namedLocations = new HashSet<string>(StringComparer.Ordinal);
+        private TMP_Text locationLabel;
+        private TMP_Text pouchHeading;
+        private GameObject rewardPanel;
+        private RectTransform rewardEffects;
+        private Image[] rewardSparks;
+        private TMP_Text rewardHeadline;
+        private TMP_Text rewardDetails;
+        private Button rewardContinue;
+        private Button equipWeapon;
+        private Button equipArmor;
+        private Action<string> rewardNext;
+        private Action acknowledgeReward;
+        private GameObject creditsPanel;
+        private RectTransform creditsText;
+        private Button creditsReturn;
+
+        private void CreateLocationDisplay(RectTransform controls)
+        {
+            foreach (var label in spaces[0].parent.GetComponentsInChildren<TextMeshPro>())
+            {
+                namedLocations.Add(label.text);
+                var backing = label.transform.parent.Find(label.text + " Label Back");
+                if (backing != null)
+                    backing.gameObject.SetActive(false);
+                label.gameObject.SetActive(false);
+            }
+            var chip = AddPanel("Board location", controls, new Vector2(0.28f, 1.05f), new Vector2(0.72f, 1.36f));
+            chip.GetComponent<Image>().raycastTarget = false;
+            locationLabel = AddText("Current location", chip, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.96f));
+            locationLabel.color = new Color32(255, 221, 155, 255);
+            locationLabel.fontSizeMax = 21;
+        }
+
+        private void ShowLocation(BoardSpace space)
+        {
+            string name = spaces[(int)space].name;
+            if (namedLocations.Contains(name))
+                locationLabel.text = name;
+            locationLabel.transform.parent.gameObject.SetActive(locationLabel.text.Length > 0);
+        }
+
+        private void CreateRewardPanel(Transform screen)
+        {
+            rewardEffects = AddPanel("Reward sparks", screen, Vector2.zero, Vector2.one);
+            var effectsBackground = rewardEffects.GetComponent<Image>();
+            effectsBackground.enabled = false;
+            rewardSparks = new Image[24];
+            for (int i = 0; i < rewardSparks.Length; i++)
+            {
+                var spark = new GameObject("Spark", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                spark.transform.SetParent(rewardEffects, false);
+                spark.raycastTarget = false;
+                rewardSparks[i] = spark;
+            }
+            rewardEffects.gameObject.SetActive(false);
+
+            var overlay = AddPanel("Item found", screen, Vector2.zero, Vector2.one);
+            overlay.GetComponent<Image>().color = new Color32(9, 14, 24, 110);
+            rewardPanel = overlay.gameObject;
+            var panel = AddPanel("Reward", overlay, new Vector2(0.22f, 0.27f), new Vector2(0.78f, 0.73f));
+            rewardHeadline = AddText("Reward title", panel, new Vector2(0.06f, 0.73f), new Vector2(0.94f, 0.96f));
+            rewardHeadline.color = new Color32(255, 214, 128, 255);
+            rewardHeadline.fontStyle = FontStyles.Bold;
+            rewardHeadline.fontSizeMax = 36;
+            rewardDetails = AddText("Reward details", panel, new Vector2(0.06f, 0.29f), new Vector2(0.94f, 0.71f));
+            equipWeapon = AddButton("Upgrade weapon", panel, 0.05f, 0.48f, () => ApplyUpgrade(true), 0.17f, 0.28f);
+            equipArmor = AddButton("Upgrade armor", panel, 0.52f, 0.95f, () => ApplyUpgrade(false), 0.17f, 0.28f);
+            rewardContinue = AddButton("Continue", panel, 0.30f, 0.70f, ContinueReward, 0.035f, 0.145f);
+            rewardPanel.SetActive(false);
+        }
+
+        private bool TryOfferUpgrade(int chance, Action<string> next)
+        {
+            if (!gear.CanUpgrade(run.HeroLevel) || Random.Range(0, 100) >= chance)
+                return false;
+
+            rewardNext = next;
+            acknowledgeReward = () => next("You left the gear upgrade behind.");
+            equipWeapon.GetComponentInChildren<TMP_Text>(true).text =
+                $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon + 1}";
+            equipArmor.GetComponentInChildren<TMP_Text>(true).text =
+                $"{HeroOccupations.ArmorName(occupation)} +{gear.Armor + 1}";
+            int activation = TriviaBattle.UpgradeChance(run.HeroLevel, warriorFaith);
+            ShowReward("Gear upgrade found", $"+1 upgrade · Choose weapon or armor\n" +
+                $"{activation}% activation chance with your current level and Faith.", true);
+            return true;
+        }
+
+        private void ShowItemReward(Treasure item, string source, Action<string> next = null)
+        {
+            next ??= ResumeBoard;
+            acknowledgeReward = () => OfferLoot(item, source, next);
+            ShowReward("Item found", TreasureInventory.Name(item), false);
+        }
+
+        private void ShowReward(string heading, string details, bool upgrade)
+        {
+            boardPanel.SetActive(false);
+            rewardHeadline.text = heading;
+            rewardDetails.text = $"{details}\n\nUnique items in pouch  {treasures.UniqueCount}/{TreasureInventory.MaxUnique}";
+            equipWeapon.gameObject.SetActive(upgrade);
+            equipArmor.gameObject.SetActive(upgrade);
+            rewardContinue.GetComponentInChildren<TMP_Text>(true).text = upgrade ? "Pass" : "Continue";
+            StartCoroutine(BurstReward(upgrade ? equipWeapon : rewardContinue));
+        }
+
+        private IEnumerator BurstReward(Button focus)
+        {
+            rewardEffects.gameObject.SetActive(true);
+            Vector3 point = boardCamera.WorldToScreenPoint(hero.position);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rewardEffects, point, null, out Vector2 center);
+            for (float elapsed = 0; elapsed < 0.55f; elapsed += MenuIsOpen ? 0f : Time.unscaledDeltaTime)
+            {
+                float progress = elapsed / 0.55f;
+                for (int i = 0; i < rewardSparks.Length; i++)
+                {
+                    var spark = rewardSparks[i];
+                    float angle = i * 2.39996f;
+                    float radius = (32f + i % 6 * 15f) * Mathf.Sqrt(progress);
+                    var outward = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                    spark.rectTransform.anchoredPosition = center + outward * radius;
+                    spark.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i * 27f + progress * 120f);
+                    spark.rectTransform.sizeDelta = Vector2.one * (4f + i % 4 * 3f) * (1f - progress * 0.8f);
+                    spark.color = new Color(1f, i % 3 == 0 ? 0.43f : 0.84f, 0.25f, 1f - progress);
+                }
+                yield return null;
+            }
+
+            rewardEffects.gameObject.SetActive(false);
+            rewardPanel.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(focus.gameObject);
+        }
+
+        private void ApplyUpgrade(bool weapon)
+        {
+            if (!rewardPanel.activeSelf || rewardNext == null || !gear.CanUpgrade(run.HeroLevel))
+                return;
+            gear = gear.Upgrade(weapon, run.HeroLevel);
+            var next = rewardNext;
+            CloseReward();
+            string name = weapon ? HeroOccupations.WeaponName(occupation) : HeroOccupations.ArmorName(occupation);
+            next($"{name} upgraded to +{(weapon ? gear.Weapon : gear.Armor)}.");
+        }
+
+        private void ContinueReward()
+        {
+            var next = acknowledgeReward;
+            CloseReward();
+            next?.Invoke();
+        }
+
+        private void CloseReward()
+        {
+            rewardPanel.SetActive(false);
+            rewardNext = null;
+            acknowledgeReward = null;
+        }
+
+        private void CreateCredits(Transform screen)
+        {
+            var panel = AddPanel("Credits", screen, Vector2.zero, Vector2.one);
+            panel.GetComponent<Image>().color = new Color32(16, 21, 35, 255);
+            creditsPanel = panel.gameObject;
+            var viewport = AddPanel("Credits window", panel, new Vector2(0.15f, 0.17f), new Vector2(0.85f, 0.94f));
+            viewport.GetComponent<Image>().enabled = false;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var text = AddText("Game credits", viewport, new Vector2(0.06f, 0f), new Vector2(0.94f, 0f));
+            text.enableAutoSizing = false;
+            text.fontSize = 26;
+            text.color = new Color32(242, 229, 204, 255);
+            text.text = "<size=42><b>INVISIBLE WARS</b></size>\n\n\n" +
+                "Created by\n<b>Peter Gamble</b>\n\n\n" +
+                "Game concept and design\n<b>Peter Gamble</b>\n\n\n" +
+                "Development assistance\nCodex\n\n\n" +
+                "Built with Unity\n\n\nThank you for playing!";
+            creditsText = text.rectTransform;
+            creditsText.sizeDelta = new Vector2(0, text.GetPreferredValues().y + 24f);
+            creditsText.pivot = new Vector2(0.5f, 1f);
+            creditsReturn = AddButton("Return to title", panel, 0.38f, 0.62f, ReturnToTitle, 0.045f, 0.13f);
+            creditsPanel.SetActive(false);
+        }
+
+        private void ShowCredits()
+        {
+            creditsText.anchoredPosition = Vector2.zero;
+            creditsPanel.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(creditsReturn.gameObject);
+            StartCoroutine(ScrollCredits());
+        }
+
+        private IEnumerator ScrollCredits()
+        {
+            var viewport = (RectTransform)creditsText.parent;
+            Canvas.ForceUpdateCanvases();
+            float end = viewport.rect.height + creditsText.rect.height;
+            while (creditsText.anchoredPosition.y < end)
+            {
+                if (!MenuIsOpen)
+                    creditsText.anchoredPosition += Vector2.up * (54f * Time.unscaledDeltaTime);
+                yield return null;
+            }
+            ReturnToTitle();
+        }
+    }
+}

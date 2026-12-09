@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-separation-reason
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.separation-reason'
+  prompt: 'What led Abram to propose separating from Lot?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'Strife between their herdsmen'
+  - id: distractor-1
+    text: 'An argument over a birthright'
+  - id: distractor-2
+    text: 'A dispute with the king of Salem'
+  - id: distractor-3
+    text: 'The loss of a caravan'
+  - id: distractor-4
+    text: 'A feud between their wives'
+  - id: distractor-5
+    text: 'A request from Pharaoh'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 13:5-9'
+  translation: KJV
+  explanation: 'The land could not support the combined possessions, and their herdsmen quarreled.'
+  review: 1

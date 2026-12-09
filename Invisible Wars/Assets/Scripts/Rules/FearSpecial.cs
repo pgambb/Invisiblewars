@@ -10,7 +10,7 @@ namespace InvisibleWars
         Intimidation, CheapShot, Shakedown, Ambush,
         DarkGuard, DreadCry, FallenBlade, VeilOfDoubt,
         FirebrandCharge, SplinteringBlow, CutTheSeconds, PitchMark, FallingDebris, RallySaboteurs,
-        CinderHaste, CinderWave
+        CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony
     }
 
     public static class FearSpecials
@@ -26,12 +26,30 @@ namespace InvisibleWars
             BasicEnemy.PitchBearer => FearSpecial.PitchMark,
             BasicEnemy.ScaffoldWrecker => FearSpecial.FallingDebris,
             BasicEnemy.Overseer => FearSpecial.RallySaboteurs,
+            BasicEnemy.FalseGuide => random.Next(2) == 0 ? FearSpecial.FalseTestimony : FearSpecial.Confusion,
+            BasicEnemy.CampInfiltrator => FearSpecial.Urgency,
+            BasicEnemy.RavineAmbusher => FearSpecial.AccusingVoice,
             _ => (FearSpecial)random.Next((int)FearSpecial.Intimidation, (int)FearSpecial.Ambush + 1)
+        };
+
+        public static FearSpecial Followup(BasicEnemy enemy, FearSpecial primary) => enemy switch
+        {
+            BasicEnemy.Warrior => primary == FearSpecial.CounterStrike ? FearSpecial.ShieldParry : FearSpecial.CounterStrike,
+            BasicEnemy.Bowman => primary == FearSpecial.PinningShot ? FearSpecial.RangingShot : FearSpecial.PinningShot,
+            BasicEnemy.FalseProphet => primary == FearSpecial.FalseCounsel ? FearSpecial.CounterfeitReward : FearSpecial.FalseCounsel,
+            BasicEnemy.FutureThug => primary == FearSpecial.Intimidation ? FearSpecial.CheapShot : FearSpecial.Intimidation,
+            BasicEnemy.Firebrand or BasicEnemy.PitchBearer => FearSpecial.Intimidation,
+            BasicEnemy.Hewer or BasicEnemy.ScaffoldWrecker or BasicEnemy.RavineAmbusher => FearSpecial.CounterStrike,
+            BasicEnemy.RopeCutter => FearSpecial.Ambush,
+            BasicEnemy.Overseer => FearSpecial.Shakedown,
+            BasicEnemy.FalseGuide => primary == FearSpecial.Confusion ? FearSpecial.FalseTestimony : FearSpecial.Confusion,
+            _ => FearSpecial.DirtyTricks
         };
 
         public static int Cost(FearSpecial special) => special switch
         {
             FearSpecial.None => 0,
+            FearSpecial.FalseTestimony => 4,
             FearSpecial.ShieldParry or FearSpecial.RangingShot or FearSpecial.PinningShot or FearSpecial.FalseCounsel
                 or FearSpecial.Intimidation or FearSpecial.DarkGuard or FearSpecial.CutTheSeconds or FearSpecial.PitchMark => 1,
             FearSpecial.FerociousTaunt or FearSpecial.CriticalShot or FearSpecial.FalseTruce

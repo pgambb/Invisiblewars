@@ -3,7 +3,8 @@ using System.Collections.Generic;
 
 namespace InvisibleWars
 {
-    public enum BasicEnemy { Warrior, Bowman, FalseProphet, FutureThug, Firebrand, Hewer, RopeCutter, PitchBearer, ScaffoldWrecker, Overseer }
+    public enum BasicEnemy { Warrior, Bowman, FalseProphet, FutureThug, Firebrand, Hewer, RopeCutter, PitchBearer, ScaffoldWrecker, Overseer,
+        FalseGuide, CampInfiltrator, RavineAmbusher }
 
     public sealed class BoardEncounter
     {
@@ -40,6 +41,7 @@ namespace InvisibleWars
         private static readonly BasicEnemy[] GenesisRoster = { BasicEnemy.Warrior, BasicEnemy.Bowman, BasicEnemy.FalseProphet, BasicEnemy.FutureThug };
         private static readonly BasicEnemy[] NoahRoster = { BasicEnemy.Firebrand, BasicEnemy.Hewer, BasicEnemy.RopeCutter,
             BasicEnemy.PitchBearer, BasicEnemy.ScaffoldWrecker, BasicEnemy.Overseer };
+        private static readonly BasicEnemy[] AbrahamRoster = { BasicEnemy.FalseGuide, BasicEnemy.CampInfiltrator, BasicEnemy.RavineAmbusher };
         private readonly int spaceCount;
         private readonly List<BoardEncounter> encounters = new List<BoardEncounter>();
         private readonly Random random;
@@ -49,7 +51,12 @@ namespace InvisibleWars
         {
             random = new Random(seed);
             spaceCount = BoardRun.SpaceCount(chapter);
-            var roster = chapter == BoardChapter.Noah ? NoahRoster : GenesisRoster;
+            var roster = chapter switch
+            {
+                BoardChapter.Abraham => AbrahamRoster,
+                BoardChapter.Noah => NoahRoster,
+                _ => GenesisRoster
+            };
             BasicEnemy Draw() => roster[random.Next(roster.Length)];
             BoardEncounter Make(BoardSpace space, BasicEnemy enemy, bool isPatrol = false, int minimumLevel = 1)
             {
@@ -58,6 +65,19 @@ namespace InvisibleWars
                 return new BoardEncounter(space, enemy, Math.Max(minimumLevel, level), FearSpecials.Draw(enemy, random), isPatrol);
             }
 
+            if (chapter == BoardChapter.Abraham)
+            {
+                foreach (var space in new[] { BoardSpace.Warrior, BoardSpace.TetherLines, BoardSpace.SawPit, BoardSpace.UpperRoute,
+                    BoardSpace.CreekBank, BoardSpace.Reeds, BoardSpace.WadiShelf, BoardSpace.StoneCistern, BoardSpace.DeerTrail,
+                    BoardSpace.LowerRoute, BoardSpace.PitchCover, BoardSpace.Ravine, BoardSpace.HollowLog, BoardSpace.RavineEnd,
+                    BoardSpace.TravelersTent, BoardSpace.SupportBeams, BoardSpace.TimberRuts, BoardSpace.LimestoneGate,
+                    BoardSpace.FallenLintel, BoardSpace.BasinRim })
+                    encounters.Add(Make(space, space == BoardSpace.Warrior ? BasicEnemy.CampInfiltrator : Draw()));
+                AddPatrol(BoardSpace.WorkLane, BoardSpace.CampWatch);
+                AddPatrol(BoardSpace.MossRock, BoardSpace.HighTrail);
+                AddPatrol(BoardSpace.FoxTrail, BoardSpace.BramblePass);
+                return;
+            }
             if (chapter == BoardChapter.Noah)
             {
                 foreach (var (space, enemy) in new[]

@@ -1,0 +1,9 @@
+{
+  "displayName": "False Guide",
+  "health": 12,
+  "taunts": [
+    "Keep her moving. The eastern ridge is just ahead.",
+    "Abraham’s orders were clear. You’ll only frighten her if you follow."
+  ],
+  "portrait": "Encounters/FalseGuidePortrait"
+}

@@ -97,7 +97,8 @@ namespace InvisibleWars
         private QuestionDeck itemQuestionDeck;
         private BibleQuestion[] itemQuestions;
         private BibleQuestion[] noahReserveQuestions;
-        private readonly AnswerChoice[] displayedChoices = new AnswerChoice[TriviaAttempt.ChoiceCount];
+        private readonly AnswerChoice[] displayedChoices = new AnswerChoice[TriviaAttempt.ExpandedChoiceCount];
+        private int displayedChoiceCount;
         private BibleQuestion activeQuestion;
         private TriviaAttempt trivia;
         private bool moving;
@@ -135,8 +136,7 @@ namespace InvisibleWars
         private void Start()
         {
             boardCamera = Camera.main;
-            var bank = questionBank != null ? questionBank : Resources.Load<BibleQuestionBank>(
-                chapter == BoardChapter.Noah ? "Noah Questions" : BibleQuestionBank.PrototypeResourceName);
+            var bank = questionBank != null ? questionBank : Resources.Load<BibleQuestionBank>(ChapterQuestionBank);
             questions = bank != null ? bank.GetReviewedQuestions() : System.Array.Empty<BibleQuestion>();
             var broaderBank = Resources.Load<BibleQuestionBank>("Bible-wide Item Questions");
             itemQuestions = broaderBank != null ? broaderBank.GetReviewedQuestions() : System.Array.Empty<BibleQuestion>();
@@ -148,16 +148,26 @@ namespace InvisibleWars
             }
             else
             {
-                noahReserveQuestions = itemQuestions.Where(question =>
-                    question.Difficulty is QuestionDifficulty.Medium or QuestionDifficulty.Hard).ToArray();
+                if (chapter == BoardChapter.Noah)
+                    noahReserveQuestions = itemQuestions.Where(question =>
+                        question.Difficulty is QuestionDifficulty.Medium or QuestionDifficulty.Hard).ToArray();
                 var genesisBank = Resources.Load<BibleQuestionBank>(BibleQuestionBank.PrototypeResourceName);
                 if (genesisBank != null)
                     itemQuestions = itemQuestions.Concat(genesisBank.GetReviewedQuestions()).ToArray();
-                chapterEntry = nextChapterEntry;
-                nextChapterEntry = null;
-                if (chapterEntry != null)
-                    occupation = chapterEntry.Occupation;
+                if (chapter == BoardChapter.Abraham)
+                    LoadAbrahamReview(genesisBank);
             }
+            chapterEntry = nextChapterEntry;
+            nextChapterEntry = null;
+            bool loaded = resumeCheckpoint;
+            resumeCheckpoint = false;
+            if (chapterEntry != null)
+            {
+                occupation = chapterEntry.Occupation;
+                saveId = chapterEntry.SaveId;
+                saveName = chapterEntry.SaveName;
+            }
+            encounterSeed = chapterEntry?.EncounterSeed ?? Random.Range(0, int.MaxValue);
             prototypeAudio = gameObject.AddComponent<PrototypeAudio>();
             prototypeAudio.Initialize();
             CreateControls();
@@ -165,7 +175,9 @@ namespace InvisibleWars
             boardActors.Initialize(hero, spaces, font, chapter);
             boardActors.SetOccupation(occupation);
             ResetBoard();
-            if (chapter == BoardChapter.Genesis)
+            if (loaded)
+                EventSystem.current?.SetSelectedGameObject(rollButton.gameObject);
+            else if (chapter == BoardChapter.Genesis)
                 ShowTitle();
             else
             {
@@ -223,6 +235,9 @@ namespace InvisibleWars
             while (run.TryStep(out BoardSpace destination))
             {
                 yield return boardActors.MoveHero(spaces[(int)destination].position);
+                ShowLocation(destination);
+                if (chapter == BoardChapter.Abraham)
+                    yield return ShowAbrahamClue(destination);
                 var encounter = run.Encounters.At(destination);
                 if (destination == BoardSpace.Boss || (encounter != null && run.RemainingSteps == 0))
                 {
@@ -249,20 +264,24 @@ namespace InvisibleWars
 
         private bool TryResolveLandmark(string arrival)
         {
-            if (!run.LandedExactly)
-                return false;
-            if (run.Position == BoardSpace.Inn)
+            if (run.TryResolveDeception())
+            {
+                StartCoroutine(ResolveDeception());
+                return true;
+            }
+            if (run.Position == BoardSpace.Inn && run.LandedExactly)
             {
                 StartInnStay();
                 return true;
             }
-            bool streamCache = chapter == BoardChapter.Noah && run.Position == BoardSpace.StreamCache;
-            if (run.Position == BoardSpace.Treasure || streamCache)
+            if (run.TryClaimCache())
             {
+                bool streamCache = run.Position == BoardSpace.StreamCache;
                 if (!streamCache)
                     prototypeArt.OpenTreasure();
-                OfferLoot(TreasureInventory.Pool[Random.Range(0, TreasureInventory.Pool.Length)],
-                    (arrival + (streamCache ? " Searched the stream cache." : " Opened the chest.")).Trim());
+                if (!TryOfferUpgrade(CacheUpgradeChance, ResumeBoard))
+                    ShowItemReward(TreasureInventory.Pool[Random.Range(0, TreasureInventory.Pool.Length)],
+                        (arrival + (streamCache ? " Searched the stream cache." : " Opened the chest.")).Trim());
                 return true;
             }
             return false;
@@ -282,16 +301,20 @@ namespace InvisibleWars
             }
 
             boardPanel.SetActive(true);
-            run = new BoardRun(Random.Range(0, int.MaxValue), chapter, chapterEntry?.Score ?? 0);
+            run = new BoardRun(encounterSeed, chapter, chapterEntry?.Score ?? 0);
             usedQuestions = new HashSet<string>(System.StringComparer.Ordinal);
             if (chapterEntry != null)
                 usedQuestions.UnionWith(chapterEntry.UsedQuestions);
             questionDeck = new QuestionDeck(questions, new System.Random(Random.Range(0, int.MaxValue)), usedQuestions,
                 noahReserveQuestions);
+            ResetAbrahamReview();
             itemQuestionDeck = new QuestionDeck(System.Linq.Enumerable.Concat(questions, itemQuestions),
                 new System.Random(Random.Range(0, int.MaxValue)), usedQuestions);
             treasures = chapterEntry?.Inventory.Copy() ?? new TreasureInventory();
-            warriorHealth = chapterEntry?.Health ?? HeroOccupations.MaxHealth(occupation);
+            gear = chapterEntry?.Gear ?? default;
+            locationLabel.text = string.Empty;
+            ShowLocation(BoardSpace.Start);
+            warriorHealth = chapterEntry?.Health ?? HeroMaxHealth;
             warriorFaith = chapterEntry?.Faith ?? 0;
             prototypeArt.ResetBoard();
             hero.position = spaces[(int)BoardSpace.Start].position;
@@ -302,10 +325,13 @@ namespace InvisibleWars
 
         private void UpdateControls()
         {
-            boardVitals.text = $"HP {warriorHealth}/{HeroOccupations.MaxHealth(occupation)}   Faith {warriorFaith}   Fear {run.Fear}\nScore {run.Score:N0}" +
+            boardVitals.text = $"HP {warriorHealth}/{HeroMaxHealth}   Faith {warriorFaith}/{HeroOccupations.MaxFaith(occupation, run.HeroLevel)}   Fear {run.Fear}\nLevel {run.HeroLevel}   ·   Score {run.Score:N0}" +
                 (run.PitchMarked ? "   •   Pitch-marked" : "");
-            boardPouchButton?.gameObject.SetActive(!moving && run.CanRoll &&
-                System.Array.Exists(TreasureInventory.Pool, item => treasures.Count(item) > 0));
+            if (boardPouchButton != null)
+            {
+                boardPouchButton.gameObject.SetActive(!moving && run.CanRoll);
+                boardPouchButton.GetComponentInChildren<TMP_Text>(true).text = PouchLabel;
+            }
             rollButton.gameObject.SetActive(!run.NeedsRoute);
             rollButton.interactable = !moving && run.CanRoll;
             upperButton.gameObject.SetActive(!moving && run.NeedsRoute);
@@ -316,6 +342,7 @@ namespace InvisibleWars
                 upperButton.GetComponentInChildren<TMP_Text>(true).text = atStream ? "Follow the bank" : "Stream Path · Longer";
                 lowerButton.GetComponentInChildren<TMP_Text>(true).text = atStream ? "Check the cache" : "Pitch Store · Dangerous";
             }
+            UpdateAbrahamControls();
             resetButton.interactable = !moving;
         }
 
@@ -339,6 +366,7 @@ namespace InvisibleWars
             var rect = AddPanel("Controls Panel", screen.transform, new Vector2(0.08f, 0.03f),
                 new Vector2(0.92f, 0.21f));
             boardPanel = rect.gameObject;
+            CreateLocationDisplay(rect);
 
             message = AddText("Board Status", rect, new Vector2(0.03f, 0.51f), new Vector2(0.70f, 0.98f));
             boardVitals = AddText("Board Vitals", rect, new Vector2(0.71f, 0.51f), new Vector2(0.97f, 0.98f));
@@ -353,6 +381,8 @@ namespace InvisibleWars
             if (chapter == BoardChapter.Genesis)
                 CreateOccupationPanel(screen.transform);
             CreateStoryPanel(screen.transform);
+            CreateCredits(screen.transform);
+            CreateCampaignControls(screen.transform, rect);
 
             if (questions.Length > 0)
             {
@@ -360,6 +390,7 @@ namespace InvisibleWars
                 CreateBattlePanel(screen.transform);
                 CreatePouch(screen.transform);
                 CreateLootPanel(screen.transform);
+                CreateRewardPanel(screen.transform);
                 boardPouchButton = AddButton("Treasure pouch", rect, 0.44f, 0.62f, ShowPouch);
                 CreateEnemyIntro(screen.transform);
                 CreateInnPanel(screen.transform);
@@ -409,6 +440,7 @@ namespace InvisibleWars
             occupationPortrait.GetComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             occupationPortrait.raycastTarget = false;
             AddButton("Begin story", panel, 0.60f, 0.95f, () => SelectOccupation(previewOccupation), 0.04f, 0.15f);
+            CreateSaveControls(panel, cover);
             occupationBackdrop.SetActive(false);
         }
 
@@ -428,6 +460,8 @@ namespace InvisibleWars
             }
             var defense = HeroOccupations.Defense(heroClass);
             skills.Append($"<b>{defense.Name}</b> · {defense.Cost} Faith · Reaction\n{defense.Description}");
+            var master = HeroOccupations.MasterAbility(heroClass);
+            skills.Append($"\n\n<b>Level 3 · {master.Name}</b> · {master.Cost} Faith\n{master.Description}");
             occupationSkills.text = skills.ToString();
 
             for (int i = 0; i < occupationChoices.Length; i++)
@@ -440,13 +474,13 @@ namespace InvisibleWars
             occupationBackdrop.SetActive(true);
             boardPanel.SetActive(false);
             HideBoardRenderers();
-            PreviewOccupation(occupation);
-            EventSystem.current?.SetSelectedGameObject(occupationChoices[(int)occupation].gameObject);
+            previewOccupation = occupation;
+            ShowTitleMenu();
         }
 
         private void SelectOccupation(HeroOccupation heroClass)
         {
-            if (!occupationBackdrop.activeSelf)
+            if (!occupationBackdrop.activeSelf || !classMenu.activeSelf || saveId == null)
                 return;
             occupation = heroClass;
             warriorHealth = HeroOccupations.MaxHealth(occupation);
@@ -474,7 +508,7 @@ namespace InvisibleWars
             questionPrompt.alignment = TextAlignmentOptions.MidlineLeft;
             questionPrompt.fontSizeMax = 39f;
 
-            answerButtons = new Button[TriviaAttempt.ChoiceCount];
+            answerButtons = new Button[TriviaAttempt.ExpandedChoiceCount];
             answerKeys = new InputActionMap("Trivia Answers");
             for (int i = 0; i < answerButtons.Length; i++)
             {
@@ -547,9 +581,10 @@ namespace InvisibleWars
             activeQuestion = selectedQuestion;
             questionTime = TriviaAttempt.TimeLimitSeconds - (battle?.TimerPenalty ?? 0);
             trivia = new TriviaAttempt(activeQuestion, questionTime);
-            for (int i = 0; i < displayedChoices.Length; i++)
+            displayedChoiceCount = battle?.ExpandsChoices == true ? activeQuestion.Choices.Count : TriviaAttempt.ChoiceCount;
+            for (int i = 0; i < displayedChoiceCount; i++)
                 displayedChoices[i] = activeQuestion.Choices[i];
-            for (int i = displayedChoices.Length - 1; i > 0; i--)
+            for (int i = displayedChoiceCount - 1; i > 0; i--)
             {
                 int other = Random.Range(0, i + 1);
                 (displayedChoices[i], displayedChoices[other]) = (displayedChoices[other], displayedChoices[i]);
@@ -567,6 +602,8 @@ namespace InvisibleWars
                     questionHeading.text += $"  ·  {FearSpecials.Name(battle.ArmedSpecial)} ready";
                 if (battle.ScramblesAnswers)
                     questionHeading.text += "  ·  Answers move at halfway";
+                if (battle.ExpandsChoices && displayedChoiceCount == TriviaAttempt.ExpandedChoiceCount)
+                    questionHeading.text += "  ·  False Testimony added two choices";
             }
             questionPrompt.text = activeQuestion.Prompt;
             questionResult.text = string.Empty;
@@ -612,11 +649,14 @@ namespace InvisibleWars
                 }
                 if (scramble && attempt.SecondsRemaining(now) <= questionTime / 2)
                 {
-                    var first = displayedChoices[0];
-                    for (int i = 0; i < displayedChoices.Length - 1; i++)
-                        displayedChoices[i] = displayedChoices[i + 1];
-                    displayedChoices[displayedChoices.Length - 1] = first;
-                    ShowAnswerChoices();
+                    var visibleSlots = Enumerable.Range(0, displayedChoiceCount)
+                        .Where(i => answerButtons[i].gameObject.activeSelf).ToArray();
+                    var first = displayedChoices[visibleSlots[0]];
+                    for (int i = 0; i < visibleSlots.Length - 1; i++)
+                        displayedChoices[visibleSlots[i]] = displayedChoices[visibleSlots[i + 1]];
+                    displayedChoices[visibleSlots[^1]] = first;
+                    foreach (int slot in visibleSlots)
+                        UpdateAnswerLabel(slot);
                     var visible = System.Array.Find(answerButtons, button => button.gameObject.activeSelf);
                     EventSystem.current?.SetSelectedGameObject(visible.gameObject);
                     scramble = false;
@@ -628,18 +668,27 @@ namespace InvisibleWars
 
         private void ShowAnswerChoices()
         {
-            int hidden = 0;
+            int wrongRemaining = battle?.HalvesChoices == true ? 1
+                : displayedChoiceCount - (battle?.NarrowsChoices == true ? 2 : 1);
             for (int i = 0; i < answerButtons.Length; i++)
             {
-                bool hide = battle?.NarrowsChoices == true && hidden < 1 &&
-                    displayedChoices[i].Id != activeQuestion.CorrectAnswerId;
-                answerButtons[i].gameObject.SetActive(!hide);
-                answerButtons[i].GetComponentInChildren<TMP_Text>(true).text =
-                    $"<color=#9DE1F3><b>{i + 1:0}</b></color>   {displayedChoices[i].Text}";
-                if (hide)
-                    hidden++;
+                bool visible = i < displayedChoiceCount &&
+                    (displayedChoices[i].Id == activeQuestion.CorrectAnswerId || wrongRemaining-- > 0);
+                answerButtons[i].gameObject.SetActive(visible);
+                if (!visible)
+                    continue;
+                var rect = (RectTransform)answerButtons[i].transform;
+                bool compact = displayedChoiceCount > TriviaAttempt.ChoiceCount;
+                float bottom = compact ? 0.55f - i / 2 * 0.119f : 0.51f - i / 2 * 0.17f;
+                rect.anchorMin = new Vector2(rect.anchorMin.x, bottom);
+                rect.anchorMax = new Vector2(rect.anchorMax.x, bottom + (compact ? 0.105f : 0.14f));
+                UpdateAnswerLabel(i);
             }
         }
+
+        private void UpdateAnswerLabel(int slot) =>
+            answerButtons[slot].GetComponentInChildren<TMP_Text>(true).text =
+                $"<color=#9DE1F3><b>{slot + 1}</b></color>   {displayedChoices[slot].Text}";
 
         private void UpdateQuestionClock(double secondsRemaining, bool playTick = false)
         {
@@ -684,18 +733,24 @@ namespace InvisibleWars
             string result = attempt.HasTimedOut ? "Time’s up" : attempt.IsCorrect ? "Correct" : "Incorrect";
             if (attempt.IsCorrect)
             {
+                int previousLevel = run.HeroLevel;
                 int awarded = run.AddAnswerScore(activeQuestion.Difficulty, attempt.SecondsAtAnswer);
                 questionPoints.text = $"<b>+{awarded:N0}</b> pts";
                 result += $" · +{awarded:N0} score";
+                result += ApplyPromotion(previousLevel);
             }
             else
                 questionPoints.text = "<b>0</b> pts";
             string effect = innStay != null ? ResolveInnQuestion(attempt.IsCorrect) : ResolveBattleQuestion(attempt.IsCorrect);
+            if (battle != null)
+                questionHeading.text = $"Attack question  ?  {DifficultyName(activeQuestion.Difficulty)}";
             string feedback = $"{result}\n{activeQuestion.ScriptureReference} ({activeQuestion.Translation})\n" +
                 activeQuestion.Explanation + effect;
             if (battle != null && (attempt.IsCorrect || battle.PendingDamage == 0))
             {
-                StartCoroutine(PresentBattleQuestion(attempt.IsCorrect, battle.LastGuardBlocked > 0 && attempt.IsCorrect, feedback));
+                bool blocked = attempt.IsCorrect ? battle.LastGuardBlocked > 0
+                    : battle.LastArmorBlocked > 0 && battle.LastIncomingDamage == 0;
+                StartCoroutine(PresentBattleQuestion(attempt.IsCorrect, blocked, feedback));
                 return;
             }
 
@@ -753,10 +808,12 @@ namespace InvisibleWars
                 return;
 
             LeaveRegularEncounter();
+            if (TryOfferUpgrade(DropUpgradeChance, ResumeAfterEncounter))
+                return;
             if (Random.Range(0, 100) < TreasureInventory.MobDropChance)
             {
                 Treasure drop = TreasureInventory.MobDrops[Random.Range(0, TreasureInventory.MobDrops.Length)];
-                OfferLoot(drop, "The villager is free.", ResumeAfterEncounter);
+                ShowItemReward(drop, "The villager is free.", ResumeAfterEncounter);
                 return;
             }
             ResumeAfterEncounter("The villager is free.");
@@ -796,8 +853,8 @@ namespace InvisibleWars
 
         private void StartInnStay()
         {
-            bool wounded = warriorHealth < HeroOccupations.MaxHealth(occupation);
-            if (wounded && !HasRestQuestions(questionDeck))
+            bool wounded = warriorHealth < HeroMaxHealth;
+            if (wounded && !Enumerable.Range(0, InnStay.QuestionCount).All(i => BoardQuestionCountAt((QuestionDifficulty)i) > 0))
             {
                 ResumeBoard("Rest requires one unused question at each difficulty.");
                 return;
@@ -817,7 +874,7 @@ namespace InvisibleWars
 
         private void OpenRestStop(bool offerQuiz)
         {
-            innStay = offerQuiz ? new InnStay(warriorHealth, HeroOccupations.MaxHealth(occupation)) : null;
+            innStay = offerQuiz ? new InnStay(warriorHealth, HeroMaxHealth) : null;
             boardPanel.SetActive(false);
             skipWaystationButton.gameObject.SetActive(false);
             innBackdrop.SetActive(true);
@@ -825,7 +882,8 @@ namespace InvisibleWars
         }
 
         private void OpenInnQuestion() => OpenQuestion(
-            (healingScroll || betweenBoards ? itemQuestionDeck : questionDeck).Draw((QuestionDifficulty)innStay.Answered));
+            healingScroll || betweenBoards ? itemQuestionDeck.Draw((QuestionDifficulty)innStay.Answered)
+                : DrawBoardQuestion((QuestionDifficulty)innStay.Answered));
 
         private IEnumerator RevealInnkeeper()
         {
@@ -834,7 +892,7 @@ namespace InvisibleWars
             string keeper = betweenBoards ? "Future Innkeeper" : chapter == BoardChapter.Noah ? "Supply Keeper" : "Innkeeper";
             if (innStay == null)
             {
-                string greetingLine = warriorHealth >= HeroOccupations.MaxHealth(occupation)
+                string greetingLine = warriorHealth >= HeroMaxHealth
                     ? "You’re in good health. Take these words with you on the road."
                     : "The gate is ready. Take these words with you on the road.";
                 ShowInnPanel($"{keeper}\n{greetingLine}\n{PickRestScripture()}", RestContinueLabel);
@@ -874,7 +932,7 @@ namespace InvisibleWars
             ShowInnPanel(result, "Continue on board");
         }
 
-        private string RestContinueLabel => betweenBoards ? "Travel to Noah’s Valley" : "Continue on board";
+        private string RestContinueLabel => betweenBoards ? NextChapterLabel : "Continue on board";
 
         private void ShowInnPanel(string text, string buttonLabel, bool allowTravel = false)
         {
@@ -914,7 +972,7 @@ namespace InvisibleWars
             innBackdrop.SetActive(false);
             innkeeperPortrait.SetActive(false);
             if (betweenBoards)
-                TravelToNoah();
+                TravelToNextChapter();
             else
                 ResumeBoard(result);
         }
@@ -931,7 +989,8 @@ namespace InvisibleWars
             bool isBoss = encounter == null;
             battleOpponent = encounter?.Enemy;
             bool cinderHerald = isBoss && chapter == BoardChapter.Noah;
-            string encounterId = isBoss ? (cinderHerald ? "CinderHerald" : "FallenAngel") : encounter.Enemy.ToString();
+            bool falseWitness = isBoss && chapter == BoardChapter.Abraham;
+            string encounterId = isBoss ? (falseWitness ? "FalseWitness" : cinderHerald ? "CinderHerald" : "FallenAngel") : encounter.Enemy.ToString();
             var source = Resources.Load<TextAsset>($"Encounters/{encounterId}");
             var intro = source == null ? null : JsonUtility.FromJson<EnemyIntro>(source.text);
             int level = encounter?.Level ?? 1;
@@ -941,11 +1000,20 @@ namespace InvisibleWars
             battleEnemyName = isBoss ? displayName : $"Level {level} {displayName}";
             int enemyHealth = isBoss ? (intro?.health > 0 ? intro.health : TriviaBattle.BossStartingHealth)
                 : (intro?.health ?? 12) + 2 * (level - 1);
-            battle = cinderHerald
+            battle = falseWitness
+                ? new TriviaBattle(true, enemyHealth, warriorHealth, warriorFaith, occupation, 1, FearSpecial.Confusion,
+                    FearSpecial.Urgency, FearSpecial.AccusingVoice, FearSpecial.BorrowedFace, FearSpecial.FalseTestimony)
+                : cinderHerald
                 ? new TriviaBattle(true, enemyHealth, warriorHealth, warriorFaith, occupation, 1,
                     FearSpecial.CinderHaste, FearSpecial.FallingDebris, FearSpecial.CinderWave)
-                : new TriviaBattle(isBoss, enemyHealth, warriorHealth, warriorFaith, occupation,
-                    level, encounter?.Special ?? FearSpecial.DarkGuard);
+                : isBoss
+                ? new TriviaBattle(true, enemyHealth, warriorHealth, warriorFaith, occupation, 1,
+                    FearSpecial.DarkGuard, FearSpecial.DreadCry, FearSpecial.FallenBlade, FearSpecial.VeilOfDoubt)
+                : new TriviaBattle(false, enemyHealth, warriorHealth, warriorFaith, occupation,
+                    level, encounter.Special, FearSpecials.Followup(encounter.Enemy, encounter.Special));
+            battle.SetHeroLevel(run.HeroLevel);
+            battle.WeaponUpgrade = gear.Weapon;
+            battle.ArmorUpgrade = gear.Armor;
             UpdateBattleVitals();
             boardPanel.SetActive(false);
             if (intro == null)
@@ -992,7 +1060,7 @@ namespace InvisibleWars
         {
             HideBoardRenderers();
             battleStage.Show(run.Position, occupation, battleOpponent, chapter);
-            prototypeAudio.SetCombat(true);
+            prototypeAudio.SetCombat(true, battle.IsBoss);
             SetBattleStageLayout(true);
             battleVitals.transform.parent.gameObject.SetActive(true);
             ShowBattleTurn();
@@ -1041,7 +1109,7 @@ namespace InvisibleWars
                 return;
 
             var actual = battle.PickDifficulty(difficulty, TierAvailable, Random.Range(0, 100));
-            var question = questionDeck.Draw(actual);
+            var question = DrawBoardQuestion(actual, battle.ExpandsChoices);
             if (question == null)
                 return;
 
@@ -1054,13 +1122,13 @@ namespace InvisibleWars
 
         private bool TierAvailable(QuestionDifficulty difficulty)
         {
-            if (questionDeck.CountAt(difficulty) == 0)
+            if (BoardQuestionCountAt(difficulty) == 0)
                 return false;
 
             var highest = QuestionDifficulty.Easy;
             for (int i = (int)QuestionDifficulty.VeryHard; i >= 0; i--)
             {
-                if (questionDeck.CountAt((QuestionDifficulty)i) == 0)
+                if (BoardQuestionCountAt((QuestionDifficulty)i) == 0)
                     continue;
                 highest = (QuestionDifficulty)i;
                 break;
@@ -1071,7 +1139,7 @@ namespace InvisibleWars
             for (int i = 0; i <= (int)QuestionDifficulty.VeryHard; i++)
             {
                 var other = (QuestionDifficulty)i;
-                if (questionDeck.CountAt(other) > 0 && !battle.LocksTier(other, highest))
+                if (BoardQuestionCountAt(other) > 0 && !battle.LocksTier(other, highest))
                     return false;
             }
             return difficulty == highest;
@@ -1083,13 +1151,17 @@ namespace InvisibleWars
             int previousHealth = battle.WarriorHealth;
             int previousEnemyHealth = battle.EnemyHealth;
             bool cloakWasReady = battle.CloakReady;
-            battle.TryResolveQuestion(correct, activeQuestion.Difficulty, run);
+            battle.TryResolveQuestion(correct, activeQuestion.Difficulty, run, Random.Range(0, 100));
             int damageTaken = previousHealth - battle.WarriorHealth;
             run.RecordWarriorDamage(damageTaken);
 
             if (correct)
             {
                 string guardFeedback = battle.LastGuardBlocked > 0 ? $" Enemy guard blocked {battle.LastGuardBlocked} HP." : string.Empty;
+                if (battle.LastSpecialAvoided != FearSpecial.None)
+                    guardFeedback += $"\nYou avoided {FearSpecials.Name(battle.LastSpecialAvoided)}.";
+                if (battle.LastWeaponBonus > 0)
+                    guardFeedback += $"\nWeapon upgrade added {battle.LastWeaponBonus} damage.";
                 if (battle.WarriorHealth > previousHealth)
                     guardFeedback += $" Healing Prayer recovered {battle.WarriorHealth - previousHealth} HP.";
                 return $"\n{battleEnemyName} loses {previousEnemyHealth - battle.EnemyHealth} HP. " +
@@ -1099,6 +1171,10 @@ namespace InvisibleWars
             int incoming = battle.LastIncomingDamage;
             string special = battle.LastSpecialUsed != FearSpecial.None
                 ? $"\n{FearSpecials.Name(battle.LastSpecialUsed)} used ({FearSpecials.Cost(battle.LastSpecialUsed)} Fear)." : string.Empty;
+            if (battle.LastArmorBlocked > 0)
+                special += $"\nArmor upgrade blocked {battle.LastArmorBlocked} HP.";
+            if (battle.LastTemporaryHealthSpent > 0)
+                special += $"\nBlessed absorbed {battle.LastTemporaryHealthSpent} HP.";
             if (cloakWasReady && !battle.CloakReady)
                 special += " Your cloak prevented the condition.";
             return special + (battle.PendingDamage > 0 ? $"\nIncoming hit: {incoming} HP."
@@ -1158,7 +1234,7 @@ namespace InvisibleWars
             ShowBattleTurn();
         }
 
-        private bool NeedsQuestions => questionDeck.Count == 0 &&
+        private bool NeedsQuestions => questionDeck.Count + (abrahamReviewDeck?.Count ?? 0) == 0 &&
             (battle?.Turn is BattleTurn.AttackQuestion or BattleTurn.ChooseAction);
 
         private void ShowBattleTurn(string defenseResult = null)
@@ -1170,6 +1246,7 @@ namespace InvisibleWars
             bool regularVictory = battle.Turn == BattleTurn.Victory && !battle.IsBoss;
             bool bossVictory = battle.Turn == BattleTurn.Victory && battle.IsBoss;
             bool defeated = battle.Turn == BattleTurn.Defeat;
+            bool showMaster = choosingAction && battle.CanUseMasterAbility(run);
             battlePrompt.text = outOfQuestions
                 ? "All questions used\nStart a new run to play with a fresh deck."
                 : battle.Turn switch
@@ -1178,8 +1255,12 @@ namespace InvisibleWars
                     ? $"Choose your attack question\n{battle.CommittedFaith} Faith committed."
                     : "Choose your attack question\nA correct answer hits the enemy. A miss hits you.",
                 BattleTurn.ChooseDefense => $"Incoming: {battle.PendingDamage} HP\nUse a defense or take the hit.",
-                BattleTurn.Victory => bossVictory ? (chapter == BoardChapter.Noah
-                    ? "Victory\nThe Cinder Herald retreats. The ark stands." : "Victory\nThe Fallen Angel’s ambush has failed.")
+                BattleTurn.Victory => bossVictory ? chapter switch
+                {
+                    BoardChapter.Abraham => "Victory\nThe False Witness falls. Sarah is safe.",
+                    BoardChapter.Noah => "Victory\nThe Cinder Herald retreats. The ark stands.",
+                    _ => "Victory\nThe Fallen Angel’s ambush has failed."
+                }
                     : "Victory\nThe demon is gone. The villager is free.",
                 BattleTurn.Defeat => "Defeat\nYour hero has fallen.",
                 _ => "Prepare your next attack\nCommitted Faith is spent even if you miss."
@@ -1197,7 +1278,7 @@ namespace InvisibleWars
             {
                 var difficulty = (QuestionDifficulty)i;
                 difficultyButtons[i].gameObject.SetActive(choosingDifficulty);
-                int available = questionDeck.CountAt(difficulty);
+                int available = BoardQuestionCountAt(difficulty);
                 difficultyButtons[i].interactable = choosingDifficulty && TierAvailable(difficulty);
                 if (choosingDifficulty)
                 {
@@ -1224,8 +1305,9 @@ namespace InvisibleWars
                 {
                     var ability = HeroOccupations.Action(occupation, slot);
                     var rect = (RectTransform)swordButtons[i].transform;
-                    float left = HeroOccupations.ActionCount(occupation) == 1 || i == 0 ? 0.10f : 0.52f;
-                    float right = HeroOccupations.ActionCount(occupation) == 1 ? 0.90f : left + 0.38f;
+                    float left = showMaster ? 0.07f + i * 0.30f : i == 0 ? 0.10f : 0.52f;
+                    float right = showMaster ? left + 0.26f
+                        : HeroOccupations.ActionCount(occupation) == 1 ? 0.90f : left + 0.38f;
                     rect.anchorMin = new Vector2(left, rect.anchorMin.y);
                     rect.anchorMax = new Vector2(right, rect.anchorMax.y);
                     swordButtons[i].GetComponentInChildren<TMP_Text>(true).text =
@@ -1234,6 +1316,12 @@ namespace InvisibleWars
             }
 
             saveFaithButton.gameObject.SetActive(choosingAction);
+            battleMasterButton.gameObject.SetActive(showMaster);
+            if (showMaster)
+            {
+                var master = HeroOccupations.MasterAbility(occupation);
+                battleMasterButton.GetComponentInChildren<TMP_Text>().text = $"{master.Name}\n4 Faith · {master.Description}";
+            }
             shieldButton.gameObject.SetActive(choosingDefense);
             var defense = HeroOccupations.Defense(occupation);
             shieldButton.GetComponentInChildren<TMP_Text>(true).text = $"{defense.Name}\n{defense.Cost} Faith · {defense.Description}";
@@ -1251,8 +1339,8 @@ namespace InvisibleWars
                 battleResetButton.GetComponentInChildren<TMP_Text>().text = defeated ? "Retry board" : "Reset board";
             defeatTitleButton.gameObject.SetActive(defeated);
             defeatQuitButton.gameObject.SetActive(defeated);
-            pouchButton.gameObject.SetActive((choosingAction || choosingDifficulty) &&
-                System.Array.Exists(TreasureInventory.Pool, item => treasures.Count(item) > 0));
+            pouchButton.GetComponentInChildren<TMP_Text>(true).text = PouchLabel;
+            pouchButton.gameObject.SetActive(choosingAction || choosingDifficulty);
             battlePanel.SetActive(true);
             var selectedButton = choosingDifficulty ? System.Array.Find(difficultyButtons, button => button.interactable)
                 : choosingAction ? swordButtons[0] : choosingDefense ? shieldButton
@@ -1266,14 +1354,16 @@ namespace InvisibleWars
 
         private void UpdateBattleVitals()
         {
-            heroHealthLabel.text = HeroOccupations.Name(occupation);
+            heroHealthLabel.text = $"{HeroOccupations.Name(occupation)} · Lv {run.HeroLevel}";
             enemyHealthLabel.text = battleEnemyName;
             enemyHealthFill.parent.gameObject.SetActive(true);
-            heroHealthNumber.text = $"{battle.WarriorHealth} / {battle.HeroMaxHealth} HP";
+            heroHealthNumber.text = $"{battle.WarriorHealth} / {battle.HeroMaxHealth} HP" +
+                (battle.TemporaryHealth > 0 ? $"  +{battle.TemporaryHealth} temp" : "");
             enemyHealthNumber.text = $"{battle.EnemyHealth} / {battle.EnemyMaxHealth} HP";
             SetBarFill(enemyHealthFill, (float)battle.EnemyHealth / battle.EnemyMaxHealth);
             SetBarFill(warriorHealthFill, (float)battle.WarriorHealth / battle.HeroMaxHealth);
-            battleVitals.text = $"Faith: {battle.Faith}/{TriviaBattle.FaithLimit}   |   Map Fear: {run.Fear}   |   Score {run.Score:N0}" +
+            battleVitals.text = $"Faith: {battle.Faith}/{battle.MaxFaith}   |   Map Fear: {run.Fear}   |   Score {run.Score:N0}" +
+                (gear.Weapon + gear.Armor > 0 ? $"   |   Gear {TriviaBattle.UpgradeChance(run.HeroLevel, battle.Faith)}%" : "") +
                 (battle.HedgeReady ? "   |   Hedge ready" : "") +
                 (battle.CloakReady ? "   |   Cloak ready" : "") +
                 (battle.Poisoned ? "   |   Poisoned" : "") + (run.PitchMarked ? "   |   Pitch-marked" : "");
@@ -1319,6 +1409,7 @@ namespace InvisibleWars
 
             saveFaithButton = AddButton("Save Faith", panel, 0.30f, 0.70f, () => CommitFaith(0), 0.05f, 0.23f);
             saveFaithButton.GetComponentInChildren<TMP_Text>().text = "Save Faith\nAttack without spending";
+            battleMasterButton = AddButton("Level ability", panel, 0.67f, 0.93f, UseBattleMasterAbility, 0.27f, 0.48f);
             battleResetButton = AddButton("Reset board", panel, 0.10f, 0.35f, ResetBoard, 0.17f, 0.40f);
             defeatTitleButton = AddButton("Return to title", panel, 0.37f, 0.63f, ReturnToTitle, 0.17f, 0.40f);
             defeatQuitButton = AddButton("Quit", panel, 0.65f, 0.90f, OpenExitMenu, 0.17f, 0.40f);
@@ -1335,7 +1426,7 @@ namespace InvisibleWars
         {
             var panel = AddPanel("Treasure Pouch", screen, new Vector2(0.13f, 0.17f), new Vector2(0.87f, 0.83f));
             pouchPanel = panel.gameObject;
-            AddText("Pouch Heading", panel, new Vector2(0.04f, 0.84f), new Vector2(0.96f, 0.97f)).text = "Treasure pouch";
+            pouchHeading = AddText("Pouch Heading", panel, new Vector2(0.04f, 0.84f), new Vector2(0.96f, 0.97f));
             treasureButtons = new Button[TreasureInventory.Pool.Length];
             foreach (var item in TreasureInventory.Pool)
             {
@@ -1348,8 +1439,12 @@ namespace InvisibleWars
             pouchPanel.SetActive(false);
         }
 
+        private string PouchLabel => $"Items {treasures.UniqueCount}/{TreasureInventory.MaxUnique}";
+
         private void ShowPouch()
         {
+            pouchHeading.text = $"Treasure pouch ? {PouchLabel}\n" +
+                $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon}  |  {HeroOccupations.ArmorName(occupation)} +{gear.Armor}";
             int slot = 0;
             foreach (var item in TreasureInventory.Pool)
             {
@@ -1381,7 +1476,7 @@ namespace InvisibleWars
                     return;
                 pouchPanel.SetActive(false);
                 healingScroll = true;
-                innStay = new InnStay(warriorHealth, HeroOccupations.MaxHealth(occupation));
+                innStay = new InnStay(warriorHealth, HeroMaxHealth);
                 OpenInnQuestion();
                 return;
             }
@@ -1406,7 +1501,7 @@ namespace InvisibleWars
 
         private bool CanUseHealingScroll()
         {
-            if (!run.CanRoll || moving || innStay != null || warriorHealth >= HeroOccupations.MaxHealth(occupation))
+            if (!run.CanRoll || moving || innStay != null || warriorHealth >= HeroMaxHealth)
                 return false;
             return HasRestQuestions(itemQuestionDeck);
         }
@@ -1513,7 +1608,12 @@ namespace InvisibleWars
             backdropRect.anchorMax = Vector2.one;
             backdropRect.offsetMin = backdropRect.offsetMax = Vector2.zero;
             var image = innBackdrop.GetComponent<RawImage>();
-            image.texture = Resources.Load<Texture2D>(chapter == BoardChapter.Noah ? "Story/NoahValley" : "Encounters/RoadsideInn");
+            image.texture = Resources.Load<Texture2D>(chapter switch
+            {
+                BoardChapter.Abraham => "Story/AbrahamWilderness",
+                BoardChapter.Noah => "Story/NoahValley",
+                _ => "Encounters/RoadsideInn"
+            });
             image.raycastTarget = false;
             if (image.texture != null)
             {

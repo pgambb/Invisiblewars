@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-abram-vision-fires
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.abram-vision-fires'
+  prompt: 'What passed between the divided pieces after dark?'
+  difficulty: 2
+  choices:
+  - id: correct
+    text: 'A smoking furnace and a burning lamp'
+  - id: distractor-1
+    text: 'A pillar of cloud and a rainbow'
+  - id: distractor-2
+    text: 'A chariot and two horses'
+  - id: distractor-3
+    text: 'A ram and a he-goat'
+  - id: distractor-4
+    text: 'A dove and an eagle'
+  - id: distractor-5
+    text: 'A river and a whirlwind'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 15:17'
+  translation: KJV
+  explanation: 'The account describes a smoking furnace and a burning lamp passing between the pieces.'
+  review: 1

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-strangers-four-hundred
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.strangers-four-hundred'
+  prompt: 'How many years does God''s warning name for the affliction of Abram''s descendants in a foreign land?'
+  difficulty: 3
+  choices:
+  - id: correct
+    text: '400 years'
+  - id: distractor-1
+    text: '300 years'
+  - id: distractor-2
+    text: '430 years'
+  - id: distractor-3
+    text: '40 years'
+  - id: distractor-4
+    text: '120 years'
+  - id: distractor-5
+    text: '70 years'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 15:13'
+  translation: KJV
+  explanation: 'The warning in Genesis 15 gives a period of four hundred years.'
+  review: 1

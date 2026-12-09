@@ -15,6 +15,8 @@ namespace InvisibleWars
         private AudioSource attack;
         private AudioSource outcome;
         private AudioSource dice;
+        private AudioClip battleLoop;
+        private AudioClip bossLoop;
         private AudioClip timerTick;
         private AudioClip sword;
         private AudioClip staff;
@@ -44,6 +46,8 @@ namespace InvisibleWars
             dice = CreateSource("Dice Sound Effects");
             StartLoop(travel, "BoardTravel", TravelVolume);
             StartLoop(combat, "BattleAction", 0f);
+            battleLoop = combat.clip;
+            bossLoop = Load("BossAssault");
 
             timerTick = Load("TimerTick");
             sword = Load("SwordSwing");
@@ -60,7 +64,7 @@ namespace InvisibleWars
             diceSettle = Load("DiceSettle");
         }
 
-        public void SetCombat(bool active)
+        public void SetCombat(bool active, bool boss = false)
         {
             if (inCombat == active)
                 return;
@@ -70,6 +74,15 @@ namespace InvisibleWars
             {
                 outcome.Stop();
                 outcomePlayed = false;
+                var loop = boss && bossLoop != null ? bossLoop : battleLoop;
+                if (combat.clip != loop)
+                {
+                    combat.Stop();
+                    combat.clip = loop;
+                    combat.volume = 0f;
+                    if (loop != null)
+                        combat.Play();
+                }
             }
             else
                 StopAttack();

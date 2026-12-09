@@ -27,11 +27,56 @@ namespace InvisibleWars
             _ => hero.ToString()
         };
 
-        public static int MaxHealth(HeroOccupation hero) => hero switch
+        public const int MaxLevel = 4;
+        public const int MasterAbilityCost = 4;
+
+        public static int LevelForScore(int score) =>
+            score >= 28500 ? 4 : score >= 14500 ? 3 : score >= 5500 ? 2 : 1;
+
+        public static int MaxHealth(HeroOccupation hero, int level = 1) => (hero switch
         {
             HeroOccupation.BibleScholar => 10,
             HeroOccupation.Minister => 11,
             _ => 12
+        }) + (System.Math.Clamp(level, 1, MaxLevel) - 1) * (hero switch
+        {
+            HeroOccupation.FutureWarrior => 4,
+            HeroOccupation.Archaeologist => 3,
+            HeroOccupation.BibleScholar => 2,
+            _ => 1
+        });
+
+        public static int MaxFaith(HeroOccupation hero, int level = 1) => 8 +
+            (System.Math.Clamp(level, 1, MaxLevel) - 1) * (hero switch
+            {
+                HeroOccupation.Archaeologist => 2,
+                HeroOccupation.BibleScholar => 3,
+                HeroOccupation.Minister => 4,
+                _ => 1
+            });
+
+        public static string WeaponName(HeroOccupation hero) => hero switch
+        {
+            HeroOccupation.Archaeologist => "Whip",
+            HeroOccupation.BibleScholar => "Walking stick",
+            HeroOccupation.Minister => "Bible",
+            _ => "Sword"
+        };
+
+        public static string ArmorName(HeroOccupation hero) => hero switch
+        {
+            HeroOccupation.Archaeologist => "Field coat",
+            HeroOccupation.BibleScholar => "Scholar's robe",
+            HeroOccupation.Minister => "Minister's vestments",
+            _ => "Armor"
+        };
+
+        public static HeroAbility MasterAbility(HeroOccupation hero) => hero switch
+        {
+            HeroOccupation.FutureWarrior => new HeroAbility("Lay on Hands", MasterAbilityCost, "Restore up to 4 HP · once per board"),
+            HeroOccupation.Minister => new HeroAbility("Blessed", MasterAbilityCost, "Gain 4 temporary HP · once per encounter"),
+            HeroOccupation.BibleScholar => new HeroAbility("Discernment II", MasterAbilityCost, "Leave two answers on the next question · once per encounter"),
+            _ => new HeroAbility("Summon Treasure", MasterAbilityCost, "Conjure a random item · once per board")
         };
 
         public const int MaxActionCount = 2;

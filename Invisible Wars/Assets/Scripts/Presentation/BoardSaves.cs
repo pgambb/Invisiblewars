@@ -1,0 +1,302 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private CampaignSaveStore saveStore;
+        private CampaignSaveStore SaveStore => saveStore ??=
+            new CampaignSaveStore(Path.Combine(Application.persistentDataPath, "CampaignSaves"));
+        private static bool resumeCheckpoint;
+        private string saveId;
+        private string saveName;
+        private int encounterSeed;
+        private bool checkpointAttempted;
+        private TMP_InputField saveNameInput;
+        private TMP_Text saveNameStatus;
+        private Button loadGameButton;
+        private Button newGameButton;
+        private GameObject mainTitleMenu;
+        private GameObject nameMenu;
+        private TMP_Text namedRunLabel;
+        private GameObject loadMenu;
+        private GameObject classMenu;
+        private TMP_Text loadSummary;
+        private TMP_Text loadStatus;
+        private Button loadPrevious;
+        private Button loadNext;
+        private Button loadConfirm;
+        private Button loadBack;
+        private List<CampaignCheckpoint> savedCampaigns;
+        private int selectedSave;
+
+        private void CreateSaveControls(RectTransform titlePanel, RectTransform cover)
+        {
+            classMenu = titlePanel.gameObject;
+            var main = AddPanel("Title menu", cover, new Vector2(0.32f, 0.23f), new Vector2(0.68f, 0.67f));
+            mainTitleMenu = main.gameObject;
+            newGameButton = AddButton("New game", main, 0.12f, 0.88f, OpenNameMenu, 0.55f, 0.87f);
+            loadGameButton = AddButton("Load game", main, 0.12f, 0.88f, OpenLoadMenu, 0.13f, 0.45f);
+
+            var prompt = AddPanel("Name your save", cover, new Vector2(0.25f, 0.24f), new Vector2(0.75f, 0.68f));
+            nameMenu = prompt.gameObject;
+            var nameHeading = AddText("Name heading", prompt, new Vector2(0.08f, 0.75f), new Vector2(0.92f, 0.93f));
+            nameHeading.text = "Name your save";
+            nameHeading.fontStyle = FontStyles.Bold;
+            var inputFrame = AddPanel("Save name field", prompt, new Vector2(0.10f, 0.49f), new Vector2(0.90f, 0.72f));
+            inputFrame.GetComponent<Image>().color = new Color32(40, 53, 70, 255);
+            var viewport = AddPanel("Text viewport", inputFrame, new Vector2(0.04f, 0f), new Vector2(0.96f, 1f));
+            viewport.GetComponent<Image>().enabled = false;
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            var text = AddSaveInputText("Name text", viewport);
+            var placeholder = AddSaveInputText("Name placeholder", viewport);
+            placeholder.color = new Color32(195, 207, 221, 255);
+            placeholder.text = "Save name";
+            saveNameInput = inputFrame.gameObject.AddComponent<TMP_InputField>();
+            saveNameInput.targetGraphic = inputFrame.GetComponent<Image>();
+            saveNameInput.textViewport = viewport;
+            saveNameInput.textComponent = text;
+            saveNameInput.placeholder = placeholder;
+            saveNameInput.characterLimit = CampaignSaveStore.MaxNameLength;
+            saveNameInput.lineType = TMP_InputField.LineType.SingleLine;
+
+            saveNameStatus = AddText("Save name status", prompt, new Vector2(0.10f, 0.30f), new Vector2(0.90f, 0.46f));
+            saveNameStatus.fontSizeMax = 20f;
+            saveNameStatus.color = new Color32(255, 197, 134, 255);
+            saveNameInput.onValueChanged.AddListener(_ => saveNameStatus.text = string.Empty);
+            saveNameInput.onSubmit.AddListener(_ => ConfirmSaveName());
+            AddButton("Cancel", prompt, 0.10f, 0.36f, ShowTitleMenu, 0.08f, 0.26f);
+            AddButton("Choose class", prompt, 0.42f, 0.90f, ConfirmSaveName, 0.08f, 0.26f);
+            AddButton("Back", titlePanel, 0.05f, 0.25f, OpenNameMenu, 0.04f, 0.15f);
+            namedRunLabel = AddText("New save name", titlePanel, new Vector2(0.27f, 0.04f), new Vector2(0.59f, 0.15f));
+            namedRunLabel.richText = false;
+            nameMenu.SetActive(false);
+
+            var overlay = AddPanel("Load Game Menu", cover, Vector2.zero, Vector2.one);
+            overlay.GetComponent<Image>().color = new Color32(9, 14, 24, 235);
+            loadMenu = overlay.gameObject;
+            var panel = AddPanel("Saved campaigns", overlay, new Vector2(0.20f, 0.20f), new Vector2(0.80f, 0.80f));
+            var heading = AddText("Load heading", panel, new Vector2(0.08f, 0.78f), new Vector2(0.92f, 0.95f));
+            heading.text = "Load game";
+            heading.fontStyle = FontStyles.Bold;
+            loadSummary = AddText("Saved campaign details", panel, new Vector2(0.08f, 0.41f), new Vector2(0.92f, 0.77f));
+            loadSummary.richText = false;
+            loadStatus = AddText("Load notice", panel, new Vector2(0.08f, 0.29f), new Vector2(0.92f, 0.40f));
+            loadStatus.fontSizeMax = 18f;
+            loadPrevious = AddButton("Previous", panel, 0.08f, 0.32f, () => ChangeSave(-1), 0.18f, 0.28f);
+            loadNext = AddButton("Next", panel, 0.68f, 0.92f, () => ChangeSave(1), 0.18f, 0.28f);
+            loadBack = AddButton("Back", panel, 0.08f, 0.32f, CloseLoadMenu, 0.05f, 0.15f);
+            loadConfirm = AddButton("Load board", panel, 0.40f, 0.92f, LoadSelectedSave, 0.05f, 0.15f);
+            loadMenu.SetActive(false);
+        }
+
+        private TMP_Text AddSaveInputText(string label, RectTransform viewport)
+        {
+            var text = AddText(label, viewport, Vector2.zero, Vector2.one);
+            text.enableAutoSizing = false;
+            text.fontSize = 18f;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+            text.richText = false;
+            return text;
+        }
+
+        private void ShowTitleMenu()
+        {
+            classMenu.SetActive(false);
+            nameMenu.SetActive(false);
+            mainTitleMenu.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(newGameButton.gameObject);
+        }
+
+        private void OpenNameMenu()
+        {
+            mainTitleMenu.SetActive(false);
+            classMenu.SetActive(false);
+            nameMenu.SetActive(true);
+            saveNameStatus.text = "Enter a unique name for this adventure.";
+            EventSystem.current?.SetSelectedGameObject(saveNameInput.gameObject);
+            saveNameInput.ActivateInputField();
+        }
+
+        private void ConfirmSaveName()
+        {
+            if (!nameMenu.activeSelf || !NameNewCampaign())
+                return;
+            nameMenu.SetActive(false);
+            classMenu.SetActive(true);
+            namedRunLabel.text = saveName;
+            PreviewOccupation(previewOccupation);
+            EventSystem.current?.SetSelectedGameObject(occupationChoices[(int)previewOccupation].gameObject);
+        }
+
+        private bool NameNewCampaign()
+        {
+            var saves = ReadSaves(out _, out bool inaccessible);
+            if (inaccessible)
+            {
+                saveNameStatus.text = "Couldn't open saves.";
+                return false;
+            }
+
+            string name = saveNameInput.text.Trim();
+            bool Exists(string candidate) =>
+                saves.Exists(save => string.Equals(save.name, candidate, StringComparison.OrdinalIgnoreCase));
+
+            if (name.Length == 0)
+            {
+                saveNameStatus.text = "Enter a save name.";
+                return false;
+            }
+            else if (Exists(name))
+            {
+                saveNameStatus.text = "That name already has a save.";
+                return false;
+            }
+            saveId = Guid.NewGuid().ToString("N");
+            saveName = name;
+            return true;
+        }
+
+        private List<CampaignCheckpoint> ReadSaves(out bool skippedFiles, out bool inaccessible)
+        {
+            inaccessible = false;
+            try
+            {
+                return SaveStore.List(out skippedFiles);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"Could not list campaign saves: {exception.Message}");
+                inaccessible = true;
+                skippedFiles = false;
+                return new List<CampaignCheckpoint>();
+            }
+        }
+
+        private void OpenLoadMenu()
+        {
+            savedCampaigns = ReadSaves(out bool skippedFiles, out bool inaccessible);
+            loadStatus.text = inaccessible ? "Couldn't open local saves."
+                : skippedFiles ? "Some saves couldn't be read." : string.Empty;
+            selectedSave = 0;
+            mainTitleMenu.SetActive(false);
+            loadMenu.SetActive(true);
+            ChangeSave(0);
+            EventSystem.current?.SetSelectedGameObject((loadConfirm.interactable ? loadConfirm : loadBack).gameObject);
+        }
+
+        private void ChangeSave(int offset)
+        {
+            int count = savedCampaigns.Count;
+            selectedSave = Mathf.Clamp(selectedSave + offset, 0, Mathf.Max(0, count - 1));
+            loadPrevious.interactable = selectedSave > 0;
+            loadNext.interactable = selectedSave + 1 < count;
+            loadConfirm.interactable = count > 0;
+            if (count == 0)
+            {
+                loadSummary.text = "No saved campaigns found.";
+                return;
+            }
+
+            var save = savedCampaigns[selectedSave];
+            save.TryRead(out BoardChapter board, out HeroOccupation hero, out _);
+            loadSummary.text = $"{save.name}\n{ChapterDisplayName(board)}\n" +
+                $"{HeroOccupations.Name(hero)}  ·  HP {save.health}  ·  Score {save.score:N0}\n{selectedSave + 1} of {count}";
+        }
+
+        private void CloseLoadMenu()
+        {
+            loadMenu.SetActive(false);
+            mainTitleMenu.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(loadGameButton.gameObject);
+        }
+
+        private static string ChapterScene(BoardChapter board) => board switch
+        {
+            BoardChapter.Noah => "NoahValley",
+            BoardChapter.Abraham => "AbrahamWilderness",
+            _ => "GeneratedBoardPrototype"
+        };
+
+        private static string ChapterDisplayName(BoardChapter board) => board switch
+        {
+            BoardChapter.Noah => "Noah’s Valley",
+            BoardChapter.Abraham => "Abraham — The Stolen Voice",
+            _ => "Genesis Wilderness"
+        };
+
+        private void LoadSelectedSave()
+        {
+            if (!loadMenu.activeSelf || savedCampaigns.Count == 0)
+                return;
+            var save = savedCampaigns[selectedSave];
+            if (!save.TryRead(out BoardChapter board, out HeroOccupation hero, out TreasureInventory inventory))
+                return;
+
+            nextChapterEntry = new ChapterEntry
+            {
+                Occupation = hero,
+                Health = save.health,
+                Faith = save.faith,
+                Score = save.score,
+                Inventory = inventory,
+                UsedQuestions = new HashSet<string>(save.usedQuestions, StringComparer.Ordinal),
+                SaveId = save.id,
+                SaveName = save.name,
+                EncounterSeed = save.encounterSeed,
+                Gear = new HeroGear(save.weaponUpgrade, save.armorUpgrade, save.lastUpgradeLevel)
+            };
+            resumeCheckpoint = true;
+            loadConfirm.interactable = false;
+            SceneManager.LoadScene(ChapterScene(board));
+        }
+
+        private void SaveBoardStart()
+        {
+            if (checkpointAttempted || saveId == null)
+                return;
+            checkpointAttempted = true;
+            var save = new CampaignCheckpoint
+            {
+                version = CampaignCheckpoint.CurrentVersion,
+                id = saveId,
+                name = saveName,
+                chapter = chapter.ToString(),
+                occupation = occupation.ToString(),
+                health = warriorHealth,
+                faith = warriorFaith,
+                score = run.Score,
+                encounterSeed = encounterSeed,
+                savedUtcTicks = DateTime.UtcNow.Ticks,
+                usedQuestions = usedQuestions.ToArray(),
+                weaponUpgrade = gear.Weapon,
+                armorUpgrade = gear.Armor,
+                lastUpgradeLevel = gear.LastUpgradeLevel,
+                inventory = TreasureInventory.Pool.Where(item => treasures.Count(item) > 0)
+                    .Select(item => new CampaignCheckpoint.ItemStack { item = item.ToString(), count = treasures.Count(item) })
+                    .ToArray()
+            };
+
+            try
+            {
+                SaveStore.Write(save);
+                message.text = "Saved at board start · Roll the die to begin.";
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"Could not write campaign save: {exception.Message}");
+                message.text = "Couldn’t save at this board’s start. Roll the die to begin.";
+            }
+        }
+    }
+}

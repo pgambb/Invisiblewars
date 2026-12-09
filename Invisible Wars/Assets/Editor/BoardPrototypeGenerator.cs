@@ -12,9 +12,11 @@ namespace InvisibleWars.Editor
         private const string TemplatePath = "Assets/Scenes/BoardPrototype.unity";
         private const string ScenePath = "Assets/Scenes/GeneratedBoardPrototype.unity";
         private const string NoahScenePath = "Assets/Scenes/NoahValley.unity";
+        private const string AbrahamScenePath = "Assets/Scenes/AbrahamWilderness.unity";
         private const string SpritePath = "Assets/Scenes/BoardPlaceholder.png";
         private const string TerrainPath = "Assets/Scenes/GenesisWilderness.png";
         private const string NoahTerrainPath = "Assets/Content/Resources/Story/NoahValley.png";
+        private const string AbrahamTerrainPath = "Assets/Content/Resources/Story/AbrahamWilderness.png";
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
         private const string LabelMaterialPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Outline.mat";
 
@@ -95,11 +97,66 @@ namespace InvisibleWars.Editor
             ("Support Beams", 5.10f, 0.37f, Clay, false)
         };
 
+        private static readonly (string Name, float X, float Y, Color Color, bool Labeled)[] AbrahamSpaces =
+        {
+            ("Abraham’s Camp", -7.72f, 0.45f, Gold, true),
+            ("Forked Ravine", -3.78f, 0.00f, Gold, true),
+            ("Grazing Trail", -3.54f, 0.84f, Pine, false),
+            ("Guarded Ravine", -3.43f, -0.76f, Danger, false),
+            ("Abandoned Waystation", 3.98f, 0.08f, Gold, true),
+            ("Dry Basin", 7.70f, 1.50f, Danger, true),
+            ("Tether Gate", -6.68f, 0.17f, Danger, false),
+            ("Acacia Bend", -3.13f, 1.20f, Pine, false),
+            ("Dry Wadi", -2.70f, 1.53f, Danger, false),
+            ("Shale Shelf", -2.28f, 1.82f, Stone, false),
+            ("Caravan Rest", 1.33f, 2.31f, Gold, true),
+            ("Acacia Shade", 2.42f, 1.51f, Pine, false),
+            ("Rocky Pasture", 2.89f, 1.37f, Danger, false),
+            ("Worn Hooves", 3.36f, 1.20f, Stone, false),
+            ("Ravine Exit", 3.71f, 0.73f, Pine, false),
+            ("Washout", -3.00f, -1.14f, Clay, false),
+            ("Thorn Run", -1.93f, -1.61f, Stone, false),
+            ("Narrow Pass", -1.38f, -1.81f, Danger, false),
+            ("Supply Chest", 1.95f, 2.40f, Gold, true),
+            ("Dry Fall", -0.16f, -1.85f, Danger, false),
+            ("Limestone Cut", 0.51f, -1.56f, Clay, false),
+            ("Guard Post", 1.25f, -1.32f, Danger, false),
+            ("Dust Track", 6.53f, -0.51f, Stone, false),
+            ("Watering Track", 7.24f, 0.32f, Stone, false),
+            ("Sheep Track", -5.72f, 0.67f, Pine, false),
+            ("Loose Stones", -5.23f, 0.31f, Stone, false),
+            ("Rope Debris", 4.79f, -0.96f, Clay, false),
+            ("Lone Tree", 5.67f, -1.18f, Pine, false),
+            ("Ridge Foot", 5.22f, -1.23f, Danger, false),
+            ("Blind Turn", -2.48f, -1.45f, Danger, false),
+            ("Overturned Cart", -4.76f, 0.04f, Gold, true),
+            ("Goatherd View", -1.82f, 1.63f, Pine, false),
+            ("Windbreak", -1.35f, 1.87f, Danger, false),
+            ("Wadi Crossing", -0.31f, 1.88f, Stone, false),
+            ("Water Jar Cache", 1.93f, 1.17f, Gold, true),
+            ("Broken Gate", 4.36f, -0.57f, Danger, false),
+            ("Camp Lookout", -7.18f, 0.60f, Clay, false),
+            ("Grazing Grounds", -6.18f, 0.45f, Pine, false),
+            ("Rutted Track", -4.27f, 0.23f, Clay, false),
+            ("False Directions", -0.85f, 2.13f, Danger, true),
+            ("Clouded Spring", 0.14f, 1.62f, Danger, false),
+            ("High Track", 0.58f, 1.79f, Pine, false),
+            ("Well Crossing", 1.03f, 1.48f, Gold, false),
+            ("Empty Tent", 2.12f, -0.95f, Danger, false),
+            ("False Sighting", -0.78f, -2.03f, Danger, true),
+            ("Limestone Gate", 6.10f, -0.88f, Danger, false),
+            ("Fallen Lintel", 6.92f, -0.11f, Danger, false),
+            ("Basin Rim", 7.49f, 0.79f, Danger, false),
+        };
+
         [MenuItem("Invisible Wars/Generate Prototype Board")]
         public static void Generate() => Generate(BoardChapter.Genesis);
 
         [MenuItem("Invisible Wars/Generate Noah Board")]
         public static void GenerateNoah() => Generate(BoardChapter.Noah);
+
+        [MenuItem("Invisible Wars/Generate Abraham Board")]
+        public static void GenerateAbraham() => Generate(BoardChapter.Abraham);
 
         private static void Generate(BoardChapter chapter)
         {
@@ -117,20 +174,22 @@ namespace InvisibleWars.Editor
                 throw new InvalidOperationException("Import TMP Essentials before generating the board.");
 
             bool isNoah = chapter == BoardChapter.Noah;
-            string outputScene = isNoah ? NoahScenePath : ScenePath;
-            var layout = isNoah ? NoahSpaces : Spaces;
-            var questionBank = Resources.Load<BibleQuestionBank>(isNoah ? "Noah Questions" : BibleQuestionBank.PrototypeResourceName);
+            bool isAbraham = chapter == BoardChapter.Abraham;
+            string outputScene = isAbraham ? AbrahamScenePath : isNoah ? NoahScenePath : ScenePath;
+            var layout = isAbraham ? AbrahamSpaces : isNoah ? NoahSpaces : Spaces;
+            var questionBank = Resources.Load<BibleQuestionBank>(
+                isAbraham ? "Abraham Questions" : isNoah ? "Noah Questions" : BibleQuestionBank.PrototypeResourceName);
             if (questionBank == null)
                 throw new InvalidOperationException("The prototype Bible question bank is missing.");
 
             var sprite = LoadSquareSprite();
-            var terrain = LoadTerrainSprite(isNoah ? NoahTerrainPath : TerrainPath);
+            var terrain = LoadTerrainSprite(isAbraham ? AbrahamTerrainPath : isNoah ? NoahTerrainPath : TerrainPath);
             var labelMaterial = AssetDatabase.LoadAssetAtPath<Material>(LabelMaterialPath);
             var scene = EditorSceneManager.OpenScene(TemplatePath);
-            var root = new GameObject(isNoah ? "Ark Valley Board" : "Wilderness Board").transform;
+            var root = new GameObject(isAbraham ? "Abraham Wilderness Board" : isNoah ? "Ark Valley Board" : "Wilderness Board").transform;
             var camera = Camera.main;
             camera.backgroundColor = isNoah ? new Color32(33, 27, 26, 255) : new Color32(22, 42, 36, 255);
-            DrawTerrain(root, terrain, sprite, font, labelMaterial, isNoah);
+            DrawTerrain(root, terrain, sprite, font, labelMaterial, chapter);
 
             int routes = 0;
             for (int from = 0; from < layout.Length; from++)
@@ -152,7 +211,7 @@ namespace InvisibleWars.Editor
             {
                 var (spaceName, x, y, color, labeled) = layout[i];
                 var position = new Vector2(x, y);
-                float size = labeled ? 0.52f : isNoah ? 0.25f : 0.31f;
+                float size = labeled ? (isAbraham ? 0.37f : 0.52f) : isAbraham ? 0.22f : isNoah ? 0.25f : 0.31f;
                 var edge = PlaceSprite(spaceName + " Edge", root, sprite, position,
                     Vector2.one * (size + 0.09f), TrailEdge, 1);
                 markers[i] = PlaceSprite(spaceName, root, sprite, position, Vector2.one * size, color, 2);
@@ -162,7 +221,9 @@ namespace InvisibleWars.Editor
                     {
                         BoardSpace.Boss => 0.90f,
                         BoardSpace.StreamCache => 0.43f,
-                        BoardSpace.Treasure when isNoah => 0.46f,
+                        BoardSpace.Treasure when isNoah || isAbraham => 0.46f,
+                        BoardSpace.Inn when isAbraham => -0.45f,
+                        BoardSpace.FirstLie when isAbraham => 0.53f,
                         _ => -0.49f
                     };
                     AddLabel(spaceName, root, sprite, font, labelMaterial, position + new Vector2(0f, offset), 2.75f);
@@ -191,12 +252,17 @@ namespace InvisibleWars.Editor
             Debug.Log($"Generated {outputScene} with {layout.Length} spaces and {routes} connections.");
         }
 
-        private static void DrawTerrain(Transform root, Sprite terrain, Sprite square, TMP_FontAsset font, Material labelMaterial, bool isNoah)
+        private static void DrawTerrain(Transform root, Sprite terrain, Sprite square, TMP_FontAsset font, Material labelMaterial, BoardChapter chapter)
         {
             var size = terrain.bounds.size;
             var scale = new Vector2(18f / size.x, 10.125f / size.y);
-            PlaceSprite(isNoah ? "Illustrated Ark Valley" : "Illustrated Wilderness", root, terrain, Vector2.zero, scale, Color.white, -4);
-            if (isNoah)
+            PlaceSprite("Illustrated Board Terrain", root, terrain, Vector2.zero, scale, Color.white, -4);
+            if (chapter == BoardChapter.Abraham)
+            {
+                AddLabel("Abraham · The Promised Son", root, square, font, labelMaterial, new Vector2(-5.45f, 3.97f), 3.8f);
+                return;
+            }
+            if (chapter == BoardChapter.Noah)
             {
                 AddLabel("Noah’s Valley", root, square, font, labelMaterial, new Vector2(-6.18f, 4.03f), 4.2f);
                 AddLabel("Timber Yard", root, square, font, labelMaterial, new Vector2(-5.96f, 2.35f), 3.1f);

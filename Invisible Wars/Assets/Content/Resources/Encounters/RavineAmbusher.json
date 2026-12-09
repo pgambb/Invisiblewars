@@ -1,0 +1,9 @@
+{
+  "displayName": "Ravine Ambusher",
+  "health": 14,
+  "taunts": [
+    "You should have gone back when we told you.",
+    "The others are waiting by the water. I only need to keep you here."
+  ],
+  "portrait": "Encounters/RavineAmbusherPortrait"
+}

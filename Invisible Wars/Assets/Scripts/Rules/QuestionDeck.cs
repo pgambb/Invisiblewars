@@ -42,17 +42,19 @@ namespace InvisibleWars
             (remaining.TryGetValue(difficulty, out var tier) ? tier.Count(question => !used.Contains(question.Id)) : 0)
             + (reserve?.CountAt(difficulty) ?? 0);
 
-        public BibleQuestion Draw(QuestionDifficulty difficulty)
+        public BibleQuestion Draw(QuestionDifficulty difficulty, bool expandedOnly = false)
         {
             if (!remaining.TryGetValue(difficulty, out var tier))
-                return reserve?.Draw(difficulty);
+                return reserve?.Draw(difficulty, expandedOnly);
 
             tier.RemoveAll(question => used.Contains(question.Id));
             if (tier.Count == 0)
-                return reserve?.Draw(difficulty);
-            int index = random.Next(tier.Count);
-            BibleQuestion question = tier[index];
-            tier.RemoveAt(index);
+                return reserve?.Draw(difficulty, expandedOnly);
+            var pool = expandedOnly ? tier.Where(q => q.Choices.Count == TriviaAttempt.ExpandedChoiceCount).ToList() : tier;
+            if (pool.Count == 0)
+                return reserve?.Draw(difficulty, expandedOnly);
+            BibleQuestion question = pool[random.Next(pool.Count)];
+            tier.Remove(question);
             used.Add(question.Id);
             return question;
         }

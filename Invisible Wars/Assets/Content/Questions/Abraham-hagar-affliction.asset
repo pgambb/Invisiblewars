@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-hagar-affliction
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.hagar-affliction'
+  prompt: 'Why did the angel tell Hagar to name her son Ishmael?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'The Lord had heard her affliction'
+  - id: distractor-1
+    text: 'She had found a royal household'
+  - id: distractor-2
+    text: 'Abram had returned from battle'
+  - id: distractor-3
+    text: 'A covenant was made at Beersheba'
+  - id: distractor-4
+    text: 'Her son would be born at Gerar'
+  - id: distractor-5
+    text: 'She had been brought out of Egypt by a king'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 16:11'
+  translation: KJV
+  explanation: 'The angel tied the name to the Lord hearing what Hagar had suffered.'
+  review: 1

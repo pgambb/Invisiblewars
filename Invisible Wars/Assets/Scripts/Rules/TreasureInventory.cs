@@ -21,6 +21,8 @@ namespace InvisibleWars
         public const int MobDropChance = 40;
         private readonly int[] counts = new int[Pool.Length];
 
+        public int UniqueCount => Array.FindAll(counts, count => count > 0).Length;
+
         public TreasureInventory Copy()
         {
             var inventory = new TreasureInventory();
@@ -31,9 +33,18 @@ namespace InvisibleWars
         public bool TryAdd(Treasure item)
         {
             if (Count(item) >= StackLimit(item) ||
-                (Count(item) == 0 && Array.FindAll(counts, count => count > 0).Length >= MaxUnique))
+                (Count(item) == 0 && UniqueCount >= MaxUnique))
                 return false;
             counts[(int)item]++;
+            return true;
+        }
+
+        internal bool TryRestoreStack(Treasure item, int count)
+        {
+            if (count <= 0 || count > StackLimit(item) || Count(item) != 0 ||
+                UniqueCount >= MaxUnique)
+                return false;
+            counts[(int)item] = count;
             return true;
         }
 
@@ -86,7 +97,7 @@ namespace InvisibleWars
         public static string Label(Treasure item) => Name(item) + " · " + (item switch
         {
             Treasure.BronzeSerpent => "Cure Poisoned",
-            Treasure.JordanStone => "Clear difficulty locks",
+            Treasure.JordanStone => "Clear difficulty locks or automatically prevent one trail deception",
             Treasure.OilAndWine => "Recover 3 HP",
             Treasure.MannaJar => "Recover 2 Faith",
             Treasure.SmoothStone => "+2 damage on next correct answer",

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-king-of-gerar
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.king-of-gerar'
+  prompt: 'Who was king of Gerar when Abraham sojourned there?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'Abimelech'
+  - id: distractor-1
+    text: 'Melchizedek'
+  - id: distractor-2
+    text: 'Chedorlaomer'
+  - id: distractor-3
+    text: 'Amraphel'
+  - id: distractor-4
+    text: 'Pharaoh'
+  - id: distractor-5
+    text: 'Nimrod'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 20:2-3'
+  translation: KJV
+  explanation: 'Genesis identifies Abimelech as the king of Gerar.'
+  review: 1

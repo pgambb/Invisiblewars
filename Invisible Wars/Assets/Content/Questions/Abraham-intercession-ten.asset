@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-intercession-ten
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.intercession-ten'
+  prompt: 'What was the smallest number of righteous people Abraham named in his appeal about Sodom?'
+  difficulty: 2
+  choices:
+  - id: correct
+    text: 'Ten'
+  - id: distractor-1
+    text: 'Five'
+  - id: distractor-2
+    text: 'Fifteen'
+  - id: distractor-3
+    text: 'Twenty'
+  - id: distractor-4
+    text: 'Thirty'
+  - id: distractor-5
+    text: 'Fifty'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 18:32'
+  translation: KJV
+  explanation: 'The dialogue ends with the Lord agreeing to spare the place for ten righteous people.'
+  review: 1

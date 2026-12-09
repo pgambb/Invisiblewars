@@ -74,7 +74,7 @@ namespace InvisibleWars
                 return;
             bool atTitle = occupationBackdrop != null && occupationBackdrop.activeSelf;
             exitMessage.text = atTitle ? string.Empty
-                : "Returning to the title or quitting ends the current run.";
+                : "Loading a save resumes at the last saved board start.";
             titleButton.gameObject.SetActive(!atTitle);
             SetExitNavigation(resumeButton, quitButton, atTitle ? quitButton : titleButton);
             SetExitNavigation(quitButton, atTitle ? resumeButton : titleButton, resumeButton);

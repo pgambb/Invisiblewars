@@ -41,6 +41,9 @@ def voice(kind, time, duration, hz, noise):
         return envelope * min(1.0, time / 0.06) * (sin(phase) + 0.17 * sin(3 * phase))
     if kind == "bass":
         return envelope * exp(-2.2 * time) * (sin(phase) + 0.19 * sin(2 * phase))
+    if kind == "brass":
+        return envelope * exp(-0.9 * time) * (
+            0.71 * sin(phase) + 0.28 * sin(2 * phase) + 0.19 * sin(3 * phase) + 0.11 * sin(5 * phase))
     if kind == "kick":
         return min(1.0, time / 0.003) * exp(-28 * time) * sin(TAU * (45 * time + 3.0 * (1 - exp(-30 * time))))
     if kind == "snare":
@@ -48,7 +51,7 @@ def voice(kind, time, duration, hz, noise):
     return min(1.0, time / 0.002) * exp(-73 * time) * noise
 
 
-def render_music(name, bpm, chords, phrases, battle):
+def render_music(name, bpm, chords, phrases, battle, boss=False):
     beat = 60 / bpm
     loop_samples = round(16 * 4 * beat * RATE)
     left = array("f", [0.0]) * loop_samples
@@ -74,7 +77,19 @@ def render_music(name, bpm, chords, phrases, battle):
     for bar in range(16):
         start = bar * 4
         chord = chords[bar % len(chords)]
-        if battle:
+        if boss:
+            for step in range(16):
+                degree = (0, 0, 0, 0, 2, 0, 1, 0)[step % 8]
+                note("bass", start + step * 0.25, 0.24, chord[degree] - 12, 0.29 if step % 4 == 0 else 0.17)
+                note("hat", start + step * 0.25, 0.20, 36, 0.095 if step % 2 == 0 else 0.047, 0.36)
+            for offset in (0, 0.75, 1.5, 2, 2.75, 3.5):
+                note("kick", start + offset, 0.34, 36, 0.42)
+            for offset in ((1, 3, 3.5, 3.75) if bar % 4 == 3 else (1, 3)):
+                note("snare", start + offset, 0.32, 36, 0.24, 0.11)
+            for offset in (0, 1.5, 2.75):
+                for pitch in chord:
+                    note("brass", start + offset, 0.58, pitch, 0.11, -0.24)
+        elif battle:
             for step, offset in enumerate((0, 0, 0, 0, 2, 0, 1, 2)):
                 note("bass", start + step * 0.5, 0.42, chord[offset] - 12, 0.25 if step % 2 == 0 else 0.17)
             for offset in (0, 1.5, 2.5):
@@ -95,7 +110,8 @@ def render_music(name, bpm, chords, phrases, battle):
                 note("hat", start + 2, 0.18, 36, 0.047, 0.35)
 
         for offset, pitch, length in phrases[bar % 8]:
-            note("reed" if not battle else "pluck", start + offset, length, pitch, 0.15 if battle else 0.12, 0.23, True)
+            lead = "brass" if boss else "pluck" if battle else "reed"
+            note(lead, start + offset, length, pitch, 0.20 if boss else 0.15 if battle else 0.12, 0.23, True)
 
     output(name, (left, right), 0.84)
 
@@ -145,6 +161,23 @@ def outcomes_and_dice():
            (0.28 * n + 0.28 * sin(TAU * 215 * t) + 0.11 * sin(TAU * 510 * t)))
 
 
+def boss_theme():
+    DESTINATION.mkdir(parents=True, exist_ok=True)
+    render_music(
+        "BossAssault", 162,
+        [(45, 48, 52), (41, 45, 48), (43, 46, 50), (40, 44, 47)],
+        [
+            [(0, 69, 0.65), (0.75, 72, 0.5), (1.5, 76, 0.85), (2.75, 77, 0.65)],
+            [(0, 76, 0.5), (0.75, 72, 0.65), (1.75, 69, 0.4), (2.5, 65, 0.8)],
+            [(0, 67, 0.65), (0.75, 70, 0.55), (1.5, 74, 0.9), (2.75, 77, 0.7)],
+            [(0, 76, 0.75), (1, 71, 0.5), (1.75, 68, 0.8), (3, 64, 0.45)],
+            [(0, 69, 0.5), (0.75, 76, 0.65), (1.5, 81, 1.05), (3, 79, 0.6)],
+            [(0, 77, 0.7), (1, 72, 0.6), (2.25, 69, 0.55), (3, 72, 0.6)],
+            [(0, 74, 0.5), (0.75, 77, 0.55), (1.5, 82, 0.85), (3, 77, 0.65)],
+            [(0, 76, 0.5), (0.75, 71, 0.6), (1.5, 68, 0.85), (2.75, 71, 0.65)],
+        ], True, boss=True)
+
+
 def main():
     DESTINATION.mkdir(parents=True, exist_ok=True)
     render_music(
@@ -186,10 +219,13 @@ def main():
     effect("GuardImpact", 0.23, lambda t, n: min(1, t / 0.005) * exp(-18 * t) *
            (0.30 * sin(TAU * 711 * t) + 0.17 * sin(TAU * 1063 * t) + 0.13 * n))
     outcomes_and_dice()
+    boss_theme()
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--outcomes"]:
         outcomes_and_dice()
+    elif sys.argv[1:] == ["--boss"]:
+        boss_theme()
     else:
         main()

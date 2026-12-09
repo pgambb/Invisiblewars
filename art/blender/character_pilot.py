@@ -40,9 +40,15 @@ NOAH_ROLES = {
     "BoardScaffoldWrecker": ("ScaffoldWrecker", "mallet", (70, 78, 49), (98, 82, 53), (177, 126, 62)),
     "BoardOverseer": ("Overseer", "staff", (111, 40, 48), (115, 66, 45), (181, 140, 68)),
 }
+ABRAHAM_ROLES = {
+    "BoardFalseGuide": ("FalseGuide", "staff", (91, 71, 42), (91, 77, 60), (179, 137, 77)),
+    "BoardCampInfiltrator": ("CampInfiltrator", "knife", (93, 65, 86), (81, 58, 78), (146, 103, 86)),
+    "BoardRavineAmbusher": ("RavineAmbusher", "axe", (108, 74, 46), (93, 80, 62), (160, 115, 67)),
+    "BoardAbrahamDisguise": ("AbrahamDisguise", "staff", (151, 117, 80), (141, 120, 92), (179, 129, 76)),
+}
 
 
-def build(art, fallen, board_only=False, fall_only=False, role=None, cinder=False):
+def build(art, fallen, board_only=False, fall_only=False, role=None, cinder=False, witness=False):
     scene = art.clear_scene()
     scene.view_settings.view_transform = "Standard"
     shading = scene.display.shading
@@ -63,16 +69,23 @@ def build(art, fallen, board_only=False, fall_only=False, role=None, cinder=Fals
     cloth = paint("Wine cloth" if fallen else "Petrol cloth", (61, 13, 32) if fallen else (8, 65, 64))
     leather = paint("Straps", (37, 13, 20) if fallen else (40, 23, 16))
     face = paint("Ash mask" if fallen else "Face", (67, 40, 58) if fallen else (147, 69, 36))
-    period_worker = role in NOAH_ROLES
-    enemy = period_worker or role in ("BoardWarrior", "BoardBowman", "BoardProphet", "BoardThug")
+    period_worker = role in NOAH_ROLES or role in ABRAHAM_ROLES
+    enemy = (period_worker and role != "BoardAbrahamDisguise") or role in ("BoardWarrior", "BoardBowman", "BoardProphet", "BoardThug")
     weapon_kind = "demolition" if cinder else "sword"
     if cinder:
         armor = paint("Scorched iron", (33, 17, 18))
         edge = paint("Oxidized iron", (114, 49, 24))
         cloth = paint("Charred mantle", (58, 21, 10))
         gold = paint("Hot seams", (242, 69, 17))
+    if witness:
+        armor = paint("Mirror-gray iron", (66, 60, 81))
+        edge = paint("Pale cracked mask", (156, 143, 111))
+        cloth = paint("Folded violet mantle", (66, 33, 85))
+        gold = paint("Broken silver light", (162, 142, 190))
+        light = paint("Fissure glow", (180, 115, 240))
     if role:
-        model_name, weapon_kind, fabric_rgb, armor_rgb, trim_rgb = (NOAH_ROLES if period_worker else ROLES)[role]
+        roster = ABRAHAM_ROLES if role in ABRAHAM_ROLES else NOAH_ROLES if period_worker else ROLES
+        model_name, weapon_kind, fabric_rgb, armor_rgb, trim_rgb = roster[role]
         cloth = paint("Dyed cloth", fabric_rgb)
         armor = paint("Equipment", armor_rgb)
         edge = paint("Shoulder and hem", tuple(min(c + 29, 255) for c in armor_rgb))
@@ -82,7 +95,7 @@ def build(art, fallen, board_only=False, fall_only=False, role=None, cinder=Fals
         if period_worker:
             complexions = ((116, 62, 36), (149, 89, 52), (186, 117, 65),
                            (119, 64, 37), (151, 96, 55), (177, 103, 59))
-            face = paint("Worksite complexion", complexions[list(NOAH_ROLES).index(role)])
+            face = paint("Period complexion", complexions[list(roster).index(role)])
 
     body = art.pivot("Fighter root", (0, 0, 0))
     if period_worker:
@@ -174,12 +187,12 @@ def build(art, fallen, board_only=False, fall_only=False, role=None, cinder=Fals
         block("Linen head wrap", (0, 0.01, 0.30), (0.48, 0.45, 0.20), cloth if weapon_kind == "torch" else edge, head, 0.07)
         block("Head wrap band", (0, -0.208, 0.265), (0.44, 0.06, 0.07), armor, head)
         for side in (-1, 1):
-            block("Possessed eyes", (side * 0.087, -0.207, 0.169), (0.063, 0.038, 0.028), light, head, 0)
+            block("Eyes", (side * 0.087, -0.207, 0.169), (0.063, 0.038, 0.028), light if enemy else ink, head, 0)
             if weapon_kind == "torch":
                 block("Soot", (side * 0.115, -0.202, 0.103), (0.11, 0.032, 0.047), ink, head, 0.014)
         if weapon_kind in ("axe", "staff", "mallet"):
             shape("Beard", [(-0.17, 0.11), (0.16, 0.11), (0.17, -0.01),
-                  (0.04, -0.13), (-0.13, -0.038)], -0.194, 0.066, leather, head)
+                  (0.04, -0.13), (-0.13, -0.038)], -0.194, 0.066, edge if not enemy else leather, head)
     elif role and weapon_kind != "sword":
         if weapon_kind in ("bow", "scepter", "staff"):
             shape("Tailored hood", [(-0.27, 0.06), (-0.27, 0.32), (-0.13, 0.48), (0.11, 0.48),
@@ -345,7 +358,8 @@ def build(art, fallen, board_only=False, fall_only=False, role=None, cinder=Fals
     cam = art.camera(scene, (4.3, -8.3, 3.5), (0.16 if fallen else 0, 0, 1.28),
                      5.9 if cinder else 5.45 if fallen else 4.27 if period_worker else 3.96 if role else 3.48)
     walking_prefix = role or "BoardHero"
-    boss_prefix = "Cinder" if cinder else "Angel"
+    boss_prefix = "FalseWitness" if witness else "Cinder" if cinder else "Angel"
+    boss_name = "FalseWitness" if witness else "CinderHerald" if cinder else "FallenAngel"
     attack_name = boss_prefix + "Swing" if fallen else role + ("Attack" if enemy else "Swing") if role else "Swing"
     guard_name = role + "Guard" if role else "Shield"
     actions = {
@@ -445,7 +459,7 @@ def build(art, fallen, board_only=False, fall_only=False, role=None, cinder=Fals
     scene.render.resolution_x = scene.render.resolution_y = 160
     scene.frame_set(1)
     if not board_only and not fall_only:
-        art.save("CinderHerald" if cinder else "FallenAngel" if fallen else model_name if role else "FutureWarrior")
+        art.save(boss_name if fallen else model_name if role else "FutureWarrior")
     if not board_only:
         for name, frames in clips.items():
             if name == walking_prefix + "Walk" or (fall_only and name != fall_name):
@@ -460,7 +474,7 @@ def build(art, fallen, board_only=False, fall_only=False, role=None, cinder=Fals
     if weapon_kind == "torch":
         cam.location += cam.rotation_euler.to_matrix() @ Vector((0, 0.20, 0))
     if fallen:
-        art.render(scene, "BoardCinderHerald" if cinder else "BoardFallenAngel", 1)
+        art.render(scene, "Board" + boss_name, 1)
     else:
         art.render(scene, walking_prefix + ("" if enemy else "Idle"), 1)
         for index, frame in enumerate(clips[walking_prefix + "Walk"]):
@@ -473,11 +487,11 @@ def build(art, fallen, board_only=False, fall_only=False, role=None, cinder=Fals
     art.camera(scene, (3.1, -8.8, 2.85), (0, 0, 1.58 if period_worker else 1.89),
                2.82 if period_worker else 2.48 if fallen else 1.95)
     folder = art.UNITY.parent / "Encounters" if fallen or enemy else art.UNITY
-    name = ("CinderHerald" if cinder else "FallenAngel" if fallen else model_name if role else "FutureWarrior") + "Portrait"
+    name = (boss_name if fallen else model_name if role else "FutureWarrior") + "Portrait"
     art.render(scene, name, 1, folder)
 
 
-def release_art(art, noah=False):
+def release_art(art, noah=False, abraham=False):
     """Render the period clothing and the shadow released from a possessed human."""
     civilians = (
         ("BoardWarrior", "Field worker", (0.29, 0.14, 0.075), (0.77, 0.47, 0.26)),
@@ -485,10 +499,11 @@ def release_art(art, noah=False):
         ("BoardProphet", "Farmer", (0.44, 0.26, 0.12), (0.79, 0.52, 0.31)),
         ("BoardThug", "Herdsman", (0.31, 0.22, 0.19), (0.60, 0.33, 0.20)),
     )
-    if noah:
+    if noah or abraham:
+        roster = NOAH_ROLES if noah else {key: value for key, value in ABRAHAM_ROLES.items() if key != "BoardAbrahamDisguise"}
         civilians = tuple((prefix, data[0], tuple(value / 255 for value in data[2]),
                            (0.62 + index * 0.027, 0.35 + index * 0.025, 0.21 + index * 0.021))
-                          for index, (prefix, data) in enumerate(NOAH_ROLES.items()))
+                          for index, (prefix, data) in enumerate(roster.items()))
     for prefix, name, fabric, complexion in civilians:
         scene = art.clear_scene()
         scene.view_settings.view_transform = "Standard"
@@ -532,7 +547,7 @@ def release_art(art, noah=False):
         art.camera(scene, (4.3, -8.3, 3.5), (0, 0, 1.28), 3.96)
         art.render(scene, prefix + "Freed", 1)
 
-    if noah:
+    if noah or abraham:
         return
     scene = art.clear_scene()
     scene.view_settings.view_transform = "Standard"

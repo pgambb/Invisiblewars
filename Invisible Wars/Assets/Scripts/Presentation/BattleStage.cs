@@ -22,6 +22,7 @@ namespace InvisibleWars
         private RawImage heroAura;
         private RawImage departingSpirit;
         private Texture2D freedVillager;
+        private Texture2D borrowedFace;
         private Material auraMaterial;
         private Image[] chargeSparks;
         private Color auraColor;
@@ -161,7 +162,7 @@ namespace InvisibleWars
             }
             else
             {
-                string bossArt = chapter == BoardChapter.Noah ? "Cinder" : "Angel";
+                string bossArt = chapter == BoardChapter.Abraham ? "FalseWitness" : chapter == BoardChapter.Noah ? "Cinder" : "Angel";
                 enemySwing = PrototypeArt.ReadFrames(bossArt + "Swing", 6);
                 enemyFall = PrototypeArt.ReadFrames(bossArt + "Fall", 6);
                 enemyHit = PrototypeArt.ReadFrames(bossArt + "Hit", 3);
@@ -169,17 +170,21 @@ namespace InvisibleWars
                 enemyIdle = enemySwing[0];
             }
             enemyIsRanged = enemyType == BasicEnemy.Bowman;
-            var backdrop = chapter == BoardChapter.Noah
+            borrowedFace = chapter == BoardChapter.Abraham && !enemyType.HasValue
+                ? PrototypeArt.ReadTexture("BoardAbrahamDisguiseIdle") : null;
+            var backdrop = chapter == BoardChapter.Abraham
+                ? Resources.Load<Texture2D>(enemyType.HasValue ? "Story/AbrahamWilderness" : "Story/AbrahamBasin")
+                : chapter == BoardChapter.Noah
                 ? Resources.Load<Texture2D>(space is BoardSpace.Rejoin or BoardSpace.SupportBeams or BoardSpace.RopeStacks
                     or BoardSpace.ToolShed or BoardSpace.RidgePath or BoardSpace.StandingStone or BoardSpace.Boss
                     ? "Story/NoahForecourt" : "Story/NoahValley")
                 : PrototypeArt.ReadTexture(BackdropFor(enemyType.HasValue ? space : BoardSpace.Boss));
             SetTexture(background, backdrop);
-            bool isNoah = chapter == BoardChapter.Noah;
-            background.color = isNoah ? new Color32(177, 174, 171, 255) : new Color32(98, 117, 130, 255);
-            heroCardArt.color = new Color32(26, 50, 53, isNoah ? (byte)188 : (byte)255);
-            enemyCardArt.color = new Color32(54, 38, 48, isNoah ? (byte)155 : (byte)255);
-            enemy.rectTransform.localScale = Vector3.one * (isNoah && !enemyType.HasValue ? 1.20f : 1f);
+            bool scenicCards = chapter != BoardChapter.Genesis;
+            background.color = scenicCards ? new Color32(177, 174, 171, 255) : new Color32(98, 117, 130, 255);
+            heroCardArt.color = new Color32(26, 50, 53, scenicCards ? (byte)188 : (byte)255);
+            enemyCardArt.color = new Color32(54, 38, 48, scenicCards ? (byte)155 : (byte)255);
+            enemy.rectTransform.localScale = Vector3.one * (scenicCards && !enemyType.HasValue ? 1.20f : 1f);
             SetTexture(hero, heroIdle);
             SetTexture(enemy, enemyIdle);
             hero.color = enemy.color = Color.white;
@@ -317,7 +322,8 @@ namespace InvisibleWars
             bool impactShown = false;
             for (float elapsed = 0f; elapsed < swingSeconds; elapsed += Time.unscaledDeltaTime)
             {
-                attacker.texture = FrameAt(attacks, elapsed) ?? (playerAttacks ? heroIdle : enemyIdle);
+                attacker.texture = !playerAttacks && special == FearSpecial.BorrowedFace && borrowedFace != null && elapsed < impactTime
+                    ? borrowedFace : FrameAt(attacks, elapsed) ?? (playerAttacks ? heroIdle : enemyIdle);
                 if (!attackHeard && elapsed >= attackCueTime)
                 {
                     sound.PlayAttack(playerAttacks, heroOccupation, opponent);

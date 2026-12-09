@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-abram-new-name
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.abram-new-name'
+  prompt: 'What new name did God give Abram?'
+  difficulty: 0
+  choices:
+  - id: correct
+    text: 'Abraham'
+  - id: distractor-1
+    text: 'Israel'
+  - id: distractor-2
+    text: 'Isaac'
+  - id: distractor-3
+    text: 'Ishmael'
+  - id: distractor-4
+    text: 'Melchizedek'
+  - id: distractor-5
+    text: 'Eliezer'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 17:5'
+  translation: KJV
+  explanation: 'God renamed Abram Abraham when speaking of the nations that would come from him.'
+  review: 1

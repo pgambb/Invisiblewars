@@ -78,7 +78,7 @@ Fictional dialogue must not be presented as biblical teaching.
 3. **Genesis.** The hero arrives after Cain has killed Abel. The Fallen Angel plots another act of violence against Adam and Eve before their family can continue. His servants scout the valley through the people they possess. One learns the fords through a shepherd, another uses a farmer's voice to lure Adam to the ridge, and another brings a future weapon through the gate. The hero frees those encountered on the way to the ridge.
 4. **Beyond the Ridge.** The ambush fails after the boss battle. The people the hero freed return to their homes. Abel's family still mourns, and the gate signals that another servant has crossed.
 
-The title and class selection lead straight into an illustrated, scrolling prologue with pause, advance, and skip controls. The boss victory opens the closing scene. The opening and ending text live in `Assets/Content/Resources/Story/Genesis.json`. Enemy portraits and mission-specific dialogue are in the encounter resources.
+The title screen offers **New game** and **Load game**. A new game asks for a unique save name before class selection. Class selection leads into an illustrated, scrolling prologue with pause, advance, and skip controls. The boss victory opens the closing scene. The opening and ending text live in `Assets/Content/Resources/Story/Genesis.json`. Enemy portraits and mission-specific dialogue are in the encounter resources.
 
 <details>
 <summary>Opening illustration prompts</summary>
@@ -119,6 +119,31 @@ The Noah deck has 102 questions, including 24 additional Medium and 24 additiona
 
 The built-in ImageGen illustrations live in `Assets/Content/Resources/Story/`. The `NoahValley` brief uses a 16-bit-style panorama with the ark looming over traversable ground, timber heaps, pitch vessels, a stream, and a small lumber fire. The `NoahForecourt` brief uses a wide ground-level arena with the ark's open side entrance and ramp above the fighters, with broken carts, smoke, and small embers at the edges.
 
+### Third adventure — Abraham, The Promised Son
+
+The 48-space board takes place near a fictional encampment around Gerar before Isaac's birth. In **The Stolen Voice**, a fallen angel borrows Abraham's face and voice to persuade Sarah to leave before dawn. Abraham stays with the household while the hero follows the escort. Witnesses in the camp and grazing grounds, a water jar at an overturned cart, and restraints at an abandoned waystation lead to the dry basin. The long route offers rest and supplies, while the guarded ravine offers a shorter approach. False Guides, Camp Infiltrators, and Ravine Ambushers are freed when the possessing spirits are expelled.
+
+The False Witness reveals himself when he denies the promised son in front of Sarah. In the current playtest, his Fear moves scramble the next question, shorten the next timer, add damage with Accusing Voice, briefly restore his false appearance, and add two wrong answers through False Testimony. False Testimony costs 4 Fear and is also available to some False Guides. As elsewhere, an armed special spends Fear on a miss or timeout. False Testimony then prefers an unused six-choice card at the selected tier. Each enemy's Fear activation chance starts 10 percentage points higher on board 3 and remains subject to the existing cap.
+
+Two deception spaces can send the hero back 1d6 spaces along the route they actually walked. The effect triggers on an exact landing and each deception can resolve once per board. A Jordan Memorial Stone is used automatically if carried. Retracing itself skips landing events.
+
+The 56 new Abraham cards cover Genesis 12–21 and have two additional reviewed distractors for False Testimony. The chapter revisits earlier Genesis questions approximately 30% of the time when available, including Creation, Cain and Abel, Noah's descendants, and Babel. Questions already used in the campaign stay unavailable. The rest quiz at the waystation can draw from the campaign-wide pool. [Genesis 10–11, KJV](https://www.biblegateway.com/passage/?search=Genesis%2010-11&version=KJV) [Genesis 12–16, KJV](https://www.biblegateway.com/passage/?search=Genesis%2012-16&version=KJV) [Genesis 19–21, KJV](https://www.biblegateway.com/passage/?search=Genesis%2019-21&version=KJV)
+
+The fictional ending reunites Sarah and Abraham. A separate Scripture page summarizes Genesis 21:1–3 and gives God credit for fulfilling his promise. Sarah's departure, the impersonation, and the ambush are fictional and precede Isaac's birth. The Genesis 21 episode in which Hagar is sent away happens after Isaac's birth. Mount Moriah is reserved for a later board. [Genesis 21:1–14, KJV](https://www.biblegateway.com/passage/?search=Genesis%2021%3A1-14&version=KJV)
+
+Built-in ImageGen briefs and assets under `Assets/Content/Resources/Story/` include a sunlit limestone board with tents, scrub, an overturned cart, and a dry wadi in `AbrahamWilderness.png`, an open boss arena in `AbrahamBasin.png`, and the moment Sarah sees the cracked disguise in `AbrahamReveal.png`.
+
+### Hero progression
+
+The five-board campaign is the progression target. The current build has three playable boards. Score thresholds for levels 2, 3, and 4 are **5,500**, **14,500**, and **28,500**. These are playtest targets, with level 4 intended to be reached by board 5 on a typical successful run. Heroes gain the same amount of current HP and maximum HP when they level up. The Future Warrior gains 4 per level, the Archaeologist gains 3, the Bible Scholar gains 2, and the Minister gains 1.
+
+| Occupation | Level 3 ability | Limit |
+| --- | --- | --- |
+| Future Warrior | Lay on Hands immediately restores up to 4 HP for 4 Faith. | Once per board |
+| Minister | Blessed grants 4 temporary HP for 4 Faith. Incoming damage removes temporary HP first. Any remaining temporary HP is cleared at the end of the fight. | Once per enemy |
+| Bible Scholar | Discernment II costs 4 Faith and leaves the correct answer plus one distractor on the next question. | Once per enemy |
+| Archaeologist | Summon Treasure generates one random treasure for 4 Faith and uses the normal pouch capacity rules. | Once per board |
+
 ## 4. Version 1 scope
 
 Included:
@@ -156,6 +181,7 @@ Not included in the initial release:
 - Stepping onto a roaming patrol's square ends the roll and immediately starts combat, even with moves left.
 - After each valid hero roll, every active patrol chooses a new unoccupied square anywhere on the board. The hero's square, the Fallen Angel's square, squares already held by living enemies, and destinations assigned to another patrol are unavailable. Patrols can cross between trails before the hero moves.
 - Other spaces provide treasure, rest, or story events.
+- The board HUD shows the latest named landmark the hero passed or landed on. A single label keeps dense routes readable.
 - Encounters can contain more than one enemy.
 - The last square always contains a fallen-angel boss.
 - Reaching the final square stops movement and immediately starts the fallen angel's trivia battle, even when the hero has moves left.
@@ -404,11 +430,19 @@ spent raises the special-ability activation chance by 2 percentage points
 for all enemies on that map. Both the shared pool and the accumulated bonus
 reset when the map changes.
 
+### Environmental Fear (future proposal)
+
+At a proposed map Fear threshold, a movement roll could have a chance to
+halve the result, with halves rounded up, or force combat with the first
+enemy on the chosen route. A treasure could clear the active effect or
+reduce the Fear driving it. Thresholds, activation odds, and treasure timing
+are open for playtesting.
+
 ### Established Fear timing
 
 - A successful activation roll readies a special for that enemy. Readying it spends no Fear.
-- A correct answer leaves the special ready if the enemy survives. Defeating the enemy discards its ready special with no Fear spent.
-- A wrong answer or a timeout triggers the ready special and spends its Fear cost once. A timeout follows the same damage, defense, and Fear rules as a wrong answer.
+- A correct answer cancels the readied special and reports that the hero avoided it. The enemy spends no Fear. Later questions run a fresh activation check, with other available moves taking priority before a skipped move can return.
+- A wrong answer or timeout triggers the readied special and spends its Fear cost once if the move works. A cloak that prevents the move leaves the enemy's Fear unspent. A timeout follows the same damage, defense, and Fear rules as a wrong answer.
 - Apply any immediate damage modifier before offering a reactive defense. The miss triggers the special even when a defense absorbs the resulting damage. Effects that change a timer, choice order, or difficulty apply to a later question because the miss that paid for them has already resolved.
 
 ### Approved enemy levels and Fear odds
@@ -532,7 +566,7 @@ To finalize:
 
 ### Chest and enemy drops
 
-Each chest independently draws one item from the pool. Defeating a regular enemy also has a 40% playtest chance of dropping an item from the enemy drop pool. A later chest or encounter can award the same item again. Each copy is used once. The pouch holds up to three item types, four Hedge of Protection copies, and one Safe Passage. When a new item type would exceed the limit, choose a full stack to discard for it or pass on the offer. An extra copy of a capped stack is left behind. An item stays in the pouch if its effect is unavailable.
+A chest or regular-enemy victory can offer a gear upgrade when the hero is eligible. Otherwise each chest draws one item from the pool, and regular victories have a 40% playtest chance to drop a consumable. An item drop shows a burst over the hero on the board and an acknowledgement before play resumes. The pouch displays the current number of unique item types. A later chest or encounter can award the same item again. Each copy is used once. The pouch holds up to three item types, four Hedge of Protection copies, and one Safe Passage. When a new item type would exceed the limit, choose a full stack to discard for it or pass on the offer. An extra copy of a capped stack is left behind. An item stays in the pouch if its effect is unavailable.
 
 Battle items can be used from the pouch before opening a question. Use Safe Passage on the regular encounter's introduction to clear it without a fight or drop. The healing scroll is used from the board pouch before a roll. It asks one question at each difficulty in order and restores 1 HP per correct answer up to the class maximum. The scroll stays available at full HP or when any tier lacks an unused question.
 
@@ -607,20 +641,31 @@ Planned systems:
 - Adventure completion.
 - Save and resume.
 
-Save data should include:
+### Named campaign saves
 
-- Save-format version.
-- Hero identity, occupation, and level.
-- Health, Faith, equipment, and inventory.
-- Current board and position.
-- Cleared spaces.
-- Story progress.
-- Relevant random-generator state.
+New game requires a unique save name. Names are compared without regard to capitalization. The game writes the
+first checkpoint when the hero enters the first playable board and updates
+that same slot each time the hero enters another board, after any waystation
+recovery. Returning to the title or quitting leaves the latest checkpoint
+available under **Load game**.
 
-The first prototype can restrict saving to safe points between
-encounters.
+A versioned checkpoint records the board, occupation, entry HP, Faith,
+cumulative score, gear upgrades, inventory, previously used question IDs, and encounter seed.
+The hero's level follows from the saved score. Loading places the hero on the
+saved board's starting space. Movement, encounters, and any gains or losses
+after that checkpoint are replayed from the start of the board.
 
 Exact progression and defeat penalties will be designed later.
+
+### Gear upgrades and Faith capacity
+
+Gear upgrades are permanent for the current campaign and take effect as soon as the hero equips them. The player chooses where to apply each +1, using the equipment appropriate to their class. The first playtest permits one accepted upgrade at level 1 and one at level 3. A missed opportunity can be claimed later while still at that odd level. Slots can stack to +2. Playtest drop odds are 30% for a chest or cache and 25% for a regular enemy victory when eligible. Gear occupies no treasure-pouch slots.
+
+A weapon upgrade can add its bonus on a correct answer. Armor can subtract its bonus on a miss or timeout before temporary HP and reactive defenses. Each has a percentage chance of 5 per hero level plus 3 per currently stored Faith point. Use the Faith present after the player pays for an action and before the current answer grants Faith. This lets armor occasionally block a 1 HP hit while keeping Easy misses risky.
+
+All heroes start with capacity for 8 Faith. Each promotion adds 1 for the Future Warrior, 2 for the Archaeologist, 3 for the Bible Scholar, and 4 for the Minister.
+
+The end credits roll after the last chapter's epilogue. Adding another chapter to the campaign sequence moves the credits to the new final chapter. Boss battles use the dedicated Boss Assault loop.
 
 ## 14. Code architecture
 
@@ -698,7 +743,7 @@ Reached on December 7, 2026. The first standalone Windows x64 build launched and
 
 #### Proposed first fight rules for the prototype
 
-- One Warrior fights one enemy. The Warrior starts at 12 health and carries Faith between encounters. The Fallen Angel has 24 HP. The current test caps Faith at 8 and uses question-tier damage.
+- One Warrior fights one enemy. The Warrior starts at 12 health and carries Faith between encounters. The Fallen Angel has 24 HP. Starting Faith capacity is 8 and the test uses question-tier damage.
 - Start with the Warrior. The player chooses a question difficulty. Display all four choices, then allow 15 seconds for one final answer. A timeout counts as a wrong answer.
 - A correct offensive answer grants 0–3 Faith based on difficulty, up to the cap. The Warrior can spend 2 Faith to add 2 damage on a correct answer.
 - A wrong offensive answer ends the Warrior's turn. Actual damage taken, including damage on a failed defense, builds shared map Fear under the rules in Section 10.
@@ -726,7 +771,7 @@ Open `Assets/Scenes/GeneratedBoardPrototype.unity` and press Play to roll a six-
 
 The illustrated map runs from the family’s cultivated fields through Abel’s grazing grounds, a shallow stone ford, thorn country, and wooded foothills. The dark soil and weedy field margins, wildflower meadows, stream reeds, thickets, and shaded rock outcrops distinguish the areas. The board spaces and paths sit above the illustration so their positions can be adjusted independently.
 
-The Future Warrior uses a Blender-rendered walking sprite. Enemy sprites show the occupant of each encounter space before the roll. The shared opening Warrior is fixed. Each new run draws a Warrior, Bowman, False Prophet, or Future Thug independently for the other camps and two patrols. Camps require an exact landing. The patrols start on different trails and then roam across the board on each roll. Stepping onto a patrol ends the roll and starts combat immediately. When a patrol guards the inn or chest, clearing the encounter opens the landmark if the hero's roll landed exactly on that square. Defeated encounters clear for the rest of the run and their squares become available to wandering patrols. The four enemy types use the current trivia combat rules and start with 12, 10, 8, and 4 HP respectively.
+The Future Warrior uses a Blender-rendered walking sprite. Enemy sprites show the occupant of each encounter space before the roll. The shared opening Warrior is fixed. Each new run draws a Warrior, Bowman, False Prophet, or Future Thug independently for the other camps and two patrols. Camps require an exact landing. The patrols start on different trails and then roam across the board on each roll. Stepping onto a patrol ends the roll and starts combat immediately. Clearing a patrol that stopped the hero on a chest or supply cache gives access to that treasure. The inn still requires an exact landing. Defeated encounters clear for the rest of the run and their squares become available to wandering patrols. The four enemy types use the current trivia combat rules and start with 12, 10, 8, and 4 HP respectively.
 
 ### Phase 2 — Build the trivia system
 
@@ -937,7 +982,7 @@ timing, or existing behavior.
 - Level 1 Warrior uses Sword of Truth and Shield of Faith.
 - The Future Warrior starts at 12 HP and Faith carries between fights.
 - Basic encounters draw a random enemy, and regular enemies can be levels 1–4.
-- A successful Fear roll readies a special. Fear is spent only when the player answers incorrectly or times out. Correct answers leave the special ready while the enemy survives. Defeat clears it.
+- A successful Fear roll readies a special for the current question. A correct answer avoids it without a charge. A miss or timeout spends Fear when the special takes effect.
 - Damage taken builds a shared Fear pool. Spent Fear increases special-ability odds for all enemies for the current map.
 - Questions are timed.
 - Enemy abilities can affect timers and answer positions.

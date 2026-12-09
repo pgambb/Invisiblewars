@@ -307,6 +307,11 @@ if __name__ == "__main__":
             character_pilot.build(art, fallen=False, role=role)
         character_pilot.build(art, fallen=True, cinder=True)
         character_pilot.release_art(art, noah=True)
+    if not arguments or arguments == ["abraham-roster"]:
+        for role in character_pilot.ABRAHAM_ROLES:
+            character_pilot.build(art, fallen=False, role=role)
+        character_pilot.build(art, fallen=True, witness=True)
+        character_pilot.release_art(art, abraham=True)
     if arguments == ["board-actors"]:
         character_pilot.build(art, fallen=False, board_only=True)
         character_pilot.build(art, fallen=True, board_only=True)

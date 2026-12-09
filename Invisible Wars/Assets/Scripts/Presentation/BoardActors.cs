@@ -26,6 +26,7 @@ namespace InvisibleWars
             BasicEnemy.FutureThug => "BoardThug",
             BasicEnemy.Firebrand or BasicEnemy.Hewer or BasicEnemy.RopeCutter or BasicEnemy.PitchBearer
                 or BasicEnemy.ScaffoldWrecker or BasicEnemy.Overseer => "Board" + enemy,
+            BasicEnemy.FalseGuide or BasicEnemy.CampInfiltrator or BasicEnemy.RavineAmbusher => "Board" + enemy,
             _ => throw new System.ArgumentOutOfRangeException(nameof(enemy))
         };
 
@@ -44,8 +45,13 @@ namespace InvisibleWars
                     frame => CreateSprite(frame, 0.91f)));
             }
 
-            string bossArt = chapter == BoardChapter.Noah ? "BoardCinderHerald" : "BoardFallenAngel";
-            var boss = CreateMarker(chapter == BoardChapter.Noah ? "Cinder Herald Marker" : "Fallen Angel Marker",
+            var (bossArt, markerName) = chapter switch
+            {
+                BoardChapter.Abraham => ("BoardFalseWitness", "False Witness Marker"),
+                BoardChapter.Noah => ("BoardCinderHerald", "Cinder Herald Marker"),
+                _ => ("BoardFallenAngel", "Fallen Angel Marker")
+            };
+            var boss = CreateMarker(markerName,
                 CreateSprite(PrototypeArt.ReadTexture(bossArt), 1.18f));
             boss.transform.position = Position(BoardSpace.Boss);
         }

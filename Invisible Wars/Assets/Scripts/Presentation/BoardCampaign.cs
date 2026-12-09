@@ -1,0 +1,200 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        [System.Serializable]
+        private sealed class TrailClue
+        {
+            public string space;
+            public string heading;
+            public string text;
+        }
+
+        [System.Serializable]
+        private sealed class TrailClues
+        {
+            public TrailClue[] clues;
+        }
+
+        private readonly HashSet<BoardSpace> seenClues = new HashSet<BoardSpace>();
+        private readonly Dictionary<BoardSpace, TrailClue> clues = new Dictionary<BoardSpace, TrailClue>();
+        private GameObject cluePanel;
+        private TMP_Text clueText;
+        private Button clueContinue;
+        private Button boardMasterButton;
+        private Button battleMasterButton;
+        private BibleQuestion[] abrahamReviewQuestions;
+        private QuestionDeck abrahamReviewDeck;
+
+        private int HeroMaxHealth => HeroOccupations.MaxHealth(occupation, run?.HeroLevel ?? 1);
+
+        private string ChapterQuestionBank => chapter switch
+        {
+            BoardChapter.Noah => "Noah Questions",
+            BoardChapter.Abraham => "Abraham Questions",
+            _ => BibleQuestionBank.PrototypeResourceName
+        };
+
+        private void LoadAbrahamReview(BibleQuestionBank genesisBank)
+        {
+            var noahBank = Resources.Load<BibleQuestionBank>("Noah Questions");
+            abrahamReviewQuestions = (genesisBank?.GetReviewedQuestions() ?? System.Array.Empty<BibleQuestion>())
+                .Concat(noahBank?.GetReviewedQuestions() ?? System.Array.Empty<BibleQuestion>())
+                .Where(GenesisReferenceInScope).ToArray();
+            itemQuestions = itemQuestions.Concat(abrahamReviewQuestions).ToArray();
+        }
+
+        private static bool GenesisReferenceInScope(BibleQuestion question)
+        {
+            var reference = question.ScriptureReference;
+            if (reference.Contains(";"))
+                return false;
+            var match = System.Text.RegularExpressions.Regex.Match(reference, @"^Genesis (\d+):");
+            return match.Success && int.TryParse(match.Groups[1].Value, out int number) && number is >= 1 and <= 21;
+        }
+
+        private void ResetAbrahamReview()
+        {
+            seenClues.Clear();
+            if (abrahamReviewQuestions != null)
+                abrahamReviewDeck = new QuestionDeck(abrahamReviewQuestions,
+                    new System.Random(Random.Range(0, int.MaxValue)), usedQuestions);
+        }
+
+        private int BoardQuestionCountAt(QuestionDifficulty difficulty) =>
+            questionDeck.CountAt(difficulty) + (abrahamReviewDeck?.CountAt(difficulty) ?? 0);
+
+        private BibleQuestion DrawBoardQuestion(QuestionDifficulty difficulty, bool expanded = false)
+        {
+            if (expanded)
+            {
+                var expandedQuestion = questionDeck.Draw(difficulty, expandedOnly: true);
+                if (expandedQuestion != null)
+                    return expandedQuestion;
+            }
+            if (abrahamReviewDeck != null && Random.Range(0, 100) < 30)
+                return abrahamReviewDeck.Draw(difficulty) ?? questionDeck.Draw(difficulty);
+            return questionDeck.Draw(difficulty) ?? abrahamReviewDeck?.Draw(difficulty);
+        }
+
+        private string ApplyPromotion(int previous)
+        {
+            int level = run.HeroLevel;
+            if (level == previous)
+                return string.Empty;
+            int increase = HeroMaxHealth - HeroOccupations.MaxHealth(occupation, previous);
+            if (battle != null)
+                battle.PromoteHero(level);
+            else
+                warriorHealth += increase;
+            string skill = previous < 3 && level >= 3 ? $" · {HeroOccupations.MasterAbility(occupation).Name} unlocked" : "";
+            return $"\nLevel {level} · +{increase} max HP{skill}";
+        }
+
+        private void CreateCampaignControls(Transform screen, RectTransform boardControls)
+        {
+            boardMasterButton = AddButton("Level ability", boardControls, 0.64f, 0.82f, UseBoardMasterAbility);
+            boardMasterButton.gameObject.SetActive(false);
+            if (chapter != BoardChapter.Abraham)
+                return;
+            var asset = Resources.Load<TextAsset>("Story/AbrahamClues");
+            if (asset != null)
+                foreach (var clue in JsonUtility.FromJson<TrailClues>(asset.text).clues)
+                    if (System.Enum.TryParse(clue.space, out BoardSpace space))
+                        clues.Add(space, clue);
+
+            var panel = AddPanel("Trail clue", screen, new Vector2(0.12f, 0.27f), new Vector2(0.88f, 0.69f));
+            cluePanel = panel.gameObject;
+            clueText = AddText("Clue text", panel, new Vector2(0.05f, 0.28f), new Vector2(0.95f, 0.94f));
+            clueContinue = AddButton("Follow the trail", panel, 0.27f, 0.73f, () => cluePanel.SetActive(false), 0.07f, 0.24f);
+            cluePanel.SetActive(false);
+        }
+
+        private IEnumerator ShowAbrahamClue(BoardSpace space)
+        {
+            if (!clues.TryGetValue(space, out var clue) || !seenClues.Add(space))
+                yield break;
+            clueText.text = $"<b>{clue.heading}</b>\n{clue.text}";
+            cluePanel.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(clueContinue.gameObject);
+            yield return new WaitUntil(() => !cluePanel.activeSelf);
+        }
+
+        private IEnumerator ResolveDeception()
+        {
+            if (treasures.TryConsume(Treasure.JordanStone))
+            {
+                ResumeBoard("The Jordan Memorial Stone guarded your mind against the lie.");
+                yield break;
+            }
+            moving = true;
+            UpdateControls();
+            int penalty = Random.Range(1, 7);
+            message.text = $"A lie sent you down the wrong path. Roll to see how far you retrace.";
+            yield return prototypeArt.RollDie(penalty);
+            var retreat = run.Retrace(penalty);
+            foreach (var step in retreat)
+            {
+                yield return boardActors.MoveHero(spaces[(int)step].position);
+                ShowLocation(step);
+            }
+            moving = false;
+            ResumeBoard($"Deceived · went back {retreat.Count} {(retreat.Count == 1 ? "space" : "spaces")}.");
+        }
+
+        private bool CanUseBoardMasterAbility => !moving && run.CanRoll && run.HeroLevel >= 3 && !run.BoardAbilityUsed &&
+            warriorFaith >= HeroOccupations.MasterAbilityCost &&
+            (occupation == HeroOccupation.Archaeologist || occupation == HeroOccupation.FutureWarrior && warriorHealth < HeroMaxHealth);
+
+        private void UpdateAbrahamControls()
+        {
+            boardMasterButton.gameObject.SetActive(CanUseBoardMasterAbility);
+            if (boardMasterButton.gameObject.activeSelf)
+                boardMasterButton.GetComponentInChildren<TMP_Text>().text = HeroOccupations.MasterAbility(occupation).Name + " · 4 Faith";
+            if (!run.NeedsRoute || chapter != BoardChapter.Abraham)
+                return;
+            bool atWell = run.Position == BoardSpace.StoneCistern;
+            upperButton.GetComponentInChildren<TMP_Text>().text = atWell ? "Visit the camp" : "Grazing Trail · Supplies";
+            lowerButton.GetComponentInChildren<TMP_Text>().text = atWell ? "Follow the well track" : "Guarded Ravine · Shorter";
+        }
+
+        private void UseBoardMasterAbility()
+        {
+            if (!CanUseBoardMasterAbility || !run.TryUseBoardAbility())
+                return;
+            warriorFaith -= HeroOccupations.MasterAbilityCost;
+            if (occupation == HeroOccupation.Archaeologist)
+                OfferLoot(RandomTreasure(), "Summon Treasure.");
+            else
+            {
+                int restored = Mathf.Min(4, HeroMaxHealth - warriorHealth);
+                warriorHealth += restored;
+                ResumeBoard($"Lay on Hands restored {restored} HP.");
+            }
+        }
+
+        private void UseBattleMasterAbility()
+        {
+            if (battle == null || !battle.TryUseMasterAbility(run))
+                return;
+            UpdateBattleVitals();
+            if (occupation == HeroOccupation.Archaeologist)
+            {
+                battlePanel.SetActive(false);
+                OfferLoot(RandomTreasure(), "Summon Treasure.", result => ShowBattleTurn(result));
+            }
+            else
+                ShowBattleTurn(HeroOccupations.MasterAbility(occupation).Name + " used.");
+        }
+
+        private static Treasure RandomTreasure() => TreasureInventory.Pool[Random.Range(0, TreasureInventory.Pool.Length)];
+    }
+}

@@ -7,6 +7,7 @@ namespace InvisibleWars
     {
         public const double TimeLimitSeconds = 15d;
         public const int ChoiceCount = 4;
+        public const int ExpandedChoiceCount = 6;
 
         private readonly HashSet<string> validAnswers = new HashSet<string>(StringComparer.Ordinal);
         private readonly string correctAnswerId;
@@ -15,8 +16,9 @@ namespace InvisibleWars
 
         public TriviaAttempt(BibleQuestion question, double timeLimit = TimeLimitSeconds)
         {
-            if (question == null || question.Review != QuestionReview.Reviewed || question.Choices.Count != ChoiceCount)
-                throw new ArgumentException("A reviewed question with four choices is required.", nameof(question));
+            if (question == null || question.Review != QuestionReview.Reviewed ||
+                question.Choices.Count is not (ChoiceCount or ExpandedChoiceCount))
+                throw new ArgumentException("A reviewed question with four or six choices is required.", nameof(question));
 
             foreach (var choice in question.Choices)
             {

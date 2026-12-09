@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-abimelech-dream
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.abimelech-dream'
+  prompt: 'How did God warn Abimelech to restore Sarah to Abraham?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'In a dream'
+  - id: distractor-1
+    text: 'Through a written letter'
+  - id: distractor-2
+    text: 'Through a voice at a well'
+  - id: distractor-3
+    text: 'Through one of Lot''s herdsmen'
+  - id: distractor-4
+    text: 'Through a priest from Salem'
+  - id: distractor-5
+    text: 'By the appearance of a rainbow'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 20:3-7'
+  translation: KJV
+  explanation: 'God spoke to Abimelech in a dream at night.'
+  review: 1

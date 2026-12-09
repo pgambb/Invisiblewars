@@ -1,0 +1,9 @@
+{
+  "displayName": "Camp Infiltrator",
+  "health": 13,
+  "taunts": [
+    "No witnesses return to the tents.",
+    "He promised us the old man would never find her."
+  ],
+  "portrait": "Encounters/CampInfiltratorPortrait"
+}

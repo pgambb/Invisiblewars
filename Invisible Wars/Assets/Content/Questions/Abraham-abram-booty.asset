@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-abram-booty
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.abram-booty'
+  prompt: 'Why did Abram refuse the king of Sodom''s goods for himself?'
+  difficulty: 3
+  choices:
+  - id: correct
+    text: 'So the king could not claim he made Abram rich'
+  - id: distractor-1
+    text: 'So Lot could buy back his property'
+  - id: distractor-2
+    text: 'So he could trade with the king of Salem'
+  - id: distractor-3
+    text: 'So his household could settle in Egypt'
+  - id: distractor-4
+    text: 'So the goods could be kept for Isaac''s birth'
+  - id: distractor-5
+    text: 'So Melchizedek could purchase a field'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 14:22-24'
+  translation: KJV
+  explanation: 'Abram said he would take nothing for himself that would allow the king to claim credit for his wealth.'
+  review: 1

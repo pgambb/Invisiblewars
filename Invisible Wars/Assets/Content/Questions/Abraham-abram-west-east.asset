@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Abraham-abram-west-east
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'abraham.abram-west-east'
+  prompt: 'What place was west of Abram''s camp when he pitched his tent between Bethel and Hai?'
+  difficulty: 2
+  choices:
+  - id: correct
+    text: 'Bethel'
+  - id: distractor-1
+    text: 'Hai'
+  - id: distractor-2
+    text: 'Gerar'
+  - id: distractor-3
+    text: 'Haran'
+  - id: distractor-4
+    text: 'Salem'
+  - id: distractor-5
+    text: 'Zoar'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 12:8'
+  translation: KJV
+  explanation: 'Bethel was to the west and Hai to the east.'
+  review: 1

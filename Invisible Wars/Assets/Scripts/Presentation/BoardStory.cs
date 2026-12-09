@@ -46,6 +46,10 @@ namespace InvisibleWars
             public int Score;
             public TreasureInventory Inventory;
             public HashSet<string> UsedQuestions;
+            public string SaveId;
+            public string SaveName;
+            public int? EncounterSeed;
+            public HeroGear Gear;
         }
 
         private static ChapterEntry nextChapterEntry;
@@ -152,8 +156,8 @@ namespace InvisibleWars
             SetStoryImage(storyImage, Resources.Load<Texture2D>("Story/" + page.scene));
             bool final = storyIndex == storyPages.Length - 1;
             storyContinue.GetComponentInChildren<TMP_Text>().text = !final ? "Next scene"
-                : storyIsEpilogue ? (chapter == BoardChapter.Genesis ? "Visit the waystation" : "Return to title")
-                : (chapter == BoardChapter.Genesis ? "Enter Genesis" : "Enter the Valley");
+                : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the waystation" : "View credits")
+                : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" : "Enter the Valley");
             storyPaused = false;
             storyPause.GetComponentInChildren<TMP_Text>().text = "Pause";
             Canvas.ForceUpdateCanvases();
@@ -217,14 +221,15 @@ namespace InvisibleWars
             storyPanel.SetActive(false);
             if (storyIsEpilogue)
             {
-                if (chapter == BoardChapter.Genesis)
+                if (NextChapter.HasValue)
                     StartWaystation();
                 else
-                    SceneManager.LoadScene("GeneratedBoardPrototype");
+                    ShowCredits();
                 return;
             }
             RestoreBoardRenderers();
             boardPanel.SetActive(true);
+            SaveBoardStart();
             EventSystem.current?.SetSelectedGameObject(rollButton.gameObject);
         }
 
@@ -239,7 +244,7 @@ namespace InvisibleWars
             if (illustration != null)
                 SetStoryImage(innBackdrop.GetComponent<RawImage>(), illustration);
 
-            bool wounded = warriorHealth < HeroOccupations.MaxHealth(occupation);
+            bool wounded = warriorHealth < HeroMaxHealth;
             OpenRestStop(wounded && HasRestQuestions(itemQuestionDeck));
         }
 
@@ -257,8 +262,19 @@ namespace InvisibleWars
             return $"“{verse.text}”\n{verse.reference} (KJV)";
         }
 
-        private void TravelToNoah()
+        private BoardChapter? NextChapter => chapter switch
         {
+            BoardChapter.Genesis => BoardChapter.Noah,
+            BoardChapter.Noah => BoardChapter.Abraham,
+            _ => null
+        };
+
+        private string NextChapterLabel => chapter == BoardChapter.Genesis ? "Travel to Noah’s Valley" : "Travel to Abraham’s camp";
+
+        private void TravelToNextChapter()
+        {
+            if (NextChapter is not BoardChapter next)
+                return;
             nextChapterEntry = new ChapterEntry
             {
                 Occupation = occupation,
@@ -266,9 +282,12 @@ namespace InvisibleWars
                 Faith = warriorFaith,
                 Score = run.Score,
                 Inventory = treasures.Copy(),
-                UsedQuestions = new HashSet<string>(usedQuestions, System.StringComparer.Ordinal)
+                UsedQuestions = new HashSet<string>(usedQuestions, System.StringComparer.Ordinal),
+                SaveId = saveId,
+                SaveName = saveName,
+                Gear = gear
             };
-            SceneManager.LoadScene("NoahValley");
+            SceneManager.LoadScene(ChapterScene(next));
         }
 
         private void ShowChapterEpilogue()
