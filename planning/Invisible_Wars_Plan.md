@@ -1,7 +1,7 @@
 # Invisible Wars — Project Plan
 
 Status: Planning
-Current phase: Phase 2 — Build the trivia system
+Current phase: Phase 3 — Build the first combat encounter
 
 ## 1. Project goal
 
@@ -34,29 +34,32 @@ Support abilities target the hero in single-player and may target allies in mult
 
 ### Visual direction
 
-- Detailed illustrated boards with animated environments, lighting, and atmospheric effects.
+- Retro pixel-art boards and characters inspired by 8-bit or 16-bit games, with animated environments, lighting, and atmospheric effects. Try 16-bit-style art first so the board spaces and combat poses are easy to read.
 - Dedicated battle scenes with animated heroes and enemies, dramatic angel appearances, and combat effects.
+- In battles, show the enemy in the upper card and the hero in the lower card beside the trivia. Both cards show current and maximum HP with a health bar. Play the attack and hit or block animations in the cards after the answer resolves.
+- Give every enemy a portrait and a short in-character introduction when the encounter begins. Keep the introduction on screen until the player chooses Begin Battle. Start the question timer only after the first question and its choices appear.
 - Polished dice, hero movement, treasure cards, menus, music, and sound.
+- The board plays a mellow plucked travel loop. Starting battle crossfades into a faster percussion-led loop. Both are original tracks rendered by `art/generate_prototype_audio.py`.
+- Each countdown dot plays a quiet, short tick as it goes dark. Answering freezes the dots and stops the ticks. Attacks play weapon or spell cues in sync with the sprites, and a successful block adds a separate impact sound.
+- After the final impact and fall animation, play one victory or defeat theme. The battle loop fades out and travel music resumes after the cue on return to the board.
+- The die has a short rolling rattle, separate board-contact sounds at the two bounces, and a final settling sound.
 - Show the six-sided die tumbling and bouncing on the board before it settles on the rolled number. Start hero movement after the result is visible.
 
-Exploration follows connected board spaces with branching routes. The choice between animated 2D characters and 3D characters against illustrated backgrounds remains open, along with the production art pipeline.
+Exploration follows connected board spaces with branching routes. Test the pixel-art look on a short board section and one animated battle character before choosing the production art pipeline. The prototype illustrations serve as art references during that test.
+
+The first Blender pass uses an imported 3D die, pixel-rendered Warrior swing and block frames, and pixel-art board markers for the inn and treasure chest. The chest animates when the hero lands on it. The die animation displays the actual movement result before the hero moves. Editable Blender scenes and the art generator live under `art/blender/`.
+
+The shared battle stage uses Blender-rendered hero and enemy sprites in regular battles, patrol interceptions, and the Fallen Angel battle. The Genesis Wilderness selects scenery for cultivated fields, meadow, stream crossing, thorn country, wooded foothills, or the rocky ridge based on the encounter square. Fighters animate inside their own cards. Arrows and lightning cross between cards. Health updates at the visible impact, and defeated fighters animate and fade. The board is hidden during the fight and reappears on return.
+
+The current cast uses 112-pixel board sprites, 160-pixel battle sprites, and 384-pixel close-ups for class selection and encounter introductions. All hero classes and human enemy types have walk cycles. Patrols face their direction of travel, walk between their assigned tiles, and return to idle at their destination. The editable Blender sources preserve each class's equipment and include attack and hit poses, hero defense and defeat poses, and the Fallen Angel's wing animation. On a victory over a possessed human, the spirit rises from the enemy card and dissipates while the person returns in the simple wool, linen, and sandals of a worker in the valley.
 
 ## 3. Story premise
 
-Lucifer exploits future technology to send servants into biblical
-history, attempting to prevent Christ from being born.
+Before Christ's return, humanity learns to open gates into the past. The first travelers use them to observe history. Satan discovers that his servants can cross through the gates and sends them into biblical history to try to prevent Christ's birth or his death on the cross. They believe that if they can disrupt either event, they can deny humanity salvation.
 
-These servants include future raiders, possessed humans, demons,
-and fallen angels. They may recruit or manipulate people from the
-period.
+God calls people from the future and sends them through the same gates to protect those threatened by the intrusions. The player chooses one of those people at the title screen. The Future Warrior, Bible Scholar, Archaeologist, and Minister answer the same call with different skills. An accompanying angel and additional angelic assistance remain planned.
 
-The heroes travel through time to stop these intrusions and preserve
-the timeline.
-
-Each hero has an accompanying angel sent by God. Angelic assistance
-provides special abilities and randomly triggered passive effects.
-
-The fictional mission is part of how God's purposes unfold.
+The campaign follows the enemy's attempts against Christ's lineage, birth, and sacrifice. Each chapter has a local objective the hero can affect while the recorded biblical events unfold. Later chapter locations, playable missions, and the final confrontation remain open.
 
 ### Biblical accuracy requirement
 
@@ -68,21 +71,53 @@ Fictional enemies attempt additional events that the hero must stop.
 Trivia explanations must identify their Scripture references.
 Fictional dialogue must not be presented as biblical teaching.
 
-### First proposed adventure: Genesis — The First Blood
+### First adventure — Genesis, The First Blood
 
-Cain has already killed Abel before the mission's central intrusion.
+1. **The Threshold.** A future observatory opens a time gate. The opening shows the invention and the cost of opening a path that can be crossed from the other side.
+2. **The Enemy's Design.** A fallen angel stands before a broken gate. His taunts later explain why he chose an earlier target while other servants look for opportunities near the birth and the cross.
+3. **Genesis.** The hero arrives after Cain has killed Abel. The Fallen Angel plots another act of violence against Adam and Eve before their family can continue. His servants scout the valley through the people they possess. One learns the fords through a shepherd, another uses a farmer's voice to lure Adam to the ridge, and another brings a future weapon through the gate. The hero frees those encountered on the way to the ridge.
+4. **Beyond the Ridge.** The ambush fails after the boss battle. The people the hero freed return to their homes. Abel's family still mourns, and the gate signals that another servant has crossed.
 
-A future hunter then approaches Cain and attempts to persuade him
-to kill Adam and Eve as well.
+The title and class selection lead straight into an illustrated, scrolling prologue with pause, advance, and skip controls. The boss victory opens the closing scene. The opening and ending text live in `Assets/Content/Resources/Story/Genesis.json`. Enemy portraits and mission-specific dialogue are in the encounter resources.
 
-The hero must stop the hunter and his allies from completing this
-additional attack.
+<details>
+<summary>Opening illustration prompts</summary>
 
-The final square contains the fallen angel responsible for the
-incursion.
+**Threshold** — 16:9 cinematic 16-bit-era JRPG pixel-art background illustration, premium handcrafted chunky pixel clusters and limited colors, for original Bible-fantasy time-travel game Invisible Wars. Future observatory laboratory, view of concentric bronze and blue time gate with cool blue-white illumination, contemporary descendants looking tiny at bottom in silhouette, cables, stone and technological architecture, starry horizon outside. Awe and danger, blue teal gold palette. Center is elaborate and upper edges unobtrusive. Full bleed, no letters or text, no UI, no montage.
 
-The exact mission scenes and the identities of the hunter and fallen
-angel remain to be designed.
+**Interference** — 16:9 cinematic 16-bit-era JRPG pixel-art background illustration, premium handcrafted chunky pixel clusters, for an original Bible-fantasy time travel game. An ominous fallen angel with plum feathered wings and a broken copper halo stands in silhouette before a broken ring of light suspended in dark violet geological space. Distant rifts suggest a humble ancient town and a hill beyond in restrained ember light. The image is about a threat to biblical history. No depictions of God or Christ, no violence, no letters or text, no UI, no montage.
+
+**FirstGarden** — 16:9 cinematic 16-bit-era JRPG pixel-art background illustration, premium handcrafted chunky pixel clusters. Broad grassy wilderness of early Genesis in morning light. Foreground path, thornbush, sheep tracks, stream below foothills, a humble cultivated plot beyond and two modestly clothed tiny distant human figures tending it, large golden shafts of dawn ranging through clouds, a small subtle shadow among distant rocks. Chronological time traveler arrival, ancient and untamed, no modern objects, no letters or text, no UI, full bleed.
+
+</details>
+
+### Second adventure — Noah's Valley
+
+The Genesis ending opens a gate to Noah's Valley. The chosen hero, HP, Faith, inventory, score, and used question IDs carry forward. Map Fear and temporary conditions start fresh. Class selection is available on the title screen at the start of a campaign. Resetting the Noah board restores the state the hero brought into the chapter.
+
+The Future Innkeeper greets the hero at a waystation between the two boards. An injured hero can attempt one Easy, Medium, Hard, and Very Hard question in order from the unused campaign-wide pool. Each correct answer restores 1 HP up to the hero's maximum. The gate stays open if the hero skips the quiz or earns zero HP. A hero who arrives at full health receives a random KJV passage from the keeper and can continue immediately. The same full-health rule applies at the roadside inn and supply shelter.
+
+The built-in ImageGen brief for `Assets/Content/Resources/Encounters/FutureWaystation.png` depicts a quiet future tavern in a wide 16-bit style. A dwarf innkeeper in a teal work apron cleans a brass cup beside a warmly lit time gate. The lower third leaves space for dialogue.
+
+The 36-space board adds 12 spaces over Genesis. The Valley Approach winds through the Timber Yard and Supply Clearing. The clearing holds a rest shelter and a chest. The short Pitch Store route takes the hero past burning debris and the strongest concentration of fire-based saboteurs. The longer Stream Path crosses damaged timbers and offers a fork between following the bank and inspecting a supply cache. The two main routes meet at the Scaffold Walk. The final square is in the Ark Forecourt below the entrance ramp.
+
+The ark remains on dry land throughout the board. The location, ramp, construction camp, weather, layout, and sabotage are fictional interpretations. The Flood has yet to begin. The ending preserves Noah's role as the builder who obeyed God. The hero stops the outside interference. [Genesis 6–9, KJV](https://www.biblegateway.com/passage/?search=Genesis%206-9&version=KJV)
+
+| Encounter | Fear effect in the current playtest |
+| --- | --- |
+| Possessed Firebrand | Charges a fire attack that adds 2 HP of damage on a miss. |
+| Possessed Hewer | Adds 1 HP of damage and prevents the Future Warrior from reacting with a shield on that hit. |
+| Rope Cutter | Cuts 2 seconds from the following question after a miss. |
+| Pitch Bearer | Marks the hero until the next Fear-powered fire hit adds 1 HP of damage. The mark carries between fights on this board. |
+| Scaffold Wrecker | Threatens falling timber. An armed debris attack adds 2 HP of damage on a miss. |
+| Possessed Overseer | Adds 2 Fear to the shared map pool after paying for the rally. The normal map-wide activation bonus also applies. |
+| The Cinder Herald | A 26 HP boss outside the ark. Choking Smoke cuts 3 seconds from the following question, falling debris adds 2 HP, and a charged Cinder Wave adds 3 HP. The boss readies these in order and can spend each at most once. |
+
+Saboteurs gain the existing random levels and are freed when the possessing spirit is cast out. The dialogue identifies their actions and their master's orders. All balance values above are playtest settings.
+
+The Noah deck has 102 questions, including 24 additional Medium and 24 additional Hard questions added after playtesting. Topics span the ark's construction, the Flood, the covenant, Noah's descendants, and later biblical references. If the chapter's Medium or Hard pool runs out, that difficulty draws from unused questions in the reviewed Bible-wide bank. Both pools share the run's used question IDs with item questions. The construction sabotage, geography, and other fictional scenes appear only in story and encounter dialogue. [Genesis 5–11, KJV](https://www.biblegateway.com/passage/?search=Genesis%205-11&version=KJV) [Later references to Noah, KJV](https://www.biblegateway.com/passage/?search=Isaiah%2054%3A9-10%3B%20Matthew%2024%3A37-39%3B%20Hebrews%2011%3A7%3B%201%20Peter%203%3A20-21&version=KJV)
+
+The built-in ImageGen illustrations live in `Assets/Content/Resources/Story/`. The `NoahValley` brief uses a 16-bit-style panorama with the ark looming over traversable ground, timber heaps, pitch vessels, a stream, and a small lumber fire. The `NoahForecourt` brief uses a wide ground-level arena with the ark's open side entrance and ramp above the fighters, with broken carts, smoke, and small embers at the edges.
 
 ## 4. Version 1 scope
 
@@ -115,7 +150,11 @@ Not included in the initial release:
 
 - Each board represents a biblical period or event.
 - The hero rolls a six-sided die and moves along connected spaces.
+- Each valid movement roll adds 1 Fear to the shared map pool, regardless of distance or where the roll ends.
 - Most encounter spaces contain enemies.
+- Passing a stationary enemy uses one step and movement continues. Combat starts when the roll ends on that enemy's square.
+- Stepping onto a roaming patrol's square ends the roll and immediately starts combat, even with moves left.
+- After each valid hero roll, every active patrol chooses a new unoccupied square anywhere on the board. The hero's square, the Fallen Angel's square, squares already held by living enemies, and destinations assigned to another patrol are unavailable. Patrols can cross between trails before the hero moves.
 - Other spaces provide treasure, rest, or story events.
 - Encounters can contain more than one enemy.
 - The last square always contains a fallen-angel boss.
@@ -126,17 +165,17 @@ Not included in the initial release:
 - Start
 - Enemy encounter
 - Treasure chest
-- Resting place / inn
+- Resting place / inn. Open the illustrated inn only when the roll ends on its square. The player answers four required questions in Easy, Medium, Hard, Very Hard order. The prototype uses 15 seconds per question. Each correct answer restores 1 HP up to maximum health. With zero correct answers the player is turned away. After the result, roll again to continue.
+  - Show the inn first, then overlay a dwarven innkeeper drying a mug. His untimed dialogue explains how to earn a room before the player begins the questions.
 - Story event
 - Final boss
 
 ### Decisions still needed
 
 - Exact board size and number of routes.
-- Whether only the destination space activates.
 - How route selection works when a die roll crosses a fork.
 - Whether cleared encounters remain cleared.
-- Resting-place costs and recovery rules.
+- Resting-place costs and how revisits work.
 - Rules for retreating or revisiting spaces.
 - What happens after losing a battle.
 
@@ -161,66 +200,37 @@ Established level 1 equipment:
 - Sword of Truth
 - Shield of Faith
 
-Established sword mechanic:
+Starting health is 12 HP. Earned Faith carries from battle to battle.
 
-- Spend 1–4 Faith on a successful attack.
-- Each Faith spent supplies 1 base damage.
-- Maximum initial expenditure: 4 Faith per attack.
+| Warrior action | Effect |
+|---|---|
+| Correct Easy attack answer | A 1 HP hit is available. |
+| Sword of Truth, 2 Faith | Add 2 HP damage to the current question if answered correctly. |
+| Shield of Faith, 2 Faith | React to an incoming hit. A successful roll blocks up to 2 HP and plays the shield animation. |
+
+Shield of Faith has a 75% success chance for this playtest. Activating it costs 2 Faith regardless of the outcome.
 
 To design:
 
-- Shield mechanics.
-- Starting health and Faith capacity.
+- Faith capacity, shield timing details, and whether a new shield replaces an active one.
 - Passive ability and activation chance.
 - Later equipment, including a possible holy railgun.
 - Level progression.
 - Michael the Archangel's role.
 
-### Bible Scholar — working concept
+### Bible Scholar
 
-Identity:
+Starts with 10 HP and attacks with a crooked walking stick. Discernment (3 Faith) hides one wrong answer on the next question. Scriptural Rebuke (3 Faith) adds 2 damage on a correct answer and prevents a fresh Fear check for that question. Steady Mind (2 Faith) can block 1 HP after a miss.
 
-- Historical and scriptural knowledge.
-- Attacks through scriptural rebukes.
+### Archaeologist
 
-Possible abilities:
+Starts with 12 HP and attacks with a whip. Guided Survey (2 Faith) lowers the question by one tier when the lower tier is available. Expose Weakness (3 Faith) adds 2 damage on a correct answer and bypasses the enemy's guard. Fieldcraft (3 Faith) can block 2 HP after a miss.
 
-- Remove incorrect answers.
-- Suppress an enemy skill.
-- Gain additional Faith.
+### Minister
 
-Needs enough offense and survival to work alone.
+Starts with 11 HP and casts lightning from an open Bible during an attack. Healing Prayer (2 Faith) recovers up to 2 HP on a correct answer. Rebuke Darkness (3 Faith) adds 2 damage on a correct answer. Divine Intervention (4 Faith) is offered after a lethal miss or timeout and leaves the Minister at 1 HP. Future multiplayer permits targeting allies.
 
-### Archaeologist — working concept
-
-Identity:
-
-- Exploration, discoveries, and enemy weaknesses.
-- Uses a blessed walking stick or rod.
-
-Possible abilities:
-
-- Replace a difficult question with an easier one.
-- Expose enemy weaknesses.
-- Improve or preserve treasure-card use.
-
-Needs enough offense and survival to work alone.
-
-### Minister — working concept
-
-Identity:
-
-- Healing, protection, and rebuking darkness.
-
-Possible abilities:
-
-- Healing Prayer.
-- Prayer of Defense.
-- Remove harmful conditions.
-- Random Mercy that prevents damage.
-
-Healing and protection target the hero in single-player.
-Future multiplayer permits targeting allies.
+Choose a class at Start to preview its portrait, health, and skills. Confirm the class to begin playing it. In this playtest, all classes use the same 8-Faith cap. Faith committed before a question is spent even on a miss. Class advancement and additional equipment are later work.
 
 ## 7. Bible questions
 
@@ -228,13 +238,22 @@ Future multiplayer permits targeting allies.
 
 | Difficulty | Faith earned on a correct answer |
 |------------|----------------------------------|
-| Easy       | 1                                |
-| Medium     | 2                                |
-| Hard       | 3                                |
-| Very Hard  | 4                                |
+| Easy       | 0                                |
+| Medium     | 1                                |
+| Hard       | 2                                |
+| Very Hard  | 3                                |
 
 The player chooses difficulty for offensive questions unless an
 enemy effect restricts the available choices.
+
+The first map has 50 KJV questions across four tiers:
+
+| Difficulty | Count | What the question asks for |
+|------------|-------|---------------------------|
+| Easy       | 13    | Recognize a familiar person, place, event, or detail in the main story. |
+| Medium     | 13    | Recall a specific action, response, or consequence in the account. |
+| Hard       | 12    | Recall a less familiar detail, name, or direct statement in a related passage. |
+| Very Hard  | 12    | Distinguish related names, places, or details through closer reading and later references to Cain and Abel. |
 
 Enemies determine difficulty for their attacks.
 
@@ -265,11 +284,7 @@ which answer is correct.
 - Separate biblical facts from fictional mission content.
 - Review the question before allowing it into normal play.
 
-To confirm:
-
-- Initial reference translation; KJV is the current proposal.
-- Whether questions are limited to the board's period or drawn
-  from the whole Bible.
+The first map draws from Creation and Eden, Cain and Abel and their immediate family lines, and passages elsewhere in the Bible that refer to Cain or Abel. Question scope for later maps remains open.
 - Question repetition rules.
 - When explanations appear.
 - Initial question-bank size.
@@ -287,26 +302,21 @@ To confirm:
 
 ### Proposed turn sequence — not yet finalized
 
-1. Choose an enemy to confront.
-2. Choose an available question difficulty.
-3. Display the question and begin the countdown.
-4. Submit an answer or reach the deadline.
-5. Resolve Faith gain or Fear gain.
-6. On success, choose an action, target, and Faith expenditure.
-7. Resolve the action and any passive effects.
-8. Advance the turn.
+1. Reveal the enemy with its portrait and a randomly selected taunt. Wait for Begin Battle.
+2. If the hero has stored Faith, offer affordable abilities and a basic action. Pay for the chosen ability immediately. With zero Faith, go straight to difficulty selection.
+3. Let the player choose a difficulty. Check whether the enemy uses an affordable Fear skill. Apply any effect on the chosen difficulty before drawing and displaying the question.
+4. Start the countdown once the question and choices appear. Accept one answer or resolve a timeout.
+5. Resolve the chosen action and any enemy effect. Spent Faith stays spent after a wrong answer or timeout. In the damage playtest, Easy, Medium, Hard, and Very Hard are worth 1, 2, 3, and 4 HP respectively. A correct answer deals that much base damage and earns Faith based on the difficulty shown.
+6. A wrong answer or timeout triggers any readied Fear special. Apply its damage modifier to the question's base damage, then let the hero use an available reactive defense before losing HP. See section 10.
+7. Track Fear on actual player damage and advance the fight.
 
-This sequence lets the hero spend newly earned Faith immediately
-or save it.
+The current prototype commits attacking Faith before question selection. Faith earned on one question is available for later turns. Shield of Faith can react to an incoming hit, and the Fallen Angel has one Fear reaction in the boss playtest.
 
 ### Decisions still needed
 
-- Whether actions are selected before or after the question.
-- Whether every successful answer must be followed by an action.
-- Whether support actions use the same question sequence.
-- Whether spending stored Faith always requires a correct answer.
+- Which defenses react to an incoming hit and which are prepared as an action.
+- The costs and effects of Parry and any other reactive defenses.
 - Starting Faith and storage limits.
-- Whether Faith persists between encounters.
 - Turn order when several enemies are present.
 - Whether offensive failures cause immediate counterattacks.
 - Critical-hit rules.
@@ -315,13 +325,21 @@ or save it.
 Earlier energy-system proposals are superseded by the Faith system.
 Do not implement them unless explicitly adopted again.
 
+### Proposed reactive defenses
+
+After a wrong answer or timeout, determine the incoming damage. If the hero has an applicable defense and enough Faith left to pay for it, offer one untimed choice before applying damage. Show the incoming damage, the effect and cost of each available defense, and an option to take the hit and save Faith. Use the remaining Faith after any pre-question expenditure. Apply the final damage and count only health actually lost toward map Fear.
+
+- **Shield of Faith:** spend 2 Faith for a 75% chance to block up to 2 HP on the current hit.
+- **Parry:** offer it only to a hero who has the skill. Cost and effect are open.
+- **Divine Intervention (Priest):** offer it only if the hit would reduce the hero to zero HP. Spend 4 Faith to survive that hit at exactly 1 HP.
+
 ## 9. Timers and speed bonuses
 
 ### Current baseline proposal
 
 - Normal question deadline: 15 seconds.
 - Start timing only after the question and all choices are visible.
-- Display a numeric countdown and a timer bar.
+- Display seconds and a dotted countdown along the bottom and side of the answer area. Show how many points a correct answer would currently earn.
 - Timeout counts as an incorrect answer.
 - Accept one final submitted answer.
 - Lock the answer immediately after submission.
@@ -379,28 +397,99 @@ Every board's final boss is a fallen angel.
 
 ### Fear concept
 
-Failed answers give enemies Fear that they can spend on special
-abilities.
+Each valid movement roll grants 1 Fear to a shared map pool. Every 4 HP of
+damage actually taken by the player grants 1 additional Fear. Carry partial
+damage totals forward on the current map. Each Fear
+spent raises the special-ability activation chance by 2 percentage points
+for all enemies on that map. Both the shared pool and the accumulated bonus
+reset when the map changes.
 
-Proposed offensive failure values:
+### Established Fear timing
 
-- Easy: 1 Fear.
-- Medium: 2 Fear.
-- Hard: 3 Fear.
-- Very Hard: 4 Fear.
+- A successful activation roll readies a special for that enemy. Readying it spends no Fear.
+- A correct answer leaves the special ready if the enemy survives. Defeating the enemy discards its ready special with no Fear spent.
+- A wrong answer or a timeout triggers the ready special and spends its Fear cost once. A timeout follows the same damage, defense, and Fear rules as a wrong answer.
+- Apply any immediate damage modifier before offering a reactive defense. The miss triggers the special even when a defense absorbs the resulting damage. Effects that change a timer, choice order, or difficulty apply to a later question because the miss that paid for them has already resolved.
 
-These values remain subject to approval and testing.
+### Approved enemy levels and Fear odds
 
-### Possible enemy abilities
+Regular enemies can be levels 1–4. Roll a level independently of enemy type when the board places an encounter. Show the level with the enemy name and keep it fixed while a patrol moves. The opening Warrior remains a Warrior. The weights, HP increase, and level 4 starting Fear below are playtest settings.
 
-- Shorten a question timer.
-- Scramble answer positions.
-- Temporarily lock question difficulties.
-- Deal increased or critical damage.
-- Drain Faith.
-- Guard another enemy.
-- Strengthen or heal an ally.
-- Charge an area attack.
+| Level | Proposed chance to appear | Local starting Fear | Base activation chance | Bonus per Faith committed | Chance with 4 Faith committed, before map bonus |
+|---|---:|---:|---:|---:|---:|
+| 1 | 40% | 0 | 10% | +5 points | 30% |
+| 2 | 30% | 1 | 13% | +8 points | 45% |
+| 3 | 20% | 2 | 16% | +11 points | 60% |
+| 4 | 10% | 3 | 19% | +14 points | 75% |
+
+Each trail also has one randomly chosen camp with a minimum level of 2. Higher-level enemies show their level on the board and in their introduction.
+
+Keep each type's current HP at level 1. Add 2 HP per level above 1 as a first balance test.
+
+| Enemy | Level 1 HP | Level 2 HP | Level 3 HP | Level 4 HP |
+|---|---:|---:|---:|---:|
+| Warrior | 12 | 14 | 16 | 18 |
+| Bowman | 10 | 12 | 14 | 16 |
+| False Prophet | 8 | 10 | 12 | 14 |
+| Future Thug | 4 | 6 | 8 | 10 |
+
+#### Activation flow
+
+1. Give each enemy its standard attack and one randomly selected special from its type's list. A standard hit still uses the question's 1–4 HP damage, based on difficulty.
+2. Before each attack question, after the hero commits or saves Faith, check the equipped special if it is affordable and has neither been readied nor used. The chance is the level's base chance plus its bonus for each Faith committed this turn, plus the earned map bonus, capped at 85%. For example, a level 2 foe facing a 2-Faith attack rolls at 29% before the map bonus.
+3. Announce a readied special by name and show its cost. A failed activation check can be retried next turn. A readied special carries forward without rerolling, even after the player answers correctly.
+4. On a wrong answer or timeout, spend local Fear first and cover the rest from the map pool. Add the +2 percentage points per Fear spent to future checks. Credit any Fear from the current hit after paying for the special. A special can fire once per encounter.
+
+### Approved enemy special moves
+
+Every listed move triggers and is paid for on a miss or timeout. A queued effect applies only within that fight. Show its name at the affected choice or timer. If a move would restrict the next question, preserve at least one difficulty with unused questions. A scramble rearranges the choices while preserving their answer IDs and the correct answer.
+
+#### Warrior
+
+| Special | Fear cost | Proposed effect |
+|---|---:|---|
+| Shield Parry | 1 | Raise a guard that absorbs up to 1 HP from the hero's next successful hit. |
+| Counter Strike | 2 | Add 1 HP to the current hit before the hero can react with a defense. |
+| Ferocious Taunt | 3 | On the next turn, raise the selected question by one difficulty. If a two-step increase is available, give it a 25% chance. Show the final difficulty and risk before the timer starts. If no higher tier has a question, keep the selected tier. |
+| Dirty Tricks | 2 | Block Easy on the next question if another tier still has an unused question. |
+
+#### Bowman
+
+| Special | Fear cost | Proposed effect |
+|---|---:|---|
+| Ranging Shot | 1 | Add 1 HP to the current hit. |
+| Pinning Shot | 1 | Shorten the next question's timer by 2 seconds. |
+| Shield Pin | 2 | Disable Shield of Faith for the next question only. The current hit still allows a defense. |
+| Critical Shot | 3 | Double the current hit's base damage, capped at 2 extra HP. Apply any defense afterward. |
+
+#### False Prophet
+
+| Special | Fear cost | Proposed effect |
+|---|---:|---|
+| False Counsel | 1 | Shuffle the next question's four answers once at the halfway mark if it is still unanswered. Announce the pending shuffle when the question opens. |
+| Counterfeit Reward | 2 | On the next question, reduce the Faith reward for a correct answer by 1, with a minimum of zero. Show the reduced reward before the player chooses. |
+| Loaded Choice | 2 | Lock the highest tier that still has unused questions for the next turn, provided at least one other tier is available. |
+| False Truce | 3 | Gain a 2 HP guard against the hero's next successful hit. |
+
+#### Future Thug
+
+| Special | Fear cost | Proposed effect |
+|---|---:|---|
+| Intimidation | 1 | Shorten the next question's timer by 2 seconds. |
+| Cheap Shot | 2 | Add 1 HP to the current hit, or 2 HP if the hero committed Faith to that attack. |
+| Shakedown | 2 | Take up to 1 uncommitted Faith from the hero's remaining balance. |
+| Ambush | 3 | Add 1 HP to the current hit and shorten the next question's timer by 2 seconds. |
+
+#### Fallen Angel
+
+The Fallen Angel starts at 24 HP, above the level 4 Warrior's 18 HP, and carries 1 local Fear so it can afford Dark Guard with an empty shared pool. Its activation chance is 30%, plus 5 percentage points per committed Faith, the current map bonus, and up to 35 percentage points scaled to the share of its maximum HP it has lost. The final chance is capped at 85%. Dark Guard pays its cost on a wrong answer or timeout. The other moves below are alternatives for a later boss loadout.
+
+| Special | Fear cost | Proposed effect |
+|---|---:|---|
+| Dark Guard | 1 | Raise a guard that absorbs up to 1 HP from the next successful hit. |
+| Dread Cry | 2 | Shorten the next question's timer by 3 seconds. |
+| Fallen Blade | 2 | Add 2 HP to the current hit before the hero's reactive defense. |
+| Veil of Doubt | 3 | Shuffle the next question's choices once halfway through and reduce its Faith reward by 1, with a minimum of zero. |
 
 ### Enemy targeting
 
@@ -412,12 +501,10 @@ and protective effects.
 
 ### Decisions still needed
 
-- Individual Fear meters or a shared encounter meter.
-- Fear limits and whether Fear persists.
-- Which enemy gains Fear after an offensive failure.
-- Whether defensive failures also grant Fear.
-- Special-attack costs.
-- How far in advance specials are announced.
+- Review the HP curve, level weights, costs, activation cap, and whether late-map odds leave enough room for player choices.
+- Confirm whether to begin with one special per enemy and the proposed local-Fear-first payment.
+- Review readability for temporary restrictions, then define a distinct pose, effect, or animation for each approved move.
+- Playtest the rules and add distinct enemy effects and poses as the move presentation develops.
 
 ## 11. Enemy attacks and defense
 
@@ -443,7 +530,39 @@ To finalize:
 
 ## 12. Treasure cards
 
-Treasure cards are consumable items collected during exploration.
+### Chest and enemy drops
+
+Each chest independently draws one item from the pool. Defeating a regular enemy also has a 40% playtest chance of dropping an item from the enemy drop pool. A later chest or encounter can award the same item again. Each copy is used once. The pouch holds up to three item types, four Hedge of Protection copies, and one Safe Passage. When a new item type would exceed the limit, choose a full stack to discard for it or pass on the offer. An extra copy of a capped stack is left behind. An item stays in the pouch if its effect is unavailable.
+
+Battle items can be used from the pouch before opening a question. Use Safe Passage on the regular encounter's introduction to clear it without a fight or drop. The healing scroll is used from the board pouch before a roll. It asks one question at each difficulty in order and restores 1 HP per correct answer up to the class maximum. The scroll stays available at full HP or when any tier lacks an unused question.
+
+Some cards are fictional keepsakes inspired by the passages below, including passages later than the Genesis setting.
+
+| Treasure | Biblical reference | One-use game effect |
+|---|---|---|
+| Bronze Serpent Token | [Numbers 21:8–9](https://www.biblegateway.com/passage/?search=Numbers+21%3A8-9&version=KJV) | Remove Poisoned. |
+| Jordan Memorial Stone | [Joshua 4:4–7](https://www.biblegateway.com/passage/?search=Joshua+4%3A4-7&version=KJV) | Clear all question-tier locks currently affecting the hero. |
+| Samaritan's Oil and Wine | [Luke 10:33–35](https://www.biblegateway.com/passage/?search=Luke+10%3A33-35&version=KJV) | Recover up to 3 HP. |
+| Manna Jar | [Exodus 16:32–34](https://www.biblegateway.com/passage/?search=Exodus+16%3A32-34&version=KJV) | Recover up to 2 Faith. |
+| David's Smooth Stone | [1 Samuel 17:40, 49](https://www.biblegateway.com/passage/?search=1+Samuel+17%3A40%2C49&version=KJV) | Add 2 HP damage to the next question if the hero answers correctly. |
+| Scroll of Healing | Fictional item | Start a four-question recovery quiz outside combat. |
+| Hedge of Protection | Fictional prayer inspired by Job 1:10 | Absorb 1 HP on the next wrong answer or timeout. The prayer stays active after a correct answer. |
+| Safe Passage | Fictional item | Skip a regular encounter. The final boss always fights. |
+| Lamp Oil | Fictional item | Add 3 seconds to the next combat question. |
+| Traveler's Cloak | Fictional item | Prevent the next Fear-driven Poisoned condition or question-tier lock in the fight. |
+
+### Enemy moves that apply conditions
+
+These are additional moves in the Fear pools. The enemy readies them normally and pays on a miss or timeout. Conditions expire when combat ends. Tier locks always leave at least one tier with unused questions available.
+
+| Enemy move | Fear cost | Condition | Treasure that removes it |
+|---|---:|---|---|
+| Bowman · Venom Arrow | 2 | Poisoned. Starting with the next question, each wrong answer or timeout adds 1 HP to the incoming hit. Poison damage can be blocked by the hero's normal defense. | Bronze Serpent Token |
+| Warrior · Dirty Tricks | 2 | Blocks Easy for the next question. | Jordan Memorial Stone |
+| False Prophet · Words of Doubt | 2 | Blocks Easy and Medium for the next question. | Jordan Memorial Stone |
+| False Prophet · Loaded Choice | 2 | Blocks the highest available tier for the next question. | Jordan Memorial Stone |
+
+### Later treasure concepts
 
 Examples:
 
@@ -579,14 +698,14 @@ Reached on December 7, 2026. The first standalone Windows x64 build launched and
 
 #### Proposed first fight rules for the prototype
 
-- One Warrior fights one enemy. Start the Warrior at 10 health and 0 Faith and the enemy at 6 health. For this fight, cap stored Faith at 8 and use a 2-damage enemy attack.
+- One Warrior fights one enemy. The Warrior starts at 12 health and carries Faith between encounters. The Fallen Angel has 24 HP. The current test caps Faith at 8 and uses question-tier damage.
 - Start with the Warrior. The player chooses a question difficulty. Display all four choices, then allow 15 seconds for one final answer. A timeout counts as a wrong answer.
-- A correct offensive answer grants 1–4 Faith based on difficulty, up to the cap. The player can spend 1–4 available Faith on Sword of Truth for 1 damage per point, or end the turn and save the Faith.
-- A wrong offensive answer grants the enemy 1–4 Fear based on difficulty and ends the Warrior's turn. Track that Fear during this fight. Enemy specials arrive in Phase 4.
-- A surviving enemy asks one Easy defense question. A correct answer avoids the attack. A wrong answer or timeout deals 2 damage. Then the Warrior starts a new turn if still alive.
+- A correct offensive answer grants 0–3 Faith based on difficulty, up to the cap. The Warrior can spend 2 Faith to add 2 damage on a correct answer.
+- A wrong offensive answer ends the Warrior's turn. Actual damage taken, including damage on a failed defense, builds shared map Fear under the rules in Section 10.
+- On a wrong answer or timeout, apply the question's difficulty damage immediately. If the Warrior survives, start the next round.
 - At 0 enemy health the player wins. At 0 Warrior health the player loses. End the encounter immediately on either result.
 
-The sample values and turn flow are proposals for playtesting, including starting health and Faith, damage, Faith capacity, the timer, and defense behavior. Board revisit and defeat recovery rules, Faith carryover, enemy special costs, speed bonuses, timer modifiers, accessibility settings, and the question bank's reference translation remain open.
+The boss health, starting Faith, Faith capacity, base damage, and defense difficulty are playtest settings. Board revisit and defeat recovery rules, Fear costs and payment priority, speed bonuses, accessibility settings, and the question bank's reference translation remain open.
 
 ### Phase 1 — Build the board prototype
 
@@ -603,22 +722,28 @@ Complete when:
 
 The player can traverse the board and trigger different space types.
 
-Prototype verified in Unity Play mode. Open `Assets/Scenes/GeneratedBoardPrototype.unity` and press Play to roll a six-sided die, choose a route when movement reaches the fork, and stop at the boss. Destination spaces display placeholder outcomes. Reset returns the hero to Start.
+Open `Assets/Scenes/GeneratedBoardPrototype.unity` and press Play to roll a six-sided die and test the 24-space Genesis Wilderness layout. The shared approach includes a stationary Warrior who fights on an exact landing. At the fork, Pine Trail offers the inn and Ravine Trail offers the treasure chest. Both require an exact landing to activate. Both trails meet before the Fallen Angel, whose trivia battle starts even if the roll has steps left. The board shows current HP, Faith, and map Fear. Reset returns the hero to Start.
+
+The illustrated map runs from the family’s cultivated fields through Abel’s grazing grounds, a shallow stone ford, thorn country, and wooded foothills. The dark soil and weedy field margins, wildflower meadows, stream reeds, thickets, and shaded rock outcrops distinguish the areas. The board spaces and paths sit above the illustration so their positions can be adjusted independently.
+
+The Future Warrior uses a Blender-rendered walking sprite. Enemy sprites show the occupant of each encounter space before the roll. The shared opening Warrior is fixed. Each new run draws a Warrior, Bowman, False Prophet, or Future Thug independently for the other camps and two patrols. Camps require an exact landing. The patrols start on different trails and then roam across the board on each roll. Stepping onto a patrol ends the roll and starts combat immediately. When a patrol guards the inn or chest, clearing the encounter opens the landmark if the hero's roll landed exactly on that square. Defeated encounters clear for the rest of the run and their squares become available to wandering patrols. The four enemy types use the current trivia combat rules and start with 12, 10, 8, and 4 HP respectively.
 
 ### Phase 2 — Build the trivia system
 
-First milestone: reaching the lower route opens one reviewed, four-choice Bible question. The player submits one answer and sees the result and Scripture reference. Add timed questions and repeat handling after that flow works.
+The first trivia prototype presented one reviewed, four-choice question based on Genesis 4:8 (KJV). Submitting an answer locks the choices and shows the result and Scripture explanation before the player continues.
 
-The lower route pauses movement for the prototype question even if the die roll would carry the hero farther. Continue uses any remaining moves. This is a prototype rule. The general rule for spaces passed during movement remains open. The question is based on Genesis 4:8 (KJV). Both correct and incorrect answers lock the choices and show the Scripture explanation before the player returns to the board.
+The prototype starts a 15-second countdown after the question and choices appear, adjusted by any active timer effects. Blue dots dim as time runs down. The points display follows the score available for a correct answer and locks to the result on submission. Players can click an answer or press its number on the keyboard or number pad. Reaching zero locks the choices, counts as a wrong answer, and displays the Scripture explanation.
 
-Countdown verified in Unity Play mode. The prototype shows a 15-second countdown and timer bar after the question and choices appear. Submitting an answer stops the clock. Reaching zero locks the choices, counts as an incorrect result, and displays the same Scripture explanation. Each new attempt starts with the full time allowance.
+A run draws random unused questions from one shared deck for battles and the inn. A question is used when shown, regardless of the answer or a timeout. Choices are shuffled and graded by stable answer ID. An exhausted difficulty is disabled in combat. The inn still requires one unused question at each difficulty so its quiz progresses from Easy to Very Hard. If the player needs another combat question after using the entire deck, the game offers a new run. Reset starts a fresh deck.
 
-Question rotation verified in Unity Play mode. The prototype uses four reviewed questions from Genesis 4 (KJV), one per difficulty, in Easy to Very Hard order so playtesters can compare them. Each shown question advances the rotation, including on timeout. Reset returns the hero to Start and keeps the question rotation for the current Play session. The fifth encounter starts the cycle again.
+Item quizzes draw from a wider deck that includes the first map's 50 questions and 50 additional KJV questions from across the Bible, with 13 Easy, 13 Medium, 12 Hard, and 12 Very Hard in the new bank. Both decks share the set of questions already shown, so a question drawn by an item cannot reappear later at the inn or in combat.
+
+Correct answers award 100, 200, 300, or 400 base score by difficulty, plus 5 points per second remaining rounded down, capped at 99 bonus points. Wrong answers and timeouts award zero. The score is visible on the board and in battle. It belongs to the current run and gives us a measure to use when class promotions are designed.
 
 Tasks:
 
 - Define the question content format and stable question and answer IDs.
-- Add reviewed sample questions for all four difficulties.
+- Maintain the first map's reviewed question bank across all four difficulties.
 - Display choices and accept one answer.
 - Add the countdown and timeout.
 - Show the result and Scripture explanation.
@@ -629,6 +754,14 @@ Complete when:
 Questions resolve correctly, including timeouts and repeat handling.
 
 ### Phase 3 — Build the first combat encounter
+
+The first boss playtest runs on the practice board. Reaching the final square from either route opens the Fallen Angel's portrait and untimed taunt. On each attack, the player can commit stored Faith to Sword of Truth or save it before choosing a difficulty. With no Faith, the player goes straight to difficulty selection. The cost is paid immediately. The sword bonus lands only when the current question is answered correctly, and it adds to that question's base damage. A correct answer earns Faith by difficulty. A wrong answer or timeout spends the committed Faith and deals the question's base damage to the Warrior immediately.
+
+The Future Warrior starts a new board run with 12 health and zero Faith. The Fallen Angel starts with 24 HP. The difficulty buttons show both the potential hit, including any committed sword bonus, and the HP the hero risks on a miss. The damage curve and Sword bonus are playtest choices.
+
+Spending Faith on an attack ability plays a brief golden pulse. The hero's glowing outline remains through question selection and the countdown, then clears at impact on a hit or when the question resolves as a miss or timeout. A reactive defense triggers a blue pulse that clears at the incoming impact.
+
+A regular fight opens with a portrait and an untimed taunt. A miss or timeout against either a regular enemy or the Fallen Angel deals 1, 2, 3, or 4 HP according to the question shown. With at least 2 Faith left, the Warrior can try Shield of Faith or take the hit and keep the Faith. Only HP actually lost contributes to damage-based Fear. On victory over a regular enemy, the hero rolls again and carries HP and Faith forward.
 
 Tasks:
 
@@ -649,7 +782,7 @@ Tasks:
 
 - Implement Shield of Faith.
 - Add treasure cards.
-- Add enemy specials.
+- Playtest the special moves and level scaling in section 10 and develop the enemy animations.
 - Add timer reduction and answer scrambling.
 - Add multiple enemies and targeting.
 - Add random passive effects.
@@ -663,7 +796,7 @@ The player can make meaningful tactical choices in a multi-enemy fight.
 
 Tasks:
 
-- Build the Genesis board.
+- Playtest the first 24-space Genesis wilderness layout. Compare the inn and treasure routes using HP, Faith, and Fear at the boss. Refine terrain, landmarks, and encounters after testing route balance. The chest awards a random consumable from the pool in section 12.
 - Add resting places and treasure.
 - Add fictional story scenes.
 - Add the fallen-angel boss and connect the final square to its trivia battle.
@@ -682,6 +815,7 @@ Tasks:
 - Design individual health and Faith values.
 - Add their abilities and passives.
 - Add experience, levels, and equipment progression.
+- Unlock new player skills at level-ups and let the player swap them into the active loadout. Unlock levels, slots, and swap timing remain open.
 - Test each occupation alone.
 
 Complete when:
@@ -692,9 +826,11 @@ Every occupation can complete the first adventure independently.
 
 Tasks:
 
-- Confirm the character art approach and replace placeholders with detailed illustrated boards, animated environments, and animated battle characters.
+- Prototype a pixel-art board section and a battle sprite. Confirm the style, then replace the placeholders with pixel-art boards, animated environments, and animated battle characters.
 - Establish consistent character and environment designs.
 - Add lighting, atmospheric effects, angel appearances, and combat effects.
+- Animate weapon swings, impacts, and shield blocks when the corresponding combat action resolves. Animate health-bar changes alongside those hits, blocks, and healing effects. When a fighter is defeated, show their fall and fade them out before the outcome screen.
+- Keep the Future Warrior and enemy names beside their health bars. Show Faith and map Fear in the same battle HUD.
 - Add music and sound.
 - Polish dice, hero movement, treasure cards, and menus. Improve readability and accessibility.
 - Animate the die rolling, bouncing, and settling on the board. Verify that the face shown matches the movement roll.
@@ -797,20 +933,23 @@ timing, or existing behavior.
 - Reaching the boss square always starts a trivia battle and ends board movement for that roll.
 - Biblical history remains intact.
 - Abel is already dead before the fictional Cain mission begins.
-- Four difficulty levels earn 1, 2, 3, or 4 Faith.
+- Easy, Medium, Hard, and Very Hard earn 0, 1, 2, and 3 Faith on a correct answer, respectively.
 - Level 1 Warrior uses Sword of Truth and Shield of Faith.
-- Sword expenditure is initially limited to 1–4 Faith.
+- The Future Warrior starts at 12 HP and Faith carries between fights.
+- Basic encounters draw a random enemy, and regular enemies can be levels 1–4.
+- A successful Fear roll readies a special. Fear is spent only when the player answers incorrectly or times out. Correct answers leave the special ready while the enemy survives. Defeat clears it.
+- Damage taken builds a shared Fear pool. Spent Fear increases special-ability odds for all enemies for the current map.
 - Questions are timed.
 - Enemy abilities can affect timers and answer positions.
 
 ### Proposed; not yet finalized
 
 - Phase 0 Editor and template recommendation: Unity 6.3 LTS and Universal 2D.
-- Production art pipeline: animated 2D characters or 3D characters against illustrated backgrounds.
+- Production art pipeline: test 16-bit-style pixel-art boards and animated battle sprites before selecting a final style and workflow.
 - Fifteen-second baseline timer.
 - Maximum seven-second timer reduction.
 - Speed-damage formula.
-- Fear gain equal to chosen difficulty.
+- Balance tuning for enemy HP, level weights, Fear costs, and activation odds. See section 10 for the current settings.
 - Exact turn sequence.
 - Starting health and Faith.
 - Faith storage and persistence.

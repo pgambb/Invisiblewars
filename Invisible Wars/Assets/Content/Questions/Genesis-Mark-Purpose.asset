@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Mark-Purpose
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.4.15.mark-purpose'
+  prompt: 'Why did the Lord put a mark on Cain?'
+  difficulty: 1
+  choices:
+  - id: 'to-keep-anyone-who-found-him-from-killing-him'
+    text: 'To keep anyone who found him from killing him'
+  - id: 'to-identify-him-as-the-ruler-of-nod'
+    text: 'To identify him as the ruler of Nod'
+  - id: 'to-show-that-his-offering-had-been-accepted'
+    text: 'To show that his offering had been accepted'
+  - id: 'to-prevent-him-from-growing-crops'
+    text: 'To prevent him from growing crops'
+  correctAnswerId: 'to-keep-anyone-who-found-him-from-killing-him'
+  scriptureReference: 'Genesis 4:15'
+  translation: KJV
+  explanation: 'The mark was a protection against being killed by anyone who found Cain.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-dove-taken-in
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.dove-taken-in'
+  prompt: 'What did Noah do when the dove returned the first time?'
+  difficulty: 2
+  choices:
+  - id: correct
+    text: 'He reached out and took it into the ark'
+  - id: distractor-1
+    text: 'He released the raven a second time'
+  - id: distractor-2
+    text: 'He shut the window before it could enter'
+  - id: distractor-3
+    text: 'He opened the side door to let it in'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 8:9'
+  translation: KJV
+  explanation: 'Noah extended his hand and brought the dove back inside.'
+  review: 1

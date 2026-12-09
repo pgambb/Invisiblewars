@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-River-Divisions
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.2.10.river-divisions'
+  prompt: 'Into how many branches did the river flowing out of Eden divide?'
+  difficulty: 2
+  choices:
+  - id: 'four'
+    text: 'Four'
+  - id: 'two'
+    text: 'Two'
+  - id: 'three'
+    text: 'Three'
+  - id: 'seven'
+    text: 'Seven'
+  correctAnswerId: 'four'
+  scriptureReference: 'Genesis 2:10'
+  translation: KJV
+  explanation: 'One river watered the garden before dividing into four branches.'
+  review: 1

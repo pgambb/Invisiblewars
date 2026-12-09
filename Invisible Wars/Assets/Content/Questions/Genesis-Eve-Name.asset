@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Eve-Name
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.3.20.eve-name'
+  prompt: 'What name did Adam give his wife?'
+  difficulty: 0
+  choices:
+  - id: 'eve'
+    text: 'Eve'
+  - id: 'sarah'
+    text: 'Sarah'
+  - id: 'adah'
+    text: 'Adah'
+  - id: 'naamah'
+    text: 'Naamah'
+  correctAnswerId: 'eve'
+  scriptureReference: 'Genesis 3:20'
+  translation: KJV
+  explanation: 'Adam named her Eve because she was the mother of all living.'
+  review: 1

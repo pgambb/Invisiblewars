@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-ham-reports
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.ham-reports'
+  prompt: 'After seeing Noah uncovered, what did Ham do?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'He told his two brothers outside'
+  - id: distractor-1
+    text: 'He covered Noah with his own garment'
+  - id: distractor-2
+    text: 'He planted another vineyard'
+  - id: distractor-3
+    text: 'He sent a message to Canaan'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 9:22'
+  translation: KJV
+  explanation: 'Genesis says Ham went out and told his brothers what he had seen.'
+  review: 1

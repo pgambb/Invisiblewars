@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Plants-Day
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.1.11.13.plants-day'
+  prompt: 'On which day did the earth first bring forth plants in the creation account?'
+  difficulty: 1
+  choices:
+  - id: 'third'
+    text: 'Third'
+  - id: 'second'
+    text: 'Second'
+  - id: 'fourth'
+    text: 'Fourth'
+  - id: 'fifth'
+    text: 'Fifth'
+  correctAnswerId: 'third'
+  scriptureReference: 'Genesis 1:11-13'
+  translation: KJV
+  explanation: 'Grass, seed-bearing plants, and fruit trees appeared on the third day.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Brothers-Keeper
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.4.9.brothers-keeper'
+  prompt: 'How did Cain answer when the Lord asked where Abel was?'
+  difficulty: 1
+  choices:
+  - id: 'he-denied-knowing-and-asked-if-he-was-his-brother-s-keeper'
+    text: 'He denied knowing and asked if he was his brother''s keeper.'
+  - id: 'he-claimed-abel-had-settled-in-nod'
+    text: 'He claimed Abel had settled in Nod.'
+  - id: 'he-said-abel-was-tending-sheep-nearby'
+    text: 'He said Abel was tending sheep nearby.'
+  - id: 'he-said-abel-had-gone-to-the-garden'
+    text: 'He said Abel had gone to the garden.'
+  correctAnswerId: 'he-denied-knowing-and-asked-if-he-was-his-brother-s-keeper'
+  scriptureReference: 'Genesis 4:9'
+  translation: KJV
+  explanation: 'Cain denied knowing Abel''s whereabouts and questioned his responsibility for him.'
+  review: 1

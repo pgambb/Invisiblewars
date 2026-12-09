@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-shinar-plain
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.shinar-plain'
+  prompt: 'Where did the people settle before building the tower of Babel?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'A plain in Shinar'
+  - id: distractor-1
+    text: 'The mountains of Ararat'
+  - id: distractor-2
+    text: 'The wilderness of Sinai'
+  - id: distractor-3
+    text: 'The fields of Moab'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 11:1-2'
+  translation: KJV
+  explanation: 'Genesis places their settlement on a plain in the land of Shinar.'
+  review: 1

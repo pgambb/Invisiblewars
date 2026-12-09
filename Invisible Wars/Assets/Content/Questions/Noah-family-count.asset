@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-family-count
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.family-count'
+  prompt: 'How many people were in the ark?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'Eight'
+  - id: distractor-1
+    text: 'Six'
+  - id: distractor-2
+    text: 'Ten'
+  - id: distractor-3
+    text: 'Twelve'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 7:13; 1 Peter 3:20'
+  translation: KJV
+  explanation: 'Genesis lists Noah, his wife, their three sons, and their sons'' wives. First Peter gives the total as eight.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: BibleWide-burning-bush
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'exodus.3.1.4.burning-bush'
+  prompt: 'What was burning without being consumed when Moses saw it?'
+  difficulty: 0
+  choices:
+  - id: 'a-bush'
+    text: 'A bush'
+  - id: 'a-cedar-tree'
+    text: 'A cedar tree'
+  - id: 'a-tent'
+    text: 'A tent'
+  - id: 'a-pile-of-stones'
+    text: 'A pile of stones'
+  correctAnswerId: 'a-bush'
+  scriptureReference: 'Exodus 3:1-4'
+  translation: KJV
+  explanation: 'Moses turned aside when he saw a bush in flames that was not consumed.'
+  review: 1

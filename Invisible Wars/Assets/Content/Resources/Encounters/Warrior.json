@@ -1,0 +1,9 @@
+{
+  "displayName": "Warrior",
+  "health": 12,
+  "portrait": "Encounters/WarriorPortrait",
+  "taunts": [
+    "These hands worked Adam's fields. Tonight I'll use them to keep you away from the ridge.",
+    "This man wanted to get home before dark. I have other work for his hands."
+  ]
+}

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Garments-From-God
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.3.21.garments-from-god'
+  prompt: 'What did God make for Adam and Eve to wear?'
+  difficulty: 1
+  choices:
+  - id: 'garments-of-animal-skins'
+    text: 'Garments of animal skins'
+  - id: 'robes-of-linen'
+    text: 'Robes of linen'
+  - id: 'coats-of-woven-wool'
+    text: 'Coats of woven wool'
+  - id: 'cloaks-of-palm-leaves'
+    text: 'Cloaks of palm leaves'
+  correctAnswerId: 'garments-of-animal-skins'
+  scriptureReference: 'Genesis 3:21'
+  translation: KJV
+  explanation: 'God clothed Adam and Eve with garments made from skins.'
+  review: 1

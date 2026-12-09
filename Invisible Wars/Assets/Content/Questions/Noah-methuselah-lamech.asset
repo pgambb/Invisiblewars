@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-methuselah-lamech
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.methuselah-lamech'
+  prompt: 'Who is listed as the father of Noah''s father, Lamech?'
+  difficulty: 2
+  choices:
+  - id: correct
+    text: 'Methuselah'
+  - id: distractor-1
+    text: 'Jared'
+  - id: distractor-2
+    text: 'Mahalaleel'
+  - id: distractor-3
+    text: 'Enos'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 5:25-29'
+  translation: KJV
+  explanation: 'The genealogy places Methuselah between Enoch and Lamech, making him Noah''s grandfather.'
+  review: 1

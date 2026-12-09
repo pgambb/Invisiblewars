@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Mist-Watered-Earth
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.2.5.6.mist-watered-earth'
+  prompt: 'Before rain is mentioned in Genesis 2, what rose to water the ground?'
+  difficulty: 2
+  choices:
+  - id: 'mist'
+    text: 'Mist'
+  - id: 'a-spring-of-salt-water'
+    text: 'A spring of salt water'
+  - id: 'a-flood-from-the-sea'
+    text: 'A flood from the sea'
+  - id: 'a-morning-rain-cloud'
+    text: 'A morning rain cloud'
+  correctAnswerId: 'mist'
+  scriptureReference: 'Genesis 2:5-6'
+  translation: KJV
+  explanation: 'A mist rose from the earth and watered the surface of the ground.'
+  review: 1

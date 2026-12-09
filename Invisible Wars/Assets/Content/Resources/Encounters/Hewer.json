@@ -1,0 +1,9 @@
+{
+  "displayName": "Possessed Hewer",
+  "health": 12,
+  "portrait": "Encounters/HewerPortrait",
+  "taunts": [
+    "Break the supports! The weight of the hull will do the rest.",
+    "Go on, raise that shield. I've split tougher wood."
+  ]
+}

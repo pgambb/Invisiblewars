@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Tree-Guardians
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.3.24.tree-guardians'
+  prompt: 'What did God place to guard the way to the tree of life?'
+  difficulty: 1
+  choices:
+  - id: 'cherubim-and-a-flaming-sword'
+    text: 'Cherubim and a flaming sword'
+  - id: 'seraphim-and-a-pillar-of-cloud'
+    text: 'Seraphim and a pillar of cloud'
+  - id: 'a-watchman-and-a-locked-gate'
+    text: 'A watchman and a locked gate'
+  - id: 'lions-and-a-ring-of-fire'
+    text: 'Lions and a ring of fire'
+  correctAnswerId: 'cherubim-and-a-flaming-sword'
+  scriptureReference: 'Genesis 3:24'
+  translation: KJV
+  explanation: 'God placed cherubim and a flaming sword east of Eden to guard the way.'
+  review: 1

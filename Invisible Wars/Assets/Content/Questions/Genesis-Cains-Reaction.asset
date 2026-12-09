@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Cains-Reaction
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.4.5.6.cains-reaction'
+  prompt: 'How did Cain react when the Lord did not favor his offering?'
+  difficulty: 1
+  choices:
+  - id: 'he-became-angry-and-his-face-fell'
+    text: 'He became angry and his face fell.'
+  - id: 'he-grieved-but-blessed-abel'
+    text: 'He grieved but blessed Abel.'
+  - id: 'he-rejoiced-over-abel-s-offering'
+    text: 'He rejoiced over Abel''s offering.'
+  - id: 'he-became-afraid-and-hid-in-a-tree'
+    text: 'He became afraid and hid in a tree.'
+  correctAnswerId: 'he-became-angry-and-his-face-fell'
+  scriptureReference: 'Genesis 4:5-6'
+  translation: KJV
+  explanation: 'Cain''s anger showed in his face, and the Lord asked him about both.'
+  review: 1

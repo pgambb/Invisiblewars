@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: BibleWide-king-at-writing
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'daniel.5.1.6.king-at-writing'
+  prompt: 'Which ruler was holding the feast when the handwriting appeared?'
+  difficulty: 3
+  choices:
+  - id: 'belshazzar'
+    text: 'Belshazzar'
+  - id: 'nebuchadnezzar'
+    text: 'Nebuchadnezzar'
+  - id: 'darius'
+    text: 'Darius'
+  - id: 'cyrus'
+    text: 'Cyrus'
+  correctAnswerId: 'belshazzar'
+  scriptureReference: 'Daniel 5:1-6'
+  translation: KJV
+  explanation: 'The hand appeared during the feast Belshazzar held for his lords.'
+  review: 1

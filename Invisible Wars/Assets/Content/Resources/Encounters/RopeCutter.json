@@ -1,0 +1,9 @@
+{
+  "displayName": "Rope Cutter",
+  "health": 7,
+  "portrait": "Encounters/RopeCutterPortrait",
+  "taunts": [
+    "I've cut the crossing behind you. How much time do you think you have left?",
+    "One rope for the scaffold, one for the ramp. Then nobody gets through."
+  ]
+}

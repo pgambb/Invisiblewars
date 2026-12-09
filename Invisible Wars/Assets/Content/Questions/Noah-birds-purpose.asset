@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-birds-purpose
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.birds-purpose'
+  prompt: 'Why does Genesis say birds were brought into the ark?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'To preserve their kind on the earth'
+  - id: distractor-1
+    text: 'To guide the ark through the rain'
+  - id: distractor-2
+    text: 'To carry messages to other boats'
+  - id: distractor-3
+    text: 'To mark the passing of each day'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 7:3'
+  translation: KJV
+  explanation: 'Genesis gives the preservation of the birds'' kind as the purpose.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: BibleWide-furnace-refusal
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'daniel.3.12.18.furnace-refusal'
+  prompt: 'What did Shadrach, Meshach, and Abednego refuse to worship?'
+  difficulty: 1
+  choices:
+  - id: 'the-king-s-golden-image'
+    text: 'The king''s golden image'
+  - id: 'a-golden-calf-in-the-wilderness'
+    text: 'A golden calf in the wilderness'
+  - id: 'an-altar-to-baal'
+    text: 'An altar to Baal'
+  - id: 'an-image-of-a-lion'
+    text: 'An image of a lion'
+  correctAnswerId: 'the-king-s-golden-image'
+  scriptureReference: 'Daniel 3:12-18'
+  translation: KJV
+  explanation: 'They refused to serve the king''s gods or worship his golden image.'
+  review: 1

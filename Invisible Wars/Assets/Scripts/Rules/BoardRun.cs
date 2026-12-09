@@ -1,36 +1,94 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace InvisibleWars
 {
+    public enum BoardChapter { Genesis, Noah }
+
     public enum BoardSpace
     {
-        Start, Fork, UpperRoute, LowerRoute, Rejoin, Boss
+        Start, Fork, UpperRoute, LowerRoute, Rejoin, Boss,
+        Warrior, FernBend, CreekBank, CreekBridge, Inn, PineGrove, DeerTrail, MossRock, HighTrail,
+        DryCreek, BramblePass, Ravine, Treasure, HollowLog, FoxTrail, RavineEnd, RidgePath, StandingStone,
+        WorkLane, SawPit, RopeStacks, ToolShed, TimberRuts, PitchCover,
+        BurntCart, Shallows, Reeds, BrokenCrossing, StreamCache, SupportBeams
     }
 
     public sealed class BoardRun
     {
-        private static readonly BoardSpace[] StartExits = { BoardSpace.Fork };
-        private static readonly BoardSpace[] ForkExits = { BoardSpace.UpperRoute, BoardSpace.LowerRoute };
-        private static readonly BoardSpace[] RouteExits = { BoardSpace.Rejoin };
-        private static readonly BoardSpace[] RejoinExits = { BoardSpace.Boss };
+        private static readonly BoardSpace[][] GenesisConnections = BuildConnections(BoardChapter.Genesis);
+        private static readonly BoardSpace[][] NoahConnections = BuildConnections(BoardChapter.Noah);
+        private const int DamagePerFear = 4;
 
         private BoardSpace? chosenRoute;
+        private int damageTowardFear;
 
         public BoardSpace Position { get; private set; } = BoardSpace.Start;
         public int RemainingSteps { get; private set; }
+        public int Fear { get; private set; }
+        public int FearBonus { get; private set; }
+        public int Score { get; private set; }
+        public bool PitchMarked { get; internal set; }
+        public bool LandedExactly { get; private set; }
+        public BoardEncounters Encounters { get; }
+        public BoardChapter Chapter { get; }
         public bool Finished => Position == BoardSpace.Boss;
         public bool CanRoll => !Finished && RemainingSteps == 0;
-        public bool NeedsRoute => Position == BoardSpace.Fork && RemainingSteps > 0 && !chosenRoute.HasValue;
+        public bool IsJunction => Exits(Position, Chapter).Count > 1;
+        public bool NeedsRoute => RemainingSteps > 0 && !chosenRoute.HasValue && IsJunction;
 
-        public static IReadOnlyList<BoardSpace> Exits(BoardSpace space) => space switch
+        public BoardRun(int encounterSeed = 0, BoardChapter chapter = BoardChapter.Genesis, int startingScore = 0)
         {
-            BoardSpace.Start => StartExits,
-            BoardSpace.Fork => ForkExits,
-            BoardSpace.UpperRoute or BoardSpace.LowerRoute => RouteExits,
-            BoardSpace.Rejoin => RejoinExits,
-            _ => Array.Empty<BoardSpace>()
-        };
+            Chapter = chapter;
+            Score = startingScore;
+            Encounters = new BoardEncounters(encounterSeed, chapter);
+        }
+
+        public static int SpaceCount(BoardChapter chapter) => chapter == BoardChapter.Noah ? 36 : 24;
+
+        public static IReadOnlyList<BoardSpace> Exits(BoardSpace space, BoardChapter chapter = BoardChapter.Genesis) =>
+            (chapter == BoardChapter.Noah ? NoahConnections : GenesisConnections)[(int)space];
+
+        private static BoardSpace[][] BuildConnections(BoardChapter chapter)
+        {
+            var exits = new BoardSpace[SpaceCount(chapter)][];
+            if (chapter == BoardChapter.Noah)
+            {
+                Link(exits, BoardSpace.Start, BoardSpace.Warrior, BoardSpace.WorkLane, BoardSpace.SawPit,
+                    BoardSpace.TimberRuts, BoardSpace.Inn, BoardSpace.Treasure, BoardSpace.Fork);
+                Link(exits, BoardSpace.UpperRoute, BoardSpace.FernBend, BoardSpace.CreekBank, BoardSpace.CreekBridge,
+                    BoardSpace.DryCreek, BoardSpace.Shallows, BoardSpace.Reeds, BoardSpace.BrokenCrossing,
+                    BoardSpace.StreamCache, BoardSpace.PineGrove, BoardSpace.DeerTrail, BoardSpace.MossRock,
+                    BoardSpace.HighTrail, BoardSpace.Rejoin);
+                Link(exits, BoardSpace.LowerRoute, BoardSpace.PitchCover, BoardSpace.BramblePass, BoardSpace.Ravine,
+                    BoardSpace.BurntCart, BoardSpace.HollowLog, BoardSpace.FoxTrail, BoardSpace.RavineEnd, BoardSpace.Rejoin);
+                Link(exits, BoardSpace.Rejoin, BoardSpace.SupportBeams, BoardSpace.RopeStacks, BoardSpace.ToolShed,
+                    BoardSpace.RidgePath, BoardSpace.StandingStone, BoardSpace.Boss);
+                exits[(int)BoardSpace.BrokenCrossing] = new[] { BoardSpace.PineGrove, BoardSpace.StreamCache };
+            }
+            else
+            {
+                Link(exits, BoardSpace.Start, BoardSpace.Warrior, BoardSpace.Fork);
+                Link(exits, BoardSpace.UpperRoute, BoardSpace.FernBend, BoardSpace.CreekBank, BoardSpace.CreekBridge,
+                    BoardSpace.Inn, BoardSpace.PineGrove, BoardSpace.DeerTrail, BoardSpace.MossRock, BoardSpace.HighTrail,
+                    BoardSpace.Rejoin);
+                Link(exits, BoardSpace.LowerRoute, BoardSpace.DryCreek, BoardSpace.BramblePass, BoardSpace.Ravine,
+                    BoardSpace.Treasure, BoardSpace.HollowLog, BoardSpace.FoxTrail, BoardSpace.RavineEnd, BoardSpace.Rejoin);
+                Link(exits, BoardSpace.Rejoin, BoardSpace.RidgePath, BoardSpace.StandingStone, BoardSpace.Boss);
+            }
+            exits[(int)BoardSpace.Fork] = new[] { BoardSpace.UpperRoute, BoardSpace.LowerRoute };
+            exits[(int)BoardSpace.Boss] = Array.Empty<BoardSpace>();
+            return exits;
+        }
+
+        internal void RallySaboteurs() => Fear += 2;
+
+        private static void Link(BoardSpace[][] exits, params BoardSpace[] trail)
+        {
+            for (int i = 0; i < trail.Length - 1; i++)
+                exits[(int)trail[i]] = new[] { trail[i + 1] };
+        }
 
         public bool TryRoll(int result)
         {
@@ -38,12 +96,35 @@ namespace InvisibleWars
                 return false;
 
             RemainingSteps = result;
+            LandedExactly = false;
+            Fear++;
+            Encounters.AdvancePatrols(Position);
+            return true;
+        }
+
+        public void RecordWarriorDamage(int damage)
+        {
+            if (damage <= 0)
+                return;
+
+            damageTowardFear += damage;
+            Fear += damageTowardFear / DamagePerFear;
+            damageTowardFear %= DamagePerFear;
+        }
+
+        public bool TrySpendFear(int sharedCost, int totalCost)
+        {
+            if (sharedCost < 0 || totalCost < sharedCost || Fear < sharedCost)
+                return false;
+
+            Fear -= sharedCost;
+            FearBonus = Math.Min(85, FearBonus + 2 * totalCost);
             return true;
         }
 
         public bool TryChooseRoute(BoardSpace route)
         {
-            if (!NeedsRoute || route is not (BoardSpace.UpperRoute or BoardSpace.LowerRoute))
+            if (!NeedsRoute || !Exits(Position, Chapter).Contains(route))
                 return false;
 
             chosenRoute = route;
@@ -56,10 +137,23 @@ namespace InvisibleWars
             if (RemainingSteps == 0 || NeedsRoute)
                 return false;
 
-            Position = destination = chosenRoute ?? Exits(Position)[0];
+            Position = destination = chosenRoute ?? Exits(Position, Chapter)[0];
             chosenRoute = null;
-            RemainingSteps = Finished ? 0 : RemainingSteps - 1;
+            LandedExactly = RemainingSteps == 1;
+            RemainingSteps = Finished || Encounters.At(destination)?.IsPatrol == true ? 0 : RemainingSteps - 1;
             return true;
         }
+
+        public void DefeatEncounter() => Encounters.Defeat(Position);
+
+        public int AddAnswerScore(QuestionDifficulty difficulty, double secondsRemaining)
+        {
+            int points = PotentialAnswerScore(difficulty, secondsRemaining);
+            Score += points;
+            return points;
+        }
+
+        public static int PotentialAnswerScore(QuestionDifficulty difficulty, double secondsRemaining) =>
+            secondsRemaining > 0d ? 100 * ((int)difficulty + 1) + (int)Math.Clamp(secondsRemaining * 5, 0d, 99d) : 0;
     }
 }

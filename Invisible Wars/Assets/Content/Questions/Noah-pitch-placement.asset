@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-pitch-placement
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.pitch-placement'
+  prompt: 'Where was Noah told to apply the pitch?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'Inside and outside the ark'
+  - id: distractor-1
+    text: 'Outside only'
+  - id: distractor-2
+    text: 'Inside only'
+  - id: distractor-3
+    text: 'On the door only'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 6:14'
+  translation: KJV
+  explanation: 'The directions call for pitch on both interior and exterior surfaces.'
+  review: 1

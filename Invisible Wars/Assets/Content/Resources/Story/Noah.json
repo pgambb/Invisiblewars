@@ -1,0 +1,21 @@
+{
+  "prologue": [
+    {
+      "heading": "Noah’s Valley",
+      "scene": "NoahValley",
+      "narration": "The gate opens on a dry valley shortly before the Flood. Noah has obeyed God and the great ark is nearly complete. Smoke rises from the timber yard. The Cinder Herald has sent spirits into the work crews to break the supports and carry fire to the pitch stores. Free the workers you encounter and reach the forecourt before the fire reaches the hull."
+    },
+    {
+      "heading": "The Worksite Fork",
+      "scene": "NoahForecourt",
+      "narration": "The stream path is longer and several crossings have been damaged. The pitch-store route is shorter and exposed to fire. Both lead beneath the scaffold to the entrance ramp. The worksite, the valley as shown here, and the sabotage are fictional. The Flood has yet to begin."
+    }
+  ],
+  "epilogue": [
+    {
+      "heading": "The Ark Stands",
+      "scene": "NoahForecourt",
+      "narration": "The Cinder Herald is driven back, and the workers smother the last of the burning timber. The ark remains intact. Noah is the man who obeyed God and built the vessel. Your work here was to turn aside those who tried to interfere."
+    }
+  ]
+}

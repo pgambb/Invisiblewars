@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: BibleWide-jericho-trumpet-bearers
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'joshua.6.4.jericho-trumpet-bearers'
+  prompt: 'How many priests were to carry trumpets before the ark at Jericho?'
+  difficulty: 3
+  choices:
+  - id: 'seven'
+    text: 'Seven'
+  - id: 'four'
+    text: 'Four'
+  - id: 'twelve'
+    text: 'Twelve'
+  - id: 'twenty-four'
+    text: 'Twenty-four'
+  correctAnswerId: 'seven'
+  scriptureReference: 'Joshua 6:4'
+  translation: KJV
+  explanation: 'Seven priests carried trumpets made of rams'' horns before the ark.'
+  review: 1

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .npm-cache/
+/art/blender/__pycache__/
 
 # Unity-generated files and local build output
 /Invisible Wars/[Ll]ibrary/

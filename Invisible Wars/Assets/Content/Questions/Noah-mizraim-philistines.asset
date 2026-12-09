@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-mizraim-philistines
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.mizraim-philistines'
+  prompt: 'Under whose descendants does Genesis mention the people from whom the Philistines came?'
+  difficulty: 2
+  choices:
+  - id: correct
+    text: 'Mizraim''s'
+  - id: distractor-1
+    text: 'Javan''s'
+  - id: distractor-2
+    text: 'Aram''s'
+  - id: distractor-3
+    text: 'Peleg''s'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 10:13-14'
+  translation: KJV
+  explanation: 'The reference to the Philistines appears within the list of Mizraim''s descendants.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-noah-son-of-man
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.noah-son-of-man'
+  prompt: 'What did Jesus compare to the days of Noah?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'The coming of the Son of Man'
+  - id: distractor-1
+    text: 'The fall of Jericho'
+  - id: distractor-2
+    text: 'The birth of John the Baptist'
+  - id: distractor-3
+    text: 'The building of Solomon''s temple'
+  correctAnswerId: correct
+  scriptureReference: 'Matthew 24:37'
+  translation: KJV
+  explanation: 'Jesus used the days of Noah to illustrate the coming of the Son of Man.'
+  review: 1

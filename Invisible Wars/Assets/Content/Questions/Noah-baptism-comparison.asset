@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-baptism-comparison
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.baptism-comparison'
+  prompt: 'What does First Peter link by analogy to the people saved through the water in Noah''s day?'
+  difficulty: 2
+  choices:
+  - id: correct
+    text: 'Baptism'
+  - id: distractor-1
+    text: 'The Passover meal'
+  - id: distractor-2
+    text: 'Temple incense'
+  - id: distractor-3
+    text: 'The feast of trumpets'
+  correctAnswerId: correct
+  scriptureReference: '1 Peter 3:20-21'
+  translation: KJV
+  explanation: 'Peter connects the rescue through water with baptism in the next verse.'
+  review: 1

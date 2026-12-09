@@ -10,9 +10,10 @@ namespace InvisibleWars
 
         private readonly HashSet<string> validAnswers = new HashSet<string>(StringComparer.Ordinal);
         private readonly string correctAnswerId;
+        private readonly double timeLimit;
         private double? deadline;
 
-        public TriviaAttempt(BibleQuestion question)
+        public TriviaAttempt(BibleQuestion question, double timeLimit = TimeLimitSeconds)
         {
             if (question == null || question.Review != QuestionReview.Reviewed || question.Choices.Count != ChoiceCount)
                 throw new ArgumentException("A reviewed question with four choices is required.", nameof(question));
@@ -27,6 +28,7 @@ namespace InvisibleWars
                 throw new ArgumentException("The correct answer ID must identify one of the choices.", nameof(question));
 
             correctAnswerId = question.CorrectAnswerId;
+            this.timeLimit = timeLimit;
         }
 
         public string AnswerId { get; private set; }
@@ -34,15 +36,16 @@ namespace InvisibleWars
         public bool IsCorrect => IsAnswered && AnswerId == correctAnswerId;
         public bool HasTimedOut { get; private set; }
         public bool IsFinished => IsAnswered || HasTimedOut;
+        public double SecondsAtAnswer { get; private set; }
 
         public void StartTimer(double now)
         {
-            deadline ??= now + TimeLimitSeconds;
+            deadline ??= now + timeLimit;
         }
 
         public double SecondsRemaining(double now) => deadline.HasValue
             ? Math.Max(0d, deadline.Value - now)
-            : TimeLimitSeconds;
+            : timeLimit;
 
         public bool TryExpire(double now)
         {
@@ -59,6 +62,7 @@ namespace InvisibleWars
                 return false;
 
             AnswerId = answerId;
+            SecondsAtAnswer = SecondsRemaining(now);
             return true;
         }
     }

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Serpents-Sentence
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.3.14.serpents-sentence'
+  prompt: 'What did God say the serpent would do after the fall?'
+  difficulty: 2
+  choices:
+  - id: 'move-on-its-belly-and-eat-dust'
+    text: 'Move on its belly and eat dust'
+  - id: 'lose-its-voice-and-live-in-the-sea'
+    text: 'Lose its voice and live in the sea'
+  - id: 'hide-among-thorns-and-eat-roots'
+    text: 'Hide among thorns and eat roots'
+  - id: 'live-among-rocks-and-eat-grass'
+    text: 'Live among rocks and eat grass'
+  correctAnswerId: 'move-on-its-belly-and-eat-dust'
+  scriptureReference: 'Genesis 3:14'
+  translation: KJV
+  explanation: 'The sentence in Genesis was that the serpent would go on its belly and eat dust.'
+  review: 1

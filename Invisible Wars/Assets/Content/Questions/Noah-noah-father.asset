@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-noah-father
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.noah-father'
+  prompt: 'Who named his son Noah?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'Lamech'
+  - id: distractor-1
+    text: 'Jared'
+  - id: distractor-2
+    text: 'Enos'
+  - id: distractor-3
+    text: 'Cainan'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 5:28-29'
+  translation: KJV
+  explanation: 'Noah''s father, Lamech, named him at his birth.'
+  review: 1

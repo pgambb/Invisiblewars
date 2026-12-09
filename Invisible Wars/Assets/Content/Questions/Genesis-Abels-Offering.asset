@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Abels-Offering
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.4.4.abels-offering'
+  prompt: 'What did Abel bring from his flock as an offering?'
+  difficulty: 0
+  choices:
+  - id: 'its-firstborn-and-their-fat'
+    text: 'Its firstborn and their fat'
+  - id: 'its-oldest-sheep-and-their-wool'
+    text: 'Its oldest sheep and their wool'
+  - id: 'its-unweaned-goats-and-their-milk'
+    text: 'Its unweaned goats and their milk'
+  - id: 'its-wool-and-hides'
+    text: 'Its wool and hides'
+  correctAnswerId: 'its-firstborn-and-their-fat'
+  scriptureReference: 'Genesis 4:4'
+  translation: KJV
+  explanation: 'Abel brought firstborn animals from his flock and their fat.'
+  review: 1

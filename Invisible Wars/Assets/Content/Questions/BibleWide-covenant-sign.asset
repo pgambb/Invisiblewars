@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: BibleWide-covenant-sign
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.9.12.17.covenant-sign'
+  prompt: 'What sign did God place in the clouds after the flood?'
+  difficulty: 0
+  choices:
+  - id: 'a-rainbow'
+    text: 'A rainbow'
+  - id: 'a-pillar-of-fire'
+    text: 'A pillar of fire'
+  - id: 'a-bright-star'
+    text: 'A bright star'
+  - id: 'a-ladder'
+    text: 'A ladder'
+  correctAnswerId: 'a-rainbow'
+  scriptureReference: 'Genesis 9:12-17'
+  translation: KJV
+  explanation: 'The rainbow was the sign of God''s covenant after the flood.'
+  review: 1

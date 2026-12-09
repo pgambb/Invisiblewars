@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-shem-sons-elam
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.shem-sons-elam'
+  prompt: 'Which of these is listed as a son of Shem?'
+  difficulty: 2
+  choices:
+  - id: correct
+    text: 'Elam'
+  - id: distractor-1
+    text: 'Gomer'
+  - id: distractor-2
+    text: 'Phut'
+  - id: distractor-3
+    text: 'Mizraim'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 10:22'
+  translation: KJV
+  explanation: 'Elam is named with Asshur, Arphaxad, Lud, and Aram among Shem''s sons.'
+  review: 1

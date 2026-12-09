@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-named-sons
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.named-sons'
+  prompt: 'Which group names Noah''s three sons?'
+  difficulty: 0
+  choices:
+  - id: correct
+    text: 'Shem, Ham, and Japheth'
+  - id: distractor-1
+    text: 'Cain, Abel, and Seth'
+  - id: distractor-2
+    text: 'Isaac, Jacob, and Esau'
+  - id: distractor-3
+    text: 'Gad, Asher, and Dan'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 6:10'
+  translation: KJV
+  explanation: 'Genesis names Shem, Ham, and Japheth as Noah''s sons.'
+  review: 1

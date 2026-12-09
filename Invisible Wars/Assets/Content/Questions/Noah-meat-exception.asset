@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-meat-exception
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.meat-exception'
+  prompt: 'What restriction accompanied permission to eat living creatures?'
+  difficulty: 3
+  choices:
+  - id: correct
+    text: 'Do not eat flesh with its lifeblood'
+  - id: distractor-1
+    text: 'Do not eat birds'
+  - id: distractor-2
+    text: 'Do not eat fish'
+  - id: distractor-3
+    text: 'Do not eat what grows on vines'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 9:3-4'
+  translation: KJV
+  explanation: 'God prohibits eating flesh with its blood still in it.'
+  review: 1

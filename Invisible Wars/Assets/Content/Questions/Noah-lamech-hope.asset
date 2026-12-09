@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-lamech-hope
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.lamech-hope'
+  prompt: 'What did Lamech hope Noah would bring relief from?'
+  difficulty: 2
+  choices:
+  - id: correct
+    text: 'Work and toil on the cursed ground'
+  - id: distractor-1
+    text: 'Debt owed to a king'
+  - id: distractor-2
+    text: 'Years in exile'
+  - id: distractor-3
+    text: 'Attacks by wild animals'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 5:29'
+  translation: KJV
+  explanation: 'Lamech associated Noah''s name with relief from toil on ground the Lord had cursed.'
+  review: 1

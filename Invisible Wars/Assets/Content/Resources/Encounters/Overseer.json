@@ -1,0 +1,9 @@
+{
+  "displayName": "Possessed Overseer",
+  "health": 13,
+  "portrait": "Encounters/OverseerPortrait",
+  "taunts": [
+    "Cut the ropes, break the supports, then bring the brands. Nobody gets to the ramp.",
+    "Leave the hull standing until our master gives the word. Then light everything at once."
+  ]
+}

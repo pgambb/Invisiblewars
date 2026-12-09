@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-lot-after-noah
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.lot-after-noah'
+  prompt: 'Whose days does Jesus mention in Luke immediately after describing the days of Noah?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'Lot''s'
+  - id: distractor-1
+    text: 'Abraham''s'
+  - id: distractor-2
+    text: 'David''s'
+  - id: distractor-3
+    text: 'Daniel''s'
+  correctAnswerId: correct
+  scriptureReference: 'Luke 17:26-29'
+  translation: KJV
+  explanation: 'The next example in Luke is Lot and the day he left Sodom.'
+  review: 1

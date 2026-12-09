@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: BibleWide-passover-doorways
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'exodus.12.7.13.passover-doorways'
+  prompt: 'Where did the Israelites put the blood of the Passover lamb?'
+  difficulty: 1
+  choices:
+  - id: 'on-the-two-doorposts-and-the-upper-door-beam'
+    text: 'On the two doorposts and the upper door beam'
+  - id: 'on-the-roof-and-the-window-frames'
+    text: 'On the roof and the window frames'
+  - id: 'on-the-doorstep-alone'
+    text: 'On the doorstep alone'
+  - id: 'on-their-courtyard-wall'
+    text: 'On their courtyard wall'
+  correctAnswerId: 'on-the-two-doorposts-and-the-upper-door-beam'
+  scriptureReference: 'Exodus 12:7-13'
+  translation: KJV
+  explanation: 'They marked the two sideposts and the upper doorpost of each house where they ate.'
+  review: 1

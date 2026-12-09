@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Abels-Work
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.4.2.abels-work'
+  prompt: 'What work did Abel do?'
+  difficulty: 0
+  choices:
+  - id: 'he-kept-sheep'
+    text: 'He kept sheep.'
+  - id: 'he-worked-the-soil'
+    text: 'He worked the soil.'
+  - id: 'he-forged-tools'
+    text: 'He forged tools.'
+  - id: 'he-built-houses'
+    text: 'He built houses.'
+  correctAnswerId: 'he-kept-sheep'
+  scriptureReference: 'Genesis 4:2'
+  translation: KJV
+  explanation: 'Abel cared for sheep, while Cain worked the soil.'
+  review: 1

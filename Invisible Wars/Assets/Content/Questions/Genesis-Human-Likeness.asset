@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Human-Likeness
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.1.26.27.human-likeness'
+  prompt: 'In whose image were human beings created?'
+  difficulty: 1
+  choices:
+  - id: 'god-s'
+    text: 'God''s'
+  - id: 'the-angels'
+    text: 'The angels'''
+  - id: 'the-animals'
+    text: 'The animals'''
+  - id: 'the-earth-s'
+    text: 'The earth''s'
+  correctAnswerId: 'god-s'
+  scriptureReference: 'Genesis 1:26-27'
+  translation: KJV
+  explanation: 'Genesis says both male and female were created in God''s image.'
+  review: 1

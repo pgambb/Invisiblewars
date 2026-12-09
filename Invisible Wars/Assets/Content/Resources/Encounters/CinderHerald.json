@@ -1,0 +1,9 @@
+{
+  "displayName": "The Cinder Herald",
+  "health": 26,
+  "portrait": "Encounters/CinderHeraldPortrait",
+  "taunts": [
+    "No vessel, no refuge! When the pitch catches, that door will be a mouth full of fire.",
+    "You reached the ramp in time to watch it burn. My servants have laid kindling beneath the hull."
+  ]
+}

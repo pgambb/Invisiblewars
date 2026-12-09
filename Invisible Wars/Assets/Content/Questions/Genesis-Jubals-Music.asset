@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Jubals-Music
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.4.21.jubals-music'
+  prompt: 'Who is described as the ancestor of players of the harp and organ in the KJV?'
+  difficulty: 2
+  choices:
+  - id: 'jubal'
+    text: 'Jubal'
+  - id: 'jabal'
+    text: 'Jabal'
+  - id: 'tubal-cain'
+    text: 'Tubal-cain'
+  - id: 'irad'
+    text: 'Irad'
+  correctAnswerId: 'jubal'
+  scriptureReference: 'Genesis 4:21'
+  translation: KJV
+  explanation: 'Genesis connects Jubal with those who played the harp and organ.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Thorns-And-Thistles
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.3.17.18.thorns-and-thistles'
+  prompt: 'Which two kinds of growth did God say the cursed ground would produce for Adam?'
+  difficulty: 2
+  choices:
+  - id: 'thorns-and-thistles'
+    text: 'Thorns and thistles'
+  - id: 'briars-and-reeds'
+    text: 'Briars and reeds'
+  - id: 'thistles-and-vines'
+    text: 'Thistles and vines'
+  - id: 'nettles-and-wild-olives'
+    text: 'Nettles and wild olives'
+  correctAnswerId: 'thorns-and-thistles'
+  scriptureReference: 'Genesis 3:17-18'
+  translation: KJV
+  explanation: 'God named thorns and thistles as part of Adam''s trouble working the ground.'
+  review: 1

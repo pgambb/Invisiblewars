@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Garden-Tempter
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.3.1.6.garden-tempter'
+  prompt: 'Which creature tempted the woman to eat the forbidden fruit?'
+  difficulty: 0
+  choices:
+  - id: 'the-serpent'
+    text: 'The serpent'
+  - id: 'the-raven'
+    text: 'The raven'
+  - id: 'the-lion'
+    text: 'The lion'
+  - id: 'the-fox'
+    text: 'The fox'
+  correctAnswerId: 'the-serpent'
+  scriptureReference: 'Genesis 3:1-6'
+  translation: KJV
+  explanation: 'The serpent challenged God''s command and spoke to the woman about the fruit.'
+  review: 1

@@ -1,0 +1,9 @@
+{
+  "displayName": "Possessed Firebrand",
+  "health": 9,
+  "portrait": "Encounters/FirebrandPortrait",
+  "taunts": [
+    "Bring the pitch! The timber is ready.",
+    "I need one flame. Let the wind carry the rest."
+  ]
+}

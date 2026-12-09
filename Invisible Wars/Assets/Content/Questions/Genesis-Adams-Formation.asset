@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Adams-Formation
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.2.7.adams-formation'
+  prompt: 'What did God use to form Adam?'
+  difficulty: 0
+  choices:
+  - id: 'dust-from-the-ground'
+    text: 'Dust from the ground'
+  - id: 'stones-from-a-river'
+    text: 'Stones from a river'
+  - id: 'wood-from-a-tree'
+    text: 'Wood from a tree'
+  - id: 'sand-from-the-seashore'
+    text: 'Sand from the seashore'
+  correctAnswerId: 'dust-from-the-ground'
+  scriptureReference: 'Genesis 2:7'
+  translation: KJV
+  explanation: 'God formed Adam from the ground''s dust and breathed life into him.'
+  review: 1

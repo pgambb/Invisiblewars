@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Adam-Age-At-Seth
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.5.3.adam-age-at-seth'
+  prompt: 'How old was Adam when he fathered Seth?'
+  difficulty: 3
+  choices:
+  - id: '130-years'
+    text: '130 years'
+  - id: '105-years'
+    text: '105 years'
+  - id: '90-years'
+    text: '90 years'
+  - id: '162-years'
+    text: '162 years'
+  correctAnswerId: '130-years'
+  scriptureReference: 'Genesis 5:3'
+  translation: KJV
+  explanation: 'Genesis gives Adam''s age as 130 when Seth was born.'
+  review: 1

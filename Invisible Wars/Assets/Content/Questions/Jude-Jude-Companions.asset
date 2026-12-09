@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Jude-Jude-Companions
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'jude.1.11.jude-companions'
+  prompt: 'Alongside Cain, which two figures does Jude name as warnings, using their KJV names?'
+  difficulty: 3
+  choices:
+  - id: 'balaam-and-core'
+    text: 'Balaam and Core'
+  - id: 'esau-and-balaam'
+    text: 'Esau and Balaam'
+  - id: 'core-and-pharaoh'
+    text: 'Core and Pharaoh'
+  - id: 'absalom-and-esau'
+    text: 'Absalom and Esau'
+  correctAnswerId: 'balaam-and-core'
+  scriptureReference: 'Jude 1:11'
+  translation: KJV
+  explanation: 'Jude pairs Cain''s way with Balaam''s error and Core''s rebellion. Core is also spelled Korah.'
+  review: 1

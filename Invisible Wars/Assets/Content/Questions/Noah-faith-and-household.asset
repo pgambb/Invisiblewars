@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-faith-and-household
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.faith-and-household'
+  prompt: 'According to Hebrews, whom did Noah prepare the ark to save?'
+  difficulty: 1
+  choices:
+  - id: correct
+    text: 'His household'
+  - id: distractor-1
+    text: 'The kings of Canaan'
+  - id: distractor-2
+    text: 'The people of Babel'
+  - id: distractor-3
+    text: 'Pharaoh''s household'
+  correctAnswerId: correct
+  scriptureReference: 'Hebrews 11:7'
+  translation: KJV
+  explanation: 'Hebrews connects Noah''s act of faith with saving his household.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Garden-Duty
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.2.15.garden-duty'
+  prompt: 'What task was Adam given in the garden of Eden?'
+  difficulty: 1
+  choices:
+  - id: 'tend-and-keep-the-garden'
+    text: 'Tend and keep the garden'
+  - id: 'build-a-city-near-the-garden'
+    text: 'Build a city near the garden'
+  - id: 'set-an-altar-by-the-entrance'
+    text: 'Set an altar by the entrance'
+  - id: 'make-a-road-around-the-garden'
+    text: 'Make a road around the garden'
+  correctAnswerId: 'tend-and-keep-the-garden'
+  scriptureReference: 'Genesis 2:15'
+  translation: KJV
+  explanation: 'God placed Adam in the garden to care for and keep it.'
+  review: 1

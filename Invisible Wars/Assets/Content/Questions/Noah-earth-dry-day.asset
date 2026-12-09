@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Noah-earth-dry-day
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'noah.earth-dry-day'
+  prompt: 'On which day of the second month does Genesis say the earth was dry?'
+  difficulty: 3
+  choices:
+  - id: correct
+    text: 'The twenty-seventh day'
+  - id: distractor-1
+    text: 'The seventeenth day'
+  - id: distractor-2
+    text: 'The first day'
+  - id: distractor-3
+    text: 'The tenth day'
+  correctAnswerId: correct
+  scriptureReference: 'Genesis 8:14'
+  translation: KJV
+  explanation: 'Genesis 8:14 gives the twenty-seventh day of the second month for that milestone.'
+  review: 1

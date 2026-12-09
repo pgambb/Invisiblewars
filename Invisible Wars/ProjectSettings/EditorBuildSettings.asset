@@ -9,8 +9,11 @@ EditorBuildSettings:
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
-    path: Assets/Scenes/TitleScreen.unity
-    guid: a088218313df6074fa808d1bfb7bd81f
+    path: Assets/Scenes/GeneratedBoardPrototype.unity
+    guid: 8b9e2ca8f779b384fb8631b7b8df9a9e
+  - enabled: 1
+    path: Assets/Scenes/NoahValley.unity
+    guid: 9448eed3da9ed614b934d9fef79f2b95
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

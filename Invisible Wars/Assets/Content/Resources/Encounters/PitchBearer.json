@@ -1,0 +1,9 @@
+{
+  "displayName": "Pitch Bearer",
+  "health": 8,
+  "portrait": "Encounters/PitchBearerPortrait",
+  "taunts": [
+    "Bring the pitch, he told me. He never said it all had to go on the planks.",
+    "One splash will do. The next torch will find you."
+  ]
+}

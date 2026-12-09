@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Lamechs-Wives
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.4.19.lamechs-wives'
+  prompt: 'What were the names of the two wives of Lamech in Cain''s line?'
+  difficulty: 3
+  choices:
+  - id: 'adah-and-zillah'
+    text: 'Adah and Zillah'
+  - id: 'zillah-and-naamah'
+    text: 'Zillah and Naamah'
+  - id: 'adah-and-naamah'
+    text: 'Adah and Naamah'
+  - id: 'naamah-and-eve'
+    text: 'Naamah and Eve'
+  correctAnswerId: 'adah-and-zillah'
+  scriptureReference: 'Genesis 4:19'
+  translation: KJV
+  explanation: 'Genesis names Adah and Zillah as Lamech''s wives.'
+  review: 1

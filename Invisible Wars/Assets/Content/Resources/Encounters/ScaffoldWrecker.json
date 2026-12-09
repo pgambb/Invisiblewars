@@ -1,0 +1,9 @@
+{
+  "displayName": "Scaffold Wrecker",
+  "health": 11,
+  "portrait": "Encounters/ScaffoldWreckerPortrait",
+  "taunts": [
+    "Hear those beams creak? Stand still a little longer.",
+    "Keep them under the scaffold! I'll bring the crossbeam down."
+  ]
+}

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Genesis-Sin-At-Door
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'genesis.4.7.sin-at-door'
+  prompt: 'What did God tell Cain was lying at the door if he did wrong?'
+  difficulty: 2
+  choices:
+  - id: 'sin'
+    text: 'Sin'
+  - id: 'his-brother'
+    text: 'His brother'
+  - id: 'a-wild-beast'
+    text: 'A wild beast'
+  - id: 'a-messenger'
+    text: 'A messenger'
+  correctAnswerId: 'sin'
+  scriptureReference: 'Genesis 4:7'
+  translation: KJV
+  explanation: 'God warned Cain that sin lay at the door if he did not do well.'
+  review: 1

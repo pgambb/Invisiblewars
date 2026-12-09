@@ -7,6 +7,8 @@ namespace InvisibleWars
     [CreateAssetMenu(menuName = "Invisible Wars/Question Bank")]
     public sealed class BibleQuestionBank : ScriptableObject
     {
+        public const string PrototypeResourceName = "Genesis Prototype Questions";
+
         [SerializeField] private BibleQuestion[] questions = Array.Empty<BibleQuestion>();
 
         public BibleQuestion[] GetReviewedQuestions()
