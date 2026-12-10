@@ -10,7 +10,7 @@ namespace InvisibleWars
         Intimidation, CheapShot, Shakedown, Ambush,
         DarkGuard, DreadCry, FallenBlade, VeilOfDoubt,
         FirebrandCharge, SplinteringBlow, CutTheSeconds, PitchMark, FallingDebris, RallySaboteurs,
-        CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony
+        CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony, Pressure, DreadBlade, Renewal, EmberBrand, AshMantle
     }
 
     public static class FearSpecials
@@ -32,7 +32,15 @@ namespace InvisibleWars
             _ => (FearSpecial)random.Next((int)FearSpecial.Intimidation, (int)FearSpecial.Ambush + 1)
         };
 
-        public static FearSpecial Followup(BasicEnemy enemy, FearSpecial primary) => enemy switch
+        public static FearSpecial[] Followups(BasicEnemy enemy, FearSpecial primary)
+        {
+            var secondary = Followup(enemy, primary);
+            return enemy is BasicEnemy.Overseer or BasicEnemy.CampInfiltrator
+                ? new[] { secondary, FearSpecial.Pressure }
+                : new[] { secondary };
+        }
+
+        private static FearSpecial Followup(BasicEnemy enemy, FearSpecial primary) => enemy switch
         {
             BasicEnemy.Warrior => primary == FearSpecial.CounterStrike ? FearSpecial.ShieldParry : FearSpecial.CounterStrike,
             BasicEnemy.Bowman => primary == FearSpecial.PinningShot ? FearSpecial.RangingShot : FearSpecial.PinningShot,
@@ -46,14 +54,43 @@ namespace InvisibleWars
             _ => FearSpecial.DirtyTricks
         };
 
+        public static int GuardAmount(FearSpecial special) => special switch
+        {
+            FearSpecial.ShieldParry => 1,
+            FearSpecial.DarkGuard or FearSpecial.FalseTruce or FearSpecial.AshMantle or FearSpecial.BorrowedFace => 2,
+            _ => 0
+        };
+
+        public static int StrikeAmount(FearSpecial special) => special switch
+        {
+            FearSpecial.CounterStrike or FearSpecial.RangingShot or FearSpecial.CheapShot or FearSpecial.Ambush or
+                FearSpecial.FirebrandCharge or FearSpecial.CinderWave => 3,
+            FearSpecial.DreadBlade or FearSpecial.CriticalShot or FearSpecial.SplinteringBlow or
+                FearSpecial.FallingDebris or FearSpecial.AccusingVoice => 4,
+            _ => 0
+        };
+
+        public static QuestionDifficulty RequiredTier(FearSpecial special) => special switch
+        {
+            FearSpecial.DreadBlade or FearSpecial.EmberBrand => QuestionDifficulty.Hard,
+            FearSpecial.Renewal => QuestionDifficulty.VeryHard,
+            _ => StrikeAmount(special) == 4 ? QuestionDifficulty.VeryHard : QuestionDifficulty.Hard
+        };
+
+        public const int RenewalAmount = 4;
+
         public static int Cost(FearSpecial special) => special switch
         {
             FearSpecial.None => 0,
-            FearSpecial.FalseTestimony => 4,
+            FearSpecial.FalseTestimony or FearSpecial.DreadBlade or FearSpecial.Renewal or
+                FearSpecial.CinderWave or FearSpecial.AccusingVoice => 4,
+            FearSpecial.EmberBrand => 5,
+            FearSpecial.AshMantle or FearSpecial.BorrowedFace or FearSpecial.DreadCry => 3,
+            FearSpecial.Pressure => 8,
             FearSpecial.ShieldParry or FearSpecial.RangingShot or FearSpecial.PinningShot or FearSpecial.FalseCounsel
                 or FearSpecial.Intimidation or FearSpecial.DarkGuard or FearSpecial.CutTheSeconds or FearSpecial.PitchMark => 1,
             FearSpecial.FerociousTaunt or FearSpecial.CriticalShot or FearSpecial.FalseTruce
-                or FearSpecial.Ambush or FearSpecial.VeilOfDoubt or FearSpecial.CinderWave => 3,
+                or FearSpecial.Ambush or FearSpecial.VeilOfDoubt => 3,
             _ => 2
         };
 

@@ -5,5 +5,9 @@
   "taunts": [
     "Cut the ropes, break the supports, then bring the brands. Nobody gets to the ramp.",
     "Leave the hull standing until our master gives the word. Then light everything at once."
+  ],
+  "thanks": [
+    "They trusted me to keep the crew safe. Thank you. I'll get everyone clear of the smoke.",
+    "Those orders came out in my voice. Thank you for freeing me. I'll tell the crew what happened."
   ]
 }

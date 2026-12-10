@@ -5,5 +5,9 @@
     "No witnesses return to the tents.",
     "He promised us the old man would never find her."
   ],
-  "portrait": "Encounters/CampInfiltratorPortrait"
+  "portrait": "Encounters/CampInfiltratorPortrait",
+  "thanks": [
+    "I came to the tents to trade. Thank you for giving me the chance to explain.",
+    "Thank you. I'll tell the household what I saw before the voice took hold."
+  ]
 }

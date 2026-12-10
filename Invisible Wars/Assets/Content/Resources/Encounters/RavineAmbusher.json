@@ -5,5 +5,9 @@
     "You should have gone back when we told you.",
     "The others are waiting by the water. I only need to keep you here."
   ],
-  "portrait": "Encounters/RavineAmbusherPortrait"
+  "portrait": "Encounters/RavineAmbusherPortrait",
+  "thanks": [
+    "I can see the path clearly now. Thank you. I'll guide anyone coming through back to safety.",
+    "Thank you for stopping me. I'll clear the stones I dragged across the trail."
+  ]
 }

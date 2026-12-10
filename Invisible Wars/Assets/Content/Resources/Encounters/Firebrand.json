@@ -5,5 +5,9 @@
   "taunts": [
     "Bring the pitch! The timber is ready.",
     "I need one flame. Let the wind carry the rest."
+  ],
+  "thanks": [
+    "I could feel the torch burning in my hand. Thank you. I'll help put the fires out.",
+    "I came here to carry timber. Thank you for stopping me before I set it alight."
   ]
 }

@@ -34,6 +34,11 @@ namespace InvisibleWars
         private Button loadPrevious;
         private Button loadNext;
         private Button loadConfirm;
+        private Button loadDelete;
+        private GameObject deleteSaveMenu;
+        private TMP_Text deleteSavePrompt;
+        private Button deleteSaveCancel;
+        private CampaignCheckpoint savePendingDeletion;
         private Button loadBack;
         private List<CampaignCheckpoint> savedCampaigns;
         private int selectedSave;
@@ -52,14 +57,14 @@ namespace InvisibleWars
             nameHeading.text = "Name your save";
             nameHeading.fontStyle = FontStyles.Bold;
             var inputFrame = AddPanel("Save name field", prompt, new Vector2(0.10f, 0.49f), new Vector2(0.90f, 0.72f));
-            inputFrame.GetComponent<Image>().color = new Color32(40, 53, 70, 255);
+            inputFrame.GetComponent<Image>().color = new Color32(55, 44, 35, 255);
             var viewport = AddPanel("Text viewport", inputFrame, new Vector2(0.04f, 0f), new Vector2(0.96f, 1f));
             viewport.GetComponent<Image>().enabled = false;
             viewport.gameObject.AddComponent<RectMask2D>();
 
             var text = AddSaveInputText("Name text", viewport);
             var placeholder = AddSaveInputText("Name placeholder", viewport);
-            placeholder.color = new Color32(195, 207, 221, 255);
+            placeholder.color = RpgUi.Muted;
             placeholder.text = "Save name";
             saveNameInput = inputFrame.gameObject.AddComponent<TMP_InputField>();
             saveNameInput.targetGraphic = inputFrame.GetComponent<Image>();
@@ -82,7 +87,7 @@ namespace InvisibleWars
             nameMenu.SetActive(false);
 
             var overlay = AddPanel("Load Game Menu", cover, Vector2.zero, Vector2.one);
-            overlay.GetComponent<Image>().color = new Color32(9, 14, 24, 235);
+            overlay.GetComponent<Image>().color = new Color32(17, 12, 10, 225);
             loadMenu = overlay.gameObject;
             var panel = AddPanel("Saved campaigns", overlay, new Vector2(0.20f, 0.20f), new Vector2(0.80f, 0.80f));
             var heading = AddText("Load heading", panel, new Vector2(0.08f, 0.78f), new Vector2(0.92f, 0.95f));
@@ -95,8 +100,18 @@ namespace InvisibleWars
             loadPrevious = AddButton("Previous", panel, 0.08f, 0.32f, () => ChangeSave(-1), 0.18f, 0.28f);
             loadNext = AddButton("Next", panel, 0.68f, 0.92f, () => ChangeSave(1), 0.18f, 0.28f);
             loadBack = AddButton("Back", panel, 0.08f, 0.32f, CloseLoadMenu, 0.05f, 0.15f);
-            loadConfirm = AddButton("Load board", panel, 0.40f, 0.92f, LoadSelectedSave, 0.05f, 0.15f);
+            loadConfirm = AddButton("Load board", panel, 0.65f, 0.92f, LoadSelectedSave, 0.05f, 0.15f);
+            loadDelete = AddButton("Delete save", panel, 0.37f, 0.62f, AskToDeleteSave, 0.05f, 0.15f);
             loadMenu.SetActive(false);
+
+            var confirm = AddPanel("Delete save confirmation", cover, new Vector2(0.25f, 0.30f), new Vector2(0.75f, 0.70f));
+            deleteSaveMenu = confirm.gameObject;
+            deleteSavePrompt = AddText("Delete save prompt", confirm, new Vector2(0.06f, 0.34f), new Vector2(0.94f, 0.93f));
+            deleteSavePrompt.richText = false;
+            deleteSaveCancel = AddButton("Cancel", confirm, 0.08f, 0.46f, CancelDeleteSave, 0.08f, 0.27f);
+            var confirmDelete = AddButton("Delete permanently", confirm, 0.54f, 0.92f, DeleteSelectedSave, 0.08f, 0.27f);
+            confirmDelete.GetComponent<Image>().color = new Color32(121, 59, 62, 255);
+            deleteSaveMenu.SetActive(false);
         }
 
         private TMP_Text AddSaveInputText(string label, RectTransform viewport)
@@ -201,7 +216,7 @@ namespace InvisibleWars
             selectedSave = Mathf.Clamp(selectedSave + offset, 0, Mathf.Max(0, count - 1));
             loadPrevious.interactable = selectedSave > 0;
             loadNext.interactable = selectedSave + 1 < count;
-            loadConfirm.interactable = count > 0;
+            loadConfirm.interactable = loadDelete.interactable = count > 0;
             if (count == 0)
             {
                 loadSummary.text = "No saved campaigns found.";
@@ -212,6 +227,45 @@ namespace InvisibleWars
             save.TryRead(out BoardChapter board, out HeroOccupation hero, out _);
             loadSummary.text = $"{save.name}\n{ChapterDisplayName(board)}\n" +
                 $"{HeroOccupations.Name(hero)}  ·  HP {save.health}  ·  Score {save.score:N0}\n{selectedSave + 1} of {count}";
+        }
+
+        private void AskToDeleteSave()
+        {
+            if (!loadMenu.activeSelf || savedCampaigns.Count == 0)
+                return;
+            savePendingDeletion = savedCampaigns[selectedSave];
+            deleteSavePrompt.text = $"Delete the save \"{savePendingDeletion.name}\"?\nThis permanently removes the campaign checkpoint.";
+            loadMenu.SetActive(false);
+            deleteSaveMenu.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(deleteSaveCancel.gameObject);
+        }
+
+        private void CancelDeleteSave()
+        {
+            savePendingDeletion = null;
+            deleteSaveMenu.SetActive(false);
+            loadMenu.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject((loadDelete.interactable ? loadDelete : loadBack).gameObject);
+        }
+
+        private void DeleteSelectedSave()
+        {
+            if (!deleteSaveMenu.activeSelf || savePendingDeletion == null)
+                return;
+            var save = savePendingDeletion;
+            try
+            {
+                SaveStore.Delete(save.id);
+                savedCampaigns.Remove(save);
+                loadStatus.text = "Save deleted.";
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"Could not delete campaign save: {exception.Message}");
+                loadStatus.text = "Couldn't delete the save.";
+            }
+            ChangeSave(0);
+            CancelDeleteSave();
         }
 
         private void CloseLoadMenu()

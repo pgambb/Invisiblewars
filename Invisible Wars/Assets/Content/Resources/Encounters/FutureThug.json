@@ -5,5 +5,9 @@
   "taunts": [
     "I brought a weapon through the gate. The herdsman carrying it never knew what it was.",
     "You walked into the valley right on time. My master only needs you here until the family reaches the ridge."
+  ],
+  "thanks": [
+    "The last thing I remember is crossing through the gate. Thanks for pulling me out of that.",
+    "I thought I'd never get my head back. Thank you. I'll warn the others about what followed us through."
   ]
 }

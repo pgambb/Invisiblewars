@@ -13,6 +13,10 @@ namespace InvisibleWars
         private TMP_Text exitMessage;
         private Button exitButton;
         private Button resumeButton;
+        private Button menuResetButton;
+        private Button cancelResetButton;
+        private GameObject menuOptions;
+        private GameObject resetConfirmation;
         private Button titleButton;
         private Button quitButton;
         private Button defeatTitleButton;
@@ -27,30 +31,48 @@ namespace InvisibleWars
 
         private void CreateExitMenu(RectTransform screen)
         {
-            exitButton = AddButton("Exit", screen, 0.90f, 0.985f, OpenExitMenu, 0.945f, 0.992f);
+            exitButton = AddButton("Menu", screen, 0.912f, 0.977f, OpenExitMenu, 0.938f, 0.978f);
             var overlay = AddPanel("Exit Menu", screen, Vector2.zero, Vector2.one);
-            overlay.GetComponent<Image>().color = new Color32(9, 14, 24, 215);
+            overlay.GetComponent<Image>().color = new Color32(14, 10, 9, 135);
             exitMenu = overlay.gameObject;
 
-            var panel = AddPanel("Exit Options", overlay, new Vector2(0.30f, 0.24f), new Vector2(0.70f, 0.76f));
+            var panel = AddPanel("Exit Options", overlay, Vector2.one * 0.5f, Vector2.one * 0.5f);
+            panel.sizeDelta = new Vector2(360f, 274f);
+            RpgUi.Frame(panel, RpgUi.Gold);
+            menuOptions = panel.gameObject;
             var title = AddText("Exit Title", panel, new Vector2(0.07f, 0.79f), new Vector2(0.93f, 0.97f));
-            title.text = "Leave Invisible Wars?";
+            title.text = "Game menu";
             title.fontStyle = FontStyles.Bold;
-            title.fontSizeMax = 34f;
-            exitMessage = AddText("Exit Message", panel, new Vector2(0.07f, 0.62f), new Vector2(0.93f, 0.78f));
-            exitMessage.fontSizeMax = 19f;
+            title.fontSizeMax = 26f;
+            exitMessage = AddText("Exit Message", panel, new Vector2(0.07f, 0.65f), new Vector2(0.93f, 0.78f));
+            exitMessage.fontSizeMax = 15f;
 
-            resumeButton = AddButton("Keep playing", panel, 0.12f, 0.88f, CloseExitMenu, 0.44f, 0.59f);
-            titleButton = AddButton("Return to title", panel, 0.12f, 0.88f, ReturnToTitle, 0.26f, 0.41f);
-            quitButton = AddButton("Quit to desktop", panel, 0.12f, 0.88f, QuitGame, 0.08f, 0.23f);
-            SetExitNavigation(quitButton, titleButton, resumeButton);
-            SetExitNavigation(titleButton, resumeButton, quitButton);
+            resumeButton = AddButton("Keep playing", panel, 0.12f, 0.88f, CloseExitMenu, 0.49f, 0.63f);
+            RpgUi.StyleButton(resumeButton, primary: true);
+            menuResetButton = AddButton("Reset board", panel, 0.12f, 0.88f, ShowResetConfirmation, 0.33f, 0.47f);
+            titleButton = AddButton("Return to title", panel, 0.12f, 0.88f, ReturnToTitle, 0.17f, 0.31f);
+            quitButton = AddButton("Quit to desktop", panel, 0.12f, 0.88f, QuitGame, 0.03f, 0.15f);
+
+            var confirm = AddPanel("Reset Confirmation", overlay, Vector2.one * 0.5f, Vector2.one * 0.5f);
+            confirm.sizeDelta = new Vector2(372f, 176f);
+            RpgUi.Frame(confirm, RpgUi.Gold);
+            resetConfirmation = confirm.gameObject;
+            var resetHeading = AddText("Reset title", confirm, new Vector2(0.06f, 0.73f), new Vector2(0.94f, 0.94f));
+            resetHeading.text = "Restart this board?";
+            resetHeading.fontSizeMax = 24f;
+            AddText("Reset message", confirm, new Vector2(0.06f, 0.34f), new Vector2(0.94f, 0.72f))
+                .text = "Progress on this board will be lost. Your campaign will restart at this board's entrance.";
+            cancelResetButton = AddButton("Cancel reset", confirm, 0.08f, 0.47f, CancelReset, 0.08f, 0.30f);
+            AddButton("Confirm reset", confirm, 0.53f, 0.92f, ConfirmBoardReset, 0.08f, 0.30f);
+            resetConfirmation.SetActive(false);
             exitMenu.SetActive(false);
 
             exitShortcut = new InputAction("Exit menu", InputActionType.Button, "<Keyboard>/escape");
             exitShortcut.performed += _ =>
             {
-                if (MenuIsOpen)
+                if (MenuIsOpen && resetConfirmation.activeSelf)
+                    CancelReset();
+                else if (MenuIsOpen)
                     CloseExitMenu();
                 else
                     OpenExitMenu();
@@ -76,8 +98,16 @@ namespace InvisibleWars
             exitMessage.text = atTitle ? string.Empty
                 : "Loading a save resumes at the last saved board start.";
             titleButton.gameObject.SetActive(!atTitle);
-            SetExitNavigation(resumeButton, quitButton, atTitle ? quitButton : titleButton);
+            bool resetAvailable = !atTitle && ((boardPanel.activeInHierarchy && !moving && battle == null && innStay == null) ||
+                (battlePanel != null && battlePanel.activeInHierarchy && (battle?.IsFinished == true || NeedsQuestions)));
+            menuResetButton.gameObject.SetActive(resetAvailable);
+            menuOptions.SetActive(true);
+            resetConfirmation.SetActive(false);
+            SetExitNavigation(resumeButton, quitButton, resetAvailable ? menuResetButton : atTitle ? quitButton : titleButton);
+            SetExitNavigation(menuResetButton, resumeButton, titleButton);
+            SetExitNavigation(titleButton, resetAvailable ? menuResetButton : resumeButton, quitButton);
             SetExitNavigation(quitButton, atTitle ? resumeButton : titleButton, resumeButton);
+            BlockStoryInputForFrame();
             preMenuSelection = EventSystem.current?.currentSelectedGameObject;
             menuOpenedAt = Time.unscaledTimeAsDouble;
             exitMenu.SetActive(true);
@@ -93,14 +123,44 @@ namespace InvisibleWars
             {
                 if (selected != null)
                     preMenuSelection = selected;
-                EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
+                EventSystem.current.SetSelectedGameObject((resetConfirmation.activeSelf ? cancelResetButton : resumeButton).gameObject);
             }
+        }
+
+        private void OpenResetFromBattle()
+        {
+            OpenExitMenu();
+            ShowResetConfirmation();
+        }
+
+        private void ShowResetConfirmation()
+        {
+            if (!menuResetButton.gameObject.activeSelf)
+                return;
+            menuOptions.SetActive(false);
+            resetConfirmation.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(cancelResetButton.gameObject);
+        }
+
+        private void CancelReset()
+        {
+            resetConfirmation.SetActive(false);
+            menuOptions.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(menuResetButton.gameObject);
+        }
+
+        private void ConfirmBoardReset()
+        {
+            CloseExitMenu();
+            ResetBoard();
+            EventSystem.current?.SetSelectedGameObject(rollButton.gameObject);
         }
 
         private void CloseExitMenu()
         {
             if (!MenuIsOpen)
                 return;
+            BlockStoryInputForFrame();
             timeInExitMenu += Time.unscaledTimeAsDouble - menuOpenedAt;
             exitMenu.SetActive(false);
             var target = preMenuSelection != null && preMenuSelection.activeInHierarchy

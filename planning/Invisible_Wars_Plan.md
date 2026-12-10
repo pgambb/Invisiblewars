@@ -111,7 +111,7 @@ The ark remains on dry land throughout the board. The location, ramp, constructi
 | Pitch Bearer | Marks the hero until the next Fear-powered fire hit adds 1 HP of damage. The mark carries between fights on this board. |
 | Scaffold Wrecker | Threatens falling timber. An armed debris attack adds 2 HP of damage on a miss. |
 | Possessed Overseer | Adds 2 Fear to the shared map pool after paying for the rally. The normal map-wide activation bonus also applies. |
-| The Cinder Herald | A 26 HP boss outside the ark. Choking Smoke cuts 3 seconds from the following question, falling debris adds 2 HP, and a charged Cinder Wave adds 3 HP. The boss readies these in order and can spend each at most once. |
+| The Cinder Herald | A 26 HP boss outside the ark. Ember Brand inflicts Hard-tier Burning, Cinder Wave is a telegraphed strike, and Ash Mantle guards against correct-answer damage. Choking Smoke shortens the following question. |
 
 Saboteurs gain the existing random levels and are freed when the possessing spirit is cast out. The dialogue identifies their actions and their master's orders. All balance values above are playtest settings.
 
@@ -121,21 +121,27 @@ The built-in ImageGen illustrations live in `Assets/Content/Resources/Story/`. T
 
 ### Third adventure — Abraham, The Promised Son
 
-The 48-space board takes place near a fictional encampment around Gerar before Isaac's birth. In **The Stolen Voice**, a fallen angel borrows Abraham's face and voice to persuade Sarah to leave before dawn. Abraham stays with the household while the hero follows the escort. Witnesses in the camp and grazing grounds, a water jar at an overturned cart, and restraints at an abandoned waystation lead to the dry basin. The long route offers rest and supplies, while the guarded ravine offers a shorter approach. False Guides, Camp Infiltrators, and Ravine Ambushers are freed when the possessing spirits are expelled.
+The 48-space board takes place near a fictional encampment during Hagar's pregnancy in the Genesis 16 era. In **The Stolen Voice**, a fallen angel borrows Abram's face and voice, claims Hagar will take Sarai's place as his wife, and orders Sarai to leave before dawn. Abram questions the household while the hero follows the escort. Witnesses in the camp and grazing grounds, a water jar at an overturned cart, and restraints at an abandoned waystation lead to the dry basin. The long route offers rest and supplies, while the guarded ravine offers a shorter approach. False Guides, Camp Infiltrators, and Ravine Ambushers are freed when the possessing spirits are expelled.
 
-The False Witness reveals himself when he denies the promised son in front of Sarah. In the current playtest, his Fear moves scramble the next question, shorten the next timer, add damage with Accusing Voice, briefly restore his false appearance, and add two wrong answers through False Testimony. False Testimony costs 4 Fear and is also available to some False Guides. As elsewhere, an armed special spends Fear on a miss or timeout. False Testimony then prefers an unused six-choice card at the selected tier. Each enemy's Fear activation chance starts 10 percentage points higher on board 3 and remains subject to the existing cap.
+The False Witness reveals himself when he admits he used Hagar's pregnancy to lure Sarai out of camp. His Accusing Voice is a telegraphed counter, Borrowed Face is a guard, and False Testimony locks one named Faith ability for the next turn. False Guides still use the six-choice version of False Testimony. Each enemy's Fear activation chance starts 10 percentage points higher on board 3 and remains subject to the existing cap.
 
 Two deception spaces can send the hero back 1d6 spaces along the route they actually walked. The effect triggers on an exact landing and each deception can resolve once per board. A Jordan Memorial Stone is used automatically if carried. Retracing itself skips landing events.
 
 The 56 new Abraham cards cover Genesis 12–21 and have two additional reviewed distractors for False Testimony. The chapter revisits earlier Genesis questions approximately 30% of the time when available, including Creation, Cain and Abel, Noah's descendants, and Babel. Questions already used in the campaign stay unavailable. The rest quiz at the waystation can draw from the campaign-wide pool. [Genesis 10–11, KJV](https://www.biblegateway.com/passage/?search=Genesis%2010-11&version=KJV) [Genesis 12–16, KJV](https://www.biblegateway.com/passage/?search=Genesis%2012-16&version=KJV) [Genesis 19–21, KJV](https://www.biblegateway.com/passage/?search=Genesis%2019-21&version=KJV)
 
-The fictional ending reunites Sarah and Abraham. A separate Scripture page summarizes Genesis 21:1–3 and gives God credit for fulfilling his promise. Sarah's departure, the impersonation, and the ambush are fictional and precede Isaac's birth. The Genesis 21 episode in which Hagar is sent away happens after Isaac's birth. Mount Moriah is reserved for a later board. [Genesis 21:1–14, KJV](https://www.biblegateway.com/passage/?search=Genesis%2021%3A1-14&version=KJV)
+The fictional ending reunites Sarai and Abram. It bridges to their later names, Abraham and Sarah, from Genesis 17. A separate Scripture page summarizes Genesis 21:1–3 and gives God credit for fulfilling his promise. Sarai's departure, the impersonation, and the ambush are fictional. The Genesis 21 episode in which Hagar is sent away happens after Isaac's birth. Mount Moriah is reserved for a later board. [Genesis 21:1–14, KJV](https://www.biblegateway.com/passage/?search=Genesis%2021%3A1-14&version=KJV)
 
-Built-in ImageGen briefs and assets under `Assets/Content/Resources/Story/` include a sunlit limestone board with tents, scrub, an overturned cart, and a dry wadi in `AbrahamWilderness.png`, an open boss arena in `AbrahamBasin.png`, and the moment Sarah sees the cracked disguise in `AbrahamReveal.png`.
+Built-in ImageGen briefs and assets under `Assets/Content/Resources/Story/` include a sunlit limestone board with tents, scrub, an overturned cart, and a dry wadi in `AbrahamWilderness.png`, an open boss arena in `AbrahamBasin.png`, and the moment Sarai sees the cracked disguise in `AbrahamReveal.png`.
+
+### Fourth adventure - Jacob, The False Charge (proposal)
+
+On the way to meet Esau, Jacob's household is threatened by a fallen angel trying to pass off a fictional attack as Jacob's order. The proposed 60-space board branches through a guarded ravine or riverside pasture and reunites at a rocky ford for the boss fight. Esau and his men remain outside the encounter roster. The Genesis 33 reconciliation closes the chapter. See the [Jacob board plan](Jacob_The_False_Charge.md) for story beats, routes, encounters, and the cumulative Genesis 1-33 question pool.
 
 ### Hero progression
 
 The five-board campaign is the progression target. The current build has three playable boards. Score thresholds for levels 2, 3, and 4 are **5,500**, **14,500**, and **28,500**. These are playtest targets, with level 4 intended to be reached by board 5 on a typical successful run. Heroes gain the same amount of current HP and maximum HP when they level up. The Future Warrior gains 4 per level, the Archaeologist gains 3, the Bible Scholar gains 2, and the Minister gains 1.
+
+At level 5, the next playable map displays **Choose a Gift**. The hero previews the nine gifts and confirms one through a two-column window styled like the existing game menus. See the [gift selection flow](Gifts_of_the_Spirit.md#choosing-a-gift-on-the-map) and the [gift effects and costs](Gifts_of_the_Spirit.md#the-nine-proposals).
 
 | Occupation | Level 3 ability | Limit |
 | --- | --- | --- |
@@ -181,7 +187,7 @@ Not included in the initial release:
 - Stepping onto a roaming patrol's square ends the roll and immediately starts combat, even with moves left.
 - After each valid hero roll, every active patrol chooses a new unoccupied square anywhere on the board. The hero's square, the Fallen Angel's square, squares already held by living enemies, and destinations assigned to another patrol are unavailable. Patrols can cross between trails before the hero moves.
 - Other spaces provide treasure, rest, or story events.
-- The board HUD shows the latest named landmark the hero passed or landed on. A single label keeps dense routes readable.
+- The board HUD shows the latest named landmark the hero passed or landed on. Dark hex outlines mark the playable spaces and reveal the local terrain illustration through their centers.
 - Encounters can contain more than one enemy.
 - The last square always contains a fallen-angel boss.
 - Reaching the final square stops movement and immediately starts the fallen angel's trivia battle, even when the hero has moves left.
@@ -231,32 +237,30 @@ Starting health is 12 HP. Earned Faith carries from battle to battle.
 | Warrior action | Effect |
 |---|---|
 | Correct Easy attack answer | A 1 HP hit is available. |
-| Sword of Truth, 2 Faith | Add 2 HP damage to the current question if answered correctly. |
-| Shield of Faith, 2 Faith | React to an incoming hit. A successful roll blocks up to 2 HP and plays the shield animation. |
+| Sword of Truth, 2 Faith | Add 2 damage on a hit, increasing to 3 at level 3 for the same cost. |
+| Shield of Faith, 2 Faith | React to a miss. Block half the incoming damage, rounded down with a minimum of 1. At level 3 the shield costs 3 Faith and a success leaves one-third of the damage, rounded down. |
 
-Shield of Faith has a 75% success chance for this playtest. Activating it costs 2 Faith regardless of the outcome.
+Shield of Faith succeeds 100%, 70%, 55%, and 35% of the time on Easy through Very Hard. A failed block still costs Faith. Double Strike unlocks at level 2 for 8 Faith. It reserves 8 maximum Faith and has a 35% chance per hit to double the attack. The reservation lifts when it triggers or the battle ends, and it can be armed again after earning 8 Faith.
 
 To design:
 
-- Faith capacity, shield timing details, and whether a new shield replaces an active one.
-- Passive ability and activation chance.
 - Later equipment, including a possible holy railgun.
 - Level progression.
 - Michael the Archangel's role.
 
 ### Bible Scholar
 
-Starts with 10 HP and attacks with a crooked walking stick. Discernment (3 Faith) hides one wrong answer on the next question. Scriptural Rebuke (3 Faith) adds 2 damage on a correct answer and prevents a fresh Fear check for that question. Steady Mind (2 Faith) can block 1 HP after a miss.
+Starts with 10 HP and attacks with a crooked walking stick. Discernment (3 Faith) hides one wrong answer on the next question. Scriptural Rebuke (3 Faith) adds 2 damage on a correct answer and prevents a fresh Fear check. Its bonus rises to 3 at level 4 for the same cost. Steady Mind blocks 1 HP for 2 Faith at level 1, then 2 HP for 3 Faith at level 2. Call Fire Down unlocks at level 4 for 8 Faith. It doubles damage on a correct answer, with a 25% chance to triple it.
 
 ### Archaeologist
 
-Starts with 12 HP and attacks with a whip. Guided Survey (2 Faith) lowers the question by one tier when the lower tier is available. Expose Weakness (3 Faith) adds 2 damage on a correct answer and bypasses the enemy's guard. Fieldcraft (3 Faith) can block 2 HP after a miss.
+Starts with 12 HP and attacks with a whip. Guided Survey (2 Faith) lowers the question by one tier when the lower tier is available. Expose Weakness (3 Faith) adds 2 damage on a correct answer and bypasses the enemy's guard. Fieldcraft costs 3 Faith to activate and has a 45% chance to block 2 HP on each incoming hit. The active skill reserves 3 maximum Faith. At level 4, spending 6 more Faith upgrades it to block 3 HP at the same odds and reserve 9 maximum Faith total. Deactivating it or ending the battle releases the reservation. Deactivation does not refund the spent Faith.
 
 ### Minister
 
-Starts with 11 HP and casts lightning from an open Bible during an attack. Healing Prayer (2 Faith) recovers up to 2 HP on a correct answer. Rebuke Darkness (3 Faith) adds 2 damage on a correct answer. Divine Intervention (4 Faith) is offered after a lethal miss or timeout and leaves the Minister at 1 HP. Future multiplayer permits targeting allies.
+Starts with 11 HP and casts lightning from an open Bible during an attack. Healing Prayer costs 4 Faith and restores up to 1 HP on a correct answer at levels 1 and 2. At level 3 it upgrades to 6 Faith and restores up to 2 HP. Rebuke Darkness (3 Faith) adds 2 damage on a correct answer. Divine Intervention costs 4 Faith to arm and reserves 4 maximum Faith until it triggers or the battle ends. It automatically leaves the Minister at 1 HP on the first lethal hit. It can trigger once per battle and cannot be manually deactivated. Future multiplayer permits targeting allies.
 
-Choose a class at Start to preview its portrait, health, and skills. Confirm the class to begin playing it. In this playtest, all classes use the same 8-Faith cap. Faith committed before a question is spent even on a miss. Class advancement and additional equipment are later work.
+Choose a class at Start to preview its portrait, health, and skills. Confirm the class to begin playing it. Each class starts with an 8-Faith cap that grows with promotions. Faith committed before a question is spent even on a miss. The combat HUD shows the current cap after any active reservation.
 
 ## 7. Bible questions
 
@@ -333,7 +337,7 @@ The first map draws from Creation and Eden, Cain and Abel and their immediate fa
 3. Let the player choose a difficulty. Check whether the enemy uses an affordable Fear skill. Apply any effect on the chosen difficulty before drawing and displaying the question.
 4. Start the countdown once the question and choices appear. Accept one answer or resolve a timeout.
 5. Resolve the chosen action and any enemy effect. Spent Faith stays spent after a wrong answer or timeout. In the damage playtest, Easy, Medium, Hard, and Very Hard are worth 1, 2, 3, and 4 HP respectively. A correct answer deals that much base damage and earns Faith based on the difficulty shown.
-6. A wrong answer or timeout triggers any readied Fear special. Apply its damage modifier to the question's base damage, then let the hero use an available reactive defense before losing HP. See section 10.
+6. A wrong answer or timeout triggers a readied offensive special or heal at full strength. A correct answer can interrupt or weaken a telegraphed special and may trigger an enemy guard. Apply an announced counterattack before offering the hero a reactive defense. See section 10.
 7. Track Fear on actual player damage and advance the fight.
 
 The current prototype commits attacking Faith before question selection. Faith earned on one question is available for later turns. Shield of Faith can react to an incoming hit, and the Fallen Angel has one Fear reaction in the boss playtest.
@@ -355,7 +359,7 @@ Do not implement them unless explicitly adopted again.
 
 After a wrong answer or timeout, determine the incoming damage. If the hero has an applicable defense and enough Faith left to pay for it, offer one untimed choice before applying damage. Show the incoming damage, the effect and cost of each available defense, and an option to take the hit and save Faith. Use the remaining Faith after any pre-question expenditure. Apply the final damage and count only health actually lost toward map Fear.
 
-- **Shield of Faith:** spend 2 Faith for a 75% chance to block up to 2 HP on the current hit.
+- **Shield of Faith:** spend Faith for a tier-based chance to reduce the current hit. See the Warrior section for costs, odds, and damage reduction.
 - **Parry:** offer it only to a hero who has the skill. Cost and effect are open.
 - **Divine Intervention (Priest):** offer it only if the hit would reduce the hero to zero HP. Spend 4 Faith to survive that hit at exactly 1 HP.
 
@@ -411,6 +415,8 @@ To decide:
 
 ## 10. Enemies and Fear
 
+See [Boss Abilities](Boss_Abilities.md) for the boss encounters, difficulty-based interrupts, and Burning rules. See [Normal Enemy Specials](Normal_Enemy_Specials.md) for the current regular-enemy roster, Fear effects, and animation coverage.
+
 ### Enemy categories
 
 - People from the biblical period.
@@ -425,10 +431,10 @@ Every board's final boss is a fallen angel.
 
 Each valid movement roll grants 1 Fear to a shared map pool. Every 4 HP of
 damage actually taken by the player grants 1 additional Fear. Carry partial
-damage totals forward on the current map. Each Fear
-spent raises the special-ability activation chance by 2 percentage points
-for all enemies on that map. Both the shared pool and the accumulated bonus
-reset when the map changes.
+damage totals forward on the current map. Each point currently in the
+shared pool adds 3 percentage points to the chance of a Fear special for
+all enemies, including bosses. The bonus drops as shared Fear is spent
+and resets with the pool when the map changes.
 
 ### Environmental Fear (future proposal)
 
@@ -440,10 +446,12 @@ are open for playtesting.
 
 ### Established Fear timing
 
-- A successful activation roll readies a special for that enemy. Readying it spends no Fear.
-- A correct answer cancels the readied special and reports that the hero avoided it. The enemy spends no Fear. Later questions run a fresh activation check, with other available moves taking priority before a skipped move can return.
-- A wrong answer or timeout triggers the readied special and spends its Fear cost once if the move works. A cloak that prevents the move leaves the enemy's Fear unspent. A timeout follows the same damage, defense, and Fear rules as a wrong answer.
+- A successful activation roll readies a special for that enemy. A rising sound and purple aura announce the charge. Readying it spends no Fear.
+- A correct answer cancels an ordinary readied special without spending Fear. A telegraphed attack or heal can be reduced or interrupted. A readied guard only spends Fear when it absorbs damage. Later questions run a fresh activation check.
+- A wrong answer or timeout triggers a readied offensive special or heal and spends its Fear cost if it takes effect. A cloak that prevents the move leaves the enemy's Fear unspent. A timeout follows the same damage, defense, and Fear rules as a wrong answer.
 - Apply any immediate damage modifier before offering a reactive defense. The miss triggers the special even when a defense absorbs the resulting damage. Effects that change a timer, choice order, or difficulty apply to a later question because the miss that paid for them has already resolved.
+
+**Pressure (8 Fear)** locks Easy and Medium on the following question after a miss or timeout. Hard and Very Hard remain available when their decks have questions. If both are exhausted, the game offers the hardest remaining tier. The False Witness, Possessed Overseer, and Camp Infiltrator can use Pressure in the current playtest. The Jordan Memorial Stone can clear it. The current Traveler's Cloak can prevent it, and the planned reusable cloak can remove it for 4 Faith when randomly selected from active harmful statuses.
 
 ### Approved enemy levels and Fear odds
 
@@ -470,13 +478,13 @@ Keep each type's current HP at level 1. Add 2 HP per level above 1 as a first ba
 #### Activation flow
 
 1. Give each enemy its standard attack and one randomly selected special from its type's list. A standard hit still uses the question's 1–4 HP damage, based on difficulty.
-2. Before each attack question, after the hero commits or saves Faith, check the equipped special if it is affordable and has neither been readied nor used. The chance is the level's base chance plus its bonus for each Faith committed this turn, plus the earned map bonus, capped at 85%. For example, a level 2 foe facing a 2-Faith attack rolls at 29% before the map bonus.
-3. Announce a readied special by name and show its cost. A failed activation check can be retried next turn. A readied special carries forward without rerolling, even after the player answers correctly.
-4. On a wrong answer or timeout, spend local Fear first and cover the rest from the map pool. Add the +2 percentage points per Fear spent to future checks. Credit any Fear from the current hit after paying for the special. A special can fire once per encounter.
+2. Before each attack question, after the hero commits or saves Faith, check the equipped special if it is affordable and has neither been readied nor used. The chance is the level's base chance plus its bonus for each Faith committed this turn, plus 3 percentage points per current shared Fear, capped at 85%. For example, a level 2 foe facing a 2-Faith attack rolls at 29% before the map bonus.
+3. Announce a readied special by name and show its cost. A failed activation check can be retried next turn. A correct answer clears the readied special without spending Fear and a later question can roll again.
+4. On a wrong answer or timeout, spend local Fear first and cover the rest from the map pool. Spending shared Fear lowers the activation bonus for future checks. Credit any Fear from the current hit after paying for the special. A special can fire once per encounter.
 
 ### Approved enemy special moves
 
-Every listed move triggers and is paid for on a miss or timeout. A queued effect applies only within that fight. Show its name at the affected choice or timer. If a move would restrict the next question, preserve at least one difficulty with unused questions. A scramble rearranges the choices while preserving their answer IDs and the correct answer.
+The [regular enemy reference](Normal_Enemy_Specials.md) documents the current timing for counters, guards, and other Fear moves. A queued effect applies only within that fight. Show its name at the affected choice or timer. If a move would restrict the next question, preserve at least one difficulty with unused questions. A scramble rearranges the choices while preserving their answer IDs and the correct answer.
 
 #### Warrior
 
@@ -516,7 +524,7 @@ Every listed move triggers and is paid for on a miss or timeout. A queued effect
 
 #### Fallen Angel
 
-The Fallen Angel starts at 24 HP, above the level 4 Warrior's 18 HP, and carries 1 local Fear so it can afford Dark Guard with an empty shared pool. Its activation chance is 30%, plus 5 percentage points per committed Faith, the current map bonus, and up to 35 percentage points scaled to the share of its maximum HP it has lost. The final chance is capped at 85%. Dark Guard pays its cost on a wrong answer or timeout. The other moves below are alternatives for a later boss loadout.
+The Fallen Angel starts at 24 HP, above the level 4 Warrior's 18 HP, and carries 1 local Fear so it can afford Dark Guard with an empty shared pool. Its activation chance is 30%, plus 5 percentage points per committed Faith, the current map bonus, and up to 35 percentage points scaled to the share of its maximum HP it has lost. The final chance is capped at 85%. Dark Guard pays its cost when it absorbs damage. Dread Blade, Renewal, and Dread Cry round out the current loadout. The [boss reference](Boss_Abilities.md) records current effects and costs.
 
 | Special | Fear cost | Proposed effect |
 |---|---:|---|
@@ -583,7 +591,7 @@ Some cards are fictional keepsakes inspired by the passages below, including pas
 | Hedge of Protection | Fictional prayer inspired by Job 1:10 | Absorb 1 HP on the next wrong answer or timeout. The prayer stays active after a correct answer. |
 | Safe Passage | Fictional item | Skip a regular encounter. The final boss always fights. |
 | Lamp Oil | Fictional item | Add 3 seconds to the next combat question. |
-| Traveler's Cloak | Fictional item | Prevent the next Fear-driven Poisoned condition or question-tier lock in the fight. |
+| Traveler's Cloak | Fictional item | The current playtest extinguishes Burning or arms a preventive ward. The redesign spends 4 Faith to remove one random active harmful status. The cloak stays in inventory for reuse. See the [cloak redesign](Boss_Abilities.md#travelers-cloak-redesign). |
 
 ### Enemy moves that apply conditions
 
@@ -647,7 +655,7 @@ New game requires a unique save name. Names are compared without regard to capit
 first checkpoint when the hero enters the first playable board and updates
 that same slot each time the hero enters another board, after any waystation
 recovery. Returning to the title or quitting leaves the latest checkpoint
-available under **Load game**.
+available under **Load game**. The player can permanently delete a selected checkpoint after confirming its name.
 
 A versioned checkpoint records the board, occupation, entry HP, Faith,
 cumulative score, gear upgrades, inventory, previously used question IDs, and encounter seed.
@@ -983,7 +991,7 @@ timing, or existing behavior.
 - The Future Warrior starts at 12 HP and Faith carries between fights.
 - Basic encounters draw a random enemy, and regular enemies can be levels 1–4.
 - A successful Fear roll readies a special for the current question. A correct answer avoids it without a charge. A miss or timeout spends Fear when the special takes effect.
-- Damage taken builds a shared Fear pool. Spent Fear increases special-ability odds for all enemies for the current map.
+- Damage taken builds a shared Fear pool. Each point currently in the pool adds 3 percentage points to special-ability odds for all enemies on the current map.
 - Questions are timed.
 - Enemy abilities can affect timers and answer positions.
 

@@ -1,0 +1,156 @@
+﻿using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private RawImage boardHeroPortrait;
+        private TMP_Text boardHeroIdentity;
+        private TMP_Text boardHealthText;
+        private TMP_Text boardFaithText;
+        private TMP_Text boardFear;
+        private RectTransform boardHealthFill;
+        private RectTransform boardFaithFill;
+        private HeroOccupation? portraitOccupation;
+        private TMP_Text commandDetails;
+        private TMP_Text commandReminder;
+        private TMP_Text fighterFaith;
+        private TMP_Text fighterFear;
+        private RectTransform questionTimerFill;
+        private RectTransform questionPlate;
+        private TMP_Text encounterBadge;
+
+        private void CreateBoardDock(Transform screen)
+        {
+            var dock = AddPanel("Controls Panel", screen, new Vector2(0.075f, 0f), new Vector2(0.925f, 0f));
+            dock.pivot = new Vector2(0.5f, 0f);
+            dock.sizeDelta = new Vector2(0f, 74f);
+            dock.anchoredPosition = new Vector2(0f, 12f);
+            boardPanel = dock.gameObject;
+            RpgUi.Frame(dock, new Color32(177, 137, 79, 190));
+
+            var portraitFrame = AddPanel("Hero portrait frame", dock, new Vector2(0.011f, 0.10f), new Vector2(0.070f, 0.90f));
+            portraitFrame.GetComponent<Image>().color = RpgUi.Deep;
+            RpgUi.Frame(portraitFrame, new Color32(145, 109, 65, 185));
+            boardHeroPortrait = new GameObject("Hero portrait", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter))
+                .GetComponent<RawImage>();
+            boardHeroPortrait.transform.SetParent(portraitFrame, false);
+            RpgUi.Place(boardHeroPortrait.rectTransform, 0.06f, 0.03f, 0.94f, 0.97f);
+            boardHeroPortrait.raycastTarget = false;
+            boardHeroPortrait.GetComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+
+            boardHeroIdentity = DockText("Hero and level", dock, 0.084f, 0.67f, 0.305f, 0.94f, 18f, RpgUi.Ivory);
+            boardHealthText = DockText("Board HP", dock, 0.085f, 0.41f, 0.182f, 0.65f, 14f, RpgUi.Ivory);
+            boardFaithText = DockText("Board Faith", dock, 0.085f, 0.16f, 0.182f, 0.40f, 14f, RpgUi.Ivory);
+            boardHealthFill = Meter(dock, "Board health meter", 0.183f, 0.47f, 0.295f, 0.56f, RpgUi.Health);
+            boardFaithFill = Meter(dock, "Board Faith meter", 0.183f, 0.23f, 0.295f, 0.32f, RpgUi.Faith);
+
+            CreateLocationDisplay(dock);
+            message = DockText("Board Status", dock, 0.325f, 0.42f, 0.756f, 0.69f, 14f, RpgUi.Muted);
+            message.alignment = TextAlignmentOptions.Midline;
+            rollButton = AddButton("Roll Die", dock, 0.337f, 0.52f, RollDie, 0.09f, 0.41f);
+            RpgUi.StyleButton(rollButton, primary: true);
+            RpgUi.Icon(rollButton, "die");
+            upperButton = AddButton(chapter == BoardChapter.Noah ? "Stream Path" : "Pine Trail (Inn)",
+                dock, 0.325f, 0.525f, () => ChooseRouteAt(0), 0.09f, 0.41f);
+            lowerButton = AddButton(chapter == BoardChapter.Noah ? "Pitch Store" : "Ravine Trail (Chest)",
+                dock, 0.539f, 0.743f, () => ChooseRouteAt(1), 0.09f, 0.41f);
+            boardFear = DockText("World Fear", dock, 0.780f, 0.57f, 0.982f, 0.88f, 16f, RpgUi.Fear);
+            boardVitals = DockText("Board Vitals", dock, 0.780f, 0.16f, 0.982f, 0.53f, 15f, RpgUi.Muted);
+            boardFear.alignment = boardVitals.alignment = TextAlignmentOptions.MidlineRight;
+            foreach (float x in new[] { 0.312f, 0.766f })
+            {
+                var divider = AddPanel("Dock divider", dock, new Vector2(x, 0.18f), new Vector2(x, 0.82f));
+                divider.sizeDelta = new Vector2(1f, 0f);
+                divider.GetComponent<Image>().color = new Color32(156, 117, 69, 110);
+                divider.GetComponent<Image>().raycastTarget = false;
+            }
+        }
+
+        private void UpdateBoardDock()
+        {
+            if (portraitOccupation != occupation)
+            {
+                string portrait = occupation == HeroOccupation.FutureWarrior ? "FutureWarriorPortrait"
+                    : PrototypeArt.HeroPrefix(occupation).Substring("Board".Length) + "Portrait";
+                boardHeroPortrait.texture = Resources.Load<Texture2D>("PrototypeArt/" + portrait);
+                if (boardHeroPortrait.texture != null)
+                    boardHeroPortrait.GetComponent<AspectRatioFitter>().aspectRatio =
+                        (float)boardHeroPortrait.texture.width / boardHeroPortrait.texture.height;
+                portraitOccupation = occupation;
+            }
+            int maxFaith = HeroOccupations.MaxFaith(occupation, run.HeroLevel);
+            boardHeroIdentity.text = $"{HeroOccupations.Name(occupation)}  |  Lv {run.HeroLevel}";
+            boardHealthText.text = $"HP {warriorHealth}/{HeroMaxHealth}";
+            boardFaithText.text = $"Faith {warriorFaith}/{maxFaith}";
+            SetBarFill(boardHealthFill, (float)warriorHealth / HeroMaxHealth);
+            SetBarFill(boardFaithFill, (float)warriorFaith / maxFaith);
+            boardFear.text = $"World Fear  {run.Fear}";
+            boardVitals.text = $"Score  {run.Score:N0}" + (run.PitchMarked ? "\nPitch-marked" : "");
+        }
+
+        private TMP_Text DockText(string name, RectTransform parent, float left, float bottom, float right, float top,
+            float fontSize, Color tint)
+        {
+            var text = AddText(name, parent, new Vector2(left, bottom), new Vector2(right, top));
+            text.fontSizeMin = 11f;
+            text.fontSizeMax = fontSize;
+            text.color = tint;
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+            return text;
+        }
+
+        private static RectTransform Meter(RectTransform parent, string name, float left, float bottom, float right, float top, Color tint)
+        {
+            var track = AddPanel(name, parent, new Vector2(left, bottom), new Vector2(right, top));
+            track.GetComponent<Image>().color = new Color32(65, 57, 53, 255);
+            track.GetComponent<Image>().raycastTarget = false;
+            var fill = AddPanel("Fill", track, Vector2.zero, Vector2.one);
+            fill.GetComponent<Image>().color = tint;
+            fill.GetComponent<Image>().raycastTarget = false;
+            return fill;
+        }
+
+        private void LayoutCombatDock(bool choosingDifficulty)
+        {
+            var dock = (RectTransform)battlePanel.transform;
+            // The difficulty cards need a third line for Faith and sometimes a fourth for an interrupt.
+            RpgUi.Place(dock, 0.095f, 0.04f, 0.905f, choosingDifficulty ? 0.31f : 0.275f);
+            if (choosingDifficulty)
+            {
+                RpgUi.Place(battlePrompt.rectTransform, 0.04f, 0.70f, 0.96f, 0.97f);
+                RpgUi.Place(commandDetails.rectTransform, 0.04f, 0.605f, 0.96f, 0.69f);
+            }
+            else
+            {
+                RpgUi.Place(battlePrompt.rectTransform, 0.04f, 0.66f, 0.64f, 0.97f);
+                RpgUi.Place(commandDetails.rectTransform, 0.04f, 0.52f, 0.96f, 0.66f);
+            }
+        }
+
+        private const string ActionReminder = "Committed Faith is spent even if you miss.";
+
+        private void SetCommand(Button button, string label, string detail, string icon = "faith")
+        {
+            var text = button.GetComponentInChildren<TMP_Text>(true);
+            text.text = label;
+            text.fontSizeMax = 18f;
+            text.fontSizeMin = 11f;
+            RpgUi.Icon(button, icon);
+            button.GetComponent<RpgButtonFeedback>().Describe(commandDetails, detail, string.Empty);
+        }
+
+        private string AbilityDetails(HeroAbility ability, bool available)
+        {
+            if (available)
+                return ability.Description;
+            if (battle.IsFaithAbilityLocked(ability.Name))
+                return ability.Description + " | Locked by False Testimony.";
+            if (battle.Faith < ability.Cost)
+                return ability.Description + $" | Needs {ability.Cost} Faith. You have {battle.Faith}.";
+            return ability.Description + " | Unavailable this turn.";
+        }
+    }
+}

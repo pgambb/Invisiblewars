@@ -2,6 +2,12 @@ namespace InvisibleWars
 {
     public enum HeroOccupation { FutureWarrior, BibleScholar, Archaeologist, Minister }
 
+    public enum CombatTechnique
+    {
+        None, SwordOfTruth, ShieldOfFaith, SteadyMind, ScripturalRebuke, CallFireDown,
+        DoubleStrike, Fieldcraft, ImprovedFieldcraft, DivineIntervention
+    }
+
     public readonly struct HeroAbility
     {
         public readonly string Name;
@@ -18,7 +24,20 @@ namespace InvisibleWars
 
     public static class HeroOccupations
     {
-        public const int WarriorBlockChance = 75;
+        public const int DoubleStrikeCost = 8;
+        public const int DoubleStrikeChance = 35;
+        public const int FieldcraftCost = 3;
+        public const int FieldcraftUpgradeCost = 6;
+        public const int FieldcraftChance = 45;
+        public const int InterventionCost = 4;
+
+        public static int ShieldChance(QuestionDifficulty difficulty) => difficulty switch
+        {
+            QuestionDifficulty.Easy => 100,
+            QuestionDifficulty.Medium => 70,
+            QuestionDifficulty.Hard => 55,
+            _ => 35
+        };
 
         public static string Name(HeroOccupation hero) => hero switch
         {
@@ -79,28 +98,66 @@ namespace InvisibleWars
             _ => new HeroAbility("Summon Treasure", MasterAbilityCost, "Conjure a random item · once per board")
         };
 
-        public const int MaxActionCount = 2;
+        public const int MaxActionCount = 3;
 
-        public static int ActionCount(HeroOccupation hero) => hero == HeroOccupation.FutureWarrior ? 1 : MaxActionCount;
+        public static int ActionCount(HeroOccupation hero, int level = 1) => hero switch
+        {
+            HeroOccupation.FutureWarrior => 1,
+            HeroOccupation.BibleScholar when level >= 4 => 3,
+            _ => 2
+        };
 
-        public static HeroAbility Action(HeroOccupation hero, int slot) => (hero, slot) switch
+        internal static int ActionDamageBonus(HeroOccupation hero, int slot, int level) => (hero, slot) switch
+        {
+            (HeroOccupation.FutureWarrior, 1) => level >= 3 ? 3 : 2,
+            (HeroOccupation.BibleScholar, 2) => level >= 4 ? 3 : 2,
+            (HeroOccupation.Archaeologist or HeroOccupation.Minister, 2) => 2,
+            _ => 0
+        };
+
+        internal static CombatTechnique ActionTechnique(HeroOccupation hero, int slot) => (hero, slot) switch
+        {
+            (HeroOccupation.FutureWarrior, 1) => CombatTechnique.SwordOfTruth,
+            (HeroOccupation.BibleScholar, 2) => CombatTechnique.ScripturalRebuke,
+            (HeroOccupation.BibleScholar, 3) => CombatTechnique.CallFireDown,
+            _ => CombatTechnique.None
+        };
+
+        public static int HealingPrayerRecovery(int level) => level >= 3 ? 2 : 1;
+
+        public static HeroAbility Action(HeroOccupation hero, int slot, int level = 1) => (hero, slot) switch
         {
             (HeroOccupation.BibleScholar, 1) => new HeroAbility("Discernment", 3, "Hide one wrong answer"),
-            (HeroOccupation.BibleScholar, 2) => new HeroAbility("Scriptural Rebuke", 3, "+2 damage on a hit; prevents a new Fear roll"),
+            (HeroOccupation.BibleScholar, 2) => new HeroAbility("Scriptural Rebuke", 3,
+                $"+{ActionDamageBonus(hero, slot, level)} damage on a hit. Prevents a new Fear roll."),
+            (HeroOccupation.BibleScholar, 3) when level >= 4 => new HeroAbility("Call Fire Down", 8,
+                "Double damage on a hit. 25% chance to triple it."),
             (HeroOccupation.Archaeologist, 1) => new HeroAbility("Guided Survey", 2, "Offer a question one tier easier when available"),
             (HeroOccupation.Archaeologist, 2) => new HeroAbility("Expose Weakness", 3, "+2 damage on a hit; bypasses the guard"),
-            (HeroOccupation.Minister, 1) => new HeroAbility("Healing Prayer", 2, "Recover 2 HP on a correct answer"),
+            (HeroOccupation.Minister, 1) => new HeroAbility("Healing Prayer", level >= 3 ? 6 : 4,
+                $"Recover {HealingPrayerRecovery(level)} HP on a correct answer"),
             (HeroOccupation.Minister, 2) => new HeroAbility("Rebuke Darkness", 3, "+2 damage on a hit"),
-            (HeroOccupation.FutureWarrior, 1) => new HeroAbility("Sword of Truth", 2, "+2 damage on a hit"),
+            (HeroOccupation.FutureWarrior, 1) => new HeroAbility("Sword of Truth", 2, $"+{ActionDamageBonus(hero, slot, level)} damage on a hit"),
             _ => throw new System.ArgumentOutOfRangeException(nameof(slot))
         };
 
-        public static HeroAbility Defense(HeroOccupation hero) => hero switch
+        public static HeroAbility Defense(HeroOccupation hero, int level = 1) => hero switch
         {
-            HeroOccupation.BibleScholar => new HeroAbility("Steady Mind", 2, "Block 1 HP"),
-            HeroOccupation.Archaeologist => new HeroAbility("Fieldcraft", 3, "Block 2 HP"),
-            HeroOccupation.Minister => new HeroAbility("Divine Intervention", 4, "Survive a lethal hit at 1 HP"),
-            _ => new HeroAbility("Shield of Faith", 2, $"{WarriorBlockChance}% chance to block up to 2 HP")
+            HeroOccupation.BibleScholar => new HeroAbility("Steady Mind", level >= 2 ? 3 : 2,
+                $"Block {(level >= 2 ? 2 : 1)} HP"),
+            HeroOccupation.Archaeologist => new HeroAbility("Fieldcraft", FieldcraftCost, "45% chance to block 2 HP each hit"),
+            HeroOccupation.Minister => new HeroAbility("Divine Intervention", InterventionCost, "Survive one lethal hit at 1 HP"),
+            _ => new HeroAbility("Shield of Faith", level >= 3 ? 3 : 2,
+                level >= 3 ? "Leave one-third of incoming damage, rounded down" : "Block half the damage, rounded down, at least 1 HP")
+        };
+
+        public static HeroAbility SustainedAbility(CombatTechnique technique) => technique switch
+        {
+            CombatTechnique.DoubleStrike => new HeroAbility("Double Strike", DoubleStrikeCost, "35% chance on a hit to deal double damage"),
+            CombatTechnique.Fieldcraft => Defense(HeroOccupation.Archaeologist),
+            CombatTechnique.ImprovedFieldcraft => new HeroAbility("Upgrade Fieldcraft", FieldcraftUpgradeCost, "45% chance to block 3 HP each hit"),
+            CombatTechnique.DivineIntervention => Defense(HeroOccupation.Minister),
+            _ => throw new System.ArgumentOutOfRangeException(nameof(technique))
         };
     }
 }

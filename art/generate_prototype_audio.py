@@ -178,6 +178,52 @@ def boss_theme():
         ], True, boss=True)
 
 
+def fear_charge():
+    def rise(time, noise):
+        phase = TAU * (105 * time + 510 * time * time)
+        envelope = min(1.0, time / 0.045, (0.48 - time) / 0.17)
+        return envelope * (0.48 * sin(phase) + 0.16 * sin(phase * 1.49) +
+                           0.12 * sin(phase * 2.03) + 0.024 * noise)
+    effect("FearCharge", 0.48, rise)
+
+
+def class_techniques():
+    def accent(time, start, decay, hz, sweep=0):
+        age = time - start
+        if age < 0:
+            return 0
+        return min(1.0, age / 0.009) * exp(-decay * age) * sin(TAU * (hz * age + sweep * age * age))
+
+    def strike(time, noise, start):
+        age = time - start
+        if age < 0:
+            return 0
+        return 0.35 * accent(time, start, 17, 510, -380) + 0.28 * noise * exp(-26 * age)
+
+    def fire(time, noise):
+        fall = accent(time, 0.06, 1.1, 670, -405)
+        age = time - 0.55
+        burst = 0 if age < 0 else exp(-9.0 * age) * (0.43 * noise + 0.51 * sin(TAU * 72 * age))
+        return 0.30 * fall + burst
+
+    effect("SwordOfTruth", 0.45, lambda t, n: strike(t, n, 0.03) + 0.25 * accent(t, 0.13, 7, 1060, 40))
+    effect("ShieldOfFaith", 0.41, lambda t, n: 0.42 * accent(t, 0.02, 12, 315, -100) +
+           0.31 * accent(t, 0.08, 9, 820) + 0.14 * n * exp(-31 * t))
+    effect("SteadyMind", 0.57, lambda t, _: 0.41 * accent(t, 0.01, 8, 575) +
+           0.27 * accent(t, 0.12, 7, 865) + 0.18 * accent(t, 0.23, 7, 1165))
+    effect("ScripturalRebuke", 0.50, lambda t, n: 0.46 * accent(t, 0.03, 10, 220, 270) +
+           0.32 * accent(t, 0.11, 13, 490, 190) + 0.13 * n * exp(-20 * t))
+    effect("CallFireDown", 1.08, fire)
+    effect("DoubleStrike", 0.61, lambda t, n: strike(t, n, 0.04) + strike(t, n, 0.27))
+    effect("Fieldcraft", 0.38, lambda t, n: 0.49 * accent(t, 0.04, 21, 158) +
+           0.26 * accent(t, 0.14, 24, 241) + 0.09 * n * exp(-15 * t))
+    effect("ImprovedFieldcraft", 0.55, lambda t, n: 0.49 * accent(t, 0.03, 18, 144) +
+           0.30 * accent(t, 0.15, 15, 237) + 0.29 * accent(t, 0.24, 10, 467) + 0.09 * n * exp(-12 * t))
+    effect("DivineIntervention", 0.86, lambda t, _: 0.29 * accent(t, 0.04, 4, 392) +
+           0.22 * accent(t, 0.14, 3.6, 494) + 0.20 * accent(t, 0.24, 3.1, 659) +
+           0.23 * accent(t, 0.37, 4.5, 784))
+
+
 def main():
     DESTINATION.mkdir(parents=True, exist_ok=True)
     render_music(
@@ -220,6 +266,8 @@ def main():
            (0.30 * sin(TAU * 711 * t) + 0.17 * sin(TAU * 1063 * t) + 0.13 * n))
     outcomes_and_dice()
     boss_theme()
+    fear_charge()
+    class_techniques()
 
 
 if __name__ == "__main__":
@@ -227,5 +275,9 @@ if __name__ == "__main__":
         outcomes_and_dice()
     elif sys.argv[1:] == ["--boss"]:
         boss_theme()
+    elif sys.argv[1:] == ["--fear-charge"]:
+        fear_charge()
+    elif sys.argv[1:] == ["--class-techniques"]:
+        class_techniques()
     else:
         main()

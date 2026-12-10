@@ -5,5 +5,9 @@
     "Keep her moving. The eastern ridge is just ahead.",
     "Abraham’s orders were clear. You’ll only frighten her if you follow."
   ],
-  "portrait": "Encounters/FalseGuidePortrait"
+  "portrait": "Encounters/FalseGuidePortrait",
+  "thanks": [
+    "Thank you. The safe path follows the ridge. I can mark the turn before anyone else gets lost.",
+    "I heard myself promising her shelter. Thank you for stopping me. I'll warn the next travelers."
+  ]
 }

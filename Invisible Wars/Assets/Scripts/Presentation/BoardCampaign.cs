@@ -101,7 +101,7 @@ namespace InvisibleWars
 
         private void CreateCampaignControls(Transform screen, RectTransform boardControls)
         {
-            boardMasterButton = AddButton("Level ability", boardControls, 0.64f, 0.82f, UseBoardMasterAbility);
+            boardMasterButton = AddButton("Level ability", boardControls, 0.638f, 0.753f, UseBoardMasterAbility, 0.09f, 0.41f);
             boardMasterButton.gameObject.SetActive(false);
             if (chapter != BoardChapter.Abraham)
                 return;

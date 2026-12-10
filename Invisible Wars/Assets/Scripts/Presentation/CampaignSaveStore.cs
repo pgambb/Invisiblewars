@@ -98,6 +98,13 @@ namespace InvisibleWars
             return saves;
         }
 
+        public void Delete(string id)
+        {
+            if (!Guid.TryParseExact(id, "N", out _))
+                throw new ArgumentException("Invalid campaign save ID.", nameof(id));
+            File.Delete(Path.Combine(directory, id + ".json"));
+        }
+
         public void Write(CampaignCheckpoint save)
         {
             Directory.CreateDirectory(directory);

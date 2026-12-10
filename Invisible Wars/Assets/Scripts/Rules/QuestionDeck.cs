@@ -42,6 +42,10 @@ namespace InvisibleWars
             (remaining.TryGetValue(difficulty, out var tier) ? tier.Count(question => !used.Contains(question.Id)) : 0)
             + (reserve?.CountAt(difficulty) ?? 0);
 
+        public bool HasExpandedQuestions =>
+            remaining.Values.Any(tier => tier.Any(question => !used.Contains(question.Id) &&
+                question.Choices.Count == TriviaAttempt.ExpandedChoiceCount)) || reserve?.HasExpandedQuestions == true;
+
         public BibleQuestion Draw(QuestionDifficulty difficulty, bool expandedOnly = false)
         {
             if (!remaining.TryGetValue(difficulty, out var tier))

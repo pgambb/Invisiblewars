@@ -41,11 +41,8 @@ namespace InvisibleWars
                     backing.gameObject.SetActive(false);
                 label.gameObject.SetActive(false);
             }
-            var chip = AddPanel("Board location", controls, new Vector2(0.28f, 1.05f), new Vector2(0.72f, 1.36f));
-            chip.GetComponent<Image>().raycastTarget = false;
-            locationLabel = AddText("Current location", chip, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.96f));
-            locationLabel.color = new Color32(255, 221, 155, 255);
-            locationLabel.fontSizeMax = 21;
+            locationLabel = DockText("Current location", controls, 0.325f, 0.69f, 0.752f, 0.94f, 17f, RpgUi.Gold);
+            locationLabel.alignment = TextAlignmentOptions.Midline;
         }
 
         private void ShowLocation(BoardSpace space)
@@ -53,7 +50,7 @@ namespace InvisibleWars
             string name = spaces[(int)space].name;
             if (namedLocations.Contains(name))
                 locationLabel.text = name;
-            locationLabel.transform.parent.gameObject.SetActive(locationLabel.text.Length > 0);
+            locationLabel.gameObject.SetActive(locationLabel.text.Length > 0);
         }
 
         private void CreateRewardPanel(Transform screen)

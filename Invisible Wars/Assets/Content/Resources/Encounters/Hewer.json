@@ -5,5 +5,9 @@
   "taunts": [
     "Break the supports! The weight of the hull will do the rest.",
     "Go on, raise that shield. I've split tougher wood."
+  ],
+  "thanks": [
+    "This axe was meant to shape beams. Thank you. I'll help repair what I broke.",
+    "Those supports can still be saved. Thank you for giving me the chance to set them right."
   ]
 }

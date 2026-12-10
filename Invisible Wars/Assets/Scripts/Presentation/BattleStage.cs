@@ -5,14 +5,18 @@ using UnityEngine.UI;
 
 namespace InvisibleWars
 {
-    public sealed class BattleStage : MonoBehaviour
+    public sealed partial class BattleStage : MonoBehaviour
     {
-        internal static readonly Vector2 EnemyCardMin = new Vector2(0.72f, 0.53f);
-        internal static readonly Vector2 EnemyCardMax = new Vector2(0.95f, 0.94f);
-        internal static readonly Vector2 HeroCardMin = new Vector2(0.72f, 0.08f);
-        internal static readonly Vector2 HeroCardMax = new Vector2(0.95f, 0.49f);
+        internal static readonly Vector2 EnemyCardMin = new Vector2(0.755f, 0.32f);
+        internal static readonly Vector2 EnemyCardMax = new Vector2(0.945f, 0.87f);
+        internal static readonly Vector2 HeroCardMin = new Vector2(0.055f, 0.32f);
+        internal static readonly Vector2 HeroCardMax = new Vector2(0.245f, 0.87f);
 
         private RawImage background;
+        private ArcadeAttackJuice attackJuice;
+        private BoardChapter activeChapter;
+        private Texture2D[] borrowedFaceSwing;
+        private static readonly AttackFrameTiming DisguiseTiming = new(134, 0, 50, 84, 38, 76);
         private GameObject backing;
         private GameObject cards;
         private Image heroCardArt;
@@ -20,6 +24,8 @@ namespace InvisibleWars
         private RawImage hero;
         private RawImage enemy;
         private RawImage heroAura;
+        private RawImage enemyAura;
+        private float fearCueTime;
         private RawImage departingSpirit;
         private Texture2D freedVillager;
         private Texture2D borrowedFace;
@@ -44,12 +50,18 @@ namespace InvisibleWars
         private HeroOccupation heroOccupation;
         private BasicEnemy? opponent;
         private PrototypeAudio sound;
+        private Func<bool> menuIsOpen;
+        private RectTransform heroFrame;
+        private RectTransform enemyFrame;
+        private float idleElapsed;
+        private bool striking;
 
-        public void Initialize(Transform screen, PrototypeAudio audio)
+        public void Initialize(Transform screen, PrototypeAudio audio, Func<bool> menuIsOpen = null)
         {
             sound = audio;
+            this.menuIsOpen = menuIsOpen;
             background = CreateImage("Battle Backdrop", screen, Vector2.zero, Vector2.one,
-                AspectRatioFitter.AspectMode.None);
+                AspectRatioFitter.AspectMode.EnvelopeParent);
             background.transform.parent.SetAsFirstSibling();
             background.rectTransform.anchorMin = Vector2.zero;
             background.rectTransform.anchorMax = Vector2.one;
@@ -77,13 +89,16 @@ namespace InvisibleWars
             var enemyCard = CreateCard("Enemy card artwork", cardsRect, EnemyCardMin, EnemyCardMax, new Color32(54, 38, 48, 255));
             heroCardArt = heroCard.GetComponent<Image>();
             enemyCardArt = enemyCard.GetComponent<Image>();
-            hero = CreateImage("Stage Hero", heroCard, new Vector2(0.12f, 0.20f), new Vector2(0.88f, 0.86f),
+            hero = CreateImage("Stage Hero", heroCard, new Vector2(-0.14f, 0.20f), new Vector2(1.14f, 0.99f),
                 AspectRatioFitter.AspectMode.FitInParent);
-            enemy = CreateImage("Stage Enemy", enemyCard, new Vector2(0.12f, 0.20f), new Vector2(0.88f, 0.86f),
+            enemy = CreateImage("Stage Enemy", enemyCard, new Vector2(-0.14f, 0.20f), new Vector2(1.14f, 0.99f),
                 AspectRatioFitter.AspectMode.FitInParent);
+            heroFrame = (RectTransform)hero.transform.parent;
+            enemyFrame = (RectTransform)enemy.transform.parent;
             // Blender's source sprites face screen-left. The hero stands on the left side.
             hero.uvRect = new Rect(1f, 0f, -1f, 1f);
             CreatePowerUpArt();
+            CreateTechniqueArt(cardsRect);
             departingSpirit = new GameObject("Departing Spirit", typeof(RectTransform), typeof(RawImage))
                 .GetComponent<RawImage>();
             departingSpirit.transform.SetParent(enemyCard, false);
@@ -125,6 +140,8 @@ namespace InvisibleWars
                 hazardPieces[i].transform.SetParent(hazards, false);
                 hazardPieces[i].raycastTarget = false;
             }
+            attackJuice = gameObject.AddComponent<ArcadeAttackJuice>();
+            attackJuice.SetCanvas(screen);
             Hide();
         }
 
@@ -169,9 +186,11 @@ namespace InvisibleWars
                 freedVillager = null;
                 enemyIdle = enemySwing[0];
             }
+            activeChapter = chapter;
             enemyIsRanged = enemyType == BasicEnemy.Bowman;
             borrowedFace = chapter == BoardChapter.Abraham && !enemyType.HasValue
                 ? PrototypeArt.ReadTexture("BoardAbrahamDisguiseIdle") : null;
+            borrowedFaceSwing = borrowedFace == null ? null : PrototypeArt.ReadFrames("BoardAbrahamDisguiseSwing", 4);
             var backdrop = chapter == BoardChapter.Abraham
                 ? Resources.Load<Texture2D>(enemyType.HasValue ? "Story/AbrahamWilderness" : "Story/AbrahamBasin")
                 : chapter == BoardChapter.Noah
@@ -182,8 +201,8 @@ namespace InvisibleWars
             SetTexture(background, backdrop);
             bool scenicCards = chapter != BoardChapter.Genesis;
             background.color = scenicCards ? new Color32(177, 174, 171, 255) : new Color32(98, 117, 130, 255);
-            heroCardArt.color = new Color32(26, 50, 53, scenicCards ? (byte)188 : (byte)255);
-            enemyCardArt.color = new Color32(54, 38, 48, scenicCards ? (byte)155 : (byte)255);
+            heroCardArt.color = new Color32(27, 21, 18, 0);
+            enemyCardArt.color = new Color32(27, 21, 18, 0);
             enemy.rectTransform.localScale = Vector3.one * (scenicCards && !enemyType.HasValue ? 1.20f : 1f);
             SetTexture(hero, heroIdle);
             SetTexture(enemy, enemyIdle);
@@ -197,7 +216,12 @@ namespace InvisibleWars
 
         public void Hide()
         {
+            attackJuice.CancelPresentation();
+            striking = false;
+            ResetIdlePose();
             ClearPowerUp();
+            ClearFear();
+            techniqueEffects.gameObject.SetActive(false);
             background.gameObject.SetActive(false);
             backing.SetActive(false);
             cards.SetActive(false);
@@ -212,19 +236,11 @@ namespace InvisibleWars
 
         private void CreatePowerUpArt()
         {
-            heroAura = new GameObject("Hero Aura", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-            heroAura.transform.SetParent(hero.transform, false);
-            heroAura.rectTransform.anchorMin = Vector2.zero;
-            heroAura.rectTransform.anchorMax = Vector2.one;
-            heroAura.rectTransform.offsetMin = heroAura.rectTransform.offsetMax = Vector2.zero;
-            heroAura.uvRect = hero.uvRect;
-            heroAura.raycastTarget = false;
             var shader = Resources.Load<Shader>("PrototypeArt/HeroAura");
             if (shader != null)
-            {
                 auraMaterial = new Material(shader);
-                heroAura.material = auraMaterial;
-            }
+            heroAura = CreateAura("Hero Aura", hero);
+            enemyAura = CreateAura("Enemy Fear Aura", enemy);
 
             chargeSparks = new Image[8];
             for (int i = 0; i < chargeSparks.Length; i++)
@@ -237,10 +253,42 @@ namespace InvisibleWars
             }
         }
 
-        public IEnumerator PowerUp(bool defense)
+        private RawImage CreateAura(string name, RawImage fighter)
         {
-            auraColor = defense ? new Color(0.40f, 0.77f, 1f) : new Color(1f, 0.73f, 0.24f);
+            var aura = new GameObject(name, typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            aura.transform.SetParent(fighter.transform, false);
+            aura.rectTransform.anchorMin = Vector2.zero;
+            aura.rectTransform.anchorMax = Vector2.one;
+            aura.rectTransform.offsetMin = aura.rectTransform.offsetMax = Vector2.zero;
+            aura.uvRect = fighter.uvRect;
+            aura.raycastTarget = false;
+            aura.material = auraMaterial;
+            aura.gameObject.SetActive(false);
+            return aura;
+        }
+
+        public void ReadyFear(bool guard = false)
+        {
+            fearAuraTint = guard ? new Color(0.32f, 0.74f, 1f) : new Color(0.72f, 0.29f, 1f);
+            fearCueTime = Time.unscaledTime;
+            enemyAura.texture = enemy.texture;
+            enemyAura.color = fearAuraTint;
+            enemyAura.gameObject.SetActive(auraMaterial != null);
+            if (guard)
+                sound.PlayTechnique(CombatTechnique.ShieldOfFaith, casting: true);
+            else
+                sound.PlayFearCharge();
+        }
+
+        public void ClearFear() => enemyAura.gameObject.SetActive(false);
+
+        public IEnumerator PowerUp(bool defense, CombatTechnique technique = CombatTechnique.None)
+        {
+            auraColor = technique != CombatTechnique.None ? TechniqueColor(technique)
+                : defense ? new Color(0.40f, 0.77f, 1f) : new Color(1f, 0.73f, 0.24f);
+            sound.PlayTechnique(technique, casting: true);
             charging = true;
+            ResetIdlePose();
             heroAura.texture = hero.texture;
             heroAura.gameObject.SetActive(auraMaterial != null);
             const float seconds = 0.36f;
@@ -250,6 +298,8 @@ namespace InvisibleWars
                 float pulse = Mathf.Sin(progress * Mathf.PI);
                 heroAura.color = new Color(auraColor.r, auraColor.g, auraColor.b, 0.45f + 0.55f * pulse);
                 hero.color = Color.Lerp(Color.white, auraColor, 0.38f * pulse);
+                if (technique != CombatTechnique.None)
+                    AnimateTechnique(technique, hero.rectTransform, progress, charging: true);
                 for (int i = 0; i < chargeSparks.Length; i++)
                 {
                     var spark = chargeSparks[i];
@@ -269,6 +319,7 @@ namespace InvisibleWars
             foreach (var spark in chargeSparks)
                 spark.gameObject.SetActive(false);
             heroAura.color = auraColor;
+            techniqueEffects.gameObject.SetActive(false);
         }
 
         public void ClearPowerUp()
@@ -279,8 +330,44 @@ namespace InvisibleWars
                 spark.gameObject.SetActive(false);
         }
 
+        private void ResetIdlePose()
+        {
+            idleElapsed = 0f;
+            heroFrame.anchoredPosition = Vector2.zero;
+            enemyFrame.anchoredPosition = Vector2.zero;
+        }
+
+        private void UpdateIdlePose()
+        {
+            if (cards == null || !cards.activeInHierarchy || striking || charging ||
+                techniqueEffects.gameObject.activeSelf || Time.timeScale == 0f || menuIsOpen?.Invoke() == true)
+                return;
+
+            idleElapsed += Time.unscaledDeltaTime;
+            float weight = Mathf.Clamp01(idleElapsed / 0.16f);
+            float beat = idleElapsed * 7.5f;
+            if (hero.gameObject.activeSelf && hero.texture != null && hero.texture == heroIdle && hero.color.a > 0f)
+                heroFrame.anchoredPosition = FighterSway(beat, weight);
+            if (enemy.gameObject.activeSelf && enemy.texture != null && enemy.texture == enemyIdle && enemy.color.a > 0f)
+                enemyFrame.anchoredPosition = FighterSway(beat + 2.1f, weight);
+        }
+
+        private static Vector2 FighterSway(float beat, float weight)
+        {
+            float step = Mathf.Sin(beat);
+            return new Vector2(3.5f * step, 5f * step * step) * weight;
+        }
+
         private void LateUpdate()
         {
+            UpdateIdlePose();
+            if (enemyAura != null && enemyAura.gameObject.activeSelf)
+            {
+                if (enemyAura.texture != enemy.texture)
+                    enemyAura.texture = enemy.texture;
+                float pulse = Mathf.Sin((Time.unscaledTime - fearCueTime) * 7f);
+                enemyAura.color = new Color(fearAuraTint.r, fearAuraTint.g, fearAuraTint.b, 0.76f + 0.18f * pulse);
+            }
             if (heroAura == null || !heroAura.gameObject.activeSelf)
                 return;
             if (heroAura.texture != hero.texture)
@@ -297,8 +384,10 @@ namespace InvisibleWars
         }
 
         public IEnumerator Strike(bool playerAttacks, bool blocked, bool defeated, Action onImpact,
-            FearSpecial special = FearSpecial.None)
+            FearSpecial special = FearSpecial.None, CombatTechnique technique = CombatTechnique.None, int multiplier = 1)
         {
+            striking = true;
+            ResetIdlePose();
             var attacker = playerAttacks ? hero : enemy;
             var defender = playerAttacks ? enemy : hero;
             var attacks = playerAttacks ? heroSwing : enemySwing;
@@ -308,52 +397,95 @@ namespace InvisibleWars
             bool casting = playerAttacks && heroOccupation == HeroOccupation.Minister;
             bool ranged = !playerAttacks && enemyIsRanged;
 
-            bool hasHazard = special is FearSpecial.CinderWave or FearSpecial.FirebrandCharge
-                or FearSpecial.FallingDebris or FearSpecial.CinderHaste or FearSpecial.PitchMark;
-            float impactTime = ranged ? 0.34f : !playerAttacks ? opponent switch
-            {
-                BasicEnemy.Hewer or BasicEnemy.ScaffoldWrecker => 0.29f,
-                BasicEnemy.RopeCutter => 0.14f,
-                _ => hasHazard ? 0.29f : 0.18f
-            } : 0.18f;
-            float swingSeconds = impactTime + 0.29f;
-            float attackCueTime = casting ? impactTime : ranged ? 0.15f : 0.07f;
+            bool hasHazard = !playerAttacks && special is (FearSpecial.CinderWave or FearSpecial.FirebrandCharge
+                or FearSpecial.FallingDebris or FearSpecial.CinderHaste or FearSpecial.PitchMark or FearSpecial.EmberBrand);
+            bool fire = technique == CombatTechnique.CallFireDown;
+            bool doubleStrike = technique == CombatTechnique.DoubleStrike;
+            AttackFrameTiming timing = playerAttacks ? AttackFrameTiming.ForHero(heroOccupation)
+                : AttackFrameTiming.ForEnemy(opponent, activeChapter);
+            float impactDelay = fire ? Mathf.Max(0f, 0.65f - timing.Impact)
+                : hasHazard ? Mathf.Max(0f, 0.29f - timing.Impact) : 0f;
+            float repeatAt = doubleStrike ? timing.Impact + 0.085f : 0f;
+            float impactTime = timing.Impact + impactDelay + repeatAt;
+            float recovery = Mathf.Max(timing.Duration - timing.Impact, fire ? 0.54f : 0.15f);
+            float swingSeconds = Mathf.Max(impactTime + recovery, impactTime + 0.24f);
+            float release = ranged ? timing.Release : Mathf.Max(0f, impactTime - 0.055f);
+            float attackCueTime = casting ? impactTime : doubleStrike ? timing.Impact - 0.055f : release;
+            float distance = fire || casting ? 0f : ranged || hasHazard ? 8f
+                : playerAttacks && heroOccupation == HeroOccupation.Archaeologist ? 18f : 36f;
+            var movingFrame = attacker.transform.parent;
+            Canvas.ForceUpdateCanvases();
+            attackJuice.Begin(movingFrame, defender.transform, cards.transform, uiTarget: defender);
             bool attackHeard = false;
             bool impactShown = false;
+            bool firstStrikeShown = false;
             for (float elapsed = 0f; elapsed < swingSeconds; elapsed += Time.unscaledDeltaTime)
             {
-                attacker.texture = !playerAttacks && special == FearSpecial.BorrowedFace && borrowedFace != null && elapsed < impactTime
-                    ? borrowedFace : FrameAt(attacks, elapsed) ?? (playerAttacks ? heroIdle : enemyIdle);
+                float cycle = doubleStrike && elapsed >= repeatAt ? elapsed - repeatAt : elapsed;
+                float localImpact = timing.Impact + impactDelay;
+                float artTime = cycle < timing.Impact ? cycle
+                    : cycle < localImpact ? timing.Impact - 0.001f : cycle - impactDelay;
+                attackJuice.Pose(cycle, localImpact, doubleStrike && elapsed < repeatAt ? 0.085f : recovery,
+                    distance, ranged ? 0.48f : 0.32f);
+                if (playerAttacks && special == FearSpecial.BorrowedFace && borrowedFace != null && elapsed < impactTime)
+                    enemy.texture = borrowedFaceSwing?[DisguiseTiming.Frame(elapsed)] ?? borrowedFace;
+                Texture2D idle = playerAttacks ? heroIdle : enemyIdle;
+                attacker.texture = artTime < timing.Duration ? attacks[timing.Frame(artTime)] ?? idle : idle;
                 if (!attackHeard && elapsed >= attackCueTime)
                 {
-                    sound.PlayAttack(playerAttacks, heroOccupation, opponent);
+                    if (technique == CombatTechnique.None || !playerAttacks)
+                        sound.PlayAttack(playerAttacks, heroOccupation, opponent);
+                    if (playerAttacks)
+                        sound.PlayTechnique(technique);
                     attackHeard = true;
                 }
                 if (blocked && !playerAttacks && elapsed >= impactTime - 0.08f)
                     hero.texture = FrameAt(heroShield, elapsed - impactTime + 0.14f);
-                if (ranged && elapsed >= 0.15f && elapsed < impactTime)
+                if (ranged && elapsed >= release && elapsed < impactTime)
                 {
                     projectile.gameObject.SetActive(true);
                     projectile.rectTransform.position = Vector3.Lerp(attacker.rectTransform.position, defender.rectTransform.position,
-                        Mathf.InverseLerp(0.15f, impactTime, elapsed));
+                        Mathf.InverseLerp(release, impactTime, elapsed));
                     Vector3 path = defender.rectTransform.position - attacker.rectTransform.position;
                     projectile.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(path.y, path.x) * Mathf.Rad2Deg);
                 }
+                if (technique != CombatTechnique.None)
+                {
+                    float effectProgress = fire || doubleStrike ? elapsed / swingSeconds
+                        : Mathf.Clamp01((elapsed - impactTime + 0.08f) / 0.34f);
+                    AnimateTechnique(technique, defender.rectTransform, effectProgress, multiplier: multiplier);
+                }
+                if (technique == CombatTechnique.None && !hasHazard)
+                    RenderEnemySpecial(special, defender.rectTransform, elapsed, impactTime, playerAttacks);
                 if (hasHazard)
                     AnimateHazard(special, attacker.rectTransform, defender.rectTransform, elapsed, impactTime);
+
+                if (doubleStrike && !firstStrikeShown && elapsed >= timing.Impact)
+                {
+                    firstStrikeShown = true;
+                    attackJuice.Pose(timing.Impact, timing.Impact, 0.085f, distance);
+                    yield return attackJuice.Impact(TechniqueColor(technique), 3f, 4f);
+                }
                 if (elapsed >= impactTime)
                 {
+                    if (playerAttacks && special == FearSpecial.BorrowedFace)
+                        enemy.texture = enemyIdle;
                     if (!blocked && hits != null)
                         defender.texture = FrameAt(hits, elapsed - impactTime) ?? defender.texture;
                     if (!impactShown)
                     {
+                        impactShown = true;
                         projectile.gameObject.SetActive(false);
                         if (casting)
                             ShowLightning(attacker.rectTransform, defender.rectTransform);
                         if (!casting || blocked)
                             ShowImpact(defender, blocked, playerAttacks);
+                        if (!playerAttacks && technique != CombatTechnique.None)
+                            sound.PlayTechnique(technique);
                         onImpact();
-                        impactShown = true;
+                        Color tint = ImpactTint(technique, blocked, casting, special);
+                        yield return attackJuice.Impact(tint, fire ? 6f : blocked ? 3f : 4f,
+                            fire ? 11f : blocked ? 4f : 7f, flash: !blocked);
                     }
 
                     float progress = Mathf.Clamp01((elapsed - impactTime) / 0.24f);
@@ -371,7 +503,6 @@ namespace InvisibleWars
                             segment.color = new Color(0.66f, 0.89f, 1f, 1f - progress);
                     }
                 }
-
                 yield return null;
             }
 
@@ -384,10 +515,12 @@ namespace InvisibleWars
                 if (!casting || blocked)
                     ShowImpact(defender, blocked, playerAttacks);
                 onImpact();
-                yield return null;
+                yield return attackJuice.Impact(ImpactTint(technique, blocked, casting, special), 4f, 6f, flash: !blocked);
             }
 
+            attackJuice.FinishMotion();
             sound.StopAttack();
+            techniqueEffects.gameObject.SetActive(false);
             slash.gameObject.SetActive(false);
             projectile.gameObject.SetActive(false);
             lightning[0].transform.parent.gameObject.SetActive(false);
@@ -404,6 +537,21 @@ namespace InvisibleWars
                 else
                     yield return FallAndFade(defender, playerAttacks ? enemyFall : heroFall);
             }
+            striking = false;
+        }
+
+        private static Color ImpactTint(CombatTechnique technique, bool blocked, bool casting, FearSpecial special)
+        {
+            if (blocked || casting)
+                return new Color32(111, 229, 255, 255);
+            if (technique != CombatTechnique.None)
+                return TechniqueColor(technique);
+            return special switch
+            {
+                FearSpecial.EmberBrand or FearSpecial.FirebrandCharge or FearSpecial.CinderWave => new Color32(255, 116, 44, 255),
+                FearSpecial.VenomArrow => new Color32(145, 240, 66, 255),
+                _ => new Color32(255, 224, 139, 255)
+            };
         }
 
         private void AnimateHazard(FearSpecial special, RectTransform attacker, RectTransform defender,

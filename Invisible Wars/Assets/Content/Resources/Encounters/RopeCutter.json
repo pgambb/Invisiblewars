@@ -5,5 +5,9 @@
   "taunts": [
     "I've cut the crossing behind you. How much time do you think you have left?",
     "One rope for the scaffold, one for the ramp. Then nobody gets through."
+  ],
+  "thanks": [
+    "My hands are finally still. Thank you. I'll bring fresh rope from the yard.",
+    "Thank you. Tell the workers to stay off the walk until I can replace the lashings."
   ]
 }

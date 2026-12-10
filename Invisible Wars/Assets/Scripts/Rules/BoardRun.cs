@@ -23,6 +23,7 @@ namespace InvisibleWars
         private static readonly BoardSpace[][] NoahConnections = BuildConnections(BoardChapter.Noah);
         private static readonly BoardSpace[][] AbrahamConnections = BuildConnections(BoardChapter.Abraham);
         private const int DamagePerFear = 4;
+        private const int ActivationPointsPerWorldFear = 3;
 
         private BoardSpace? chosenRoute;
         private bool stoppedByPatrol;
@@ -34,7 +35,7 @@ namespace InvisibleWars
         public BoardSpace Position { get; private set; } = BoardSpace.Start;
         public int RemainingSteps { get; private set; }
         public int Fear { get; private set; }
-        public int FearBonus { get; private set; }
+        public int FearBonus => Fear * ActivationPointsPerWorldFear;
         public int Score { get; private set; }
         public int HeroLevel => HeroOccupations.LevelForScore(Score);
         public bool BoardAbilityUsed { get; private set; }
@@ -183,8 +184,7 @@ namespace InvisibleWars
                 return false;
 
             Fear -= sharedCost;
-            FearBonus = Math.Min(85, FearBonus + 2 * totalCost);
-            return true;
+                return true;
         }
 
         public bool TryChooseRoute(BoardSpace route)

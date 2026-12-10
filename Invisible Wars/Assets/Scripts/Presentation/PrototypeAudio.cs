@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace InvisibleWars
@@ -18,6 +19,8 @@ namespace InvisibleWars
         private AudioClip battleLoop;
         private AudioClip bossLoop;
         private AudioClip timerTick;
+        private AudioClip fearCharge;
+        private readonly Dictionary<CombatTechnique, AudioClip> techniqueClips = new Dictionary<CombatTechnique, AudioClip>();
         private AudioClip sword;
         private AudioClip staff;
         private AudioClip whip;
@@ -50,6 +53,12 @@ namespace InvisibleWars
             bossLoop = Load("BossAssault");
 
             timerTick = Load("TimerTick");
+            fearCharge = Load("FearCharge");
+            foreach (CombatTechnique technique in System.Enum.GetValues(typeof(CombatTechnique)))
+            {
+                if (technique != CombatTechnique.None)
+                    techniqueClips[technique] = Load(technique.ToString());
+            }
             sword = Load("SwordSwing");
             staff = Load("StaffSwing");
             whip = Load("WhipCrack");
@@ -109,6 +118,14 @@ namespace InvisibleWars
         public void PlayDiceSettle() => Play(dice, diceSettle, 0.32f);
 
         public void PlayTimerTick() => Play(timerTick, 0.16f);
+
+        public void PlayTechnique(CombatTechnique technique, bool casting = false)
+        {
+            if (techniqueClips.TryGetValue(technique, out var clip))
+                Play(clip, casting ? 0.23f : 0.46f);
+        }
+
+        public void PlayFearCharge() => Play(fearCharge, 0.38f);
 
         public void PlayAttack(bool playerAttacks, HeroOccupation hero, BasicEnemy? enemy)
         {

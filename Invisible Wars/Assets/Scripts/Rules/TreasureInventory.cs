@@ -105,7 +105,7 @@ namespace InvisibleWars
             Treasure.HedgeOfProtection => "Block 1 HP on your next miss",
             Treasure.SafePassage => "Skip one regular encounter",
             Treasure.LampOil => "Add 3 seconds to the next question",
-            _ => "Ignore the next Fear-driven poison or difficulty lock"
+            _ => "Douse Burning or prevent the next Fear-driven poison, flame, or difficulty lock"
         });
     }
 }

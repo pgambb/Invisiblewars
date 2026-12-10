@@ -5,5 +5,9 @@
   "taunts": [
     "Hear those beams creak? Stand still a little longer.",
     "Keep them under the scaffold! I'll bring the crossbeam down."
+  ],
+  "thanks": [
+    "I remember where I loosened the braces. Thank you. I'll warn the crew below.",
+    "The mallet feels like mine again. Thank you. I'll use it to make the walkway safe."
   ]
 }

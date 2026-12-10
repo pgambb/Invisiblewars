@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -57,55 +56,12 @@ namespace InvisibleWars
         private GameObject occupationBackdrop;
         private Button storyEndingButton;
         private GameObject storyPanel;
-        private RawImage storyImage;
-        private TMP_Text storyHeading;
-        private TMP_Text storyNarration;
-        private RectTransform storyWindow;
-        private Button storyContinue;
-        private Button storyPause;
-        private Button storySkip;
-        private Coroutine storyScroll;
         private ChapterStory story;
         private StoryPage[] storyPages;
         private int storyIndex;
-        private bool storyPaused;
         private bool storyIsEpilogue;
-
-        private void CreateStoryPanel(Transform screen)
-        {
-            var resource = Resources.Load<TextAsset>($"Story/{chapter}");
-            if (resource != null)
-                story = JsonUtility.FromJson<ChapterStory>(resource.text);
-
-            var root = AddPanel("Story", screen, Vector2.zero, Vector2.one);
-            storyPanel = root.gameObject;
-            root.GetComponent<Image>().color = new Color32(14, 19, 29, 255);
-            storyImage = AddStoryImage(root);
-            storyImage.color = Color.white;
-            var heading = AddPanel("Story heading", root, new Vector2(0.04f, 0.84f), new Vector2(0.60f, 0.96f));
-            heading.GetComponent<Image>().color = new Color32(12, 19, 30, 225);
-            storyHeading = AddText("Chapter title", heading, new Vector2(0.05f, 0.03f), new Vector2(0.96f, 0.97f));
-            storyHeading.alignment = TextAlignmentOptions.MidlineLeft;
-            storyHeading.fontSizeMax = 36;
-            storyHeading.color = new Color32(254, 218, 143, 255);
-            storyHeading.fontStyle = FontStyles.Bold;
-
-            var caption = AddPanel("Story caption", root, new Vector2(0.10f, 0.11f), new Vector2(0.90f, 0.40f));
-            caption.GetComponent<Image>().color = new Color32(12, 19, 30, 242);
-            storyWindow = AddPanel("Scrolling text window", caption, new Vector2(0.05f, 0.09f), new Vector2(0.95f, 0.94f));
-            storyWindow.GetComponent<Image>().enabled = false;
-            storyWindow.gameObject.AddComponent<RectMask2D>();
-            storyNarration = AddText("Narration", storyWindow, Vector2.zero, Vector2.right);
-            storyNarration.rectTransform.pivot = new Vector2(0.5f, 1f);
-            storyNarration.enableAutoSizing = false;
-            storyNarration.fontSize = 26;
-            storyNarration.lineSpacing = 9f;
-            storyNarration.alignment = TextAlignmentOptions.TopLeft;
-            storyPause = AddButton("Pause", root, 0.10f, 0.26f, ToggleStoryPause, 0.025f, 0.095f);
-            storySkip = AddButton("Skip prologue", root, 0.54f, 0.70f, FinishStory, 0.025f, 0.095f);
-            storyContinue = AddButton("Next scene", root, 0.72f, 0.90f, AdvanceStory, 0.025f, 0.095f);
-            storyPanel.SetActive(false);
-        }
+        private bool storyRunning;
+        private int storyInputBlockedFrame = -1;
 
         private static RawImage AddStoryImage(RectTransform parent)
         {
@@ -136,6 +92,7 @@ namespace InvisibleWars
         {
             storyIsEpilogue = epilogue;
             storyPages = epilogue ? story?.epilogue : story?.prologue;
+            storyRunning = true;
             if (storyPages == null || storyPages.Length == 0)
             {
                 FinishStory();
@@ -143,81 +100,54 @@ namespace InvisibleWars
             }
 
             storyIndex = 0;
+            compiledStory.Clear();
+            displayedArt = null;
             storyPanel.SetActive(true);
             storySkip.gameObject.SetActive(!epilogue);
-            ShowStoryPage();
-        }
-
-        private void ShowStoryPage()
-        {
-            var page = storyPages[storyIndex];
-            storyHeading.text = page.heading;
-            storyNarration.text = page.narration;
-            SetStoryImage(storyImage, Resources.Load<Texture2D>("Story/" + page.scene));
-            bool final = storyIndex == storyPages.Length - 1;
-            storyContinue.GetComponentInChildren<TMP_Text>().text = !final ? "Next scene"
-                : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the waystation" : "View credits")
-                : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" : "Enter the Valley");
-            storyPaused = false;
-            storyPause.GetComponentInChildren<TMP_Text>().text = "Pause";
+            storySpace.Enable();
+            BlockStoryInputForFrame();
             Canvas.ForceUpdateCanvases();
-            storyScroll = StartCoroutine(ScrollStory());
+            RefreshStoryLayout(force: true);
+            FadeStoryPanel();
             EventSystem.current?.SetSelectedGameObject(storyContinue.gameObject);
         }
 
-        private IEnumerator ScrollStory()
-        {
-            var rect = storyNarration.rectTransform;
-            float height = storyNarration.GetPreferredValues(storyNarration.text, storyWindow.rect.width, 0f).y + 10f;
-            rect.sizeDelta = new Vector2(0f, height);
-            float distance = Mathf.Max(storyWindow.rect.height, height + 34f);
-            for (float offset = 36f; offset < distance; )
-            {
-                rect.anchoredPosition = new Vector2(0f, offset);
-                yield return null;
-                if (!storyPaused && !MenuIsOpen)
-                    offset += Time.unscaledDeltaTime * 16f;
-            }
-            rect.anchoredPosition = new Vector2(0f, distance);
-            float linger = 0f;
-            while (linger < 7f)
-            {
-                yield return null;
-                if (!storyPaused && !MenuIsOpen)
-                    linger += Time.unscaledDeltaTime;
-            }
-            storyScroll = null;
-            if (storyIndex + 1 < storyPages.Length)
-                AdvanceStory();
-        }
+        private bool CanAcceptStoryInput() =>
+            storyRunning && !MenuIsOpen && Time.frameCount != storyInputBlockedFrame;
 
-        private void ToggleStoryPause()
+        private void BlockStoryInputForFrame()
         {
-            storyPaused = !storyPaused;
-            storyPause.GetComponentInChildren<TMP_Text>().text = storyPaused ? "Resume" : "Pause";
+            if (storyRunning)
+                storyInputBlockedFrame = Time.frameCount;
         }
 
         private void AdvanceStory()
         {
-            StopStoryScroll();
-            if (++storyIndex >= storyPages.Length)
+            if (!CanAcceptStoryInput())
+                return;
+            BlockStoryInputForFrame();
+            if (++storyIndex >= compiledStory.Count)
                 FinishStory();
             else
+            {
                 ShowStoryPage();
+                FadeStoryPanel();
+            }
         }
 
-        private void StopStoryScroll()
+        private void SkipStory()
         {
-            if (storyScroll != null)
-            {
-                StopCoroutine(storyScroll);
-                storyScroll = null;
-            }
+            if (!storyIsEpilogue && CanAcceptStoryInput())
+                FinishStory();
         }
 
         private void FinishStory()
         {
-            StopStoryScroll();
+            if (!storyRunning)
+                return;
+            storyRunning = false;
+            storySpace.Disable();
+            StopStoryFade();
             storyPanel.SetActive(false);
             if (storyIsEpilogue)
             {
@@ -269,7 +199,7 @@ namespace InvisibleWars
             _ => null
         };
 
-        private string NextChapterLabel => chapter == BoardChapter.Genesis ? "Travel to Noah’s Valley" : "Travel to Abraham’s camp";
+        private string NextChapterLabel => chapter == BoardChapter.Genesis ? "Travel to Noah’s Valley" : "Travel to Abram’s camp";
 
         private void TravelToNextChapter()
         {
