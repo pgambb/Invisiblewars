@@ -1,0 +1,13 @@
+{
+  "displayName": "Shepherd Ambusher",
+  "health": 12,
+  "portrait": "Encounters/RavineAmbusherPortrait",
+  "taunts": [
+    "Let each brother blame the other.",
+    "The others are waiting for the signal. You will not reach them."
+  ],
+  "thanks": [
+    "My flock is somewhere below the bend. Thank you for sending me home.",
+    "The sheep will be frightened by the torches. Thank you. I can lead them home."
+  ]
+}

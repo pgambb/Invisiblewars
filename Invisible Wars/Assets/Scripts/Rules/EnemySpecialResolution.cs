@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace InvisibleWars
 {
@@ -128,7 +128,7 @@ namespace InvisibleWars
             if (queuedBurnDamage && WarriorHealth > 0 && EnemyHealth > 0)
             {
                 int healthBeforeBurn = WarriorHealth;
-                TakeDamage(1);
+                TakeDamage(1, ongoing: true);
                 LastBurnDamage = healthBeforeBurn - WarriorHealth;
             }
             queuedBurnDamage = false;

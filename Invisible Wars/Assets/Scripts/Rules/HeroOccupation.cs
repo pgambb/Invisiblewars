@@ -50,7 +50,16 @@ namespace InvisibleWars
         public const int MasterAbilityCost = 4;
 
         public static int LevelForScore(int score) =>
-            score >= 28500 ? 4 : score >= 14500 ? 3 : score >= 5500 ? 2 : 1;
+            score >= ScoreForLevel(4) ? 4 : score >= ScoreForLevel(3) ? 3 : score >= ScoreForLevel(2) ? 2 : 1;
+
+        internal static int ScoreForLevel(int level) => level switch
+        {
+            1 => 0,
+            2 => 5500,
+            3 => 14500,
+            4 => 28500,
+            _ => -1
+        };
 
         public static int MaxHealth(HeroOccupation hero, int level = 1) => (hero switch
         {

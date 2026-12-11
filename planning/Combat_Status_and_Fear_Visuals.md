@@ -31,3 +31,25 @@ Place a compact status row next to the hero's HP and Faith in combat. Show each 
 | Protection active | Blue shield and the effect name, such as **Hedge ready** | Brief blue ward on activation and a flash when it absorbs a hit. Display sustained protection while active. |
 
 Show a quiet model cue for ongoing effects and a short cue for application or removal. If Burning, Poisoned, and Pitch Marked overlap, all three labels stay visible and their particles use different areas around the sprite. Keep movement subtle during reading and use fixed icons and tint when reduced motion is enabled. Status icons update when a status applies, expires, is prevented, is cured, or clears at the end of a battle or board. These visuals follow the existing game rules for duration and removal.
+
+## Board boons and banes
+
+Every board effect has a visible cue when it starts, a readable icon and label while it matters, and a short cue when it ends or is replaced. Keep effects around the hero, the affected tile, or the relevant path. Leave route names, enemies, the die and controls readable. Existing map hazards and board-persistent combat statuses can use the same presentation. Reduced motion uses static tints, symbols and labels in place of moving particles or flashes.
+
+| Board effect | Animation and feedback |
+| --- | --- |
+| Manna | White flakes of manna fall like gentle snow. A few gather briefly around the hero after each qualifying step. Group the actual HP regained into one green recovery total when movement ends. |
+| Widow’s Barrel of Meal | Soft gold motes rise from the hero's footsteps like flour stirred from the ground. A green HP cue confirms recovery. |
+| Widow’s Cruse of Oil | An amber drop falls and leaves a small ring of light at the hero's feet. The Faith icon pulses as recovery is earned. |
+| Traveler’s Prayer Cloth | A cloth icon sways gently and its stitch marks show progress. The cloth gives a brief warm glow when the step threshold grants HP. |
+| Slowed | A shadow crosses the die. When the penalty triggers, show both dice and highlight the lower result. Keep a slowdown icon while the bane is active. |
+| Fear | As a passed enemy intercepts the hero, pulse its tile in red-violet and briefly frame it with an encounter marker. |
+| Poison Cloud | A low green cloud clings to the route around the hero. At each six-space trigger, puff outward and show the HP loss and Poisoned icon. |
+| Doubt | Keep a faint violet ripple near the hero. At each six-space trigger, a small amber spark fades from the Faith icon and the HUD shows the loss. |
+| Ashfall | Drift ash near the hero and apply a short grey-edged clock cue as the shortened first question starts. |
+| Tangled Trails | Low brambles edge the search area. The search panel shows the smaller d4 and the actual voucher increase. |
+| Falling fire or a lingering curse | For a future fire event, mark the affected tile with an ember ring before the flare. For a curse, pulse a violet symbol beside the hero and keep its label visible until it clears. |
+| Pitch Mark from combat | Show a dark drip on the hero's map token and retain the oil-drop status icon. Use a short fade when the mark clears. |
+| Elijah’s Mantle blocks board Fear | A brief sweep of cloth and light pushes back the incoming cue. The active boon and its animation stay in place. |
+
+The board HUD should name any replaced boon and the newly applied Fear effect. Fade the boon as the Fear cue appears, then keep the incoming icon until the effect is resolved or removed. Tell the player when a ward prevents a Fear effect. For new board effects, include the animation, HUD cue and reduced-motion form in the same implementation pass. The [Environmental Fear playtest](Invisible_Wars_Plan.md#environmental-fear-future-proposal) uses first-pass particles and status labels. The table above also describes more specific cues to refine during playtesting.

@@ -43,12 +43,15 @@ namespace InvisibleWars
             public int Health;
             public int Faith;
             public int Score;
+            public LootProgress LootProgress;
             public TreasureInventory Inventory;
             public HashSet<string> UsedQuestions;
             public string SaveId;
             public string SaveName;
             public int? EncounterSeed;
             public HeroGear Gear;
+            public int FaithBlessing;
+            public bool HipInjury;
         }
 
         private static ChapterEntry nextChapterEntry;
@@ -102,6 +105,7 @@ namespace InvisibleWars
             storyIndex = 0;
             compiledStory.Clear();
             displayedArt = null;
+            prototypeAudio?.SetIntroStory(chapter == BoardChapter.Genesis && !epilogue);
             storyPanel.SetActive(true);
             storySkip.gameObject.SetActive(!epilogue);
             storySpace.Enable();
@@ -146,6 +150,7 @@ namespace InvisibleWars
             if (!storyRunning)
                 return;
             storyRunning = false;
+            prototypeAudio?.SetIntroStory(false);
             storySpace.Disable();
             StopStoryFade();
             storyPanel.SetActive(false);
@@ -196,39 +201,53 @@ namespace InvisibleWars
         {
             BoardChapter.Genesis => BoardChapter.Noah,
             BoardChapter.Noah => BoardChapter.Abraham,
+            BoardChapter.Abraham => BoardChapter.Jacob,
             _ => null
         };
 
-        private string NextChapterLabel => chapter == BoardChapter.Genesis ? "Travel to Noah’s Valley" : "Travel to Abram’s camp";
+        private string NextChapterLabel => chapter switch
+        {
+            BoardChapter.Genesis => "Travel to Noah’s Valley",
+            BoardChapter.Noah => "Travel to Abram’s camp",
+            _ => "Travel to Jacob’s camp"
+        };
 
         private void TravelToNextChapter()
         {
             if (NextChapter is not BoardChapter next)
                 return;
+            FinishBoardBoon();
             nextChapterEntry = new ChapterEntry
             {
                 Occupation = occupation,
                 Health = warriorHealth,
                 Faith = warriorFaith,
                 Score = run.Score,
+                LootProgress = campaignLoot.Progress,
                 Inventory = treasures.Copy(),
                 UsedQuestions = new HashSet<string>(usedQuestions, System.StringComparer.Ordinal),
                 SaveId = saveId,
                 SaveName = saveName,
-                Gear = gear
+                Gear = gear,
+                FaithBlessing = faithBlessing,
+                HipInjury = hipInjury
             };
             SceneManager.LoadScene(ChapterScene(next));
         }
 
         private void ShowChapterEpilogue()
         {
-            if (battle?.Turn != BattleTurn.Victory || !battle.IsBoss)
+            if (battle?.Turn != BattleTurn.Victory || !battle.IsBoss || bossRewardResolved)
                 return;
+            bossRewardResolved = true;
+            if (activeBoonItem == Treasure.BoardManna) FinishBoardBoon();
             battlePanel.SetActive(false);
             battleVitals.transform.parent.gameObject.SetActive(false);
             battleStage.Hide();
             prototypeAudio.SetCombat(false);
-            StartStory(epilogue: true);
+
+            RestoreBoardRenderers();
+            ShowClearReward();
         }
     }
 }

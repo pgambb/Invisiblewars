@@ -19,7 +19,7 @@ namespace InvisibleWars
                         battle.PickDifficulty(tier, TierAvailable, 99) >= required);
             if (battle.TryReadyFear(run, Random.Range(0, 100), Random.Range(0, 100), HasTierAtLeast,
                 () => questionDeck.HasExpandedQuestions || abrahamReviewDeck?.HasExpandedQuestions == true))
-                battleStage.ReadyFear(FearSpecials.GuardAmount(battle.ArmedSpecial) > 0);
+                battleStage.ReadyFear(battle.ArmedSpecial);
         }
 
         private string EnemyTelegraph()

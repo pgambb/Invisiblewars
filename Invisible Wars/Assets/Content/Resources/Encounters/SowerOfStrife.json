@@ -1,0 +1,9 @@
+{
+  "displayName": "The Sower of Strife",
+  "health": 36,
+  "portrait": "Story/SowerOfStrife",
+  "taunts": [
+    "By morning, they will swear they heard Jacob give the order.",
+    "A brother will believe what he already fears."
+  ]
+}

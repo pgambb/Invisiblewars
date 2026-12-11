@@ -1,0 +1,13 @@
+{
+  "displayName": "Possessed Scout",
+  "health": 10,
+  "portrait": "Encounters/RopeCutterPortrait",
+  "taunts": [
+    "Keep the roads watched. No messenger gets through.",
+    "The others are waiting for the signal. You will not reach them."
+  ],
+  "thanks": [
+    "Thank you. I can follow my own tracks again.",
+    "I watched the roads all night without knowing who I served. Thank you."
+  ]
+}

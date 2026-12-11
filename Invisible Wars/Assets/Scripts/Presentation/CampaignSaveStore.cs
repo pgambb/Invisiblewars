@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -8,7 +8,7 @@ namespace InvisibleWars
     [Serializable]
     internal sealed class CampaignCheckpoint
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 5;
         public int version;
         public string id;
         public string name;
@@ -16,7 +16,12 @@ namespace InvisibleWars
         public string occupation;
         public int health;
         public int faith;
+        public int faithBlessing;
+        public bool hipInjury;
         public int score;
+        public bool expandedPouch;
+        public string lastConsumedTreasure;
+        public LootProgress lootProgress;
         public int encounterSeed;
         public long savedUtcTicks;
         public string[] usedQuestions;
@@ -41,13 +46,18 @@ namespace InvisibleWars
             if (version is < 1 or > CurrentVersion || !validBoard || !validHero ||
                 !Guid.TryParseExact(id, "N", out _) || string.IsNullOrWhiteSpace(name) ||
                 name.Length > CampaignSaveStore.MaxNameLength || faith < 0 || score < 0 ||
-                health <= 0 || health > HeroOccupations.MaxHealth(hero, heroLevel) ||
-                faith > HeroOccupations.MaxFaith(hero, heroLevel) ||
-                !new HeroGear(weaponUpgrade, armorUpgrade, lastUpgradeLevel).IsValid(heroLevel) ||
-                inventory == null || inventory.Length > TreasureInventory.MaxUnique || usedQuestions == null ||
+                health <= 0 || health > HeroOccupations.MaxHealth(hero, heroLevel) - (hipInjury ? 2 : 0) ||
+                faithBlessing is < 0 or > 6 || hipInjury != (faithBlessing > 0) ||
+                faith > HeroOccupations.MaxFaith(hero, heroLevel) + faithBlessing ||
+                !new HeroGear(weaponUpgrade, armorUpgrade, lastUpgradeLevel).IsValid(heroLevel) || !lootProgress.IsValid ||
+                inventory == null || inventory.Length > TreasureInventory.ExpandedMaxUnique + TreasureInventory.MaxTreasures || usedQuestions == null ||
                 Array.Exists(usedQuestions, string.IsNullOrWhiteSpace))
                 return false;
 
+            if (expandedPouch)
+                items.Expand();
+            if (!string.IsNullOrEmpty(lastConsumedTreasure) && TryNamedValue(lastConsumedTreasure, out Treasure last))
+                items.LastConsumed = last;
             foreach (var stack in inventory)
             {
                 if (stack == null || !TryNamedValue(stack.item, out Treasure item) ||

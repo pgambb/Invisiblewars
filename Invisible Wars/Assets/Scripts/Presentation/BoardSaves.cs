@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -279,6 +279,7 @@ namespace InvisibleWars
         {
             BoardChapter.Noah => "NoahValley",
             BoardChapter.Abraham => "AbrahamWilderness",
+            BoardChapter.Jacob => "JacobNight",
             _ => "GeneratedBoardPrototype"
         };
 
@@ -286,6 +287,7 @@ namespace InvisibleWars
         {
             BoardChapter.Noah => "Noah’s Valley",
             BoardChapter.Abraham => "Abraham — The Stolen Voice",
+            BoardChapter.Jacob => "Jacob — The False Charge",
             _ => "Genesis Wilderness"
         };
 
@@ -303,11 +305,14 @@ namespace InvisibleWars
                 Health = save.health,
                 Faith = save.faith,
                 Score = save.score,
+                LootProgress = save.lootProgress,
                 Inventory = inventory,
                 UsedQuestions = new HashSet<string>(save.usedQuestions, StringComparer.Ordinal),
                 SaveId = save.id,
                 SaveName = save.name,
                 EncounterSeed = save.encounterSeed,
+                FaithBlessing = save.faithBlessing,
+                HipInjury = save.hipInjury,
                 Gear = new HeroGear(save.weaponUpgrade, save.armorUpgrade, save.lastUpgradeLevel)
             };
             resumeCheckpoint = true;
@@ -329,7 +334,12 @@ namespace InvisibleWars
                 occupation = occupation.ToString(),
                 health = warriorHealth,
                 faith = warriorFaith,
+                faithBlessing = faithBlessing,
+                hipInjury = hipInjury,
                 score = run.Score,
+                expandedPouch = treasures.Expanded,
+                lastConsumedTreasure = treasures.LastConsumed?.ToString(),
+                lootProgress = campaignLoot.Progress,
                 encounterSeed = encounterSeed,
                 savedUtcTicks = DateTime.UtcNow.Ticks,
                 usedQuestions = usedQuestions.ToArray(),

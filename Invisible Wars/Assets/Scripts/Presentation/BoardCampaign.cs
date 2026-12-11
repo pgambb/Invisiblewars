@@ -34,12 +34,13 @@ namespace InvisibleWars
         private BibleQuestion[] abrahamReviewQuestions;
         private QuestionDeck abrahamReviewDeck;
 
-        private int HeroMaxHealth => HeroOccupations.MaxHealth(occupation, run?.HeroLevel ?? 1);
+        private int HeroMaxHealth => HeroOccupations.MaxHealth(occupation, run?.HeroLevel ?? 1) - (hipInjury ? 2 : 0);
 
         private string ChapterQuestionBank => chapter switch
         {
             BoardChapter.Noah => "Noah Questions",
             BoardChapter.Abraham => "Abraham Questions",
+            BoardChapter.Jacob => "Jacob Questions",
             _ => BibleQuestionBank.PrototypeResourceName
         };
 
@@ -90,7 +91,7 @@ namespace InvisibleWars
             int level = run.HeroLevel;
             if (level == previous)
                 return string.Empty;
-            int increase = HeroMaxHealth - HeroOccupations.MaxHealth(occupation, previous);
+            int increase = HeroOccupations.MaxHealth(occupation, level) - HeroOccupations.MaxHealth(occupation, previous);
             if (battle != null)
                 battle.PromoteHero(level);
             else
@@ -101,11 +102,11 @@ namespace InvisibleWars
 
         private void CreateCampaignControls(Transform screen, RectTransform boardControls)
         {
-            boardMasterButton = AddButton("Level ability", boardControls, 0.638f, 0.753f, UseBoardMasterAbility, 0.09f, 0.41f);
+            boardMasterButton = AddButton("Level ability", boardControls, 0.638f, 0.753f, UseBoardMasterAbility, DockButtonBottom, DockButtonTop);
             boardMasterButton.gameObject.SetActive(false);
-            if (chapter != BoardChapter.Abraham)
+            if (chapter is not (BoardChapter.Abraham or BoardChapter.Jacob))
                 return;
-            var asset = Resources.Load<TextAsset>("Story/AbrahamClues");
+            var asset = Resources.Load<TextAsset>(chapter == BoardChapter.Jacob ? "Story/JacobClues" : "Story/AbrahamClues");
             if (asset != null)
                 foreach (var clue in JsonUtility.FromJson<TrailClues>(asset.text).clues)
                     if (System.Enum.TryParse(clue.space, out BoardSpace space))
@@ -195,6 +196,6 @@ namespace InvisibleWars
                 ShowBattleTurn(HeroOccupations.MasterAbility(occupation).Name + " used.");
         }
 
-        private static Treasure RandomTreasure() => TreasureInventory.Pool[Random.Range(0, TreasureInventory.Pool.Length)];
+        private static Treasure RandomTreasure() => CampaignLoot.Draw(LootSource.Cache, Random.Range(0, 100), Random.Range(0, 100));
     }
 }

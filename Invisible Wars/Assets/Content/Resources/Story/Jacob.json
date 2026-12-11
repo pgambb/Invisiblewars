@@ -1,0 +1,31 @@
+{
+  "prologue": [
+    {
+      "heading": "The Road Home",
+      "scene": "JacobNight",
+      "narration": "Twenty years have passed since Jacob deceived his father and fled from Esau. At God's command, he has returned with his family and flocks. His messengers report that Esau is coming with four hundred men. Jacob divides his company, prays for deliverance, and sends gifts ahead."
+    },
+    {
+      "heading": "Two Messages",
+      "scene": "JacobNight",
+      "narration": "The drovers carry Jacob's offer of peace. In the shadows, a second company carries a threat in his name. A fallen angel has seized travelers and shepherds through possession. They mean to attack Esau's household and leave witnesses to blame Jacob."
+    },
+    {
+      "heading": "The False Charge",
+      "scene": "JacobFord",
+      "narration": "If the lie starts a battle, Jacob and his children may die. Among those children is Judah, in the line that will lead to Christ. Follow the false messengers to the crossing. Stop them before they speak in Jacob's name."
+    }
+  ],
+  "epilogue": [
+    {
+      "heading": "The Ford Is Clear",
+      "scene": "JacobFord",
+      "narration": "The fallen angel's company scatters. The captive messenger goes free, and the attack never reaches Esau's household. The brothers can meet in peace."
+    },
+    {
+      "heading": "Scripture | Genesis 33:1-11",
+      "scene": "JacobNight",
+      "narration": "Jacob bowed as he approached his brother. Esau ran to meet him, embraced him, and kissed him. Both men wept. In time Esau accepted the gift Jacob had brought."
+    }
+  ]
+}

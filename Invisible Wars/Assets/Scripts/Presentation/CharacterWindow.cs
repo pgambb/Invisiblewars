@@ -1,0 +1,327 @@
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private readonly string[] characterTabNames = { "Stats", "Abilities", "Equipment", "Status Effects" };
+        private readonly Button[] characterTabs = new Button[4];
+        private readonly float[] characterScrollPositions = { 1f, 1f, 1f, 1f };
+        private GameObject characterWindow;
+        private Button characterButton, characterBack;
+        private RawImage characterPortrait;
+        private TMP_Text characterIdentity, characterHealth, characterFaith, characterProgress, characterDetails;
+        private ScrollRect characterScroll;
+        private RectTransform characterContent;
+        private int characterTab;
+
+        private bool CharacterIsOpen => characterWindow != null && characterWindow.activeSelf;
+
+        private void CreateCharacterWindow(RectTransform overlay)
+        {
+            var panel = AddPanel("Character window", overlay, Vector2.one * .5f, Vector2.one * .5f);
+            panel.sizeDelta = new Vector2(768f, 478f);
+            var backing = panel.GetComponent<Image>();
+            backing.sprite = null;
+            backing.type = Image.Type.Simple;
+            backing.color = new Color32(31, 24, 20, 255);
+            RpgUi.Frame(panel, RpgUi.Gold);
+            characterWindow = panel.gameObject;
+
+            var portraitFrame = AddPanel("Character portrait frame", panel, new Vector2(.037f, .745f), new Vector2(.169f, .959f));
+            portraitFrame.GetComponent<Image>().color = RpgUi.Deep;
+            RpgUi.Frame(portraitFrame, RpgUi.Gold);
+            characterPortrait = new GameObject("Character portrait", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter))
+                .GetComponent<RawImage>();
+            characterPortrait.transform.SetParent(portraitFrame, false);
+            characterPortrait.raycastTarget = false;
+            RpgUi.Place(characterPortrait.rectTransform, .08f, .06f, .92f, .94f);
+            characterPortrait.GetComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+
+            characterIdentity = DockText("Character identity", panel, .195f, .874f, .95f, .966f, 28, RpgUi.Gold);
+            characterIdentity.fontStyle = FontStyles.Bold;
+            characterHealth = DockText("Character health", panel, .196f, .813f, .56f, .875f, 17, new Color32(239, 158, 157, 255));
+            characterFaith = DockText("Character faith", panel, .566f, .813f, .96f, .875f, 17, new Color32(150, 214, 201, 255));
+            characterProgress = DockText("Character score progress", panel, .196f, .748f, .96f, .811f, 16, RpgUi.Ivory);
+
+            for (int i = 0; i < characterTabs.Length; i++)
+            {
+                int tab = i;
+                float left = .037f + .235f * i;
+                characterTabs[i] = AddButton(characterTabNames[i], panel, left, left + .224f, () => SelectCharacterTab(tab), .635f, .719f);
+            }
+
+            var frame = AddPanel("Character detail area", panel, new Vector2(.037f, .142f), new Vector2(.963f, .62f));
+            frame.GetComponent<Image>().color = new Color32(26, 21, 17, 224);
+            RpgUi.Frame(frame, new Color32(147, 108, 60, 180));
+            characterScroll = frame.gameObject.AddComponent<ScrollRect>();
+            characterScroll.horizontal = false;
+            characterScroll.movementType = ScrollRect.MovementType.Clamped;
+            characterScroll.scrollSensitivity = 29f;
+
+            var viewport = AddPanel("Character viewport", frame, new Vector2(.025f, .034f), new Vector2(.948f, .966f));
+            viewport.GetComponent<Image>().color = Color.clear;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            characterScroll.viewport = viewport;
+
+            characterContent = new GameObject("Character scroll content", typeof(RectTransform)).GetComponent<RectTransform>();
+            characterContent.SetParent(viewport, false);
+            characterContent.anchorMin = new Vector2(0, 1);
+            characterContent.anchorMax = Vector2.one;
+            characterContent.pivot = new Vector2(.5f, 1);
+            characterContent.anchoredPosition = Vector2.zero;
+            characterContent.sizeDelta = Vector2.zero;
+            characterScroll.content = characterContent;
+            characterDetails = AddText("Character details", characterContent, Vector2.zero, Vector2.one);
+            characterDetails.alignment = TextAlignmentOptions.TopLeft;
+            characterDetails.enableAutoSizing = false;
+            characterDetails.fontSize = 17f;
+            characterDetails.lineSpacing = 5f;
+            characterDetails.raycastTarget = false;
+
+            var bar = AddPanel("Character scrollbar", frame, new Vector2(.956f, .035f), new Vector2(.982f, .965f));
+            bar.GetComponent<Image>().color = RpgUi.Deep;
+            var scrollbar = bar.gameObject.AddComponent<Scrollbar>();
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            var handle = AddPanel("Scroll handle", bar, new Vector2(.18f, 0), new Vector2(.82f, 1));
+            RpgUi.Skin(handle.GetComponent<Image>(), RpgUi.Gold);
+            scrollbar.handleRect = handle;
+            scrollbar.targetGraphic = handle.GetComponent<Image>();
+            characterScroll.verticalScrollbar = scrollbar;
+
+            characterBack = AddButton("Back to menu", panel, .036f, .31f, CloseCharacterWindow, .042f, .117f);
+            var hint = DockText("Character keyboard help", panel, .36f, .052f, .963f, .108f, 13, RpgUi.Muted);
+            hint.alignment = TextAlignmentOptions.MidlineRight;
+            hint.text = "Esc  Back";
+            for (int i = 0; i < characterTabs.Length; i++)
+                SetExitNavigation(characterTabs[i], characterBack, scrollbar,
+                    characterTabs[(i + characterTabs.Length - 1) % characterTabs.Length], characterTabs[(i + 1) % characterTabs.Length]);
+            SetExitNavigation(scrollbar, null, null, characterBack, null);
+            SetExitNavigation(characterBack, characterTabs[0], characterTabs[0], null, scrollbar);
+            characterWindow.SetActive(false);
+        }
+
+        private void OpenCharacterWindow()
+        {
+            if (!MenuIsOpen || !menuOptions.activeSelf || run == null)
+                return;
+            menuOptions.SetActive(false);
+            characterWindow.SetActive(true);
+            RefreshCharacter();
+            EventSystem.current?.SetSelectedGameObject(characterTabs[characterTab].gameObject);
+        }
+
+        private void CloseCharacterWindow()
+        {
+            if (!CharacterIsOpen)
+                return;
+            characterScrollPositions[characterTab] = Mathf.Clamp01(characterScroll.verticalNormalizedPosition);
+            characterWindow.SetActive(false);
+            menuOptions.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(characterButton.gameObject);
+        }
+
+        private void SelectCharacterTab(int tab)
+        {
+            if (tab == characterTab)
+                return;
+            characterScrollPositions[characterTab] = Mathf.Clamp01(characterScroll.verticalNormalizedPosition);
+            characterTab = tab;
+            EventSystem.current?.SetSelectedGameObject(characterTabs[tab].gameObject);
+            RefreshCharacter();
+        }
+
+        private int InspectedFaith => battle?.Faith ?? warriorFaith;
+        private int InspectedMaxFaith => battle?.MaxFaith ?? BoardMaxFaith;
+        private int InspectedHealth => battle?.WarriorHealth ?? warriorHealth;
+        private int InspectedMaxHealth => battle?.HeroMaxHealth ?? HeroMaxHealth;
+
+        private void RefreshCharacter()
+        {
+            int level = run.HeroLevel;
+            characterPortrait.texture = boardHeroPortrait.texture;
+            if (characterPortrait.texture != null)
+                characterPortrait.GetComponent<AspectRatioFitter>().aspectRatio =
+                    (float)characterPortrait.texture.width / characterPortrait.texture.height;
+            characterIdentity.text = $"{HeroOccupations.Name(occupation)} · Level {level}";
+            int temporary = battle?.TemporaryHealth ?? pendingTrialHealth;
+            characterHealth.text = $"HP  {InspectedHealth} / {InspectedMaxHealth}" +
+                (temporary > 0 ? $"   +{temporary} temporary" : "");
+            characterFaith.text = $"Faith  {InspectedFaith} / {InspectedMaxFaith}";
+            int next = HeroOccupations.ScoreForLevel(level + 1);
+            characterProgress.text = next > 0
+                ? $"Score  {run.Score:N0} / {next:N0}   ·   {next - run.Score:N0} to level {level + 1}"
+                : $"Score  {run.Score:N0}   ·   Maximum level in this build";
+            for (int i = 0; i < characterTabs.Length; i++)
+                RpgUi.StyleButton(characterTabs[i], primary: i == characterTab);
+
+            characterDetails.text = characterTab switch
+            {
+                1 => CharacterAbilities(),
+                2 => CharacterEquipment(),
+                3 => CharacterStatuses(),
+                _ => CharacterStats()
+            };
+            Canvas.ForceUpdateCanvases();
+            float width = Mathf.Max(1f, characterScroll.viewport.rect.width);
+            characterContent.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                Mathf.Max(characterScroll.viewport.rect.height, characterDetails.GetPreferredValues(characterDetails.text, width, 0f).y + 14f));
+            characterScroll.StopMovement();
+            characterScroll.verticalNormalizedPosition = characterScrollPositions[characterTab];
+        }
+
+        private static void CharacterRow(StringBuilder text, string title, string detail)
+        {
+            if (text.Length > 0) text.AppendLine();
+            text.Append("<b><color=#E7BF7A>").Append(title).AppendLine("</color></b>");
+            text.AppendLine(detail);
+        }
+
+        private string CharacterStats()
+        {
+            var text = new StringBuilder();
+            int level = run.HeroLevel;
+            int baseFaith = HeroOccupations.MaxFaith(occupation, level);
+            int reserved = Mathf.Max(0, baseFaith + faithBlessing - InspectedMaxFaith);
+            CharacterRow(text, "Health & Faith", $"Health {InspectedHealth}/{InspectedMaxHealth}" +
+                (hipInjury ? " · Hip injury: −2 maximum HP" : "") +
+                $"\nFaith {InspectedFaith}/{InspectedMaxFaith} · Base capacity {baseFaith}" +
+                (faithBlessing > 0 ? $" · Blessing +{faithBlessing}" : "") +
+                (reserved > 0 ? $" · Reserved {reserved}" : ""));
+            var tiers = new List<string>();
+            for (int i = 0; i <= (int)QuestionDifficulty.VeryHard; i++)
+            {
+                var tier = (QuestionDifficulty)i;
+                int damage = TriviaBattle.QuestionDamage(tier);
+                tiers.Add($"{DifficultyName(tier)} {damage} HP / +{TriviaBattle.FaithReward(tier)} Faith");
+            }
+            CharacterRow(text, "Question tiers", string.Join("    ·    ", tiers.GetRange(0, 2)) + "\n" + string.Join("    ·    ", tiers.GetRange(2, 2)) +
+                "\nA correct answer deals damage and earns the listed Faith. A miss or timeout starts from the same damage tier before Fear or defenses.");
+            const double baseTime = TriviaAttempt.TimeLimitSeconds;
+            double timer = trivia != null && !trivia.IsFinished ? questionTime :
+                baseTime - (battle?.TimerPenalty ?? 0) + (battle?.BonusTreasureSeconds ?? 0) -
+                (battle != null && !battle.IsAngelTrial && firstBattleQuestion && boardEffects.Bane == BoardBane.Ashfall ? 2 : 0);
+            string clock = trivia != null && !trivia.IsFinished ? $" · {trivia.SecondsRemaining(TriviaClock):0.0}s remaining" : "";
+            CharacterRow(text, "Question timer", $"Base {baseTime:0}s · Effective {timer:0.#}s{clock}");
+            if (gear.Weapon + gear.Armor > 0)
+                CharacterRow(text, "Gear activation", $"{TriviaBattle.UpgradeChance(level, InspectedFaith)}% at current Faith. " +
+                    "An upgraded weapon can deal extra damage, and upgraded armor can reduce an incoming hit.");
+            CharacterRow(text, "Run Summary", $"{ChapterDisplayName(chapter)} · World Fear {run.Fear} · Silver {campaignLoot.Silver}\n" +
+                $"Combat loot chance {campaignLoot.FightChance}% · Field search base with vouchers {campaignLoot.SearchChance}%");
+            return text.ToString();
+        }
+
+        private string CharacterAbilities()
+        {
+            var text = new StringBuilder();
+            int level = run.HeroLevel;
+            CharacterRow(text, "Standard attack · 0 Faith", "Choose a difficulty and answer the question. A hit deals the tier’s base damage.");
+            for (int slot = 1; slot <= HeroOccupations.ActionCount(occupation, level); slot++)
+            {
+                var ability = HeroOccupations.Action(occupation, slot, level);
+                AddAbility(text, ability, "Combat action", battle == null ? "Available in combat" :
+                    battle.CanAffordAction(slot) && battle.Turn == BattleTurn.ChooseAction ? "Available" : AbilityRestriction(ability));
+            }
+            if (occupation is HeroOccupation.FutureWarrior or HeroOccupation.BibleScholar)
+            {
+                var defense = HeroOccupations.Defense(occupation, level);
+                AddAbility(text, defense, "Reaction", battle?.CanDefend == true ? "Available" : InspectedFaith < defense.Cost
+                    ? $"Requires {defense.Cost} Faith" : "Offered when a hit can be blocked",
+                    occupation == HeroOccupation.FutureWarrior ? "Easy 100% · Medium 70% · Hard 55% · Very Hard 35%" : null);
+            }
+            switch (occupation)
+            {
+                case HeroOccupation.FutureWarrior:
+                    AddSustained(CombatTechnique.DoubleStrike, level >= 2, battle?.DoubleStrikeActive == true,
+                        "Reserves 8 maximum Faith until the strike triggers or combat ends. Unlocks at level 2.");
+                    break;
+                case HeroOccupation.Archaeologist:
+                    AddSustained(CombatTechnique.Fieldcraft, true, battle?.FieldcraftActive == true,
+                        "Reserves 3 maximum Faith. Can be switched off.");
+                    AddSustained(CombatTechnique.ImprovedFieldcraft, level >= 4, battle?.FieldcraftImproved == true,
+                        "Requires active Fieldcraft and reserves 6 more maximum Faith. Unlocks at level 4.");
+                    break;
+                case HeroOccupation.Minister:
+                    AddSustained(CombatTechnique.DivineIntervention, true, battle?.InterventionActive == true,
+                        "Reserves 4 maximum Faith. Once per encounter.");
+                    break;
+            }
+            var master = HeroOccupations.MasterAbility(occupation);
+            bool boardSkill = occupation is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist;
+            AddAbility(text, master, "Level 3 ability", level < 3 ? "Unlocks at level 3" :
+                boardSkill && run.BoardAbilityUsed ? "Already used on this board" :
+                battle?.CanUseMasterAbility(run) == true ? "Available" :
+                battle == null && boardSkill && InspectedFaith >= master.Cost &&
+                    (occupation != HeroOccupation.FutureWarrior || InspectedHealth < InspectedMaxHealth) ? "Available on the board" :
+                battle == null && !boardSkill ? "Available in combat" : AbilityRestriction(master));
+            return text.ToString();
+
+            void AddSustained(CombatTechnique technique, bool unlocked, bool active, string detail)
+            {
+                var ability = HeroOccupations.SustainedAbility(technique);
+                string state = !unlocked ? "Locked" : active ? "Active" :
+                    battle == null ? "Available in combat" :
+                    battle.CanActivateSustained(technique) ? "Available" : AbilityRestriction(ability);
+                AddAbility(text, ability, "Sustained", state, detail);
+            }
+        }
+
+        private string AbilityRestriction(HeroAbility ability) =>
+            battle?.IsFaithAbilityLocked(ability.Name) == true ? "Locked by Fear" :
+            InspectedFaith < ability.Cost ? $"Requires {ability.Cost} Faith" : "Unavailable in the current state";
+
+        private static void AddAbility(StringBuilder text, HeroAbility ability, string kind, string state, string detail = null) =>
+            CharacterRow(text, $"{ability.Name} · {ability.Cost} Faith",
+                $"{kind} · {state}\n{ability.Description}" + (detail != null ? $"\n{detail}" : ""));
+
+        private string CharacterEquipment()
+        {
+            var text = new StringBuilder();
+            CharacterRow(text, $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon}",
+                gear.Weapon > 0 ? $"+{gear.Weapon} damage when the weapon upgrade triggers." : "Base weapon.");
+            CharacterRow(text, $"{HeroOccupations.ArmorName(occupation)} +{gear.Armor}",
+                gear.Armor > 0 ? $"Blocks up to {gear.Armor} HP when the armor upgrade triggers." : "Base armor.");
+            if (occupation == HeroOccupation.FutureWarrior)
+                CharacterRow(text, "Shield", $"Shield of Faith · {HeroOccupations.Defense(occupation, run.HeroLevel).Description}.");
+            CharacterRow(text, "Pouch", $"Normal items {treasures.ItemCount}/{treasures.ItemCapacity} · Treasures {treasures.TreasureCount}/{TreasureInventory.MaxTreasures}");
+            foreach (var item in TreasureInventory.Pool)
+                if (TreasureInventory.IsTreasure(item) && treasures.Count(item) > 0)
+                    CharacterRow(text, $"{TreasureInventory.Name(item)} ×{treasures.Count(item)}", TreasureInventory.Label(item).Split('·', 2)[1].Trim());
+            return text.ToString();
+        }
+
+        private string CharacterStatuses()
+        {
+            var text = new StringBuilder();
+            if (boardEffects.Bane != BoardBane.None || boardEffects.Boon != BoardBoon.None)
+                CharacterRow(text, boardEffects.Bane == BoardBane.None ? "Board boon" : "Environmental Fear",
+                    ActiveBoardEffect + "\n" + (boardEffects.Bane == BoardBane.None ? "Active on this board until replaced or ended." :
+                        "Persists until replaced by a boon, cleared by the Alabaster Box, or the board ends."));
+            if (robeActive)
+                CharacterRow(text, "Jonathan’s Robe", "Reserves 6 maximum Faith. Prevents newly applied harmful statuses and can be switched off from the board.");
+            if (boardEffects.Boon == BoardBoon.BuddingRod)
+                CharacterRow(text, "Aaron’s Budding Rod", "Reserves 4 maximum Faith. Can be switched off from the board.");
+            if (freezeNextPatrols) CharacterRow(text, "Gideon’s Fleece", "Patrols stay still on the next committed roll.");
+            if (mosesArmed) CharacterRow(text, "Moses’ Rod", "Removes eligible enemies along the next roll.");
+            if (jawboneArmed) CharacterRow(text, "Samson’s Jawbone", "The next roll stops at the first eligible enemy.");
+            if (run.PitchMarked) CharacterRow(text, "Pitch Mark", "The next qualifying fire attack deals 1 extra HP. A status cure can remove the mark.");
+            if (battle == null)
+            {
+                if (boardPoison) CharacterRow(text, "Poisoned", "Carries into the next encounter and adds 1 HP of damage on a miss.");
+                if (pendingTrialHealth > 0)
+                    CharacterRow(text, "Trial blessing", $"+{pendingTrialHealth} temporary HP in the next encounter.");
+            }
+            else
+                foreach (var effect in battle.DescribeHeroEffects())
+                    CharacterRow(text, effect.Name, effect.Detail);
+            if (faithBlessing > 0) CharacterRow(text, "Faith blessing", $"+{faithBlessing} maximum Faith for the campaign.");
+            if (hipInjury) CharacterRow(text, "Hip injury", "−2 maximum HP for the campaign.");
+            return text.Length == 0 ? "No active status effects" : text.ToString();
+        }
+    }
+}

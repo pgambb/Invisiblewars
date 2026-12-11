@@ -22,6 +22,8 @@ namespace InvisibleWars
         private Image heroCardArt;
         private Image enemyCardArt;
         private RawImage hero;
+        public Vector2 HeroScreenPosition => RectTransformUtility.WorldToScreenPoint(
+            hero.canvas.worldCamera, hero.rectTransform.TransformPoint(hero.rectTransform.rect.center));
         private RawImage enemy;
         private RawImage heroAura;
         private RawImage enemyAura;
@@ -98,6 +100,7 @@ namespace InvisibleWars
             // Blender's source sprites face screen-left. The hero stands on the left side.
             hero.uvRect = new Rect(1f, 0f, -1f, 1f);
             CreatePowerUpArt();
+            CreateStatusArt();
             CreateTechniqueArt(cardsRect);
             departingSpirit = new GameObject("Departing Spirit", typeof(RectTransform), typeof(RawImage))
                 .GetComponent<RawImage>();
@@ -157,7 +160,7 @@ namespace InvisibleWars
         };
 
         public void Show(BoardSpace space, HeroOccupation occupation, BasicEnemy? enemyType,
-            BoardChapter chapter = BoardChapter.Genesis)
+            BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false)
         {
             heroOccupation = occupation;
             opponent = enemyType;
@@ -179,7 +182,7 @@ namespace InvisibleWars
             }
             else
             {
-                string bossArt = chapter == BoardChapter.Abraham ? "FalseWitness" : chapter == BoardChapter.Noah ? "Cinder" : "Angel";
+                string bossArt = angelTrial ? "Angel" : chapter == BoardChapter.Jacob ? "Cinder" : chapter == BoardChapter.Abraham ? "FalseWitness" : chapter == BoardChapter.Noah ? "Cinder" : "Angel";
                 enemySwing = PrototypeArt.ReadFrames(bossArt + "Swing", 6);
                 enemyFall = PrototypeArt.ReadFrames(bossArt + "Fall", 6);
                 enemyHit = PrototypeArt.ReadFrames(bossArt + "Hit", 3);
@@ -191,7 +194,9 @@ namespace InvisibleWars
             borrowedFace = chapter == BoardChapter.Abraham && !enemyType.HasValue
                 ? PrototypeArt.ReadTexture("BoardAbrahamDisguiseIdle") : null;
             borrowedFaceSwing = borrowedFace == null ? null : PrototypeArt.ReadFrames("BoardAbrahamDisguiseSwing", 4);
-            var backdrop = chapter == BoardChapter.Abraham
+            var backdrop = chapter == BoardChapter.Jacob
+                ? Resources.Load<Texture2D>(enemyType.HasValue ? "Story/JacobNight" : "Story/JacobFord")
+                : chapter == BoardChapter.Abraham
                 ? Resources.Load<Texture2D>(enemyType.HasValue ? "Story/AbrahamWilderness" : "Story/AbrahamBasin")
                 : chapter == BoardChapter.Noah
                 ? Resources.Load<Texture2D>(space is BoardSpace.Rejoin or BoardSpace.SupportBeams or BoardSpace.RopeStacks
@@ -267,9 +272,12 @@ namespace InvisibleWars
             return aura;
         }
 
-        public void ReadyFear(bool guard = false)
+        public void ReadyFear(FearSpecial move)
         {
-            fearAuraTint = guard ? new Color(0.32f, 0.74f, 1f) : new Color(0.72f, 0.29f, 1f);
+            bool guard = FearSpecials.GuardAmount(move) > 0;
+            fearAuraTint = FearColor(move);
+            enemyAura.material = fearAuraTint == TimerCue && timeAuraMaterial != null ? timeAuraMaterial : auraMaterial;
+            SetFearOrbs(move);
             fearCueTime = Time.unscaledTime;
             enemyAura.texture = enemy.texture;
             enemyAura.color = fearAuraTint;
@@ -280,7 +288,12 @@ namespace InvisibleWars
                 sound.PlayFearCharge();
         }
 
-        public void ClearFear() => enemyAura.gameObject.SetActive(false);
+        public void ClearFear()
+        {
+            enemyAura.gameObject.SetActive(false);
+            foreach (var orb in fearOrbs)
+                orb.gameObject.SetActive(false);
+        }
 
         public IEnumerator PowerUp(bool defense, CombatTechnique technique = CombatTechnique.None)
         {
@@ -361,6 +374,7 @@ namespace InvisibleWars
         private void LateUpdate()
         {
             UpdateIdlePose();
+            UpdateStatusArt();
             if (enemyAura != null && enemyAura.gameObject.activeSelf)
             {
                 if (enemyAura.texture != enemy.texture)
@@ -381,6 +395,10 @@ namespace InvisibleWars
         {
             if (auraMaterial != null)
                 Destroy(auraMaterial);
+            if (timeAuraMaterial != null)
+                Destroy(timeAuraMaterial);
+            if (statusPip != null)
+                Destroy(statusPip);
         }
 
         public IEnumerator Strike(bool playerAttacks, bool blocked, bool defeated, Action onImpact,

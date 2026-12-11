@@ -60,6 +60,7 @@ namespace InvisibleWars
                 BasicEnemy.PitchBearer or BasicEnemy.Firebrand => Caster,
             null when chapter == BoardChapter.Noah => Cinder,
             null when chapter == BoardChapter.Abraham => Witness,
+            null when chapter == BoardChapter.Jacob => Cinder,
             null => Angel,
             _ => FastEnemy
         };

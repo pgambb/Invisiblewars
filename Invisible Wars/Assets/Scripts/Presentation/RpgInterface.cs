@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,11 +6,14 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
+        private const float DockButtonBottom = 0.07f;
+        private const float DockButtonTop = 0.33f;
         private RawImage boardHeroPortrait;
         private TMP_Text boardHeroIdentity;
         private TMP_Text boardHealthText;
         private TMP_Text boardFaithText;
         private TMP_Text boardFear;
+        private TMP_Text boardInventory;
         private RectTransform boardHealthFill;
         private RectTransform boardFaithFill;
         private HeroOccupation? portraitOccupation;
@@ -26,7 +29,7 @@ namespace InvisibleWars
         {
             var dock = AddPanel("Controls Panel", screen, new Vector2(0.075f, 0f), new Vector2(0.925f, 0f));
             dock.pivot = new Vector2(0.5f, 0f);
-            dock.sizeDelta = new Vector2(0f, 74f);
+            dock.sizeDelta = new Vector2(0f, 92f);
             dock.anchoredPosition = new Vector2(0f, 12f);
             boardPanel = dock.gameObject;
             RpgUi.Frame(dock, new Color32(177, 137, 79, 190));
@@ -48,18 +51,21 @@ namespace InvisibleWars
             boardFaithFill = Meter(dock, "Board Faith meter", 0.183f, 0.23f, 0.295f, 0.32f, RpgUi.Faith);
 
             CreateLocationDisplay(dock);
-            message = DockText("Board Status", dock, 0.325f, 0.42f, 0.756f, 0.69f, 14f, RpgUi.Muted);
+            message = DockText("Board Status", dock, 0.325f, 0.36f, 0.756f, 0.74f, 13f, RpgUi.Muted);
+            message.fontSizeMin = 10f;
+            message.overflowMode = TextOverflowModes.Ellipsis;
             message.alignment = TextAlignmentOptions.Midline;
-            rollButton = AddButton("Roll Die", dock, 0.337f, 0.52f, RollDie, 0.09f, 0.41f);
+            rollButton = AddButton("Roll Die", dock, 0.337f, 0.52f, RollDie, DockButtonBottom, DockButtonTop);
             RpgUi.StyleButton(rollButton, primary: true);
             RpgUi.Icon(rollButton, "die");
             upperButton = AddButton(chapter == BoardChapter.Noah ? "Stream Path" : "Pine Trail (Inn)",
-                dock, 0.325f, 0.525f, () => ChooseRouteAt(0), 0.09f, 0.41f);
+                dock, 0.325f, 0.525f, () => ChooseRouteAt(0), DockButtonBottom, DockButtonTop);
             lowerButton = AddButton(chapter == BoardChapter.Noah ? "Pitch Store" : "Ravine Trail (Chest)",
-                dock, 0.539f, 0.743f, () => ChooseRouteAt(1), 0.09f, 0.41f);
-            boardFear = DockText("World Fear", dock, 0.780f, 0.57f, 0.982f, 0.88f, 16f, RpgUi.Fear);
-            boardVitals = DockText("Board Vitals", dock, 0.780f, 0.16f, 0.982f, 0.53f, 15f, RpgUi.Muted);
-            boardFear.alignment = boardVitals.alignment = TextAlignmentOptions.MidlineRight;
+                dock, 0.539f, 0.743f, () => ChooseRouteAt(1), DockButtonBottom, DockButtonTop);
+            boardFear = DockText("World Fear", dock, 0.780f, 0.70f, 0.982f, 0.94f, 16f, RpgUi.Fear);
+            boardVitals = DockText("Board Vitals", dock, 0.780f, 0.35f, 0.982f, 0.68f, 13f, RpgUi.Muted);
+            boardInventory = DockText("Board Inventory", dock, 0.780f, DockButtonBottom, 0.982f, DockButtonTop, 13f, RpgUi.Muted);
+            boardFear.alignment = boardVitals.alignment = boardInventory.alignment = TextAlignmentOptions.MidlineRight;
             foreach (float x in new[] { 0.312f, 0.766f })
             {
                 var divider = AddPanel("Dock divider", dock, new Vector2(x, 0.18f), new Vector2(x, 0.82f));
@@ -81,14 +87,15 @@ namespace InvisibleWars
                         (float)boardHeroPortrait.texture.width / boardHeroPortrait.texture.height;
                 portraitOccupation = occupation;
             }
-            int maxFaith = HeroOccupations.MaxFaith(occupation, run.HeroLevel);
+            int maxFaith = BoardMaxFaith;
             boardHeroIdentity.text = $"{HeroOccupations.Name(occupation)}  |  Lv {run.HeroLevel}";
-            boardHealthText.text = $"HP {warriorHealth}/{HeroMaxHealth}";
+            boardHealthText.text = $"HP {warriorHealth}/{HeroMaxHealth}" + (pendingTrialHealth > 0 ? $" +{pendingTrialHealth}" : "");
             boardFaithText.text = $"Faith {warriorFaith}/{maxFaith}";
             SetBarFill(boardHealthFill, (float)warriorHealth / HeroMaxHealth);
             SetBarFill(boardFaithFill, (float)warriorFaith / maxFaith);
             boardFear.text = $"World Fear  {run.Fear}";
-            boardVitals.text = $"Score  {run.Score:N0}" + (run.PitchMarked ? "\nPitch-marked" : "");
+            boardVitals.text = $"Score {run.Score:N0}  ·  Silver {campaignLoot.Silver}" + (run.PitchMarked ? "\nPitch-marked" : "");
+            boardInventory.text = $"Items {treasures.ItemCount}/{treasures.ItemCapacity}  ·  Treasures {treasures.TreasureCount}/{TreasureInventory.MaxTreasures}";
         }
 
         private TMP_Text DockText(string name, RectTransform parent, float left, float bottom, float right, float top,

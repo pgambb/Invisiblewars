@@ -9,8 +9,16 @@ namespace InvisibleWars
         private const float TravelVolume = 0.32f;
         private const float CombatVolume = 0.28f;
         private const float CrossfadeSeconds = 0.6f;
+        private const float OutcomeVolume = 0.44f;
+        private const int HymnPlayLimit = 3;
+        private const float HymnBreakSeconds = 60f;
+        private const string VolumeKey = "MusicVolume";
+        private const string MuteKey = "MusicMuted";
 
         private AudioSource travel;
+        private AudioSource boardHymn;
+        private AudioSource introMusic;
+        private AudioSource introCue;
         private AudioSource combat;
         private AudioSource effects;
         private AudioSource attack;
@@ -20,6 +28,7 @@ namespace InvisibleWars
         private AudioClip bossLoop;
         private AudioClip timerTick;
         private AudioClip fearCharge;
+        private AudioClip treasureTrumpet;
         private readonly Dictionary<CombatTechnique, AudioClip> techniqueClips = new Dictionary<CombatTechnique, AudioClip>();
         private AudioClip sword;
         private AudioClip staff;
@@ -37,20 +46,61 @@ namespace InvisibleWars
         private bool inCombat;
         private bool outcomePlayed;
 
-        public void Initialize()
+        private float travelMix;
+        private float combatMix;
+        private bool boardMap;
+        private bool hymnStarted;
+        private bool hymnPaused;
+        private int hymnLoops;
+        private int previousHymnSample;
+        private float hymnBreak;
+        private bool introActive;
+        private bool introArrived;
+        private float introMix;
+        private float introBed = 1f;
+
+        public float MusicVolume { get; private set; }
+        public bool MusicMuted { get; private set; }
+
+        public void Initialize(BoardChapter chapter = BoardChapter.Genesis)
         {
+            MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+            MusicMuted = PlayerPrefs.GetInt(MuteKey, 0) != 0;
             travel = CreateSource("Travel Music");
             combat = CreateSource("Battle Music");
             effects = CreateSource("Gameplay Sound Effects");
             attack = CreateSource("Battle Attack Sound");
             attack.volume = 0.46f;
             outcome = CreateSource("Battle Outcome Music");
-            outcome.volume = 0.44f;
             dice = CreateSource("Dice Sound Effects");
-            StartLoop(travel, "BoardTravel", TravelVolume);
+            travelMix = TravelVolume;
+            if (chapter == BoardChapter.Genesis)
+            {
+                introMusic = CreateSource("Intro Music");
+                introMusic.clip = Load("TheFirstGate");
+                introMusic.loop = true;
+                introCue = CreateSource("Intro Story Cues");
+            }
+            var hymnName = chapter switch
+            {
+                BoardChapter.Genesis => "GenesisPowerInTheBlood",
+                BoardChapter.Noah => "NoahEternalFatherStrongToSave",
+                BoardChapter.Abraham => "AbrahamStandingOnThePromises",
+                BoardChapter.Jacob => "JacobNearerMyGodToThee",
+                _ => null
+            };
+            var hymn = hymnName == null ? null : Load(hymnName);
+            if (hymn != null)
+            {
+                boardHymn = CreateSource("Board Hymn");
+                boardHymn.clip = hymn;
+                boardHymn.volume = 0f;
+            }
+            StartLoop(travel, "BoardTravel", MusicMuted ? 0f : TravelVolume * MusicVolume);
             StartLoop(combat, "BattleAction", 0f);
             battleLoop = combat.clip;
             bossLoop = Load("BossAssault");
+            ApplyMusicVolume();
 
             timerTick = Load("TimerTick");
             fearCharge = Load("FearCharge");
@@ -88,7 +138,8 @@ namespace InvisibleWars
                 {
                     combat.Stop();
                     combat.clip = loop;
-                    combat.volume = 0f;
+                    combatMix = 0f;
+                    ApplyMusicVolume();
                     if (loop != null)
                         combat.Play();
                 }
@@ -96,6 +147,148 @@ namespace InvisibleWars
             else
                 StopAttack();
             SetMix(active ? 0f : TravelVolume, active ? CombatVolume : 0f, !active && outcome.isPlaying);
+        }
+
+        public void SetMusicVolume(float value)
+        {
+            MusicVolume = Mathf.Clamp01(value);
+            PlayerPrefs.SetFloat(VolumeKey, MusicVolume);
+            ApplyMusicVolume();
+        }
+
+        public void SetMusicMuted(bool muted)
+        {
+            MusicMuted = muted;
+            PlayerPrefs.SetInt(MuteKey, muted ? 1 : 0);
+            ApplyMusicVolume();
+        }
+
+        public void SetBoardMap(bool onMap)
+        {
+            bool useHymn = onMap && boardHymn != null;
+            if (boardMap == useHymn)
+                return;
+            boardMap = useHymn;
+            ApplyMusicVolume();
+        }
+
+        public void SetIntroStory(bool active)
+        {
+            if (introMusic == null || introMusic.clip == null || introActive == active)
+                return;
+
+            introActive = active;
+            if (active)
+            {
+                introArrived = false;
+                introBed = 1f;
+                introMusic.Play();
+            }
+            ApplyMusicVolume();
+        }
+
+        public void PlayIntroSceneCue(string scene)
+        {
+            if (!introActive)
+                return;
+
+            var cue = scene switch
+            {
+                "Threshold" => "IntroGate",
+                "Interference" => "IntroInterference",
+                "FirstGarden" => "IntroArrival",
+                _ => null
+            };
+            if (cue == null)
+                return;
+
+            introArrived = scene == "FirstGarden";
+            introCue.Stop();
+            introCue.clip = Load(cue);
+            if (introCue.clip != null)
+                introCue.Play();
+        }
+
+        private void ApplyMusicVolume()
+        {
+            float master = MusicMuted ? 0f : MusicVolume;
+            float travelLevel = travelMix * master * (1f - introMix);
+            travel.volume = boardMap ? 0f : travelLevel;
+            combat.volume = combatMix * master;
+            outcome.volume = OutcomeVolume * master;
+            if (boardHymn != null)
+                boardHymn.volume = boardMap ? travelLevel : 0f;
+            if (introMusic != null)
+            {
+                introMusic.volume = 0.36f * introBed * introMix * master;
+                introCue.volume = 0.45f * introMix * master;
+            }
+        }
+
+        private void Update()
+        {
+            if (introActive || introMix > 0f)
+            {
+                introMix = Mathf.MoveTowards(introMix, introActive ? 1f : 0f, Time.unscaledDeltaTime / CrossfadeSeconds);
+                introBed = Mathf.MoveTowards(introBed, introArrived ? 0.32f : 1f, Time.unscaledDeltaTime / 1.6f);
+                ApplyMusicVolume();
+                if (!introActive && introMix == 0f)
+                {
+                    introMusic.Stop();
+                    introCue.Stop();
+                }
+            }
+            if (boardHymn == null)
+                return;
+            if (!boardMap || inCombat || outcome.isPlaying)
+            {
+                if (boardHymn.isPlaying)
+                {
+                    boardHymn.Pause();
+                    hymnPaused = true;
+                }
+                return;
+            }
+
+            if (hymnPaused)
+            {
+                boardHymn.UnPause();
+                hymnPaused = false;
+                return;
+            }
+
+            if (hymnBreak > 0f)
+            {
+                hymnBreak = Mathf.Max(0f, hymnBreak - Time.unscaledDeltaTime);
+                if (hymnBreak > 0f)
+                    return;
+            }
+
+            if (!hymnStarted)
+            {
+                hymnStarted = true;
+                hymnLoops = 0;
+                previousHymnSample = 0;
+                boardHymn.loop = true;
+                boardHymn.Play();
+                return;
+            }
+
+            if (!boardHymn.isPlaying)
+            {
+                hymnStarted = false;
+                hymnBreak = HymnBreakSeconds;
+                return;
+            }
+
+            int currentSample = boardHymn.timeSamples;
+            if (boardHymn.loop && currentSample < previousHymnSample)
+            {
+                hymnLoops++;
+                if (hymnLoops == HymnPlayLimit - 1)
+                    boardHymn.loop = false;
+            }
+            previousHymnSample = currentSample;
         }
 
         public void PlayOutcome(bool won)
@@ -123,6 +316,33 @@ namespace InvisibleWars
         {
             if (techniqueClips.TryGetValue(technique, out var clip))
                 Play(clip, casting ? 0.23f : 0.46f);
+        }
+
+        public void PlayTreasureTrumpet()
+        {
+            if (treasureTrumpet == null)
+            {
+                const int rate = 24000;
+                float[] notes = { 392f, 523.25f, 659.25f, 784f };
+                float[] samples = new float[rate];
+                int start = 0;
+                for (int n = 0; n < notes.Length; n++)
+                {
+                    int length = Mathf.RoundToInt(rate * (n == notes.Length - 1 ? .40f : .16f));
+                    for (int i = 0; i < length; i++)
+                    {
+                        float t = (float)i / rate;
+                        float angle = 2 * Mathf.PI * notes[n] * t;
+                        float envelope = Mathf.Clamp01(i / 310f) * Mathf.Clamp01((length - i) / 1450f);
+                        samples[start + i] = envelope * .48f * (Mathf.Sin(angle) + .32f * Mathf.Sin(2 * angle)
+                            + .21f * Mathf.Sin(3 * angle) + .09f * Mathf.Sin(5 * angle));
+                    }
+                    start += length + 300;
+                }
+                treasureTrumpet = AudioClip.Create("Gideon’s trumpet", samples.Length, 1, rate, false);
+                treasureTrumpet.SetData(samples, 0);
+            }
+            Play(treasureTrumpet, .55f);
         }
 
         public void PlayFearCharge() => Play(fearCharge, 0.38f);
@@ -204,18 +424,20 @@ namespace InvisibleWars
 
         private IEnumerator Crossfade(float travelTarget, float combatTarget, float duration)
         {
-            float travelStart = travel.volume;
-            float combatStart = combat.volume;
+            float travelStart = travelMix;
+            float combatStart = combatMix;
             for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
             {
                 float progress = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-                travel.volume = Mathf.Lerp(travelStart, travelTarget, progress);
-                combat.volume = Mathf.Lerp(combatStart, combatTarget, progress);
+                travelMix = Mathf.Lerp(travelStart, travelTarget, progress);
+                combatMix = Mathf.Lerp(combatStart, combatTarget, progress);
+                ApplyMusicVolume();
                 yield return null;
             }
 
-            travel.volume = travelTarget;
-            combat.volume = combatTarget;
+            travelMix = travelTarget;
+            combatMix = combatTarget;
+            ApplyMusicVolume();
         }
     }
 }

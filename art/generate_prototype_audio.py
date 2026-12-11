@@ -116,6 +116,76 @@ def render_music(name, bpm, chords, phrases, battle, boss=False):
     output(name, (left, right), 0.84)
 
 
+def genesis_hymn():
+    """Arrange Lewis E. Jones's 1899 public-domain melody for the Genesis map.
+
+    Soprano transcribed from https://hymnary.org/tune/power_in_the_blood_jones
+    and checked against the Timeless Truths score. All accompaniment is rendered here.
+    """
+    beat = 60 / 104
+    count = round(64 * beat * RATE)
+    left = array("f", [0.0]) * count
+    right = array("f", [0.0]) * count
+
+    # Pairs are MIDI pitch and beat length. Each bar starts on its own downbeat.
+    opening = [(65, 1), (65, .5), (65, .5), (65, 1), (65, .5), (65, .5)]
+    response = [(67, 1), (67, .5), (67, .5), (65, 1.5), (70, .5)]
+    refrain = [(72, .5), (70, .5), (70, .5), (67, .5), (65, 1), (69, .75), (70, .25)]
+    melody = [
+        opening, response,
+        [(69, 1), (72, .75), (71, .25), (72, 2)],
+        [(70, 1), (74, .75), (73, .25), (74, 2)],
+        opening, response,
+        [(69, 1), (69, .75), (69, .25), (72, 1), (70, .5), (69, .5)],
+        [(70, 3), (65, .5), (70, .5)],
+        [(74, 2), (74, 2)], refrain,
+        [(72, 3), (70, .75), (72, .25)],
+        [(74, 3), (65, .5), (70, .5)],
+        [(74, 2), (74, 2)], refrain,
+        [(72, 1.5), (75, .5), (74, 1), (72, .75), (72, .25)],
+        [(70, 3)],
+    ]
+    tonic = (46, 58, 62, 65)
+    subdominant = (51, 58, 63, 67)
+    dominant = (41, 57, 60, 65)
+    harmony = [
+        (tonic, tonic), (subdominant, tonic), (dominant, dominant), (tonic, tonic),
+        (tonic, tonic), (subdominant, tonic), (dominant, dominant), (tonic, tonic),
+        (tonic, tonic), (tonic, dominant), (dominant, dominant), (tonic, tonic),
+        (tonic, tonic), (tonic, dominant), (dominant, dominant), (tonic, tonic),
+    ]
+
+    def play(kind, onset, length, pitch, level, pan=0, echo=False):
+        start = round(onset * beat * RATE)
+        duration = length * beat
+        hz = frequency(pitch)
+        for i in range(round(duration * RATE)):
+            value = 0.62 * level * voice(kind, i / RATE, duration, hz, 0)
+            index = (start + i) % count
+            left[index] += value * (0.77 - pan * .34)
+            right[index] += value * (0.77 + pan * .34)
+            if echo:
+                left[(index + 2071) % count] += value * .085
+                right[(index + 3181) % count] += value * .12
+
+    for bar, notes in enumerate(melody):
+        onset = bar * 4
+        for pitch, length in notes:
+            play("reed", onset, length * .96, pitch, .25 if bar >= 8 else .23, .15, True)
+            play("pluck", onset, min(length * .91, .8), pitch - 12, .12, -.27, True)
+            onset += length
+        for half, chord in enumerate(harmony[bar]):
+            onset = bar * 4 + half * 2
+            play("bass", onset, 1.84, chord[0], .20, -.05)
+            for index, pitch in enumerate(chord[1:]):
+                play("pluck", onset + index * .46, 1.04, pitch, .105, .30, True)
+            if bar >= 8 and (bar != 15 or half == 0):
+                play("pluck", onset + .72, .75, chord[2] + 12, .048, -.40, True)
+
+    DESTINATION.mkdir(parents=True, exist_ok=True)
+    output("GenesisPowerInTheBlood", (left, right), .76)
+
+
 def effect(name, seconds, synth):
     rng = Random(name)
     samples = [synth(i / RATE, rng.uniform(-1, 1)) for i in range(round(seconds * RATE))]
@@ -264,6 +334,7 @@ def main():
            (0.31 * sin(TAU * (115 * t - 110 * t * t)) + 0.21 * n))
     effect("GuardImpact", 0.23, lambda t, n: min(1, t / 0.005) * exp(-18 * t) *
            (0.30 * sin(TAU * 711 * t) + 0.17 * sin(TAU * 1063 * t) + 0.13 * n))
+    genesis_hymn()
     outcomes_and_dice()
     boss_theme()
     fear_charge()
@@ -273,6 +344,8 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--outcomes"]:
         outcomes_and_dice()
+    elif sys.argv[1:] == ["--genesis-hymn"]:
+        genesis_hymn()
     elif sys.argv[1:] == ["--boss"]:
         boss_theme()
     elif sys.argv[1:] == ["--fear-charge"]:

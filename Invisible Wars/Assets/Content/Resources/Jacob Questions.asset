@@ -1,0 +1,2055 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc15739e81224c39b1e9d264aa08fc83, type: 3}
+  m_Name: Jacob Questions
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestionBank
+  questions:
+  - {fileID: 11400001}
+  - {fileID: 11400002}
+  - {fileID: 11400003}
+  - {fileID: 11400004}
+  - {fileID: 11400005}
+  - {fileID: 11400006}
+  - {fileID: 11400007}
+  - {fileID: 11400008}
+  - {fileID: 11400009}
+  - {fileID: 11400010}
+  - {fileID: 11400011}
+  - {fileID: 11400012}
+  - {fileID: 11400013}
+  - {fileID: 11400014}
+  - {fileID: 11400015}
+  - {fileID: 11400016}
+  - {fileID: 11400017}
+  - {fileID: 11400018}
+  - {fileID: 11400019}
+  - {fileID: 11400020}
+  - {fileID: 11400021}
+  - {fileID: 11400022}
+  - {fileID: 11400023}
+  - {fileID: 11400024}
+  - {fileID: 11400025}
+  - {fileID: 11400026}
+  - {fileID: 11400027}
+  - {fileID: 11400028}
+  - {fileID: 11400029}
+  - {fileID: 11400030}
+  - {fileID: 11400031}
+  - {fileID: 11400032}
+  - {fileID: 11400033}
+  - {fileID: 11400034}
+  - {fileID: 11400035}
+  - {fileID: 11400036}
+  - {fileID: 11400037}
+  - {fileID: 11400038}
+  - {fileID: 11400039}
+  - {fileID: 11400040}
+  - {fileID: 11400041}
+  - {fileID: 11400042}
+  - {fileID: 11400043}
+  - {fileID: 11400044}
+  - {fileID: 11400045}
+  - {fileID: 11400046}
+  - {fileID: 11400047}
+  - {fileID: 11400048}
+  - {fileID: 11400049}
+  - {fileID: 11400050}
+  - {fileID: 11400051}
+  - {fileID: 11400052}
+  - {fileID: 11400053}
+  - {fileID: 11400054}
+  - {fileID: 11400055}
+  - {fileID: 11400056}
+  - {fileID: 11400057}
+  - {fileID: 11400058}
+  - {fileID: 11400059}
+  - {fileID: 11400060}
+--- !u!114 &11400001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-001
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-001
+  prompt: "Whom was Abraham told to take to the land of Moriah?"
+  difficulty: 0
+  choices:
+  - id: jacob-001-1
+    text: "Isaac"
+  - id: jacob-001-2
+    text: "Ishmael"
+  - id: jacob-001-3
+    text: "Jacob"
+  - id: jacob-001-4
+    text: "Esau"
+  - id: jacob-001-5
+    text: "Lot"
+  - id: jacob-001-6
+    text: "Joseph"
+  correctAnswerId: jacob-001-1
+  scriptureReference: "Genesis 22:2"
+  translation: KJV
+  explanation: "God told Abraham to take Isaac to Moriah."
+  review: 1
+--- !u!114 &11400002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-002
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-002
+  prompt: "What animal did Abraham offer in Isaac's place?"
+  difficulty: 0
+  choices:
+  - id: jacob-002-1
+    text: "A ram"
+  - id: jacob-002-2
+    text: "A calf"
+  - id: jacob-002-3
+    text: "A goat"
+  - id: jacob-002-4
+    text: "A dove"
+  - id: jacob-002-5
+    text: "A lamb"
+  - id: jacob-002-6
+    text: "An ox"
+  correctAnswerId: jacob-002-1
+  scriptureReference: "Genesis 22:13"
+  translation: KJV
+  explanation: "Abraham found a ram caught by its horns and offered it in Isaac's place."
+  review: 1
+--- !u!114 &11400003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-003
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-003
+  prompt: "Who came to the well while Abraham's servant was praying?"
+  difficulty: 0
+  choices:
+  - id: jacob-003-1
+    text: "Rebekah"
+  - id: jacob-003-2
+    text: "Rachel"
+  - id: jacob-003-3
+    text: "Leah"
+  - id: jacob-003-4
+    text: "Sarah"
+  - id: jacob-003-5
+    text: "Hagar"
+  - id: jacob-003-6
+    text: "Zilpah"
+  correctAnswerId: jacob-003-1
+  scriptureReference: "Genesis 24:15-16"
+  translation: KJV
+  explanation: "Rebekah arrived with a pitcher as Abraham's servant was finishing his prayer."
+  review: 1
+--- !u!114 &11400004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-004
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-004
+  prompt: "Whom did Isaac marry?"
+  difficulty: 0
+  choices:
+  - id: jacob-004-1
+    text: "Rebekah"
+  - id: jacob-004-2
+    text: "Rachel"
+  - id: jacob-004-3
+    text: "Leah"
+  - id: jacob-004-4
+    text: "Sarah"
+  - id: jacob-004-5
+    text: "Hagar"
+  - id: jacob-004-6
+    text: "Keturah"
+  correctAnswerId: jacob-004-1
+  scriptureReference: "Genesis 24:67"
+  translation: KJV
+  explanation: "The servant brought Rebekah to Isaac, and she became his wife."
+  review: 1
+--- !u!114 &11400005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-005
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-005
+  prompt: "Which of Isaac's twin sons was born first?"
+  difficulty: 0
+  choices:
+  - id: jacob-005-1
+    text: "Esau"
+  - id: jacob-005-2
+    text: "Jacob"
+  - id: jacob-005-3
+    text: "Ishmael"
+  - id: jacob-005-4
+    text: "Judah"
+  - id: jacob-005-5
+    text: "Joseph"
+  - id: jacob-005-6
+    text: "Reuben"
+  correctAnswerId: jacob-005-1
+  scriptureReference: "Genesis 25:25-26"
+  translation: KJV
+  explanation: "Esau was born first and Jacob followed."
+  review: 1
+--- !u!114 &11400006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-006
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-006
+  prompt: "What did Esau sell to Jacob in exchange for food?"
+  difficulty: 0
+  choices:
+  - id: jacob-006-1
+    text: "His birthright"
+  - id: jacob-006-2
+    text: "His flock"
+  - id: jacob-006-3
+    text: "His tent"
+  - id: jacob-006-4
+    text: "His bow"
+  - id: jacob-006-5
+    text: "His cloak"
+  - id: jacob-006-6
+    text: "His staff"
+  correctAnswerId: jacob-006-1
+  scriptureReference: "Genesis 25:29-34"
+  translation: KJV
+  explanation: "Esau sold his birthright after asking Jacob for food."
+  review: 1
+--- !u!114 &11400007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-007
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-007
+  prompt: "Whom did Rebekah tell Jacob to flee to?"
+  difficulty: 0
+  choices:
+  - id: jacob-007-1
+    text: "Laban"
+  - id: jacob-007-2
+    text: "Ishmael"
+  - id: jacob-007-3
+    text: "Lot"
+  - id: jacob-007-4
+    text: "Abimelech"
+  - id: jacob-007-5
+    text: "Ephron"
+  - id: jacob-007-6
+    text: "Eliphaz"
+  correctAnswerId: jacob-007-1
+  scriptureReference: "Genesis 27:43-44"
+  translation: KJV
+  explanation: "Rebekah told Jacob to take refuge with her brother Laban."
+  review: 1
+--- !u!114 &11400008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-008
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-008
+  prompt: "What did Jacob see reaching toward heaven in his dream?"
+  difficulty: 0
+  choices:
+  - id: jacob-008-1
+    text: "A ladder"
+  - id: jacob-008-2
+    text: "A tree"
+  - id: jacob-008-3
+    text: "A tower"
+  - id: jacob-008-4
+    text: "A pillar"
+  - id: jacob-008-5
+    text: "A river"
+  - id: jacob-008-6
+    text: "A mountain path"
+  correctAnswerId: jacob-008-1
+  scriptureReference: "Genesis 28:12"
+  translation: KJV
+  explanation: "Jacob saw a ladder set on the earth with its top reaching heaven."
+  review: 1
+--- !u!114 &11400009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-009
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-009
+  prompt: "Which woman did Jacob agree to serve Laban seven years to marry?"
+  difficulty: 0
+  choices:
+  - id: jacob-009-1
+    text: "Rachel"
+  - id: jacob-009-2
+    text: "Leah"
+  - id: jacob-009-3
+    text: "Bilhah"
+  - id: jacob-009-4
+    text: "Zilpah"
+  - id: jacob-009-5
+    text: "Rebekah"
+  - id: jacob-009-6
+    text: "Dinah"
+  correctAnswerId: jacob-009-1
+  scriptureReference: "Genesis 29:18"
+  translation: KJV
+  explanation: "Jacob loved Rachel and offered seven years of service for her."
+  review: 1
+--- !u!114 &11400010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-010
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-010
+  prompt: "Whom did Laban bring to Jacob on the wedding night instead of Rachel?"
+  difficulty: 0
+  choices:
+  - id: jacob-010-1
+    text: "Leah"
+  - id: jacob-010-2
+    text: "Bilhah"
+  - id: jacob-010-3
+    text: "Zilpah"
+  - id: jacob-010-4
+    text: "Rebekah"
+  - id: jacob-010-5
+    text: "Dinah"
+  - id: jacob-010-6
+    text: "Hagar"
+  correctAnswerId: jacob-010-1
+  scriptureReference: "Genesis 29:23-25"
+  translation: KJV
+  explanation: "Laban brought Leah, and Jacob discovered the substitution in the morning."
+  review: 1
+--- !u!114 &11400011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-011
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-011
+  prompt: "What did Leah name the son whose birth prompted her to praise the Lord?"
+  difficulty: 0
+  choices:
+  - id: jacob-011-1
+    text: "Judah"
+  - id: jacob-011-2
+    text: "Joseph"
+  - id: jacob-011-3
+    text: "Benjamin"
+  - id: jacob-011-4
+    text: "Dan"
+  - id: jacob-011-5
+    text: "Asher"
+  - id: jacob-011-6
+    text: "Gad"
+  correctAnswerId: jacob-011-1
+  scriptureReference: "Genesis 29:35"
+  translation: KJV
+  explanation: "Leah praised the Lord at the birth of Judah."
+  review: 1
+--- !u!114 &11400012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-012
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-012
+  prompt: "Which son did Rachel name after God opened her womb in Laban's household?"
+  difficulty: 0
+  choices:
+  - id: jacob-012-1
+    text: "Joseph"
+  - id: jacob-012-2
+    text: "Reuben"
+  - id: jacob-012-3
+    text: "Simeon"
+  - id: jacob-012-4
+    text: "Levi"
+  - id: jacob-012-5
+    text: "Judah"
+  - id: jacob-012-6
+    text: "Naphtali"
+  correctAnswerId: jacob-012-1
+  scriptureReference: "Genesis 30:22-24"
+  translation: KJV
+  explanation: "Rachel bore Joseph during Jacob's years with Laban."
+  review: 1
+--- !u!114 &11400013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-013
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-013
+  prompt: "How many men were with Esau when he came to meet Jacob?"
+  difficulty: 0
+  choices:
+  - id: jacob-013-1
+    text: "Four hundred"
+  - id: jacob-013-2
+    text: "Forty"
+  - id: jacob-013-3
+    text: "Four thousand"
+  - id: jacob-013-4
+    text: "One hundred"
+  - id: jacob-013-5
+    text: "Two hundred"
+  - id: jacob-013-6
+    text: "Six hundred"
+  correctAnswerId: jacob-013-1
+  scriptureReference: "Genesis 32:6"
+  translation: KJV
+  explanation: "Jacob's messengers reported that Esau was coming with four hundred men."
+  review: 1
+--- !u!114 &11400014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-014
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-014
+  prompt: "What new name was Jacob given after wrestling?"
+  difficulty: 0
+  choices:
+  - id: jacob-014-1
+    text: "Israel"
+  - id: jacob-014-2
+    text: "Judah"
+  - id: jacob-014-3
+    text: "Abraham"
+  - id: jacob-014-4
+    text: "Edom"
+  - id: jacob-014-5
+    text: "Isaac"
+  - id: jacob-014-6
+    text: "Joseph"
+  correctAnswerId: jacob-014-1
+  scriptureReference: "Genesis 32:28"
+  translation: KJV
+  explanation: "Jacob was told that his name would be Israel."
+  review: 1
+--- !u!114 &11400015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-015
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-015
+  prompt: "What did Esau do when he reached Jacob?"
+  difficulty: 0
+  choices:
+  - id: jacob-015-1
+    text: "He embraced him"
+  - id: jacob-015-2
+    text: "He drew a sword"
+  - id: jacob-015-3
+    text: "He took him captive"
+  - id: jacob-015-4
+    text: "He turned away"
+  - id: jacob-015-5
+    text: "He seized his staff"
+  - id: jacob-015-6
+    text: "He called for an attack"
+  correctAnswerId: jacob-015-1
+  scriptureReference: "Genesis 33:4"
+  translation: KJV
+  explanation: "Esau ran to Jacob and embraced him, and the brothers wept."
+  review: 1
+--- !u!114 &11400016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-016
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-016
+  prompt: "What did Isaac carry on the way to the offering place?"
+  difficulty: 1
+  choices:
+  - id: jacob-016-1
+    text: "The wood"
+  - id: jacob-016-2
+    text: "The knife"
+  - id: jacob-016-3
+    text: "The fire"
+  - id: jacob-016-4
+    text: "The water"
+  - id: jacob-016-5
+    text: "The rope"
+  - id: jacob-016-6
+    text: "The grain"
+  correctAnswerId: jacob-016-1
+  scriptureReference: "Genesis 22:6"
+  translation: KJV
+  explanation: "Abraham laid the wood on Isaac and carried the fire and knife himself."
+  review: 1
+--- !u!114 &11400017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-017
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-017
+  prompt: "Where did Sarah die?"
+  difficulty: 1
+  choices:
+  - id: jacob-017-1
+    text: "Hebron"
+  - id: jacob-017-2
+    text: "Bethel"
+  - id: jacob-017-3
+    text: "Gerar"
+  - id: jacob-017-4
+    text: "Haran"
+  - id: jacob-017-5
+    text: "Shechem"
+  - id: jacob-017-6
+    text: "Mizpah"
+  correctAnswerId: jacob-017-1
+  scriptureReference: "Genesis 23:2"
+  translation: KJV
+  explanation: "Genesis identifies Kirjatharba, where Sarah died, as Hebron."
+  review: 1
+--- !u!114 &11400018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-018
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-018
+  prompt: "What did Rebekah offer to do after giving Abraham's servant water?"
+  difficulty: 1
+  choices:
+  - id: jacob-018-1
+    text: "Draw water for his camels"
+  - id: jacob-018-2
+    text: "Bring him bread"
+  - id: jacob-018-3
+    text: "Feed his sheep"
+  - id: jacob-018-4
+    text: "Guide him to the city gate"
+  - id: jacob-018-5
+    text: "Carry his gifts"
+  - id: jacob-018-6
+    text: "Light his campfire"
+  correctAnswerId: jacob-018-1
+  scriptureReference: "Genesis 24:19"
+  translation: KJV
+  explanation: "Rebekah offered to water the camels too."
+  review: 1
+--- !u!114 &11400019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-019
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-019
+  prompt: "What was the name of Rebekah's brother who went out to the well?"
+  difficulty: 1
+  choices:
+  - id: jacob-019-1
+    text: "Laban"
+  - id: jacob-019-2
+    text: "Bethuel"
+  - id: jacob-019-3
+    text: "Nahor"
+  - id: jacob-019-4
+    text: "Haran"
+  - id: jacob-019-5
+    text: "Ephron"
+  - id: jacob-019-6
+    text: "Phichol"
+  correctAnswerId: jacob-019-1
+  scriptureReference: "Genesis 24:29"
+  translation: KJV
+  explanation: "Laban ran out to Abraham's servant at the well."
+  review: 1
+--- !u!114 &11400020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-020
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-020
+  prompt: "What did Isaac do concerning Rebekah's difficulty bearing children?"
+  difficulty: 1
+  choices:
+  - id: jacob-020-1
+    text: "He prayed to the Lord"
+  - id: jacob-020-2
+    text: "He offered a ram at Bethel"
+  - id: jacob-020-3
+    text: "He sent her to Haran"
+  - id: jacob-020-4
+    text: "He gave her a mandrake"
+  - id: jacob-020-5
+    text: "He sent a servant for water"
+  - id: jacob-020-6
+    text: "He vowed to dig a well"
+  correctAnswerId: jacob-020-1
+  scriptureReference: "Genesis 25:21"
+  translation: KJV
+  explanation: "Isaac entreated the Lord on Rebekah's behalf."
+  review: 1
+--- !u!114 &11400021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-021
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-021
+  prompt: "Which son did Isaac favor because he ate his game?"
+  difficulty: 1
+  choices:
+  - id: jacob-021-1
+    text: "Esau"
+  - id: jacob-021-2
+    text: "Jacob"
+  - id: jacob-021-3
+    text: "Ishmael"
+  - id: jacob-021-4
+    text: "Reuben"
+  - id: jacob-021-5
+    text: "Judah"
+  - id: jacob-021-6
+    text: "Joseph"
+  correctAnswerId: jacob-021-1
+  scriptureReference: "Genesis 25:28"
+  translation: KJV
+  explanation: "Isaac loved Esau because he ate the game Esau brought him."
+  review: 1
+--- !u!114 &11400022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-022
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-022
+  prompt: "During the famine, where did the Lord tell Isaac not to go?"
+  difficulty: 1
+  choices:
+  - id: jacob-022-1
+    text: "Egypt"
+  - id: jacob-022-2
+    text: "Gerar"
+  - id: jacob-022-3
+    text: "Shechem"
+  - id: jacob-022-4
+    text: "Haran"
+  - id: jacob-022-5
+    text: "Seir"
+  - id: jacob-022-6
+    text: "Beersheba"
+  correctAnswerId: jacob-022-1
+  scriptureReference: "Genesis 26:1-2"
+  translation: KJV
+  explanation: "The Lord told Isaac not to go down into Egypt during the famine."
+  review: 1
+--- !u!114 &11400023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-023
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-023
+  prompt: "How large was Isaac's harvest in the year he sowed in the land of Gerar?"
+  difficulty: 1
+  choices:
+  - id: jacob-023-1
+    text: "A hundredfold"
+  - id: jacob-023-2
+    text: "Tenfold"
+  - id: jacob-023-3
+    text: "Thirtyfold"
+  - id: jacob-023-4
+    text: "Sixtyfold"
+  - id: jacob-023-5
+    text: "Sevenfold"
+  - id: jacob-023-6
+    text: "Twofold"
+  correctAnswerId: jacob-023-1
+  scriptureReference: "Genesis 26:12"
+  translation: KJV
+  explanation: "Isaac reaped a hundredfold that year as the Lord blessed him."
+  review: 1
+--- !u!114 &11400024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-024
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-024
+  prompt: "What did Rebekah put on Jacob's hands and neck to imitate Esau?"
+  difficulty: 1
+  choices:
+  - id: jacob-024-1
+    text: "Goat skins"
+  - id: jacob-024-2
+    text: "Sheep's wool"
+  - id: jacob-024-3
+    text: "A wool cloak"
+  - id: jacob-024-4
+    text: "Deer hides"
+  - id: jacob-024-5
+    text: "Leather gloves"
+  - id: jacob-024-6
+    text: "A woven scarf"
+  correctAnswerId: jacob-024-1
+  scriptureReference: "Genesis 27:16"
+  translation: KJV
+  explanation: "Rebekah used the skins of young goats on the parts Isaac might touch."
+  review: 1
+--- !u!114 &11400025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-025
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-025
+  prompt: "What was Bethel formerly called?"
+  difficulty: 1
+  choices:
+  - id: jacob-025-1
+    text: "Luz"
+  - id: jacob-025-2
+    text: "Esek"
+  - id: jacob-025-3
+    text: "Sitnah"
+  - id: jacob-025-4
+    text: "Penuel"
+  - id: jacob-025-5
+    text: "Succoth"
+  - id: jacob-025-6
+    text: "Gerar"
+  correctAnswerId: jacob-025-1
+  scriptureReference: "Genesis 28:19"
+  translation: KJV
+  explanation: "Genesis says that the city was formerly called Luz."
+  review: 1
+--- !u!114 &11400026
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-026
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-026
+  prompt: "What did Jacob move when Rachel came with her father's sheep?"
+  difficulty: 1
+  choices:
+  - id: jacob-026-1
+    text: "The stone covering the well"
+  - id: jacob-026-2
+    text: "A gate across the field"
+  - id: jacob-026-3
+    text: "A trough at the well"
+  - id: jacob-026-4
+    text: "A tree across the road"
+  - id: jacob-026-5
+    text: "A tent at the well"
+  - id: jacob-026-6
+    text: "A fence around the flock"
+  correctAnswerId: jacob-026-1
+  scriptureReference: "Genesis 29:10"
+  translation: KJV
+  explanation: "Jacob rolled the stone from the well and watered Laban's sheep."
+  review: 1
+--- !u!114 &11400027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-027
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-027
+  prompt: "Which of Leah's sons found mandrakes in the field?"
+  difficulty: 1
+  choices:
+  - id: jacob-027-1
+    text: "Reuben"
+  - id: jacob-027-2
+    text: "Simeon"
+  - id: jacob-027-3
+    text: "Levi"
+  - id: jacob-027-4
+    text: "Judah"
+  - id: jacob-027-5
+    text: "Issachar"
+  - id: jacob-027-6
+    text: "Zebulun"
+  correctAnswerId: jacob-027-1
+  scriptureReference: "Genesis 30:14"
+  translation: KJV
+  explanation: "Reuben found mandrakes in the days of wheat harvest."
+  review: 1
+--- !u!114 &11400028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-028
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-028
+  prompt: "Who took Laban's household images?"
+  difficulty: 1
+  choices:
+  - id: jacob-028-1
+    text: "Rachel"
+  - id: jacob-028-2
+    text: "Leah"
+  - id: jacob-028-3
+    text: "Jacob"
+  - id: jacob-028-4
+    text: "Bilhah"
+  - id: jacob-028-5
+    text: "Zilpah"
+  - id: jacob-028-6
+    text: "Dinah"
+  correctAnswerId: jacob-028-1
+  scriptureReference: "Genesis 31:19"
+  translation: KJV
+  explanation: "Rachel took the images while Laban was away shearing his sheep."
+  review: 1
+--- !u!114 &11400029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-029
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-029
+  prompt: "Into how many companies did Jacob divide his household and animals in fear of Esau?"
+  difficulty: 1
+  choices:
+  - id: jacob-029-1
+    text: "Two"
+  - id: jacob-029-2
+    text: "Three"
+  - id: jacob-029-3
+    text: "Four"
+  - id: jacob-029-4
+    text: "Five"
+  - id: jacob-029-5
+    text: "Seven"
+  - id: jacob-029-6
+    text: "Twelve"
+  correctAnswerId: jacob-029-1
+  scriptureReference: "Genesis 32:7-8"
+  translation: KJV
+  explanation: "Jacob divided them into two companies so one might escape if the other was attacked."
+  review: 1
+--- !u!114 &11400030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-030
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-030
+  prompt: "How many times did Jacob bow to the ground as he approached Esau?"
+  difficulty: 1
+  choices:
+  - id: jacob-030-1
+    text: "Seven"
+  - id: jacob-030-2
+    text: "Three"
+  - id: jacob-030-3
+    text: "Four"
+  - id: jacob-030-4
+    text: "Five"
+  - id: jacob-030-5
+    text: "Ten"
+  - id: jacob-030-6
+    text: "Twelve"
+  correctAnswerId: jacob-030-1
+  scriptureReference: "Genesis 33:3"
+  translation: KJV
+  explanation: "Jacob bowed seven times as he approached his brother."
+  review: 1
+--- !u!114 &11400031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-031
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-031
+  prompt: "On which day did Abraham first see the place of offering from afar?"
+  difficulty: 2
+  choices:
+  - id: jacob-031-1
+    text: "The third day"
+  - id: jacob-031-2
+    text: "The second day"
+  - id: jacob-031-3
+    text: "The first day"
+  - id: jacob-031-4
+    text: "The fourth day"
+  - id: jacob-031-5
+    text: "The seventh day"
+  - id: jacob-031-6
+    text: "The tenth day"
+  correctAnswerId: jacob-031-1
+  scriptureReference: "Genesis 22:4"
+  translation: KJV
+  explanation: "Abraham saw the place at a distance on the third day."
+  review: 1
+--- !u!114 &11400032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-032
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-032
+  prompt: "How much silver did Abraham weigh out to Ephron?"
+  difficulty: 2
+  choices:
+  - id: jacob-032-1
+    text: "Four hundred shekels"
+  - id: jacob-032-2
+    text: "Two hundred shekels"
+  - id: jacob-032-3
+    text: "Fifty shekels"
+  - id: jacob-032-4
+    text: "One hundred shekels"
+  - id: jacob-032-5
+    text: "Three hundred shekels"
+  - id: jacob-032-6
+    text: "Six hundred shekels"
+  correctAnswerId: jacob-032-1
+  scriptureReference: "Genesis 23:16"
+  translation: KJV
+  explanation: "Abraham weighed four hundred shekels of silver to Ephron."
+  review: 1
+--- !u!114 &11400033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-033
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-033
+  prompt: "How many camels did Abraham's servant take on his journey?"
+  difficulty: 2
+  choices:
+  - id: jacob-033-1
+    text: "Ten"
+  - id: jacob-033-2
+    text: "Two"
+  - id: jacob-033-3
+    text: "Four"
+  - id: jacob-033-4
+    text: "Six"
+  - id: jacob-033-5
+    text: "Twelve"
+  - id: jacob-033-6
+    text: "Twenty"
+  correctAnswerId: jacob-033-1
+  scriptureReference: "Genesis 24:10"
+  translation: KJV
+  explanation: "The servant took ten of his master's camels."
+  review: 1
+--- !u!114 &11400034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-034
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-034
+  prompt: "What was Rebekah's answer when asked whether she would go with the servant?"
+  difficulty: 2
+  choices:
+  - id: jacob-034-1
+    text: "She agreed to go"
+  - id: jacob-034-2
+    text: "She asked for ten more days"
+  - id: jacob-034-3
+    text: "She agreed only if Laban went"
+  - id: jacob-034-4
+    text: "She asked him to wait until evening"
+  - id: jacob-034-5
+    text: "She wanted Isaac to come first"
+  - id: jacob-034-6
+    text: "She asked to stay until the harvest"
+  correctAnswerId: jacob-034-1
+  scriptureReference: "Genesis 24:57-58"
+  translation: KJV
+  explanation: "When her family asked her directly, Rebekah said she would go."
+  review: 1
+--- !u!114 &11400035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-035
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-035
+  prompt: "How old was Isaac when he took Rebekah as his wife?"
+  difficulty: 2
+  choices:
+  - id: jacob-035-1
+    text: "Forty"
+  - id: jacob-035-2
+    text: "Thirty"
+  - id: jacob-035-3
+    text: "Fifty"
+  - id: jacob-035-4
+    text: "Sixty"
+  - id: jacob-035-5
+    text: "Seventy"
+  - id: jacob-035-6
+    text: "Eighty"
+  correctAnswerId: jacob-035-1
+  scriptureReference: "Genesis 25:20"
+  translation: KJV
+  explanation: "Isaac was forty at his marriage to Rebekah."
+  review: 1
+--- !u!114 &11400036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-036
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-036
+  prompt: "What did Isaac call the well over which no one quarreled?"
+  difficulty: 2
+  choices:
+  - id: jacob-036-1
+    text: "Rehoboth"
+  - id: jacob-036-2
+    text: "Esek"
+  - id: jacob-036-3
+    text: "Sitnah"
+  - id: jacob-036-4
+    text: "Bethel"
+  - id: jacob-036-5
+    text: "Mizpah"
+  - id: jacob-036-6
+    text: "Mahanaim"
+  correctAnswerId: jacob-036-1
+  scriptureReference: "Genesis 26:22"
+  translation: KJV
+  explanation: "Isaac named the undisputed well Rehoboth after finding room for his household."
+  review: 1
+--- !u!114 &11400037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-037
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-037
+  prompt: "What made Isaac suspect the person before him was Jacob?"
+  difficulty: 2
+  choices:
+  - id: jacob-037-1
+    text: "His voice"
+  - id: jacob-037-2
+    text: "His bow"
+  - id: jacob-037-3
+    text: "His height"
+  - id: jacob-037-4
+    text: "His sandals"
+  - id: jacob-037-5
+    text: "His hands"
+  - id: jacob-037-6
+    text: "His clothes"
+  correctAnswerId: jacob-037-1
+  scriptureReference: "Genesis 27:22"
+  translation: KJV
+  explanation: "Isaac recognized Jacob's voice, though the hands seemed like Esau's."
+  review: 1
+--- !u!114 &11400038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-038
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-038
+  prompt: "What portion did Jacob vow to give to God?"
+  difficulty: 2
+  choices:
+  - id: jacob-038-1
+    text: "A tenth"
+  - id: jacob-038-2
+    text: "A fifth"
+  - id: jacob-038-3
+    text: "A quarter"
+  - id: jacob-038-4
+    text: "A third"
+  - id: jacob-038-5
+    text: "A sixth"
+  - id: jacob-038-6
+    text: "A half"
+  correctAnswerId: jacob-038-1
+  scriptureReference: "Genesis 28:22"
+  translation: KJV
+  explanation: "Jacob vowed to give a tenth of what God gave him."
+  review: 1
+--- !u!114 &11400039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-039
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-039
+  prompt: "Whom did Laban give to Leah as her maid?"
+  difficulty: 2
+  choices:
+  - id: jacob-039-1
+    text: "Zilpah"
+  - id: jacob-039-2
+    text: "Bilhah"
+  - id: jacob-039-3
+    text: "Hagar"
+  - id: jacob-039-4
+    text: "Milcah"
+  - id: jacob-039-5
+    text: "Reumah"
+  - id: jacob-039-6
+    text: "Deborah"
+  correctAnswerId: jacob-039-1
+  scriptureReference: "Genesis 29:24"
+  translation: KJV
+  explanation: "Laban gave Zilpah to Leah."
+  review: 1
+--- !u!114 &11400040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-040
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-040
+  prompt: "Who gave her son the name Dan after saying God had judged her?"
+  difficulty: 2
+  choices:
+  - id: jacob-040-1
+    text: "Rachel"
+  - id: jacob-040-2
+    text: "Leah"
+  - id: jacob-040-3
+    text: "Bilhah"
+  - id: jacob-040-4
+    text: "Zilpah"
+  - id: jacob-040-5
+    text: "Rebekah"
+  - id: jacob-040-6
+    text: "Dinah"
+  correctAnswerId: jacob-040-1
+  scriptureReference: "Genesis 30:6"
+  translation: KJV
+  explanation: "Bilhah bore Dan, and Rachel gave him his name."
+  review: 1
+--- !u!114 &11400041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-041
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-041
+  prompt: "Where did Rachel hide Laban's images when he searched the tent?"
+  difficulty: 2
+  choices:
+  - id: jacob-041-1
+    text: "In the camel's furniture"
+  - id: jacob-041-2
+    text: "Under the doorstone"
+  - id: jacob-041-3
+    text: "Inside a water jar"
+  - id: jacob-041-4
+    text: "Beneath a heap of stones"
+  - id: jacob-041-5
+    text: "Under a blanket at the door"
+  - id: jacob-041-6
+    text: "Inside a grain sack"
+  correctAnswerId: jacob-041-1
+  scriptureReference: "Genesis 31:34"
+  translation: KJV
+  explanation: "Rachel put the images in the camel's furniture and sat on them."
+  review: 1
+--- !u!114 &11400042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-042
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-042
+  prompt: "How many years did Jacob say he had served Laban for his cattle?"
+  difficulty: 2
+  choices:
+  - id: jacob-042-1
+    text: "Six"
+  - id: jacob-042-2
+    text: "Four"
+  - id: jacob-042-3
+    text: "Seven"
+  - id: jacob-042-4
+    text: "Ten"
+  - id: jacob-042-5
+    text: "Fourteen"
+  - id: jacob-042-6
+    text: "Twenty"
+  correctAnswerId: jacob-042-1
+  scriptureReference: "Genesis 31:41"
+  translation: KJV
+  explanation: "Jacob said he served fourteen years for the two daughters and six for the cattle."
+  review: 1
+--- !u!114 &11400043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-043
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-043
+  prompt: "Which river did Jacob send his family across on the night he wrestled until daybreak?"
+  difficulty: 2
+  choices:
+  - id: jacob-043-1
+    text: "Jabbok"
+  - id: jacob-043-2
+    text: "Jordan"
+  - id: jacob-043-3
+    text: "Arnon"
+  - id: jacob-043-4
+    text: "Kishon"
+  - id: jacob-043-5
+    text: "Euphrates"
+  - id: jacob-043-6
+    text: "Nile"
+  correctAnswerId: jacob-043-1
+  scriptureReference: "Genesis 32:22-24"
+  translation: KJV
+  explanation: "Jacob sent his family across the Jabbok before he was left alone."
+  review: 1
+--- !u!114 &11400044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-044
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-044
+  prompt: "What name did Jacob give the place where he said he had seen God face to face?"
+  difficulty: 2
+  choices:
+  - id: jacob-044-1
+    text: "Peniel"
+  - id: jacob-044-2
+    text: "Bethel"
+  - id: jacob-044-3
+    text: "Mahanaim"
+  - id: jacob-044-4
+    text: "Mizpah"
+  - id: jacob-044-5
+    text: "Succoth"
+  - id: jacob-044-6
+    text: "Rehoboth"
+  correctAnswerId: jacob-044-1
+  scriptureReference: "Genesis 32:30"
+  translation: KJV
+  explanation: "Jacob named the place Peniel after the night of wrestling."
+  review: 1
+--- !u!114 &11400045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-045
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-045
+  prompt: "Why did Jacob call the place where he stopped after leaving Esau Succoth?"
+  difficulty: 2
+  choices:
+  - id: jacob-045-1
+    text: "He built booths for his cattle"
+  - id: jacob-045-2
+    text: "He buried an altar there"
+  - id: jacob-045-3
+    text: "He dug seven wells"
+  - id: jacob-045-4
+    text: "He set up a stone pillow"
+  - id: jacob-045-5
+    text: "He found two springs"
+  - id: jacob-045-6
+    text: "He crossed a river there"
+  correctAnswerId: jacob-045-1
+  scriptureReference: "Genesis 33:17"
+  translation: KJV
+  explanation: "Jacob built a house for himself and booths for his cattle."
+  review: 1
+--- !u!114 &11400046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-046
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-046
+  prompt: "Where did Abraham dwell after returning from Moriah?"
+  difficulty: 3
+  choices:
+  - id: jacob-046-1
+    text: "Beersheba"
+  - id: jacob-046-2
+    text: "Gerar"
+  - id: jacob-046-3
+    text: "Haran"
+  - id: jacob-046-4
+    text: "Hebron"
+  - id: jacob-046-5
+    text: "Shechem"
+  - id: jacob-046-6
+    text: "Bethel"
+  correctAnswerId: jacob-046-1
+  scriptureReference: "Genesis 22:19"
+  translation: KJV
+  explanation: "After returning to the young men, Abraham went to Beersheba and dwelt there."
+  review: 1
+--- !u!114 &11400047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-047
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-047
+  prompt: "Whose cave of Machpelah did Abraham ask the sons of Heth to help him purchase?"
+  difficulty: 3
+  choices:
+  - id: jacob-047-1
+    text: "Ephron's"
+  - id: jacob-047-2
+    text: "Laban's"
+  - id: jacob-047-3
+    text: "Abimelech's"
+  - id: jacob-047-4
+    text: "Phichol's"
+  - id: jacob-047-5
+    text: "Hamor's"
+  - id: jacob-047-6
+    text: "Nahor's"
+  correctAnswerId: jacob-047-1
+  scriptureReference: "Genesis 23:8-9"
+  translation: KJV
+  explanation: "Abraham asked the sons of Heth to speak to Ephron son of Zohar."
+  review: 1
+--- !u!114 &11400048
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-048
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-048
+  prompt: "What was the combined weight of the two bracelets the servant gave Rebekah?"
+  difficulty: 3
+  choices:
+  - id: jacob-048-1
+    text: "Ten shekels of gold"
+  - id: jacob-048-2
+    text: "Five shekels of gold"
+  - id: jacob-048-3
+    text: "Two shekels of gold"
+  - id: jacob-048-4
+    text: "Twenty shekels of gold"
+  - id: jacob-048-5
+    text: "Thirty shekels of gold"
+  - id: jacob-048-6
+    text: "A hundred shekels of gold"
+  correctAnswerId: jacob-048-1
+  scriptureReference: "Genesis 24:22"
+  translation: KJV
+  explanation: "The two bracelets weighed ten shekels of gold."
+  review: 1
+--- !u!114 &11400049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-049
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-049
+  prompt: "From which well had Isaac come before seeing the camels with Rebekah?"
+  difficulty: 3
+  choices:
+  - id: jacob-049-1
+    text: "Lahai-roi"
+  - id: jacob-049-2
+    text: "Rehoboth"
+  - id: jacob-049-3
+    text: "Sitnah"
+  - id: jacob-049-4
+    text: "Esek"
+  - id: jacob-049-5
+    text: "Shebah"
+  - id: jacob-049-6
+    text: "En-rogel"
+  correctAnswerId: jacob-049-1
+  scriptureReference: "Genesis 24:62-63"
+  translation: KJV
+  explanation: "Isaac came from the way of the well Lahai-roi before he went to meditate."
+  review: 1
+--- !u!114 &11400050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-050
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-050
+  prompt: "How old was Ishmael when he died?"
+  difficulty: 3
+  choices:
+  - id: jacob-050-1
+    text: "137"
+  - id: jacob-050-2
+    text: "127"
+  - id: jacob-050-3
+    text: "147"
+  - id: jacob-050-4
+    text: "120"
+  - id: jacob-050-5
+    text: "110"
+  - id: jacob-050-6
+    text: "175"
+  correctAnswerId: jacob-050-1
+  scriptureReference: "Genesis 25:17"
+  translation: KJV
+  explanation: "Genesis gives Ishmael's lifespan as 137 years."
+  review: 1
+--- !u!114 &11400051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-051
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-051
+  prompt: "Which of Isaac's disputed wells was named first?"
+  difficulty: 3
+  choices:
+  - id: jacob-051-1
+    text: "Esek"
+  - id: jacob-051-2
+    text: "Sitnah"
+  - id: jacob-051-3
+    text: "Rehoboth"
+  - id: jacob-051-4
+    text: "Shebah"
+  - id: jacob-051-5
+    text: "Lahai-roi"
+  - id: jacob-051-6
+    text: "Beer"
+  correctAnswerId: jacob-051-1
+  scriptureReference: "Genesis 26:20-21"
+  translation: KJV
+  explanation: "Isaac first named the disputed well Esek and the next one Sitnah."
+  review: 1
+--- !u!114 &11400052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-052
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-052
+  prompt: "Who came with Abimelech from Gerar besides Phichol?"
+  difficulty: 3
+  choices:
+  - id: jacob-052-1
+    text: "Ahuzzath"
+  - id: jacob-052-2
+    text: "Ephron"
+  - id: jacob-052-3
+    text: "Esau"
+  - id: jacob-052-4
+    text: "Hamul"
+  - id: jacob-052-5
+    text: "Eliezer"
+  - id: jacob-052-6
+    text: "Bethuel"
+  correctAnswerId: jacob-052-1
+  scriptureReference: "Genesis 26:26"
+  translation: KJV
+  explanation: "Ahuzzath, one of Abimelech's friends, accompanied him along with Phichol."
+  review: 1
+--- !u!114 &11400053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-053
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-053
+  prompt: "What did Isaac tell Esau he would break off his neck when he gained dominion?"
+  difficulty: 3
+  choices:
+  - id: jacob-053-1
+    text: "His brother's yoke"
+  - id: jacob-053-2
+    text: "A chain of iron"
+  - id: jacob-053-3
+    text: "A cord of goatskin"
+  - id: jacob-053-4
+    text: "His father's seal"
+  - id: jacob-053-5
+    text: "A soldier's collar"
+  - id: jacob-053-6
+    text: "A heavy shield"
+  correctAnswerId: jacob-053-1
+  scriptureReference: "Genesis 27:39-40"
+  translation: KJV
+  explanation: "Isaac foretold that Esau would break his brother's yoke from his neck."
+  review: 1
+--- !u!114 &11400054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-054
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-054
+  prompt: "Which daughter of Ishmael did Esau take as a wife according to Genesis 28?"
+  difficulty: 3
+  choices:
+  - id: jacob-054-1
+    text: "Mahalath"
+  - id: jacob-054-2
+    text: "Bashemath"
+  - id: jacob-054-3
+    text: "Adah"
+  - id: jacob-054-4
+    text: "Judith"
+  - id: jacob-054-5
+    text: "Oholibamah"
+  - id: jacob-054-6
+    text: "Milcah"
+  correctAnswerId: jacob-054-1
+  scriptureReference: "Genesis 28:9"
+  translation: KJV
+  explanation: "Genesis 28 names Mahalath, the sister of Nebajoth."
+  review: 1
+--- !u!114 &11400055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-055
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-055
+  prompt: "Which son did Leah name after saying her husband would now be joined to her?"
+  difficulty: 3
+  choices:
+  - id: jacob-055-1
+    text: "Levi"
+  - id: jacob-055-2
+    text: "Simeon"
+  - id: jacob-055-3
+    text: "Reuben"
+  - id: jacob-055-4
+    text: "Judah"
+  - id: jacob-055-5
+    text: "Issachar"
+  - id: jacob-055-6
+    text: "Zebulun"
+  correctAnswerId: jacob-055-1
+  scriptureReference: "Genesis 29:32-34"
+  translation: KJV
+  explanation: "Leah named Levi after speaking of her husband being joined to her."
+  review: 1
+--- !u!114 &11400056
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-056
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-056
+  prompt: "Which type of rod is named with poplar and hazel in the KJV account of Jacob's flocks?"
+  difficulty: 3
+  choices:
+  - id: jacob-056-1
+    text: "Chestnut"
+  - id: jacob-056-2
+    text: "Cedar"
+  - id: jacob-056-3
+    text: "Olive"
+  - id: jacob-056-4
+    text: "Willow"
+  - id: jacob-056-5
+    text: "Fig"
+  - id: jacob-056-6
+    text: "Palm"
+  correctAnswerId: jacob-056-1
+  scriptureReference: "Genesis 30:37"
+  translation: KJV
+  explanation: "The KJV lists green poplar, hazel, and chestnut in this passage."
+  review: 1
+--- !u!114 &11400057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-057
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-057
+  prompt: "What name did Jacob give the heap that Laban called Jegar-sahadutha?"
+  difficulty: 3
+  choices:
+  - id: jacob-057-1
+    text: "Galeed"
+  - id: jacob-057-2
+    text: "Mahanaim"
+  - id: jacob-057-3
+    text: "Peniel"
+  - id: jacob-057-4
+    text: "Bethel"
+  - id: jacob-057-5
+    text: "Luz"
+  - id: jacob-057-6
+    text: "Succoth"
+  correctAnswerId: jacob-057-1
+  scriptureReference: "Genesis 31:47"
+  translation: KJV
+  explanation: "Jacob called the heap Galeed, and Laban gave it a different name."
+  review: 1
+--- !u!114 &11400058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-058
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-058
+  prompt: "What did Jacob call the place where God's angels met him on the way home?"
+  difficulty: 3
+  choices:
+  - id: jacob-058-1
+    text: "Mahanaim"
+  - id: jacob-058-2
+    text: "Peniel"
+  - id: jacob-058-3
+    text: "Mizpah"
+  - id: jacob-058-4
+    text: "Galeed"
+  - id: jacob-058-5
+    text: "Succoth"
+  - id: jacob-058-6
+    text: "Luz"
+  correctAnswerId: jacob-058-1
+  scriptureReference: "Genesis 32:2"
+  translation: KJV
+  explanation: "Jacob called the place Mahanaim after meeting God's host."
+  review: 1
+--- !u!114 &11400059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-059
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-059
+  prompt: "How many male goats were in the gift Jacob prepared for Esau?"
+  difficulty: 3
+  choices:
+  - id: jacob-059-1
+    text: "Twenty"
+  - id: jacob-059-2
+    text: "Ten"
+  - id: jacob-059-3
+    text: "Thirty"
+  - id: jacob-059-4
+    text: "Forty"
+  - id: jacob-059-5
+    text: "Two hundred"
+  - id: jacob-059-6
+    text: "Six hundred"
+  correctAnswerId: jacob-059-1
+  scriptureReference: "Genesis 32:14"
+  translation: KJV
+  explanation: "Jacob separated twenty male goats along with two hundred female goats."
+  review: 1
+--- !u!114 &11400060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-060
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob-060
+  prompt: "How much did Jacob pay for the parcel where he pitched his tent near Shechem in the KJV?"
+  difficulty: 3
+  choices:
+  - id: jacob-060-1
+    text: "A hundred pieces of money"
+  - id: jacob-060-2
+    text: "Forty shekels of silver"
+  - id: jacob-060-3
+    text: "Four hundred shekels of silver"
+  - id: jacob-060-4
+    text: "Thirty pieces of silver"
+  - id: jacob-060-5
+    text: "Twenty pieces of money"
+  - id: jacob-060-6
+    text: "A thousand pieces of silver"
+  correctAnswerId: jacob-060-1
+  scriptureReference: "Genesis 33:19"
+  translation: KJV
+  explanation: "Jacob paid the children of Hamor a hundred pieces of money for the parcel."
+  review: 1

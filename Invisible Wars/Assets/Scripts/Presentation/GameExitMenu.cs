@@ -14,6 +14,9 @@ namespace InvisibleWars
         private Button exitButton;
         private Button resumeButton;
         private Button menuResetButton;
+        private Slider musicVolumeControl;
+        private TMP_Text musicVolumeLabel;
+        private Button musicMuteButton;
         private Button cancelResetButton;
         private GameObject menuOptions;
         private GameObject resetConfirmation;
@@ -37,21 +40,25 @@ namespace InvisibleWars
             exitMenu = overlay.gameObject;
 
             var panel = AddPanel("Exit Options", overlay, Vector2.one * 0.5f, Vector2.one * 0.5f);
-            panel.sizeDelta = new Vector2(360f, 274f);
+            panel.sizeDelta = new Vector2(392f, 406f);
             RpgUi.Frame(panel, RpgUi.Gold);
             menuOptions = panel.gameObject;
-            var title = AddText("Exit Title", panel, new Vector2(0.07f, 0.79f), new Vector2(0.93f, 0.97f));
+            var title = AddText("Exit Title", panel, new Vector2(0.07f, 0.84f), new Vector2(0.93f, 0.97f));
             title.text = "Game menu";
             title.fontStyle = FontStyles.Bold;
             title.fontSizeMax = 26f;
-            exitMessage = AddText("Exit Message", panel, new Vector2(0.07f, 0.65f), new Vector2(0.93f, 0.78f));
+            exitMessage = AddText("Exit Message", panel, new Vector2(0.07f, 0.74f), new Vector2(0.93f, 0.84f));
             exitMessage.fontSizeMax = 15f;
 
-            resumeButton = AddButton("Keep playing", panel, 0.12f, 0.88f, CloseExitMenu, 0.49f, 0.63f);
+            CreateMusicControls(panel);
+            resumeButton = AddButton("Keep playing", panel, 0.12f, 0.88f, CloseExitMenu, 0.43f, 0.53f);
             RpgUi.StyleButton(resumeButton, primary: true);
-            menuResetButton = AddButton("Reset board", panel, 0.12f, 0.88f, ShowResetConfirmation, 0.33f, 0.47f);
-            titleButton = AddButton("Return to title", panel, 0.12f, 0.88f, ReturnToTitle, 0.17f, 0.31f);
-            quitButton = AddButton("Quit to desktop", panel, 0.12f, 0.88f, QuitGame, 0.03f, 0.15f);
+            menuResetButton = AddButton("Reset board", panel, 0.12f, 0.88f, ShowResetConfirmation, 0.22f, 0.31f);
+            titleButton = AddButton("Return to title", panel, 0.12f, 0.88f, ReturnToTitle, 0.12f, 0.21f);
+            quitButton = AddButton("Quit to desktop", panel, 0.12f, 0.88f, QuitGame, 0.02f, 0.11f);
+
+            characterButton = AddButton("Character", panel, .12f, .88f, OpenCharacterWindow, .325f, .415f);
+            CreateCharacterWindow(overlay);
 
             var confirm = AddPanel("Reset Confirmation", overlay, Vector2.one * 0.5f, Vector2.one * 0.5f);
             confirm.sizeDelta = new Vector2(372f, 176f);
@@ -70,23 +77,90 @@ namespace InvisibleWars
             exitShortcut = new InputAction("Exit menu", InputActionType.Button, "<Keyboard>/escape");
             exitShortcut.performed += _ =>
             {
-                if (MenuIsOpen && resetConfirmation.activeSelf)
+                if (CharacterIsOpen)
+                    CloseCharacterWindow();
+                else if (MenuIsOpen && resetConfirmation.activeSelf)
                     CancelReset();
                 else if (MenuIsOpen)
                     CloseExitMenu();
+                else if (merchantPanel != null && merchantPanel.activeSelf)
+                    CloseMerchant();
+                else if (fieldActionPanel != null && fieldActionPanel.activeSelf)
+                    CloseFieldActions();
                 else
                     OpenExitMenu();
             };
             exitShortcut.Enable();
         }
 
-        private static void SetExitNavigation(Button button, Button up, Button down)
+        private void CreateMusicControls(RectTransform panel)
         {
-            button.navigation = new Navigation
+            musicVolumeLabel = AddText("Music volume label", panel, new Vector2(0.12f, 0.69f), new Vector2(0.60f, 0.745f));
+            musicVolumeLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            musicVolumeLabel.fontSizeMax = 17f;
+            var bar = new GameObject("Music volume slider", typeof(RectTransform), typeof(Slider));
+            var rect = (RectTransform)bar.transform;
+            rect.SetParent(panel, false);
+            RpgUi.Place(rect, 0.12f, 0.575f, 0.62f, 0.685f);
+
+            var track = AddPanel("Music volume track", rect, new Vector2(0f, 0.38f), new Vector2(1f, 0.62f));
+            RpgUi.Skin(track.GetComponent<Image>(), RpgUi.Deep);
+            RpgUi.Frame(track, RpgUi.Gold);
+            var fill = AddPanel("Music volume fill", track, Vector2.zero, Vector2.one);
+            fill.GetComponent<Image>().color = RpgUi.Gold;
+            fill.GetComponent<Image>().raycastTarget = false;
+            var thumbArea = new GameObject("Thumb area", typeof(RectTransform)).GetComponent<RectTransform>();
+            thumbArea.SetParent(rect, false);
+            RpgUi.Place(thumbArea, 0.03f, 0f, 0.97f, 1f);
+            var thumb = AddPanel("Music volume thumb", thumbArea, new Vector2(0f, 0.18f), new Vector2(0f, 0.82f));
+            thumb.sizeDelta = new Vector2(13f, 0f);
+            RpgUi.Skin(thumb.GetComponent<Image>(), RpgUi.Ivory);
+
+            musicVolumeControl = bar.GetComponent<Slider>();
+            musicVolumeControl.fillRect = fill;
+            musicVolumeControl.handleRect = thumb;
+            musicVolumeControl.targetGraphic = thumb.GetComponent<Image>();
+            musicVolumeControl.maxValue = 100f;
+            musicVolumeControl.wholeNumbers = true;
+            var tint = musicVolumeControl.colors;
+            tint.highlightedColor = new Color(1f, 0.83f, 0.52f);
+            tint.selectedColor = tint.highlightedColor;
+            musicVolumeControl.colors = tint;
+            musicVolumeControl.onValueChanged.AddListener(value =>
+            {
+                prototypeAudio.SetMusicVolume(value / 100f);
+                RefreshMusicSettings();
+            });
+
+            musicMuteButton = AddButton("Mute music", panel, 0.66f, 0.88f, ToggleMusic, 0.575f, 0.705f);
+            RefreshMusicSettings();
+        }
+
+        private void ToggleMusic()
+        {
+            prototypeAudio.SetMusicMuted(!prototypeAudio.MusicMuted);
+            RefreshMusicSettings();
+        }
+
+        private void RefreshMusicSettings()
+        {
+            float percent = prototypeAudio.MusicVolume * 100f;
+            musicVolumeControl.SetValueWithoutNotify(percent);
+            musicVolumeLabel.text = $"Music volume  {percent:0}%";
+            musicMuteButton.GetComponentInChildren<TMP_Text>(true).text =
+                prototypeAudio.MusicMuted ? "Unmute" : "Mute";
+        }
+
+        private static void SetExitNavigation(Selectable control, Selectable up, Selectable down,
+            Selectable left = null, Selectable right = null)
+        {
+            control.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
                 selectOnUp = up,
-                selectOnDown = down
+                selectOnDown = down,
+                selectOnLeft = left,
+                selectOnRight = right
             };
         }
 
@@ -98,15 +172,20 @@ namespace InvisibleWars
             exitMessage.text = atTitle ? string.Empty
                 : "Loading a save resumes at the last saved board start.";
             titleButton.gameObject.SetActive(!atTitle);
-            bool resetAvailable = !atTitle && ((boardPanel.activeInHierarchy && !moving && battle == null && innStay == null) ||
+            characterButton.gameObject.SetActive(!atTitle && run != null);
+            bool resetAvailable = !atTitle && !ItemRollInProgress && ((boardPanel.activeInHierarchy && !moving && battle == null && innStay == null) ||
                 (battlePanel != null && battlePanel.activeInHierarchy && (battle?.IsFinished == true || NeedsQuestions)));
             menuResetButton.gameObject.SetActive(resetAvailable);
             menuOptions.SetActive(true);
             resetConfirmation.SetActive(false);
-            SetExitNavigation(resumeButton, quitButton, resetAvailable ? menuResetButton : atTitle ? quitButton : titleButton);
-            SetExitNavigation(menuResetButton, resumeButton, titleButton);
-            SetExitNavigation(titleButton, resetAvailable ? menuResetButton : resumeButton, quitButton);
-            SetExitNavigation(quitButton, atTitle ? resumeButton : titleButton, resumeButton);
+            RefreshMusicSettings();
+            SetExitNavigation(musicVolumeControl, quitButton, resumeButton);
+            SetExitNavigation(musicMuteButton, quitButton, resumeButton, musicVolumeControl);
+            SetExitNavigation(resumeButton, musicMuteButton, characterButton.gameObject.activeSelf ? characterButton : quitButton);
+            SetExitNavigation(characterButton, resumeButton, resetAvailable ? menuResetButton : titleButton);
+            SetExitNavigation(menuResetButton, characterButton, titleButton);
+            SetExitNavigation(titleButton, resetAvailable ? menuResetButton : characterButton, quitButton);
+            SetExitNavigation(quitButton, atTitle ? resumeButton : titleButton, musicVolumeControl);
             BlockStoryInputForFrame();
             preMenuSelection = EventSystem.current?.currentSelectedGameObject;
             menuOpenedAt = Time.unscaledTimeAsDouble;
@@ -119,11 +198,12 @@ namespace InvisibleWars
             if (!MenuIsOpen || EventSystem.current == null)
                 return;
             var selected = EventSystem.current.currentSelectedGameObject;
-            if (selected == null || !selected.transform.IsChildOf(exitMenu.transform))
+            var activeWindow = CharacterIsOpen ? characterWindow : exitMenu;
+            if (selected == null || !selected.activeInHierarchy || !selected.transform.IsChildOf(activeWindow.transform))
             {
-                if (selected != null)
+                if (selected != null && selected.activeInHierarchy && !selected.transform.IsChildOf(exitMenu.transform))
                     preMenuSelection = selected;
-                EventSystem.current.SetSelectedGameObject((resetConfirmation.activeSelf ? cancelResetButton : resumeButton).gameObject);
+                EventSystem.current.SetSelectedGameObject((CharacterIsOpen ? characterTabs[characterTab] : resetConfirmation.activeSelf ? cancelResetButton : resumeButton).gameObject);
             }
         }
 
@@ -158,10 +238,16 @@ namespace InvisibleWars
 
         private void CloseExitMenu()
         {
+            if (CharacterIsOpen)
+            {
+                CloseCharacterWindow();
+                return;
+            }
             if (!MenuIsOpen)
                 return;
             BlockStoryInputForFrame();
             timeInExitMenu += Time.unscaledTimeAsDouble - menuOpenedAt;
+            PlayerPrefs.Save();
             exitMenu.SetActive(false);
             var target = preMenuSelection != null && preMenuSelection.activeInHierarchy
                 ? preMenuSelection : exitButton.gameObject;
@@ -171,11 +257,13 @@ namespace InvisibleWars
 
         private void ReturnToTitle()
         {
+            PlayerPrefs.Save();
             SceneManager.LoadScene("GeneratedBoardPrototype");
         }
 
         private static void QuitGame()
         {
+            PlayerPrefs.Save();
             #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
             #else

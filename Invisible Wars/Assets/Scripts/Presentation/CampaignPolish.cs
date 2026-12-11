@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -41,14 +41,16 @@ namespace InvisibleWars
                     backing.gameObject.SetActive(false);
                 label.gameObject.SetActive(false);
             }
-            locationLabel = DockText("Current location", controls, 0.325f, 0.69f, 0.752f, 0.94f, 17f, RpgUi.Gold);
+            locationLabel = DockText("Current location", controls, 0.325f, 0.75f, 0.752f, 0.94f, 17f, RpgUi.Gold);
             locationLabel.alignment = TextAlignmentOptions.Midline;
         }
 
         private void ShowLocation(BoardSpace space)
         {
             string name = spaces[(int)space].name;
-            if (namedLocations.Contains(name))
+            if (chapter == BoardChapter.Jacob && space is (BoardSpace.Start or BoardSpace.Fork or BoardSpace.UpperRoute or
+                BoardSpace.LowerRoute or BoardSpace.Rejoin or BoardSpace.JabbokBank or BoardSpace.Boss or BoardSpace.Inn or BoardSpace.Treasure) ||
+                namedLocations.Contains(name))
                 locationLabel.text = name;
             locationLabel.gameObject.SetActive(locationLabel.text.Length > 0);
         }
@@ -100,18 +102,33 @@ namespace InvisibleWars
             return true;
         }
 
+        private void ShowVictoryRewards(Treasure? item, string summary, int upgradeChance, Action<string> next)
+        {
+            void Finish(string gearResult)
+            {
+                string source = string.IsNullOrEmpty(gearResult) ? summary : $"{summary} {gearResult}";
+                if (item.HasValue)
+                    ShowItemReward(item.Value, source, next);
+                else
+                    next(source);
+            }
+
+            if (!TryOfferUpgrade(upgradeChance, Finish))
+                Finish(string.Empty);
+        }
+
         private void ShowItemReward(Treasure item, string source, Action<string> next = null)
         {
             next ??= ResumeBoard;
             acknowledgeReward = () => OfferLoot(item, source, next);
-            ShowReward("Item found", TreasureInventory.Name(item), false);
+            ShowReward("Item found", TreasureInventory.Name(item) + "\n" + source, false);
         }
 
         private void ShowReward(string heading, string details, bool upgrade)
         {
             boardPanel.SetActive(false);
             rewardHeadline.text = heading;
-            rewardDetails.text = $"{details}\n\nUnique items in pouch  {treasures.UniqueCount}/{TreasureInventory.MaxUnique}";
+            rewardDetails.text = $"{details}\n\n{PouchLabel}";
             equipWeapon.gameObject.SetActive(upgrade);
             equipArmor.gameObject.SetActive(upgrade);
             rewardContinue.GetComponentInChildren<TMP_Text>(true).text = upgrade ? "Pass" : "Continue";

@@ -149,6 +149,73 @@ namespace InvisibleWars.Editor
             ("Basin Rim", 7.49f, 0.79f, Danger, false),
         };
 
+        private static readonly (string Name, float X, float Y, Color Color, bool Labeled)[] JacobSpaces =
+        {
+            ("Traveling Camp", -8.05f, 2.30f, Gold, true),
+            ("Messenger Track", -8.05f, 1.52f, Gold, true),
+            ("Riverside Pasture", -7.50f, -1.15f, Gold, true),
+            ("Guarded Ravine", -7.50f, 0.53f, Gold, true),
+            ("River Bluffs", 4.15f, -0.18f, Gold, true),
+            ("Rocky Ford", 4.12f, 2.84f, Gold, true),
+            ("Warrior", -3.13f, 1.27f, TrailCenter, false),
+            ("Fern Bend", -6.71f, -0.96f, TrailCenter, false),
+            ("Creek Bank", -5.14f, -0.93f, TrailCenter, false),
+            ("Creek Bridge", -2.00f, -1.39f, TrailCenter, false),
+            ("Night Camp", -4.36f, -1.11f, Gold, true),
+            ("Pine Grove", -3.57f, -1.31f, TrailCenter, false),
+            ("Deer Trail", 5.25f, -0.07f, TrailCenter, false),
+            ("Moss Rock", 7.45f, 0.80f, TrailCenter, false),
+            ("High Trail", 7.45f, -0.16f, TrailCenter, false),
+            ("Dry Creek", -6.12f, 0.72f, TrailCenter, false),
+            ("Bramble Pass", -4.75f, 0.81f, TrailCenter, false),
+            ("Ravine", -3.38f, 0.75f, TrailCenter, false),
+            ("Abandoned Baggage", 5.96f, 3.06f, Gold, true),
+            ("Hollow Log", 0.75f, 0.26f, TrailCenter, false),
+            ("Fox Trail", 2.12f, 0.29f, TrailCenter, false),
+            ("Ravine End", 3.50f, 0.45f, TrailCenter, false),
+            ("Ridge Path", 4.15f, 2.05f, TrailCenter, false),
+            ("Standing Stone", 5.07f, 1.97f, TrailCenter, false),
+            ("Work Lane", -3.95f, 2.44f, TrailCenter, false),
+            ("Saw Pit", -6.41f, 1.27f, TrailCenter, false),
+            ("Rope Stacks", -2.31f, 2.16f, TrailCenter, false),
+            ("Tool Shed", 6.88f, 3.11f, TrailCenter, false),
+            ("Timber Ruts", -1.49f, 1.54f, TrailCenter, false),
+            ("Pitch Cover", 7.80f, 3.03f, TrailCenter, false),
+            ("Burnt Cart", -3.95f, 1.45f, TrailCenter, false),
+            ("Shallows", 0.36f, -0.89f, TrailCenter, false),
+            ("Reeds", -2.79f, -1.42f, TrailCenter, false),
+            ("Broken Crossing", 2.71f, -1.24f, TrailCenter, false),
+            ("Stream Cache", 1.14f, -0.89f, TrailCenter, false),
+            ("Support Beams", 6.35f, 0.78f, TrailCenter, false),
+            ("Camp Watch", -7.23f, 2.44f, TrailCenter, false),
+            ("Tether Lines", -5.59f, 2.16f, TrailCenter, false),
+            ("Split Stone", -4.77f, 1.53f, TrailCenter, false),
+            ("First Lie", -5.59f, 1.34f, TrailCenter, false),
+            ("Wadi Shelf", 4.15f, 0.99f, TrailCenter, false),
+            ("Goat Track", 6.35f, -0.06f, TrailCenter, false),
+            ("Stone Cistern", 1.93f, -1.03f, TrailCenter, false),
+            ("Travelers Tent", -1.49f, 2.33f, TrailCenter, false),
+            ("Second Lie", -0.62f, 0.37f, TrailCenter, false),
+            ("Limestone Gate", 5.25f, 0.86f, TrailCenter, false),
+            ("Fallen Lintel", 5.99f, 1.83f, TrailCenter, false),
+            ("Basin Rim", 7.83f, 1.83f, TrailCenter, false),
+            ("Wrestle the Angel", -0.43f, -1.02f, Gold, true),
+            ("Camp Lantern", -6.41f, 2.29f, TrailCenter, false),
+            ("Gift Droves", -4.77f, 2.32f, TrailCenter, false),
+            ("Night Watch", -3.13f, 2.28f, TrailCenter, false),
+            ("Messenger Post", -2.31f, 1.36f, TrailCenter, false),
+            ("Torch Rise", -7.23f, 1.46f, TrailCenter, false),
+            ("Sheep Track", -5.93f, -0.87f, TrailCenter, false),
+            ("Moon Pool", -1.21f, -1.23f, TrailCenter, false),
+            ("River Ford", 3.50f, -1.40f, TrailCenter, false),
+            ("Ravine Watch", -2.00f, 0.57f, TrailCenter, false),
+            ("False Standard", 6.91f, 1.77f, TrailCenter, false),
+            ("Ford Guard", 5.04f, 2.93f, TrailCenter, false),
+        };
+
+        [MenuItem("Invisible Wars/Generate Jacob Board")]
+        public static void GenerateJacob() => Generate(BoardChapter.Jacob);
+
         [MenuItem("Invisible Wars/Generate Prototype Board")]
         public static void Generate() => Generate(BoardChapter.Genesis);
 
@@ -175,18 +242,19 @@ namespace InvisibleWars.Editor
 
             bool isNoah = chapter == BoardChapter.Noah;
             bool isAbraham = chapter == BoardChapter.Abraham;
-            string outputScene = isAbraham ? AbrahamScenePath : isNoah ? NoahScenePath : ScenePath;
-            var layout = isAbraham ? AbrahamSpaces : isNoah ? NoahSpaces : Spaces;
+            bool isJacob = chapter == BoardChapter.Jacob;
+            string outputScene = isJacob ? "Assets/Scenes/JacobNight.unity" : isAbraham ? AbrahamScenePath : isNoah ? NoahScenePath : ScenePath;
+            var layout = isJacob ? JacobSpaces : isAbraham ? AbrahamSpaces : isNoah ? NoahSpaces : Spaces;
             var questionBank = Resources.Load<BibleQuestionBank>(
-                isAbraham ? "Abraham Questions" : isNoah ? "Noah Questions" : BibleQuestionBank.PrototypeResourceName);
+                isJacob ? "Jacob Questions" : isAbraham ? "Abraham Questions" : isNoah ? "Noah Questions" : BibleQuestionBank.PrototypeResourceName);
             if (questionBank == null)
                 throw new InvalidOperationException("The prototype Bible question bank is missing.");
 
             var sprite = LoadSquareSprite();
-            var terrain = LoadTerrainSprite(isAbraham ? AbrahamTerrainPath : isNoah ? NoahTerrainPath : TerrainPath);
+            var terrain = LoadTerrainSprite(isJacob ? "Assets/Content/Resources/Story/JacobNight.png" : isAbraham ? AbrahamTerrainPath : isNoah ? NoahTerrainPath : TerrainPath);
             var labelMaterial = AssetDatabase.LoadAssetAtPath<Material>(LabelMaterialPath);
             var scene = EditorSceneManager.OpenScene(TemplatePath);
-            var root = new GameObject(isAbraham ? "Abraham Wilderness Board" : isNoah ? "Ark Valley Board" : "Wilderness Board").transform;
+            var root = new GameObject(isJacob ? "Jacob Night Board" : isAbraham ? "Abraham Wilderness Board" : isNoah ? "Ark Valley Board" : "Wilderness Board").transform;
             var camera = Camera.main;
             camera.backgroundColor = isNoah ? new Color32(33, 27, 26, 255) : new Color32(22, 42, 36, 255);
             DrawTerrain(root, terrain, sprite, font, labelMaterial, chapter);
@@ -215,7 +283,7 @@ namespace InvisibleWars.Editor
                 var edge = PlaceSprite(spaceName + " Edge", root, sprite, position,
                     Vector2.one * (size + 0.09f), TrailEdge, 1);
                 markers[i] = PlaceSprite(spaceName, root, sprite, position, Vector2.one * size, color, 2);
-                if (labeled)
+                if (labeled && !isJacob)
                 {
                     float offset = (BoardSpace)i switch
                     {
@@ -257,6 +325,11 @@ namespace InvisibleWars.Editor
             var size = terrain.bounds.size;
             var scale = new Vector2(18f / size.x, 10.125f / size.y);
             PlaceSprite("Illustrated Board Terrain", root, terrain, Vector2.zero, scale, Color.white, -4);
+            if (chapter == BoardChapter.Jacob)
+            {
+                AddLabel("Jacob | The False Charge", root, square, font, labelMaterial, new Vector2(-5.20f, 3.95f), 3.8f);
+                return;
+            }
             if (chapter == BoardChapter.Abraham)
             {
                 AddLabel("Abraham · The Promised Son", root, square, font, labelMaterial, new Vector2(-5.45f, 3.97f), 3.8f);

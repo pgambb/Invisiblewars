@@ -1,6 +1,10 @@
 Shader "InvisibleWars/HeroAura"
 {
-    Properties { [PerRendererData] _MainTex ("Fighter Sprite", 2D) = "white" {} }
+    Properties
+    {
+        [PerRendererData] _MainTex ("Fighter Sprite", 2D) = "white" {}
+        [Enum(UnityEngine.Rendering.BlendMode)] _HaloDestination ("Halo Destination", Float) = 1
+    }
 
     SubShader
     {
@@ -8,7 +12,7 @@ Shader "InvisibleWars/HeroAura"
         Cull Off
         ZWrite Off
         ZTest [unity_GUIZTestMode]
-        Blend SrcAlpha One
+        Blend SrcAlpha [_HaloDestination]
 
         Pass
         {

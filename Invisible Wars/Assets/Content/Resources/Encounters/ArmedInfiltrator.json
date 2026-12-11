@@ -1,0 +1,13 @@
+{
+  "displayName": "Armed Infiltrator",
+  "health": 12,
+  "portrait": "Encounters/WarriorPortrait",
+  "taunts": [
+    "The ford is ours until the signal.",
+    "The others are waiting for the signal. You will not reach them."
+  ],
+  "thanks": [
+    "Thank you. I will warn the travelers to stay away from the crossing.",
+    "I can put the blade down now. Thank you for stopping me."
+  ]
+}

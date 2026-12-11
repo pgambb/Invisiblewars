@@ -224,6 +224,7 @@ namespace InvisibleWars
             {
                 SetStoryImage(storyImage, Resources.Load<Texture2D>("Story/" + page.scene));
                 displayedArt = page.scene;
+                prototypeAudio?.PlayIntroSceneCue(page.scene);
             }
 
             storyNarration.text = slice.Text;
@@ -235,7 +236,7 @@ namespace InvisibleWars
             bool final = storyIndex == compiledStory.Count - 1;
             storyContinue.GetComponentInChildren<TMP_Text>(true).text = !final ? "Continue"
                 : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the Waystation" : "View credits")
-                : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" : "Enter the Valley");
+                : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" : chapter == BoardChapter.Jacob ? "Follow the messengers" : "Enter the Valley");
         }
 
         private void FadeStoryPanel()

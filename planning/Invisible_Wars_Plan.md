@@ -39,9 +39,15 @@ Support abilities target the hero in single-player and may target allies in mult
 - In battles, show the enemy in the upper card and the hero in the lower card beside the trivia. Both cards show current and maximum HP with a health bar. Play the attack and hit or block animations in the cards after the answer resolves.
 - Give every enemy a portrait and a short in-character introduction when the encounter begins. Keep the introduction on screen until the player chooses Begin Battle. Start the question timer only after the first question and its choices appear.
 - Polished dice, hero movement, treasure cards, menus, music, and sound.
-- The board plays a mellow plucked travel loop. Starting battle crossfades into a faster percussion-led loop. Both are original tracks rendered by `art/generate_prototype_audio.py`.
+- The game uses a mellow plucked travel loop during interludes. Starting battle crossfades into a faster percussion-led loop. Both are original tracks rendered by `art/generate_prototype_audio.py`.
 - Each countdown dot plays a quiet, short tick as it goes dark. Answering freezes the dots and stops the ticks. Attacks play weapon or spell cues in sync with the sprites, and a successful block adds a separate impact sound.
 - After the final impact and fall animation, play one victory or defeat theme. The battle loop fades out and travel music resumes after the cue on return to the board.
+- Each map has an original instrumental arrangement of a public-domain hymn tune. Each pass restarts the full arrangement. After three passes, leave one minute of silence. Both playback and the break pause in combat and away from the map. All tracks use the existing music volume and mute controls. Render the three later arrangements with `python art/generate_board_hymns.py`.
+  - **Genesis** uses Lewis E. Jones’s **Power in the Blood** (1899). [Hymnary score](https://hymnary.org/tune/power_in_the_blood_jones)
+  - **Noah** uses John Bacchus Dykes’s **Eternal Father, Strong to Save**, set to MELITA (1861), with low strings, horn and sparse percussion. [Hymnary score](https://hymnary.org/tune/melita_dykes)
+  - **Abraham** uses Russell Kelso Carter’s **Standing on the Promises** (1886), with plucked strings and a fuller refrain. [Timeless Truths score](https://library.timelesstruths.org/music/Standing_on_the_Promises/)
+  - **Jacob** uses Lowell Mason’s **Nearer, My God, to Thee**, set to BETHANY (1856), with flute and soft accompaniment. [Open Hymnal score](https://openhymnal.org/Pdf/Nearer_My_God_To_Thee-Bethany.pdf)
+- The game menu has a music-volume slider and a separate mute toggle. These preferences persist across boards and control travel, battle, and victory or defeat music. Gameplay sound effects have their own levels.
 - The die has a short rolling rattle, separate board-contact sounds at the two bounces, and a final settling sound.
 - Show the six-sided die tumbling and bouncing on the board before it settles on the rolled number. Start hero movement after the result is visible.
 
@@ -133,13 +139,17 @@ The fictional ending reunites Sarai and Abram. It bridges to their later names, 
 
 Built-in ImageGen briefs and assets under `Assets/Content/Resources/Story/` include a sunlit limestone board with tents, scrub, an overturned cart, and a dry wadi in `AbrahamWilderness.png`, an open boss arena in `AbrahamBasin.png`, and the moment Sarai sees the cracked disguise in `AbrahamReveal.png`.
 
-### Fourth adventure - Jacob, The False Charge (proposal)
+### Fourth adventure - Jacob, The False Charge
 
-On the way to meet Esau, Jacob's household is threatened by a fallen angel trying to pass off a fictional attack as Jacob's order. The proposed 60-space board branches through a guarded ravine or riverside pasture and reunites at a rocky ford for the boss fight. Esau and his men remain outside the encounter roster. The Genesis 33 reconciliation closes the chapter. See the [Jacob board plan](Jacob_The_False_Charge.md) for story beats, routes, encounters, and the cumulative Genesis 1-33 question pool.
+On the way to meet Esau, Jacob's household is threatened by a fallen angel trying to pass off a fictional attack as Jacob's order. The 60-space nighttime board branches through a guarded ravine or riverside pasture and reunites at a rocky ford for the boss fight. The longer branch offers the optional angel trial at Jabbok Bank. Esau and his men remain outside the encounter roster. The Genesis 33 reconciliation closes the chapter. See the [Jacob board plan](Jacob_The_False_Charge.md) for story beats, routes, encounters, and the cumulative Genesis 1-33 question pool.
+
+### Map enemy visibility
+
+Use the existing enemy sprites and connected hex paths on every board. Give enemies a thin high-contrast silhouette outline and a subtle backing or ground marker so each sprite reads over bright scenery and deep shadow. Keep level badges legible. Use a distinct small patrol marker and keep it attached during movement so players can distinguish roaming encounters from enemies that only trigger on landing. Check daylight boards and Jacob's night board at 720p and 1080p, especially where two enemies occupy nearby hexes.
 
 ### Hero progression
 
-The five-board campaign is the progression target. The current build has three playable boards. Score thresholds for levels 2, 3, and 4 are **5,500**, **14,500**, and **28,500**. These are playtest targets, with level 4 intended to be reached by board 5 on a typical successful run. Heroes gain the same amount of current HP and maximum HP when they level up. The Future Warrior gains 4 per level, the Archaeologist gains 3, the Bible Scholar gains 2, and the Minister gains 1.
+The five-board campaign is the progression target. The current build has four playable boards. Score thresholds for levels 2, 3, and 4 are **5,500**, **14,500**, and **28,500**. These are playtest targets, with level 4 intended to be reached by board 5 on a typical successful run. Heroes gain the same amount of current HP and maximum HP when they level up. The Future Warrior gains 4 per level, the Archaeologist gains 3, the Bible Scholar gains 2, and the Minister gains 1.
 
 At level 5, the next playable map displays **Choose a Gift**. The hero previews the nine gifts and confirms one through a two-column window styled like the existing game menus. See the [gift selection flow](Gifts_of_the_Spirit.md#choosing-a-gift-on-the-map) and the [gift effects and costs](Gifts_of_the_Spirit.md#the-nine-proposals).
 
@@ -185,7 +195,16 @@ Not included in the initial release:
 - Most encounter spaces contain enemies.
 - Passing a stationary enemy uses one step and movement continues. Combat starts when the roll ends on that enemy's square.
 - Stepping onto a roaming patrol's square ends the roll and immediately starts combat, even with moves left.
-- After each valid hero roll, every active patrol chooses a new unoccupied square anywhere on the board. The hero's square, the Fallen Angel's square, squares already held by living enemies, and destinations assigned to another patrol are unavailable. Patrols can cross between trails before the hero moves.
+- After each valid hero roll, every active patrol chooses a new unoccupied square, including across trails. During a roll, the hero's square is unavailable. An exposed rest allows one patrol to reach the hero's square and interrupt recovery.
+- On a roll or exposed rest, fill any vacancies in the board's original patrol count with surviving stationary enemies. First choose from the route behind the hero, then from reachable enemies ahead, then from any remaining stationary enemies. A recruit keeps their level and special. Their map marker switches to the patrol marker when they move.
+
+### Field actions
+
+After landing exactly on an empty ordinary space, **Search / Rest** appears beside the board controls. Search costs 4 Faith and has a 35% chance to find a treasure. Allow one search per eligible space per board. Search and rest each add 1 world Fear.
+
+A rest costs no Faith and can restore 1 HP and 1 Faith. Allow up to four attempts per landing before requiring a roll. An exposed rest moves the patrols first. A patrol reaching the hero starts combat and the used attempt grants no recovery.
+
+**Camping Gear** is reusable and can add 1 HP and 1 Faith to one successful rest per landing. If the player selects it, raise the tent, hold for five seconds, then move patrols and animate packing up the camp before recovery or combat. **Camouflage** is a single-use drop that skips patrol movement for one rest. The player can use both on the same rest. Camouflage is consumed when the player commits, and world Fear rises as usual.
 - Other spaces provide treasure, rest, or story events.
 - The board HUD shows the latest named landmark the hero passed or landed on. Dark hex outlines mark the playable spaces and reveal the local terrain illustration through their centers.
 - Encounters can contain more than one enemy.
@@ -212,6 +231,8 @@ Not included in the initial release:
 - What happens after losing a battle.
 
 ## 6. Heroes and occupations
+
+See the [Character window implementation plan](Character_Window.md) for the Menu entry, Stats, Abilities, Equipment, Status Effects, and pause behavior.
 
 Each occupation needs:
 
@@ -438,11 +459,59 @@ and resets with the pool when the map changes.
 
 ### Environmental Fear (future proposal)
 
-At a proposed map Fear threshold, a movement roll could have a chance to
-halve the result, with halves rounded up, or force combat with the first
-enemy on the chosen route. A treasure could clear the active effect or
-reduce the Fear driving it. Thresholds, activation odds, and treasure timing
-are open for playtesting.
+**Implemented for playtesting.** Environmental Fear draws from the same
+world Fear pool as enemy specials.
+A board bane must cost between 10 and 14 world Fear. Only effects the
+pool can afford and the current board supports are eligible. Start with
+a 25% activation chance. Each point of world Fear above 14 adds 2
+percentage points. After a board bane takes hold, reduce the base to 5%.
+The 5% base lasts for the rest of that board, and the bonus above 14
+still applies. The activation base resets to 25% on the next board.
+
+Make one activation check per committed movement roll,
+before determining movement distance, using the pool at the start of
+the roll. Apply the normal +1 world Fear from the roll only once,
+including when Slowed calls for two dice. Spend the selected cost and
+lower the base only when the effect successfully applies. A failed
+check or a ward that prevents the effect leaves the pool and boon intact.
+
+Only one board effect can be active at a time. Skip activation checks
+while a board bane is active. It persists across rolls and encounters
+until a confirmed boon replaces it, the Alabaster Box clears it, or the
+board ends. Clearing a bane resumes activation checks at the 5% base. When Fear takes
+hold on a board with an active boon, it automatically cancels the boon.
+Announce both changes. Canceled boons do not resume. Activating a boon
+over a bane uses the same confirmation as replacing a boon. Individual
+harmful statuses already applied by a bane follow their own cleanup
+rules, subject to playtest.
+
+| Board bane | Fear cost | Rule |
+| --- | ---: | --- |
+| Fear | 14 | On each occupied regular-enemy space the hero would normally pass through, roll an independent 20% chance to stop movement and begin combat. Continue the movement on a miss and check again at each eligible enemy. Exact landings, existing patrol interceptions and boss stops use their normal rules. |
+| Poison Cloud | 12 | Every six spaces actually traveled, lose 1 HP and gain Poisoned. Track progress across rolls. Apply one Poisoned status that carries into the next fight, with no duplicate stacks. Each six-space trigger still deals its own 1 HP. |
+| Doubt | 10 | Every six spaces actually traveled, lose 1 Faith, down to zero. Track progress across rolls. |
+| Slowed | 10 | While active, each movement roll has a 30% chance to roll two d6 and use the lower result. Otherwise roll the normal single die. The 30% roll applies the penalty for that movement. It does not activate or spend Fear on the board bane again. |
+
+For the six-space effects, start progress at zero when the bane applies.
+Count forward spaces actually moved, including a partial roll before an
+interception. Do not count resting, unused movement or forced setbacks.
+
+#### Additional approved banes
+
+| Board bane | Fear cost | Rule |
+| --- | ---: | --- |
+| Ashfall | 11 | Shorten only the first question of each encounter by 2 seconds while active. Start with Noah and other maps where the terrain supports ash. |
+| Tangled Trails | 10 | A field search adds 1d4 voucher points instead of 1d8 while active. Keep the existing search base and saved voucher balance. |
+
+An interruption chance of 20% on each eligible enemy means about a 49%
+chance of at least one interruption when crossing three enemies. Test
+that alongside a late-board roll after the Fear pool has built up.
+Keep the first wave small and compare the loss of a boon and the cost
+of each bane with the player's opportunities to replace it.
+
+See [Recovery treasures and consumables](Item_Drop_Rates.md#recovery-treasures-and-consumables)
+for effect replacement. See [Board boons and banes](Combat_Status_and_Fear_Visuals.md#board-boons-and-banes)
+for visible cues and reduced-motion presentation.
 
 ### Established Fear timing
 
@@ -451,7 +520,7 @@ are open for playtesting.
 - A wrong answer or timeout triggers a readied offensive special or heal and spends its Fear cost if it takes effect. A cloak that prevents the move leaves the enemy's Fear unspent. A timeout follows the same damage, defense, and Fear rules as a wrong answer.
 - Apply any immediate damage modifier before offering a reactive defense. The miss triggers the special even when a defense absorbs the resulting damage. Effects that change a timer, choice order, or difficulty apply to a later question because the miss that paid for them has already resolved.
 
-**Pressure (8 Fear)** locks Easy and Medium on the following question after a miss or timeout. Hard and Very Hard remain available when their decks have questions. If both are exhausted, the game offers the hardest remaining tier. The False Witness, Possessed Overseer, and Camp Infiltrator can use Pressure in the current playtest. The Jordan Memorial Stone can clear it. The current Traveler's Cloak can prevent it, and the planned reusable cloak can remove it for 4 Faith when randomly selected from active harmful statuses.
+**Pressure (8 Fear)** locks Easy and Medium on the following question after a miss or timeout. Hard and Very Hard remain available when their decks have questions. If both are exhausted, the game offers the hardest remaining tier. The False Witness, Possessed Overseer, and Camp Infiltrator can use Pressure in the current playtest. The Jordan Memorial Stone can clear it. The reusable Traveler's Cloak can remove it for 4 Faith when randomly selected from active harmful statuses.
 
 ### Approved enemy levels and Fear odds
 
@@ -524,7 +593,7 @@ The [regular enemy reference](Normal_Enemy_Specials.md) documents the current ti
 
 #### Fallen Angel
 
-The Fallen Angel starts at 24 HP, above the level 4 Warrior's 18 HP, and carries 1 local Fear so it can afford Dark Guard with an empty shared pool. Its activation chance is 30%, plus 5 percentage points per committed Faith, the current map bonus, and up to 35 percentage points scaled to the share of its maximum HP it has lost. The final chance is capped at 85%. Dark Guard pays its cost when it absorbs damage. Dread Blade, Renewal, and Dread Cry round out the current loadout. The [boss reference](Boss_Abilities.md) records current effects and costs.
+The Fallen Angel starts at 24 HP, above the level 4 Warrior's 18 HP, and starts with 5 local Fear under the Jacob playtest's board-based boss scaling. Its activation chance is 30%, plus 5 percentage points per committed Faith, the current map bonus, and up to 35 percentage points scaled to the share of its maximum HP it has lost. The final chance is capped at 85%. Dark Guard pays its cost when it absorbs damage. Dread Blade, Renewal, and Dread Cry round out the current loadout. The [boss reference](Boss_Abilities.md) records current effects and costs.
 
 | Special | Fear cost | Proposed effect |
 |---|---:|---|
@@ -572,6 +641,8 @@ To finalize:
 
 ## 12. Treasure cards
 
+See [Item Drop Rates and Loot Balance](Item_Drop_Rates.md) for class-specific combat and search vouchers, guaranteed chest items, weighted tables, and limited Waystation merchant stock.
+
 ### Chest and enemy drops
 
 A chest or regular-enemy victory can offer a gear upgrade when the hero is eligible. Otherwise each chest draws one item from the pool, and regular victories have a 40% playtest chance to drop a consumable. An item drop shows a burst over the hero on the board and an acknowledgement before play resumes. The pouch displays the current number of unique item types. A later chest or encounter can award the same item again. Each copy is used once. The pouch holds up to three item types, four Hedge of Protection copies, and one Safe Passage. When a new item type would exceed the limit, choose a full stack to discard for it or pass on the offer. An extra copy of a capped stack is left behind. An item stays in the pouch if its effect is unavailable.
@@ -591,7 +662,7 @@ Some cards are fictional keepsakes inspired by the passages below, including pas
 | Hedge of Protection | Fictional prayer inspired by Job 1:10 | Absorb 1 HP on the next wrong answer or timeout. The prayer stays active after a correct answer. |
 | Safe Passage | Fictional item | Skip a regular encounter. The final boss always fights. |
 | Lamp Oil | Fictional item | Add 3 seconds to the next combat question. |
-| Traveler's Cloak | Fictional item | The current playtest extinguishes Burning or arms a preventive ward. The redesign spends 4 Faith to remove one random active harmful status. The cloak stays in inventory for reuse. See the [cloak redesign](Boss_Abilities.md#travelers-cloak-redesign). |
+| Traveler's Cloak | Fictional item | Spend 4 Faith to remove one random active harmful status. The cloak stays in inventory for reuse. See the [cloak redesign](Boss_Abilities.md#travelers-cloak-redesign). |
 
 ### Enemy moves that apply conditions
 
@@ -664,6 +735,8 @@ saved board's starting space. Movement, encounters, and any gains or losses
 after that checkpoint are replayed from the start of the board.
 
 Exact progression and defeat penalties will be designed later.
+
+See [Equipment, Enemy Health, and Levels 5–10](Equipment_and_Progression.md) for post-Jacob gear perks, enemy health targets, and trivia supply.
 
 ### Gear upgrades and Faith capacity
 

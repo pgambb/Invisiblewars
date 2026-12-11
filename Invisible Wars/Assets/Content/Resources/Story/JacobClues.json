@@ -1,0 +1,24 @@
+{
+  "clues": [
+    {
+      "space": "MessengerPost",
+      "heading": "The Other Message",
+      "text": "A frightened traveler heard two commands. The real drovers speak of a gift. The second company says Jacob is coming for Esau's life."
+    },
+    {
+      "space": "RavineWatch",
+      "heading": "Under the Ledge",
+      "text": "Two voices carry through the ravine. One orders the other to leave a witness who will swear Jacob sent them."
+    },
+    {
+      "space": "RiverFord",
+      "heading": "The Seized Messenger",
+      "text": "A shepherd points downstream. Armed travelers took a messenger toward the rocky ford."
+    },
+    {
+      "space": "Rejoin",
+      "heading": "The Waiting Company",
+      "text": "From the bluffs you see the captive messenger below. The false company is gathering. Its commander waits at the ford."
+    }
+  ]
+}

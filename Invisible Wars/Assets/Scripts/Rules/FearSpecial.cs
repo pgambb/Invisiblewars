@@ -29,6 +29,10 @@ namespace InvisibleWars
             BasicEnemy.FalseGuide => random.Next(2) == 0 ? FearSpecial.FalseTestimony : FearSpecial.Confusion,
             BasicEnemy.CampInfiltrator => FearSpecial.Urgency,
             BasicEnemy.RavineAmbusher => FearSpecial.AccusingVoice,
+            BasicEnemy.PossessedScout => FearSpecial.Urgency,
+            BasicEnemy.FalseMessenger => FearSpecial.Confusion,
+            BasicEnemy.ShepherdAmbusher => FearSpecial.Ambush,
+            BasicEnemy.ArmedInfiltrator => FearSpecial.ShieldParry,
             _ => (FearSpecial)random.Next((int)FearSpecial.Intimidation, (int)FearSpecial.Ambush + 1)
         };
 
@@ -51,6 +55,10 @@ namespace InvisibleWars
             BasicEnemy.RopeCutter => FearSpecial.Ambush,
             BasicEnemy.Overseer => FearSpecial.Shakedown,
             BasicEnemy.FalseGuide => primary == FearSpecial.Confusion ? FearSpecial.FalseTestimony : FearSpecial.Confusion,
+            BasicEnemy.PossessedScout => FearSpecial.RangingShot,
+            BasicEnemy.FalseMessenger => FearSpecial.FerociousTaunt,
+            BasicEnemy.ShepherdAmbusher => FearSpecial.CounterStrike,
+            BasicEnemy.ArmedInfiltrator => FearSpecial.SplinteringBlow,
             _ => FearSpecial.DirtyTricks
         };
 

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace InvisibleWars
 {
     public enum BasicEnemy { Warrior, Bowman, FalseProphet, FutureThug, Firebrand, Hewer, RopeCutter, PitchBearer, ScaffoldWrecker, Overseer,
-        FalseGuide, CampInfiltrator, RavineAmbusher }
+        FalseGuide, CampInfiltrator, RavineAmbusher, PossessedScout, FalseMessenger, ShepherdAmbusher, ArmedInfiltrator }
 
     public sealed class BoardEncounter
     {
@@ -12,8 +12,11 @@ namespace InvisibleWars
         public BasicEnemy Enemy { get; }
         public int Level { get; }
         public FearSpecial Special { get; }
-        public bool IsPatrol { get; }
+        public bool IsPatrol { get; private set; }
         public bool Defeated { get; private set; }
+        public bool Fought { get; internal set; }
+        public bool Rewarded { get; internal set; }
+        public bool Untouched => !Fought && !Rewarded;
 
         internal BoardEncounter(BoardSpace space, BasicEnemy enemy, int level, FearSpecial special, bool isPatrol)
         {
@@ -25,6 +28,8 @@ namespace InvisibleWars
         }
 
         internal void MoveTo(BoardSpace space) => Space = space;
+
+        internal void StartPatrolling() => IsPatrol = true;
 
         internal void Defeat() => Defeated = true;
     }
@@ -42,17 +47,23 @@ namespace InvisibleWars
         private static readonly BasicEnemy[] NoahRoster = { BasicEnemy.Firebrand, BasicEnemy.Hewer, BasicEnemy.RopeCutter,
             BasicEnemy.PitchBearer, BasicEnemy.ScaffoldWrecker, BasicEnemy.Overseer };
         private static readonly BasicEnemy[] AbrahamRoster = { BasicEnemy.FalseGuide, BasicEnemy.CampInfiltrator, BasicEnemy.RavineAmbusher };
+        private static readonly BasicEnemy[] JacobRoster = { BasicEnemy.PossessedScout, BasicEnemy.FalseMessenger,
+            BasicEnemy.ShepherdAmbusher, BasicEnemy.ArmedInfiltrator };
         private readonly int spaceCount;
+        private int startingPatrolCount;
+        private readonly BoardChapter chapter;
         private readonly List<BoardEncounter> encounters = new List<BoardEncounter>();
         private readonly Random random;
         public IReadOnlyList<BoardEncounter> All => encounters;
 
         public BoardEncounters(int seed, BoardChapter chapter = BoardChapter.Genesis)
         {
+            this.chapter = chapter;
             random = new Random(seed);
             spaceCount = BoardRun.SpaceCount(chapter);
             var roster = chapter switch
             {
+                BoardChapter.Jacob => JacobRoster,
                 BoardChapter.Abraham => AbrahamRoster,
                 BoardChapter.Noah => NoahRoster,
                 _ => GenesisRoster
@@ -65,6 +76,20 @@ namespace InvisibleWars
                 return new BoardEncounter(space, enemy, Math.Max(minimumLevel, level), FearSpecials.Draw(enemy, random), isPatrol);
             }
 
+            if (chapter == BoardChapter.Jacob)
+            {
+                foreach (var space in new[] { BoardSpace.Warrior, BoardSpace.WorkLane, BoardSpace.NightWatch,
+                    BoardSpace.BurntCart, BoardSpace.FirstLie, BoardSpace.LowerRoute, BoardSpace.DryCreek,
+                    BoardSpace.Ravine, BoardSpace.RavineWatch, BoardSpace.FoxTrail, BoardSpace.SheepTrack,
+                    BoardSpace.Reeds, BoardSpace.StoneCistern, BoardSpace.RiverFord, BoardSpace.GoatTrack,
+                    BoardSpace.SupportBeams, BoardSpace.WadiShelf, BoardSpace.FallenLintel, BoardSpace.FalseStandard,
+                    BoardSpace.ToolShed, BoardSpace.FordGuard })
+                    encounters.Add(Make(space, Draw()));
+                AddPatrol(BoardSpace.TorchRise, BoardSpace.MessengerPost);
+                AddPatrol(BoardSpace.MoonPool, BoardSpace.BrokenCrossing);
+                AddPatrol(BoardSpace.BasinRim, BoardSpace.PitchCover);
+                return;
+            }
             if (chapter == BoardChapter.Abraham)
             {
                 foreach (var space in new[] { BoardSpace.Warrior, BoardSpace.TetherLines, BoardSpace.SawPit, BoardSpace.UpperRoute,
@@ -111,15 +136,21 @@ namespace InvisibleWars
             {
                 var start = random.Next(2) == 0 ? first : second;
                 encounters.Add(Make(start, Draw(), isPatrol: true));
+                startingPatrolCount++;
             }
         }
 
         public BoardEncounter At(BoardSpace space) =>
             encounters.Find(encounter => !encounter.Defeated && encounter.Space == space);
 
-        internal void AdvancePatrols(BoardSpace hero)
+        internal void AdvancePatrols(BoardSpace hero, IEnumerable<BoardSpace> trail, bool allowInterception = false)
         {
-            var occupied = new HashSet<BoardSpace> { hero, BoardSpace.Boss };
+            FillPatrolVacancies(hero, trail);
+            var occupied = new HashSet<BoardSpace> { BoardSpace.Boss };
+            if (!allowInterception)
+                occupied.Add(hero);
+            if (chapter == BoardChapter.Jacob)
+                occupied.Add(BoardSpace.JabbokBank);
             foreach (var encounter in encounters)
             {
                 if (!encounter.Defeated)
@@ -144,6 +175,41 @@ namespace InvisibleWars
                 int index = random.Next(available.Count);
                 encounter.MoveTo(available[index]);
                 available.RemoveAt(index);
+            }
+        }
+
+        private void FillPatrolVacancies(BoardSpace hero, IEnumerable<BoardSpace> trail)
+        {
+            int vacancies = startingPatrolCount - encounters.FindAll(encounter => encounter.IsPatrol && !encounter.Defeated).Count;
+            if (vacancies <= 0)
+                return;
+
+            var candidates = encounters.FindAll(encounter => !encounter.Defeated && !encounter.IsPatrol && encounter.Space != hero);
+            var behind = new HashSet<BoardSpace>(trail);
+            var ahead = new HashSet<BoardSpace>();
+            var unexplored = new Stack<BoardSpace>();
+            unexplored.Push(hero);
+            while (unexplored.Count > 0)
+            {
+                foreach (var next in BoardRun.Exits(unexplored.Pop(), chapter))
+                {
+                    if (ahead.Add(next))
+                        unexplored.Push(next);
+                }
+            }
+
+            while (vacancies > 0 && candidates.Count > 0)
+            {
+                var preferred = candidates.FindAll(encounter => behind.Contains(encounter.Space));
+                if (preferred.Count == 0)
+                    preferred = candidates.FindAll(encounter => ahead.Contains(encounter.Space));
+                if (preferred.Count == 0)
+                    preferred = candidates;
+
+                var recruit = preferred[random.Next(preferred.Count)];
+                recruit.StartPatrolling();
+                candidates.Remove(recruit);
+                vacancies--;
             }
         }
 

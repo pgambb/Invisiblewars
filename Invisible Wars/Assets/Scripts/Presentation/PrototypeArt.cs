@@ -19,10 +19,13 @@ namespace InvisibleWars
         private Texture2D[] chestFrames;
         private Coroutine chestAnimation;
         private PrototypeAudio sound;
+        private System.Func<bool> paused;
+        private float MapDelta => paused?.Invoke() == true ? 0f : Time.unscaledDeltaTime;
 
-        public void Initialize(Transform treasureSpace, Transform innSpace, PrototypeAudio audio)
+        public void Initialize(Transform treasureSpace, Transform innSpace, PrototypeAudio audio, System.Func<bool> isPaused = null)
         {
             sound = audio;
+            paused = isPaused;
             CreateBoardTiles(treasureSpace, innSpace);
             CreateDie();
         }
@@ -50,7 +53,7 @@ namespace InvisibleWars
             const float duration = 0.92f;
             const int hops = 3;
             int lastContact = 0;
-            for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+            for (float elapsed = 0f; elapsed < duration; elapsed += MapDelta)
             {
                 float progress = elapsed / duration;
                 int contact = Mathf.FloorToInt(progress * hops);
@@ -72,8 +75,14 @@ namespace InvisibleWars
             die.transform.localPosition = new Vector3(1.55f, 0.55f, -1.4f);
             die.transform.localRotation = settled;
             sound.PlayDiceSettle();
-            yield return new WaitForSecondsRealtime(0.50f);
+            yield return WaitOnBoard(0.50f);
             die.SetActive(false);
+        }
+
+        private IEnumerator WaitOnBoard(float seconds)
+        {
+            for (float elapsed = 0f; elapsed < seconds; elapsed += MapDelta)
+                yield return null;
         }
 
         public void OpenTreasure()
@@ -158,7 +167,7 @@ namespace InvisibleWars
             {
                 if (frame != null)
                     SetTileTexture(chest, frame);
-                yield return new WaitForSecondsRealtime(SpriteFrameSeconds);
+                yield return WaitOnBoard(SpriteFrameSeconds);
             }
 
             chestAnimation = null;

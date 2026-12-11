@@ -13,7 +13,7 @@ Bosses spend Fear on their own moves in much the same way that heroes spend Fait
 
 ## Boss level, starting Fear, and HP proposal
 
-The current playtest starts bosses with 1 local Fear and authored HP. For the next playtest, use **boss level = board number + 4** and give the boss that many local Fear points when the encounter opens. Board 1 starts with 5 local Fear, board 2 with 6, and board 3 with 7. The boss also has access to the existing shared world pool and spends local Fear first. Treat this level as a starting-Fear rule. Keep the existing activation formula and 85% cap for the first test so the added budget can be evaluated separately.
+The previous prototype started bosses with 1 local Fear and authored HP. The Jacob playtest uses **boss level = board number + 4** and give the boss that many local Fear points when the encounter opens. Board 1 starts with 5 local Fear, board 2 with 6, and board 3 with 7. The boss also has access to the existing shared world pool and spends local Fear first. Treat this level as a starting-Fear rule. Keep the existing activation formula and 85% cap for the first test so the added budget can be evaluated separately.
 
 | Board | Boss level | Starting local Fear | HP for the proposed test |
 | --- | ---: | ---: | --- |
@@ -23,7 +23,7 @@ The current playtest starts bosses with 1 local Fear and authored HP. For the ne
 | 4 | 8 | 8 | Authored HP plus 1d6. Establish the Jacob boss's authored base first. |
 | 5 | 9 | 9 | Authored HP plus 1d6. |
 
-Recommend one **noncumulative roll per board after board 1**. Store or reproduce the result from the board-start checkpoint so a retry or reload uses the same boss HP. Add the roll to both starting and maximum HP. Playtest boss length and the supply of unused questions before adjusting the authored HP.
+Roll once per board after board 1. Derive the **noncumulative d6 roll** from the board-start encounter seed so a retry or reload uses the same boss HP. Add the roll to both starting and maximum HP. Playtest boss length and the supply of unused questions before adjusting the authored HP.
 
 When the level 5 **Faith** gift is active, use twice the base cost for every boss move, including guards and healing. A 4-Fear special costs 8 and Pressure costs 16. Use that effective cost to check whether the boss can ready the move, to display the telegraph, and to pay on resolution. Watch how often low-Fear runs leave a boss unable to afford its signature move under the gift. [Gifts of the Spirit](Gifts_of_the_Spirit.md)
 

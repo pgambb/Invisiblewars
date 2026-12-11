@@ -1,0 +1,13 @@
+{
+  "displayName": "False Messenger",
+  "health": 10,
+  "portrait": "Encounters/FalseGuidePortrait",
+  "taunts": [
+    "By tomorrow they will swear Jacob sent us.",
+    "The others are waiting for the signal. You will not reach them."
+  ],
+  "thanks": [
+    "Thank you. I will tell them where the false charge came from.",
+    "Those threats came out in my voice. Thank you for giving it back to me."
+  ]
+}
