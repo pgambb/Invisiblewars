@@ -57,6 +57,27 @@ namespace InvisibleWars
         public int RestsLeft { get; private set; }
         public bool CampingGearUsed { get; private set; }
         public bool CanSearch => IsFieldLanding && RestsLeft > 0 && !searchedSpaces.Contains(Position);
+        public int AltarStages { get; private set; }
+        public BoardSpace AltarSpace { get; private set; }
+        public bool AltarStanding => AltarStages == 4;
+        public bool CanBuildAltar => IsFieldLanding && !AltarStanding;
+        internal void FinishAltarQuestion(bool correct)
+        {
+            if (AltarStages == 0) AltarSpace = Position;
+            AltarStages = correct ? AltarStages + 1 : 0;
+        }
+
+        private void CheckAltarAfterPatrols()
+        {
+            if (AltarStanding && Position != AltarSpace && Encounters.At(AltarSpace)?.IsPatrol == true)
+                AltarStages = 0;
+        }
+
+        private void LeaveAltarSpace()
+        {
+            if (!AltarStanding) AltarStages = 0;
+        }
+
         public bool CanRest => IsFieldLanding && RestsLeft > 0;
         private bool IsFieldLanding => landedOnEmptyGround && CanRoll && Encounters.At(Position) == null;
         public BoardEncounters Encounters { get; }
@@ -215,15 +236,22 @@ namespace InvisibleWars
         public IReadOnlyList<BoardSpace> Retrace(int steps)
         {
             var destinations = new List<BoardSpace>();
-            for (int i = 0; i < steps && trail.Count > 0; i++)
+            while (destinations.Count < steps && TryRetraceStep(out var space))
             {
-                Position = trail.Pop();
-                destinations.Add(Position);
+                destinations.Add(space);
+                if (Encounters.At(space) != null) break;
             }
-            LandedExactly = false;
-            landedOnEmptyGround = false;
-            stoppedByPatrol = false;
             return destinations;
+        }
+
+        internal bool TryRetraceStep(out BoardSpace space)
+        {
+            space = Position;
+            if (trail.Count == 0) return false;
+            LeaveAltarSpace();
+            Position = space = trail.Pop();
+            LandedExactly = landedOnEmptyGround = stoppedByPatrol = false;
+            return true;
         }
 
         private static void Link(BoardSpace[][] exits, params BoardSpace[] trail)
@@ -243,13 +271,7 @@ namespace InvisibleWars
             landedOnEmptyGround = false;
             stoppedByPatrol = false;
             Fear++;
-            if (Chapter == BoardChapter.Moses)
-            {
-                Encounters.ChariotMoves.Clear();
-                if (!freezePatrols) Encounters.MoveChariots(Position);
-            }
-            else if (!freezePatrols)
-                Encounters.AdvancePatrols(Position, trail);
+            MovePatrols(freezePatrols, false);
             return true;
         }
 
@@ -265,18 +287,35 @@ namespace InvisibleWars
         internal bool TryRest(bool camouflaged, out BoardEncounter interruption)
         {
             interruption = null;
-            if (!CanRest)
-                return false;
-
-            RestsLeft--;
-            Fear++;
-            if (!camouflaged)
-            {
-                if (Chapter == BoardChapter.Moses) Encounters.MoveChariots(Position);
-                else Encounters.AdvancePatrols(Position, trail, allowInterception: true);
-                interruption = Encounters.At(Position);
-            }
+            if (!CanRest) return false;
+            SpendFieldDay();
+            interruption = MoveFieldPatrols(camouflaged);
             return true;
+        }
+
+        internal void SpendFieldDay()
+        {
+            RestsLeft = Math.Max(0, RestsLeft - 1);
+            Fear++;
+        }
+
+        internal BoardEncounter MoveFieldPatrols(bool camouflaged)
+        {
+            MovePatrols(camouflaged, true);
+            return camouflaged ? null : Encounters.At(Position);
+        }
+
+        internal void MovePatrols(bool frozen, bool allowInterception)
+        {
+            BoardSpace? target = AltarStanding && Position != AltarSpace ? AltarSpace : null;
+            if (Chapter == BoardChapter.Moses)
+            {
+                Encounters.ChariotMoves.Clear();
+                if (!frozen) Encounters.MoveChariotsOnLoop(Position, target);
+            }
+            else if (!frozen)
+                Encounters.AdvancePatrols(Position, trail, allowInterception, target);
+            CheckAltarAfterPatrols();
         }
 
         internal void UseCampingGear() => CampingGearUsed = true;
@@ -326,6 +365,7 @@ namespace InvisibleWars
                 Chapter == BoardChapter.Moses && Position == ExodusRoute.Shore && !SeaOpened)
                 return false;
 
+            LeaveAltarSpace();
             trail.Push(Position);
             Position = destination = chosenRoute ?? Exits(Position, Chapter)[0];
             chosenRoute = null;
@@ -378,6 +418,7 @@ namespace InvisibleWars
 
         internal void EscapeStep(BoardSpace next)
         {
+            LeaveAltarSpace();
             trail.Push(Position);
             Position = next;
             LandedExactly = stoppedByPatrol = landedOnEmptyGround = false;

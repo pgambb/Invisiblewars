@@ -14,6 +14,89 @@ namespace InvisibleWars
         private SpriteRenderer canvas;
         private SpriteRenderer fire;
 
+        private Transform altar;
+        private Sprite stoneSprite;
+        private Texture2D stoneTexture;
+
+        public void ClearAltar()
+        {
+            if (altar != null) Destroy(altar.gameObject);
+            altar = null;
+        }
+
+        public Vector3 AltarPosition => altar.position;
+        private readonly Vector3[] stackedStones = new Vector3[4];
+
+        public void ScatterStones(float progress, float direction, bool reduced)
+        {
+            if (altar == null) return;
+            for (int i = 0; i < altar.childCount; i++)
+            {
+                var stone = altar.GetChild(i);
+                if (reduced)
+                {
+                    stone.gameObject.SetActive(progress < .5f);
+                    continue;
+                }
+                float t = Mathf.SmoothStep(0f, 1f, progress);
+                float hop = Mathf.Sin(t * Mathf.PI) * (.10f + .055f * i);
+                stone.localPosition = stackedStones[i] + new Vector3(direction * (.15f + .16f * i) * t,
+                    hop - (stackedStones[i].y + .08f) * t, 0);
+                stone.localRotation = Quaternion.Euler(0,0, direction * (i % 2 == 0 ? 1 : -1) * (22 + i * 21) * t);
+            }
+        }
+
+        private Sprite StoneSprite()
+        {
+            if (stoneSprite != null) return stoneSprite;
+            stoneTexture = new Texture2D(32, 18, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            for (int y = 0; y < 18; y++)
+                for (int x = 0; x < 32; x++)
+                {
+                    float dx = (x - 15.5f) / 15f, dy = (y - 8f) / 8f;
+                    float radius = dx * dx + dy * dy + .07f * Mathf.Sin(x + y * .4f);
+                    Color32 color = radius > 1 ? new Color32(0,0,0,0)
+                        : radius > .82f || y < 4 ? new Color32(77,64,56,255)
+                        : y > 10 && x < 23 ? new Color32(221,201,164,255)
+                        : new Color32(162,143,119,255);
+                    stoneTexture.SetPixel(x, y, color);
+                }
+            stoneTexture.Apply(false, true);
+            stoneSprite = Sprite.Create(stoneTexture, new Rect(0,0,32,18), new Vector2(.5f,.5f), 64f);
+            return stoneSprite;
+        }
+
+        public IEnumerator PlaceAltarStone(Transform builder, int stage, bool reduced, Func<bool> paused)
+        {
+            if (altar == null)
+            {
+                altar = new GameObject("Field altar").transform;
+                altar.SetParent(transform, false);
+                altar.position = builder.position + new Vector3(.48f, -.12f, 0);
+            }
+            var stone = new GameObject("Altar stone " + stage).AddComponent<SpriteRenderer>();
+            stone.sprite = StoneSprite();
+            stone.sortingOrder = 10 + stage;
+            stone.transform.SetParent(altar, false);
+            Vector3 end = stage switch {
+                1 => new Vector3(-.18f,0,0), 2 => new Vector3(.18f,0,0),
+                3 => new Vector3(0,.15f,0), _ => new Vector3(0,.30f,0) };
+            stackedStones[stage - 1] = end;
+            if (stage == 4) stone.transform.localScale = new Vector3(1.24f,.72f,1);
+            Vector3 start = builder.position - altar.position + Vector3.up * .23f;
+            Vector3 origin = builder.position;
+            if (!reduced)
+                for (float t = 0; t < 1; t += paused() ? 0 : Time.unscaledDeltaTime / .65f)
+                {
+                    float arc = Mathf.Sin(Mathf.PI * t);
+                    builder.position = origin + new Vector3(.10f,-.045f,0) * arc;
+                    stone.transform.localPosition = Vector3.Lerp(start,end,Mathf.SmoothStep(0,1,t)) + Vector3.up * (.17f * arc);
+                    yield return null;
+                }
+            builder.position = origin;
+            stone.transform.localPosition = end;
+        }
+
         public void PlaceBeside(Vector3 hero, Camera camera)
         {
             if (site == null)
@@ -112,8 +195,9 @@ namespace InvisibleWars
 
         private void OnDestroy()
         {
-            if (site == null)
-                return;
+            if (stoneSprite != null) Destroy(stoneSprite);
+            if (stoneTexture != null) Destroy(stoneTexture);
+            if (site == null) return;
             foreach (var layer in site.GetComponentsInChildren<SpriteRenderer>(true))
             {
                 Destroy(layer.sprite.texture);

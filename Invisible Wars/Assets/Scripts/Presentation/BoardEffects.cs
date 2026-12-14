@@ -88,6 +88,7 @@ namespace InvisibleWars
         private void ResetBoardEffects()
         {
             boardEffects = new EnvironmentalFear();
+            ResetAltarPresentation();
             activeBoonItem = null;
             ResetArtifacts();
             boardPoison = freezeNextPatrols = robeActive = false;
@@ -123,6 +124,8 @@ namespace InvisibleWars
             if (boardStatusText == null)
                 return;
             string status = ActiveBoardEffect;
+            if (run?.AltarStanding == true) status += "\nAltar standing · +4 Faith per square · World Fear effects suspended";
+            if (altarLossNoticeUntil > Time.unscaledTime) status += "\nA patrol knocked down your altar.";
             if (boardPoison) status += (status.Length > 0 ? "\n" : "") + "Poisoned";
             if (treasures != null && clothHeals < 2 && treasures.Count(Treasure.TravelersPrayerCloth) > 0)
                 status += (status.Length > 0 ? "\n" : "") + $"Prayer Cloth · {clothSteps % 8}/8 spaces";
@@ -168,7 +171,7 @@ namespace InvisibleWars
 
         private IEnumerator CheckBoardFear()
         {
-            if (chapter == BoardChapter.Moses && seaSequence) yield break;
+            if (run.AltarStanding || chapter == BoardChapter.Moses && seaSequence) yield break;
             int chance = boardEffects.Chance(run.Fear);
             if (run.Fear < 10 || chance == 0 || Random.Range(0, 100) >= chance)
                 yield break;
@@ -206,10 +209,17 @@ namespace InvisibleWars
         private static string BaneTitle(BoardBane bane) =>
             bane == BoardBane.PoisonCloud ? "Poison Cloud" : bane == BoardBane.TangledTrails ? "Tangled Trails" : bane.ToString();
 
+        private int RecoverAltarFaith()
+        {
+            int amount = run.AltarStanding ? Mathf.Clamp(BoardMaxFaith - warriorFaith, 0, 4) : 0;
+            warriorFaith += amount;
+            return amount;
+        }
+
         private bool ApplyBoardStep(BoardSpace destination)
         {
             int recoveredHp = 0;
-            int recoveredFaith = 0;
+            int recoveredFaith = RecoverAltarFaith();
             if (treasures.Count(Treasure.TravelersPrayerCloth) > 0 && clothHeals < 2 && ++clothSteps % 8 == 0 &&
                 warriorHealth < HeroMaxHealth)
             {

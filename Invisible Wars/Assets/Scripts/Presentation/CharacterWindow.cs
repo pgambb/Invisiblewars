@@ -355,6 +355,7 @@ namespace InvisibleWars
                 default: return;
             }
             gear = gear.WithLoadout(loadout);
+            if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             if (chapterEntry != null) chapterEntry.Gear = chapterEntry.Gear.WithLoadout(loadout);
             if (battle != null) battleStage.EquipCombatGear(EquippedCombatClip);
             try { SaveStore.UpdateEquipmentLoadout(saveId, chapter, loadout); }

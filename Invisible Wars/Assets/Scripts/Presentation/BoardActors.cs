@@ -14,6 +14,7 @@ namespace InvisibleWars
         private readonly Dictionary<BasicEnemy, Sprite[]> patrolWalks = new Dictionary<BasicEnemy, Sprite[]>();
         private SpriteRenderer heroImage;
         private Sprite heroIdle;
+        private string brawlerBoardGear;
         private Sprite[] heroWalk;
         private Transform[] spaces;
         private TMP_FontAsset levelFont;
@@ -89,6 +90,18 @@ namespace InvisibleWars
                     frame => CreateSprite(frame, 0.69f)));
             }
 
+            if (chapter == BoardChapter.Abraham)
+            {
+                var sign = CreateSprite(PrototypeArt.ReadTexture("DeceptionSignpost"), .78f);
+                foreach (var space in new[] { BoardSpace.FirstLie, BoardSpace.SecondLie })
+                {
+                    var post = new GameObject("Misleading signpost at " + space).AddComponent<SpriteRenderer>();
+                    post.transform.SetParent(transform, false);
+                    post.sprite = sign;
+                    post.sortingOrder = 4;
+                    post.transform.position = Position(space) + new Vector3(-.28f, .11f, 0);
+                }
+            }
             var (bossArt, markerName) = chapter switch
             {
                 BoardChapter.Jacob => ("BoardCinderHerald", "Sower of Strife Marker"),
@@ -118,7 +131,8 @@ namespace InvisibleWars
         {
             bool rise = effect == "Resurrection";
             string prefix = occupation == HeroOccupation.FutureWarrior ? "Warrior" : PrototypeArt.HeroPrefix(occupation);
-            var poses = rise ? PrototypeArt.ReadFrames(prefix + "Fall", occupation == HeroOccupation.FutureWarrior ? 6 : 4) : null;
+            if (occupation == HeroOccupation.ProdigalSon && brawlerBoardGear != null) prefix = brawlerBoardGear;
+            var poses = rise ? PrototypeArt.ReadFrames(prefix + "Fall", occupation == HeroOccupation.FutureWarrior || brawlerBoardGear != null ? 6 : 4) : null;
             var rising = poses == null ? null : System.Array.ConvertAll(poses, pose => CreateSprite(pose, .85f));
             var layer = new GameObject(effect).AddComponent<SpriteRenderer>();
             layer.transform.SetParent(heroImage.transform, false);
@@ -173,7 +187,7 @@ namespace InvisibleWars
             }
         }
 
-        public void SetOccupation(HeroOccupation occupation)
+        public void SetOccupation(HeroOccupation occupation, string equipment = null)
         {
             if (heroWalk != null)
             {
@@ -181,8 +195,9 @@ namespace InvisibleWars
                 foreach (var frame in heroWalk)
                     ReleaseSprite(frame);
             }
-            string prefix = PrototypeArt.HeroPrefix(occupation);
-            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + "Idle"), .85f);
+            brawlerBoardGear = occupation == HeroOccupation.ProdigalSon && equipment != "LinenWrap" ? equipment : null;
+            string prefix = brawlerBoardGear ?? PrototypeArt.HeroPrefix(occupation);
+            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + (brawlerBoardGear == null ? "Idle" : "Attack_00")), .85f);
             var walk = PrototypeArt.ReadFrames(prefix + "Walk", 6);
             heroWalk = System.Array.ConvertAll(walk, frame => CreateSprite(frame, .85f));
             SetMarkerSprite(heroImage, heroIdle);
@@ -383,6 +398,40 @@ namespace InvisibleWars
             {
                 marker.transform.position = end;
                 SetMarkerSprite(marker, idle);
+            }
+        }
+
+        internal IEnumerator KickAltar(BoardEncounter patrol, BoardCampsite site, bool reduced)
+        {
+            if (!markers.TryGetValue(patrol, out var marker)) yield break;
+            var origin = marker.transform.position;
+            var rotation = marker.transform.localRotation;
+            bool facing = marker.flipX;
+            float side = site.AltarPosition.x >= origin.x ? 1f : -1f;
+            marker.flipX = side > 0;
+            try
+            {
+                for (float t = 0; t < 1f; t += IsPaused ? 0 : Time.unscaledDeltaTime / .75f)
+                {
+                    if (!reduced)
+                    {
+                        float strike = t < .40f ? Mathf.InverseLerp(.15f,.40f,t) : 1f - Mathf.InverseLerp(.40f,.90f,t);
+                        float windup = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .25f));
+                        marker.transform.position = origin + new Vector3(side * (.26f * strike - .09f * windup), .05f * strike, 0);
+                        marker.transform.localRotation = rotation * Quaternion.Euler(0,0,side * (10f * strike - 8f * windup));
+                        if (patrolWalks.TryGetValue(patrol.Enemy, out var walk))
+                            SetMarkerSprite(marker, walk[t < .25f ? 1 : t < .62f ? 3 : 5] ?? enemySprites[patrol.Enemy]);
+                    }
+                    site.ScatterStones(Mathf.InverseLerp(.4f,1f,t), side, reduced);
+                    yield return null;
+                }
+            }
+            finally
+            {
+                marker.transform.position = origin;
+                marker.transform.localRotation = rotation;
+                marker.flipX = facing;
+                SetMarkerSprite(marker, chariot != null ? chariot : enemySprites[patrol.Enemy]);
             }
         }
 

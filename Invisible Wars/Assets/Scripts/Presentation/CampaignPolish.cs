@@ -174,6 +174,7 @@ namespace InvisibleWars
             if (!rewardPanel.activeSelf || rewardNext == null || !gear.CanUpgrade(run.HeroLevel))
                 return;
             gear = gear.Upgrade(weapon, run.HeroLevel);
+            if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             var next = rewardNext;
             CloseReward();
             string name = weapon ? HeroOccupations.WeaponName(occupation) : HeroOccupations.ArmorName(occupation);

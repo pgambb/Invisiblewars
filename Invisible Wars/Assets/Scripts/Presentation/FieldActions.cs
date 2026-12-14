@@ -13,6 +13,11 @@ namespace InvisibleWars
         private TMP_Text fieldActionDetails;
         private Button fieldSearchButton;
         private Button fieldRestButton;
+        private Button prayerButton, fastingButton, altarButton;
+        private enum RecoveryAction { Rest, Prayer, Fast }
+        private bool altarQuestion, altarDefense;
+        private BoardCampsite altarArt;
+        private float altarLossNoticeUntil;
         private Button fieldGearButton;
         private Button fieldCamouflageButton;
         private bool useCampingGear;
@@ -37,32 +42,35 @@ namespace InvisibleWars
             var overlay = AddPanel("Field Actions", screen, Vector2.zero, Vector2.one);
             overlay.GetComponent<Image>().color = new Color32(14, 10, 9, 156);
             fieldActionPanel = overlay.gameObject;
-            var panel = AddPanel("Field Actions Window", overlay, new Vector2(0.23f, 0.22f), new Vector2(0.77f, 0.79f));
+            var panel = AddPanel("Field Actions Window", overlay, new Vector2(0.21f, 0.12f), new Vector2(0.79f, 0.88f));
             RpgUi.Frame(panel, RpgUi.Gold);
             var heading = AddText("Field Actions Heading", panel, new Vector2(0.06f, 0.84f), new Vector2(0.94f, 0.97f));
             heading.text = "Search or Rest";
             heading.color = RpgUi.Gold;
             heading.fontSizeMax = 30f;
-            fieldActionDetails = AddText("Field Action Details", panel, new Vector2(0.07f, 0.50f), new Vector2(0.93f, 0.82f));
+            fieldActionDetails = AddText("Field Action Details", panel, new Vector2(0.07f, 0.58f), new Vector2(0.93f, 0.82f));
             fieldActionDetails.fontSizeMax = 19f;
-            fieldGearButton = AddButton("Camping Gear", panel, 0.07f, 0.48f, ToggleCampingGear, 0.35f, 0.47f);
-            fieldCamouflageButton = AddButton("Camouflage", panel, 0.52f, 0.93f, ToggleCamouflage, 0.35f, 0.47f);
-            fieldSearchButton = AddButton("Search · 4 Faith", panel, 0.07f, 0.48f, SearchField, 0.20f, 0.32f);
-            fieldRestButton = AddButton("Rest", panel, 0.52f, 0.93f, StartFieldRest, 0.20f, 0.32f);
+            fieldGearButton = AddButton("Camping Gear", panel, 0.07f, 0.48f, ToggleCampingGear, 0.46f, 0.56f);
+            fieldCamouflageButton = AddButton("Camouflage", panel, 0.52f, 0.93f, ToggleCamouflage, 0.46f, 0.56f);
+            fieldSearchButton = AddButton("Search · 4 Faith", panel, 0.07f, 0.48f, SearchField, 0.34f, 0.44f);
+            fieldRestButton = AddButton("Rest", panel, 0.52f, 0.93f, StartFieldRest, 0.34f, 0.44f);
             RpgUi.StyleButton(fieldRestButton, primary: true);
-            AddButton("Back", panel, 0.31f, 0.69f, CloseFieldActions, 0.05f, 0.16f);
+            prayerButton = AddButton("Prayer Time · +2 Faith", panel, .07f, .48f, () => StartRecovery(RecoveryAction.Prayer), .22f, .32f);
+            fastingButton = AddButton("Fast · trade 1d4 HP for Faith", panel, .52f, .93f, () => StartRecovery(RecoveryAction.Fast), .22f, .32f);
+            altarButton = AddButton("Build altar", panel, .07f, .70f, StartAltarDay, .07f, .18f);
+            AddButton("Back", panel, .73f, .93f, CloseFieldActions, .07f, .18f);
             fieldActionPanel.SetActive(false);
         }
 
         private void UpdateFieldActions()
         {
             if (fieldActionButton != null)
-                fieldActionButton.gameObject.SetActive(!moving && (run.CanSearch || (run.CanRest && CanBenefitFromRest)));
+                fieldActionButton.gameObject.SetActive(!moving && (run.CanSearch || run.CanRest || CanOfferAltar));
         }
 
         private void OpenFieldActions()
         {
-            if (moving || MenuIsOpen || !boardPanel.activeInHierarchy || !(run.CanSearch || run.CanRest))
+            if (moving || MenuIsOpen || !boardPanel.activeInHierarchy || !(run.CanSearch || run.CanRest || CanOfferAltar))
                 return;
             useCampingGear = false;
             useCamouflage = false;
@@ -94,12 +102,114 @@ namespace InvisibleWars
                 $"Camouflage: {(useCamouflage ? "On" : "Off")} ({treasures.Count(Treasure.Camouflage)})";
             fieldSearchButton.interactable = run.CanSearch && warriorFaith >= BoardRun.SearchFaithCost;
             fieldRestButton.interactable = run.CanRest && CanBenefitFromRest;
+            prayerButton.interactable = run.CanRest && warriorFaith < BoardMaxFaith;
+            fastingButton.interactable = prayerButton.interactable && warriorHealth > 1;
+            altarButton.interactable = CanOfferAltar && warriorFaith >= (run.AltarStages == 0 ? 4 : 1)
+                && AltarQuestionsAvailable();
+            altarButton.GetComponentInChildren<TMP_Text>().text = run.AltarStanding ? "Altar standing" : run.AltarStages > 0
+                ? $"Continue altar · {run.AltarStages * 25}% · 1 Faith" : "Build altar · stone + 4 Faith over 4 days";
             int recovery = useCampingGear ? 2 : 1;
             fieldActionDetails.text =
                 $"Search: {(run.CanSearch ? $"{campaignLoot.SearchChance}% + 1d{(boardEffects.Bane == BoardBane.TangledTrails ? 4 : 8)} · {BoardRun.SearchFaithCost} Faith" : "Already searched here")}\n" +
                 $"Rest: up to {recovery} HP and {recovery} Faith · {run.RestsLeft}/{BoardRun.RestLimit} rests left\n" +
                 (useCamouflage ? "Camouflage keeps patrols in place." : "A patrol can interrupt a rest before you recover.") +
-                "\nEither action adds 1 world Fear.";
+                "\nEach action adds 1 World Fear. Camping Gear improves ordinary rest.";
+        }
+
+        private bool CanOfferAltar => run.CanBuildAltar && (run.AltarStages > 0 || treasures.Count(Treasure.SmoothStone) > 0);
+
+        private bool AltarQuestionsAvailable()
+        {
+            for (int day = run.AltarStages; day < 4; day++)
+                if (BoardQuestionCountAt((QuestionDifficulty)day) == 0) return false;
+            return true;
+        }
+
+        private void StartAltarDay()
+        {
+            if (MenuIsOpen || !fieldActionPanel.activeSelf || !CanOfferAltar) return;
+            bool first = run.AltarStages == 0;
+            if (warriorFaith < (first ? 4 : 1) || !AltarQuestionsAvailable()) return;
+            if (first)
+            {
+                fieldActionPanel.SetActive(false);
+                OpenBoardConfirmation("Build an altar here? Spend David’s Smooth Stone now and 1 Faith each day. Answer four questions from Easy to Very Hard. A wrong answer or leaving early collapses it. Patrols can attack each day.",
+                    () => CommitAltarDay(true), () => { fieldActionPanel.SetActive(true); RefreshFieldActions(); });
+                return;
+            }
+            CommitAltarDay(false);
+        }
+
+        private void CommitAltarDay(bool first)
+        {
+            var question = DrawBoardQuestion((QuestionDifficulty)run.AltarStages);
+            if (question == null) { CloseFieldActions(); ResumeBoard("No unused question remains for this altar stage."); return; }
+            if (first && !treasures.TryConsume(Treasure.SmoothStone)) return;
+            PayBoardFaith(1);
+            run.SpendFieldDay();
+            fieldActionPanel.SetActive(false);
+            altarQuestion = true;
+            OpenQuestion(question);
+        }
+
+        private string RecordAltarAnswer(bool correct)
+        {
+            run.FinishAltarQuestion(correct);
+            return correct ? $"Altar construction {run.AltarStages * 25}%." : "The altar fell. The stone and spent Faith are lost.";
+        }
+
+        private IEnumerator FinishAltarDay()
+        {
+            boardPanel.SetActive(true);
+            moving = true;
+            UpdateControls();
+            if (run.AltarStages > 0)
+            {
+                if (altarArt == null) altarArt = gameObject.AddComponent<BoardCampsite>();
+                yield return altarArt.PlaceAltarStone(hero, run.AltarStages, reduceStoryMotion, () => MenuIsOpen);
+            }
+            SyncAltar();
+            var interruption = run.MoveFieldPatrols(false);
+            yield return PresentPatrolMove();
+            while (MenuIsOpen) yield return null;
+            moving = false;
+            if (interruption != null)
+            {
+                altarDefense = run.AltarStages > 0;
+                restInterception = true;
+                StartBattle(interruption);
+                yield break;
+            }
+            ResumeBoard(run.AltarStanding ? "Altar complete. +4 Faith per square while it stands."
+                : run.AltarStages > 0 ? $"Altar {run.AltarStages * 25}% complete. Choose Search / Rest to continue."
+                : "The altar collapsed.");
+        }
+
+        private IEnumerator PresentPatrolMove()
+        {
+            yield return boardActors.MovePatrols();
+            if (boardEffects.AltarProtection && !run.AltarStanding && altarArt != null &&
+                run.Encounters.At(run.AltarSpace) is BoardEncounter patrol)
+            {
+                message.text = "A patrol kicks over your altar!";
+                yield return boardActors.KickAltar(patrol, altarArt, reduceStoryMotion);
+            }
+            SyncAltar();
+        }
+
+        private void SyncAltar()
+        {
+            if (boardEffects.AltarProtection && !run.AltarStanding)
+                altarLossNoticeUntil = Time.unscaledTime + 6f;
+            boardEffects.AltarProtection = run.AltarStanding;
+            if (run.AltarStages == 0 && altarArt != null) altarArt.ClearAltar();
+        }
+
+        private void ResetAltarPresentation()
+        {
+            altarQuestion = altarDefense = false;
+            altarLossNoticeUntil = 0;
+            if (altarArt != null) altarArt.ClearAltar();
         }
 
         private void ToggleCampingGear()
@@ -128,18 +238,21 @@ namespace InvisibleWars
                 ResumeBoard(summary + " No treasure. Voucher carried forward.");
         }
 
-        private void StartFieldRest()
+        private void StartFieldRest() => StartRecovery(RecoveryAction.Rest);
+
+        private void StartRecovery(RecoveryAction action)
         {
             if (moving || MenuIsOpen || !fieldActionPanel.activeSelf || !run.CanRest || !CanBenefitFromRest)
                 return;
-            bool hasGear = useCampingGear && CanUseCampingGear;
+            if (action != RecoveryAction.Rest && (warriorFaith >= BoardMaxFaith || action == RecoveryAction.Fast && warriorHealth <= 1)) return;
+            bool hasGear = action == RecoveryAction.Rest && useCampingGear && CanUseCampingGear;
             bool camouflaged = useCamouflage && treasures.TryConsume(Treasure.Camouflage);
             fieldActionPanel.SetActive(false);
             boardPanel.SetActive(true);
-            StartCoroutine(RestInField(hasGear, camouflaged));
+            StartCoroutine(RestInField(hasGear, camouflaged, action));
         }
 
-        private IEnumerator RestInField(bool hasGear, bool camouflaged)
+        private IEnumerator RestInField(bool hasGear, bool camouflaged, RecoveryAction action)
         {
             moving = true;
             UpdateControls();
@@ -166,7 +279,7 @@ namespace InvisibleWars
             if (started && !camouflaged)
             {
                 message.text = "Patrols are moving...";
-                yield return boardActors.MovePatrols();
+                yield return PresentPatrolMove();
             }
             if (hasGear)
             {
@@ -189,6 +302,17 @@ namespace InvisibleWars
                 yield break;
             }
 
+            if (action != RecoveryAction.Rest)
+            {
+                int amount = action == RecoveryAction.Prayer ? 2 : Mathf.Min(Random.Range(1, 5), warriorHealth - 1);
+                amount = Mathf.Min(amount, BoardMaxFaith - warriorFaith);
+                if (action == RecoveryAction.Fast) warriorHealth -= amount;
+                warriorFaith += amount;
+                ResumeBoard(action == RecoveryAction.Prayer ? $"Prayer restored {amount} Faith."
+                    : $"Fasting exchanged {amount} HP for {amount} Faith.");
+                PlayItemRecovery(0, amount);
+                yield break;
+            }
             if (hasGear)
                 run.UseCampingGear();
             int recovery = hasGear ? 2 : 1;

@@ -148,6 +148,9 @@ for v in range(4):
         for obj in pieces:obj.hide_render=obj.hide_viewport=not visible
     cloak.data.materials[0]=teal if reinforced else original
     scene.frame_set(1)
+    if v:
+        for i in range(6): art.render(scene,f"{prefix}Walk_{i:02}",starts["Walk"]+i)
+    if "--board-upgrades-only" in sys.argv: continue
     if not v:
         bpy.context.preferences.filepaths.save_version=0
         art.save("ProdigalBrawler")
@@ -171,4 +174,5 @@ for v in range(4):
                 pos=world_to_camera_view(scene,scene.camera,point)
                 assert 0<pos.x<1 and 0<pos.y<1
                 marks.append(dict(clip=prefix+clip,x=pos.x,y=pos.y))
-(art.UNITY/"BrawlerContacts.json").write_text(json.dumps({"attacks":marks},indent=2)+"\n")
+if "--board-upgrades-only" not in sys.argv:
+    (art.UNITY/"BrawlerContacts.json").write_text(json.dumps({"attacks":marks},indent=2)+"\n")

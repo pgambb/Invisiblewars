@@ -165,7 +165,7 @@ namespace InvisibleWars
 
         private void TryEscape(bool useShoes)
         {
-            if (MenuIsOpen || ItemRollInProgress || !enemyIntroPanel.activeSelf || activeEncounter == null || battle == null)
+            if (altarDefense || MenuIsOpen || ItemRollInProgress || !enemyIntroPanel.activeSelf || activeEncounter == null || battle == null)
                 return;
             var route = run.EscapeRoute();
             if (route.Count == 0)
@@ -191,10 +191,12 @@ namespace InvisibleWars
             foreach (var next in route)
             {
                 run.EscapeStep(next);
+                SyncAltar();
                 if(race!=null){race.hero=(int)next;wildMap.SetVerticesDirty();}
                 yield return boardActors.MoveHero(spaces[(int)next].position);
                 boardPath.SetRoute(next, false, -1);
                 ShowLocation(next);
+                PlayItemRecovery(0, RecoverAltarFaith());
             }
             moving = false;
             if(race!=null)FinishWildEncounter($"{name} took you past the encounter.");

@@ -59,13 +59,18 @@ namespace InvisibleWars
         public IReadOnlyList<BoardEncounter> All => encounters;
         internal IEnumerable<BoardSpace> Traps => traps;
         internal Dictionary<BoardEncounter, List<BoardSpace>> ChariotMoves { get; } = new();
-        internal void MoveChariots(BoardSpace hero)
+        private const int AltarSearchChance = 15;
+
+        internal void MoveChariots(BoardSpace hero) => MoveChariotsOnLoop(hero, null);
+
+        internal void MoveChariotsOnLoop(BoardSpace hero, BoardSpace? altar)
         {
             ChariotMoves.Clear();
             if (ExodusRoute.Protected(hero)) return;
             FillPatrolVacancies(hero, Array.Empty<BoardSpace>());
             var loop = ExodusRoute.Loop;
             var distances = ExodusRoute.DistancesFrom(hero);
+            bool seekAltar = altar.HasValue && random.Next(100) < AltarSearchChance;
             foreach (var patrol in encounters)
             {
                 if (patrol.Defeated || !patrol.IsPatrol) continue;
@@ -78,13 +83,21 @@ namespace InvisibleWars
                     ? (forward < back ? 1 : -1) : (random.Next(2) == 0 ? 1 : -1);
                 var route = new List<BoardSpace>();
                 int steps = random.Next(2, 6);
+                if (seekAltar && distances[(int)patrol.Space] > 8)
+                {
+                    for (int reach = 1; reach <= steps; reach++)
+                    {
+                        if (loop[Index(at + reach)] == altar) { direction = 1; break; }
+                        if (loop[Index(at - reach)] == altar) { direction = -1; break; }
+                    }
+                }
                 for (int step = 1; step <= steps; step++)
                 {
                     var next = loop[Index(at + step * direction)];
                     var occupant = At(next);
                     if (occupant != null) break;
                     route.Add(next);
-                    if (next == hero) break;
+                    if (next == hero || seekAltar && next == altar) break;
                 }
                 if (route.Count == 0) continue;
                 patrol.MoveTo(route[^1]);
@@ -230,7 +243,7 @@ namespace InvisibleWars
         public BoardEncounter At(BoardSpace space) =>
             encounters.Find(encounter => !encounter.Defeated && encounter.Space == space);
 
-        internal void AdvancePatrols(BoardSpace hero, IEnumerable<BoardSpace> trail, bool allowInterception = false)
+        internal void AdvancePatrols(BoardSpace hero, IEnumerable<BoardSpace> trail, bool allowInterception = false, BoardSpace? altar = null)
         {
             FillPatrolVacancies(hero, trail);
             var occupied = new HashSet<BoardSpace> { BoardSpace.Boss };
@@ -259,6 +272,8 @@ namespace InvisibleWars
                     available.Add(space);
             }
 
+            // One search roll per patrol phase keeps large patrol groups from multiplying the bonus.
+            bool seekAltar = altar.HasValue && available.Contains(altar.Value) && random.Next(100) < AltarSearchChance;
             foreach (var encounter in encounters)
             {
                 if (!encounter.IsPatrol || encounter.Defeated)
@@ -266,9 +281,10 @@ namespace InvisibleWars
                 if (available.Count == 0)
                     break;
 
-                int index = random.Next(available.Count);
+                int index = seekAltar ? available.IndexOf(altar.Value) : random.Next(available.Count);
+                seekAltar = false;
                 var target = available[index];
-                if (target != hero && CanSetTrap(encounter.Enemy, target) && random.Next(100) < TrapChance(encounter.Level))
+                if (target != altar && target != hero && CanSetTrap(encounter.Enemy, target) && random.Next(100) < TrapChance(encounter.Level))
                 {
                     traps.Add(target);
                     encounter.Defeat();

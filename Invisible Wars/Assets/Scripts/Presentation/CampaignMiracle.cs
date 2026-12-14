@@ -130,7 +130,8 @@ namespace InvisibleWars
             OpenNotice("This is my child in whom I am well pleased.", () =>
             {
                 moving = false;
-                if (boss) StartBattle(null);
+                if (altarDefense && run.Encounters.At(run.Position) is BoardEncounter patrol) StartBattle(patrol);
+                else if (boss) StartBattle(null);
                 else ResumeBoard($"You stand again with {warriorHealth} HP.");
             });
         }

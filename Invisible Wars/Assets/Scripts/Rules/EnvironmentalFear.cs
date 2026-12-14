@@ -10,7 +10,9 @@ namespace InvisibleWars
     {
         private bool activated;
         private int steps;
-        public BoardBane Bane { get; private set; }
+        private BoardBane storedBane;
+        public bool AltarProtection { get; set; }
+        public BoardBane Bane => AltarProtection ? BoardBane.None : storedBane;
         public BoardBoon Boon { get; private set; }
         public int Chance(int fear) => Bane != BoardBane.None ? 0 :
             Math.Min(100, (activated ? 5 : 25) + 2 * Math.Max(0, fear - 14));
@@ -40,7 +42,7 @@ namespace InvisibleWars
 
         public void Apply(BoardBane bane)
         {
-            Bane = bane;
+            storedBane = bane;
             Boon = BoardBoon.None;
             activated = true;
             steps = 0;
@@ -48,7 +50,7 @@ namespace InvisibleWars
 
         public void ReplaceWith(BoardBoon boon)
         {
-            Bane = BoardBane.None;
+            storedBane = BoardBane.None;
             Boon = boon;
             steps = 0;
         }
@@ -57,13 +59,14 @@ namespace InvisibleWars
         {
             if (Bane == BoardBane.None)
                 return false;
-            Bane = BoardBane.None;
+            storedBane = BoardBane.None;
             steps = 0;
             return true;
         }
 
         public bool Advance()
         {
+            if (AltarProtection && storedBane != BoardBane.None) return false;
             steps++;
             int interval = Bane is BoardBane.PoisonCloud or BoardBane.Doubt ? 6 :
                 Boon == BoardBoon.BuddingRod ? 4 : 1;

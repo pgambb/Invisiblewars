@@ -227,3 +227,9 @@ The Scripture column records the source or inspiration. The item rules and weigh
 - Start with a small batch of new normal items and treasures. Review fatal-hit prevention, recovered consumables, free purchases and extra capacity together because they interact with existing costs and limits.
 
 See [Equipment, Enemy Health, and Levels 5–10](Equipment_and_Progression.md) for encounter length and gear proposals.
+
+## Future review of map item animations
+
+Review each item the player can use on the board. Decide whether an animation would help the player recognize the item or understand its effect. Record which items warrant a distinct animation, which could share one, and which already give enough feedback.
+
+For **Bread from the Ravens**, ravens could fly in and drop bread into the hero's hands as the HP recovery appears.

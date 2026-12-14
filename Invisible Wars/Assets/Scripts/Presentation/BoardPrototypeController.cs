@@ -234,7 +234,7 @@ namespace InvisibleWars
             boardPath.Initialize(spaces, chapter);
             boardActors = gameObject.AddComponent<BoardActors>();
             boardActors.Initialize(hero, spaces, font, chapter, () => MenuIsOpen, () => reduceStoryMotion);
-            boardActors.SetOccupation(occupation);
+            boardActors.SetOccupation(occupation, EquippedCombatClip);
             ResetBoard();
             if (!loaded && chapter == BoardChapter.Wilderness)
                 SaveBoardStart();
@@ -334,7 +334,7 @@ namespace InvisibleWars
                 note += $"With +{bonus}, move {result} spaces. ";
             yield return prototypeArt.RollDice(first, second, reduceStoryMotion, () => message.text = note.TrimEnd(),
                 heldSeconds);
-            yield return boardActors.MovePatrols();
+            yield return PresentPatrolMove();
             if (chapter == BoardChapter.Moses)
             {
                 var chariot = run.Encounters.At(run.Position);
@@ -409,6 +409,7 @@ namespace InvisibleWars
 
             while (run.TryStep(out BoardSpace destination, mosesArmed))
             {
+                SyncAltar();
                 yield return boardActors.MoveHero(spaces[(int)destination].position);
                 boardPath.SetRoute(destination, false, -1);
                 while (MenuIsOpen) yield return null;
@@ -559,6 +560,7 @@ namespace InvisibleWars
             treasures = chapterEntry?.Inventory.Copy() ?? new TreasureInventory();
             treasures.Configure(run.HeroLevel, occupation);
             gear = chapterEntry?.Gear ?? default(HeroGear).WithLoadout(gear.Loadout);
+            if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             firstAdvancedSkill = chapterEntry?.FirstAdvancedSkill ?? AdvancedSkill.None;
             spiritGift = chapterEntry?.SpiritGift ?? SpiritGift.None;
             locationLabel.text = string.Empty;
@@ -895,7 +897,7 @@ namespace InvisibleWars
             warriorFaith = heroClass == HeroOccupation.ProdigalSon ? 1 : 0;
             warriorHealth = HeroOccupations.MaxHealth(occupation);
             campaignLoot = new CampaignLoot(occupation, campaignLoot.Progress);
-            boardActors.SetOccupation(occupation);
+            boardActors.SetOccupation(occupation, EquippedCombatClip);
             message.text = "Roll the die to begin.";
             occupationBackdrop.SetActive(false);
             UpdateControls();
@@ -1010,6 +1012,7 @@ namespace InvisibleWars
             questionHeading.text = innStay != null
                 ? $"{(healingScroll ? "Healing scroll" : betweenBoards ? "Waystation" : chapter == BoardChapter.Noah ? "Supply shelter" : "Inn")} {innStay.Answered + 1}/{InnStay.QuestionCount}  ·  {difficulty}"
                 : $"Attack question  ·  {difficulty}";
+            if (altarQuestion) questionHeading.text = $"Building the altar · Day {run.AltarStages + 1}/4 · {difficulty}";
             if (InMosesQuiz)
                 questionHeading.text = MosesQuestionTitle + "  |  " + difficulty;
             if (terrainProvision.HasValue)
@@ -1308,7 +1311,7 @@ namespace InvisibleWars
             else
                 questionPoints.text = "<b>0</b> pts";
             trapCorrect = trapQuestion != null && attempt.IsCorrect;
-            string effect = terrainProvision.HasValue ? ResolveTerrainAnswer(terrainProvision.Value, attempt.IsCorrect)
+            string effect = altarQuestion ? RecordAltarAnswer(attempt.IsCorrect) : terrainProvision.HasValue ? ResolveTerrainAnswer(terrainProvision.Value, attempt.IsCorrect)
                 : trapQuestion != null ? string.Empty
                 : InMosesQuiz ? ResolveMosesQuestion(attempt.IsCorrect)
                 : innStay != null ? ResolveInnQuestion(attempt.IsCorrect) : ResolveBattleQuestion(attempt.IsCorrect);
@@ -1441,6 +1444,12 @@ namespace InvisibleWars
             trivia = null;
             activeQuestion = null;
             questionPanel.SetActive(false);
+            if (altarQuestion)
+            {
+                altarQuestion = false;
+                StartCoroutine(FinishAltarDay());
+                return;
+            }
             if (terrainProvision.HasValue)
             {
                 terrainProvision = null;
@@ -1520,6 +1529,7 @@ namespace InvisibleWars
 
         private void LeaveRegularEncounter()
         {
+            altarDefense = false;
             warriorHealth = battle.WarriorHealth;
             warriorFaith = battle.Faith;
             boardPoison &= battle.Poisoned;
@@ -1821,10 +1831,10 @@ namespace InvisibleWars
             if (race != null && isBoss) enemyTaunt.text = "After forty years, do you still trust the One who led you?";
             if (encounter?.IsPatrol == true)
                 enemyTaunt.text = (foundDuringRest
-                    ? "A patrol found you before you could recover. The rest attempt was spent."
+                    ? altarDefense ? "A patrol found the altar. Defeat it to hold this ground." : "A patrol found you before you could recover. The rest attempt was spent."
                     : "A roaming enemy blocks your path. Your roll ends here.") + "\n\n" + enemyTaunt.text;
-            safePassageButton.gameObject.SetActive(!isBoss && treasures.Count(Treasure.SafePassage) > 0);
-            UpdateEscapeChoices(!isBoss);
+            safePassageButton.gameObject.SetActive(!altarDefense && !isBoss && treasures.Count(Treasure.SafePassage) > 0);
+            UpdateEscapeChoices(!altarDefense && !isBoss);
             aaronIntroButton.gameObject.SetActive(!isBoss && treasures.Count(Treasure.AaronSerpentRod) > 0 && warriorFaith >= 6);
             enemyPortrait.texture = race != null && encounter != null ? PrototypeArt.ReadTexture(WildRunnerArt(encounter.Enemy)) : Resources.Load<Texture2D>(intro.portrait);
             if (enemyPortrait.texture != null)
@@ -1848,7 +1858,7 @@ namespace InvisibleWars
 
         private void UseSafePassage()
         {
-            if (ItemRollInProgress || !enemyIntroPanel.activeSelf || battle == null || battle.IsBoss ||
+            if (altarDefense || ItemRollInProgress || !enemyIntroPanel.activeSelf || battle == null || battle.IsBoss ||
                 !treasures.TryConsume(Treasure.SafePassage))
                 return;
             enemyIntroPanel.SetActive(false);

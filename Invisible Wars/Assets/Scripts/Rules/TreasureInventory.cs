@@ -223,12 +223,12 @@ namespace InvisibleWars
 
         public static string UseLocation(Treasure item) => item switch
         {
-            Treasure.JordanStone or Treasure.TravelersCloak or Treasure.AlabasterBox or Treasure.PrayerCloth
+            Treasure.SmoothStone or Treasure.JordanStone or Treasure.TravelersCloak or Treasure.AlabasterBox or Treasure.PrayerCloth
                 or Treasure.BrassSerpent or Treasure.PaulHandkerchief => "Map or battle",
             Treasure.SafePassage or Treasure.AaronSerpentRod or Treasure.FishingNet or Treasure.RunningShoes => "Before battle",
             Treasure.CampingGear or Treasure.Camouflage => "During a map rest",
             Treasure.FishCoin => "Inn only",
-            Treasure.BronzeSerpent or Treasure.OilAndWine or Treasure.MannaJar or Treasure.SmoothStone
+            Treasure.BronzeSerpent or Treasure.OilAndWine or Treasure.MannaJar
                 or Treasure.HedgeOfProtection or Treasure.LampOil or Treasure.ScribesBookmark or Treasure.FigPoultice
                 or Treasure.SeamlessCoat or Treasure.JosephCoat or Treasure.ElijahGirdle or Treasure.GoliathSword
                 or Treasure.PiercingSpear or Treasure.ScarletCord or Treasure.PaulApron => "Battle only",
@@ -241,7 +241,7 @@ namespace InvisibleWars
             Treasure.JordanStone => "Clear difficulty locks or automatically prevent one trail deception",
             Treasure.OilAndWine => "Recover 3 HP",
             Treasure.MannaJar => "Recover 2 Faith",
-            Treasure.SmoothStone => "+2 damage on next correct answer",
+            Treasure.SmoothStone => "Use in combat for +2 damage on the next correct answer, or spend at an empty rest space to build an altar",
             Treasure.HealingScroll => "Before moving, answer one question at each difficulty. Each correct answer restores 1 HP",
             Treasure.HedgeOfProtection => "Block 1 HP on your next miss",
             Treasure.SafePassage => "Skip one regular encounter",

@@ -166,17 +166,24 @@ namespace InvisibleWars
             int penalty = Random.Range(1, 7);
             message.text = $"A lie sent you down the wrong path. Roll to see how far you retrace.";
             boardActors.SetConfusion(true, reduceStoryMotion);
-            int retraced;
+            int retraced = 0;
+            BoardEncounter encounter = null;
             try
             {
                 yield return prototypeArt.RollDie(penalty);
-                var retreat = run.Retrace(penalty);
-                retraced = retreat.Count;
-                foreach (var step in retreat)
+                run.MovePatrols(freezeNextPatrols, false);
+                freezeNextPatrols = false;
+                yield return PresentPatrolMove();
+                while (retraced < penalty && run.TryRetraceStep(out var step))
                 {
+                    SyncAltar();
                     yield return boardActors.MoveHero(spaces[(int)step].position);
                     boardPath.SetRoute(step, false, -1);
                     ShowLocation(step);
+                    PlayItemRecovery(0, RecoverAltarFaith());
+                    retraced++;
+                    encounter = run.Encounters.At(step);
+                    if (encounter != null) break;
                 }
             }
             finally
@@ -185,6 +192,12 @@ namespace InvisibleWars
                     boardActors.SetConfusion(false);
             }
             moving = false;
+            if (encounter != null)
+            {
+                run.FinishMovement();
+                StartBattle(encounter);
+                yield break;
+            }
             ResumeBoard($"Deceived · went back {retraced} {(retraced == 1 ? "space" : "spaces")}.");
         }
 
