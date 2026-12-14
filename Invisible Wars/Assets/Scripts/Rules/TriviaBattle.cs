@@ -443,6 +443,7 @@ namespace InvisibleWars
             LastEnemyStunRoll = 0;
             LastAdvancedEffect = null;
             ActivatedAdvancedSkill = AdvancedSkill.None;
+            LastImprovisedItem = correct && committedAdvanced == AdvancedSkill.ImprovisedWeapon ? committedItem : null;
             LastGiftHealing = LastMiracleDamage = LastFearCost = 0;
             LastFaithStolen = 0;
             if (scanActive && scanPrepaid == 0 && Faith == 0)

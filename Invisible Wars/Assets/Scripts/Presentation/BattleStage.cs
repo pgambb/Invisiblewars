@@ -57,8 +57,8 @@ namespace InvisibleWars
         private Texture2D heroIdle;
         private Texture2D enemyIdle;
         private bool enemyIsRanged;
-        private CampaignAttackContact attackContact, swordTip, shieldFace;
-        private static readonly AttackFrameTiming KnightCut = new(430,0,65,80,100,95,90,72,105,85,100,85);
+        private CampaignAttackContact attackContact, weaponTip, shieldFace;
+        private static readonly AttackFrameTiming EquipmentSwing = new(430,0,65,80,100,95,90,72,105,85,100,85);
         private AttackFrameTiming? equippedStrike;
         private static readonly AttackFrameTiming HewerChop = new(405, 0, 65, 85, 120, 75, 60, 65, 85, 85, 90, 55);
         private static readonly AttackFrameTiming MalletBlow = new(550, 0, 75, 105, 130, 170, 70, 80, 105, 110, 95, 85);
@@ -119,6 +119,11 @@ namespace InvisibleWars
             enemyFrame = (RectTransform)enemy.transform.parent;
             // Blender's source sprites face screen-left. The hero stands on the left side.
             hero.uvRect = new Rect(1f, 0f, -1f, 1f);
+            tossedItem = new GameObject("Improvised weapon",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+            tossedItem.transform.SetParent(cardsRect,false);
+            tossedItem.raycastTarget = false;
+            tossedItem.rectTransform.sizeDelta = new Vector2(36,36);
+            tossedItem.gameObject.SetActive(false);
             CreatePowerUpArt();
             CreateStatusArt();
             CreateTechniqueArt(cardsRect);
@@ -179,20 +184,31 @@ namespace InvisibleWars
             _ => "WildernessGlade"
         };
 
-        internal void EquipKnight(string clip)
+        private Texture2D[] throwFrames;
+        private CampaignAttackContact[] throwingHand;
+        private RawImage tossedItem;
+
+        internal void EquipCombatGear(string clip)
         {
+            if (heroOccupation == HeroOccupation.Archaeologist)
+            {
+                throwFrames = PrototypeArt.ReadFrames(clip + "Throw",10);
+                throwingHand = new CampaignAttackContact[throwFrames.Length];
+                for (int i = 0; i < throwingHand.Length; i++)
+                    throwingHand[i] = CampaignAttackContact.Find(clip + "Throw" + i);
+            }
             heroSwing = PrototypeArt.ReadFrames(clip + "Attack", 10);
             heroHit = PrototypeArt.ReadFrames(clip + "Hit", 3);
             heroShield = PrototypeArt.ReadFrames(clip + "Guard", 7);
             heroFall = PrototypeArt.ReadFrames(clip + "Fall", 6);
-            swordTip = CampaignAttackContact.Find(clip + "Attack");
+            weaponTip = CampaignAttackContact.Find(clip + "Attack");
             shieldFace = CampaignAttackContact.Find(clip + "Guard");
             heroIdle = heroShield[0];
             if (!striking) hero.texture = heroIdle;
         }
 
         public void Show(BoardSpace space, HeroOccupation occupation, BasicEnemy? enemyType,
-            BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string knightClip = null)
+            BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string equipmentClip = null)
         {
             heroOccupation = occupation;
             opponent = enemyType;
@@ -208,7 +224,6 @@ namespace InvisibleWars
             string attackClip;
             captorGuard=null;
             guardStarted=-1f;
-            bool warrior = occupation == HeroOccupation.FutureWarrior;
             ally.gameObject.SetActive(false);
             if (occupation == HeroOccupation.ProdigalSon && callSignal == null)
             {
@@ -218,8 +233,8 @@ namespace InvisibleWars
                 teamHeroSlash = PrototypeArt.ReadFrames("TeamHeroSlash", 8);
             }
             string prefix = PrototypeArt.HeroPrefix(occupation);
-            if (warrior)
-                EquipKnight(knightClip ?? (weaponRank > 0 ? "KnightTempered" : "KnightBlade"));
+            if (occupation is HeroOccupation.Archaeologist or HeroOccupation.FutureWarrior)
+                EquipCombatGear(equipmentClip ?? default(EquipmentLoadout).Clip(weaponRank, 0, occupation));
             else
             {
                 heroSwing = PrototypeArt.ReadFrames(prefix + "Swing", 4);
@@ -227,7 +242,7 @@ namespace InvisibleWars
                 heroShield = PrototypeArt.ReadFrames(prefix + "Guard", 3);
                 heroFall = PrototypeArt.ReadFrames(prefix + "Fall", 4);
                 heroIdle = PrototypeArt.ReadTexture(prefix + "Idle");
-                swordTip = shieldFace = null;
+                weaponTip = shieldFace = null;
             }
             if (chapter == BoardChapter.Moses)
             {
@@ -313,6 +328,7 @@ namespace InvisibleWars
 
         internal void ResetInterruptedPlayback()
         {
+            tossedItem.gameObject.SetActive(false);
             attackJuice.CancelPresentation();
             striking = false;
             ResetIdlePose();
@@ -329,6 +345,7 @@ namespace InvisibleWars
         public void Hide()
         {
             ClearScanLock();
+            tossedItem.gameObject.SetActive(false);
             attackJuice.CancelPresentation();
             striking = false;
             ResetIdlePose();
@@ -668,7 +685,7 @@ namespace InvisibleWars
 
         public IEnumerator Strike(bool playerAttacks, bool blocked, bool defeated, Action onImpact,
             FearSpecial special = FearSpecial.None, CombatTechnique technique = CombatTechnique.None, int multiplier = 1,
-            bool allyResponds = false, bool reduced = false, int teamSize = 0)
+            bool allyResponds = false, bool reduced = false, int teamSize = 0, Treasure? improvisedItem = null)
         {
             striking = true;
             ResetIdlePose();
@@ -734,7 +751,14 @@ namespace InvisibleWars
             }
             var attacker = playerAttacks ? hero : enemy;
             var defender = playerAttacks ? enemy : hero;
-            var attacks = playerAttacks ? heroSwing : enemySwing;
+            bool throwing = playerAttacks && heroOccupation == HeroOccupation.Archaeologist && improvisedItem.HasValue;
+            var attacks = throwing ? throwFrames : playerAttacks ? heroSwing : enemySwing;
+            if (throwing)
+            {
+                tossedItem.texture = PrototypeArt.ReadTexture("Improvised" + ImprovisedProp(improvisedItem.Value));
+                tossedItem.transform.SetAsLastSibling();
+                tossedItem.gameObject.SetActive(true);
+            }
             var hits = playerAttacks ? enemyHit : heroHit;
             var target = (RectTransform)defender.transform.parent;
             Vector2 targetRest = target.anchoredPosition;
@@ -745,8 +769,8 @@ namespace InvisibleWars
                 or FearSpecial.FallingDebris or FearSpecial.CinderHaste or FearSpecial.PitchMark or FearSpecial.EmberBrand);
             bool fire = technique == CombatTechnique.CallFireDown;
             bool doubleStrike = technique == CombatTechnique.DoubleStrike;
-            bool knightAttack = playerAttacks && swordTip != null && !fire;
-            AttackFrameTiming timing = playerAttacks ? (knightAttack ? KnightCut : AttackFrameTiming.ForHero(heroOccupation))
+            bool heroContactAttack = playerAttacks && weaponTip != null && !fire && !throwing;
+            AttackFrameTiming timing = playerAttacks ? (heroContactAttack || throwing ? EquipmentSwing : AttackFrameTiming.ForHero(heroOccupation))
                 : equippedStrike ?? attackContact?.Timing ?? AttackFrameTiming.ForEnemy(opponent, activeChapter);
             float impactDelay = fire ? Mathf.Max(0f, 0.65f - timing.Impact)
                 : hasHazard ? Mathf.Max(0f, 0.29f - timing.Impact) : 0f;
@@ -756,12 +780,12 @@ namespace InvisibleWars
             float swingSeconds = Mathf.Max(impactTime + recovery, impactTime + 0.24f);
             float release = ranged ? timing.Release : Mathf.Max(0f, impactTime - 0.055f);
             float attackCueTime = casting ? impactTime : doubleStrike ? timing.Impact - 0.055f : release;
-            float distance = fire || casting ? 0f : ranged || hasHazard ? 8f
+            float distance = fire || casting || throwing ? 0f : ranged || hasHazard ? 8f
                 : playerAttacks && heroOccupation == HeroOccupation.Archaeologist ? 18f : 36f;
             var movingFrame = attacker.transform.parent;
             Canvas.ForceUpdateCanvases();
             attackJuice.Begin(movingFrame, defender.transform, cards.transform, uiTarget: defender);
-            bool contactAttack = knightAttack || (!playerAttacks && !ranged && (equippedStrike.HasValue || attackContact != null && !hasHazard));
+            bool contactAttack = heroContactAttack || (!playerAttacks && !ranged && (equippedStrike.HasValue || attackContact != null && !hasHazard));
             bool knightBlock = !playerAttacks && blocked && shieldFace != null;
             Vector3 aim = knightBlock ? shieldFace.WorldPoint(hero.rectTransform,true)
                 : defender.rectTransform.TransformPoint(Vector3.up * (defender.rectTransform.rect.height * .045f));
@@ -770,10 +794,10 @@ namespace InvisibleWars
             if (contactAttack && !reduced)
             {
                 var parent = movingFrame.parent;
-                var tip = knightAttack ? swordTip : attackContact;
+                var tip = heroContactAttack ? weaponTip : attackContact;
                 if (tip != null)
                 {
-                    meleeTravel = parent.InverseTransformVector(aim - tip.WorldPoint(attacker.rectTransform,knightAttack));
+                    meleeTravel = parent.InverseTransformVector(aim - tip.WorldPoint(attacker.rectTransform,heroContactAttack));
                     meleeTravel.z = 0;
                 }
                 else
@@ -797,7 +821,7 @@ namespace InvisibleWars
                 if (contactAttack)
                 {
                     float approach = elapsed <= impactTime
-                        ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(knightAttack || opponent == BasicEnemy.RopeCutter ? .025f : .12f, knightAttack ? timing.Impact : impactTime, elapsed))
+                        ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(heroContactAttack || opponent == BasicEnemy.RopeCutter ? .025f : .12f, heroContactAttack ? timing.Impact : impactTime, elapsed))
                         : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(impactTime + .08f, swingSeconds, elapsed));
                     movingFrame.localPosition = swingOrigin + meleeTravel * approach;
                 }
@@ -809,7 +833,16 @@ namespace InvisibleWars
                 Texture2D idle = playerAttacks ? heroIdle : enemyIdle;
                 attacker.texture = artTime < timing.Duration && attacks is { Length: > 0 }
                     ? attacks[Mathf.Min(timing.Frame(artTime), attacks.Length - 1)] ?? idle : idle;
-                if (knightAttack && !impactShown && elapsed >= impactTime)
+                if (throwing && !impactShown)
+                {
+                    int frame = Mathf.Min(9,timing.Frame(Mathf.Min(artTime,timing.Duration-.001f)));
+                    Vector3 hand = throwingHand[Mathf.Min(frame,3)].WorldPoint(hero.rectTransform,true);
+                    float flight = Mathf.InverseLerp(.245f,impactTime,elapsed);
+                    tossedItem.rectTransform.position = Vector3.Lerp(hand,aim,flight)
+                        + hero.rectTransform.TransformVector(Vector3.up * (reduced ? 0 : 32*Mathf.Sin(Mathf.PI*flight)));
+                    tossedItem.rectTransform.localRotation = Quaternion.Euler(0,0,reduced ? 0 : -190*flight);
+                }
+                if (heroContactAttack && !impactShown && elapsed >= impactTime)
                 {
                     attacker.texture = attacks[5];
                     movingFrame.localPosition = swingOrigin + meleeTravel;
@@ -855,7 +888,7 @@ namespace InvisibleWars
                 if (doubleStrike && !firstStrikeShown && elapsed >= timing.Impact)
                 {
                     firstStrikeShown = true;
-                    if (knightAttack)
+                    if (heroContactAttack)
                     {
                         movingFrame.localPosition = swingOrigin + meleeTravel;
                         attacker.texture = attacks[5];
@@ -875,6 +908,7 @@ namespace InvisibleWars
                     if (!impactShown)
                     {
                         impactShown = true;
+                        if (throwing) tossedItem.gameObject.SetActive(false);
                         projectile.gameObject.SetActive(false);
                         if (casting)
                             ShowLightning(attacker.rectTransform, defender.rectTransform);
@@ -928,6 +962,7 @@ namespace InvisibleWars
                 yield return attackJuice.Impact(ImpactTint(technique, blocked, casting, special), 4f, 6f, flash: !blocked);
             }
 
+            tossedItem.gameObject.SetActive(false);
             attackJuice.FinishMotion();
             sound.StopAttack();
             techniqueEffects.gameObject.SetActive(false);
@@ -1066,6 +1101,23 @@ namespace InvisibleWars
 
             fighter.gameObject.SetActive(false);
         }
+
+        private static string ImprovisedProp(Treasure item) => item switch
+        {
+            Treasure.SmoothStone or Treasure.JordanStone => "Stone",
+            Treasure.LampOil or Treasure.ElishaOil or Treasure.ElijahWater or Treasure.OilAndWine => "Bottle",
+            Treasure.CanaWaterpot or Treasure.MannaJar => "Jar",
+            Treasure.HearthCake or Treasure.CakeAndWater or Treasure.RavensBread or Treasure.FiveLoaves => "Loaf",
+            Treasure.HealingScroll or Treasure.SafePassage => "Scroll",
+            Treasure.ScribesBookmark => "Bookmark",
+            Treasure.OliveLeaf or Treasure.HedgeOfProtection => "Leaf",
+            Treasure.HemToken or Treasure.Camouflage => "Cloth",
+            Treasure.FishCoin => "Coin",
+            Treasure.ScarletCord => "Cord",
+            Treasure.FishingNet => "Net",
+            Treasure.BronzeSerpent => "Serpent",
+            _ => "Pouch"
+        };
 
         private Texture2D KnightGuardPose(float elapsed, float impact, float release)
         {

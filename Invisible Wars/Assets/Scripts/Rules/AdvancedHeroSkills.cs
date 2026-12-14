@@ -70,6 +70,8 @@ namespace InvisibleWars
         private bool scanAttempted, scanActive, faultLine, deliverance;
         private int scanPrepaid, scanBonus, scanStreak, riposte, crossTiers;
         private AdvancedSkill committedAdvanced;
+        private Treasure committedItem;
+        internal Treasure? LastImprovisedItem { get; private set; }
 
         private readonly System.Collections.Generic.HashSet<AdvancedSkill> advancedUsed = new();
         internal Func<Treasure, bool> ConsumeImprovisedItem { get; set; }
@@ -153,6 +155,7 @@ namespace InvisibleWars
             else
             {
                 if (skill == AdvancedSkill.ImprovisedWeapon && ConsumeImprovisedItem?.Invoke(item) != true) return false;
+                if (skill == AdvancedSkill.ImprovisedWeapon) committedItem = item;
                 advancedUsed.Add(skill);
                 committedAdvanced = skill;
 

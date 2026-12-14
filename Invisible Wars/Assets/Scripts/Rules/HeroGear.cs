@@ -1,7 +1,7 @@
 ﻿namespace InvisibleWars
 {
     [System.Serializable]
-    internal struct KnightLoadout
+    internal struct EquipmentLoadout
     {
         // Zero follows the campaign upgrade. Explicit selections persist across upgrades.
         public int sword, chest;
@@ -9,7 +9,10 @@
 
         internal bool Tempered(int rank) => sword == 2 || (sword == 0 && rank > 0);
         internal bool Bronze(int rank) => chest == 2 || (chest == 0 && rank > 0);
-        internal string Clip(int weaponRank, int armorRank) =>
+        internal string Clip(int weaponRank, int armorRank, HeroOccupation hero = HeroOccupation.FutureWarrior) =>
+            hero == HeroOccupation.Archaeologist
+            ? (Tempered(weaponRank) ? "CopperWhip" : "FieldWhip") + (Bronze(armorRank) ? "Vest" : "")
+            :
             (Tempered(weaponRank) ? "KnightTempered" : "KnightBlade") +
             (Bronze(armorRank) ? "Bronze" : "") + (roundShield ? "Round" : "");
     }
@@ -20,8 +23,8 @@
         public readonly int Armor;
         public readonly int LastUpgradeLevel;
 
-        public readonly KnightLoadout Loadout;
-        public HeroGear(int weapon, int armor, int lastUpgradeLevel, KnightLoadout loadout = default)
+        public readonly EquipmentLoadout Loadout;
+        public HeroGear(int weapon, int armor, int lastUpgradeLevel, EquipmentLoadout loadout = default)
         {
             Loadout = loadout;
             Weapon = weapon;
@@ -29,7 +32,7 @@
             LastUpgradeLevel = lastUpgradeLevel;
         }
 
-        public HeroGear WithLoadout(KnightLoadout loadout) => new HeroGear(Weapon, Armor, LastUpgradeLevel, loadout);
+        public HeroGear WithLoadout(EquipmentLoadout loadout) => new HeroGear(Weapon, Armor, LastUpgradeLevel, loadout);
 
         public bool CanUpgrade(int level) => level % 2 == 1 && level > LastUpgradeLevel;
 

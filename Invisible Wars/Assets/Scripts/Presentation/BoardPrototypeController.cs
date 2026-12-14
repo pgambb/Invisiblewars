@@ -226,6 +226,9 @@ namespace InvisibleWars
             encounterSeed = chapterEntry?.EncounterSeed ?? Random.Range(0, int.MaxValue);
             prototypeAudio = gameObject.AddComponent<PrototypeAudio>();
             prototypeAudio.Initialize(chapter);
+#if NOAH_WEAPON_TRIAL
+            if (chapter == BoardChapter.Noah && archaeologistTrial) occupation = HeroOccupation.Archaeologist;
+#endif
             CreateControls();
             boardPath = GetComponent<BoardPathTiles>() ?? gameObject.AddComponent<BoardPathTiles>();
             boardPath.Initialize(spaces, chapter);
@@ -568,6 +571,9 @@ namespace InvisibleWars
             angelTrialAttempted = false;
             warriorHealth = chapterEntry?.Health ?? HeroMaxHealth;
             warriorFaith = chapterEntry?.Faith ?? (occupation == HeroOccupation.ProdigalSon ? 1 : 0);
+#if NOAH_WEAPON_TRIAL
+            if (chapter == BoardChapter.Noah) PrepareArchaeologistTrial();
+#endif
             prototypeArt.ResetBoard();
             hero.position = spaces[(int)BoardSpace.Start].position;
             boardActors.Reset(run.Encounters);
@@ -1389,7 +1395,7 @@ namespace InvisibleWars
                         UpdateBattleVitals();
                     },
                     special, playerAttacked ? battle.LastAttackTechnique : battle.LastPassiveTechnique,
-                    battle.LastAttackMultiplier, allyResponds, reduceStoryMotion, battle.LastTeamSize);
+                    battle.LastAttackMultiplier, allyResponds, reduceStoryMotion, battle.LastTeamSize, battle.LastImprovisedItem);
             }
             if (playerAttacked && battle.LastSpecialDamage > 0 && battle.PendingDamage == 0)
                 yield return battleStage.Strike(false, battle.LastPassiveBlocked > 0 && battle.LastIncomingDamage <= battle.LastPassiveBlocked,
@@ -1854,7 +1860,7 @@ namespace InvisibleWars
         {
             if (activeEncounter != null) activeEncounter.Fought = true;
             HideBoardRenderers();
-            battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, gear.Loadout.Clip(gear.Weapon, gear.Armor));
+            battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, gear.Loadout.Clip(gear.Weapon, gear.Armor, occupation));
             prototypeAudio.SetCombat(true, battle.IsBoss);
             SetBattleStageLayout(true);
             battleVitals.transform.parent.gameObject.SetActive(true);

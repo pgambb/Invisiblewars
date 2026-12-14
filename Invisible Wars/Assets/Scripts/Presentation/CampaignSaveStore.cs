@@ -28,7 +28,7 @@ namespace InvisibleWars
         public long savedUtcTicks;
         public string[] usedQuestions;
         public ItemStack[] inventory;
-        public KnightLoadout knightLoadout;
+        public EquipmentLoadout knightLoadout;
         public int weaponUpgrade;
         public int armorUpgrade;
         public int lastUpgradeLevel;
@@ -151,7 +151,7 @@ namespace InvisibleWars
             }
         }
 
-        internal void UpdateKnightLoadout(string id, BoardChapter chapter, KnightLoadout loadout)
+        internal void UpdateEquipmentLoadout(string id, BoardChapter chapter, EquipmentLoadout loadout)
         {
             if (!Guid.TryParseExact(id, "N", out _)) return;
             string path = Path.Combine(directory, id + ".json");
