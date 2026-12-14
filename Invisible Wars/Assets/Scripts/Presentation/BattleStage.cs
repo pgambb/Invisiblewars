@@ -233,7 +233,7 @@ namespace InvisibleWars
                 teamHeroSlash = PrototypeArt.ReadFrames("TeamHeroSlash", 8);
             }
             string prefix = PrototypeArt.HeroPrefix(occupation);
-            if (occupation is HeroOccupation.Archaeologist or HeroOccupation.FutureWarrior)
+            if (EquipmentLoadout.Supports(occupation))
                 EquipCombatGear(equipmentClip ?? default(EquipmentLoadout).Clip(weaponRank, 0, occupation));
             else
             {

@@ -8,15 +8,23 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
-        private static bool archaeologistTrial =
-            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-archaeologist-trial") >= 0;
+        private static HeroOccupation trialHero = InitialTrialHero();
 
-        private void PrepareArchaeologistTrial()
+        private static HeroOccupation InitialTrialHero()
         {
-            if (!archaeologistTrial) return;
-            run.AddScore(Mathf.Max(0, HeroOccupations.ScoreForLevel(4) - run.Score));
+            var args = System.Environment.GetCommandLineArgs();
+            if (System.Array.IndexOf(args, "-scholar-trial") >= 0) return HeroOccupation.BibleScholar;
+            if (System.Array.IndexOf(args, "-archaeologist-trial") >= 0) return HeroOccupation.Archaeologist;
+            return HeroOccupation.FutureWarrior;
+        }
+
+        private void PrepareEquipmentTrial()
+        {
+            if (trialHero == HeroOccupation.FutureWarrior) return;
+            int level = trialHero == HeroOccupation.BibleScholar ? 6 : 4;
+            run.AddScore(Mathf.Max(0, HeroOccupations.ScoreForLevel(level) - run.Score));
             treasures.Configure(run.HeroLevel, occupation);
-            firstAdvancedSkill = AdvancedSkill.ImprovisedWeapon;
+            firstAdvancedSkill = trialHero == HeroOccupation.BibleScholar ? AdvancedSkill.ScanWeakness : AdvancedSkill.ImprovisedWeapon;
             warriorHealth = HeroMaxHealth;
             warriorFaith = BoardMaxFaith;
             RefillTrialItems();
@@ -36,11 +44,17 @@ namespace InvisibleWars
                 new Vector2(.12f, 1.11f), new Vector2(.88f, 2.75f));
             RpgUi.Frame(panel, new Color32(177, 137, 79, 190));
             AddText("Choose opponent", panel, new Vector2(.02f,.71f),new Vector2(.45f,1)).text = "Choose an opponent";
-            AddButton(archaeologistTrial ? "Switch to Future Warrior" : "Try Archaeologist", panel, .46f,.98f, () =>
+            float left = .40f;
+            foreach (var heroClass in new[] { HeroOccupation.FutureWarrior, HeroOccupation.Archaeologist, HeroOccupation.BibleScholar })
             {
-                archaeologistTrial = !archaeologistTrial;
-                UnityEngine.SceneManagement.SceneManager.LoadScene(ChapterScene(BoardChapter.Noah));
-            },.71f,.98f);
+                if (heroClass == trialHero) continue;
+                AddButton(HeroOccupations.Name(heroClass), panel, left,left+.28f, () =>
+                {
+                    trialHero = heroClass;
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(ChapterScene(BoardChapter.Noah));
+                },.71f,.98f);
+                left += .30f;
+            }
             var wrecker = Choice("Scaffold Wrecker / Timber mallet", BasicEnemy.ScaffoldWrecker, 2, .02f, .49f, .37f);
             Choice("Scaffold Wrecker / Banded maul", BasicEnemy.ScaffoldWrecker, 3, .51f, .98f, .37f);
             Choice("Rope Cutter / Work knife", BasicEnemy.RopeCutter, 2, .02f, .49f, .04f);
@@ -57,7 +71,7 @@ namespace InvisibleWars
                 return AddButton(label, panel, left, right, () =>
                 {
                     if (moving || battle != null || MenuIsOpen || run.Position != BoardSpace.Start) return;
-                    if (archaeologistTrial) RefillTrialItems();
+                    if (trialHero != HeroOccupation.FutureWarrior) RefillTrialItems();
                     var encounter = run.Encounters.PlaceTrialOpponent(run.Position, enemy, level);
                     StartBattle(encounter);
                 }, bottom, bottom + .29f);

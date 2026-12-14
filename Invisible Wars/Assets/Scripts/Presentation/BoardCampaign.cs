@@ -102,7 +102,11 @@ namespace InvisibleWars
                 return string.Empty;
             int increase = HeroOccupations.MaxHealth(occupation, level) - HeroOccupations.MaxHealth(occupation, previous);
             if (battle != null)
+            {
                 battle.PromoteHero(level);
+                if (occupation == HeroOccupation.BibleScholar && previous < 6 && level >= 6)
+                    battleStage.EquipCombatGear(EquippedCombatClip);
+            }
             else
                 warriorHealth += increase;
             string skill = string.Empty;

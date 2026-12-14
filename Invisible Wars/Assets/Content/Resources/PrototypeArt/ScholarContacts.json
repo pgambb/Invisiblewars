@@ -1,0 +1,84 @@
+{
+  "attacks": [
+    {
+      "clip": "OakStaffAttack",
+      "x": 0.16586600244045258,
+      "y": 0.49523261189460754
+    },
+    {
+      "clip": "OakStaffGuard",
+      "x": 0.49358147382736206,
+      "y": 0.633811354637146
+    },
+    {
+      "clip": "BandedStaffAttack",
+      "x": 0.12135937064886093,
+      "y": 0.4928218722343445
+    },
+    {
+      "clip": "BandedStaffGuard",
+      "x": 0.49358147382736206,
+      "y": 0.633811354637146
+    },
+    {
+      "clip": "OakStaffMantleAttack",
+      "x": 0.16586600244045258,
+      "y": 0.49523261189460754
+    },
+    {
+      "clip": "OakStaffMantleGuard",
+      "x": 0.49358147382736206,
+      "y": 0.633811354637146
+    },
+    {
+      "clip": "BandedStaffMantleAttack",
+      "x": 0.12135937064886093,
+      "y": 0.4928218722343445
+    },
+    {
+      "clip": "BandedStaffMantleGuard",
+      "x": 0.49358147382736206,
+      "y": 0.633811354637146
+    },
+    {
+      "clip": "OakStaffPackAttack",
+      "x": 0.16586600244045258,
+      "y": 0.49523261189460754
+    },
+    {
+      "clip": "OakStaffPackGuard",
+      "x": 0.49358147382736206,
+      "y": 0.633811354637146
+    },
+    {
+      "clip": "BandedStaffPackAttack",
+      "x": 0.12135937064886093,
+      "y": 0.4928218722343445
+    },
+    {
+      "clip": "BandedStaffPackGuard",
+      "x": 0.49358147382736206,
+      "y": 0.633811354637146
+    },
+    {
+      "clip": "OakStaffMantlePackAttack",
+      "x": 0.16586600244045258,
+      "y": 0.49523261189460754
+    },
+    {
+      "clip": "OakStaffMantlePackGuard",
+      "x": 0.49358147382736206,
+      "y": 0.633811354637146
+    },
+    {
+      "clip": "BandedStaffMantlePackAttack",
+      "x": 0.12135937064886093,
+      "y": 0.4928218722343445
+    },
+    {
+      "clip": "BandedStaffMantlePackGuard",
+      "x": 0.49358147382736206,
+      "y": 0.633811354637146
+    }
+  ]
+}

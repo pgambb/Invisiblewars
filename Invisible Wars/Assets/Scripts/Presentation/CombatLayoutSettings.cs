@@ -138,7 +138,7 @@ namespace InvisibleWars
         private void OpenLayoutEditor()
         {
             if (!layoutEditor) BuildLayoutEditor();
-            string clip = gear.Loadout.Clip(gear.Weapon, gear.Armor, occupation);
+            string clip = EquippedCombatClip;
             heroIdlePreview = PrototypeArt.ReadTexture(clip + "Guard_00");
             previewHero.texture = heroIdlePreview;
             previewSwing = PrototypeArt.ReadFrames(clip + "Attack", 10);

@@ -149,12 +149,14 @@ namespace InvisibleWars
         private int InspectedHealth => battle?.WarriorHealth ?? warriorHealth;
         private int InspectedMaxHealth => battle?.HeroMaxHealth ?? HeroMaxHealth;
 
+        private string EquippedCombatClip => gear.Loadout.Clip(gear.Weapon, gear.Armor, occupation, treasures?.HasBackpack == true);
+
         private void RefreshCharacter()
         {
             int level = run.HeroLevel;
             bool archaeologist = occupation == HeroOccupation.Archaeologist;
-            bool equipping = characterTab == 2 && (archaeologist || occupation == HeroOccupation.FutureWarrior);
-            int slotCount = archaeologist ? 2 : 3;
+            bool equipping = characterTab == 2 && EquipmentLoadout.Supports(occupation);
+            int slotCount = occupation == HeroOccupation.FutureWarrior ? 3 : 2;
             characterWindow.transform.Find("Character keyboard help").gameObject.SetActive(!equipping);
             for (int i = 0; i < equipmentButtons.Length; i++)
             {
@@ -162,6 +164,8 @@ namespace InvisibleWars
                 if (!equipping || i >= slotCount) continue;
                 string piece = i switch
                 {
+                    0 when occupation == HeroOccupation.BibleScholar => gear.Loadout.Tempered(gear.Weapon) ? "Banded staff" : "Oak staff",
+                    1 when occupation == HeroOccupation.BibleScholar => gear.Loadout.Bronze(gear.Armor) ? "Sage mantle" : "Scholar's robe",
                     0 when archaeologist => gear.Loadout.Tempered(gear.Weapon) ? "Copper braid" : "Field whip",
                     1 when archaeologist => gear.Loadout.Bronze(gear.Armor) ? "Padded vest" : "Field gear",
                     0 => gear.Loadout.Tempered(gear.Weapon) ? "Tempered sword" : "Forged sword",
@@ -175,7 +179,7 @@ namespace InvisibleWars
             SetExitNavigation(characterBack, characterTabs[0], characterTabs[0],
                 equipping ? equipmentButtons[slotCount - 1] : null, equipping ? equipmentButtons[0] : characterScroll.verticalScrollbar);
             characterPortrait.texture = equipping
-                ? PrototypeArt.ReadTexture(gear.Loadout.Clip(gear.Weapon,gear.Armor,occupation) + "Guard_00")
+                ? PrototypeArt.ReadTexture(EquippedCombatClip + "Guard_00")
                 : boardHeroPortrait.texture;
             if (characterPortrait.texture != null)
                 characterPortrait.GetComponent<AspectRatioFitter>().aspectRatio =
@@ -348,7 +352,7 @@ namespace InvisibleWars
             }
             gear = gear.WithLoadout(loadout);
             if (chapterEntry != null) chapterEntry.Gear = chapterEntry.Gear.WithLoadout(loadout);
-            if (battle != null) battleStage.EquipCombatGear(loadout.Clip(gear.Weapon, gear.Armor, occupation));
+            if (battle != null) battleStage.EquipCombatGear(EquippedCombatClip);
             try { SaveStore.UpdateEquipmentLoadout(saveId, chapter, loadout); }
             catch (System.Exception ex) when (ex is System.IO.IOException or System.UnauthorizedAccessException)
             { Debug.LogWarning("Could not save equipment selection: " + ex.Message); }
@@ -358,7 +362,7 @@ namespace InvisibleWars
         private string CharacterEquipment()
         {
             var text = new StringBuilder();
-            if (occupation is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist)
+            if (EquipmentLoadout.Supports(occupation))
                 text.AppendLine("Select a piece below to swap its appearance. Upgrade ranks determine combat bonuses.");
             CharacterRow(text, $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon}",
                 gear.Weapon > 0 ? $"+{gear.Weapon} damage when the weapon upgrade triggers." : "Base weapon.");

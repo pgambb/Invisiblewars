@@ -9,12 +9,19 @@
 
         internal bool Tempered(int rank) => sword == 2 || (sword == 0 && rank > 0);
         internal bool Bronze(int rank) => chest == 2 || (chest == 0 && rank > 0);
-        internal string Clip(int weaponRank, int armorRank, HeroOccupation hero = HeroOccupation.FutureWarrior) =>
-            hero == HeroOccupation.Archaeologist
-            ? (Tempered(weaponRank) ? "CopperWhip" : "FieldWhip") + (Bronze(armorRank) ? "Vest" : "")
-            :
-            (Tempered(weaponRank) ? "KnightTempered" : "KnightBlade") +
-            (Bronze(armorRank) ? "Bronze" : "") + (roundShield ? "Round" : "");
+        internal static bool Supports(HeroOccupation hero) =>
+            hero is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist or HeroOccupation.BibleScholar;
+
+        internal string Clip(int weaponRank, int armorRank,
+            HeroOccupation hero = HeroOccupation.FutureWarrior, bool backpack = false) => hero switch
+        {
+            HeroOccupation.BibleScholar => (Tempered(weaponRank) ? "BandedStaff" : "OakStaff") +
+                (Bronze(armorRank) ? "Mantle" : "") + (backpack ? "Pack" : ""),
+            HeroOccupation.Archaeologist => (Tempered(weaponRank) ? "CopperWhip" : "FieldWhip") +
+                (Bronze(armorRank) ? "Vest" : ""),
+            _ => (Tempered(weaponRank) ? "KnightTempered" : "KnightBlade") +
+                (Bronze(armorRank) ? "Bronze" : "") + (roundShield ? "Round" : "")
+        };
     }
 
     internal readonly struct HeroGear

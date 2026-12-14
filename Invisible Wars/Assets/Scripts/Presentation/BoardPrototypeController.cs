@@ -227,7 +227,7 @@ namespace InvisibleWars
             prototypeAudio = gameObject.AddComponent<PrototypeAudio>();
             prototypeAudio.Initialize(chapter);
 #if NOAH_WEAPON_TRIAL
-            if (chapter == BoardChapter.Noah && archaeologistTrial) occupation = HeroOccupation.Archaeologist;
+            if (chapter == BoardChapter.Noah) occupation = trialHero;
 #endif
             CreateControls();
             boardPath = GetComponent<BoardPathTiles>() ?? gameObject.AddComponent<BoardPathTiles>();
@@ -572,7 +572,7 @@ namespace InvisibleWars
             warriorHealth = chapterEntry?.Health ?? HeroMaxHealth;
             warriorFaith = chapterEntry?.Faith ?? (occupation == HeroOccupation.ProdigalSon ? 1 : 0);
 #if NOAH_WEAPON_TRIAL
-            if (chapter == BoardChapter.Noah) PrepareArchaeologistTrial();
+            if (chapter == BoardChapter.Noah) PrepareEquipmentTrial();
 #endif
             prototypeArt.ResetBoard();
             hero.position = spaces[(int)BoardSpace.Start].position;
@@ -1860,7 +1860,7 @@ namespace InvisibleWars
         {
             if (activeEncounter != null) activeEncounter.Fought = true;
             HideBoardRenderers();
-            battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, gear.Loadout.Clip(gear.Weapon, gear.Armor, occupation));
+            battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, EquippedCombatClip);
             prototypeAudio.SetCombat(true, battle.IsBoss);
             SetBattleStageLayout(true);
             battleVitals.transform.parent.gameObject.SetActive(true);
