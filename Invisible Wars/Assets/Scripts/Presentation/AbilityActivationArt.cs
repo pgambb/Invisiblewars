@@ -72,7 +72,29 @@ namespace InvisibleWars
                 yield return PlayActivation(effect, effect is "Discernment" or "HealingPrayer", reduce, .55f);
         }
 
-        internal IEnumerator ResurrectionActivation(bool reduce) => PlayActivation("Resurrection", true, reduce, 1.45f, revive: true);
+        internal IEnumerator ResurrectionActivation(bool reduce)
+        {
+            bool previous = striking;
+            striking = true;
+            try
+            {
+                if (heroOccupation == HeroOccupation.Minister && !reduce && hero.texture == heroIdle)
+                {
+                    foreach (var pose in heroFall)
+                    {
+                        SetTexture(hero,pose);
+                        for (float elapsed=0; elapsed < .085f;)
+                        {
+                            yield return null;
+                            if (menuIsOpen?.Invoke() != true) elapsed += Time.unscaledDeltaTime;
+                        }
+                    }
+                }
+                yield return PlayActivation("Resurrection",true,reduce,1.45f,revive:true);
+            }
+            finally { striking = previous; }
+        }
+
         internal IEnumerator ScholarEvasion(bool sacrificed, bool reduce) =>
             PlayActivation(sacrificed ? "BackpackSacrifice" : "Dodge", true, reduce, .6f);
     }

@@ -166,6 +166,8 @@ namespace InvisibleWars
                 {
                     0 when occupation == HeroOccupation.BibleScholar => gear.Loadout.Tempered(gear.Weapon) ? "Banded staff" : "Oak staff",
                     1 when occupation == HeroOccupation.BibleScholar => gear.Loadout.Bronze(gear.Armor) ? "Sage mantle" : "Scholar's robe",
+                    0 when occupation == HeroOccupation.Minister => gear.Loadout.Tempered(gear.Weapon) ? "Gilt Bible" : "Leather Bible",
+                    1 when occupation == HeroOccupation.Minister => gear.Loadout.Bronze(gear.Armor) ? "Ivory vestment" : "Travel robe",
                     0 when archaeologist => gear.Loadout.Tempered(gear.Weapon) ? "Copper braid" : "Field whip",
                     1 when archaeologist => gear.Loadout.Bronze(gear.Armor) ? "Padded vest" : "Field gear",
                     0 => gear.Loadout.Tempered(gear.Weapon) ? "Tempered sword" : "Forged sword",

@@ -35,7 +35,7 @@ namespace InvisibleWars
         private static readonly AttackFrameTiming Warrior = new(215, 0, 55, 105, 55, 28, 52, 65);
         private static readonly AttackFrameTiming Scholar = new(160, 0, 55, 105, 40, 90);
         private static readonly AttackFrameTiming Whip = new(115, 0, 40, 75, 32, 75);
-        private static readonly AttackFrameTiming Minister = new(210, 0, 65, 145, 50, 95);
+        private static readonly AttackFrameTiming Minister = new(1145, 1015, 90,110,120,110,115,115,115,110,130,160,110,110,110,90);
         private static readonly AttackFrameTiming Bowman = new(275, 167, 62, 105, 35, 105, 46, 60);
         private static readonly AttackFrameTiming FastEnemy = new(154, 0, 42, 70, 42, 26, 42, 58);
         private static readonly AttackFrameTiming HeavyEnemy = new(257, 0, 62, 95, 100, 33, 68, 82);

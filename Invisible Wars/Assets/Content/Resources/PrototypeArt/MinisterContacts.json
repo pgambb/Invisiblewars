@@ -1,0 +1,284 @@
+{
+  "attacks": [
+    {
+      "clip": "LeatherBibleFinger0",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "LeatherBibleFinger1",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "LeatherBibleFinger2",
+      "x": 0.3485555350780487,
+      "y": 0.40818536281585693
+    },
+    {
+      "clip": "LeatherBibleFinger3",
+      "x": 0.3191647529602051,
+      "y": 0.4251234531402588
+    },
+    {
+      "clip": "LeatherBibleFinger4",
+      "x": 0.24947723746299744,
+      "y": 0.46933597326278687
+    },
+    {
+      "clip": "LeatherBibleFinger5",
+      "x": 0.16267742216587067,
+      "y": 0.537228524684906
+    },
+    {
+      "clip": "LeatherBibleFinger6",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "LeatherBibleFinger7",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "LeatherBibleFinger8",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "LeatherBibleFinger9",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "LeatherBibleFinger10",
+      "x": 0.10536732524633408,
+      "y": 0.5935502648353577
+    },
+    {
+      "clip": "LeatherBibleFinger11",
+      "x": 0.19134436547756195,
+      "y": 0.5128297805786133
+    },
+    {
+      "clip": "LeatherBibleFinger12",
+      "x": 0.30403366684913635,
+      "y": 0.434160977602005
+    },
+    {
+      "clip": "LeatherBibleFinger13",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "GiltBibleFinger0",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "GiltBibleFinger1",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "GiltBibleFinger2",
+      "x": 0.3485555350780487,
+      "y": 0.40818536281585693
+    },
+    {
+      "clip": "GiltBibleFinger3",
+      "x": 0.3191647529602051,
+      "y": 0.4251234531402588
+    },
+    {
+      "clip": "GiltBibleFinger4",
+      "x": 0.24947723746299744,
+      "y": 0.46933597326278687
+    },
+    {
+      "clip": "GiltBibleFinger5",
+      "x": 0.16267742216587067,
+      "y": 0.537228524684906
+    },
+    {
+      "clip": "GiltBibleFinger6",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "GiltBibleFinger7",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "GiltBibleFinger8",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "GiltBibleFinger9",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "GiltBibleFinger10",
+      "x": 0.10536732524633408,
+      "y": 0.5935502648353577
+    },
+    {
+      "clip": "GiltBibleFinger11",
+      "x": 0.19134436547756195,
+      "y": 0.5128297805786133
+    },
+    {
+      "clip": "GiltBibleFinger12",
+      "x": 0.30403366684913635,
+      "y": 0.434160977602005
+    },
+    {
+      "clip": "GiltBibleFinger13",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger0",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger1",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger2",
+      "x": 0.3485555350780487,
+      "y": 0.40818536281585693
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger3",
+      "x": 0.3191647529602051,
+      "y": 0.4251234531402588
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger4",
+      "x": 0.24947723746299744,
+      "y": 0.46933597326278687
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger5",
+      "x": 0.16267742216587067,
+      "y": 0.537228524684906
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger6",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger7",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger8",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger9",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger10",
+      "x": 0.10536732524633408,
+      "y": 0.5935502648353577
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger11",
+      "x": 0.19134436547756195,
+      "y": 0.5128297805786133
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger12",
+      "x": 0.30403366684913635,
+      "y": 0.434160977602005
+    },
+    {
+      "clip": "LeatherBibleVestmentFinger13",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "GiltBibleVestmentFinger0",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "GiltBibleVestmentFinger1",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    },
+    {
+      "clip": "GiltBibleVestmentFinger2",
+      "x": 0.3485555350780487,
+      "y": 0.40818536281585693
+    },
+    {
+      "clip": "GiltBibleVestmentFinger3",
+      "x": 0.3191647529602051,
+      "y": 0.4251234531402588
+    },
+    {
+      "clip": "GiltBibleVestmentFinger4",
+      "x": 0.24947723746299744,
+      "y": 0.46933597326278687
+    },
+    {
+      "clip": "GiltBibleVestmentFinger5",
+      "x": 0.16267742216587067,
+      "y": 0.537228524684906
+    },
+    {
+      "clip": "GiltBibleVestmentFinger6",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "GiltBibleVestmentFinger7",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "GiltBibleVestmentFinger8",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "GiltBibleVestmentFinger9",
+      "x": 0.10062159597873688,
+      "y": 0.5987504124641418
+    },
+    {
+      "clip": "GiltBibleVestmentFinger10",
+      "x": 0.10536732524633408,
+      "y": 0.5935502648353577
+    },
+    {
+      "clip": "GiltBibleVestmentFinger11",
+      "x": 0.19134436547756195,
+      "y": 0.5128297805786133
+    },
+    {
+      "clip": "GiltBibleVestmentFinger12",
+      "x": 0.30403366684913635,
+      "y": 0.434160977602005
+    },
+    {
+      "clip": "GiltBibleVestmentFinger13",
+      "x": 0.3556966781616211,
+      "y": 0.40415865182876587
+    }
+  ]
+}

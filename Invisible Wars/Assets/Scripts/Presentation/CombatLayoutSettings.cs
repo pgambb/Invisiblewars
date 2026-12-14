@@ -141,7 +141,7 @@ namespace InvisibleWars
             string clip = EquippedCombatClip;
             heroIdlePreview = PrototypeArt.ReadTexture(clip + "Guard_00");
             previewHero.texture = heroIdlePreview;
-            previewSwing = PrototypeArt.ReadFrames(clip + "Attack", 10);
+            previewSwing = PrototypeArt.ReadFrames(clip + "Attack", occupation == HeroOccupation.Minister ? 14 : 10);
             menuOptions.SetActive(false);
             layoutEditor.gameObject.SetActive(true);
             previewStarted = -1;

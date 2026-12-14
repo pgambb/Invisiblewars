@@ -45,7 +45,9 @@ namespace InvisibleWars
         private bool charging;
         private Image slash;
         private Image projectile;
-        private Image[] lightning;
+        private RectTransform holyLight;
+        private RawImage fingertipGlow, beamHalo, beamCore;
+        private CampaignAttackContact[] fingerPositions;
         private Image[] hazardPieces;
         private Texture2D[] heroSwing;
         private Texture2D[] heroHit;
@@ -147,17 +149,13 @@ namespace InvisibleWars
             projectile.color = new Color32(255, 224, 139, 255);
             slash.transform.SetSiblingIndex(3);
             projectile.transform.SetSiblingIndex(4);
-            var bolt = new GameObject("Bible Lightning", typeof(RectTransform)).transform;
-            bolt.SetParent(screen, false);
-            bolt.SetSiblingIndex(5);
-            lightning = new Image[7];
-            for (int i = 0; i < lightning.Length; i++)
-            {
-                var segment = new GameObject("Lightning segment", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                segment.transform.SetParent(bolt, false);
-                segment.raycastTarget = false;
-                lightning[i] = segment;
-            }
+            holyLight = new GameObject("Minister holy light", typeof(RectTransform)).GetComponent<RectTransform>();
+            holyLight.SetParent(cardsRect,false);
+            var glow = PrototypeArt.ReadTexture("MinisterRadiance");
+            var ray = PrototypeArt.ReadTexture("MinisterRay");
+            beamHalo = CreateLightLayer("Golden beam",ray);
+            beamCore = CreateLightLayer("Beam core",ray);
+            fingertipGlow = CreateLightLayer("Light at fingertip",glow);
             var hazards = new GameObject("Noah Battle Hazards", typeof(RectTransform)).transform;
             hazards.SetParent(screen, false);
             hazards.SetSiblingIndex(6);
@@ -197,7 +195,13 @@ namespace InvisibleWars
                 for (int i = 0; i < throwingHand.Length; i++)
                     throwingHand[i] = CampaignAttackContact.Find(clip + "Throw" + i);
             }
-            heroSwing = PrototypeArt.ReadFrames(clip + "Attack", 10);
+            int attackFrames = heroOccupation == HeroOccupation.Minister ? 14 : 10;
+            if (heroOccupation == HeroOccupation.Minister)
+            {
+                fingerPositions = new CampaignAttackContact[attackFrames];
+                for (int i=0;i<attackFrames;i++) fingerPositions[i] = CampaignAttackContact.Find(clip+"Finger"+i);
+            }
+            heroSwing = PrototypeArt.ReadFrames(clip + "Attack", attackFrames);
             heroHit = PrototypeArt.ReadFrames(clip + "Hit", 3);
             heroShield = PrototypeArt.ReadFrames(clip + "Guard", 7);
             heroFall = PrototypeArt.ReadFrames(clip + "Fall", 6);
@@ -328,6 +332,7 @@ namespace InvisibleWars
 
         internal void ResetInterruptedPlayback()
         {
+            holyLight.gameObject.SetActive(false);
             tossedItem.gameObject.SetActive(false);
             attackJuice.CancelPresentation();
             striking = false;
@@ -361,7 +366,7 @@ namespace InvisibleWars
             departingSpirit.gameObject.SetActive(false);
             slash.gameObject.SetActive(false);
             projectile.gameObject.SetActive(false);
-            lightning[0].transform.parent.gameObject.SetActive(false);
+            holyLight.gameObject.SetActive(false);
             hazardPieces[0].transform.parent.gameObject.SetActive(false);
         }
 
@@ -833,6 +838,15 @@ namespace InvisibleWars
                 Texture2D idle = playerAttacks ? heroIdle : enemyIdle;
                 attacker.texture = artTime < timing.Duration && attacks is { Length: > 0 }
                     ? attacks[Mathf.Min(timing.Frame(artTime), attacks.Length - 1)] ?? idle : idle;
+                if (casting)
+                {
+                    // Present the release pose even if a slow frame spans the moment of impact.
+                    float lightTime = !impactShown ? Mathf.Min(elapsed,impactTime) : elapsed;
+                    int pose = timing.Frame(Mathf.Min(artTime,lightTime));
+                    attacker.texture = attacks[pose];
+                    aim = defender.rectTransform.TransformPoint(Vector3.up * defender.rectTransform.rect.height * .045f);
+                    DrawMinisterLight(lightTime,timing,pose,aim,reduced);
+                }
                 if (throwing && !impactShown)
                 {
                     int frame = Mathf.Min(9,timing.Frame(Mathf.Min(artTime,timing.Duration-.001f)));
@@ -910,8 +924,6 @@ namespace InvisibleWars
                         impactShown = true;
                         if (throwing) tossedItem.gameObject.SetActive(false);
                         projectile.gameObject.SetActive(false);
-                        if (casting)
-                            ShowLightning(attacker.rectTransform, defender.rectTransform);
                         if (!casting || blocked)
                             ShowImpact(defender, blocked, playerAttacks);
                         if (!playerAttacks && technique != CombatTechnique.None)
@@ -936,11 +948,6 @@ namespace InvisibleWars
                     Color color = slash.color;
                     color.a = 1f - progress;
                     slash.color = color;
-                    if (casting)
-                    {
-                        foreach (var segment in lightning)
-                            segment.color = new Color(0.66f, 0.89f, 1f, 1f - progress);
-                    }
                 }
                 yield return null;
             }
@@ -949,8 +956,7 @@ namespace InvisibleWars
             {
                 if (!attackHeard)
                     sound.PlayAttack(playerAttacks, heroOccupation, opponent);
-                if (casting)
-                    ShowLightning(attacker.rectTransform, defender.rectTransform);
+                if (casting) DrawMinisterLight(impactTime,timing,timing.Frame(impactTime),aim,reduced);
                 if (!casting || blocked)
                     ShowImpact(defender, blocked, playerAttacks);
                 if (allyResponds && playerAttacks) yield return StaffDash(reduced, onImpact);
@@ -968,7 +974,7 @@ namespace InvisibleWars
             techniqueEffects.gameObject.SetActive(false);
             slash.gameObject.SetActive(false);
             projectile.gameObject.SetActive(false);
-            lightning[0].transform.parent.gameObject.SetActive(false);
+            holyLight.gameObject.SetActive(false);
             hazardPieces[0].transform.parent.gameObject.SetActive(false);
             hero.texture = heroIdle;
             enemy.texture = enemyIdle;
@@ -1055,29 +1061,39 @@ namespace InvisibleWars
             enemy.color = Color.white;
         }
 
-        private void ShowLightning(RectTransform caster, RectTransform defender)
+        private RawImage CreateLightLayer(string label, Texture2D glow)
         {
-            Vector3 from = caster.TransformPoint(caster.rect.width * 0.20f, -caster.rect.height * 0.09f, 0f);
-            Vector3 to = defender.position;
-            var root = (RectTransform)lightning[0].transform.parent;
-            from = root.InverseTransformPoint(from);
-            to = root.InverseTransformPoint(to);
-            var axis = (to - from).normalized;
-            Vector3 across = new Vector3(-axis.y, axis.x, 0f);
-            root.gameObject.SetActive(true);
-            Vector3 start = from;
-            for (int i = 0; i < lightning.Length; i++)
+            var image = new GameObject(label,typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+            image.transform.SetParent(holyLight,false);
+            image.texture = glow;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private void DrawMinisterLight(float elapsed, AttackFrameTiming timing, int pose, Vector3 target, bool reduced)
+        {
+            float charge = Mathf.InverseLerp(.46f,timing.Release,elapsed);
+            float fade = 1f - Mathf.InverseLerp(timing.Impact+.045f,timing.Impact+.22f,elapsed);
+            holyLight.gameObject.SetActive(charge > 0 && fade > 0);
+            if (!holyLight.gameObject.activeSelf) return;
+            holyLight.SetAsLastSibling();
+            Vector3 start = holyLight.InverseTransformPoint(fingerPositions[pose].WorldPoint(hero.rectTransform,true));
+            Vector3 end = holyLight.InverseTransformPoint(target);
+            float travel = Mathf.InverseLerp(timing.Release,timing.Impact,elapsed);
+            Vector3 delta = (end - start) * travel;
+            fingertipGlow.rectTransform.localPosition = start;
+            float radius = (reduced ? 23f : 52f) * charge;
+            fingertipGlow.rectTransform.sizeDelta = Vector2.one * radius;
+            fingertipGlow.color = new Color(1f,.88f,.48f,charge*fade);
+            DrawRay(beamHalo,reduced ? 8 : 22,new Color(1,.69f,.21f,.92f*fade));
+            DrawRay(beamCore,reduced ? 3 : 7,new Color(1,1,.88f,fade));
+
+            void DrawRay(RawImage layer,float width,Color tint)
             {
-                var end = Vector3.Lerp(from, to, (i + 1f) / lightning.Length);
-                if (i < lightning.Length - 1)
-                    end += across * (i % 2 == 0 ? 18f : -15f);
-                Vector3 direction = end - start;
-                var segment = lightning[i];
-                segment.rectTransform.localPosition = (start + end) / 2f;
-                segment.rectTransform.sizeDelta = new Vector2(direction.magnitude + 2f, 5f);
-                segment.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
-                segment.color = new Color(0.66f, 0.89f, 1f, 1f);
-                start = end;
+                layer.rectTransform.localPosition = start + delta*.5f;
+                layer.rectTransform.sizeDelta = new Vector2(delta.magnitude,width);
+                layer.rectTransform.localRotation = Quaternion.Euler(0,0,Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg);
+                layer.color = tint;
             }
         }
 

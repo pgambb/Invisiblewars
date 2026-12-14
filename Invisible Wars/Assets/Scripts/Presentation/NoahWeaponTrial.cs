@@ -13,6 +13,7 @@ namespace InvisibleWars
         private static HeroOccupation InitialTrialHero()
         {
             var args = System.Environment.GetCommandLineArgs();
+            if (System.Array.IndexOf(args, "-minister-trial") >= 0) return HeroOccupation.Minister;
             if (System.Array.IndexOf(args, "-scholar-trial") >= 0) return HeroOccupation.BibleScholar;
             if (System.Array.IndexOf(args, "-archaeologist-trial") >= 0) return HeroOccupation.Archaeologist;
             return HeroOccupation.FutureWarrior;
@@ -21,10 +22,15 @@ namespace InvisibleWars
         private void PrepareEquipmentTrial()
         {
             if (trialHero == HeroOccupation.FutureWarrior) return;
-            int level = trialHero == HeroOccupation.BibleScholar ? 6 : 4;
+            int level = trialHero == HeroOccupation.Archaeologist ? 4 : 6;
             run.AddScore(Mathf.Max(0, HeroOccupations.ScoreForLevel(level) - run.Score));
             treasures.Configure(run.HeroLevel, occupation);
-            firstAdvancedSkill = trialHero == HeroOccupation.BibleScholar ? AdvancedSkill.ScanWeakness : AdvancedSkill.ImprovisedWeapon;
+            firstAdvancedSkill = trialHero switch
+            {
+                HeroOccupation.BibleScholar => AdvancedSkill.ScanWeakness,
+                HeroOccupation.Minister => AdvancedSkill.Deliverance,
+                _ => AdvancedSkill.ImprovisedWeapon
+            };
             warriorHealth = HeroMaxHealth;
             warriorFaith = BoardMaxFaith;
             RefillTrialItems();
@@ -43,18 +49,23 @@ namespace InvisibleWars
             var panel = AddPanel("Trial opponents", boardPanel.transform,
                 new Vector2(.12f, 1.11f), new Vector2(.88f, 2.75f));
             RpgUi.Frame(panel, new Color32(177, 137, 79, 190));
-            AddText("Choose opponent", panel, new Vector2(.02f,.71f),new Vector2(.45f,1)).text = "Choose an opponent";
-            float left = .40f;
-            foreach (var heroClass in new[] { HeroOccupation.FutureWarrior, HeroOccupation.Archaeologist, HeroOccupation.BibleScholar })
+            if (trialHero != HeroOccupation.Minister) AddText("Choose opponent", panel, new Vector2(.02f,.71f),new Vector2(.45f,1)).text = "Choose an opponent";
+            float left = .34f;
+            foreach (var heroClass in new[] { HeroOccupation.FutureWarrior, HeroOccupation.Archaeologist, HeroOccupation.BibleScholar, HeroOccupation.Minister })
             {
                 if (heroClass == trialHero) continue;
-                AddButton(HeroOccupations.Name(heroClass), panel, left,left+.28f, () =>
+                AddButton(HeroOccupations.Name(heroClass), panel, left,left+.21f, () =>
                 {
                     trialHero = heroClass;
                     UnityEngine.SceneManagement.SceneManager.LoadScene(ChapterScene(BoardChapter.Noah));
                 },.71f,.98f);
-                left += .30f;
+                left += .22f;
             }
+            if (trialHero == HeroOccupation.Minister)
+                AddButton("Preview Resurrection", panel, .02f,.32f, () =>
+                {
+                    if (!moving && battle == null && !MenuIsOpen) StartCoroutine(PreviewMinisterRise());
+                },.73f,.98f);
             var wrecker = Choice("Scaffold Wrecker / Timber mallet", BasicEnemy.ScaffoldWrecker, 2, .02f, .49f, .37f);
             Choice("Scaffold Wrecker / Banded maul", BasicEnemy.ScaffoldWrecker, 3, .51f, .98f, .37f);
             Choice("Rope Cutter / Work knife", BasicEnemy.RopeCutter, 2, .02f, .49f, .04f);
@@ -76,6 +87,20 @@ namespace InvisibleWars
                     StartBattle(encounter);
                 }, bottom, bottom + .29f);
             }
+        }
+        private IEnumerator PreviewMinisterRise()
+        {
+            moving = true;
+            boardPanel.SetActive(false);
+            HideBoardRenderers();
+            battleStage.Show(BoardSpace.Warrior,occupation,BasicEnemy.ScaffoldWrecker,chapter,equipmentClip:EquippedCombatClip);
+            yield return battleStage.ResurrectionActivation(reduceStoryMotion);
+            battleStage.Hide();
+            RestoreBoardRenderers();
+            moving = false;
+            boardPanel.SetActive(true);
+            UpdateControls();
+            EventSystem.current?.SetSelectedGameObject(rollButton.gameObject);
         }
     }
 }

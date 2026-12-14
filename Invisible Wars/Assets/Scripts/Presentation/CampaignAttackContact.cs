@@ -16,7 +16,7 @@ namespace InvisibleWars
             if (contacts == null)
             {
                 var entries = new System.Collections.Generic.List<CampaignAttackContact>();
-                foreach (string file in new[] { "CampaignAttackContacts", "KnightContacts", "WhipContacts", "ScholarContacts" })
+                foreach (string file in new[] { "CampaignAttackContacts", "KnightContacts", "WhipContacts", "ScholarContacts", "MinisterContacts" })
                 {
                     var asset = Resources.Load<TextAsset>("PrototypeArt/" + file);
                     if (asset) entries.AddRange(JsonUtility.FromJson<Library>(asset.text).attacks);
