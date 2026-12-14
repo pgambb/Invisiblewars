@@ -67,7 +67,7 @@ namespace InvisibleWars
         {
             battlePanel.SetActive(false);
             yield return battleStage.Strike(true, false, battle.EnemyHealth == 0, UpdateBattleVitals,
-                technique: CombatTechnique.DoubleStrike);
+                technique: CombatTechnique.DoubleStrike, reduced: reduceStoryMotion);
             ShowBattleTurn("Double Strike landed.");
         }
 

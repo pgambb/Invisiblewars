@@ -138,6 +138,10 @@ namespace InvisibleWars
         private void OpenLayoutEditor()
         {
             if (!layoutEditor) BuildLayoutEditor();
+            string clip = gear.Loadout.Clip(gear.Weapon, gear.Armor);
+            heroIdlePreview = PrototypeArt.ReadTexture(clip + "Guard_00");
+            previewHero.texture = heroIdlePreview;
+            previewSwing = PrototypeArt.ReadFrames(clip + "Attack", 10);
             menuOptions.SetActive(false);
             layoutEditor.gameObject.SetActive(true);
             previewStarted = -1;
@@ -161,11 +165,11 @@ namespace InvisibleWars
             sampleArea = AddPanel("Layout preview area",layoutEditor,new Vector2(.015f,.22f),new Vector2(.985f,.995f));
             sampleScreen = AddPanel("Sample battlefield",sampleArea,Vector2.one*.5f,Vector2.one*.5f);
             PreviewArt("Story/NoahForecourt",Vector2.zero,Vector2.one);
-            previewHero = PreviewArt("PrototypeArt/BoardWarrior",new Vector2(.12f,.39f),new Vector2(.30f,.73f));
+            previewHero = PreviewArt("PrototypeArt/KnightBladeGuard_00",new Vector2(.12f,.39f),new Vector2(.30f,.73f));
             previewEnemy = PreviewArt("PrototypeArt/BoardScaffoldWrecker",new Vector2(.69f,.39f),new Vector2(.87f,.73f));
+            previewHero.uvRect = new Rect(1,0,-1,1);
             heroIdlePreview = previewHero.texture;
             enemyIdlePreview = previewEnemy.texture;
-            previewSwing = PrototypeArt.ReadFrames("BoardWarriorAttack",6);
             previewReaction = PrototypeArt.ReadFrames("BoardScaffoldWreckerHit",3);
             for (int i = 0; i < samples.Length; i++)
             {

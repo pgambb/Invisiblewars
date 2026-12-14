@@ -13,6 +13,7 @@ namespace InvisibleWars
         private readonly Button[] characterTabs = new Button[4];
         private readonly float[] characterScrollPositions = { 1f, 1f, 1f, 1f };
         private GameObject characterWindow;
+        private readonly Button[] knightEquipment = new Button[3];
         private Button characterButton, characterBack;
         private RawImage characterPortrait;
         private TMP_Text characterIdentity, characterHealth, characterFaith, characterProgress, characterDetails;
@@ -95,6 +96,13 @@ namespace InvisibleWars
             characterScroll.verticalScrollbar = scrollbar;
 
             characterBack = AddButton("Back to menu", panel, .036f, .31f, CloseCharacterWindow, .042f, .117f);
+            for (int i = 0; i < knightEquipment.Length; i++)
+            {
+                int slot = i;
+                float left = .325f + .215f * i;
+                knightEquipment[i] = AddButton("Equip", panel, left, left + .205f,
+                    () => SwapKnightEquipment(slot), .042f, .117f);
+            }
             var hint = DockText("Character keyboard help", panel, .36f, .052f, .963f, .108f, 13, RpgUi.Muted);
             hint.alignment = TextAlignmentOptions.MidlineRight;
             hint.text = "Esc  Back";
@@ -144,7 +152,27 @@ namespace InvisibleWars
         private void RefreshCharacter()
         {
             int level = run.HeroLevel;
-            characterPortrait.texture = boardHeroPortrait.texture;
+            bool equipping = characterTab == 2 && occupation == HeroOccupation.FutureWarrior;
+            characterWindow.transform.Find("Character keyboard help").gameObject.SetActive(!equipping);
+            for (int i = 0; i < knightEquipment.Length; i++)
+            {
+                knightEquipment[i].gameObject.SetActive(equipping);
+                if (!equipping) continue;
+                string piece = i switch
+                {
+                    0 => gear.Loadout.Tempered(gear.Weapon) ? "Tempered sword" : "Forged sword",
+                    1 => gear.Loadout.Bronze(gear.Armor) ? "Bronze cuirass" : "Field plate",
+                    _ => gear.Loadout.roundShield ? "Round shield" : "Kite shield"
+                };
+                knightEquipment[i].GetComponentInChildren<TMP_Text>().text = piece;
+                SetExitNavigation(knightEquipment[i], characterTabs[2], characterTabs[2],
+                    i == 0 ? characterBack : knightEquipment[i-1], i == 2 ? characterBack : knightEquipment[i+1]);
+            }
+            SetExitNavigation(characterBack, characterTabs[0], characterTabs[0],
+                equipping ? knightEquipment[2] : null, equipping ? knightEquipment[0] : characterScroll.verticalScrollbar);
+            characterPortrait.texture = equipping
+                ? PrototypeArt.ReadTexture(gear.Loadout.Clip(gear.Weapon,gear.Armor) + "Guard_00")
+                : boardHeroPortrait.texture;
             if (characterPortrait.texture != null)
                 characterPortrait.GetComponent<AspectRatioFitter>().aspectRatio =
                     (float)characterPortrait.texture.width / characterPortrait.texture.height;
@@ -304,9 +332,30 @@ namespace InvisibleWars
             CharacterRow(text, $"{ability.Name} · {ability.Cost} Faith",
                 $"{kind} · {state}\n{ability.Description}" + (detail != null ? $"\n{detail}" : ""));
 
+        private void SwapKnightEquipment(int slot)
+        {
+            var loadout = gear.Loadout;
+            switch (slot)
+            {
+                case 0: loadout.sword = loadout.Tempered(gear.Weapon) ? 1 : 2; break;
+                case 1: loadout.chest = loadout.Bronze(gear.Armor) ? 1 : 2; break;
+                case 2: loadout.roundShield = !loadout.roundShield; break;
+                default: return;
+            }
+            gear = gear.WithLoadout(loadout);
+            if (chapterEntry != null) chapterEntry.Gear = chapterEntry.Gear.WithLoadout(loadout);
+            if (battle != null) battleStage.EquipKnight(loadout.Clip(gear.Weapon, gear.Armor));
+            try { SaveStore.UpdateKnightLoadout(saveId, chapter, loadout); }
+            catch (System.Exception ex) when (ex is System.IO.IOException or System.UnauthorizedAccessException)
+            { Debug.LogWarning("Could not save equipment selection: " + ex.Message); }
+            RefreshCharacter();
+        }
+
         private string CharacterEquipment()
         {
             var text = new StringBuilder();
+            if (occupation == HeroOccupation.FutureWarrior)
+                text.AppendLine("Select a piece below to swap its appearance. Upgrade ranks determine combat bonuses.");
             CharacterRow(text, $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon}",
                 gear.Weapon > 0 ? $"+{gear.Weapon} damage when the weapon upgrade triggers." : "Base weapon.");
             CharacterRow(text, $"{HeroOccupations.ArmorName(occupation)} +{gear.Armor}",

@@ -28,6 +28,7 @@ namespace InvisibleWars
         public long savedUtcTicks;
         public string[] usedQuestions;
         public ItemStack[] inventory;
+        public KnightLoadout knightLoadout;
         public int weaponUpgrade;
         public int armorUpgrade;
         public int lastUpgradeLevel;
@@ -148,6 +149,17 @@ namespace InvisibleWars
             {
                 File.Delete(temporary);
             }
+        }
+
+        internal void UpdateKnightLoadout(string id, BoardChapter chapter, KnightLoadout loadout)
+        {
+            if (!Guid.TryParseExact(id, "N", out _)) return;
+            string path = Path.Combine(directory, id + ".json");
+            if (!File.Exists(path)) return;
+            var checkpoint = JsonUtility.FromJson<CampaignCheckpoint>(File.ReadAllText(path));
+            if (checkpoint == null || checkpoint.id != id || checkpoint.chapter != chapter.ToString()) return;
+            checkpoint.knightLoadout = loadout;
+            Write(checkpoint);
         }
 
         internal void UpdatePrayer(string id, BoardChapter chapter, PrayerProgress progress)

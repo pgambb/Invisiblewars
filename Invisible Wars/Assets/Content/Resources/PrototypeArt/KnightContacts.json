@@ -1,0 +1,84 @@
+{
+  "attacks": [
+    {
+      "clip": "KnightBladeAttack",
+      "x": 0.08812,
+      "y": 0.47899
+    },
+    {
+      "clip": "KnightBladeGuard",
+      "x": 0.37424,
+      "y": 0.59164
+    },
+    {
+      "clip": "KnightTemperedAttack",
+      "x": 0.04346,
+      "y": 0.47657
+    },
+    {
+      "clip": "KnightTemperedGuard",
+      "x": 0.37424,
+      "y": 0.59164
+    },
+    {
+      "clip": "KnightBladeBronzeAttack",
+      "x": 0.08812,
+      "y": 0.47899
+    },
+    {
+      "clip": "KnightBladeBronzeGuard",
+      "x": 0.37424,
+      "y": 0.59164
+    },
+    {
+      "clip": "KnightTemperedBronzeAttack",
+      "x": 0.04346,
+      "y": 0.47657
+    },
+    {
+      "clip": "KnightTemperedBronzeGuard",
+      "x": 0.37424,
+      "y": 0.59164
+    },
+    {
+      "clip": "KnightBladeRoundAttack",
+      "x": 0.08812,
+      "y": 0.47899
+    },
+    {
+      "clip": "KnightBladeRoundGuard",
+      "x": 0.34957,
+      "y": 0.57068
+    },
+    {
+      "clip": "KnightTemperedRoundAttack",
+      "x": 0.04346,
+      "y": 0.47657
+    },
+    {
+      "clip": "KnightTemperedRoundGuard",
+      "x": 0.34957,
+      "y": 0.57068
+    },
+    {
+      "clip": "KnightBladeBronzeRoundAttack",
+      "x": 0.08812,
+      "y": 0.47899
+    },
+    {
+      "clip": "KnightBladeBronzeRoundGuard",
+      "x": 0.34957,
+      "y": 0.57068
+    },
+    {
+      "clip": "KnightTemperedBronzeRoundAttack",
+      "x": 0.04346,
+      "y": 0.47657
+    },
+    {
+      "clip": "KnightTemperedBronzeRoundGuard",
+      "x": 0.34957,
+      "y": 0.57068
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace InvisibleWars
@@ -15,8 +15,13 @@ namespace InvisibleWars
         {
             if (contacts == null)
             {
-                var asset = Resources.Load<TextAsset>("PrototypeArt/CampaignAttackContacts");
-                contacts = asset ? JsonUtility.FromJson<Library>(asset.text).attacks : Array.Empty<CampaignAttackContact>();
+                var entries = new System.Collections.Generic.List<CampaignAttackContact>();
+                foreach (string file in new[] { "CampaignAttackContacts", "KnightContacts" })
+                {
+                    var asset = Resources.Load<TextAsset>("PrototypeArt/" + file);
+                    if (asset) entries.AddRange(JsonUtility.FromJson<Library>(asset.text).attacks);
+                }
+                contacts = entries.ToArray();
             }
             return Array.Find(contacts, entry => entry.clip == clip);
         }
@@ -33,10 +38,10 @@ namespace InvisibleWars
             "charge" or "chop" or "pot" => Heavy,
             _ => Cut
         };
-        public Vector3 WorldPoint(RectTransform image)
+        public Vector3 WorldPoint(RectTransform image, bool mirrored = false)
         {
             Rect rect = image.rect;
-            return image.TransformPoint(new Vector3(rect.xMin+x*rect.width, rect.yMin+y*rect.height));
+            return image.TransformPoint(new Vector3(rect.xMin+(mirrored ? 1f-x : x)*rect.width, rect.yMin+y*rect.height));
         }
     }
 }

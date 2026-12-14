@@ -331,7 +331,7 @@ namespace InvisibleWars
                 LeadershipVictories = save.leadershipVictories,
                 HipInjury = save.hipInjury,
                 JosephProgress = save.josephDialogue,
-                Gear = new HeroGear(save.weaponUpgrade, save.armorUpgrade, save.lastUpgradeLevel)
+                Gear = new HeroGear(save.weaponUpgrade, save.armorUpgrade, save.lastUpgradeLevel, save.knightLoadout)
             };
             resumeCheckpoint = true;
             loadConfirm.interactable = false;
@@ -368,6 +368,7 @@ namespace InvisibleWars
                 encounterSeed = encounterSeed,
                 savedUtcTicks = DateTime.UtcNow.Ticks,
                 usedQuestions = usedQuestions.ToArray(),
+                knightLoadout = gear.Loadout,
                 weaponUpgrade = gear.Weapon,
                 armorUpgrade = gear.Armor,
                 lastUpgradeLevel = gear.LastUpgradeLevel,

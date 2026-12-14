@@ -555,7 +555,7 @@ namespace InvisibleWars
                 new System.Random(Random.Range(0, int.MaxValue)), usedQuestions);
             treasures = chapterEntry?.Inventory.Copy() ?? new TreasureInventory();
             treasures.Configure(run.HeroLevel, occupation);
-            gear = chapterEntry?.Gear ?? default;
+            gear = chapterEntry?.Gear ?? default(HeroGear).WithLoadout(gear.Loadout);
             firstAdvancedSkill = chapterEntry?.FirstAdvancedSkill ?? AdvancedSkill.None;
             spiritGift = chapterEntry?.SpiritGift ?? SpiritGift.None;
             locationLabel.text = string.Empty;
@@ -1854,7 +1854,7 @@ namespace InvisibleWars
         {
             if (activeEncounter != null) activeEncounter.Fought = true;
             HideBoardRenderers();
-            battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1);
+            battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, gear.Loadout.Clip(gear.Weapon, gear.Armor));
             prototypeAudio.SetCombat(true, battle.IsBoss);
             SetBattleStageLayout(true);
             battleVitals.transform.parent.gameObject.SetActive(true);
