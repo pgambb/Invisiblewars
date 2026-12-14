@@ -22,7 +22,8 @@ namespace InvisibleWars
         private Image heroCardArt;
         private Image enemyCardArt;
         private RawImage hero, ally;
-        private Texture2D[] allyStrikes, allyBlocks, teamHeroSlash;
+        private Texture2D[] allyStrikes, allyBlocks, teamHeroKick;
+        private CampaignAttackContact kickContact;
         private Texture2D callSignal;
         public Vector2 HeroScreenPosition => RectTransformUtility.WorldToScreenPoint(
             hero.canvas.worldCamera, hero.rectTransform.TransformPoint(hero.rectTransform.rect.center));
@@ -195,6 +196,12 @@ namespace InvisibleWars
                 for (int i = 0; i < throwingHand.Length; i++)
                     throwingHand[i] = CampaignAttackContact.Find(clip + "Throw" + i);
             }
+            if (heroOccupation == HeroOccupation.ProdigalSon)
+            {
+                teamHeroKick = PrototypeArt.ReadFrames(clip + "Kick",8);
+                kickContact = CampaignAttackContact.Find(clip + "Kick");
+                callSignal = PrototypeArt.ReadTexture(clip + "Signal_00");
+            }
             int attackFrames = heroOccupation == HeroOccupation.Minister ? 14 : 10;
             if (heroOccupation == HeroOccupation.Minister)
             {
@@ -229,12 +236,10 @@ namespace InvisibleWars
             captorGuard=null;
             guardStarted=-1f;
             ally.gameObject.SetActive(false);
-            if (occupation == HeroOccupation.ProdigalSon && callSignal == null)
+            if (occupation == HeroOccupation.ProdigalSon && allyStrikes == null)
             {
-                callSignal = PrototypeArt.ReadTexture("ProdigalSignal");
                 allyStrikes = PrototypeArt.ReadFrames("AidStrike",14);
                 allyBlocks = PrototypeArt.ReadFrames("AidShield",6);
-                teamHeroSlash = PrototypeArt.ReadFrames("TeamHeroSlash", 8);
             }
             string prefix = PrototypeArt.HeroPrefix(occupation);
             if (EquipmentLoadout.Supports(occupation))
@@ -562,33 +567,22 @@ namespace InvisibleWars
             float enemyCenter = (EnemyCardMin.x + EnemyCardMax.x) * .5f;
             float ferruleOffset = .32f * (homeMax.x - homeMin.x) * sprite.localScale.x;
             float travel = enemyCenter - (homeMax.x + homeMin.x) * .5f - ferruleOffset;
-            Vector2 heroMin = heroFrame.anchorMin, heroMax = heroFrame.anchorMax;
-            Vector2 heroTravel = new Vector2(
-                (enemyCenter - (HeroCardMin.x + HeroCardMax.x) * .5f - .055f) / (HeroCardMax.x - HeroCardMin.x),
-                -.048f / (HeroCardMax.y - HeroCardMin.y));
-            void HeroPose(float position)
+            Vector3 heroHome = heroFrame.localPosition;
+            Vector3 kickTravel = Vector3.zero;
+            if (paired && !reduced)
             {
-                heroFrame.anchorMin = heroMin + heroTravel * position;
-                heroFrame.anchorMax = heroMax + heroTravel * position;
+                Vector3 target = enemy.rectTransform.TransformPoint(Vector3.down * enemy.rectTransform.rect.height * .065f);
+                kickTravel = heroFrame.parent.InverseTransformVector(target - kickContact.WorldPoint(hero.rectTransform,true));
+                kickTravel.z = 0;
             }
-            bool heroConnected = false;
             void DashPose(float progress)
             {
                 Vector2 shift = Vector2.right * (travel * progress);
                 frame.anchorMin = homeMin + shift;
                 frame.anchorMax = homeMax + shift;
                 if (!paired) return;
-                // The hero takes the lower lane and lands just before the staff extends.
-                float lead = Mathf.Clamp01(progress / .78f);
-                float followThrough = Mathf.InverseLerp(.78f, 1f, progress);
-                HeroPose(lead - .19f * followThrough);
-                hero.texture = teamHeroSlash[followThrough > .4f ? 6 : Mathf.Min(5, Mathf.FloorToInt(lead * 6f))];
-                if (lead >= 1f && !heroConnected)
-                {
-                    heroConnected = true;
-                    sound.PlayAttack(true, HeroOccupation.ProdigalSon, null);
-                    ShowImpact(enemy, false, true);
-                }
+                heroFrame.localPosition = heroHome + kickTravel * progress;
+                hero.texture = teamHeroKick[Mathf.Min(5,Mathf.FloorToInt(progress*6))];
             }
             slash.gameObject.SetActive(false);
             if (!reduced)
@@ -606,10 +600,14 @@ namespace InvisibleWars
             }
             DashPose(1);
             ally.texture = allyStrikes[contact];
-            if (paired) enemy.texture = enemyHit[0];
+            if (paired)
+            {
+                enemy.texture = enemyHit[0];
+                sound.PlayAttack(true,HeroOccupation.ProdigalSon,null);
+            }
             ShowImpact(enemy, false, true);
             sound.PlayAttack(true, HeroOccupation.BibleScholar, null);
-            onImpact();
+            onImpact?.Invoke();
             for (float elapsed = 0; elapsed < .39f; elapsed += Time.unscaledDeltaTime)
             {
                 while (menuIsOpen?.Invoke() == true) yield return null;
@@ -620,8 +618,8 @@ namespace InvisibleWars
                     DashPose(1 - .12f * recovery);
                     if (paired)
                     {
-                        HeroPose(.81f * (1f - Mathf.SmoothStep(0,1,recovery)));
-                        hero.texture = teamHeroSlash[recovery < .4f ? 6 : 7];
+                        heroFrame.localPosition = heroHome + kickTravel * (1f-Mathf.SmoothStep(0,1,recovery));
+                        hero.texture = teamHeroKick[recovery <= 0 ? 5 : recovery < .7f ? 6 : 7];
                     }
                 }
                 ally.color = new Color(1, 1, 1, 1 - Mathf.InverseLerp(.55f, 1, recovery));
@@ -633,7 +631,7 @@ namespace InvisibleWars
             DashPose(0);
             if (paired)
             {
-                HeroPose(0f);
+                heroFrame.localPosition = heroHome;
                 hero.texture = heroIdle;
             }
         }
@@ -739,9 +737,15 @@ namespace InvisibleWars
                 if(defeated){sound.PlayOutcome(false);yield return FallAndFade(hero,heroFall);}
                 striking=false;yield break;
             }
-            if (playerAttacks && teamSize >= 2)
+            if (playerAttacks && teamSize == 3)
             {
-                if (teamSize == 3) yield return ShieldBash(reduced);
+                yield return ShieldBash(reduced);
+                yield return StaffDash(reduced,null);
+                enemy.texture = enemyHit[0];
+                // The normal punch below delivers the combined damage on its contact frame.
+            }
+            else if (playerAttacks && teamSize == 2)
+            {
                 yield return StaffDash(reduced, onImpact, paired: true);
                 slash.gameObject.SetActive(false);
                 enemy.texture = enemyIdle;
@@ -784,7 +788,7 @@ namespace InvisibleWars
             float recovery = Mathf.Max(timing.Duration - timing.Impact, fire ? 0.54f : 0.15f);
             float swingSeconds = Mathf.Max(impactTime + recovery, impactTime + 0.24f);
             float release = ranged ? timing.Release : Mathf.Max(0f, impactTime - 0.055f);
-            float attackCueTime = casting ? impactTime : doubleStrike ? timing.Impact - 0.055f : release;
+            float attackCueTime = casting || (playerAttacks && heroOccupation == HeroOccupation.ProdigalSon) ? impactTime : doubleStrike ? timing.Impact - 0.055f : release;
             float distance = fire || casting || throwing ? 0f : ranged || hasHazard ? 8f
                 : playerAttacks && heroOccupation == HeroOccupation.Archaeologist ? 18f : 36f;
             var movingFrame = attacker.transform.parent;

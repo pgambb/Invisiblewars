@@ -13,6 +13,7 @@ namespace InvisibleWars
         private static HeroOccupation InitialTrialHero()
         {
             var args = System.Environment.GetCommandLineArgs();
+            if (System.Array.IndexOf(args, "-prodigal-trial") >= 0) return HeroOccupation.ProdigalSon;
             if (System.Array.IndexOf(args, "-minister-trial") >= 0) return HeroOccupation.Minister;
             if (System.Array.IndexOf(args, "-scholar-trial") >= 0) return HeroOccupation.BibleScholar;
             if (System.Array.IndexOf(args, "-archaeologist-trial") >= 0) return HeroOccupation.Archaeologist;
@@ -29,6 +30,7 @@ namespace InvisibleWars
             {
                 HeroOccupation.BibleScholar => AdvancedSkill.ScanWeakness,
                 HeroOccupation.Minister => AdvancedSkill.Deliverance,
+                HeroOccupation.ProdigalSon => AdvancedSkill.PressTheAttack,
                 _ => AdvancedSkill.ImprovisedWeapon
             };
             warriorHealth = HeroMaxHealth;
@@ -50,16 +52,16 @@ namespace InvisibleWars
                 new Vector2(.12f, 1.11f), new Vector2(.88f, 2.75f));
             RpgUi.Frame(panel, new Color32(177, 137, 79, 190));
             if (trialHero != HeroOccupation.Minister) AddText("Choose opponent", panel, new Vector2(.02f,.71f),new Vector2(.45f,1)).text = "Choose an opponent";
-            float left = .34f;
-            foreach (var heroClass in new[] { HeroOccupation.FutureWarrior, HeroOccupation.Archaeologist, HeroOccupation.BibleScholar, HeroOccupation.Minister })
+            float left = .30f;
+            foreach (var heroClass in new[] { HeroOccupation.FutureWarrior, HeroOccupation.Archaeologist, HeroOccupation.BibleScholar, HeroOccupation.Minister, HeroOccupation.ProdigalSon })
             {
                 if (heroClass == trialHero) continue;
-                AddButton(HeroOccupations.Name(heroClass), panel, left,left+.21f, () =>
+                AddButton(HeroOccupations.Name(heroClass), panel, left,left+.165f, () =>
                 {
                     trialHero = heroClass;
                     UnityEngine.SceneManagement.SceneManager.LoadScene(ChapterScene(BoardChapter.Noah));
                 },.71f,.98f);
-                left += .22f;
+                left += .173f;
             }
             if (trialHero == HeroOccupation.Minister)
                 AddButton("Preview Resurrection", panel, .02f,.32f, () =>

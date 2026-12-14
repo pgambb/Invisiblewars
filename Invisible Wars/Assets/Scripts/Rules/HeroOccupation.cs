@@ -89,7 +89,8 @@ namespace InvisibleWars
         public static string WeaponName(HeroOccupation hero) => hero switch
         {
             HeroOccupation.Archaeologist => "Whip",
-            HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => "Walking stick",
+            HeroOccupation.BibleScholar => "Walking stick",
+            HeroOccupation.ProdigalSon => "Hand wraps",
             HeroOccupation.Minister => "Bible",
             _ => "Sword"
         };
@@ -144,9 +145,9 @@ namespace InvisibleWars
         public static HeroAbility Action(HeroOccupation hero, int slot, int level = 1) => (hero, slot) switch
         {
             (HeroOccupation.ProdigalSon, 1) => new HeroAbility("Team Up", 4,
-                "Rush with the staff fighter. +2 damage on a hit. Called aid can shield a miss."),
+                "Step in with a kick alongside the staff fighter. +2 damage on a hit. Called aid can shield a miss."),
             (HeroOccupation.ProdigalSon, 2) => new HeroAbility("Triple Team Up", 6,
-                "The shield bearer opens the rush. +4 damage on a hit. Called aid can shield a miss."),
+                "The shield bearer and staff fighter set up your finishing punch. +4 damage on a hit. Called aid can shield a miss."),
             (HeroOccupation.BibleScholar, 1) => new HeroAbility("Discernment", 3, "Hide one wrong answer"),
             (HeroOccupation.BibleScholar, 2) => new HeroAbility("Scriptural Rebuke", 3,
                 $"+{ActionDamageBonus(hero, slot, level)} damage on a hit. Prevents a new Fear roll."),

@@ -36,6 +36,7 @@ namespace InvisibleWars
         private readonly Dictionary<CombatTechnique, AudioClip> techniqueClips = new Dictionary<CombatTechnique, AudioClip>();
         private AudioClip sword;
         private AudioClip staff;
+        private AudioClip brawlerImpact;
         private AudioClip whip;
         private AudioClip lightning;
         private AudioClip bow;
@@ -120,6 +121,7 @@ namespace InvisibleWars
             }
             sword = Load("SwordSwing");
             staff = Load("StaffSwing");
+            brawlerImpact = Load("BrawlerImpact");
             whip = Load("WhipCrack");
             lightning = Load("BibleLightning");
             bow = Load("BowShot");
@@ -406,9 +408,14 @@ namespace InvisibleWars
 
         public void PlayAttack(bool playerAttacks, HeroOccupation hero, BasicEnemy? enemy)
         {
+            if (playerAttacks && hero == HeroOccupation.ProdigalSon)
+            {
+                Play(brawlerImpact,.78f);
+                return;
+            }
             var clip = playerAttacks ? hero switch
             {
-                HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => staff,
+                HeroOccupation.BibleScholar => staff,
                 HeroOccupation.Archaeologist => whip,
                 HeroOccupation.Minister => lightning,
                 _ => sword

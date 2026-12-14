@@ -10,11 +10,13 @@
         internal bool Tempered(int rank) => sword == 2 || (sword == 0 && rank > 0);
         internal bool Bronze(int rank) => chest == 2 || (chest == 0 && rank > 0);
         internal static bool Supports(HeroOccupation hero) =>
-            hero is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist or HeroOccupation.BibleScholar or HeroOccupation.Minister;
+            hero is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist or HeroOccupation.BibleScholar or HeroOccupation.Minister or HeroOccupation.ProdigalSon;
 
         internal string Clip(int weaponRank, int armorRank,
             HeroOccupation hero = HeroOccupation.FutureWarrior, bool backpack = false) => hero switch
         {
+            HeroOccupation.ProdigalSon => (Tempered(weaponRank) ? "HideBracer" : "LinenWrap") +
+                (Bronze(armorRank) ? "Cloak" : ""),
             HeroOccupation.Minister => (Tempered(weaponRank) ? "GiltBible" : "LeatherBible") +
                 (Bronze(armorRank) ? "Vestment" : ""),
             HeroOccupation.BibleScholar => (Tempered(weaponRank) ? "BandedStaff" : "OakStaff") +
