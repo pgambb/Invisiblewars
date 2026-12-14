@@ -16,7 +16,8 @@ cast = [
     ("RopeCutter", (.67,.23,.09), "Spare sandals"),
     ("Warrior", (.25,.34,.58), "Striped shield"),
 ]
-for index,(rig,colour,prop) in enumerate(cast,1):
+def dress_runner(index):
+    rig,colour,prop = cast[index-1]
     bpy.ops.wm.open_mainfile(filepath=str(folder/(rig+".blend")))
     scene=bpy.context.scene
     root=bpy.data.objects["Fighter root"]
@@ -37,9 +38,15 @@ for index,(rig,colour,prop) in enumerate(cast,1):
             grape.data.materials.append(cloth)
     scene.render.resolution_x=scene.render.resolution_y=160
     scene.display.render_aa="FXAA"
-    name="WildRunner"+str(index)
-    art.render(scene,name,1)
-    for clip,start,count in [("Walk",51,6),("Attack",1,6),("Hit",41,3),("Defeat",31,5)]:
-        for i in range(count):
-            art.render(scene,name+clip+"_"+str(i).zfill(2),start+i)
-    art.render(scene,name+"Freed",1)
+    return scene
+
+
+if __name__ == "__main__":
+    for index in range(1,len(cast)+1):
+        scene = dress_runner(index)
+        name="WildRunner"+str(index)
+        art.render(scene,name,1)
+        for clip,start,count in [("Walk",51,6),("Attack",1,6),("Hit",41,3),("Defeat",31,5)]:
+            for i in range(count):
+                art.render(scene,name+clip+"_"+str(i).zfill(2),start+i)
+        art.render(scene,name+"Freed",1)

@@ -1,0 +1,142 @@
+{
+  "attacks": [
+    {
+      "clip": "BoardWarriorAttack",
+      "style": "cut",
+      "x": 0.09163,
+      "y": 0.59723
+    },
+    {
+      "clip": "BoardThugAttack",
+      "style": "jab",
+      "x": 0.16604,
+      "y": 0.59805
+    },
+    {
+      "clip": "BoardBowmanAttack",
+      "style": "bow",
+      "x": 0.52222,
+      "y": 0.50068
+    },
+    {
+      "clip": "BoardProphetAttack",
+      "style": "staff",
+      "x": 0.09514,
+      "y": 0.61969
+    },
+    {
+      "clip": "BoardFirebrandAttack",
+      "style": "sweep",
+      "x": 0.1272,
+      "y": 0.65752
+    },
+    {
+      "clip": "BoardPitchBearerAttack",
+      "style": "pot",
+      "x": 0.15371,
+      "y": 0.63175
+    },
+    {
+      "clip": "BoardOverseerAttack",
+      "style": "staff",
+      "x": 0.10222,
+      "y": 0.60239
+    },
+    {
+      "clip": "BoardFalseGuideAttack",
+      "style": "staff",
+      "x": 0.10222,
+      "y": 0.60239
+    },
+    {
+      "clip": "BoardCampInfiltratorAttack",
+      "style": "jab",
+      "x": 0.23491,
+      "y": 0.58326
+    },
+    {
+      "clip": "BoardRavineAmbusherAttack",
+      "style": "chop",
+      "x": 0.09112,
+      "y": 0.47789
+    },
+    {
+      "clip": "AngelSwing",
+      "style": "cut",
+      "x": 0.14575,
+      "y": 0.57377
+    },
+    {
+      "clip": "CinderSwing",
+      "style": "chop",
+      "x": 0.18615,
+      "y": 0.46794
+    },
+    {
+      "clip": "FalseWitnessSwing",
+      "style": "cut",
+      "x": 0.14575,
+      "y": 0.57377
+    },
+    {
+      "clip": "MosesGuardAttack",
+      "style": "spear",
+      "x": 0.11518,
+      "y": 0.58536
+    },
+    {
+      "clip": "MosesArcherAttack",
+      "style": "bow",
+      "x": 0.50675,
+      "y": 0.55661
+    },
+    {
+      "clip": "MosesCommanderAttack",
+      "style": "cut",
+      "x": 0.13435,
+      "y": 0.59159
+    },
+    {
+      "clip": "MosesChariotAttack",
+      "style": "charge",
+      "x": 0.03122,
+      "y": 0.46694
+    },
+    {
+      "clip": "WildRunner1Attack",
+      "style": "chop",
+      "x": 0.09112,
+      "y": 0.47789
+    },
+    {
+      "clip": "WildRunner2Attack",
+      "style": "staff",
+      "x": 0.10222,
+      "y": 0.60239
+    },
+    {
+      "clip": "WildRunner3Attack",
+      "style": "chop",
+      "x": 0.09112,
+      "y": 0.47789
+    },
+    {
+      "clip": "WildRunner4Attack",
+      "style": "jab",
+      "x": 0.23491,
+      "y": 0.58326
+    },
+    {
+      "clip": "WildRunner5Attack",
+      "style": "jab",
+      "x": 0.23491,
+      "y": 0.58326
+    },
+    {
+      "clip": "WildRunner6Attack",
+      "style": "cut",
+      "x": 0.09163,
+      "y": 0.59723
+    }
+  ]
+}
