@@ -46,17 +46,19 @@ namespace InvisibleWars
             remaining.Values.Any(tier => tier.Any(question => !used.Contains(question.Id) &&
                 question.Choices.Count == TriviaAttempt.ExpandedChoiceCount)) || reserve?.HasExpandedQuestions == true;
 
-        public BibleQuestion Draw(QuestionDifficulty difficulty, bool expandedOnly = false)
+        public BibleQuestion Draw(QuestionDifficulty difficulty, bool expandedOnly = false, BibleQuestion differentFrom = null)
         {
             if (!remaining.TryGetValue(difficulty, out var tier))
-                return reserve?.Draw(difficulty, expandedOnly);
+                return reserve?.Draw(difficulty, expandedOnly, differentFrom);
 
             tier.RemoveAll(question => used.Contains(question.Id));
             if (tier.Count == 0)
-                return reserve?.Draw(difficulty, expandedOnly);
-            var pool = expandedOnly ? tier.Where(q => q.Choices.Count == TriviaAttempt.ExpandedChoiceCount).ToList() : tier;
+                return reserve?.Draw(difficulty, expandedOnly, differentFrom);
+            var eligible = differentFrom == null ? tier : tier.Where(q => q.Format == QuestionFormat.MultipleChoice &&
+                q.Id != differentFrom.Id && !string.Equals(q.Prompt.Trim(), differentFrom.Prompt.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+            var pool = expandedOnly ? eligible.Where(q => q.Choices.Count == TriviaAttempt.ExpandedChoiceCount).ToList() : eligible;
             if (pool.Count == 0)
-                return reserve?.Draw(difficulty, expandedOnly);
+                return reserve?.Draw(difficulty, expandedOnly, differentFrom);
             BibleQuestion question = pool[random.Next(pool.Count)];
             tier.Remove(question);
             used.Add(question.Id);

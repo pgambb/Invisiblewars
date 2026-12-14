@@ -26,13 +26,14 @@ namespace InvisibleWars
         private RectTransform combatBar, combatTooltip;
         private TMP_Text combatTooltipText;
         private int combatSlotCount;
+        private bool pointerTooltips;
         private Button combatPickerSource;
 
         private void CreateCombatBar(RectTransform panel)
         {
             combatBar = new GameObject("Combat abilities", typeof(RectTransform)).GetComponent<RectTransform>();
             combatBar.SetParent(panel, false);
-            RpgUi.Place(combatBar, .038f, .022f, .605f, .38f);
+            RpgUi.Place(combatBar, .025f, .035f, .765f, .35f);
             for (int i = 0; i < 10; i++)
             {
                 var slot = new CombatSlot();
@@ -50,7 +51,7 @@ namespace InvisibleWars
                 slot.Chains.SetActive(false);
                 combatSlots.Add(slot);
             }
-            combatTooltip = AddPanel("Ability tooltip", panel, new Vector2(.23f, 1.02f), new Vector2(.77f, 1.35f));
+            combatTooltip = AddPanel("Ability tooltip", panel, new Vector2(.023f,.672f), new Vector2(.978f,.985f));
             combatTooltip.GetComponent<Image>().raycastTarget = false;
             combatTooltip.GetComponent<Image>().color = RpgUi.Deep;
             RpgUi.Frame(combatTooltip, RpgUi.Gold);
@@ -149,7 +150,7 @@ namespace InvisibleWars
                 }
             }
 
-            int columns = Mathf.Max(4, Mathf.Min(5, combatSlotCount));
+            int columns = Mathf.Max(4, combatSlotCount);
             for (int i = 0; i < combatSlots.Count; i++)
             {
                 var slot = combatSlots[i];
@@ -157,8 +158,8 @@ namespace InvisibleWars
                 if (i >= combatSlotCount)
                     continue;
                 int col = i % columns;
-                float y = combatSlotCount <= columns ? .12f : i / columns == 0 ? .52f : .015f;
-                float height = combatSlotCount <= columns ? .69f : .465f;
+                const float y = .035f;
+                const float height = .93f;
                 RpgUi.Place((RectTransform)slot.Button.transform, col / (float)columns, y,
                     (col + .95f) / columns, y + height);
             }
@@ -240,8 +241,8 @@ namespace InvisibleWars
             slot.Button.image.color = dimmed ? RpgUi.Deep :
                 state != null ? new Color32(85, 76, 48, 255) : new Color32(101, 72, 44, 255);
             slot.Label.color = dimmed ? RpgUi.Muted : RpgUi.Ivory;
-            slot.Label.fontSizeMin = 9f;
-            slot.Label.fontSizeMax = 13f;
+            slot.Label.fontSizeMin = 12f;
+            slot.Label.fontSizeMax = 16f;
             string cost = canDismiss ? "Free to end" : ability.Cost > 0 ? $"{ability.Cost} Faith" : "";
             string sublabel = state == "Ready" && cost.Length > 0 ? $"Ready - {cost}" : state ?? cost;
             slot.Label.text = ability.Name + (locked ? "" : $"\n{sublabel}");
@@ -259,6 +260,7 @@ namespace InvisibleWars
             }
             slot.Chains.transform.SetAsLastSibling();
             slot.Chains.SetActive(locked);
+            slot.Chains.GetComponent<FearLockPulse>().Set(fearLocked && !levelLocked, reduceStoryMotion);
             string reason = levelLocked ? $"Unlocks at level {unlock}." : fearLocked ? "Locked by enemy Fear." :
                 hardLock ? "This target is immune." : slot.Use == null && state == null && battle.Faith < ability.Cost ?
                 $"Needs {ability.Cost} Faith. You have {battle.Faith}." :
@@ -276,19 +278,25 @@ namespace InvisibleWars
             {
                 var selected = EventSystem.current?.currentSelectedGameObject;
                 var mouse = Mouse.current;
+                if (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 0 || mouse.leftButton.wasPressedThisFrame))
+                    pointerTooltips = true;
+                if (Keyboard.current?.anyKey.wasPressedThisFrame == true ||
+                    Gamepad.current?.wasUpdatedThisFrame == true && Gamepad.current.leftStick.ReadValue().sqrMagnitude > .1f ||
+                    Gamepad.current?.dpad.ReadValue().sqrMagnitude > .1f)
+                    pointerTooltips = false;
                 for (int i = 0; i < combatSlotCount; i++)
                 {
                     var slot = combatSlots[i];
                     if (slot.Glowing)
                         slot.Button.image.color = Color.Lerp(new Color(.43f,.30f,.13f), new Color(.83f,.57f,.16f),
                             reduceStoryMotion ? .7f : Mathf.PingPong(Time.unscaledTime, 1f));
-                    if (mouse != null && RectTransformUtility.RectangleContainsScreenPoint(
+                    if (pointerTooltips && mouse != null && RectTransformUtility.RectangleContainsScreenPoint(
                         (RectTransform)slot.Button.transform, mouse.position.ReadValue()))
                     {
                         details = slot.Details;
                         break;
                     }
-                    if (slot.Button.gameObject == selected)
+                    if (!pointerTooltips && slot.Button.gameObject == selected)
                         details = slot.Details;
                 }
             }

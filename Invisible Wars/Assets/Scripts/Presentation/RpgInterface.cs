@@ -133,6 +133,7 @@ namespace InvisibleWars
             fighterFaith.text = $"Faith {battle.Faith}/{battle.MaxFaith}";
             if (delta == 0) return;
             RpgUi.Place(heroHealthLabel.rectTransform, .05f, .13f, .65f, .195f);
+            if (onBattleStage && combatView == CombatView.Playback) FloatCombatText($"{delta:+0;-0} Faith", 2, RpgUi.Faith);
             faithChange.text = $"{delta:+0;-0} Faith";
             faithChange.color = delta < 0 ? new Color32(255, 181, 123, 255) : new Color32(150, 231, 211, 255);
             faithChange.gameObject.SetActive(true);
@@ -149,6 +150,7 @@ namespace InvisibleWars
                 lines.Add(string.IsNullOrEmpty(detail) ? name : $"{name}  {detail}");
             }
 
+            if (battle.ShakenQuestions > 0) Add("Shaken", $"{battle.ShakenQuestions} questions left");
             if (battle.Burning) Add("Burning", $"Douse: {DifficultyName(battle.BurningTier)}+");
             if (battle.Poisoned) Add("Poisoned", "+1 damage on a miss");
             if (run.PitchMarked) Add("Pitch Mark", "+1 damage on next fire hit");
@@ -161,6 +163,7 @@ namespace InvisibleWars
                     ? $"-{battle.TimerPenalty}s, 1 question" : "1 question");
 
             heroStatusPlate.gameObject.SetActive(names.Count > 0);
+            if (onBattleStage && names.Count == 0) PlaceCombatFrame((RectTransform)heroHealthLabel.transform.parent, LayoutPart.Hero);
             var added = names.FindAll(name => !activeStatusNames.Contains(name));
             activeStatusNames.Clear();
             activeStatusNames.UnionWith(names);
@@ -181,7 +184,8 @@ namespace InvisibleWars
             }
             heroStatusList.text = string.Join("\n", lines);
             float rows = names.Count + 1f;
-            RpgUi.Place(heroStatusPlate, 0f, .205f, 1f, .205f + .058f * rows);
+            RpgUi.Place(heroStatusPlate, 0f, -.052f * rows, 1f, 0f);
+            if (onBattleStage) PlaceCombatFrame((RectTransform)heroHealthLabel.transform.parent, LayoutPart.Hero);
             RpgUi.Place(heroStatusHeading.rectTransform, .04f, 1f - 1f / rows, .96f, .98f);
             RpgUi.Place(heroStatusList.rectTransform, .04f, .02f, .96f, 1f - 1f / rows);
 
@@ -204,7 +208,9 @@ namespace InvisibleWars
         {
             var dock = (RectTransform)battlePanel.transform;
             // The difficulty cards need a third line for Faith and sometimes a fourth for an interrupt.
-            RpgUi.Place(dock, 0.095f, 0.04f, 0.905f, choosingDifficulty ? 0.31f : 0.275f);
+            largeCommandDock = choosingDifficulty;
+            if (onBattleStage) PlaceCombatFrame(dock,LayoutPart.Commands);
+            else RpgUi.Place(dock,.025f,.018f,.975f,choosingDifficulty ? .35f : .31f);
             if (choosingDifficulty)
             {
                 RpgUi.Place(battlePrompt.rectTransform, 0.04f, 0.70f, 0.96f, 0.97f);

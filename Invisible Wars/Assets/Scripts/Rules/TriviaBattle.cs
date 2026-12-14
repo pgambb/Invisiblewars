@@ -115,6 +115,8 @@ namespace InvisibleWars
         internal int CommittedActionSlot => action;
         public int LastGuardBlocked { get; private set; }
         public int LastDefenseBlocked { get; private set; }
+        private bool incomingIncludesPoison;
+        public bool LastPoisonHurt { get; private set; }
         public bool Poisoned { get; private set; }
         private int poulticeQuestions;
         internal int MapFaithReservation { get; set; }
@@ -426,6 +428,7 @@ namespace InvisibleWars
             bool strikeReady = Readied && Occupation == HeroOccupation.FutureWarrior && !IsFaithAbilityLocked("Double Strike");
             readinessRolled = Readied = false;
             LastGuardBlocked = LastIncomingDamage = LastTemporaryHealthSpent = 0;
+            LastPoisonHurt = incomingIncludesPoison = false;
             LastHeroHitDamage = LastEnemyHitDamage = 0;
             LastSpecialUsed = LastSpecialAvoided = FearSpecial.None;
             defensePinned = false;
@@ -445,6 +448,7 @@ namespace InvisibleWars
             if (scanActive && scanPrepaid == 0 && Faith == 0)
                 StopScan();
             bool burningAtStart = Burning;
+            bool shakenAtStart = ShakenQuestions > 0;
             bool upgradeTriggered = upgradeRoll >= 0 && upgradeRoll < UpgradeChance(heroLevel, Faith);
             var counterTier = rewardTier ?? difficulty;
             int faithAtAnswer = Faith;
@@ -494,7 +498,12 @@ namespace InvisibleWars
                 QuestionEffect = FearSpecial.None;
                 if (EnemyHealth > 0)
                 {
-                    if (armed && ResolveArmedSpecial(run, counterTier, correct: true, lockRoll, faithAtAnswer) && LastSpecialDamage > 0)
+                    if (LastSpecialUsed == FearSpecial.FalseTruce && LastGuardBlocked > 0 && counterTier < QuestionDifficulty.Hard)
+                    {
+                        LastSpecialDamage = 2;
+                        ResolveIncomingHit(2, difficulty, upgradeTriggered, techniqueRoll);
+                    }
+                    else if (armed && ResolveArmedSpecial(run, counterTier, correct: true, lockRoll, faithAtAnswer) && LastSpecialDamage > 0)
                         ResolveIncomingHit(LastSpecialDamage, difficulty, upgradeTriggered, techniqueRoll);
                 }
                 else
@@ -530,6 +539,7 @@ namespace InvisibleWars
             CompleteGiftQuestion(difficulty);
             committedAdvanced = AdvancedSkill.None;
 
+            ResolveShakenTick(shakenAtStart);
             QueueBurn(burningAtStart, correct, counterTier, burnRoll);
             if (PendingDamage == 0)
             {
@@ -607,6 +617,7 @@ namespace InvisibleWars
 
         private int ResolveMiss(QuestionDifficulty difficulty, BoardRun run, int lockRoll)
         {
+            incomingIncludesPoison = Poisoned;
             int damage = Math.Max(0, QuestionDamage(difficulty) + (Poisoned ? 1 : 0) + DrivingRisk
                 - (capturedMove == FearSpecial.WordsOfDoubt ? 1 : 0));
             if (!armed)
@@ -623,6 +634,7 @@ namespace InvisibleWars
                 return 0;
             if (LastSpecialUsed == FearSpecial.Shakedown)
                 return Poisoned ? 1 : 0;
+            if (LastSpecialDamage > 0) incomingIncludesPoison = Poisoned;
             return LastSpecialDamage > 0 ? LastSpecialDamage + (Poisoned ? 1 : 0) + DrivingRisk : damage;
         }
 
@@ -654,6 +666,8 @@ namespace InvisibleWars
         {
             int before = WarriorHealth;
             ApplyDamageToHealth(damage, ongoing);
+            if (!ongoing && incomingIncludesPoison && damage > 0 && before - WarriorHealth == damage)
+                LastPoisonHurt = true;
             if (!ongoing)
                 LastHeroHitDamage += Math.Max(0, before - WarriorHealth);
         }
@@ -734,6 +748,12 @@ namespace InvisibleWars
             else if (useShield)
             {
                 PayFaith(HeroOccupations.Defense(Occupation, heroLevel).Cost);
+                if (incomingIncludesPoison && Occupation == HeroOccupation.FutureWarrior && roll < CurrentShieldChance)
+                {
+                    int withoutPoison = Math.Max(0, damage - 1);
+                    incomingIncludesPoison = damage - ShieldReduction(damage) >
+                        Math.Max(0, withoutPoison - ShieldReduction(withoutPoison));
+                }
                 damage = Occupation == HeroOccupation.FutureWarrior
                     ? (roll < CurrentShieldChance ? damage - ShieldReduction(damage) : damage)
                     : Math.Max(0, damage - (heroLevel >= 2 ? 2 : 1));
@@ -900,11 +920,13 @@ namespace InvisibleWars
         }
 
         private bool HasCloakTarget(BoardRun run) =>
-            Burning || Poisoned || run?.PitchMarked == true || QuestionEffect != FearSpecial.None || LockedFaithAbility != null;
+            ShakenQuestions > 0 || Burning || Poisoned || run?.PitchMarked == true || QuestionEffect != FearSpecial.None || LockedFaithAbility != null;
 
         private void UseCloak(BoardRun run, System.Random random)
         {
             var eligible = new System.Collections.Generic.List<(string Label, Action Remove)>();
+            if (ShakenQuestions > 0)
+                eligible.Add(("Shaken", () => ShakenQuestions = 0));
             if (Burning)
                 eligible.Add(("Burning", () => Burning = false));
             if (Poisoned)

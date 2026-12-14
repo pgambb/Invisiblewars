@@ -4,6 +4,28 @@ using UnityEngine.UI;
 
 namespace InvisibleWars
 {
+    internal sealed class FearLockPulse : MonoBehaviour
+    {
+        private Image padlock;
+        private bool locked, stationary;
+        private float age;
+        internal void Initialize(Image icon) => padlock = icon;
+        internal void Set(bool active, bool reduced)
+        {
+            if (locked != active) age = 0;
+            locked = active;
+            stationary = reduced;
+            if (!active) padlock.color = Color.white;
+        }
+        private void Update()
+        {
+            if (!locked) return;
+            age += Time.unscaledDeltaTime;
+            float glow = stationary ? .7f : .35f + .65f*Mathf.Abs(Mathf.Cos(age*7));
+            padlock.color = age < .8f ? Color.Lerp(Color.white,new Color(.87f,.50f,1),glow) : Color.white;
+        }
+    }
+
     internal sealed class DifficultyLockArt : MonoBehaviour
     {
         private static Sprite chainSprite;
@@ -36,12 +58,14 @@ namespace InvisibleWars
             lockImage.rectTransform.anchoredPosition = Vector2.zero;
             lockImage.rectTransform.sizeDelta = new Vector2(21f, 24f);
 
+            plate.gameObject.AddComponent<FearLockPulse>().Initialize(lockImage);
             return plate.gameObject;
         }
 
-        public void SetLocked(bool locked, string explanation = null)
+        public void SetLocked(bool locked, string explanation = null, bool reduced = false)
         {
             overlay.SetActive(locked);
+            overlay.GetComponent<FearLockPulse>().Set(locked, reduced);
             reason.gameObject.SetActive(locked);
             if (locked)
                 reason.text = explanation;

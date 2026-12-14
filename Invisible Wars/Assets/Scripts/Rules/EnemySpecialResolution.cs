@@ -9,6 +9,24 @@ namespace InvisibleWars
         private string queuedFaithLock;
         private bool queuedBurnDamage;
 
+        public int ShakenQuestions { get; private set; }
+        public int ShakenBudget => 4 + level / 4;
+        public int LastShakenTransfer { get; private set; } = -1;
+
+        private void ResolveShakenTick(bool activeAtStart)
+        {
+            LastShakenTransfer = -1;
+            if (!activeAtStart || ShakenQuestions == 0 || EnemyHealth == 0 || WarriorHealth == 0)
+                return;
+            int amount = ShakenBudget / 4;
+            if (ShakenQuestions <= ShakenBudget % 4)
+                amount++;
+            LastShakenTransfer = Math.Min(amount, Faith);
+            Faith -= LastShakenTransfer;
+            localFear += LastShakenTransfer;
+            ShakenQuestions--;
+        }
+
         public bool Burning { get; private set; }
         public QuestionDifficulty BurningTier { get; private set; }
         public string LockedFaithAbility { get; private set; }
@@ -49,7 +67,7 @@ namespace InvisibleWars
                 (move is FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems) && (FaithSkillsDisabled || ItemsDisabled) ||
                 GiftFearCost(move) > available || (IsBoss && move == lastSpentSpecial) ||
                 (!IsBoss && strike != counterOnly) || (move == FearSpecial.EmberBrand && Burning) ||
-                (move == FearSpecial.Shakedown && Faith == 0))
+                (move == FearSpecial.Shaken && ShakenQuestions > 0) || (move == FearSpecial.Shakedown && Faith == 0))
                 return false;
             if (move!=FearSpecial.PincerStrike && FearSpecials.CanInterrupt(move) && hasTierAtLeast != null &&
                 !hasTierAtLeast(FearSpecials.RequiredTier(move)))
@@ -78,6 +96,11 @@ namespace InvisibleWars
             }
             return null;
         }
+
+        internal bool CanSwapQuestion(BoardRun run) => ArmedSpecial == FearSpecial.CheapShot &&
+            Turn == BattleTurn.AttackQuestion && AvailableFear(run) >= GiftFearCost(FearSpecial.CheapShot);
+
+        internal bool SpendCheapShot(BoardRun run) => CanSwapQuestion(run) && PayForSpecial(run);
 
         private bool PayForSpecial(BoardRun run)
         {
@@ -148,6 +171,9 @@ namespace InvisibleWars
                 case FearSpecial.PlayerStunItems:
                     if (!RejectStatus) queuedGiftLock = IsBoss ? Math.Clamp(lockRoll, 1, 4) : 1;
                     break;
+                case FearSpecial.Shaken:
+                    if (!RejectStatus) ShakenQuestions = 4;
+                    break;
                 case FearSpecial.EmberBrand:
                     if (!RejectStatus) Burning = true;
                     BurningTier = FearSpecials.RequiredTier(move);
@@ -200,7 +226,10 @@ namespace InvisibleWars
             LockedFaithAbility = queuedFaithLock;
             queuedFaithLock = null;
             if (WarriorHealth == 0 || EnemyHealth == 0)
+            {
                 Burning = false;
+                ShakenQuestions = 0;
+            }
         }
     }
 }

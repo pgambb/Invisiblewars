@@ -63,3 +63,25 @@ As players gain stronger blocks, armor and skills, tune the later maps for both 
 - Try an encounter spread from one level below the hero through the hero's level to one level above. For a level 5 hero that means levels 4-6, and for a level 6 hero it means levels 5-7. These are candidate encounter bands. The choice between authored board levels and dynamic player-level scaling is still open.
 
 Compare questions per minion and lieutenant, interruptions per lap, and the Faith players bring to the boss. Use those observations to choose the mix before setting spawn ratios.
+
+## Wilderness runner trial
+
+The Sandal Runner and Striped Shield each have 7 HP (previously 11). Both still respawn a quarter circuit behind the hero. At hero level 5 or above, the Tablet Keeper carries a segment as a level 5 lieutenant with 22 HP. The other three segment holders use their previous health curve. The captors and Nebo boss keep their existing stats.
+
+A paired model ran 250 seeded chases per configuration through first contact with the captors. It used the 40-space circuit and four shortcuts, separate runner dice, segment movement, crossing collisions, the roaming calf and quarter-lap replacements. The hero chose a shortcut one-third of the time. Combat used 75% accuracy on Hard questions and Team Up on the opening question when Faith was at least 8. Heroes started with 10 Faith and had test capacities of 17 and 19. Terrain pickups, enemy specials, gear, hero death and player route strategy were excluded.
+
+| Modeled measure | Previous | Trial |
+|---|---:|---:|
+| Questions per ordinary roamer | 4.38 | 3.03 |
+| Questions per Tablet Keeper | 7.34 | 9.80 |
+| Encounter stops per 40 road spaces before reaching the captors | 4.94 | 4.94 |
+| Faith on reaching captors, capacity 17 | 16.98 | 16.97 |
+| Faith on reaching captors, capacity 19 | 18.97 | 18.95 |
+
+The trial saves about one question per ordinary interruption. The lieutenant costs about two to three more. This spending pattern almost always refilled Faith before the captors. A player run using heavier spending and enemy Fear skills is still needed to judge boss-entry Faith and whether the lieutenant feels worth its segment.
+
+### Full chase in Unity Play Mode
+
+A seeded level 6 Prodigal Son run freed Moses, collected all four segments and defeated the Nebo boss. It took 26 completed circuit rolls before the final ascent. The hero fought 20 encounters including the boss, answered four combat questions against the Tablet Keeper, reached the Twin Captors with 17 Faith and answered 11 questions against the final boss.
+
+The automated driver chose shortcuts at about one fork in three and used Hard answers, missing every sixteenth combat question. It used Team Up on affordable openings and Triple Team Up against the lieutenant, captors and boss when it had at least 9 Faith. It used the live board movement, collisions and combat rules, skipped reward selection, and submitted combat outcomes directly. The longest gap between fights was 14 hero steps, from road space 34 through the Broken Tablets side to space 8 near the Struck Rock. That stretch is a candidate for an unaided player's visual review.

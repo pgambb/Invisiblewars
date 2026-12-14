@@ -58,6 +58,7 @@ namespace InvisibleWars
             quitButton = AddButton("Quit to desktop", panel, 0.12f, 0.88f, QuitGame, 0.02f, 0.11f);
 
             characterButton = AddButton("Character", panel, .12f, .88f, OpenCharacterWindow, .325f, .415f);
+            CreateLayoutSettings(screen,panel);
             CreateCharacterWindow(overlay);
 
             var confirm = AddPanel("Reset Confirmation", overlay, Vector2.one * 0.5f, Vector2.one * 0.5f);
@@ -77,7 +78,8 @@ namespace InvisibleWars
             exitShortcut = new InputAction("Exit menu", InputActionType.Button, "<Keyboard>/escape");
             exitShortcut.performed += _ =>
             {
-                if (CharacterIsOpen)
+                if (Arranging) CloseLayoutEditor();
+                else if (CharacterIsOpen)
                     CloseCharacterWindow();
                 else if (MenuIsOpen && resetConfirmation.activeSelf)
                     CancelReset();
@@ -186,6 +188,9 @@ namespace InvisibleWars
             SetExitNavigation(musicVolumeControl, quitButton, resumeButton);
             SetExitNavigation(musicMuteButton, quitButton, resumeButton, musicVolumeControl);
             SetExitNavigation(resumeButton, musicMuteButton, characterButton.gameObject.activeSelf ? characterButton : quitButton);
+            var belowArrange = characterButton.gameObject.activeSelf ? characterButton : quitButton;
+            SetExitNavigation(resumeButton,musicVolumeControl,belowArrange,null,arrangeButton);
+            SetExitNavigation(arrangeButton,musicMuteButton,belowArrange,resumeButton,null);
             SetExitNavigation(characterButton, resumeButton, resetAvailable ? menuResetButton : titleButton);
             SetExitNavigation(menuResetButton, characterButton, titleButton);
             SetExitNavigation(titleButton, resetAvailable ? menuResetButton : characterButton, quitButton);
@@ -202,12 +207,12 @@ namespace InvisibleWars
             if (!MenuIsOpen || EventSystem.current == null)
                 return;
             var selected = EventSystem.current.currentSelectedGameObject;
-            var activeWindow = CharacterIsOpen ? characterWindow : exitMenu;
+            var activeWindow = Arranging ? layoutEditor.gameObject : CharacterIsOpen ? characterWindow : exitMenu;
             if (selected == null || !selected.activeInHierarchy || !selected.transform.IsChildOf(activeWindow.transform))
             {
                 if (selected != null && selected.activeInHierarchy && !selected.transform.IsChildOf(exitMenu.transform))
                     preMenuSelection = selected;
-                EventSystem.current.SetSelectedGameObject((CharacterIsOpen ? characterTabs[characterTab] : resetConfirmation.activeSelf ? cancelResetButton : resumeButton).gameObject);
+                EventSystem.current.SetSelectedGameObject((Arranging ? lockButton : CharacterIsOpen ? characterTabs[characterTab] : resetConfirmation.activeSelf ? cancelResetButton : resumeButton).gameObject);
             }
         }
 

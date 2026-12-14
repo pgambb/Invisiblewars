@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: wilderness-fork-aaron-month
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness-fork-aaron-month
+  prompt: "Aaron died on Mount Hor on the first day of the seventh month."
+  difficulty: 3
+  choices:
+  - id: "true"
+    text: "True"
+  - id: "false"
+    text: "False"
+  correctAnswerId: "false"
+  scriptureReference: "Numbers 33:38"
+  translation: KJV
+  explanation: "The date given is the first day of the fifth month of the fortieth year."
+  review: 1
+  format: 1

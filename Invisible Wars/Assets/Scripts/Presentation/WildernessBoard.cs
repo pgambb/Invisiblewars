@@ -15,7 +15,7 @@ namespace InvisibleWars
         private bool neboChoice;
         private bool wildChoosing, wildBusy, wildReleased, wildWon;
         private int wildChoice, wildEnemy = -1;
-        private RectTransform wildQuestion;
+        private bool? terrainProvision;
         private static readonly string[] WildNames = {"Moses", "Tablet Keeper", "Spring Runner", "Serpent Lookout",
             "Grape Porter", "Sandal Runner", "Striped Shield"};
         private static readonly BasicEnemy[] WildFoes = {BasicEnemy.Warrior,BasicEnemy.Hewer,BasicEnemy.FalseGuide,
@@ -62,7 +62,10 @@ namespace InvisibleWars
         {
             float halfY=boardCamera.orthographicSize, halfX=halfY*boardCamera.aspect;
             float x=Mathf.Max(0,18.9f-halfX), y=Mathf.Max(0,10.63f-halfY);
-            var target=new Vector3(Mathf.Clamp(hero.position.x,-x,x),Mathf.Clamp(hero.position.y,-y,y),boardCamera.transform.position.z);
+            Vector3 focus = hero.position;
+            if (wildChoosing && race.hero == 0)
+                focus = Vector3.Lerp(focus, spaces[4].position, .38f);
+            var target=new Vector3(Mathf.Clamp(focus.x,-x,x),Mathf.Clamp(focus.y,-y,y),boardCamera.transform.position.z);
             var p=boardCamera.transform.position;
             if(reduceStoryMotion && !snap && Mathf.Abs(target.x-p.x)<1.4f && Mathf.Abs(target.y-p.y)<.8f)return;
             boardCamera.transform.position=snap?target:Vector3.Lerp(p,target,1-Mathf.Exp(-8*Time.unscaledDeltaTime));
@@ -126,7 +129,16 @@ namespace InvisibleWars
                         wildChoice=-1;wildChoosing=true;
                         message.text="Choose a road   |   "+steps+" steps left";
                         boardPath.SetRoute((BoardSpace)from,true,-1);
-                        WildControls();EventSystem.current?.SetSelectedGameObject(upperButton.gameObject);
+                        WildControls();
+                        if (from == 0)
+                        {
+                            FollowWilderness(true);
+                            string Road(int node) => node == 40 ? "shortcut" : node >= 1 && node <= 4 ? "outer road" : "fork";
+                            int nearby = System.Array.FindIndex(race.runners, 1, pos => pos == 40 || pos >= 1 && pos <= 4);
+                            message.text = $"Calf: {Road(WildernessRace.CalfPath[race.calf])}" +
+                                (nearby < 0 ? "" : $"  |  {WildName(nearby)} on the {Road(race.runners[nearby])}") + $"  |  {steps} steps";
+                        }
+                        EventSystem.current?.SetSelectedGameObject(upperButton.gameObject);
                         while(wildChoice<0 || MenuIsOpen)yield return null;
                         cut=wildChoice==1;wildChoosing=false;WildControls();message.text=roll;
                     }
@@ -161,7 +173,7 @@ namespace InvisibleWars
                         wildReleased=wildWon=false;
                         moving=false;
                         if (hit==0) yield return wildView.LowerMoses(hero.position,reduceStoryMotion);
-                        StartBattle(new BoardEncounter((BoardSpace)to,WildFoes[hit],hit==0?4:hit<=4?3:2,
+                        StartBattle(new BoardEncounter((BoardSpace)to,WildFoes[hit],hit == 0 ? 4 : hit == 1 && run.HeroLevel >= 5 ? 5 : hit <= 4 ? 3 : 2,
                             hit==0?FearSpecial.PincerStrike:hit%2==0?FearSpecial.CounterStrike:FearSpecial.Intimidation,false));
                         while(!wildReleased && race==currentRace)yield return null;
                         if(race!=currentRace)yield break;
@@ -224,57 +236,31 @@ namespace InvisibleWars
 
         private IEnumerator WildTerrainQuestion(bool spring)
         {
-            var available=boardFallbackQuestions.Where(q=>q.Difficulty==QuestionDifficulty.Easy && !usedQuestions.Contains(q.Id)
+            var available=boardFallbackQuestions.Where(q=>q.Format != QuestionFormat.CompleteVerse && q.Difficulty==QuestionDifficulty.Easy && !usedQuestions.Contains(q.Id)
                 && q.Choices.Count>=2).ToArray();
-            if(available.Length==0)available=archiveQuestions.Where(q=>!usedQuestions.Contains(q.Id)&&q.Choices.Count>=2).ToArray();
+            if(available.Length==0)available=archiveQuestions.Where(q=>q.Format != QuestionFormat.CompleteVerse && !usedQuestions.Contains(q.Id)&&q.Choices.Count>=2).ToArray();
             if(available.Length==0)yield break;
             var q=available[Random.Range(0,available.Length)];
             usedQuestions.Add(q.Id);
-            var choices=q.Choices.Where(c=>c.Id!=q.CorrectAnswerId).OrderBy(c=>Random.value).Take(2)
-                .Append(q.Choices.First(c=>c.Id==q.CorrectAnswerId)).OrderBy(c=>Random.value).ToArray();
-            wildQuestion=AddPanel("Wilderness question",boardPanel.transform.parent,new Vector2(.20f,.32f),new Vector2(.80f,.82f));
-            wildQuestion.SetSiblingIndex(boardPanel.transform.GetSiblingIndex()+1);
-            wildQuestion.GetComponent<Image>().color=RpgUi.Deep;
-            RpgUi.Frame(wildQuestion,RpgUi.Gold);
-            var title=DockText("Question",wildQuestion,.04f,.58f,.96f,.98f,21f,RpgUi.Ivory);
-            bool done=false,correct=false;float left=12;
-            string selectedId = null;
-            var buttons = new Button[choices.Length];
-            for(int i=0;i<choices.Length;i++)
+            terrainProvision = spring;
+            nextQuestionSeconds = 12;
+            OpenQuestion(q);
+            while (terrainProvision.HasValue) yield return null;
+        }
+
+        private string ResolveTerrainAnswer(bool spring, bool correct)
+        {
+            if (spring && correct)
             {
-                var choice=choices[i];
-                var button=AddButton(choice.Text,wildQuestion,.08f,.92f,()=>{if(!MenuIsOpen&&!done){selectedId=choice.Id;correct=selectedId==q.CorrectAnswerId;done=true;}},.39f-i*.16f,.53f-i*.16f);
-                buttons[i] = button;
-                if(i==0)EventSystem.current?.SetSelectedGameObject(button.gameObject);
+                warriorHealth = Mathf.Min(HeroMaxHealth,warriorHealth+2);
+                warriorFaith = Mathf.Min(BoardMaxFaith,warriorFaith+2);
+                race.nextMove++;
+                return "+2 HP, +2 Faith, +1 movement.";
             }
-            while(!done && left>0)
-            {
-                if(!MenuIsOpen)left-=Time.unscaledDeltaTime;
-                title.text=(spring?"Wilderness provision":"Serpent trail")+"   |   "+Mathf.CeilToInt(left)+"s\n"+q.Prompt;
-                yield return null;
-            }
-            if(spring && correct)
-            {
-                warriorHealth=Mathf.Min(HeroMaxHealth,warriorHealth+2);
-                warriorFaith=Mathf.Min(BoardMaxFaith,warriorFaith+2);race.nextMove++;
-            }
-            if(!spring && !correct)race.nextMove--;
-            for (int i = 0; i < choices.Length; i++)
-            {
-                buttons[i].interactable = false;
-                bool right = choices[i].Id == q.CorrectAnswerId;
-                if (right || choices[i].Id == selectedId)
-                    MarkResolvedChoice(buttons[i], choices[i].Text, right, right ? "Correct" : "Your answer");
-            }
-            title.text=(correct?"Correct. ":"Answer: "+q.Choices.First(c=>c.Id==q.CorrectAnswerId).Text+". ")+
-                (spring?(correct?"+2 HP, +2 Faith, +1 movement.":"The provision passes."):(correct?"Safe passage.":"Next roll -1 movement."));
-            bool dismissed = false;
-            var next = AddButton("Continue", wildQuestion, .68f, .92f,
-                () => { if (!MenuIsOpen) dismissed = true; }, .54f, .66f);
-            RpgUi.Place((RectTransform)title.transform, .04f, .68f, .96f, .98f);
-            EventSystem.current?.SetSelectedGameObject(next.gameObject);
-            while (!dismissed) yield return null;
-            Destroy(wildQuestion.gameObject);
+            if (spring) return "The provision passes.";
+            if (correct) return "Safe passage.";
+            race.nextMove--;
+            return "Next roll -1 movement.";
         }
 
         private IEnumerator EnterNebo()

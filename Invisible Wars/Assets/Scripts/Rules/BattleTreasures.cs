@@ -15,7 +15,7 @@ namespace InvisibleWars
 
         internal bool CanReactWithApron(BoardRun run) => !ItemsDisabled && !RejectStatus && !IsAngelTrial && Faith >= 6 &&
             FearSpecials.Cost(ArmedSpecial) <= run.Fear + localFear &&
-            ArmedSpecial is FearSpecial.EmberBrand or FearSpecial.VenomArrow or FearSpecial.PitchMark or
+            ArmedSpecial is FearSpecial.Shaken or FearSpecial.EmberBrand or FearSpecial.VenomArrow or FearSpecial.PitchMark or
                 FearSpecial.FalseTestimony or FearSpecial.Confusion or FearSpecial.Urgency or FearSpecial.Pressure or
                 FearSpecial.DirtyTricks or FearSpecial.CounterfeitReward or FearSpecial.WordsOfDoubt or FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems or
                 FearSpecial.LoadedChoice or FearSpecial.CutTheSeconds or FearSpecial.CinderHaste or FearSpecial.DreadCry;
@@ -40,6 +40,7 @@ namespace InvisibleWars
         internal List<(string Name, Action Clear)> HarmfulStatuses(BoardRun run)
         {
             var statuses = new List<(string, Action)>();
+            if (ShakenQuestions > 0) statuses.Add(("Shaken", () => ShakenQuestions = 0));
             if (Burning) statuses.Add(("Burning", () => Burning = false));
             if (Poisoned) statuses.Add(("Poisoned", () => Poisoned = false));
             if (run?.PitchMarked == true) statuses.Add(("Pitch Mark", () => run.PitchMarked = false));
@@ -126,6 +127,7 @@ namespace InvisibleWars
 
         internal IEnumerable<(string Name, string Detail)> DescribeHeroEffects()
         {
+            if (ShakenQuestions > 0) yield return ("Shaken", $"Faith drains into enemy Fear for {ShakenQuestions} more questions.");
             if (Burning) yield return ("Burning", $"Lose 1 HP on a round when it stays lit. A correct {(BurningTier == QuestionDifficulty.VeryHard ? "Very Hard" : BurningTier.ToString())} or higher answer can extinguish it.");
             if (Poisoned) yield return ("Poisoned", "Adds 1 HP of damage on a miss. A status cure can remove it.");
             if (LockedFaithAbility != null) yield return ("Faith ability locked", $"{LockedFaithAbility} is locked for the current turn.");

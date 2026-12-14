@@ -30,26 +30,33 @@ namespace InvisibleWars
             }
         }
 
-        private void ShowDamageCue(int hp, int temporary = 0, bool enemy = false, bool onBoard = false)
+        private void ShowDamageCue(int hp, int temporary = 0, bool enemy = false, bool onBoard = false, bool poison = false)
         {
             if (damageLayer == null || hp <= 0 && temporary <= 0)
                 return;
+            string loss = hp > 0 ? $"−{hp} HP" : "";
+            if (poison && hp > 0)
+                loss += "\n<size=65%><color=#DCA2FF>Includes 1 poison HP</color></size>";
+            if (temporary > 0)
+                loss += (hp > 0 ? "\n" : "") + $"<size=75%>−{temporary} temporary HP</size>";
+            FloatCombatText(loss, onBoard ? 0 : enemy ? 1 : 2, new Color(1f,.42f,.36f));
+        }
+
+        private void FloatCombatText(string caption, int target, Color tint)
+        {
+            if (damageLayer == null) return;
             int slot = System.Array.FindIndex(damageAnimations, animation => animation == null);
             if (slot < 0)
                 return;
-            int target = onBoard ? 0 : enemy ? 1 : 2;
             int lane = 0;
             for (int i = 0; i < damageAnimations.Length; i++)
                 if (damageAnimations[i] != null && target == damageTargets[i])
                     lane++;
             damageTargets[slot] = target;
-            string loss = hp > 0 ? $"−{hp} HP" : "";
-            if (temporary > 0)
-                loss += (hp > 0 ? "\n" : "") + $"<size=75%>−{temporary} temporary HP</size>";
-            damageAnimations[slot] = StartCoroutine(AnimateDamageCue(slot, target, lane, loss));
+            damageAnimations[slot] = StartCoroutine(AnimateDamageCue(slot, target, lane, caption, tint));
         }
 
-        private IEnumerator AnimateDamageCue(int slot, int target, int lane, string loss)
+        private IEnumerator AnimateDamageCue(int slot, int target, int lane, string loss, Color tint)
         {
             var label = damageLabels[slot];
             label.text = loss;
@@ -69,8 +76,9 @@ namespace InvisibleWars
                 }
                 float progress = elapsed / duration;
                 float rise = reduceStoryMotion ? 0f : Mathf.SmoothStep(0f, 35f, progress);
-                label.rectTransform.anchoredPosition = center + new Vector2(lane * 32f, rise + (target == 0 ? 61f : 81f) + lane * 13f);
-                label.color = new Color(1f, .31f, .29f, Mathf.Clamp01((1f - progress) * 2.5f));
+                label.rectTransform.anchoredPosition = center + new Vector2(0f, rise + (target == 0 ? 61f : 81f) + lane * 34f);
+                tint.a = Mathf.Clamp01((1f - progress) * 2.5f);
+                label.color = tint;
                 yield return null;
             }
             label.gameObject.SetActive(false);

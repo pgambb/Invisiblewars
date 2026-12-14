@@ -7,10 +7,10 @@ namespace InvisibleWars
 {
     public sealed partial class BattleStage : MonoBehaviour
     {
-        internal static readonly Vector2 EnemyCardMin = new Vector2(0.755f, 0.32f);
-        internal static readonly Vector2 EnemyCardMax = new Vector2(0.945f, 0.87f);
-        internal static readonly Vector2 HeroCardMin = new Vector2(0.055f, 0.32f);
-        internal static readonly Vector2 HeroCardMax = new Vector2(0.245f, 0.87f);
+        internal static readonly Vector2 EnemyCardMin = new Vector2(.625f,.34f);
+        internal static readonly Vector2 EnemyCardMax = new Vector2(.94f,.86f);
+        internal static readonly Vector2 HeroCardMin = new Vector2(.06f,.34f);
+        internal static readonly Vector2 HeroCardMax = new Vector2(.375f,.86f);
 
         private RawImage background;
         private ArcadeAttackJuice attackJuice;
@@ -57,6 +57,10 @@ namespace InvisibleWars
         private Texture2D heroIdle;
         private Texture2D enemyIdle;
         private bool enemyIsRanged;
+        private AttackFrameTiming? equippedStrike;
+        private static readonly AttackFrameTiming HewerChop = new(405, 0, 65, 85, 120, 75, 60, 65, 85, 85, 90, 55);
+        private static readonly AttackFrameTiming MalletBlow = new(550, 0, 75, 105, 130, 170, 70, 80, 105, 110, 95, 85);
+        private static readonly AttackFrameTiming KnifeSlash = new(235, 0, 40, 45, 60, 45, 45, 42, 49, 55, 60, 60);
         private Texture2D[] captorGuard;
         private float guardStarted=-1f;
         private HeroOccupation heroOccupation;
@@ -174,10 +178,17 @@ namespace InvisibleWars
         };
 
         public void Show(BoardSpace space, HeroOccupation occupation, BasicEnemy? enemyType,
-            BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false)
+            BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1)
         {
             heroOccupation = occupation;
             opponent = enemyType;
+            equippedStrike = chapter == BoardChapter.Noah ? enemyType switch
+            {
+                BasicEnemy.Hewer => HewerChop,
+                BasicEnemy.ScaffoldWrecker => MalletBlow,
+                BasicEnemy.RopeCutter => KnifeSlash,
+                _ => (AttackFrameTiming?)null
+            } : null;
             captorGuard=null;
             guardStarted=-1f;
             bool warrior = occupation == HeroOccupation.FutureWarrior;
@@ -207,13 +218,21 @@ namespace InvisibleWars
             else if (enemyType is BasicEnemy regular)
             {
                 string enemyPrefix = chapter == BoardChapter.Wilderness ? BoardPrototypeController.WildRunnerArt(regular) : BoardActors.EnemyArtPrefix(regular);
+                string freedPrefix = enemyPrefix;
+                if (equippedStrike.HasValue)
+                    enemyPrefix = regular switch
+                    {
+                        BasicEnemy.ScaffoldWrecker => enemyLevel >= 3 ? "WreckerBanded" : "WreckerTimber",
+                        BasicEnemy.RopeCutter => enemyLevel >= 3 ? "CutterHook" : "CutterKnife",
+                        _ => enemyLevel >= 3 ? "HewerBearded" : "HewerWood"
+                    };
                 enemyIdle = PrototypeArt.ReadTexture(enemyPrefix);
                 bool captors=enemyPrefix=="WildCaptors";
                 if(captors) captorGuard=PrototypeArt.ReadFrames("WildCaptorsGuard",8);
-                enemySwing = PrototypeArt.ReadFrames(enemyPrefix + "Attack", captors?12:6);
+                enemySwing = PrototypeArt.ReadFrames(enemyPrefix + "Attack", captors ? 12 : equippedStrike.HasValue ? 10 : 6);
                 enemyFall = PrototypeArt.ReadFrames(enemyPrefix + "Defeat", 5);
                 enemyHit = PrototypeArt.ReadFrames(enemyPrefix + "Hit", 3);
-                freedVillager = captors ? null : PrototypeArt.ReadTexture(enemyPrefix + "Freed");
+                freedVillager = captors ? null : PrototypeArt.ReadTexture(freedPrefix + "Freed");
             }
             else
             {
@@ -251,7 +270,7 @@ namespace InvisibleWars
             if(mosesLedge!=null)mosesLedge.gameObject.SetActive(captorGuard!=null);
             SetTexture(background, backdrop);
             bool scenicCards = chapter != BoardChapter.Genesis;
-            background.color = scenicCards ? new Color32(177, 174, 171, 255) : new Color32(98, 117, 130, 255);
+            background.color = Color.white;
             heroCardArt.color = new Color32(27, 21, 18, 0);
             enemyCardArt.color = new Color32(27, 21, 18, 0);
             enemy.rectTransform.localScale = Vector3.one * (scenicCards && !enemyType.HasValue ? 1.20f : 1f);
@@ -263,6 +282,21 @@ namespace InvisibleWars
             background.gameObject.SetActive(true);
             hero.gameObject.SetActive(true);
             enemy.gameObject.SetActive(true);
+        }
+
+        internal void ResetInterruptedPlayback()
+        {
+            attackJuice.CancelPresentation();
+            striking = false;
+            ResetIdlePose();
+            ClearPowerUp();
+            ClearFear();
+            ally.gameObject.SetActive(false);
+            slash.gameObject.SetActive(false);
+            projectile.gameObject.SetActive(false);
+            techniqueEffects.gameObject.SetActive(false);
+            hero.texture = heroIdle;
+            enemy.texture = enemyIdle;
         }
 
         public void Hide()
@@ -683,7 +717,7 @@ namespace InvisibleWars
             bool fire = technique == CombatTechnique.CallFireDown;
             bool doubleStrike = technique == CombatTechnique.DoubleStrike;
             AttackFrameTiming timing = playerAttacks ? AttackFrameTiming.ForHero(heroOccupation)
-                : AttackFrameTiming.ForEnemy(opponent, activeChapter);
+                : equippedStrike ?? AttackFrameTiming.ForEnemy(opponent, activeChapter);
             float impactDelay = fire ? Mathf.Max(0f, 0.65f - timing.Impact)
                 : hasHazard ? Mathf.Max(0f, 0.29f - timing.Impact) : 0f;
             float repeatAt = doubleStrike ? timing.Impact + 0.085f : 0f;
@@ -697,6 +731,18 @@ namespace InvisibleWars
             var movingFrame = attacker.transform.parent;
             Canvas.ForceUpdateCanvases();
             attackJuice.Begin(movingFrame, defender.transform, cards.transform, uiTarget: defender);
+            bool equippedAttack = equippedStrike.HasValue && !playerAttacks;
+            Vector3 swingOrigin = movingFrame.localPosition;
+            float meleeTravel = 0f;
+            if (equippedAttack && !reduced)
+            {
+                var parent = movingFrame.parent;
+                float defenderX = parent.InverseTransformPoint(defender.transform.position).x;
+                float reachFraction = opponent == BasicEnemy.RopeCutter ? .30f : .40f;
+                float weaponReach = parent.InverseTransformVector(attacker.transform.TransformVector(
+                    Vector3.right * attacker.rectTransform.rect.width * reachFraction)).magnitude;
+                meleeTravel = Mathf.Min(0f, defenderX - swingOrigin.x + weaponReach);
+            }
             bool attackHeard = false;
             bool impactShown = false;
             bool firstStrikeShown = false;
@@ -706,13 +752,23 @@ namespace InvisibleWars
                 float localImpact = timing.Impact + impactDelay;
                 float artTime = cycle < timing.Impact ? cycle
                     : cycle < localImpact ? timing.Impact - 0.001f : cycle - impactDelay;
-                attackJuice.Pose(cycle, localImpact, doubleStrike && elapsed < repeatAt ? 0.085f : recovery,
-                    distance, ranged ? 0.48f : 0.32f);
+                if (equippedAttack)
+                {
+                    float approach = elapsed <= impactTime
+                        ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(opponent == BasicEnemy.RopeCutter ? .025f : .12f, impactTime, elapsed))
+                        : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(impactTime + .08f, swingSeconds, elapsed));
+                    movingFrame.localPosition = swingOrigin + Vector3.right * (meleeTravel * approach);
+                }
+                else
+                    attackJuice.Pose(cycle, localImpact, doubleStrike && elapsed < repeatAt ? 0.085f : recovery,
+                        distance, ranged ? 0.48f : 0.32f);
                 if (playerAttacks && special == FearSpecial.BorrowedFace && borrowedFace != null && elapsed < impactTime)
                     enemy.texture = borrowedFaceSwing?[DisguiseTiming.Frame(elapsed)] ?? borrowedFace;
                 Texture2D idle = playerAttacks ? heroIdle : enemyIdle;
                 attacker.texture = artTime < timing.Duration && attacks is { Length: > 0 }
                     ? attacks[Mathf.Min(timing.Frame(artTime), attacks.Length - 1)] ?? idle : idle;
+                if (equippedAttack && !impactShown && elapsed >= impactTime)
+                    attacker.texture = attacks[timing.Frame(timing.Impact)];
                 if (!attackHeard && elapsed >= attackCueTime)
                 {
                     if (technique == CombatTechnique.None || !playerAttacks)
@@ -737,7 +793,9 @@ namespace InvisibleWars
                         : Mathf.Clamp01((elapsed - impactTime + 0.08f) / 0.34f);
                     AnimateTechnique(technique, defender.rectTransform, effectProgress, multiplier: multiplier);
                 }
-                if (technique == CombatTechnique.None && !hasHazard)
+                if (!playerAttacks && special is (FearSpecial.RangingShot or FearSpecial.CriticalShot))
+                    RenderArcherShot(special, defender.rectTransform, elapsed, impactTime, reduced);
+                else if (technique == CombatTechnique.None && !hasHazard)
                     RenderEnemySpecial(special, defender.rectTransform, elapsed, impactTime, playerAttacks);
                 if (hasHazard)
                     AnimateHazard(special, attacker.rectTransform, defender.rectTransform, elapsed, impactTime);
@@ -753,6 +811,7 @@ namespace InvisibleWars
                     if (playerAttacks && special == FearSpecial.BorrowedFace)
                         enemy.texture = enemyIdle;
                     if (playerAttacks && special==FearSpecial.CoveringGuard && captorGuard!=null) enemy.texture=captorGuard[7];
+                    else if (playerAttacks && equippedStrike.HasValue && blocked) enemy.texture = enemyHit[0];
                     else if (!blocked && hits != null)
                         defender.texture = FrameAt(hits, elapsed - impactTime) ?? defender.texture;
                     if (!impactShown)

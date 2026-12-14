@@ -224,6 +224,8 @@ namespace InvisibleWars
             {
                 SetStoryImage(storyImage, Resources.Load<Texture2D>("Story/" + page.scene));
                 displayedArt = page.scene;
+                if (storyIsEpilogue && chapter == BoardChapter.Wilderness && page.scene == "WildernessNeboFarewell")
+                    prototypeAudio.PlayNeboRefrain();
                 prototypeAudio?.PlayIntroSceneCue(page.scene);
             }
 

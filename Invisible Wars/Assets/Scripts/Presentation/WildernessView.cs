@@ -24,6 +24,9 @@ namespace InvisibleWars
         private SpriteRenderer gateStones;
         private readonly SpriteRenderer[] travelers=new SpriteRenderer[3];
         private readonly Sprite[][] travelerSteps=new Sprite[3][];
+        private readonly SpriteRenderer[] gatherers = new SpriteRenderer[2], bundles = new SpriteRenderer[2];
+        private Vector3 camp;
+        private float gathering;
         private Vector3 gateRest;
         private bool gateOpened;
         private float gateProgress;
@@ -101,6 +104,26 @@ namespace InvisibleWars
                 travelerSteps[i]=Frames("WildTravel"+i);
                 travelers[i]=Make("Travelers "+i,travelerSteps[i][0],1.32f,3);
             }
+            camp = Vector3.Lerp(route[40].position, route[4].position, .22f) + Vector3.down * 1.30f;
+            var ground = Make("Trampled camp ground", mist, 1, 2);
+            ground.transform.position = camp + Vector3.down * .24f;
+            ground.transform.localScale = new Vector3(3.25f,.95f,1);
+            ground.color = new Color(.34f,.21f,.12f,.68f);
+            for (int i = 0; i < gatherers.Length; i++)
+            {
+                gatherers[i] = Make("Israelite gathering belongings", travelerSteps[i][0], 1.18f, 4);
+                bundles[i] = Make("Rolled blanket", mist, .52f, 5);
+                bundles[i].color = i == 0 ? new Color(.66f,.32f,.16f) : new Color(.33f,.58f,.62f);
+                for (int tie = -1; tie <= 1; tie += 2)
+                {
+                    var cord = Make("Blanket binding", mist, 1, 6);
+                    cord.transform.SetParent(bundles[i].transform, false);
+                    cord.transform.localPosition = Vector3.right * (.20f * tie);
+                    cord.transform.localScale = new Vector3(.09f, .88f, 1);
+                    cord.color = new Color(.95f,.77f,.43f);
+                }
+            }
+            PoseCamp(true);
             var noise=new System.Random(27);var samples=new float[44100];float wave=0;
             for(int i=0;i<samples.Length;i++){wave=.96f*wave+.04f*((float)noise.NextDouble()*2-1);
                 float t=i/11025f;
@@ -194,8 +217,30 @@ namespace InvisibleWars
                 yield return null;
             }
         }
+        private void PoseCamp(bool reduced)
+        {
+            float alarm = 1 - Mathf.InverseLerp(1.4f, 4.8f, Vector2.Distance(calf.transform.position, camp));
+            gathering = reduced ? (alarm > .4f ? 1 : 0) : Mathf.MoveTowards(gathering, alarm > .4f ? 1 : 0, Time.deltaTime * .92f);
+            for (int i = 0; i < gatherers.Length; i++)
+            {
+                float side = i == 0 ? -1 : 1;
+                Vector3 home = camp + new Vector3(side * .60f, .12f * i);
+                Vector3 loose = home + new Vector3(side * .40f, -.18f);
+                float reach = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, .42f, gathering));
+                float retreat = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, 1, gathering));
+                Vector3 person = Vector3.Lerp(Vector3.Lerp(home,loose,reach), home + Vector3.up*.17f, retreat);
+                gatherers[i].transform.position = person;
+                gatherers[i].flipX = alarm > .5f ? calf.transform.position.x > person.x : side > 0;
+                gatherers[i].sprite = travelerSteps[i][reduced || gathering <= 0 || gathering >= 1 ? 0 : (int)(clock * 6) % 6];
+                gatherers[i].transform.localRotation = Quaternion.Euler(0,0, reduced ? 0 : -side * reach * (1-retreat) * 18);
+                bundles[i].transform.position = Vector3.Lerp(loose + Vector3.down * .18f,
+                    person + new Vector3(side * .22f,-.10f), Mathf.InverseLerp(.42f,.55f,gathering));
+            }
+        }
+
         internal void Ambience(bool reduced,Vector3 hero,float volume)
         {
+            PoseCamp(reduced);
             thunder.volume=volume;
             clock+=Time.deltaTime;
             if(clock>=nextStrike)

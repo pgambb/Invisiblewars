@@ -92,3 +92,20 @@ Test Blessed and Cloaked first. Steadfast and Resolute offer predictable alterna
 - Aim for fewer than 1 in 20 representative runs exhausting any tier before the boss. If long runs keep draining one tier, first check encounter lengths and then expand that tier's reviewed bank.
 
 See [Item Drop Rates and Loot Balance](Item_Drop_Rates.md) for board-clear rewards, separate treasure slots and candidate items.
+
+## Moses and Wilderness trivia supply audit
+
+A seeded stress test drew from the registered Unity question banks, carrying used IDs from Moses through the Red Sea and into Wilderness. On each board and at each tier it requested 36 ordinary combat question draws, six fresh multiple-choice replacements, then 12 boss question draws. Each block of nine combat draws requested one six-choice card, one complete verse and one true/false card. Other draws used ordinary multiple choice. The deck drew 24 mandatory crossing questions between chapters using the game's crossing selection. This fixed demand tests supply independently of Fear activation odds or player accuracy.
+
+Each cell below gives remaining **multiple choice / six-choice subset / verse / true-false** cards. Chapter formats draw before general formats. The six-choice column is included in the multiple-choice total. The matrix describes the updated build.
+
+| Board and tier | Start | After ordinary combat | After replacements | After boss |
+|---|---|---|---|---|
+| Moses Hard | 147 / 29 / 10 / 8 | 119 / 25 / 6 / 4 | 113 / 25 / 6 / 4 | 103 / 23 / 5 / 3 |
+| Moses Extra Hard | 166 / 29 / 14 / 12 | 138 / 25 / 10 / 8 | 132 / 25 / 10 / 8 | 122 / 23 / 9 / 7 |
+| Wilderness Hard | 97 / 22 / 8 / 11 | 69 / 16 / 4 / 7 | 63 / 15 / 4 / 7 | 53 / 11 / 3 / 6 |
+| Wilderness Extra Hard | 116 / 23 / 9 / 11 | 88 / 19 / 5 / 7 | 82 / 19 / 5 / 7 | 72 / 17 / 4 / 6 |
+
+The original Wilderness Hard pool missed two true/false requests and finished with zero verse cards. Extra Hard finished with two true/false cards. Added eight Hard true/false, four Extra Hard true/false and three Hard verse excerpts to the Wilderness bank. All requested formats were available on the rerun. The crossing drew 24 of its 199 eligible cards. The test covered 240 draws across the two chapters. A longer run or heavier preference for one format can still exhaust that pool.
+
+The new statements and excerpt wording were checked against the KJV. [Numbers 10](https://biblehub.com/kjv/numbers/10.htm), [Numbers 11](https://www.biblegateway.com/passage/?search=Numbers%2011&version=KJV), [Numbers 21](https://www.biblegateway.com/passage/?search=Numbers%2021&version=KJV), [Numbers 33](https://biblehub.com/kjv/numbers/33.htm), [Deuteronomy 31](https://biblehub.com/kjv/deuteronomy/31.htm)

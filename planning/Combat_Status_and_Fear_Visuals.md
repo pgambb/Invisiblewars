@@ -1,6 +1,6 @@
 # Combat status and Fear visuals
 
-> **Current planning status.** The combat Faith meter, skill cost and balance previews, and status callouts are implemented. Playtest readability with a new player. Shared Fear activation effects remain open. [Outstanding work](README.md)
+> **Current planning status.** The combat Faith meter, skill cost and balance previews, and status callouts are implemented. Playtest readability with a new player. The False Prophet’s Shaken siphon and the archer reticle, pinning web, Critical Shot tracer and clock deduction are in the Wilderness trial build. Check whether a player can identify the Faith loss and enemy Fear gain with sound muted. Other shared Fear effects remain open. [Outstanding work](README.md)
 
 This plan describes the enemy's telegraph and the hero's active status display. Use the existing battle layout, portraits, and sprite art. Color, icons, and labels should agree so the player can read the effect during a timed question.
 

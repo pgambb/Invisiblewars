@@ -102,7 +102,7 @@ namespace InvisibleWars
         private void StartStory(bool epilogue, StoryPage[] pages = null, System.Action finished = null)
         {
             storyIsEpilogue = epilogue;
-            if(chapter==BoardChapter.Wilderness && epilogue)prototypeAudio.SetNeboRefrain(true);
+            if (chapter == BoardChapter.Wilderness && epilogue) prototypeAudio.SetNeboFarewell(true);
             afterStory = finished;
             storyPages = pages ?? (epilogue ? story?.epilogue : story?.prologue);
             storyRunning = true;
@@ -160,7 +160,7 @@ namespace InvisibleWars
             if (!storyRunning)
                 return;
             storyRunning = false;
-            if(chapter==BoardChapter.Wilderness && storyIsEpilogue)prototypeAudio.SetNeboRefrain(false);
+            if(chapter==BoardChapter.Wilderness && storyIsEpilogue)prototypeAudio.SetNeboFarewell(false);
             prototypeAudio?.SetIntroStory(false);
             storySpace.Disable();
             StopStoryFade();
@@ -292,10 +292,7 @@ namespace InvisibleWars
             if (activeBoonItem == Treasure.BoardManna) FinishBoardBoon();
             battlePanel.SetActive(false);
             battleVitals.transform.parent.gameObject.SetActive(false);
-            battleStage.Hide();
-            prototypeAudio.SetCombat(false);
-
-            RestoreBoardRenderers();
+            CloseBattleView();
             ShowClearReward();
         }
     }

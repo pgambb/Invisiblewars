@@ -183,6 +183,7 @@ namespace InvisibleWars
 
         private int CaptureFlatDamage(QuestionDifficulty tier) => capturedMove switch
         {
+            FearSpecial.CheapShot => 3,
             FearSpecial.DirtyTricks => heroLevel,
             FearSpecial.VenomArrow or FearSpecial.EmberBrand => QuestionDamage(tier),
             FearSpecial.FalseTestimony when capturedBoss => 1,
@@ -191,7 +192,7 @@ namespace InvisibleWars
         };
 
         private int CaptureFaith(int award) => capturedMove == FearSpecial.LoadedChoice ? 2 * award
-            : capturedMove == FearSpecial.FalseTestimony && capturedBoss ? award + 1 : award;
+            : (capturedMove == FearSpecial.Shaken || capturedMove == FearSpecial.FalseTestimony && capturedBoss) ? award + 1 : award;
 
         private void ResolveGiftHit(BoardRun run, QuestionDifficulty tier, int actualDamage)
         {

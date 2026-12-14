@@ -28,6 +28,7 @@ namespace InvisibleWars
         private AudioClip battleLoop;
         private AudioClip bossLoop;
         private AudioClip timerTick;
+        private AudioClip cheapShotLaugh;
         private AudioClip fearCharge;
         private AudioClip encounterCue;
         private AudioClip bossEncounterCue;
@@ -173,16 +174,25 @@ namespace InvisibleWars
 
         private bool seaAmbience;
 
-        internal void SetNeboRefrain(bool active)
+        private bool neboFarewell;
+
+        internal void SetNeboFarewell(bool active)
         {
-            if(active)
-            {
-                if(neboRefrain==null)neboRefrain=CreateSource("Nebo overlook");
-                neboRefrain.clip=Load("WildernessNeboRefrain");
-                neboRefrain.Play();
-            }
-            else if(neboRefrain!=null)neboRefrain.Stop();
+            neboFarewell = active;
+            if (neboRefrain != null) neboRefrain.Stop();
             ApplyMusicVolume();
+        }
+
+        internal void PlayNeboRefrain()
+        {
+            if (neboRefrain == null)
+            {
+                neboRefrain = CreateSource("Mount Nebo farewell");
+                neboRefrain.clip = Load("WildernessNeboRefrain");
+                neboRefrain.loop = true;
+            }
+            ApplyMusicVolume();
+            if (!neboRefrain.isPlaying) neboRefrain.Play();
         }
 
         public void SetBoardMap(bool onMap, bool sea = false)
@@ -237,11 +247,11 @@ namespace InvisibleWars
             float master = MusicMuted ? 0f : MusicVolume;
             float travelLevel = travelMix * master * (1f - introMix);
             if(neboRefrain!=null)neboRefrain.volume=.24f*master;
-            travel.volume = boardMap || seaAmbience || (neboRefrain!=null && neboRefrain.isPlaying) ? 0f : travelLevel;
+            travel.volume = boardMap || seaAmbience || neboFarewell ? 0f : travelLevel;
             combat.volume = combatMix * master;
             outcome.volume = OutcomeVolume * master;
             if (boardHymn != null)
-                boardHymn.volume = boardMap ? travelLevel : 0f;
+                boardHymn.volume = boardMap && !neboFarewell ? travelLevel : 0f;
             if (introMusic != null)
             {
                 introMusic.volume = 0.36f * introBed * introMix * master;
@@ -367,6 +377,27 @@ namespace InvisibleWars
                 treasureTrumpet.SetData(samples, 0);
             }
             Play(treasureTrumpet, .55f);
+        }
+
+        public void PlayCheapShotLaugh()
+        {
+            if (cheapShotLaugh == null)
+            {
+                const int rate = 22050;
+                float[] samples = new float[rate * 3 / 5];
+                float phase = 0;
+                for (int i = 0; i < samples.Length; i++)
+                {
+                    float t = (float)i / rate;
+                    float syllable = t % .2f / .2f;
+                    phase += 2 * Mathf.PI * (210 - 60 * t + 66 * Mathf.Sin(syllable * Mathf.PI)) / rate;
+                    float envelope = Mathf.Sin(Mathf.PI * syllable);
+                    samples[i] = .36f * envelope * envelope * (Mathf.Sin(phase) + .3f * Mathf.Sin(phase*3) + .22f*Mathf.Sin(phase*5));
+                }
+                cheapShotLaugh = AudioClip.Create("Cheap Shot chuckle", samples.Length, 1, rate, false);
+                cheapShotLaugh.SetData(samples,0);
+            }
+            Play(cheapShotLaugh,.44f);
         }
 
         public void PlayFearCharge() => Play(fearCharge, 0.38f);

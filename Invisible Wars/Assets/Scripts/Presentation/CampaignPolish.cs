@@ -209,10 +209,24 @@ namespace InvisibleWars
             text.text = "<size=42><b>INVISIBLE WARS</b></size>\n\n\n" +
                 "Created by\n<b>Peter Gamble</b>\n\n\n" +
                 "Game concept and design\n<b>Peter Gamble</b>\n\n\n" +
+                "Creative Ideas\n<b>Sarah Gamble</b>\n<b>Drew Bowels</b>\n\n\n" +
                 "Development assistance\nCodex\n\n\n" +
+                "<size=34><b>Music</b></size>\n\n" +
+                "Genesis\n<b>Power in the Blood</b>\nMusic by Lewis E. Jones\n\n" +
+                "Noah\n<b>Eternal Father, Strong to Save</b>\nMusic by John Bacchus Dykes\n\n" +
+                "Abraham\n<b>Standing on the Promises</b>\nMusic by Russell Kelso Carter\n\n" +
+                "Jacob\n<b>Nearer, My God, to Thee</b>\nMusic by Lowell Mason\n\n" +
+                "Joseph\n<b>Great Is Thy Faithfulness</b>\nMusic by William M. Runyan\n\n" +
+                "Moses\n<b>Tell It to Jesus Alone</b>\nMusic by Edmund S. Lorenz\n\n" +
+                "Wilderness Pursuit\n<b>On Jordan's Stormy Banks I Stand</b>\n" +
+                "Promised Land tune, McIntosh setting\n\n" +
+                "Mount Nebo farewell (piano medley)\n<b>Come, Ye Sinners, Poor and Needy</b>\n" +
+                "Restoration, from The Southern Harmony (1835)\n" +
+                "<b>Nearer, My God, to Thee</b>\nMusic by Lowell Mason\n\n" +
+                "Original game music\n<b>The First Gate</b>\nBoard Travel\nBattle Action\n" +
+                "Boss Assault\nBattle Victory\nBattle Defeat\n\n\n" +
                 "Built with Unity\n\n\nThank you for playing!";
             creditsText = text.rectTransform;
-            creditsText.sizeDelta = new Vector2(0, text.GetPreferredValues().y + 24f);
             creditsText.pivot = new Vector2(0.5f, 1f);
             creditsReturn = AddButton("Return to title", panel, 0.38f, 0.62f, ReturnToTitle, 0.045f, 0.13f);
             creditsPanel.SetActive(false);
@@ -230,6 +244,9 @@ namespace InvisibleWars
         {
             var viewport = (RectTransform)creditsText.parent;
             Canvas.ForceUpdateCanvases();
+            var text = creditsText.GetComponent<TMPro.TMP_Text>();
+            float height = text.GetPreferredValues(text.text, creditsText.rect.width, Mathf.Infinity).y;
+            creditsText.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height + 24f);
             float end = viewport.rect.height + creditsText.rect.height;
             while (creditsText.anchoredPosition.y < end)
             {

@@ -48,6 +48,7 @@ namespace InvisibleWars
         public static int VictoryPoints(int level) => level switch
         {
             1 => 50, 2 => 100, 3 => 175, 4 => 250,
+            >= 5 and <= 15 => 250 + (level - 4) * 75,
             _ => throw new ArgumentOutOfRangeException(nameof(level))
         };
 
@@ -60,6 +61,7 @@ namespace InvisibleWars
             int voucher = boss ? 30 : level switch
             {
                 1 => 5, 2 => 9, 3 => 14, 4 => 23,
+                >= 5 and <= 15 => Math.Min(35, 23 + (level - 4) * 3),
                 _ => throw new ArgumentOutOfRangeException(nameof(level))
             };
             var state = Progress;

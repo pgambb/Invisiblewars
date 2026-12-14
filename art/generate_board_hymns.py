@@ -140,6 +140,12 @@ VOICINGS = {
 
 def travel_voice(kind, time, duration, hz, noise):
     phase = TAU * hz * time
+    if kind == "cello":
+        bow = min(1, time / .11, (duration - time) / .16)
+        vibrato = .14 * sin(TAU * 4.7 * time) * min(1, time / .42)
+        angle = phase + vibrato
+        return bow * (.57 * sin(angle) + .28 * sin(2 * angle) +
+                      .19 * sin(3 * angle) + .09 * sin(4 * angle) + .04 * sin(6 * angle))
     if kind == "horn":
         bend = .11 * sin(TAU * 4.2 * time) * min(1, time / .35)
         envelope = min(1, time / .075, (duration - time) / .095)
@@ -208,7 +214,13 @@ def arrange(name, melody, harmony, bpm, lead, style):
         for step, chord in enumerate(changes):
             root, *upper = VOICINGS[chord]
             onset = bar_start + step * span
-            if style == "ark":
+            if style == "farewell":
+                note("felt", onset, span * 1.12, root, .19, -.26, .21)
+                for i, pitch in enumerate(upper):
+                    offset = span * (.23, .51, .74)[i]
+                    note("felt", onset + offset, span - offset + .55, pitch,
+                         (.095, .08, .065)[i], -.16 + i * .09, .20)
+            elif style == "ark":
                 note("strings", onset, span * 1.09, root, .18, -.16, .10)
                 for i, pitch in enumerate(upper):
                     note("strings", onset + .04 * i, span, pitch, .059 + swell * .015, -.32 + i * .29, .17)
@@ -239,7 +251,7 @@ def arrange(name, melody, harmony, bpm, lead, style):
                     note("strings", onset, beats * .93, upper[0], .06, .20, .18)
         bar_start += beats
 
-    level = {"ark": .81, "camp": 1.0, "night": .76, "canaan": .83}[style]
+    level = {"farewell": .90, "ark": .81, "camp": 1.0, "night": .76, "canaan": .83}[style]
     fade_samples = round(.28 * RATE)
     for index in range(samples):
         gain = level * min(1.0, (samples - 1 - index) / fade_samples)
@@ -284,7 +296,38 @@ def arrange_wilderness():
     chords = [("F",),("F",),("Bb","C7"),("F",),("C",),("F",),("F","Bb"),
               ("F",),("F","C7"),("F",)]
     arrange("WildernessStormyBanks",verse+refrain,chords*2,118,"flute","camp")
-    arrange("WildernessNeboRefrain",refrain,chords,76,"felt","night")
+    arrange_nebo()
+
+
+def arrange_nebo():
+    # RESTORATION, Southern Harmony (1835), in E minor. A BETHANY
+    # interlude recalls the journey before "I will arise" returns.
+    # https://hymnary.org/tune/restoration_southernharmony
+    opening = [
+        [(64,1),(67,1),(64,1),(62,.5),(64,.5)],
+        [(67,1),(67,1),(64,.5),(62,.5),(59,1)],
+        [(62,1),(62,1),(64,1),(62,.5),(64,.5)],
+        [(67,1),(69,1),(71,2)],
+    ]
+    response = [
+        [(71,1),(74,1),(71,.5),(69,.5),(67,1)],
+        [(69,1),(71,1),(67,.5),(64,.5),(62,1)],
+        [(64,1.5),(67,.5),(64,.5),(62,.5),(59,.5),(57,.5)],
+        [(59,1),(62,1),(64,2)],
+    ]
+    refrain = [
+        [(64,1),(67,.5),(67,.5),(64,1),(62,.5),(64,.5)],
+        opening[1],
+        [(62,1),(62,.5),(62,.5),(64,1),(62,.5),(64,.5)],
+        opening[3],
+    ] + response
+    verse_chords = [("Em",),("C","Em"),("D",),("C","B7"),
+                   ("Em","G"),("D","C"),("Em","Am"),("B7","Em")]
+    refrain_chords = [("Em","C"),("G","Em"),("D",),("C","B7")] + verse_chords[4:]
+    interlude = BETHANY[:8]
+    melody = opening + response + refrain + interlude + refrain
+    chords = verse_chords + refrain_chords + BETHANY_HARMONY[:8] + refrain_chords
+    arrange("WildernessNeboRefrain", melody, chords, 86, "felt", "farewell")
 
 
 def main():

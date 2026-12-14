@@ -1,8 +1,8 @@
 # Enemy Fear skills
 
-> **Current planning status.** The final approval sections govern upcoming changes. Earlier rows mix current moves and design suggestions. Shaken, ranked enemy moves and the new visible activation effects remain implementation work. [Outstanding work](README.md)
+> **Current planning status.** The final approval sections govern upcoming changes. Earlier rows mix current moves and design suggestions. The False Prophet now has Shaken, Words of Doubt text recoil and the revised False Truce guard. The Future Thug’s two-second Cheap Shot swap is available in a separate Windows pilot. Ranked enemy moves and additional animation families remain open. [Outstanding work](README.md)
 
-The combat rules define **48 named Fear moves**. Of these, **46 have a current assignment or shared combat path**. Fallen Blade and Veil of Doubt are defined but absent from the current loadouts. The empty slot called None and the proposed Shaken status are excluded from both counts.
+The combat rules define **49 named Fear moves**. Of these, **47 have a current assignment or shared combat path**. Fallen Blade and Veil of Doubt are defined but absent from the current loadouts. Both counts exclude None.
 
 ## How enemies get their moves
 
@@ -12,7 +12,7 @@ Ordinary board generation draws a primary from the enemy type's pool using the b
 |---|---|---|
 | Warrior | Shield Parry, Counter Strike, Ferocious Taunt, or Dirty Tricks | Counter Strike, or Shield Parry if Counter Strike was drawn |
 | Bowman | Ranging Shot, Pinning Shot, Shield Pin, Critical Shot, or Venom Arrow | Pinning Shot, or Ranging Shot if Pinning Shot was drawn |
-| False Prophet | False Counsel, Counterfeit Reward, Loaded Choice, False Truce, or Words of Doubt | False Counsel, or Counterfeit Reward if False Counsel was drawn |
+| False Prophet | False Counsel, Counterfeit Reward, Loaded Choice, False Truce, or Words of Doubt | Shaken, then False Counsel or Counterfeit Reward if False Counsel was drawn |
 | Future Thug | Intimidation, Cheap Shot, Shakedown, or Ambush | Intimidation, or Cheap Shot if Intimidation was drawn |
 | Firebrand / Pitch Bearer | Firebrand Charge / Pitch Mark respectively | Intimidation |
 | Hewer / Scaffold Wrecker / Ravine Ambusher | Splintering Blow / Falling Debris / Accusing Voice respectively | Counter Strike |
@@ -68,11 +68,11 @@ Costs below are base Fear costs. Damage figures give the move's base strength be
 | False Counsel | 1 | Shuffles the visible answers midway through the question. | (animation: create smokey explosions over the answers before you shuffle and only shuffle while the smoke hides the shuffle, then let the smoke fade away.)
 | Counterfeit Reward | 2 | Reduces the Faith earned on a correct answer by 1, to a minimum of zero. | (animation: show a blue light swirling towards the player but then part of the light breaks off, turns purple and races toward the enemy model.)
 | Loaded Choice | 2 | Locks the highest available difficulty. |
-| False Truce | 3 | Blocks 2 incoming damage. | (animation: wave a white flag on activation from the enemy models side) decision: after the flag waves and vanishes return 2 damage back with the normal attack animation to the player unelss they block with hard or extra hard question.
-| Words of Doubt | 2 | Locks Easy and Medium. | (if possible, for the next 3 seconds, anytime the cursor gets near an answer, it moves away from the arrow.  After 3 seconds all moved answer return to their normal location)
+| False Truce | 3 | Guards up to 2 damage. On a guarded Easy or Medium hit, the surviving enemy retaliates for 2 before defenses. Hard and Extra Hard avoid the retaliation. | (animation: wave a white flag on activation from the enemy models side) decision: after the flag waves and vanishes return 2 damage back with the normal attack animation to the player unelss they block with hard or extra hard question.
+| Words of Doubt | 2 | Locks Easy and Medium. Answer lettering recoils for three seconds on hover or focus. Reduced motion uses stationary italic lettering. | (if possible, for the next 3 seconds, anytime the cursor gets near an answer, it moves away from the arrow.  After 3 seconds all moved answer return to their normal location)
 | Intimidation | 1 | Removes 2 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation)
  Intimidation 2 | 3 | Removes 5 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation)
-| Cheap Shot | 2 | 3-damage strike. | (if possible and 2 seconds after the timeer starts, change the question and answers completely.) (animation: a smokey clownlike face appears, smiles..laughs with a laughing sound, then vanishes)
+| Cheap Shot | 2 | Pilot build swaps an unanswered multiple-choice card after two seconds. The comparison build retains the original 3-damage strike. | (if possible and 2 seconds after the timeer starts, change the question and answers completely.) (animation: a smokey clownlike face appears, smiles..laughs with a laughing sound, then vanishes)
 | Shakedown | 2 | Steals up to 2 current Faith once. It does not credit the stolen Faith to enemy Fear. |
 | Ambush | 3 | 3-damage strike. Also listed as a 2-second timer penalty if set as a question effect; its normal strike resolution uses the damage effect. |
 | Dark Guard | 1 | Blocks 2 incoming damage. |
@@ -106,7 +106,11 @@ Costs below are base Fear costs. Damage figures give the move's base strength be
 | Pincer Strike | 2 | Twin Captors add 2 damage to the normal hit on a miss. Any correct answer avoids the pincer. |
 | Covering Guard | 2 | Twin Captors absorb up to 2 damage from a hit, leaving at least 1 damage through. |
 
-## Shaken proposal
+## Shaken trial
+
+The False Prophet can spend 3 Fear to apply Shaken. A correct Hard or Extra Hard answer interrupts the cast. Across the next four questions, total drain is 4 + floor(enemy level / 4), with larger ticks last. Each tick moves available Faith into the enemy’s encounter pool after the answer reward. An empty pool still consumes a tick. Cleanse items and status wards apply. Capturing Shaken with Tongues grants one additional Faith on a correct hit while the capture applies. The siphon has a stationary reduced-motion version. The combat summary displays both sides of each transfer.
+
+### Original design discussion
 
 **Player-facing rule.** For the next four combat questions, Shaken siphons 1 Faith from the hero after each answer resolves, correct or incorrect. Each point actually taken becomes 1 Fear for the enemy. Removing the status early stops the remaining drains. Shakedown is the closest existing move and drains Faith once. Shaken gives the player time to see the ongoing transfer and decide whether cleansing it is worth an action.
 
@@ -182,3 +186,13 @@ Review each move in its actual game state: armed, interrupted, applied, periodic
 - Dirty Tricks III costs 6 Fear and can force Extra Hard. Only arm it when a legal, unseen question will remain available.
 - False Truce retaliates for 2 damage when a correct Easy or Medium attack meets its guard. A correct Hard or Extra Hard answer avoids the retaliation.
 - Reserve higher skill ranks for later campaign encounters. Any damage remaining after the trivia interrupt goes through the player's applicable defensive blocks and armor and can reach zero. In particular, the 2 damage left by a successful Hard or Extra Hard interrupt of Ranging Shot III is damage before defenses, with no guaranteed HP loss.
+
+## Windows comparison builds
+
+Both builds include the white flag, False Truce retaliation, and Words of Doubt recoil. The Wilderness Pursuit ZIP also enables the Cheap Shot live-swap pilot. The Words of Doubt and False Truce ZIP keeps Cheap Shot’s original attack for comparison.
+
+In the pilot the Future Thug spends 2 Fear when a fresh same-tier multiple-choice card is available and the unanswered card has been on the running clock for two seconds. An early submission keeps its grade. An exhausted pool keeps the original card and costs no Fear. The smoky face and chuckle cover the swap. The new card receives the full adjusted timer, including purchased time, and maintains the answer-choice limit. The swap can occur once per activation. Ordinary miss damage still applies when the player answers the final card incorrectly. Tongues retains the existing captured Cheap Shot damage bonus.
+
+## Shield, poison and lock feedback
+
+When Shield Pin takes effect against a Future Warrior, the arrow lodges at the raised shield. Interrupted and warded casts skip the cue. A poison drop and the damage label identify the one poison HP included in a resolved miss. Temporary health, armor, shield rounding, dodges and fully blocked hits are accounted for before displaying that loss. The cue adds no damage. A newly locked difficulty or Faith ability briefly tints its padlock, then keeps the ordinary lock marker. Reduced motion uses stationary cues.

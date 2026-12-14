@@ -321,6 +321,15 @@ namespace InvisibleWars
             }
         }
 
+#if NOAH_WEAPON_TRIAL
+        internal BoardEncounter PlaceTrialOpponent(BoardSpace space, BasicEnemy enemy, int level)
+        {
+            var encounter = new BoardEncounter(space, enemy, level, FearSpecials.Draw(enemy, random), false);
+            encounters.Add(encounter);
+            return encounter;
+        }
+#endif
+
         internal void Defeat(BoardSpace space) => At(space)?.Defeat();
     }
 }
