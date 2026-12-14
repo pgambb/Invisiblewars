@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-habakkuk-2-20-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-habakkuk-2-20-verse
+  prompt: "But the LORD is in his holy [1]: let all the [2] keep [3] before him."
+  difficulty: 3
+  choices:
+  - id: "temple"
+    text: "temple"
+  - id: "earth"
+    text: "earth"
+  - id: "silence"
+    text: "silence"
+  - id: "house"
+    text: "house"
+  - id: "nations"
+    text: "nations"
+  correctAnswerId: ""
+  scriptureReference: "Habakkuk 2:20"
+  translation: KJV
+  explanation: "But the LORD is in his holy temple: let all the earth keep silence before him."
+  review: 1
+  format: 2
+  wordOrder:
+  - "temple"
+  - "earth"
+  - "silence"

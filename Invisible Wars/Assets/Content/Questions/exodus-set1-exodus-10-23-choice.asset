@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-10-23-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-10-23-choice
+  prompt: "For how many days did the Egyptians fail to see one another during the darkness?"
+  difficulty: 2
+  choices:
+  - id: "a"
+    text: "Three"
+  - id: "b"
+    text: "Seven"
+  - id: "c"
+    text: "Two"
+  - id: "d"
+    text: "Ten"
+  correctAnswerId: "a"
+  scriptureReference: "Exodus 10:23"
+  translation: KJV
+  explanation: "Three. They saw not one another, neither rose any from his place for three days: but all the children of Israel had light in their dwellings."
+  review: 1
+  format: 0

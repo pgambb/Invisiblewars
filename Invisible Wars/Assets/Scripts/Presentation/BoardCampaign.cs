@@ -30,7 +30,6 @@ namespace InvisibleWars
         private TMP_Text clueText;
         private Button clueContinue;
         private Button boardMasterButton;
-        private Button battleMasterButton;
         private BibleQuestion[] abrahamReviewQuestions;
         private QuestionDeck abrahamReviewDeck;
 
@@ -41,6 +40,9 @@ namespace InvisibleWars
             BoardChapter.Noah => "Noah Questions",
             BoardChapter.Abraham => "Abraham Questions",
             BoardChapter.Jacob => "Jacob Questions",
+            BoardChapter.Joseph => "Joseph Questions",
+            BoardChapter.Moses => "Moses Questions",
+            BoardChapter.Wilderness => "Wilderness Questions",
             _ => BibleQuestionBank.PrototypeResourceName
         };
 
@@ -71,24 +73,31 @@ namespace InvisibleWars
         }
 
         private int BoardQuestionCountAt(QuestionDifficulty difficulty) =>
-            questionDeck.CountAt(difficulty) + (abrahamReviewDeck?.CountAt(difficulty) ?? 0);
+            questionDeck.CountAt(difficulty) + (abrahamReviewDeck?.CountAt(difficulty) ?? 0) + boardFallbackDeck.CountAt(difficulty) + archiveDeck.CountAt(difficulty);
 
         private BibleQuestion DrawBoardQuestion(QuestionDifficulty difficulty, bool expanded = false)
         {
             if (expanded)
             {
-                var expandedQuestion = questionDeck.Draw(difficulty, expandedOnly: true);
+                var expandedQuestion = questionDeck.Draw(difficulty, expandedOnly: true)
+                    ?? abrahamReviewDeck?.Draw(difficulty, expandedOnly: true)
+                    ?? boardFallbackDeck.Draw(difficulty, expandedOnly: true)
+                    ?? archiveDeck.Draw(difficulty, expandedOnly: true);
                 if (expandedQuestion != null)
                     return expandedQuestion;
             }
-            if (abrahamReviewDeck != null && Random.Range(0, 100) < 30)
-                return abrahamReviewDeck.Draw(difficulty) ?? questionDeck.Draw(difficulty);
-            return questionDeck.Draw(difficulty) ?? abrahamReviewDeck?.Draw(difficulty);
+            if (abrahamReviewDeck != null && UnityEngine.Random.Range(0, 100) < 30)
+                return abrahamReviewDeck.Draw(difficulty) ?? questionDeck.Draw(difficulty) ?? DrawFallback();
+            return questionDeck.Draw(difficulty) ?? abrahamReviewDeck?.Draw(difficulty) ?? DrawFallback();
+
+            BibleQuestion DrawFallback() =>
+                boardFallbackDeck.Draw(difficulty) ?? archiveDeck.Draw(difficulty);
         }
 
         private string ApplyPromotion(int previous)
         {
             int level = run.HeroLevel;
+            treasures?.Configure(level, occupation);
             if (level == previous)
                 return string.Empty;
             int increase = HeroOccupations.MaxHealth(occupation, level) - HeroOccupations.MaxHealth(occupation, previous);
@@ -96,7 +105,19 @@ namespace InvisibleWars
                 battle.PromoteHero(level);
             else
                 warriorHealth += increase;
-            string skill = previous < 3 && level >= 3 ? $" · {HeroOccupations.MasterAbility(occupation).Name} unlocked" : "";
+            string skill = string.Empty;
+            if (previous < 3 && level >= 3)
+                skill = occupation == HeroOccupation.ProdigalSon ? " Ally strike increased to +2 damage." :
+                    $" {HeroOccupations.MasterAbility(occupation).Name} unlocked.";
+            if (previous < 4 && level >= 4) skill += " +1 normal item slot.";
+            if (previous < 6 && level >= 6) skill += " +1 treasure slot. " + (occupation switch
+            {
+                HeroOccupation.FutureWarrior => "Double Strike can now ready before each question.",
+                HeroOccupation.Archaeologist => "Expose Weakness II unlocked.",
+                HeroOccupation.BibleScholar => "Dodge and backpack unlocked.",
+                HeroOccupation.ProdigalSon => "Steadfast unlocked.",
+                _ => "Resurrection unlocked."
+            });
             return $"\nLevel {level} · +{increase} max HP{skill}";
         }
 
@@ -140,15 +161,27 @@ namespace InvisibleWars
             UpdateControls();
             int penalty = Random.Range(1, 7);
             message.text = $"A lie sent you down the wrong path. Roll to see how far you retrace.";
-            yield return prototypeArt.RollDie(penalty);
-            var retreat = run.Retrace(penalty);
-            foreach (var step in retreat)
+            boardActors.SetConfusion(true, reduceStoryMotion);
+            int retraced;
+            try
             {
-                yield return boardActors.MoveHero(spaces[(int)step].position);
-                ShowLocation(step);
+                yield return prototypeArt.RollDie(penalty);
+                var retreat = run.Retrace(penalty);
+                retraced = retreat.Count;
+                foreach (var step in retreat)
+                {
+                    yield return boardActors.MoveHero(spaces[(int)step].position);
+                    boardPath.SetRoute(step, false, -1);
+                    ShowLocation(step);
+                }
+            }
+            finally
+            {
+                if (boardActors != null)
+                    boardActors.SetConfusion(false);
             }
             moving = false;
-            ResumeBoard($"Deceived · went back {retreat.Count} {(retreat.Count == 1 ? "space" : "spaces")}.");
+            ResumeBoard($"Deceived · went back {retraced} {(retraced == 1 ? "space" : "spaces")}.");
         }
 
         private bool CanUseBoardMasterAbility => !moving && run.CanRoll && run.HeroLevel >= 3 && !run.BoardAbilityUsed &&
@@ -171,7 +204,7 @@ namespace InvisibleWars
         {
             if (!CanUseBoardMasterAbility || !run.TryUseBoardAbility())
                 return;
-            warriorFaith -= HeroOccupations.MasterAbilityCost;
+            PayBoardFaith(HeroOccupations.MasterAbilityCost);
             if (occupation == HeroOccupation.Archaeologist)
                 OfferLoot(RandomTreasure(), "Summon Treasure.");
             else

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-luke-2-25-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-luke-2-25-choice
+  prompt: "Which expression describes what Simeon was waiting for?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "The consolation of Israel"
+  - id: "b"
+    text: "The rebuilding of the wall"
+  - id: "c"
+    text: "The fall of the temple"
+  - id: "d"
+    text: "The return from Babylon"
+  correctAnswerId: "a"
+  scriptureReference: "Luke 2:25"
+  translation: KJV
+  explanation: "The consolation of Israel. And, behold, there was a man in Jerusalem, whose name was Simeon; and the same man was just and devout, waiting for the consolation of Israel: and the Holy Ghost was upon him."
+  review: 1
+  format: 0

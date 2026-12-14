@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-20-8
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.05
+  prompt: "What did God tell Moses to do to the rock in front of the assembly?"
+  difficulty: 0
+  choices:
+  - id: option-0
+    text: "Roll it aside"
+  - id: option-1
+    text: "Speak to it"
+  - id: option-2
+    text: "Anoint it"
+  - id: option-3
+    text: "Build an altar on it"
+  correctAnswerId: option-1
+  scriptureReference: "Numbers 20:8"
+  translation: KJV
+  explanation: "Take the rod, and gather thou the assembly together, thou, and Aaron thy brother, and speak ye unto the rock before their eyes; and it shall give forth his water, and thou shalt bring forth to them water out of the rock: so thou shalt give the congregation and their beasts drink."
+  review: 1

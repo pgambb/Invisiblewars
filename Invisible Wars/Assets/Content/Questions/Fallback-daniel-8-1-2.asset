@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-daniel-8-1-2
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.daniel-8-1-2'
+  prompt: 'Beside which river was Daniel in his vision at Shushan?'
+  difficulty: 3
+  choices:
+  - id: 'ulai'
+    text: 'Ulai'
+  - id: 'hiddekel'
+    text: 'Hiddekel'
+  - id: 'chebar'
+    text: 'Chebar'
+  - id: 'ahava'
+    text: 'Ahava'
+  correctAnswerId: 'ulai'
+  scriptureReference: 'Daniel 8:1-2'
+  translation: KJV
+  explanation: 'Daniel says that in the vision he was by the river Ulai.'
+  review: 1

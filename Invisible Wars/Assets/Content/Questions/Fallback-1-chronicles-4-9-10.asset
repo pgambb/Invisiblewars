@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-1-chronicles-4-9-10
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.1-chronicles-4-9-10'
+  prompt: 'Why did Jabez''s mother give him that name?'
+  difficulty: 3
+  choices:
+  - id: 'she-bore-him-in-sorrow'
+    text: 'She bore him in sorrow'
+  - id: 'he-was-born-during-a-famine'
+    text: 'He was born during a famine'
+  - id: 'she-had-traveled-far-to-give-birth'
+    text: 'She had traveled far to give birth'
+  - id: 'he-was-born-after-a-battle'
+    text: 'He was born after a battle'
+  correctAnswerId: 'she-bore-him-in-sorrow'
+  scriptureReference: '1 Chronicles 4:9-10'
+  translation: KJV
+  explanation: 'His mother connects his name with the sorrow of his birth.'
+  review: 1

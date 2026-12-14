@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Exodus-34-1
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.15
+  prompt: "Who was told to cut the two replacement stone tablets?"
+  difficulty: 1
+  choices:
+  - id: option-0
+    text: "Bezalel"
+  - id: option-1
+    text: "Moses"
+  - id: option-2
+    text: "Aaron"
+  - id: option-3
+    text: "Joshua"
+  correctAnswerId: option-1
+  scriptureReference: "Exodus 34:1"
+  translation: KJV
+  explanation: "And the LORD said unto Moses, Hew thee two tables of stone like unto the first: and I will write upon these tables the words that were in the first tables, which thou brakest."
+  review: 1

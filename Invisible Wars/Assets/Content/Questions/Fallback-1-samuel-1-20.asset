@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-1-samuel-1-20
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.1-samuel-1-20'
+  prompt: 'What name did Hannah give to the son she had asked the Lord for?'
+  difficulty: 1
+  choices:
+  - id: 'samuel'
+    text: 'Samuel'
+  - id: 'saul'
+    text: 'Saul'
+  - id: 'eli'
+    text: 'Eli'
+  - id: 'jonathan'
+    text: 'Jonathan'
+  correctAnswerId: 'samuel'
+  scriptureReference: '1 Samuel 1:20'
+  translation: KJV
+  explanation: 'Hannah named her son Samuel because she had asked the Lord for him.'
+  review: 1

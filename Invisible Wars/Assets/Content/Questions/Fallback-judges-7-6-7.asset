@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-judges-7-6-7
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.judges-7-6-7'
+  prompt: 'How many men remained with Gideon after the test at the water?'
+  difficulty: 1
+  choices:
+  - id: '300'
+    text: '300'
+  - id: '600'
+    text: '600'
+  - id: '1-000'
+    text: '1,000'
+  - id: '3-000'
+    text: '3,000'
+  correctAnswerId: '300'
+  scriptureReference: 'Judges 7:6-7'
+  translation: KJV
+  explanation: 'The three hundred men who lapped the water stayed with Gideon.'
+  review: 1

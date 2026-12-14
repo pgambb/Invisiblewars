@@ -10,7 +10,8 @@ namespace InvisibleWars
         Intimidation, CheapShot, Shakedown, Ambush,
         DarkGuard, DreadCry, FallenBlade, VeilOfDoubt,
         FirebrandCharge, SplinteringBlow, CutTheSeconds, PitchMark, FallingDebris, RallySaboteurs,
-        CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony, Pressure, DreadBlade, Renewal, EmberBrand, AshMantle
+        CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony, Pressure, DreadBlade, Renewal, EmberBrand, AshMantle,
+        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard
     }
 
     public static class FearSpecials
@@ -39,6 +40,8 @@ namespace InvisibleWars
         public static FearSpecial[] Followups(BasicEnemy enemy, FearSpecial primary)
         {
             var secondary = Followup(enemy, primary);
+            if (enemy is BasicEnemy.FalseMessenger or BasicEnemy.ShepherdAmbusher)
+                return new[] { secondary, enemy == BasicEnemy.FalseMessenger ? FearSpecial.PlayerStunFaith : FearSpecial.PlayerStunItems };
             return enemy is BasicEnemy.Overseer or BasicEnemy.CampInfiltrator
                 ? new[] { secondary, FearSpecial.Pressure }
                 : new[] { secondary };
@@ -65,27 +68,39 @@ namespace InvisibleWars
         public static int GuardAmount(FearSpecial special) => special switch
         {
             FearSpecial.ShieldParry => 1,
-            FearSpecial.DarkGuard or FearSpecial.FalseTruce or FearSpecial.AshMantle or FearSpecial.BorrowedFace => 2,
+            FearSpecial.CoveringGuard or FearSpecial.DarkGuard or FearSpecial.FalseTruce or FearSpecial.AshMantle or FearSpecial.BorrowedFace => 2,
             _ => 0
         };
 
         public static int StrikeAmount(FearSpecial special) => special switch
         {
+            FearSpecial.PincerStrike => 2,
             FearSpecial.CounterStrike or FearSpecial.RangingShot or FearSpecial.CheapShot or FearSpecial.Ambush or
-                FearSpecial.FirebrandCharge or FearSpecial.CinderWave => 3,
+                FearSpecial.FirebrandCharge or FearSpecial.CinderWave or FearSpecial.ReadTheRhythm => 3,
             FearSpecial.DreadBlade or FearSpecial.CriticalShot or FearSpecial.SplinteringBlow or
                 FearSpecial.FallingDebris or FearSpecial.AccusingVoice => 4,
             _ => 0
         };
 
-        public static QuestionDifficulty RequiredTier(FearSpecial special) => special switch
+        public static bool CanInterrupt(FearSpecial special) => special != FearSpecial.None &&
+            special != FearSpecial.CoverWeakSpot && GuardAmount(special) == 0;
+
+        public static QuestionDifficulty RequiredTier(FearSpecial special)
         {
-            FearSpecial.DreadBlade or FearSpecial.EmberBrand => QuestionDifficulty.Hard,
-            FearSpecial.Renewal => QuestionDifficulty.VeryHard,
-            _ => StrikeAmount(special) == 4 ? QuestionDifficulty.VeryHard : QuestionDifficulty.Hard
-        };
+            var costTier = Cost(special) >= 6 ? QuestionDifficulty.VeryHard :
+                Cost(special) >= 3 ? QuestionDifficulty.Hard : QuestionDifficulty.Medium;
+            var authoredTier = special switch
+            {
+                FearSpecial.DreadBlade or FearSpecial.EmberBrand => QuestionDifficulty.Hard,
+                FearSpecial.Renewal => QuestionDifficulty.VeryHard,
+                _ => StrikeAmount(special) == 4 ? QuestionDifficulty.VeryHard :
+                    StrikeAmount(special) > 0 ? QuestionDifficulty.Hard : QuestionDifficulty.Medium
+            };
+            return costTier > authoredTier ? costTier : authoredTier;
+        }
 
         public const int RenewalAmount = 4;
+        public const int ShakedownAmount = 2;
 
         public static int Cost(FearSpecial special) => special switch
         {
@@ -94,7 +109,7 @@ namespace InvisibleWars
                 FearSpecial.CinderWave or FearSpecial.AccusingVoice => 4,
             FearSpecial.EmberBrand => 5,
             FearSpecial.AshMantle or FearSpecial.BorrowedFace or FearSpecial.DreadCry => 3,
-            FearSpecial.Pressure => 8,
+            FearSpecial.Pressure or FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems => 8,
             FearSpecial.ShieldParry or FearSpecial.RangingShot or FearSpecial.PinningShot or FearSpecial.FalseCounsel
                 or FearSpecial.Intimidation or FearSpecial.DarkGuard or FearSpecial.CutTheSeconds or FearSpecial.PitchMark => 1,
             FearSpecial.FerociousTaunt or FearSpecial.CriticalShot or FearSpecial.FalseTruce
@@ -104,8 +119,13 @@ namespace InvisibleWars
 
         public static string Name(FearSpecial special) => special switch
         {
+            FearSpecial.TwistedWords => "Twisted Words",
             FearSpecial.CutTheSeconds => "Cut the Seconds",
             FearSpecial.CinderHaste => "Choking Smoke",
+            FearSpecial.ReadTheRhythm => "Read the Rhythm",
+            FearSpecial.CoverWeakSpot => "Cover the Weak Spot",
+            FearSpecial.PlayerStunFaith => "Stun Faith Skills",
+            FearSpecial.PlayerStunItems => "Stun Items",
             _ => System.Text.RegularExpressions.Regex.Replace(special.ToString(), "(?<!^)[A-Z]", " $0").Replace("Of", "of")
         };
     }

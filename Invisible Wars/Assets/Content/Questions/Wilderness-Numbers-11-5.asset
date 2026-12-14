@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-11-5
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.09
+  prompt: "Which country did the people remember when they complained that they missed fish and cucumbers?"
+  difficulty: 0
+  choices:
+  - id: option-0
+    text: "Moab"
+  - id: option-1
+    text: "Edom"
+  - id: option-2
+    text: "Midian"
+  - id: option-3
+    text: "Egypt"
+  correctAnswerId: option-3
+  scriptureReference: "Numbers 11:5"
+  translation: KJV
+  explanation: "We remember the fish, which we did eat in Egypt freely; the cucumbers, and the melons, and the leeks, and the onions, and the garlick:"
+  review: 1

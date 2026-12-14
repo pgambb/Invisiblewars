@@ -46,7 +46,7 @@ namespace InvisibleWars
 
         public static AttackFrameTiming ForHero(HeroOccupation occupation) => occupation switch
         {
-            HeroOccupation.BibleScholar => Scholar,
+            HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => Scholar,
             HeroOccupation.Archaeologist => Whip,
             HeroOccupation.Minister => Minister,
             _ => Warrior

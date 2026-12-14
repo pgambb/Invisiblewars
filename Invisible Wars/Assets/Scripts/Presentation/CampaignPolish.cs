@@ -48,6 +48,13 @@ namespace InvisibleWars
         private void ShowLocation(BoardSpace space)
         {
             string name = spaces[(int)space].name;
+            if (chapter is BoardChapter.Joseph or BoardChapter.Moses or BoardChapter.Wilderness)
+            {
+                locationLabel.text = chapter == BoardChapter.Moses && run.SeaOpened
+                    ? $"{name} | {crossingCorrect} correct | {crossingAnswered}/24 answered" : name;
+                locationLabel.gameObject.SetActive(true);
+                return;
+            }
             if (chapter == BoardChapter.Jacob && space is (BoardSpace.Start or BoardSpace.Fork or BoardSpace.UpperRoute or
                 BoardSpace.LowerRoute or BoardSpace.Rejoin or BoardSpace.JabbokBank or BoardSpace.Boss or BoardSpace.Inn or BoardSpace.Treasure) ||
                 namedLocations.Contains(name))

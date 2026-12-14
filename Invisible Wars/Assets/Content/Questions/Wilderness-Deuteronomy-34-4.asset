@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Deuteronomy-34-4
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.11
+  prompt: "What did the Lord allow Moses to do at the end of his life?"
+  difficulty: 0
+  choices:
+  - id: option-0
+    text: "See the promised land"
+  - id: option-1
+    text: "Lead the crossing of Jordan"
+  - id: option-2
+    text: "Divide Canaan among the tribes"
+  - id: option-3
+    text: "Build a house in Jericho"
+  correctAnswerId: option-0
+  scriptureReference: "Deuteronomy 34:4"
+  translation: KJV
+  explanation: "And the LORD said unto him, This is the land which I sware unto Abraham, unto Isaac, and unto Jacob, saying, I will give it unto thy seed: I have caused thee to see it with thine eyes, but thou shalt not go over thither."
+  review: 1

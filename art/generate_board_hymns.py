@@ -1,4 +1,4 @@
-"""Render Noah, Abraham and Jacob travel hymns as original stereo WAV arrangements."""
+"""Render campaign travel hymns as original stereo WAV arrangements."""
 
 from array import array
 from math import exp, sin, sqrt
@@ -81,6 +81,49 @@ BETHANY_HARMONY = [
     ("G", "D7"), ("C", "C"), ("G", "D7"), ("G", "G"),
 ]
 
+# FAITHFULNESS (Runyan, 1923), verse and refrain, in E-flat.
+# Melody from the Open Hymnal transcription of Victorious Revival Songs (1925), no. 70.
+FAITHFULNESS = [
+    [(67, 1), (67, 1), (67, 1)],
+    [(67, 1.5), (65, 0.5), (65, 1)],
+    [(68, 1), (68, 1), (68, 1)],
+    [(68, 1), (67, 2)],
+    [(72, 1), (74, 1), (72, 1)],
+    [(70, 1.5), (68, 0.5), (67, 1)],
+    [(65, 1), (67, 1), (69, 1)],
+    [(70, 3)],
+    [(70, 1), (72, 1), (74, 1)],
+    [(75, 1.5), (74, 0.5), (72, 1)],
+    [(70, 1), (68, 1), (67, 1)],
+    [(67, 1), (65, 2)],
+    [(72, 1), (74, 1), (75, 1)],
+    [(75, 1.5), (70, 0.5), (70, 1)],
+    [(67, 1), (67, 1), (65, 1)],
+    [(63, 3)],
+    [(70, 1), (70, 1), (65, 1)],
+    [(68, 0.75), (67, 0.25), (67, 2)],
+    [(72, 1), (72, 1), (67, 1)],
+    [(70, 0.75), (68, 0.25), (68, 2)],
+    [(70, 1), (72, 1), (74, 1)],
+    [(75, 1), (70, 1), (72, 1)],
+    [(74, 1), (75, 1), (72, 1)],
+    [(70, 3)],
+    [(70, 1), (72, 1), (74, 1)],
+    [(75, 1.5), (74, 0.5), (72, 1)],
+    [(70, 1), (68, 1), (67, 1)],
+    [(67, 1), (65, 1), (0, 1)],
+    [(72, 1), (74, 1), (75, 1)],
+    [(75, 1.5), (70, 0.5), (70, 1)],
+    [(67, 1), (68, 1), (62, 1)],
+    [(63, 3)],
+]
+FAITHFULNESS_HARMONY = [
+    ("Eb",), ("Ab",), ("Bb7",), ("Eb",), ("Ab",), ("Eb",), ("F7",), ("Bb",),
+    ("Bb7",), ("Eb",), ("Eb",), ("Ab",), ("F7",), ("Eb",), ("Bb7",), ("Eb",),
+    ("Bb",), ("Eb",), ("C7",), ("Fm",), ("Bb7",), ("Eb",), ("F7",), ("Bb",),
+    ("Bb7",), ("Eb",), ("Eb",), ("Ab",), ("F7",), ("Eb",), ("Bb7",), ("Eb",),
+]
+
 # Bass followed by the three upper voices used in the new backing.
 VOICINGS = {
     "C": (36, 48, 55, 64), "C7": (36, 46, 52, 55),
@@ -90,6 +133,8 @@ VOICINGS = {
     "G": (43, 50, 55, 59), "G7": (43, 53, 59, 62),
     "Am": (45, 48, 52, 57), "A7": (45, 49, 55, 57),
     "Bb": (46, 53, 58, 62), "B7": (47, 51, 54, 57),
+    "Ab": (44, 48, 51, 56), "Bb7": (46, 50, 53, 56),
+    "Fm": (41, 48, 53, 56),
 }
 
 
@@ -179,6 +224,12 @@ def arrange(name, melody, harmony, bpm, lead, style):
                 if refrain:
                     for i, pitch in enumerate(upper):
                         note("strings", onset, span, pitch, .055, -.23 + i * .23, .14)
+            elif style == "canaan":
+                note("strings", onset, span * 1.06, root, .135, -.12, .13)
+                for i, pitch in enumerate(upper):
+                    note("felt", onset + i * span / 3, span * .91, pitch, .11, -.27 + i * .26, .16)
+                    if bar >= 16:
+                        note("strings", onset + .03 * i, span * 1.06, pitch, .042, -.26 + i * .26, .16)
             else:
                 note("strings", onset, span * 1.10, root + 12, .11, -.19, .16)
                 for i, pitch in enumerate(upper):
@@ -188,7 +239,7 @@ def arrange(name, melody, harmony, bpm, lead, style):
                     note("strings", onset, beats * .93, upper[0], .06, .20, .18)
         bar_start += beats
 
-    level = {"ark": .81, "camp": 1.0, "night": .76}[style]
+    level = {"ark": .81, "camp": 1.0, "night": .76, "canaan": .83}[style]
     fade_samples = round(.28 * RATE)
     for index in range(samples):
         gain = level * min(1.0, (samples - 1 - index) / fade_samples)
@@ -197,11 +248,53 @@ def arrange(name, melody, harmony, bpm, lead, style):
     output(name, (left, right), .74)
 
 
+# DAYTON (Lorenz, 1876). Soprano transcribed from the G-major score at
+# https://www.smallchurchmusic.com/Score_PDF/TellItToJesus-Dayton.pdf
+def arrange_exodus():
+    opening = [(67, 1), (71, 1), (71, 1), (69, 1)]
+    reply = [(67, .75), (69, .25), (67, .5), (64, .5), (62, 1), (67, 1)]
+    call = [(69, 1), (69, .75), (71, .25), (69, 1), (62, 1)]
+    answer = [(71, 1), (71, .75), (72, .25), (71, 1), (67, 1)]
+    cadence = [(69, 1), (69, .75), (71, .25), (69, 1), (62, .5), (69, .5)]
+    melody = [opening, reply, call, answer, opening, reply, cadence, [(67, 4)],
+              call, answer, [(72, 1), (72, .5), (72, .5), (71, 1), (69, .5), (67, .5)],
+              [(69, 4)], opening, reply, cadence, [(67, 4)]]
+    harmony = [("G",), ("C", "G"), ("D7",), ("G",), ("G",), ("C", "G"),
+               ("D7",), ("G",), ("D7",), ("G",), ("C", "A7"), ("D",),
+               ("G",), ("C", "G"), ("D7",), ("G",)]
+    arrange("MosesTellItToJesus", melody, harmony, 96, "flute", "canaan")
+
+
+def arrange_canaan():
+    arrange("JosephGreatIsThyFaithfulness", FAITHFULNESS, FAITHFULNESS_HARMONY, 86, "felt", "canaan")
+
+
+def arrange_wilderness():
+    # PROMISED LAND, the McIntosh setting. Melody checked against the public-domain
+    # score at https://www.mobilehymns.org/PDF/On_Jordans_Stormy_Banks_I_Stand.pdf
+    opening = [(65,.5),(67,.5)]
+    rise = [(69,1),(69,1),(69,.5),(70,.5),(72,1)]
+    reply = [(70,1),(70,1),(70,.5),(69,.5),(67,1)]
+    closing = [[(69,.5),(67,.5)],[(65,1),(65,.5),(67,.5),(69,1),(70,1)],
+               [(72,1),(77,1),(72,1),(72,.5),(70,.5)],
+               [(69,1),(69,.5),(65,.5),(67,1),(67,1)],[(65,3)]]
+    verse = [opening,rise,reply,rise,[(67,3)]] + closing
+    bound = [(69,1),(69,.75),(69,.25),(69,.5),(70,.5),(72,1)]
+    refrain = [opening,bound,[(70,1),(72,.5),(70,.5),(69,1),(67,.5),(67,.5)],bound,[(67,3)]] + closing
+    chords = [("F",),("F",),("Bb","C7"),("F",),("C",),("F",),("F","Bb"),
+              ("F",),("F","C7"),("F",)]
+    arrange("WildernessStormyBanks",verse+refrain,chords*2,118,"flute","camp")
+    arrange("WildernessNeboRefrain",refrain,chords,76,"felt","night")
+
+
 def main():
+    arrange_wilderness()
     DESTINATION.mkdir(parents=True, exist_ok=True)
     arrange("NoahEternalFatherStrongToSave", MELITA, MELITA_HARMONY, 70, "horn", "ark")
     arrange("AbrahamStandingOnThePromises", PROMISES, PROMISES_HARMONY, 92, "pluck", "camp")
     arrange("JacobNearerMyGodToThee", BETHANY, BETHANY_HARMONY, 132, "flute", "night")
+    arrange_canaan()
+    arrange_exodus()
 
 
 if __name__ == "__main__":

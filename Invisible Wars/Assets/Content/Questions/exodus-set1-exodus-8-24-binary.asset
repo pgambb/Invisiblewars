@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-8-24-binary
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-8-24-binary
+  prompt: "The plague described in Pharaoh's house in this verse was a swarm of locusts."
+  difficulty: 2
+  choices:
+  - id: "true"
+    text: "True"
+  - id: "false"
+    text: "False"
+  correctAnswerId: "false"
+  scriptureReference: "Exodus 8:24"
+  translation: KJV
+  explanation: "And the LORD did so; and there came a grievous swarm of flies into the house of Pharaoh, and into his servants' houses, and into all the land of Egypt: the land was corrupted by reason of the swarm of flies."
+  review: 1
+  format: 1

@@ -1,0 +1,11 @@
+{
+  "displayName": "Egyptian Archer",
+  "portrait": "Story/MosesArcher",
+  "health": 10,
+  "taunts": [
+    "There is no cover on the ridge."
+  ],
+  "thanks": [
+    "The voice that drove me is gone. The people are heading for the shore."
+  ]
+}

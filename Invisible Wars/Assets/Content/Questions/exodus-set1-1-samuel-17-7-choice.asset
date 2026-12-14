@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-1-samuel-17-7-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-1-samuel-17-7-choice
+  prompt: "To what object is the shaft of Goliath's spear compared?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "A weaver's beam"
+  - id: "b"
+    text: "A cedar trunk"
+  - id: "c"
+    text: "A tent pole"
+  - id: "d"
+    text: "A mill axle"
+  correctAnswerId: "a"
+  scriptureReference: "1 Samuel 17:7"
+  translation: KJV
+  explanation: "A weaver's beam. And the staff of his spear was like a weaver's beam; and his spear's head weighed six hundred shekels of iron: and one bearing a shield went before him."
+  review: 1
+  format: 0

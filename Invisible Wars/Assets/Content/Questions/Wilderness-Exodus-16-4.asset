@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Exodus-16-4
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.01
+  prompt: "Where did God say Israel's bread in the wilderness would come from?"
+  difficulty: 0
+  choices:
+  - id: option-0
+    text: "Heaven"
+  - id: option-1
+    text: "A vineyard"
+  - id: option-2
+    text: "Egyptian storehouses"
+  - id: option-3
+    text: "The sea"
+  correctAnswerId: option-0
+  scriptureReference: "Exodus 16:4"
+  translation: KJV
+  explanation: "Then said the LORD unto Moses, Behold, I will rain bread from heaven for you; and the people shall go out and gather a certain rate every day, that I may prove them, whether they will walk in my law, or no."
+  review: 1

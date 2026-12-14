@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#181d1a" />
+    <title>Invisible Wars</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Invisible Wars</h1>
+        <p>Bible trivia RPG</p>
+      </header>
+
+      <section class="board" aria-labelledby="board-title">
+        <h2 id="board-title">Practice board</h2>
+        <ol id="board-spaces" class="spaces"></ol>
+        <div class="controls">
+          <button id="roll-die" type="button">Roll die</button>
+          <button id="reset-board" type="button">Reset board</button>
+          <p id="board-status" role="status">You’re at Start. Roll the die to move.</p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

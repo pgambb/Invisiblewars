@@ -7,6 +7,80 @@ namespace InvisibleWars
     {
         private RectTransform techniqueEffects;
         private Image[] techniquePieces;
+        private RawImage scanLock;
+        private float scanLockTime;
+        private bool staticScanLock;
+
+        internal void ShowScanLock(bool reducedMotion)
+        {
+            if (scanLock == null)
+            {
+                scanLock = new GameObject("Scan Weakness reticle", typeof(RectTransform), typeof(RawImage))
+                    .GetComponent<RawImage>();
+                var rect = scanLock.rectTransform;
+                rect.SetParent(enemy.rectTransform, false);
+                rect.anchorMin = rect.anchorMax = new Vector2(.5f, .54f);
+                rect.anchoredPosition = Vector2.zero;
+                scanLock.texture = CreateScanReticle();
+                scanLock.raycastTarget = false;
+            }
+            scanLockTime = 0f;
+            staticScanLock = reducedMotion;
+            scanLock.gameObject.SetActive(true);
+            DrawScanLock();
+        }
+
+        internal void ClearScanLock()
+        {
+            if (scanLock != null)
+                scanLock.gameObject.SetActive(false);
+        }
+
+        private void UpdateScanLock()
+        {
+            if (scanLock == null || !scanLock.gameObject.activeSelf)
+                return;
+            if (menuIsOpen?.Invoke() != true)
+                scanLockTime += Time.unscaledDeltaTime;
+            if (scanLockTime >= .94f || enemy.color.a <= 0f)
+                ClearScanLock();
+            else
+                DrawScanLock();
+        }
+
+        private void DrawScanLock()
+        {
+            float lockIn = staticScanLock ? 1f : Mathf.SmoothStep(0f, 1f, scanLockTime / .24f);
+            float fade = 1f - Mathf.SmoothStep(0f, 1f, (scanLockTime - .47f) / .47f);
+            float size = Mathf.Clamp(enemy.rectTransform.rect.height * .24f, 58f, 98f);
+            scanLock.rectTransform.sizeDelta = Vector2.one * size * Mathf.Lerp(1.42f, 1f, lockIn);
+            scanLock.color = new Color(1f, 1f, 1f, fade * Mathf.Lerp(.70f, 1f, lockIn));
+        }
+
+        private static Texture2D CreateScanReticle()
+        {
+            const int size = 96;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "Red scan reticle", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = Mathf.Abs(x + .5f - size / 2f), dy = Mathf.Abs(y + .5f - size / 2f);
+                float radius = Mathf.Sqrt(dx * dx + dy * dy);
+                float along = Mathf.Max(dx, dy), across = Mathf.Min(dx, dy);
+                float ring = across > 6f ? Mathf.Abs(radius - 33f) : float.PositiveInfinity;
+                float ticks = along >= 23f && along <= 43f ? across : float.PositiveInfinity;
+                float line = Mathf.Min(ring, ticks);
+                pixels[y * size + x] = line < 1.65f || radius < 2.6f ? new Color32(255, 82, 79, 255)
+                    : line < 3f || radius < 3.9f ? new Color32(53, 12, 17, 210) : new Color32(0, 0, 0, 0);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
 
         private void CreateTechniqueArt(RectTransform parent)
         {

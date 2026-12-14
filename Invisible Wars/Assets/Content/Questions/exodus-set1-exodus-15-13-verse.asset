@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-15-13-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-15-13-verse
+  prompt: "Thou in thy mercy hast led forth the [1] which thou hast [2]: thou hast guided them in thy strength unto thy holy [3]."
+  difficulty: 3
+  choices:
+  - id: "people"
+    text: "people"
+  - id: "redeemed"
+    text: "redeemed"
+  - id: "habitation"
+    text: "habitation"
+  - id: "wilderness"
+    text: "wilderness"
+  - id: "judgment"
+    text: "judgment"
+  correctAnswerId: ""
+  scriptureReference: "Exodus 15:13"
+  translation: KJV
+  explanation: "Thou in thy mercy hast led forth the people which thou hast redeemed: thou hast guided them in thy strength unto thy holy habitation."
+  review: 1
+  format: 2
+  wordOrder:
+  - "people"
+  - "redeemed"
+  - "habitation"

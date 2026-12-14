@@ -257,6 +257,24 @@ def fear_charge():
     effect("FearCharge", 0.48, rise)
 
 
+def encounter_cues():
+    def cue(time, noise, boss):
+        duration = .65 if boss else .43
+        onset = .19 if boss else .13
+        rush = max(0.0, 1 - abs(time * 2 / onset - 1))
+        sweep = .26 * rush * (sin(TAU * (175 * time + 2450 * time * time)) + .23 * noise)
+        hit_time = max(0.0, time - onset)
+        bass = 82 if boss else 117
+        attack = min(1.0, hit_time / .012)
+        impact = .55 * exp(-10 * hit_time) * sin(TAU * bass * hit_time)
+        chime = exp(-8.0 * hit_time) * (.23 * sin(TAU * bass * 3 * hit_time) +
+                                       .16 * sin(TAU * bass * 4.24 * hit_time))
+        return (sweep + attack * (impact + chime)) * min(1.0, (duration - time) / .06)
+
+    effect("EncounterCue", .43, lambda t, n: cue(t, n, False))
+    effect("BossEncounterCue", .65, lambda t, n: cue(t, n, True))
+
+
 def class_techniques():
     def accent(time, start, decay, hz, sweep=0):
         age = time - start
@@ -339,6 +357,7 @@ def main():
     boss_theme()
     fear_charge()
     class_techniques()
+    encounter_cues()
 
 
 if __name__ == "__main__":
@@ -352,5 +371,7 @@ if __name__ == "__main__":
         fear_charge()
     elif sys.argv[1:] == ["--class-techniques"]:
         class_techniques()
+    elif sys.argv[1:] == ["--encounters"]:
+        encounter_cues()
     else:
         main()

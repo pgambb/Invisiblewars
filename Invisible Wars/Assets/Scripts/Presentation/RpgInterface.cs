@@ -55,7 +55,12 @@ namespace InvisibleWars
             message.fontSizeMin = 10f;
             message.overflowMode = TextOverflowModes.Ellipsis;
             message.alignment = TextAlignmentOptions.Midline;
-            rollButton = AddButton("Roll Die", dock, 0.337f, 0.52f, RollDie, DockButtonBottom, DockButtonTop);
+            var holdButton = (HoldRollButton)AddButton("Roll Die", dock, 0.337f, 0.52f, RollDie,
+                DockButtonBottom, DockButtonTop, typeof(HoldRollButton));
+            holdButton.BeginHold = BeginHeldRoll;
+            holdButton.ReleaseHold = CommitHeldRoll;
+            holdButton.CancelHold = CancelHeldRoll;
+            rollButton = holdButton;
             RpgUi.StyleButton(rollButton, primary: true);
             RpgUi.Icon(rollButton, "die");
             upperButton = AddButton(chapter == BoardChapter.Noah ? "Stream Path" : "Pine Trail (Inn)",
@@ -95,7 +100,7 @@ namespace InvisibleWars
             SetBarFill(boardFaithFill, (float)warriorFaith / maxFaith);
             boardFear.text = $"World Fear  {run.Fear}";
             boardVitals.text = $"Score {run.Score:N0}  ·  Silver {campaignLoot.Silver}" + (run.PitchMarked ? "\nPitch-marked" : "");
-            boardInventory.text = $"Items {treasures.ItemCount}/{treasures.ItemCapacity}  ·  Treasures {treasures.TreasureCount}/{TreasureInventory.MaxTreasures}";
+            boardInventory.text = $"Items {treasures.ItemCount}/{treasures.ItemCapacity}  ·  Treasures {treasures.TreasureCount}/{treasures.TreasureCapacity}";
         }
 
         private TMP_Text DockText(string name, RectTransform parent, float left, float bottom, float right, float top,
@@ -120,6 +125,81 @@ namespace InvisibleWars
             return fill;
         }
 
+        private void RefreshCombatFaith()
+        {
+            int delta = battle.Faith - displayedFaith;
+            displayedFaith = battle.Faith;
+            SetBarFill(combatFaithFill, battle.MaxFaith > 0 ? (float)battle.Faith / battle.MaxFaith : 0f);
+            fighterFaith.text = $"Faith {battle.Faith}/{battle.MaxFaith}";
+            if (delta == 0) return;
+            RpgUi.Place(heroHealthLabel.rectTransform, .05f, .13f, .65f, .195f);
+            faithChange.text = $"{delta:+0;-0} Faith";
+            faithChange.color = delta < 0 ? new Color32(255, 181, 123, 255) : new Color32(150, 231, 211, 255);
+            faithChange.gameObject.SetActive(true);
+            faithCueSeconds = 2f;
+        }
+
+        private void RefreshHeroStatusPanel()
+        {
+            var names = new System.Collections.Generic.List<string>();
+            var lines = new System.Collections.Generic.List<string>();
+            void Add(string name, string detail)
+            {
+                names.Add(name);
+                lines.Add(string.IsNullOrEmpty(detail) ? name : $"{name}  {detail}");
+            }
+
+            if (battle.Burning) Add("Burning", $"Douse: {DifficultyName(battle.BurningTier)}+");
+            if (battle.Poisoned) Add("Poisoned", "+1 damage on a miss");
+            if (run.PitchMarked) Add("Pitch Mark", "+1 damage on next fire hit");
+            if (battle.LockedFaithAbility != null) Add(battle.LockedFaithAbility + " locked", "1 question");
+            if (battle.FaithSkillsDisabled) Add("Faith skills stunned", QuestionsLeft(battle.FaithLockTurns));
+            if (battle.ItemsDisabled) Add("Items stunned", QuestionsLeft(battle.ItemLockTurns));
+            if (battle.ScanActive) Add("Scan active", $"{battle.ScanPrepaid} prepaid, no Faith gains");
+            if (battle.QuestionEffect != FearSpecial.None)
+                Add(FearSpecials.Name(battle.QuestionEffect), battle.TimerPenalty > 0
+                    ? $"-{battle.TimerPenalty}s, 1 question" : "1 question");
+
+            heroStatusPlate.gameObject.SetActive(names.Count > 0);
+            var added = names.FindAll(name => !activeStatusNames.Contains(name));
+            activeStatusNames.Clear();
+            activeStatusNames.UnionWith(names);
+            if (names.Count == 0)
+            {
+                statusCueSeconds = 0f;
+                return;
+            }
+            if (added.Count > 0)
+            {
+                heroStatusHeading.text = "Applied: " + string.Join(", ", added);
+                statusCueSeconds = 2.5f;
+            }
+            else if (statusCueSeconds <= 0f || heroStatusList.text != string.Join("\n", lines))
+            {
+                heroStatusHeading.text = "Active effects";
+                statusCueSeconds = 0f;
+            }
+            heroStatusList.text = string.Join("\n", lines);
+            float rows = names.Count + 1f;
+            RpgUi.Place(heroStatusPlate, 0f, .205f, 1f, .205f + .058f * rows);
+            RpgUi.Place(heroStatusHeading.rectTransform, .04f, 1f - 1f / rows, .96f, .98f);
+            RpgUi.Place(heroStatusList.rectTransform, .04f, .02f, .96f, 1f - 1f / rows);
+
+            static string QuestionsLeft(int count) => count == 1 ? "1 question" : $"{count} questions";
+        }
+
+        private void UpdateVitalsCues()
+        {
+            if (MenuIsOpen || battle == null || !battleVitals.gameObject.activeInHierarchy) return;
+            if (faithCueSeconds > 0f && (faithCueSeconds -= Time.unscaledDeltaTime) <= 0f)
+            {
+                faithChange.gameObject.SetActive(false);
+                RpgUi.Place(heroHealthLabel.rectTransform, .05f, .13f, .95f, .195f);
+            }
+            if (statusCueSeconds > 0f && (statusCueSeconds -= Time.unscaledDeltaTime) <= 0f)
+                heroStatusHeading.text = "Active effects";
+        }
+
         private void LayoutCombatDock(bool choosingDifficulty)
         {
             var dock = (RectTransform)battlePanel.transform;
@@ -128,7 +208,7 @@ namespace InvisibleWars
             if (choosingDifficulty)
             {
                 RpgUi.Place(battlePrompt.rectTransform, 0.04f, 0.70f, 0.96f, 0.97f);
-                RpgUi.Place(commandDetails.rectTransform, 0.04f, 0.605f, 0.96f, 0.69f);
+                RpgUi.Place(commandDetails.rectTransform, 0.04f, 0.65f, 0.96f, 0.705f);
             }
             else
             {

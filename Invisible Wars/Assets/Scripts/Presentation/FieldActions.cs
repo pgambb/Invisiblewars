@@ -21,7 +21,9 @@ namespace InvisibleWars
         private BoardCampsite campsite;
 
         private int BoardFaithReservation => (boardEffects.Boon == BoardBoon.BuddingRod ? 4 : 0) + (robeActive ? 6 : 0);
-        private int BoardMaxFaith => HeroOccupations.MaxFaith(occupation, run.HeroLevel) + faithBlessing - BoardFaithReservation;
+        private readonly System.Collections.Generic.HashSet<string> leadershipVictories = new();
+        private int FaithCapacityBonus => faithBlessing + leadershipVictories.Count;
+        private int BoardMaxFaith => HeroOccupations.MaxFaith(occupation, run.HeroLevel) + FaithCapacityBonus - BoardFaithReservation;
         private bool CanBenefitFromRest => warriorHealth < HeroMaxHealth || warriorFaith < BoardMaxFaith;
         private bool CanUseCampingGear => !run.CampingGearUsed && treasures.Count(Treasure.CampingGear) > 0;
         private bool CanUseCamouflage => treasures.Count(Treasure.Camouflage) > 0;
@@ -116,7 +118,7 @@ namespace InvisibleWars
         {
             if (MenuIsOpen || !fieldActionPanel.activeSelf || warriorFaith < BoardRun.SearchFaithCost || !run.TrySearch())
                 return;
-            warriorFaith -= BoardRun.SearchFaithCost;
+            PayBoardFaith(BoardRun.SearchFaithCost);
             fieldActionPanel.SetActive(false);
             var result = campaignLoot.RollSearch(Random.Range(1, boardEffects.Bane == BoardBane.TangledTrails ? 5 : 9), Random.Range(0, 100));
             string summary = $"Search voucher +{result.Voucher} | Rolled at {result.Chance}%.";

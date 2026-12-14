@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Exodus-17-12
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.13
+  prompt: "Who helped Aaron hold up Moses' hands during the fight with Amalek?"
+  difficulty: 1
+  choices:
+  - id: option-0
+    text: "Gershom"
+  - id: option-1
+    text: "Hur"
+  - id: option-2
+    text: "Nadab"
+  - id: option-3
+    text: "Caleb"
+  correctAnswerId: option-1
+  scriptureReference: "Exodus 17:12"
+  translation: KJV
+  explanation: "But Moses\u2019 hands were heavy; and they took a stone, and put it under him, and he sat thereon; and Aaron and Hur stayed up his hands, the one on the one side, and the other on the other side; and his hands were steady until the going down of the sun."
+  review: 1

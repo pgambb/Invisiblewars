@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-luke-19-4-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-luke-19-4-choice
+  prompt: "What kind of tree did Zacchaeus climb?"
+  difficulty: 1
+  choices:
+  - id: "a"
+    text: "A sycomore tree"
+  - id: "b"
+    text: "A fig tree by the temple"
+  - id: "c"
+    text: "An olive tree"
+  - id: "d"
+    text: "A cedar tree"
+  correctAnswerId: "a"
+  scriptureReference: "Luke 19:4"
+  translation: KJV
+  explanation: "A sycomore tree. And he ran before, and climbed up into a sycomore tree to see him: for he was to pass that way."
+  review: 1
+  format: 0

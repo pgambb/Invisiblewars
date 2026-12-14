@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-1-kings-18-19-20
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.1-kings-18-19-20'
+  prompt: 'On what mountain did Elijah gather the people and the prophets of Baal?'
+  difficulty: 1
+  choices:
+  - id: 'mount-carmel'
+    text: 'Mount Carmel'
+  - id: 'mount-sinai'
+    text: 'Mount Sinai'
+  - id: 'mount-nebo'
+    text: 'Mount Nebo'
+  - id: 'mount-tabor'
+    text: 'Mount Tabor'
+  correctAnswerId: 'mount-carmel'
+  scriptureReference: '1 Kings 18:19-20'
+  translation: KJV
+  explanation: 'Ahab gathered the people and prophets at Mount Carmel.'
+  review: 1

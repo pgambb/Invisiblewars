@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-leviticus-25-8-10
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.leviticus-25-8-10'
+  prompt: 'Which year was to be set apart as the jubile after seven sabbaths of years?'
+  difficulty: 2
+  choices:
+  - id: 'the-fiftieth'
+    text: 'The fiftieth'
+  - id: 'the-seventh'
+    text: 'The seventh'
+  - id: 'the-forty-ninth'
+    text: 'The forty-ninth'
+  - id: 'the-seventieth'
+    text: 'The seventieth'
+  correctAnswerId: 'the-fiftieth'
+  scriptureReference: 'Leviticus 25:8-10'
+  translation: KJV
+  explanation: 'After forty-nine years had been counted, Israel was to hallow the fiftieth.'
+  review: 1

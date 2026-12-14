@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-11-26-41
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.41
+  prompt: "Which two men prophesied in the camp although they had not gone out to the tent?"
+  difficulty: 3
+  choices:
+  - id: option-0
+    text: "Shaphat and Igal"
+  - id: option-1
+    text: "Dathan and Abiram"
+  - id: option-2
+    text: "Eldad and Medad"
+  - id: option-3
+    text: "Nadab and Abihu"
+  correctAnswerId: option-2
+  scriptureReference: "Numbers 11:26"
+  translation: KJV
+  explanation: "But there remained two of the men in the camp, the name of the one was Eldad, and the name of the other Medad: and the spirit rested upon them; and they were of them that were written, but went not out unto the tabernacle: and they prophesied in the camp."
+  review: 1

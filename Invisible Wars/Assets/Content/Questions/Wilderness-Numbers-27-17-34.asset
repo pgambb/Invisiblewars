@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-27-17-34
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.34
+  prompt: "What image did Moses use when asking God to appoint the next leader?"
+  difficulty: 2
+  choices:
+  - id: option-0
+    text: "A vine without fruit"
+  - id: option-1
+    text: "Sheep without a shepherd"
+  - id: option-2
+    text: "An altar without fire"
+  - id: option-3
+    text: "A city without walls"
+  correctAnswerId: option-1
+  scriptureReference: "Numbers 27:17"
+  translation: KJV
+  explanation: "Which may go out before them, and which may go in before them, and which may lead them out, and which may bring them in; that the congregation of the LORD be not as sheep which have no shepherd."
+  review: 1

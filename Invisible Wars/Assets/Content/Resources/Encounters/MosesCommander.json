@@ -1,0 +1,11 @@
+{
+  "displayName": "Last Camp Commander",
+  "portrait": "Story/MosesCommander",
+  "health": 18,
+  "taunts": [
+    "Scatter the camp. Leave Moses at the shore."
+  ],
+  "thanks": [
+    "The voice that drove me is gone. The people are heading for the shore."
+  ]
+}

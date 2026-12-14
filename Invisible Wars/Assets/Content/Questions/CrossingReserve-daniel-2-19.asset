@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: CrossingReserve-daniel-2-19
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: crossingreserve-daniel-2-19
+  prompt: 'How was the secret revealed to Daniel?'
+  difficulty: 2
+  choices:
+  - id: answer0
+    text: 'In a night vision'
+  - id: answer1
+    text: 'In a letter'
+  - id: answer2
+    text: 'Through a priest'
+  - id: answer3
+    text: 'On a tablet'
+  correctAnswerId: answer0
+  scriptureReference: 'Daniel 2:19'
+  translation: KJV
+  explanation: 'In a night vision is the answer given in Daniel 2:19.'
+  review: 1

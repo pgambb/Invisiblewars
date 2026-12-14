@@ -20,6 +20,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/JacobNight.unity
     guid: d90420d5dc205ed4faa705c512719d37
+  - enabled: 1
+    path: Assets/Scenes/JosephCanaan.unity
+    guid: 4dcbb9fa6afc5e04a857b8f6ef09b01e
+  - enabled: 1
+    path: Assets/Scenes/MosesExodus.unity
+    guid: 13853562f509e3d429426748abc89a5a
+  - enabled: 1
+    path: Assets/Scenes/WildernessPursuit.unity
+    guid: b899d653162960e4d8091c682ec2e0bd
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

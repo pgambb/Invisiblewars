@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-2-kings-22-8-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-2-kings-22-8-choice
+  prompt: "Which high priest told Shaphan he had found the book of the law?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "Hilkiah"
+  - id: "b"
+    text: "Jehoiada"
+  - id: "c"
+    text: "Zadok"
+  - id: "d"
+    text: "Eliashib"
+  correctAnswerId: "a"
+  scriptureReference: "2 Kings 22:8"
+  translation: KJV
+  explanation: "Hilkiah. And Hilkiah the high priest said unto Shaphan the scribe, I have found the book of the law in the house of the LORD. And Hilkiah gave the book to Shaphan, and he read it."
+  review: 1
+  format: 0

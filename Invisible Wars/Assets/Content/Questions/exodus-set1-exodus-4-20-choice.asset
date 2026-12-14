@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-4-20-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-4-20-choice
+  prompt: "What does the narrator call the rod Moses took in his hand on his return to Egypt?"
+  difficulty: 2
+  choices:
+  - id: "a"
+    text: "The rod of God"
+  - id: "b"
+    text: "The rod of Levi"
+  - id: "c"
+    text: "The rod of judgment"
+  - id: "d"
+    text: "The rod of Joseph"
+  correctAnswerId: "a"
+  scriptureReference: "Exodus 4:20"
+  translation: KJV
+  explanation: "The rod of God. And Moses took his wife and his sons, and set them upon an ass, and he returned to the land of Egypt: and Moses took the rod of God in his hand."
+  review: 1
+  format: 0

@@ -1,0 +1,221 @@
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using Random = UnityEngine.Random;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private RectTransform trapsLayer, trapPanel;
+        private readonly Dictionary<BoardSpace, TMP_Text> trapMarkers = new();
+        private TMP_Text trapNotice;
+        private Button trapContinue, trapProtect, trapTakeHit, trapHedge;
+        private BibleQuestion trapQuestion;
+        private const int TrapQuestionSeconds = 10;
+        private bool trapCorrect;
+        private int trapDamage;
+
+        private void CreateTrapControls(Transform screen)
+        {
+            trapsLayer = AddPanel("Trap markers", screen, Vector2.zero, Vector2.one);
+            trapsLayer.GetComponent<Image>().enabled = false;
+            trapPanel = AddPanel("Patrol trap", screen, new Vector2(.26f, .32f), new Vector2(.74f, .68f));
+            RpgUi.Frame(trapPanel, RpgUi.Gold);
+            trapNotice = AddText("Trap notice", trapPanel, new Vector2(.06f, .43f), new Vector2(.94f, .92f));
+            trapNotice.fontSizeMax = 24f;
+            trapContinue = AddButton("Answer question", trapPanel, .25f, .75f, BeginTrapQuestion, .12f, .32f);
+            trapProtect = AddButton("Protect", trapPanel, .05f, .58f, () => ResolveTrapDamage(true), .10f, .32f);
+            trapTakeHit = AddButton("Take the hit", trapPanel, .62f, .95f, () => ResolveTrapDamage(false), .10f, .32f);
+            trapHedge = AddButton("Hedge of Protection", trapPanel, .25f, .75f, UseTrapHedge, .34f, .43f);
+            trapPanel.gameObject.SetActive(false);
+        }
+
+        private void PositionTrapMarkers()
+        {
+            if (trapsLayer == null || run == null) return;
+            bool show = boardPanel.activeSelf;
+            trapsLayer.gameObject.SetActive(show);
+            if (!show) return;
+            foreach (var marker in trapMarkers.Values)
+                marker.gameObject.SetActive(false);
+            foreach (var space in run.Encounters.Traps)
+            {
+                if (!trapMarkers.TryGetValue(space, out var marker))
+                {
+                    marker = AddText("Trap on " + space, trapsLayer, Vector2.one * .5f, Vector2.one * .5f);
+                    marker.rectTransform.sizeDelta = new Vector2(55, 23);
+                    marker.fontStyle = FontStyles.Bold;
+                    marker.fontSizeMax = 14;
+                    marker.color = RpgUi.Gold;
+                    marker.text = "! Trap";
+                    marker.outlineWidth = .24f;
+                    trapMarkers.Add(space, marker);
+                }
+                marker.gameObject.SetActive(true);
+                var point = boardCamera.WorldToScreenPoint(spaces[(int)space].position);
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(trapsLayer, point, null, out var local))
+                    marker.rectTransform.anchoredPosition = local + Vector2.up * 13f;
+            }
+        }
+
+        private bool TryLandOnTrap()
+        {
+            if (!run.LandedExactly || run.Encounters.At(run.Position) != null || !run.Encounters.TryRemoveTrap(run.Position))
+                return false;
+            var tiers = Enumerable.Range(0, 4).Select(tier => (QuestionDifficulty)tier).ToArray();
+            var tier = tiers[Random.Range(0, tiers.Length)];
+            int detection = occupation switch
+            {
+                HeroOccupation.Archaeologist => 20 + 4 * (run.HeroLevel - 1),
+                HeroOccupation.BibleScholar => 15 + 4 * (run.HeroLevel - 1),
+                _ => 0
+            };
+            bool detected = Random.Range(0, 100) < detection;
+            if (detected && tier == QuestionDifficulty.Easy)
+            {
+                ResumeBoard("Trap found and disarmed.");
+                return true;
+            }
+            if (detected)
+                tier = (QuestionDifficulty)((int)tier - 1);
+            // Prefer the chosen tier, then use the closest available easier question.
+            for (int candidate = (int)tier; candidate >= 0 && trapQuestion == null; candidate--)
+                trapQuestion = DrawBoardQuestion((QuestionDifficulty)candidate);
+            if (trapQuestion == null)
+            {
+                ResumeBoard("Trap disarmed. No unused question was available at its difficulty or below.");
+                return true;
+            }
+            boardPanel.SetActive(false);
+            trapPanel.gameObject.SetActive(true);
+            trapNotice.text = (detected ? "You spotted the trap and weakened it." : "You stepped on a trap.") +
+                $"\nAnswer a {DifficultyName(trapQuestion.Difficulty)} question in {TrapQuestionSeconds} seconds to escape.";
+            trapContinue.gameObject.SetActive(true);
+            trapProtect.gameObject.SetActive(false);
+            trapTakeHit.gameObject.SetActive(false);
+            trapHedge.gameObject.SetActive(false);
+            EventSystem.current?.SetSelectedGameObject(trapContinue.gameObject);
+            return true;
+        }
+
+        private void BeginTrapQuestion()
+        {
+            if (MenuIsOpen || trapQuestion == null) return;
+            trapPanel.gameObject.SetActive(false);
+            OpenQuestion(trapQuestion);
+        }
+
+        private void FinishTrapQuestion()
+        {
+            if (trapCorrect)
+            {
+                trapQuestion = null;
+                ResumeBoard("Correct answer. You escaped the trap.");
+                return;
+            }
+            StartCoroutine(ShowItemDice("Trap damage", 4, 1, roll =>
+            {
+                trapDamage = TriviaBattle.QuestionDamage(trapQuestion.Difficulty) + roll;
+                if (occupation == HeroOccupation.BibleScholar && run.HeroLevel >= 6 && Random.Range(0,100) < 23 + 4 * (run.HeroLevel - 6))
+                {
+                    trapQuestion = null;
+                    StartCoroutine(ShowTrapSurvival("Dodge", "You dodged the trap."));
+                    return;
+                }
+                ShowTrapProtection(takeHedge: treasures.Count(Treasure.HedgeOfProtection) > 0);
+            }));
+        }
+
+        private HeroAbility TrapProtection => occupation is HeroOccupation.FutureWarrior or HeroOccupation.BibleScholar
+            ? HeroOccupations.Defense(occupation, run.HeroLevel)
+            : HeroOccupations.SustainedAbility(occupation == HeroOccupation.Minister ? CombatTechnique.DivineIntervention : CombatTechnique.Fieldcraft);
+
+        private bool CanSacrificeToTrap => treasures.HasBackpack && warriorFaith < TrapProtection.Cost &&
+            System.Array.Exists(TreasureInventory.Pool, treasures.InBackpack);
+
+        private System.Collections.IEnumerator ShowTrapSurvival(string effect, string result)
+        {
+            trapPanel.gameObject.SetActive(false);
+            yield return boardActors.ShowMapActivation(occupation, effect, reduceStoryMotion);
+            ResumeBoard(result);
+        }
+
+        private void ShowTrapProtection(bool takeHedge)
+        {
+            trapNotice.text = $"Trap triggered · {trapDamage} HP incoming.";
+            trapPanel.gameObject.SetActive(true);
+            trapContinue.gameObject.SetActive(false);
+            trapProtect.gameObject.SetActive(occupation != HeroOccupation.ProdigalSon && trapDamage > 0 && (CanSacrificeToTrap || warriorFaith >= TrapProtection.Cost) &&
+                (occupation != HeroOccupation.Minister || trapDamage >= warriorHealth));
+            trapProtect.GetComponentInChildren<TMP_Text>(true).text = CanSacrificeToTrap ? "Sacrifice a random backpack item" : $"{TrapProtection.Name} · {TrapProtection.Cost} Faith";
+            trapTakeHit.gameObject.SetActive(true);
+            trapTakeHit.GetComponentInChildren<TMP_Text>(true).text = trapDamage > 0 ? "Take the hit" : "Continue";
+            trapHedge.gameObject.SetActive(takeHedge && trapDamage > 0);
+            EventSystem.current?.SetSelectedGameObject((trapProtect.gameObject.activeSelf ? trapProtect : trapTakeHit).gameObject);
+        }
+
+        private void UseTrapHedge()
+        {
+            if (MenuIsOpen || !trapHedge.gameObject.activeSelf || !treasures.TryConsume(Treasure.HedgeOfProtection))
+                return;
+            trapDamage--;
+            ShowTrapProtection(takeHedge: false);
+        }
+
+        private void ResolveTrapDamage(bool protect)
+        {
+            if (MenuIsOpen || !trapPanel.gameObject.activeSelf || trapQuestion == null ||
+                protect && !trapProtect.gameObject.activeSelf)
+                return;
+            int damage = trapDamage;
+            if (protect && CanSacrificeToTrap)
+            {
+                var stacks = System.Array.FindAll(TreasureInventory.Pool, treasures.InBackpack);
+                var item = stacks[Random.Range(0,stacks.Length)];
+                treasures.TryConsume(item);
+                trapQuestion = null;
+                StartCoroutine(ShowTrapSurvival("BackpackSacrifice", "Sacrificed " + TreasureInventory.Name(item) + " to escape the trap."));
+                return;
+            }
+            if (protect)
+            {
+                PayBoardFaith(TrapProtection.Cost);
+                int roll = Random.Range(0, 100);
+                damage = occupation switch
+                {
+                    HeroOccupation.FutureWarrior when roll < HeroOccupations.ShieldChance(trapQuestion.Difficulty) =>
+                        run.HeroLevel >= 3 ? damage / 3 : damage - Mathf.Max(1, damage / 2),
+                    HeroOccupation.BibleScholar => damage - (run.HeroLevel >= 2 ? 2 : 1),
+                    HeroOccupation.Archaeologist when roll < HeroOccupations.FieldcraftChance => damage - 2,
+                    HeroOccupation.Minister when damage >= warriorHealth => warriorHealth - 1,
+                    _ => damage
+                };
+            }
+            trapQuestion = null;
+            trapPanel.gameObject.SetActive(false);
+            damage = Mathf.Clamp(damage, 0, warriorHealth);
+            warriorHealth -= damage;
+            ShowDamageCue(damage, onBoard: true);
+            run.RecordWarriorDamage(damage);
+            if (warriorHealth == 0)
+            {
+                if (occupation == HeroOccupation.Minister && run.HeroLevel >= 6 &&
+                    Random.Range(0,100) < treasures.ResurrectionChance(spiritGift))
+                {
+                    treasures.LoseInventory();
+                    warriorHealth = HeroMaxHealth;
+                    warriorFaith = 0;
+                    StartCoroutine(ShowTrapSurvival("Resurrection", "Resurrection restored your health. Your Faith and carried items are gone."));
+                    return;
+                }
+                if (!TryCampaignMiracle("trap")) boardDefeatPanel.SetActive(true);
+                return;
+            }
+            ResumeBoard($"Trap resolved. Lost {damage} HP.");
+        }
+    }
+}

@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace InvisibleWars
 {
-    public enum BoardChapter { Genesis, Noah, Abraham, Jacob }
+    public enum BoardChapter { Genesis, Noah, Abraham, Jacob, Joseph, Moses, Wilderness }
 
     public enum BoardSpace
     {
@@ -24,6 +24,12 @@ namespace InvisibleWars
         private static readonly BoardSpace[][] NoahConnections = BuildConnections(BoardChapter.Noah);
         private static readonly BoardSpace[][] AbrahamConnections = BuildConnections(BoardChapter.Abraham);
         private static readonly BoardSpace[][] JacobConnections = BuildConnections(BoardChapter.Jacob);
+        private static readonly BoardSpace[][] JosephConnections = BuildConnections(BoardChapter.Joseph);
+        private static readonly BoardSpace[][] MosesConnections = BuildConnections(BoardChapter.Moses);
+        private static readonly BoardSpace[][] WildernessConnections = BuildConnections(BoardChapter.Wilderness);
+        internal bool SeaOpened { get; set; }
+        internal bool LastCampCleared { get; set; }
+        internal HashSet<BoardSpace> VolleyHexes { get; } = new();
         public const int SearchFaithCost = 4;
         public const int RestLimit = 4;
         private const int DamagePerFear = 4;
@@ -39,6 +45,7 @@ namespace InvisibleWars
         private readonly HashSet<BoardSpace> openedCaches = new HashSet<BoardSpace>();
 
         public BoardSpace Position { get; private set; } = BoardSpace.Start;
+        internal int RollNumber { get; private set; }
         public int RemainingSteps { get; private set; }
         public int Fear { get; private set; }
         public int FearBonus => Fear * ActivationPointsPerWorldFear;
@@ -54,7 +61,7 @@ namespace InvisibleWars
         private bool IsFieldLanding => landedOnEmptyGround && CanRoll && Encounters.At(Position) == null;
         public BoardEncounters Encounters { get; }
         public BoardChapter Chapter { get; }
-        public bool Finished => Position == BoardSpace.Boss;
+        public bool Finished => Chapter == BoardChapter.Wilderness ? (int)Position == 45 : Position == BoardSpace.Boss;
         public bool CanRoll => !Finished && RemainingSteps == 0;
         public bool IsJunction => Exits(Position, Chapter).Count > 1;
         public bool NeedsRoute => RemainingSteps > 0 && !chosenRoute.HasValue && IsJunction;
@@ -68,8 +75,9 @@ namespace InvisibleWars
 
         public static int SpaceCount(BoardChapter chapter) => chapter switch
         {
+            BoardChapter.Wilderness => 46,
             BoardChapter.Jacob => 60,
-            BoardChapter.Abraham => 48,
+            BoardChapter.Abraham or BoardChapter.Joseph or BoardChapter.Moses => 48,
             BoardChapter.Noah => 36,
             _ => 24
         };
@@ -77,6 +85,9 @@ namespace InvisibleWars
         public static IReadOnlyList<BoardSpace> Exits(BoardSpace space, BoardChapter chapter = BoardChapter.Genesis) =>
             (chapter switch
             {
+                BoardChapter.Wilderness => WildernessConnections,
+                BoardChapter.Moses => MosesConnections,
+                BoardChapter.Joseph => JosephConnections,
                 BoardChapter.Jacob => JacobConnections,
                 BoardChapter.Abraham => AbrahamConnections,
                 BoardChapter.Noah => NoahConnections,
@@ -86,7 +97,39 @@ namespace InvisibleWars
         private static BoardSpace[][] BuildConnections(BoardChapter chapter)
         {
             var exits = new BoardSpace[SpaceCount(chapter)][];
-            if (chapter == BoardChapter.Jacob)
+            if (chapter == BoardChapter.Wilderness)
+            {
+                for (int i = 0; i < 40; i++)
+                    exits[i] = i % 10 == 0 ? new[] { (BoardSpace)(i+1), (BoardSpace)(40+i/10) } : new[] { (BoardSpace)((i+1)%40) };
+                for (int i = 0; i < 4; i++) exits[40+i] = new[] { (BoardSpace)(10*i+4) };
+                exits[44] = new[] { (BoardSpace)45 };
+                exits[45] = Array.Empty<BoardSpace>();
+                return exits;
+            }
+            if (chapter == BoardChapter.Moses)
+            {
+                Link(exits, ExodusRoute.Approach);
+                Link(exits, ExodusRoute.Ridge.Append(BoardSpace.Rejoin).ToArray());
+                Link(exits, ExodusRoute.Reeds.Append(BoardSpace.Rejoin).ToArray());
+                Link(exits, ExodusRoute.Finale);
+            }
+            else if (chapter == BoardChapter.Joseph)
+            {
+                Link(exits, BoardSpace.Start, BoardSpace.CampWatch, BoardSpace.Warrior, BoardSpace.TetherLines,
+                    BoardSpace.WorkLane, BoardSpace.SawPit, BoardSpace.BurntCart, BoardSpace.SplitStone, BoardSpace.Fork);
+                Link(exits, BoardSpace.UpperRoute, BoardSpace.FernBend, BoardSpace.CreekBank, BoardSpace.CreekBridge,
+                    BoardSpace.Shallows, BoardSpace.Reeds, BoardSpace.WadiShelf, BoardSpace.GoatTrack,
+                    BoardSpace.StoneCistern, BoardSpace.Inn, BoardSpace.PineGrove, BoardSpace.DeerTrail,
+                    BoardSpace.MossRock, BoardSpace.HighTrail, BoardSpace.Rejoin);
+                Link(exits, BoardSpace.LowerRoute, BoardSpace.DryCreek, BoardSpace.PitchCover, BoardSpace.BramblePass,
+                    BoardSpace.Ravine, BoardSpace.SecondLie, BoardSpace.HollowLog, BoardSpace.FoxTrail,
+                    BoardSpace.RavineEnd, BoardSpace.Treasure, BoardSpace.TravelersTent, BoardSpace.StreamCache,
+                    BoardSpace.BrokenCrossing, BoardSpace.FirstLie, BoardSpace.Rejoin);
+                Link(exits, BoardSpace.Rejoin, BoardSpace.SupportBeams, BoardSpace.RopeStacks, BoardSpace.TimberRuts,
+                    BoardSpace.ToolShed, BoardSpace.LimestoneGate, BoardSpace.RidgePath, BoardSpace.FallenLintel,
+                    BoardSpace.StandingStone, BoardSpace.BasinRim, BoardSpace.Boss);
+            }
+            else if (chapter == BoardChapter.Jacob)
             {
                 Link(exits, BoardSpace.Start, BoardSpace.CampWatch, BoardSpace.CampLantern, BoardSpace.TetherLines,
                     BoardSpace.GiftDroves, BoardSpace.WorkLane, BoardSpace.NightWatch, BoardSpace.RopeStacks,
@@ -194,12 +237,18 @@ namespace InvisibleWars
             if (!CanRoll || result < 1 || result > (extended ? HeroOccupations.MaxLevel + 6 : 6))
                 return false;
 
+            RollNumber++;
             RemainingSteps = result;
             LandedExactly = false;
             landedOnEmptyGround = false;
             stoppedByPatrol = false;
             Fear++;
-            if (!freezePatrols)
+            if (Chapter == BoardChapter.Moses)
+            {
+                Encounters.ChariotMoves.Clear();
+                if (!freezePatrols) Encounters.MoveChariots(Position);
+            }
+            else if (!freezePatrols)
                 Encounters.AdvancePatrols(Position, trail);
             return true;
         }
@@ -223,7 +272,8 @@ namespace InvisibleWars
             Fear++;
             if (!camouflaged)
             {
-                Encounters.AdvancePatrols(Position, trail, allowInterception: true);
+                if (Chapter == BoardChapter.Moses) Encounters.MoveChariots(Position);
+                else Encounters.AdvancePatrols(Position, trail, allowInterception: true);
                 interruption = Encounters.At(Position);
             }
             return true;
@@ -259,26 +309,39 @@ namespace InvisibleWars
             return true;
         }
 
+        internal void BeginCrossingStep()
+        {
+            if (Chapter != BoardChapter.Moses || !SeaOpened ||
+                (Position != ExodusRoute.Shore && !ExodusRoute.TrialStop(Position)) || RemainingSteps != 0)
+                throw new System.InvalidOperationException("A crossing step must start at an open crossing stop.");
+            RemainingSteps = 1;
+        }
+
         public bool TryStep(out BoardSpace destination) => TryStep(out destination, false);
 
         internal bool TryStep(out BoardSpace destination, bool ignorePatrol)
         {
             destination = Position;
-            if (RemainingSteps == 0 || NeedsRoute)
+            if (RemainingSteps == 0 || NeedsRoute ||
+                Chapter == BoardChapter.Moses && Position == ExodusRoute.Shore && !SeaOpened)
                 return false;
 
             trail.Push(Position);
             Position = destination = chosenRoute ?? Exits(Position, Chapter)[0];
             chosenRoute = null;
             LandedExactly = RemainingSteps == 1;
-            var encounter = Encounters.At(destination);
+            var encounter = VolleyHexes.Contains(destination) ? null : Encounters.At(destination);
             stoppedByPatrol = !ignorePatrol && encounter?.IsPatrol == true;
             landedOnEmptyGround = LandedExactly && encounter == null && !IsJunction &&
                 destination is not (BoardSpace.Boss or BoardSpace.Inn or BoardSpace.Treasure or BoardSpace.StreamCache or BoardSpace.JabbokBank)
                 && (Chapter != BoardChapter.Abraham || destination is not (BoardSpace.FirstLie or BoardSpace.SecondLie));
+            if (Chapter == BoardChapter.Moses && (ExodusRoute.Protected(destination) || VolleyHexes.Contains(destination)))
+                landedOnEmptyGround = false;
             CampingGearUsed = false;
             RestsLeft = landedOnEmptyGround ? RestLimit : 0;
-            RemainingSteps = Finished || stoppedByPatrol ? 0 : RemainingSteps - 1;
+            bool chapterStop = Chapter == BoardChapter.Moses &&
+                (destination == ExodusRoute.LastCamp && !LastCampCleared || destination == ExodusRoute.Shore && !SeaOpened);
+            RemainingSteps = Finished || stoppedByPatrol || chapterStop ? 0 : RemainingSteps - 1;
             return true;
         }
 
@@ -293,7 +356,8 @@ namespace InvisibleWars
                     break;
                 position = next[0];
                 if (position is BoardSpace.Boss or BoardSpace.Inn or BoardSpace.Treasure or BoardSpace.StreamCache
-                    or BoardSpace.JabbokBank or BoardSpace.FirstLie or BoardSpace.SecondLie)
+                    or BoardSpace.JabbokBank or BoardSpace.FirstLie or BoardSpace.SecondLie ||
+                    Chapter == BoardChapter.Moses && ExodusRoute.Protected(position))
                     break;
                 route.Add(position);
                 if (Encounters.At(position) == null)
@@ -302,6 +366,15 @@ namespace InvisibleWars
             route.Clear();
             return route;
         }
+
+        internal void RestoreWilderness(WildernessRace state)
+        {
+            Position = (BoardSpace)state.hero;
+            RollNumber = state.turns;
+            Fear = Math.Max(0, state.worldFear);
+        }
+
+        internal void BeginWildernessRoll() => RollNumber++;
 
         internal void EscapeStep(BoardSpace next)
         {

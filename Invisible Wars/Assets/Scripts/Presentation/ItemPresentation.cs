@@ -61,9 +61,9 @@ namespace InvisibleWars
         }
 
         private void RollItemDice(Treasure item, int sides, int count, Action<int> apply) =>
-            StartCoroutine(ShowItemDice(item, sides, count, apply));
+            StartCoroutine(ShowItemDice(TreasureInventory.Name(item), sides, count, apply));
 
-        private IEnumerator ShowItemDice(Treasure item, int sides, int count, Action<int> apply)
+        private IEnumerator ShowItemDice(string title, int sides, int count, Action<int> apply)
         {
             if (count == 0)
             {
@@ -99,7 +99,7 @@ namespace InvisibleWars
                 total += result;
             }
 
-            itemRollHeading.text = TreasureInventory.Name(item);
+            itemRollHeading.text = title;
             itemRollResult.text = $"Rolling {count}d{sides}…";
             itemRollOverlay.gameObject.SetActive(true);
             EventSystem.current?.SetSelectedGameObject(null);

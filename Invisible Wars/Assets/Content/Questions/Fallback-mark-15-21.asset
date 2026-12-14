@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-mark-15-21
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.mark-15-21'
+  prompt: 'Which two sons of Simon of Cyrene are named when he is made to carry Jesus'' cross?'
+  difficulty: 3
+  choices:
+  - id: 'alexander-and-rufus'
+    text: 'Alexander and Rufus'
+  - id: 'james-and-john'
+    text: 'James and John'
+  - id: 'joses-and-judas'
+    text: 'Joses and Judas'
+  - id: 'gaius-and-aristarchus'
+    text: 'Gaius and Aristarchus'
+  correctAnswerId: 'alexander-and-rufus'
+  scriptureReference: 'Mark 15:21'
+  translation: KJV
+  explanation: 'Mark identifies Simon as the father of Alexander and Rufus.'
+  review: 1

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-12-16-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-12-16-choice
+  prompt: "Besides the first day, which day of Unleavened Bread included a holy convocation?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "The seventh day"
+  - id: "b"
+    text: "The third day"
+  - id: "c"
+    text: "The fifth day"
+  - id: "d"
+    text: "The eighth day"
+  correctAnswerId: "a"
+  scriptureReference: "Exodus 12:16"
+  translation: KJV
+  explanation: "The seventh day. And in the first day there shall be an holy convocation, and in the seventh day there shall be an holy convocation to you; no manner of work shall be done in them, save that which every man must eat, that only may be done of you."
+  review: 1
+  format: 0

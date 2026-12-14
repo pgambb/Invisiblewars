@@ -1,5 +1,7 @@
 # Item Drop Rates and Loot Balance
 
+> **Current planning status.** Vouchers, silver, board-clear payouts and many named artifacts are already implemented. Open decisions include the four additional single-use items, optional merchant gear pricing, and testing the combined economy. [Outstanding work](README.md)
+
 A drop is an item offer. The hero may pass, and a full pouch can require replacing an entire stack. All sources respect the three-item-type pouch and individual stack limits.
 
 ## Class bases
@@ -99,13 +101,13 @@ Compare item offers and accepts, the length of dry streaks by class and enemy le
 
 ## Board-clear rewards for avoiding combat
 
-After defeating the boss, add **100 score per untouched regular enemy** and roll for loot once per eligible enemy at its recorded level. Process the boss reward first, then eligible enemies in a stable board order. Add the usual combat voucher before each roll, reset to the class base each time an item is offered, and carry the final balance forward. Search vouchers are independent.
+After defeating the boss, award **40, 80, 140, or 200 score** for each untouched regular enemy at levels 1–4. Process the boss reward first, then eligible enemies in a stable board order. Add the usual combat voucher before each roll, reset to the class base each time an item is offered, and carry the final balance forward. Search vouchers are independent. A successful drop from a stronger regular enemy has better item rarity odds relative to that board. This applies to combat and board-clear offers. [Score and loot by enemy level](Enemy_Spawns.md#proposed-score-and-loot-by-enemy-level)
 
 Count each original NPC once, including those that become patrols. Passing a stationary enemy leaves it untouched. Exclude enemies already fought or defeated. Count every untouched regular enemy on the board, including those on unvisited branches. An enemy bypassed by Safe Passage, the Fishing Net, Running Shoes, or Cloaked Armor qualifies if never fought. Enemies removed by Moses’ Rod or David’s Sling are rewarded immediately and excluded from the board-clear payout. For the first pass, keep silver, gear rolls and level-based victory points for actual wins.
 
 Show a board-clear summary with total score and all item offers. Combine duplicate offers up to stack limits. If capacity is exceeded, show held and newly found items together so players can choose what to keep. Confirm the whole award once before entering the next board. Save the resulting points, inventory, and voucher progress at the next board-start checkpoint.
 
-At current victory values, avoiding a level 1 enemy would award 50 more bonus score than fighting it. Level 2 ties. Higher-level fights still offer more victory points, question score, silver and gear chances. Compare fast, mixed and combat-heavy routes before tuning the 100-point value.
+An untouched enemy pays 80% of its victory bonus. Fights can also award trivia score, silver, and gear chances. Compare fast, mixed, and combat-heavy routes during playtesting.
 
 ## Separate treasure capacity
 

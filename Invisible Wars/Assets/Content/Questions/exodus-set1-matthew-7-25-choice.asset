@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-matthew-7-25-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-matthew-7-25-choice
+  prompt: "On what foundation did the house stand firm in Jesus' illustration of the wise builder?"
+  difficulty: 0
+  choices:
+  - id: "a"
+    text: "Rock"
+  - id: "b"
+    text: "Sand"
+  - id: "c"
+    text: "Clay"
+  - id: "d"
+    text: "Loose stones"
+  correctAnswerId: "a"
+  scriptureReference: "Matthew 7:25"
+  translation: KJV
+  explanation: "Rock. And the rain descended, and the floods came, and the winds blew, and beat upon that house; and it fell not: for it was founded upon a rock."
+  review: 1
+  format: 0

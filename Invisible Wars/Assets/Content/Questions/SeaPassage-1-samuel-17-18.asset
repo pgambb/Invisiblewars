@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: SeaPassage-1-samuel-17-18
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: seapassage-1-samuel-17-18
+  prompt: "What did Jesse send David to carry to his brothers' captain?"
+  difficulty: 2
+  choices:
+  - id: answer0
+    text: "Ten cheeses"
+  - id: answer1
+    text: "Ten loaves"
+  - id: answer2
+    text: "Ten jars of honey"
+  - id: answer3
+    text: "Ten measures of barley"
+  correctAnswerId: answer0
+  scriptureReference: "1 Samuel 17:18"
+  translation: KJV
+  explanation: "And carry these ten cheeses unto the captain of their thousand, and look how thy brethren fare, and take their pledge."
+  review: 1

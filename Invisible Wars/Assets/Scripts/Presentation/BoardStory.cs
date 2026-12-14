@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -40,6 +41,7 @@ namespace InvisibleWars
         private sealed class ChapterEntry
         {
             public HeroOccupation Occupation;
+            public PrayerProgress Prayer;
             public int Health;
             public int Faith;
             public int Score;
@@ -51,7 +53,11 @@ namespace InvisibleWars
             public int? EncounterSeed;
             public HeroGear Gear;
             public int FaithBlessing;
+            public string[] LeadershipVictories;
             public bool HipInjury;
+            public JosephDialogueProgress JosephProgress;
+            public AdvancedSkill FirstAdvancedSkill;
+            public SpiritGift SpiritGift;
         }
 
         private static ChapterEntry nextChapterEntry;
@@ -91,10 +97,14 @@ namespace InvisibleWars
                 image.GetComponent<AspectRatioFitter>().aspectRatio = (float)texture.width / texture.height;
         }
 
-        private void StartStory(bool epilogue)
+        private System.Action afterStory;
+
+        private void StartStory(bool epilogue, StoryPage[] pages = null, System.Action finished = null)
         {
             storyIsEpilogue = epilogue;
-            storyPages = epilogue ? story?.epilogue : story?.prologue;
+            if(chapter==BoardChapter.Wilderness && epilogue)prototypeAudio.SetNeboRefrain(true);
+            afterStory = finished;
+            storyPages = pages ?? (epilogue ? story?.epilogue : story?.prologue);
             storyRunning = true;
             if (storyPages == null || storyPages.Length == 0)
             {
@@ -150,13 +160,25 @@ namespace InvisibleWars
             if (!storyRunning)
                 return;
             storyRunning = false;
+            if(chapter==BoardChapter.Wilderness && storyIsEpilogue)prototypeAudio.SetNeboRefrain(false);
             prototypeAudio?.SetIntroStory(false);
             storySpace.Disable();
             StopStoryFade();
             storyPanel.SetActive(false);
+            if (afterStory != null)
+            {
+                var done = afterStory;
+                afterStory = null;
+                done();
+                return;
+            }
             if (storyIsEpilogue)
             {
-                if (NextChapter.HasValue)
+                if (chapter == BoardChapter.Joseph)
+                    FinishJosephRevelation();
+                else if (chapter == BoardChapter.Moses)
+                    StartCoroutine(FinishExodusStory());
+                else if (NextChapter.HasValue)
                     StartWaystation();
                 else
                     ShowCredits();
@@ -170,9 +192,12 @@ namespace InvisibleWars
 
         private void StartWaystation()
         {
-            warriorHealth = battle.WarriorHealth;
-            warriorFaith = battle.Faith;
-            battle = null;
+            if (battle != null)
+            {
+                warriorHealth = battle.WarriorHealth;
+                warriorFaith = battle.Faith;
+                battle = null;
+            }
             betweenBoards = true;
 
             var illustration = Resources.Load<Texture2D>("Encounters/FutureWaystation");
@@ -202,6 +227,9 @@ namespace InvisibleWars
             BoardChapter.Genesis => BoardChapter.Noah,
             BoardChapter.Noah => BoardChapter.Abraham,
             BoardChapter.Abraham => BoardChapter.Jacob,
+            BoardChapter.Jacob => BoardChapter.Joseph,
+            BoardChapter.Moses => BoardChapter.Wilderness,
+            BoardChapter.Joseph => BoardChapter.Moses,
             _ => null
         };
 
@@ -209,6 +237,9 @@ namespace InvisibleWars
         {
             BoardChapter.Genesis => "Travel to Noah’s Valley",
             BoardChapter.Noah => "Travel to Abram’s camp",
+            BoardChapter.Jacob => "Travel to the road through Canaan",
+            BoardChapter.Moses => "Enter the wilderness",
+            BoardChapter.Joseph => "Travel to Egypt",
             _ => "Travel to Jacob’s camp"
         };
 
@@ -219,17 +250,21 @@ namespace InvisibleWars
             FinishBoardBoon();
             nextChapterEntry = new ChapterEntry
             {
+                FirstAdvancedSkill = firstAdvancedSkill,
+                SpiritGift = spiritGift,
                 Occupation = occupation,
                 Health = warriorHealth,
                 Faith = warriorFaith,
                 Score = run.Score,
                 LootProgress = campaignLoot.Progress,
+                Prayer = prayer.NextChapter(),
                 Inventory = treasures.Copy(),
                 UsedQuestions = new HashSet<string>(usedQuestions, System.StringComparer.Ordinal),
                 SaveId = saveId,
                 SaveName = saveName,
                 Gear = gear,
                 FaithBlessing = faithBlessing,
+                LeadershipVictories = leadershipVictories.ToArray(),
                 HipInjury = hipInjury
             };
             SceneManager.LoadScene(ChapterScene(next));
@@ -239,6 +274,20 @@ namespace InvisibleWars
         {
             if (battle?.Turn != BattleTurn.Victory || !battle.IsBoss || bossRewardResolved)
                 return;
+            if (chapter == BoardChapter.Moses)
+            {
+                warriorHealth = battle.WarriorHealth;
+                warriorFaith = battle.Faith;
+                boardPoison = battle.Poisoned;
+                battlePanel.SetActive(false);
+                battleVitals.transform.parent.gameObject.SetActive(false);
+                CloseBattleView();
+                battle = null;
+                run.LastCampCleared = true;
+                boardActors.ClearLastCamp();
+                ResumeBoard("Last Camp is clear. Reach the Red Sea shore.");
+                return;
+            }
             bossRewardResolved = true;
             if (activeBoonItem == Treasure.BoardManna) FinishBoardBoon();
             battlePanel.SetActive(false);

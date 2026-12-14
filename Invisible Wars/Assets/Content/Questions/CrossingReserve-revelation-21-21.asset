@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: CrossingReserve-revelation-21-21
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: crossingreserve-revelation-21-21
+  prompt: 'What was each gate of the city made of?'
+  difficulty: 0
+  choices:
+  - id: answer0
+    text: 'One pearl'
+  - id: answer1
+    text: 'Gold'
+  - id: answer2
+    text: 'Sapphire'
+  - id: answer3
+    text: 'Jasper'
+  correctAnswerId: answer0
+  scriptureReference: 'Revelation 21:21'
+  translation: KJV
+  explanation: 'One pearl is the answer given in Revelation 21:21.'
+  review: 1

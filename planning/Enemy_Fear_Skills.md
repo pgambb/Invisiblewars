@@ -1,0 +1,184 @@
+# Enemy Fear skills
+
+> **Current planning status.** The final approval sections govern upcoming changes. Earlier rows mix current moves and design suggestions. Shaken, ranked enemy moves and the new visible activation effects remain implementation work. [Outstanding work](README.md)
+
+The combat rules define **48 named Fear moves**. Of these, **46 have a current assignment or shared combat path**. Fallen Blade and Veil of Doubt are defined but absent from the current loadouts. The empty slot called None and the proposed Shaken status are excluded from both counts.
+
+## How enemies get their moves
+
+Ordinary board generation draws a primary from the enemy type's pool using the board encounter seed. Each type also has authored follow-ups. This means two bowmen can open differently, while two enemies with the same primary and type receive the same follow-up list. Wilderness runners override the normal primary draw.
+
+| Ordinary enemy | Primary | Follow-up |
+|---|---|---|
+| Warrior | Shield Parry, Counter Strike, Ferocious Taunt, or Dirty Tricks | Counter Strike, or Shield Parry if Counter Strike was drawn |
+| Bowman | Ranging Shot, Pinning Shot, Shield Pin, Critical Shot, or Venom Arrow | Pinning Shot, or Ranging Shot if Pinning Shot was drawn |
+| False Prophet | False Counsel, Counterfeit Reward, Loaded Choice, False Truce, or Words of Doubt | False Counsel, or Counterfeit Reward if False Counsel was drawn |
+| Future Thug | Intimidation, Cheap Shot, Shakedown, or Ambush | Intimidation, or Cheap Shot if Intimidation was drawn |
+| Firebrand / Pitch Bearer | Firebrand Charge / Pitch Mark respectively | Intimidation |
+| Hewer / Scaffold Wrecker / Ravine Ambusher | Splintering Blow / Falling Debris / Accusing Voice respectively | Counter Strike |
+| Rope Cutter | Cut the Seconds | Ambush |
+| Overseer | Rally Saboteurs | Shakedown, then Pressure |
+| False Guide | False Testimony or Confusion | The other of the pair |
+| Camp Infiltrator | Urgency | Dirty Tricks, then Pressure |
+| Possessed Scout | Urgency | Ranging Shot |
+| False Messenger | Confusion | Ferocious Taunt, then Stun Faith Skills |
+| Shepherd Ambusher | Ambush | Counter Strike, then Stun Items |
+| Armed Infiltrator | Shield Parry | Splintering Blow |
+
+### Bosses and Wilderness encounters
+
+| Encounter | Authored moves |
+|---|---|
+| Genesis boss, Joseph boss, Moses commander, Accuser of Nebo | Dread Blade, Dark Guard, Renewal, Dread Cry |
+| Noah's Cinder Herald | Ember Brand, Cinder Wave, Ash Mantle, Choking Smoke |
+| Abraham's False Witness | Accusing Voice, False Testimony, Borrowed Face, Pressure |
+| Jacob's Sower of Strife | Dread Blade, Dark Guard, Urgency, Counterfeit Reward, Stun Faith Skills, Stun Items |
+| Twin Captors | Pincer Strike and Covering Guard share one enemy Fear pool |
+| Wilderness runners | Tablet Keeper, Serpent Lookout and Sandal Runner start with Intimidation. Spring Runner, Grape Porter and Striped Shield start with Counter Strike. Each uses the follow-ups of its underlying enemy type. |
+
+### When a move fires
+
+Before difficulty selection, combat checks eligibility, available Fear and an activation roll. Ordinary enemies get a separate chance for strike counters. Enemy level, Faith committed or spent that turn, and board Fear bonuses affect those odds. Bosses become more likely to arm a move as they lose HP. Activation chances cap at 85%. An unaffordable move can be skipped in favor of an eligible move in the queue.
+
+A readied move can still be interrupted by a correct answer at its required difficulty. Guards have their own resolution. When a move is paid for, local enemy Fear is used first, then World Fear covers the balance. Ordinary enemies generally spend each assigned move once. Boss moves and the Twin Captors' pair cycle back into the queue. Bosses cannot immediately spend the same move twice in succession.
+
+Read the Rhythm, Cover the Weak Spot and Break Concentration are conditional shared responses, each spendable once per encounter. Twisted Words has its own question-draw check, including a 20% roll when an eligible true-or-false card exists. It is outside the ordinary primary and follow-up lists.
+
+## Move reference
+
+Costs below are base Fear costs. Damage figures give the move's base strength before interruption, equipment and defenses. Most strike values replace ordinary incoming damage. Pincer Strike explicitly adds to it.
+
+| Move | Base Fear | Effect |
+|---|---:|---|
+| Shield Parry | 1 | Blocks 1 incoming damage. |
+| Counter Strike | 2 | 3-damage counterstrike. |
+| Ferocious Taunt | 3 | Raises the selected difficulty one available tier, with a 25% roll for two tiers when available. |
+| Dirty Tricks | 2 | Locks Easy. |  (animation - the enemy tosses a smoke bomb and puts a smokey cloud over the players face till the answer resolves.)
+| Dirty Tricks 2 | 4 | Locks Easy and Medium. | see animation above
+| Dirty Tricks 3 | 4 | Locks Easy, Medium and Hard Questions. | see animation above
+| Ranging Shot | 1 | 3-damage ranged strike. |  (animation should be a target with a quick arrow strike following)
+| Ranging Shot 2 | 2 | 4-damage ranged strike. | decision : must answer hard question or higher to disrupt
+| Ranging Shot 3 | 4 | 6-damage ranged strike. | decision : must answer hard question or higher to disrupt, but even then 2 damage is dealt
+| Pinning Shot | 1 | Removes 2 seconds from the question timer. | (animation should be an arrow shot that his the character model in the foot pinning him with a spider like webbing.)
+| Pinning Shot 2 | 3 | Removes 4 seconds from the question timer. | (animation should be an arrow shot that his the character model in the foot pinning him with a spider like webbing.)
+| Rapid Fire Shot | 8 | Removes question difficulty + 1 damage immediately on a wrong answer, then a -1 hp for the following 3 turns. Status is Bleeding.  (animation should be archer fires arrow in air and then arrows rain down on the character model.)  each time bleed damage procs the player model should have a blood drop drip down off them
+| Shield Pin | 2 | Disables the Future Warrior's shield defense on the affected miss. |  
+| Critical Shot | 3 | 4-damage strike. |  (animation should be a brilliant streak of yellow light with tracer from the enemy to the player model ending ind a bright flash once it hits the player model)
+| Venom Arrow | 2 | Poisons the hero. Poison increases incoming damage on misses by 1 and can carry onto the board. | (animation should be the same as bleed damage but a purple drip instead of red)
+| False Counsel | 1 | Shuffles the visible answers midway through the question. | (animation: create smokey explosions over the answers before you shuffle and only shuffle while the smoke hides the shuffle, then let the smoke fade away.)
+| Counterfeit Reward | 2 | Reduces the Faith earned on a correct answer by 1, to a minimum of zero. | (animation: show a blue light swirling towards the player but then part of the light breaks off, turns purple and races toward the enemy model.)
+| Loaded Choice | 2 | Locks the highest available difficulty. |
+| False Truce | 3 | Blocks 2 incoming damage. | (animation: wave a white flag on activation from the enemy models side) decision: after the flag waves and vanishes return 2 damage back with the normal attack animation to the player unelss they block with hard or extra hard question.
+| Words of Doubt | 2 | Locks Easy and Medium. | (if possible, for the next 3 seconds, anytime the cursor gets near an answer, it moves away from the arrow.  After 3 seconds all moved answer return to their normal location)
+| Intimidation | 1 | Removes 2 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation)
+ Intimidation 2 | 3 | Removes 5 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation)
+| Cheap Shot | 2 | 3-damage strike. | (if possible and 2 seconds after the timeer starts, change the question and answers completely.) (animation: a smokey clownlike face appears, smiles..laughs with a laughing sound, then vanishes)
+| Shakedown | 2 | Steals up to 2 current Faith once. It does not credit the stolen Faith to enemy Fear. |
+| Ambush | 3 | 3-damage strike. Also listed as a 2-second timer penalty if set as a question effect; its normal strike resolution uses the damage effect. |
+| Dark Guard | 1 | Blocks 2 incoming damage. |
+| Dread Cry | 3 | Removes 3 seconds from the question timer. |
+| Fallen Blade | 2 | Unassigned legacy entry. Its resolution branch applies no special effect. | - decision: +2 attack. visualally this should look like a ghostly reaper style blade that is animaed as a cut through of the player when it hits. Can be randomly assigned to appropriate bladed enemies or a boss.  IF a boss make it 3 fear cost with a +4 hp damage
+| Veil of Doubt | 3 | Unassigned legacy entry. Its question effect combines answer shuffling with 1 less Faith earned on a hit. | decision: for false prophets or teachers.  When the timer is 1/4 of the way through, we need a cloud animation that covers up all possible answers, shuffles the answers and then the cloud vanishes.
+| Firebrand Charge | 2 | 3-damage fire strike. Pitch Mark adds 1 and is consumed. |
+| Splintering Blow | 2 | 4-damage strike. Can also pin the Future Warrior's defense. |
+| Cut the Seconds | 1 | Removes 2 seconds from the question timer. |
+| Pitch Mark | 1 | Marks the hero for 1 extra damage from the next qualifying fire strike. |
+| Falling Debris | 2 | 4-damage strike. |
+| Rally Saboteurs | 2 | Adds 2 World Fear. |
+| Choking Smoke | 2 | Removes 3 seconds from the question timer. |
+| Cinder Wave | 4 | 3-damage fire strike. Pitch Mark adds 1 and is consumed. |
+| Confusion | 2 | Shuffles the visible answers midway through the question. |
+| Urgency | 2 | Removes 3 seconds from the question timer. |
+| Accusing Voice | 4 | 4-damage strike. |
+| Borrowed Face | 3 | Blocks 2 incoming damage. |
+| False Testimony | 4 | Ordinary enemy expands the question to six choices. A boss targets an available Faith ability and can lock it. |
+| Pressure | 8 | Locks Easy and Medium. |
+| Dread Blade | 4 | 4-damage strike. |
+| Renewal | 4 | Heals the enemy for up to 4 HP, capped at its maximum. Ineligible at full health. |
+| Ember Brand | 5 | Applies Burning. Subsequent questions can deal burn damage until the effect is extinguished. |
+| Ash Mantle | 3 | Blocks 2 incoming damage. |
+| Read the Rhythm | 2 | Shared 3-damage counter after repeated difficulty choices. Switching to a different tier of at least Medium can interrupt it. |
+| Cover the Weak Spot | 2 | Shared guard against an active Scan Weakness. Cancels the scan's bonus damage. |
+| Break Concentration | 2 | Shared response to a prepaid scan. Removes one prepaid scan charge. |
+| Stun Faith Skills | 8 | Locks Faith skills for 1 question from an ordinary enemy, or 1-4 from a boss. |
+| Stun Items | 8 | Locks items for 1 question from an ordinary enemy, or 1-4 from a boss. |
+| Twisted Words | 2 | Draws a true-or-false question. Base cost 2 plus the Scholar's committed Faith on applicable choice-reduction actions. Requires an eligible card. |
+| Pincer Strike | 2 | Twin Captors add 2 damage to the normal hit on a miss. Any correct answer avoids the pincer. |
+| Covering Guard | 2 | Twin Captors absorb up to 2 damage from a hit, leaving at least 1 damage through. |
+
+## Shaken proposal
+
+**Player-facing rule.** For the next four combat questions, Shaken siphons 1 Faith from the hero after each answer resolves, correct or incorrect. Each point actually taken becomes 1 Fear for the enemy. Removing the status early stops the remaining drains. Shakedown is the closest existing move and drains Faith once. Shaken gives the player time to see the ongoing transfer and decide whether cleansing it is worth an action.
+
+**Suggested first playtest.** Give Shaken to one named enemy type as a follow-up. Try 3 Fear to arm it, with a correct Hard or higher answer interrupting the initial cast under the existing cost rules. Start the four-question count on the following question so the player sees the warning before the first drain. Count a timeout as a resolved miss. Once applied, even a correct answer costs the tick. Settle the normal Faith reward first, then transfer up to 1 available Faith to the enemy's local pool. At zero Faith, show zero transferred and consume the tick. Forced loss should not count as Faith spent toward the campaign miracle.
+
+**Duration and cleansing.** I suggest that Shaken expire after four ticks or when cleansed, whichever comes first. End it when combat ends, since the recipient of the transfer has left play. Prevent a second application while active. Include it in general harmful-status removal and status wards, and keep poison-specific cures specific to poison. Show the remaining count (for example, **Shaken (3 questions left)**). Leave higher-level scaling open until the four-tick version has been played.
+
+**Animation.** At application, a small blue spiral gathers around the hero. On a drain, a strand of that energy leaves the hero, turns purple halfway across the gap, and flows into the enemy. Show **-1 Faith** at the hero and **+1 Fear** at the enemy together. At zero transfer, skip the siphon and show the counter advancing. For reduced motion, use a short blue pulse at the hero and purple pulse at the enemy with the same numbers.
+
+**Balance question.** A 3-Fear cast can return up to 4 local Fear while denying 4 hero Faith. Put the transfer after answer resolution so the enemy can spend its gain only on a later question. Test against a low-Faith Prodigal Son as well as a high-Faith hero before adding Shaken to a common runner. The first playtest should answer whether the player can recognize the drain, choose to cleanse it, and still afford a meaningful ability. - decision: should siphon 4 faith + enemies current level / 4 round down for the next 4 rounds.  This should help with the cost vs reward
+
+## Implementation references
+
+[Move definitions, costs and enemy pools](../Invisible%20Wars/Assets/Scripts/Rules/FearSpecial.cs)
+
+[Seeded encounter generation](../Invisible%20Wars/Assets/Scripts/Rules/BoardEncounters.cs)
+
+[Activation and question rules](../Invisible%20Wars/Assets/Scripts/Rules/TriviaBattle.cs)
+
+[Payment, interruption and status resolution](../Invisible%20Wars/Assets/Scripts/Rules/EnemySpecialResolution.cs)
+
+[Boss loadouts](../Invisible%20Wars/Assets/Scripts/Presentation/BoardPrototypeController.cs)
+
+[Wilderness runner assignments](../Invisible%20Wars/Assets/Scripts/Presentation/WildernessBoard.cs)
+
+[Status removal and wards](../Invisible%20Wars/Assets/Scripts/Rules/BattleTreasures.cs)
+
+## Review of the proposed changes
+
+The rows with new ranks, new effects, or animation directions above are design notes. The count of 48 describes the current game. The observations below come from reading the combat and presentation code. An in-game visual review is still needed before calling a cue finished.
+
+### Mechanics to playtest
+
+| Proposal | Feasibility and recommended first version |
+|---|---|
+| Dirty Tricks II and III | The existing difficulty locks can support both. Only arm a lock when at least one legal, unseen question will remain after other restrictions. II at 4 Fear already buys the same lock as 8-Fear Pressure. I would start III at 6 Fear, reserve it for stronger enemies, and show the remaining playable tier before the player commits. |
+| Ranging Shot II and III | Both are feasible. Give these ranks an explicit Hard interrupt threshold. A generic 4-damage strike currently implies Very Hard. For III, label a correct Hard or Very Hard answer as reducing 6 damage to 2. Let ordinary damage defenses handle that remaining hit. |
+| Pinning Shot II and Intimidation II | Straightforward timer variants. Show the seconds lost beside the clock as the arrow pins the foot or the taunt lands. Play the wind-up before the shortened timer starts. |
+| Rapid Fire Shot and Bleeding | Feasible, with a new status on the hero. The current sword already makes the enemy bleed. On a miss, use one opening hit of normal difficulty damage plus 1, then 1 HP after each of the next three resolved combat questions. This is up to four extra HP beyond a normal miss. Start at the proposed 8 Fear with a strong archer. Let a general cleanse stop later ticks and prevent stacking. |
+| False Truce | Keep the 2-point guard. Treat retaliation as a distinct 2-damage event so Hard or Very Hard success prevents the riposte while the flag still explains the guard. First test retaliation only when a correct lower-tier attack actually meets the guard. A miss already has an incoming hit. |
+| Words of Doubt | Moving clickable targets is feasible. Pointer detection alone gives keyboard and controller players a different game and can turn an intended correct click into a miss. Keep the existing tier lock. For the first three seconds, let the answer lettering recoil from hover or focus while its numbered button, hitbox and key binding stay put. Restore the lettering on selection or expiry. |
+| Cheap Shot | Swapping a live question is the highest-risk change. It touches the unseen-question deck, shuffle, timer items, keyboard focus and answer grading. Pilot on multiple choice only, once per effect. At two seconds, if the question is still unanswered and a fresh same-tier replacement exists, briefly cover it, swap the entire card, and give the replacement its full adjusted time including any purchased bonus. Re-arm input after release so a click meant for the first card cannot answer the second. An earlier submitted answer stands. I would test the swap on its own before combining it with the 3-damage counter. |
+| Fallen Blade | Feasible as a blade-user and selected boss move. Implement the proposed +2 normal or +4 boss damage as a bonus to the ordinary hit. The generic strike value usually replaces that hit. Show the two Fear prices, 2 and 3 respectively, in the preview. |
+| Veil of Doubt and False Counsel | Both can use one answer-cloud effect. Veil should shuffle at 25% of elapsed time, False Counsel at 50%. Commit the shuffle once while covered, keep the prompt readable, and suspend the question clock and choice input only while the choices are concealed. Keep Veil's existing Faith-reward penalty unless intentionally revising it. |
+| Shaken | Recommend treating 4 + floor(enemy level / 4) as the total across four questions. At levels 1, 4, 8 and 12 this gives totals of 4, 5, 6 and 7. At level 8, drain 1, 1, 2, 2 so an early cleanse matters. Interpreting the formula per question would attempt 24 Faith at level 8. Only transfer Faith actually taken. Keep the remaining duration visible. |
+
+### Animation coverage
+
+The current build has animated Fear orbs when a move is readied, shared strike and guard impacts, fire, pitch, smoke and debris effects, enemy healing, burn resolution, and paired captor actions. A readiness cue tells the player what might happen. Each successful effect should also animate at the moment its consequence becomes visible.
+
+| Shared animation | Where and when to use it |
+|---|---|
+| Enemy throws smoke | Dirty Tricks ranks cloud the hero's face and mark the locked tiers until the affected answer resolves. False Counsel, Confusion and Veil put the cloud on the choice grid during the shuffle. |
+| Archer draws and releases | Ranging Shot ranks use a reticle and a fast arrow. Pinning Shot ranks finish with a foot-level web. Shield Pin hits the shield. Critical Shot gets a yellow tracer and a brief impact flash. Rapid Fire arcs upward and ends in an arrow shower. |
+| Status drip | At actual damage ticks, show one red drop for Bleeding or purple for Venom Arrow. Keep the status name and damage number visible. |
+| Faith transfer | Shaken draws blue energy from the hero, turns it purple halfway, and credits the enemy. Counterfeit Reward splits the incoming blue reward. Use a dissipating purple fragment for Counterfeit Reward or Shakedown so the effect only shows a Fear gain when the rules award one. Rally Saboteurs should pulse the World Fear counter. |
+| Taunt and clock | Intimidation ranks share the enemy taunt and hero reaction. Reuse the clock pulse for Dread Cry, Choking Smoke, Urgency and Cut the Seconds. Ferocious Taunt pulses the difficulty it raises. |
+| Guard and riposte | Use the existing guard family for parries and mantles. False Truce adds a white flag that drops before the normal retaliatory attack. Preserve the paired guard for the Twin Captors. |
+| Blade and impact | Reuse normal strikes and blocks for physical counters. Fallen Blade adds a translucent reaper-blade arc. Preserve the Twin Captors' paired pincer. |
+| Question and ability disruption | Pulse the affected tier, ability, item or scan icon for locks and scan counters. Words of Doubt gets a short recoil, Cheap Shot gets the smoky laughing face, and Twisted Words reveals the two answer buttons together. Keep sounds supplementary. |
+
+Review each move in its actual game state: armed, interrupted, applied, periodic tick, and cleared wherever applicable. Only play a successful hit, transfer or timer loss when the rules resolve one. Keep effects clear of the question text, green/red answer feedback, and Continue button. In reduced motion, use a stationary icon, brief tint and signed number in place of travel, evasion or bright flashes.
+
+## Approved for a future implementation pass
+
+- **Animation direction.** Keep the current Fear animations. Fill the gaps where players need a visible cue for what changed. Similar effects can share an animation.
+- **Words of Doubt.** For the first three seconds, answer text recoils when approached by the pointer or focused with a keyboard or controller. Each button stays in place and clickable throughout. The text returns to its normal position when the effect ends.
+- **Cheap Shot.** Test the live swap on multiple-choice questions first. Two seconds into an unanswered question, the smoky laughing face covers the swap to a fresh question of the same difficulty. An answer submitted before the swap stands. The replacement receives its full timer, including any extra seconds the player bought.
+
+## Approved Fear balance and progression
+
+- Shaken drains a total of 4 + floor(enemy level / 4) Faith across the next four combat questions. Put the larger ticks last. At enemy level 1 the sequence is 1, 1, 1, 1. At level 8 it is 1, 1, 2, 2. Each tick grants the enemy only the Faith actually taken as local Fear.
+- Dirty Tricks III costs 6 Fear and can force Extra Hard. Only arm it when a legal, unseen question will remain available.
+- False Truce retaliates for 2 damage when a correct Easy or Medium attack meets its guard. A correct Hard or Extra Hard answer avoids the retaliation.
+- Reserve higher skill ranks for later campaign encounters. Any damage remaining after the trivia interrupt goes through the player's applicable defensive blocks and armor and can reach zero. In particular, the 2 damage left by a successful Hard or Extra Hard interrupt of Ranging Shot III is damage before defenses, with no guaranteed HP loss.

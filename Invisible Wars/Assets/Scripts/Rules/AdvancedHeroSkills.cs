@@ -1,0 +1,261 @@
+using System;
+
+namespace InvisibleWars
+{
+    public enum AdvancedSkill
+    {
+        None = 0, Riposte = 1, DrivingStrike = 2, ScanWeakness = 3, CrossReference = 4,
+        FaultLine = 5, ImprovisedWeapon = 6, Deliverance = 7, Offering = 8, PressTheAttack = 9, HoldTheLine = 10
+    }
+
+    public static class AdvancedSkills
+    {
+        public static (AdvancedSkill First, AdvancedSkill Second) For(HeroOccupation hero) => hero switch
+        {
+            HeroOccupation.BibleScholar => (AdvancedSkill.ScanWeakness, AdvancedSkill.CrossReference),
+            HeroOccupation.Archaeologist => (AdvancedSkill.FaultLine, AdvancedSkill.ImprovisedWeapon),
+            HeroOccupation.ProdigalSon => (AdvancedSkill.PressTheAttack, AdvancedSkill.HoldTheLine),
+            HeroOccupation.Minister => (AdvancedSkill.Deliverance, AdvancedSkill.Offering),
+            _ => (AdvancedSkill.Riposte, AdvancedSkill.DrivingStrike)
+        };
+
+        public static int LearnedAt(HeroOccupation hero, AdvancedSkill first, AdvancedSkill skill, int level)
+        {
+            if (first == AdvancedSkill.None || skill == AdvancedSkill.None)
+                return 0;
+            var pair = For(hero);
+            return skill != pair.First && skill != pair.Second ? 0 : skill == first && level >= 2 ? 2 : level >= 4 ? 4 : 0;
+        }
+
+        public static string Name(AdvancedSkill skill) => skill switch
+        {
+            AdvancedSkill.PressTheAttack => "Press the Attack", AdvancedSkill.HoldTheLine => "Hold the Line",
+            AdvancedSkill.DrivingStrike => "Driving Strike", AdvancedSkill.ScanWeakness => "Scan Weakness",
+            AdvancedSkill.CrossReference => "Cross-Reference", AdvancedSkill.FaultLine => "Fault Line",
+            AdvancedSkill.ImprovisedWeapon => "Improvised Weapon", _ => skill.ToString()
+        };
+
+        public static string Description(AdvancedSkill skill) => skill switch
+        {
+            AdvancedSkill.PressTheAttack => "After calling, spend 1 additional Faith for +1 ally damage on a hit.",
+            AdvancedSkill.HoldTheLine => "After calling, spend 1 additional Faith for +1 shield on a miss.",
+            AdvancedSkill.Riposte => "A shield block can store up to 2 damage for the next correct answer.",
+            AdvancedSkill.DrivingStrike => "Commit to Hard or Very Hard. A hit can add 3 damage. A miss adds 1 incoming damage.",
+            AdvancedSkill.ScanWeakness => "One scan per fight. Adds half your level, rounded up, to hits while active. Upkeep suspends Faith gains.",
+            AdvancedSkill.CrossReference => "A streak of three distinct correct difficulty tiers can add 2 damage.",
+            AdvancedSkill.FaultLine => "3 Faith sets a hazard. Correctly answering a damaging Fear counter can add 2 damage.",
+            AdvancedSkill.ImprovisedWeapon => "Spend a normal consumable now. A correct hit can deal 3 extra damage.",
+            AdvancedSkill.Deliverance => "Cure a harmful status. A correct Hard or Very Hard answer can add 2 damage.",
+            AdvancedSkill.Offering => "On a correct answer, trade up to 2 Faith you would earn for the same amount of damage.",
+            _ => string.Empty
+        };
+
+        public static int BaseChance(AdvancedSkill skill) => skill switch
+        {
+            AdvancedSkill.Riposte => 14, AdvancedSkill.FaultLine => 17,
+            AdvancedSkill.Deliverance or AdvancedSkill.ImprovisedWeapon or AdvancedSkill.ScanWeakness => 20,
+            _ => 22
+        };
+
+        public static bool CanImprovise(Treasure item) => !TreasureInventory.IsTreasure(item) &&
+            item is not (Treasure.TravelersCloak or Treasure.CampingGear);
+    }
+
+    public enum ScanMatchup { Neutral, Weak, Resistant, Immune }
+
+    public sealed partial class TriviaBattle
+    {
+        internal AdvancedSkill FirstAdvancedSkill { get; set; }
+        internal ScanMatchup ScanMatchup { get; set; }
+        private bool scanAttempted, scanActive, faultLine, deliverance;
+        private int scanPrepaid, scanBonus, scanStreak, riposte, crossTiers;
+        private AdvancedSkill committedAdvanced;
+
+        private readonly System.Collections.Generic.HashSet<AdvancedSkill> advancedUsed = new();
+        internal Func<Treasure, bool> ConsumeImprovisedItem { get; set; }
+        internal AdvancedSkill ActivatedAdvancedSkill { get; private set; }
+        public string LastAdvancedEffect { get; private set; }
+        public bool ScanActive => scanActive;
+        public int ScanPrepaid => scanPrepaid;
+        public bool ScanVisible => ScanMatchup != ScanMatchup.Immune &&
+            (Knows(AdvancedSkill.ScanWeakness) || ChosenGift == SpiritGift.DiscerningSpirits);
+        public int ScanRequirement => (IsBoss ? 7 : level + 2) + 4;
+        private bool CanUseCombatUtility => !IsAngelTrial && Turn is BattleTurn.ChooseAction or BattleTurn.AttackQuestion;
+        public bool Knows(AdvancedSkill skill) => AdvancedSkills.LearnedAt(Occupation, FirstAdvancedSkill, skill, heroLevel) > 0;
+        public int AdvancedChance(AdvancedSkill skill)
+        {
+            int learned = AdvancedSkills.LearnedAt(Occupation, FirstAdvancedSkill, skill, heroLevel);
+            return learned == 0 ? 0 : Math.Min(55, AdvancedSkills.BaseChance(skill) + 2 * (heroLevel - learned));
+        }
+
+        public int ScanChance
+        {
+            get
+            {
+                int learned = AdvancedSkills.LearnedAt(Occupation, FirstAdvancedSkill, AdvancedSkill.ScanWeakness, heroLevel);
+                int cap = learned == 0 ? 35 : heroLevel switch
+                {
+                    2 => 35, 3 => 40, 4 => 45, 5 => 48, 6 => 50, 7 => 52, 8 => 53, 9 => 54, _ => 55
+                };
+                int basis = learned == 0 ? 25 + Math.Max(0, heroLevel - 5)
+                    : 20 + 4 * (heroLevel - learned) + (ChosenGift == SpiritGift.DiscerningSpirits ? 12 : 0);
+                int matchup = ScanMatchup == ScanMatchup.Weak ? 8 : ScanMatchup == ScanMatchup.Resistant ? -8 : 0;
+                int enemy = IsBoss ? 1 : 10 - 2 * level;
+                return ScanVisible ? Math.Clamp(basis + matchup + enemy + scanStreak, 0, cap) : 0;
+            }
+        }
+
+        public bool CanScan => CanUseCombatUtility && ScanVisible &&
+            (scanActive || !FaithSkillsDisabled && !scanAttempted && Faith >= ScanRequirement);
+
+        public string UseScan(int roll)
+        {
+            if (!CanScan)
+                return null;
+            if (scanActive)
+            {
+                StopScan();
+                return "Scan Weakness ended. Faith gains resumed.";
+            }
+            bool success = roll < ScanChance;
+            scanAttempted = true;
+            SpendTreasureFaith(ScanRequirement - (success ? 0 : 4));
+            if (!success)
+                return "Scan Weakness failed.";
+            scanActive = true;
+            scanPrepaid = 4;
+            int bonus = Knows(AdvancedSkill.ScanWeakness) ? (heroLevel + 1) / 2 : heroLevel >= 8 ? 2 : 1;
+            scanBonus = ScanMatchup == ScanMatchup.Weak ? bonus + 1
+                : ScanMatchup == ScanMatchup.Resistant ? Math.Max(1, bonus - 1) : bonus;
+            return $"Weakness found. +{scanBonus} damage per hit. Faith gains suspended.";
+        }
+
+        public bool CanArmAdvanced(AdvancedSkill skill) => CanUseCombatUtility && Knows(skill) &&
+            !FaithSkillsDisabled && (skill != AdvancedSkill.ImprovisedWeapon || !ItemsDisabled) &&
+            !advancedUsed.Contains(skill) && (skill == AdvancedSkill.FaultLine
+                ? !IsBoss && !answeredAny && !faultLine && Faith >= 3
+                : committedAdvanced == AdvancedSkill.None &&
+                    skill is AdvancedSkill.DrivingStrike or AdvancedSkill.ImprovisedWeapon or AdvancedSkill.Offering);
+
+        internal string AdvancedActiveCue(AdvancedSkill skill) =>
+            committedAdvanced == skill || skill == AdvancedSkill.FaultLine && faultLine ? "Armed" :
+            advancedUsed.Contains(skill) ? "Used" : null;
+
+        public bool TryArmAdvanced(AdvancedSkill skill, Treasure item = default)
+        {
+            if (!CanArmAdvanced(skill) || skill == AdvancedSkill.ImprovisedWeapon && !AdvancedSkills.CanImprovise(item))
+                return false;
+            if (skill == AdvancedSkill.FaultLine)
+            {
+                SpendTreasureFaith(3);
+                faultLine = true;
+            }
+            else
+            {
+                if (skill == AdvancedSkill.ImprovisedWeapon && ConsumeImprovisedItem?.Invoke(item) != true) return false;
+                advancedUsed.Add(skill);
+                committedAdvanced = skill;
+
+            }
+            return true;
+        }
+
+        public bool CanChooseAdvancedTier(QuestionDifficulty tier) =>
+            committedAdvanced != AdvancedSkill.DrivingStrike || tier >= QuestionDifficulty.Hard;
+        private int DrivingRisk => committedAdvanced == AdvancedSkill.DrivingStrike ? 1 : 0;
+
+        private void StopScan()
+        {
+            scanActive = false;
+            scanPrepaid = 0;
+        }
+
+        private void CompleteScanTurn()
+        {
+            if (!scanActive)
+                return;
+            if (scanPrepaid > 0)
+                scanPrepaid--;
+            else if (Faith > 0)
+                PayFaith(1);
+            if (scanPrepaid == 0 && Faith == 0)
+                StopScan();
+        }
+
+        private void NoteShieldBlock(int amount, int roll)
+        {
+            if (amount > 0 && !advancedUsed.Contains(AdvancedSkill.Riposte) && roll < AdvancedChance(AdvancedSkill.Riposte))
+                riposte = Math.Max(riposte, Math.Min(2, amount));
+        }
+
+        internal void NoteStatusCured()
+        {
+            if (Knows(AdvancedSkill.Deliverance) && !advancedUsed.Contains(AdvancedSkill.Deliverance))
+                deliverance = true;
+        }
+
+        private int AdvancedAttackBonus(QuestionDifficulty tier, int roll, BoardRun run, ref int faithAward)
+        {
+            int tierBit = 1 << (int)tier;
+            crossTiers = (crossTiers & tierBit) != 0 ? tierBit : crossTiers | tierBit;
+            bool crossReady = crossTiers is 7 or 11 or 13 or 14 or 15;
+            if (crossReady)
+                crossTiers = tierBit;
+
+            if (roll < AdvancedChance(committedAdvanced))
+            {
+                if (committedAdvanced == AdvancedSkill.DrivingStrike && tier >= QuestionDifficulty.Hard)
+                    return DescribeBonus(AdvancedSkill.DrivingStrike, 3);
+                if (committedAdvanced == AdvancedSkill.ImprovisedWeapon)
+                    return DescribeBonus(AdvancedSkill.ImprovisedWeapon, 3);
+                if (committedAdvanced == AdvancedSkill.Offering && faithAward > 0)
+                {
+                    int offered = Math.Min(2, faithAward);
+                    faithAward -= offered;
+                    return DescribeBonus(AdvancedSkill.Offering, offered);
+                }
+            }
+            if (scanActive)
+            {
+                if (ArmedSpecial == FearSpecial.CoverWeakSpot && PayForSpecial(run))
+                {
+                    LastAdvancedEffect = "The enemy covered its scanned weak spot.";
+                    return 0;
+                }
+                return DescribeBonus(AdvancedSkill.ScanWeakness, scanBonus);
+            }
+            if (riposte > 0)
+            {
+                int stored = riposte;
+                riposte = 0;
+                advancedUsed.Add(AdvancedSkill.Riposte);
+                return DescribeBonus(AdvancedSkill.Riposte, stored);
+            }
+            if (crossReady && !advancedUsed.Contains(AdvancedSkill.CrossReference) && roll < AdvancedChance(AdvancedSkill.CrossReference))
+            {
+                advancedUsed.Add(AdvancedSkill.CrossReference);
+                return DescribeBonus(AdvancedSkill.CrossReference, 2);
+            }
+            if (faultLine && FearSpecials.StrikeAmount(ArmedSpecial) > 0 && roll < AdvancedChance(AdvancedSkill.FaultLine))
+            {
+                faultLine = false;
+                advancedUsed.Add(AdvancedSkill.FaultLine);
+                return DescribeBonus(AdvancedSkill.FaultLine, 2);
+            }
+            if (deliverance && tier >= QuestionDifficulty.Hard && roll < AdvancedChance(AdvancedSkill.Deliverance))
+            {
+                deliverance = false;
+                advancedUsed.Add(AdvancedSkill.Deliverance);
+                return DescribeBonus(AdvancedSkill.Deliverance, 2);
+            }
+            return 0;
+        }
+
+        private int DescribeBonus(AdvancedSkill skill, int damage)
+        {
+            ActivatedAdvancedSkill = skill;
+            LastAdvancedEffect = $"{AdvancedSkills.Name(skill)} added {damage} damage.";
+            return damage;
+        }
+    }
+}

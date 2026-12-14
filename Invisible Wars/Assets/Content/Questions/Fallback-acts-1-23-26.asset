@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-acts-1-23-26
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.acts-1-23-26'
+  prompt: 'Who was selected to take Judas Iscariot''s place among the apostles?'
+  difficulty: 1
+  choices:
+  - id: 'matthias'
+    text: 'Matthias'
+  - id: 'barnabas'
+    text: 'Barnabas'
+  - id: 'silas'
+    text: 'Silas'
+  - id: 'stephen'
+    text: 'Stephen'
+  correctAnswerId: 'matthias'
+  scriptureReference: 'Acts 1:23-26'
+  translation: KJV
+  explanation: 'The lot fell on Matthias, who was numbered with the eleven.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-luke-15-4-7
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.luke-15-4-7'
+  prompt: 'How many sheep did the shepherd leave while searching for the one that was lost?'
+  difficulty: 1
+  choices:
+  - id: 'ninety-nine'
+    text: 'Ninety-nine'
+  - id: 'ninety'
+    text: 'Ninety'
+  - id: 'forty-nine'
+    text: 'Forty-nine'
+  - id: 'eleven'
+    text: 'Eleven'
+  correctAnswerId: 'ninety-nine'
+  scriptureReference: 'Luke 15:4-7'
+  translation: KJV
+  explanation: 'The shepherd had a hundred sheep and left ninety-nine to seek the missing one.'
+  review: 1

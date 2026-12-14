@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Joseph-genesis-41-29-30
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'joseph.genesis-41-29-30'
+  prompt: 'What followed Egypt''s seven years of plenty?'
+  difficulty: 0
+  choices:
+  - id: 'seven-years-of-famine'
+    text: 'Seven years of famine'
+  - id: 'seven-years-of-war'
+    text: 'Seven years of war'
+  - id: 'seven-years-of-floods'
+    text: 'Seven years of floods'
+  - id: 'seven-years-of-rest'
+    text: 'Seven years of rest'
+  correctAnswerId: 'seven-years-of-famine'
+  scriptureReference: 'Genesis 41:29-30'
+  translation: KJV
+  explanation: 'Joseph said seven years of famine would follow the plenty.'
+  review: 1

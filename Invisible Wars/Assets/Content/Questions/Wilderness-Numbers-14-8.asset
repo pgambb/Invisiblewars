@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-14-8
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.04
+  prompt: "When Joshua and Caleb described the land, what two foods did they say flowed there?"
+  difficulty: 0
+  choices:
+  - id: option-0
+    text: "Oil and wine"
+  - id: option-1
+    text: "Curds and figs"
+  - id: option-2
+    text: "Milk and honey"
+  - id: option-3
+    text: "Bread and water"
+  correctAnswerId: option-2
+  scriptureReference: "Numbers 14:8"
+  translation: KJV
+  explanation: "If the LORD delight in us, then he will bring us into this land, and give it us; a land which floweth with milk and honey."
+  review: 1

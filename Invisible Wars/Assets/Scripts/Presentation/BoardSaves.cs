@@ -50,6 +50,13 @@ namespace InvisibleWars
             mainTitleMenu = main.gameObject;
             newGameButton = AddButton("New game", main, 0.12f, 0.88f, OpenNameMenu, 0.55f, 0.87f);
             loadGameButton = AddButton("Load game", main, 0.12f, 0.88f, OpenLoadMenu, 0.13f, 0.45f);
+            var notePlate = AddPanel("Story and trivia note", main, new Vector2(-0.27f, -0.32f), new Vector2(1.27f, -0.07f));
+            notePlate.GetComponent<Image>().color = new Color32(25, 20, 17, 218);
+            notePlate.GetComponent<Image>().raycastTarget = false;
+            var note = AddText("Story and Bible sources", notePlate, new Vector2(0.055f, 0.1f), new Vector2(0.945f, 0.9f));
+            note.fontSizeMax = 17f;
+            note.color = RpgUi.Ivory;
+            note.text = "The campaign story is a work of fiction.\nTrivia questions are based on the King James Version (KJV) of the Bible.";
 
             var prompt = AddPanel("Name your save", cover, new Vector2(0.25f, 0.24f), new Vector2(0.75f, 0.68f));
             nameMenu = prompt.gameObject;
@@ -280,14 +287,20 @@ namespace InvisibleWars
             BoardChapter.Noah => "NoahValley",
             BoardChapter.Abraham => "AbrahamWilderness",
             BoardChapter.Jacob => "JacobNight",
+            BoardChapter.Joseph => "JosephCanaan",
+            BoardChapter.Wilderness => "WildernessPursuit",
+            BoardChapter.Moses => "MosesExodus",
             _ => "GeneratedBoardPrototype"
         };
 
         private static string ChapterDisplayName(BoardChapter board) => board switch
         {
+            BoardChapter.Wilderness => "Forty Years in the Wilderness",
             BoardChapter.Noah => "Noah’s Valley",
             BoardChapter.Abraham => "Abraham — The Stolen Voice",
             BoardChapter.Jacob => "Jacob — The False Charge",
+            BoardChapter.Joseph => "Joseph — A Father's Last Hope",
+            BoardChapter.Moses => "Moses — Through the Sea",
             _ => "Genesis Wilderness"
         };
 
@@ -301,6 +314,8 @@ namespace InvisibleWars
 
             nextChapterEntry = new ChapterEntry
             {
+                FirstAdvancedSkill = (AdvancedSkill)save.firstAdvancedSkill,
+                SpiritGift = (SpiritGift)save.spiritGift,
                 Occupation = hero,
                 Health = save.health,
                 Faith = save.faith,
@@ -308,11 +323,14 @@ namespace InvisibleWars
                 LootProgress = save.lootProgress,
                 Inventory = inventory,
                 UsedQuestions = new HashSet<string>(save.usedQuestions, StringComparer.Ordinal),
+                Prayer = save.prayer,
                 SaveId = save.id,
                 SaveName = save.name,
                 EncounterSeed = save.encounterSeed,
                 FaithBlessing = save.faithBlessing,
+                LeadershipVictories = save.leadershipVictories,
                 HipInjury = save.hipInjury,
+                JosephProgress = save.josephDialogue,
                 Gear = new HeroGear(save.weaponUpgrade, save.armorUpgrade, save.lastUpgradeLevel)
             };
             resumeCheckpoint = true;
@@ -325,9 +343,15 @@ namespace InvisibleWars
             if (checkpointAttempted || saveId == null)
                 return;
             checkpointAttempted = true;
+            WriteBoardCheckpoint();
+        }
+
+        private void WriteBoardCheckpoint(bool finalJosephCheckpoint = false)
+        {
             var save = new CampaignCheckpoint
             {
                 version = CampaignCheckpoint.CurrentVersion,
+                prayer = prayer,
                 id = saveId,
                 name = saveName,
                 chapter = chapter.ToString(),
@@ -335,6 +359,7 @@ namespace InvisibleWars
                 health = warriorHealth,
                 faith = warriorFaith,
                 faithBlessing = faithBlessing,
+                leadershipVictories = leadershipVictories.ToArray(),
                 hipInjury = hipInjury,
                 score = run.Score,
                 expandedPouch = treasures.Expanded,
@@ -346,20 +371,25 @@ namespace InvisibleWars
                 weaponUpgrade = gear.Weapon,
                 armorUpgrade = gear.Armor,
                 lastUpgradeLevel = gear.LastUpgradeLevel,
+                firstAdvancedSkill = (int)firstAdvancedSkill,
+                spiritGift = (int)spiritGift,
+                josephDialogue = chapter == BoardChapter.Joseph ? josephProgress : null,
                 inventory = TreasureInventory.Pool.Where(item => treasures.Count(item) > 0)
-                    .Select(item => new CampaignCheckpoint.ItemStack { item = item.ToString(), count = treasures.Count(item) })
+                    .Select(item => new CampaignCheckpoint.ItemStack { item = item.ToString(), count = treasures.Count(item), backpack = treasures.InBackpack(item) })
                     .ToArray()
             };
 
             try
             {
                 SaveStore.Write(save);
-                message.text = "Saved at board start · Roll the die to begin.";
+                if (!finalJosephCheckpoint)
+                    message.text = "Saved at board start · Roll the die to begin.";
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
                 Debug.LogWarning($"Could not write campaign save: {exception.Message}");
-                message.text = "Couldn’t save at this board’s start. Roll the die to begin.";
+                if (!finalJosephCheckpoint)
+                    message.text = "Couldn’t save at this board’s start. Roll the die to begin.";
             }
         }
     }

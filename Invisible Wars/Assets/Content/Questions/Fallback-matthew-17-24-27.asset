@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-matthew-17-24-27
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.matthew-17-24-27'
+  prompt: 'Where did Jesus tell Peter he would find the coin for the tribute?'
+  difficulty: 2
+  choices:
+  - id: 'in-a-fish-s-mouth'
+    text: 'In a fish''s mouth'
+  - id: 'in-an-empty-waterpot'
+    text: 'In an empty waterpot'
+  - id: 'under-the-boat-s-seat'
+    text: 'Under the boat''s seat'
+  - id: 'in-a-purse-on-the-shore'
+    text: 'In a purse on the shore'
+  correctAnswerId: 'in-a-fish-s-mouth'
+  scriptureReference: 'Matthew 17:24-27'
+  translation: KJV
+  explanation: 'Jesus told Peter to take the first fish and open its mouth to find the money.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-20-28-32
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.32
+  prompt: "Who received Aaron's garments on Mount Hor?"
+  difficulty: 2
+  choices:
+  - id: option-0
+    text: "Eleazar"
+  - id: option-1
+    text: "Ithamar"
+  - id: option-2
+    text: "Gershom"
+  - id: option-3
+    text: "Phinehas"
+  correctAnswerId: option-0
+  scriptureReference: "Numbers 20:28"
+  translation: KJV
+  explanation: "And Moses stripped Aaron of his garments, and put them upon Eleazar his son; and Aaron died there in the top of the mount: and Moses and Eleazar came down from the mount."
+  review: 1

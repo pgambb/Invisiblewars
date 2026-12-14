@@ -1,0 +1,266 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using Random = UnityEngine.Random;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private BibleQuestion[] archiveQuestions, chapterFormats, generalFormats;
+        private QuestionDeck archiveDeck, chapterVerse, generalVerse, binaryDeck;
+        private readonly Button[] verseBlanks = new Button[4];
+        private Button verseSubmit;
+        private int[] filledWords;
+        private int selectedWord = -1;
+
+        private void ResetFormatDecks(HashSet<string> excluded)
+        {
+            var rng = new System.Random(Random.Range(0, int.MaxValue));
+            var covered = new HashSet<string>(excluded);
+            covered.UnionWith(boardFallbackQuestions.Select(q => q.Id));
+            archiveDeck = new QuestionDeck(archiveQuestions.Where(q => !covered.Contains(q.Id)), rng, usedQuestions);
+            chapterVerse = new QuestionDeck(chapterFormats.Where(q => q.Format == QuestionFormat.CompleteVerse), rng, usedQuestions);
+            generalVerse = new QuestionDeck(generalFormats.Where(q => q.Format == QuestionFormat.CompleteVerse), rng, usedQuestions);
+            binaryDeck = new QuestionDeck(chapterFormats.Where(q => q.Format == QuestionFormat.TrueFalse), rng, usedQuestions,
+                generalFormats.Where(q => q.Format == QuestionFormat.TrueFalse));
+        }
+
+        private int WisdomCount(QuestionDifficulty tier) => activeQuestion.Format switch
+        {
+            QuestionFormat.TrueFalse => binaryDeck.CountAt(tier),
+            QuestionFormat.CompleteVerse => chapterVerse.CountAt(tier) + generalVerse.CountAt(tier),
+            _ => mosesQuiz == TriviaBattle.JourneyQuiz.Crossing
+                ? (crossingQuestions.Count >= ExodusRoute.Stops * ExodusRoute.QuestionsPerStop - crossingAnswered
+                    ? crossingQuestions.CountAt(tier) : 0)
+                : BoardQuestionCountAt(tier)
+        };
+
+        private BibleQuestion DrawWisdom(QuestionDifficulty tier) => activeQuestion.Format switch
+        {
+            QuestionFormat.TrueFalse => binaryDeck.Draw(tier),
+            QuestionFormat.CompleteVerse => chapterVerse.Draw(tier) ?? generalVerse.Draw(tier),
+            _ => mosesQuiz == TriviaBattle.JourneyQuiz.Crossing ? crossingQuestions.Draw(tier) : DrawBoardQuestion(tier, battle.ExpandsChoices)
+        };
+
+        private int CombatCountAt(QuestionDifficulty tier) => BoardQuestionCountAt(tier) +
+            (battle?.IsAngelTrial == true ? 0 : chapterVerse.CountAt(tier) + generalVerse.CountAt(tier));
+
+        private BibleQuestion DrawCombatQuestion(QuestionDifficulty tier)
+        {
+            if (battle.IsAngelTrial) return DrawBoardQuestion(tier);
+            if (binaryDeck.CountAt(tier) > 0 && Random.Range(0, 100) < 20 && battle.TryTwist(run))
+            {
+                prototypeAudio.PlayFearCharge();
+                return binaryDeck.Draw(tier);
+            }
+            int local = questionDeck.CountAt(tier);
+            var words = chapterVerse.CountAt(tier) > 0 ? chapterVerse : generalVerse;
+            if (words.CountAt(tier) > 0 &&
+                (BoardQuestionCountAt(tier) == 0 || !battle.ExpandsChoices && !battle.HalvesChoices &&
+                (local == 0 && words == chapterVerse || Random.Range(0, 100) < 20)))
+                return words.Draw(tier);
+            return DrawBoardQuestion(tier, battle.ExpandsChoices) ?? chapterVerse.Draw(tier) ?? generalVerse.Draw(tier);
+        }
+
+        private void CreateVerseControls(RectTransform parent)
+        {
+            for (int i = 0; i < verseBlanks.Length; i++)
+            {
+                int blank = i;
+                var button = AddButton("Verse blank " + (i + 1), parent, .04f + .23f*i, .26f + .23f*i,
+                    () => PlaceVerseWord(blank), .56f, .67f);
+                verseBlanks[i] = button;
+                button.gameObject.AddComponent<VerseDrop>().Place = word => { selectedWord = word; PlaceVerseWord(blank); };
+            }
+            for (int i = 0; i < answerButtons.Length; i++)
+            {
+                var drag = answerButtons[i].gameObject.AddComponent<VerseDrag>();
+                drag.Word = i;
+                drag.EnabledForQuestion = () => CanArrangeVerse;
+            }
+            verseSubmit = AddButton("Submit verse", parent, .33f, .67f, SubmitVerse, .19f, .285f);
+            SetVerseVisible(false);
+        }
+
+        private bool CanArrangeVerse => activeQuestion?.Format == QuestionFormat.CompleteVerse && trivia != null &&
+            !trivia.IsFinished && !MenuIsOpen && questionPanel.activeInHierarchy;
+
+        private int OpenVerse()
+        {
+            filledWords = Enumerable.Repeat(-1, activeQuestion.WordOrder.Count).ToArray();
+            selectedWord = -1;
+            questionHeading.text = $"Complete the verse | {activeQuestion.ScriptureReference} ({activeQuestion.Translation})";
+            questionHeading.text += " | Drag or select a word, then a blank";
+            int remove = Math.Min(3, battle?.WrongChoicesToRemove ?? 0);
+            int shown = 0;
+            for (int i = 0; i < answerButtons.Length; i++)
+            {
+                bool visible = i < displayedChoiceCount;
+                if (visible && remove > 0 && !activeQuestion.WordOrder.Contains(displayedChoices[i].Id))
+                { visible = false; remove--; }
+                var button = answerButtons[i];
+                button.gameObject.SetActive(visible);
+                if (!visible) continue;
+                float x = .04f + (shown % 4)*.23f, top = .535f - (shown / 4)*.114f;
+                RpgUi.Place((RectTransform)button.transform, x, top-.105f, x+.22f, top);
+                shown++;
+            }
+            RefreshVerse();
+            return shown;
+        }
+
+        private void SetVerseVisible(bool visible)
+        {
+            for (int i=0; i<verseBlanks.Length; i++)
+                verseBlanks[i].gameObject.SetActive(visible && i < filledWords.Length);
+            verseSubmit.gameObject.SetActive(visible);
+        }
+
+        private void SelectVerseWord(int word)
+        {
+            if (!CanArrangeVerse) return;
+            selectedWord = selectedWord == word ? -1 : word;
+            RefreshVerse();
+            if (selectedWord >= 0)
+            {
+                int empty = Array.IndexOf(filledWords, -1);
+                EventSystem.current?.SetSelectedGameObject(verseBlanks[Math.Max(0,empty)].gameObject);
+            }
+        }
+
+        private void PlaceVerseWord(int blank)
+        {
+            if (!CanArrangeVerse) return;
+            if (selectedWord >= 0)
+            {
+                int old = Array.IndexOf(filledWords, selectedWord);
+                if (old >= 0) filledWords[old] = filledWords[blank];
+                filledWords[blank] = selectedWord;
+                selectedWord = -1;
+            }
+            else filledWords[blank] = -1;
+            RefreshVerse();
+        }
+
+        private void RefreshVerse()
+        {
+            string sentence = activeQuestion.Prompt;
+            for (int i = 0; i < filledWords.Length; i++)
+            {
+                int choice = filledWords[i];
+                string word = choice < 0 ? "____" : displayedChoices[choice].Text;
+                verseBlanks[i].GetComponentInChildren<TMP_Text>(true).text = $"{i+1}. {word}";
+                if (choice >= 0)
+                    sentence = sentence.Replace($"[{i+1}]", word);
+            }
+            questionPrompt.text = sentence;
+            for (int i=0; i<displayedChoiceCount; i++)
+            {
+                var button = answerButtons[i];
+                int placed = Array.IndexOf(filledWords, i);
+                button.GetComponentInChildren<TMP_Text>(true).text = displayedChoices[i].Text +
+                    (placed >= 0 ? $" ({placed+1})" : "");
+                button.image.color = selectedWord == i ? RpgUi.Gold : new Color32(62,49,40,255);
+            }
+            verseSubmit.interactable = Array.IndexOf(filledWords,-1) < 0;
+        }
+
+        private void HighlightResolvedAnswers(TriviaAttempt attempt)
+        {
+            bool verse = activeQuestion.Format == QuestionFormat.CompleteVerse;
+            string sentence = activeQuestion.Prompt;
+            for (int i = 0; i < displayedChoiceCount; i++)
+            {
+                var button = answerButtons[i];
+                if (!button.gameObject.activeSelf) continue;
+
+                var choice = displayedChoices[i];
+                bool correct = choice.Id == activeQuestion.CorrectAnswerId;
+                bool pickedWrong = attempt.AnswerId == choice.Id && !correct;
+                string caption = correct ? "Correct" : "Your answer";
+                if (verse)
+                {
+                    int expected = -1;
+                    for (int blank = 0; blank < activeQuestion.WordOrder.Count; blank++)
+                    {
+                        if (activeQuestion.WordOrder[blank] == choice.Id)
+                        {
+                            expected = blank;
+                            break;
+                        }
+                    }
+                    if (expected >= 0)
+                        sentence = sentence.Replace($"[{expected + 1}]", $"<color=#99F2B4><b>{choice.Text}</b></color>");
+                    int placed = attempt.IsAnswered ? Array.IndexOf(filledWords, i) : -1;
+                    pickedWrong = placed >= 0 && placed != expected;
+                    correct = expected >= 0 && !pickedWrong;
+                    caption = pickedWrong ? $"Your blank {placed + 1}" : $"Blank {expected + 1}";
+                    // Clear any pending word selection when the timer expires.
+                    button.image.color = new Color32(62, 49, 40, 255);
+                }
+
+                if (!correct && !pickedWrong) continue;
+                MarkResolvedChoice(button, choice.Text, correct, caption);
+            }
+            if (verse) questionPrompt.text = sentence;
+        }
+
+        private static void MarkResolvedChoice(Button button, string answer, bool correct, string caption)
+        {
+            button.image.color = correct ? new Color32(51, 178, 94, 255) : new Color32(218, 74, 70, 255);
+            button.GetComponentInChildren<TMP_Text>(true).text = $"<b>{answer}</b>  ({caption})";
+        }
+
+        private void SubmitVerse()
+        {
+            if (!CanArrangeVerse || !verseSubmit.interactable) return;
+            if (trivia.TrySubmitWords(filledWords.Select(i => displayedChoices[i].Id).ToArray(), TriviaClock) || trivia.HasTimedOut)
+            {
+                UpdateQuestionClock(trivia.SecondsAtAnswer);
+                ShowQuestionResult(trivia);
+            }
+        }
+    }
+
+    internal sealed class VerseDrop : MonoBehaviour, IDropHandler
+    {
+        internal Action<int> Place;
+        public void OnDrop(PointerEventData e)
+        {
+            if (e.pointerDrag != null && e.pointerDrag.TryGetComponent<VerseDrag>(out var word) && word.EnabledForQuestion())
+                Place(word.Word);
+        }
+    }
+
+    internal sealed class VerseDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        internal int Word;
+        internal Func<bool> EnabledForQuestion;
+        private TMP_Text ghost;
+        public void OnBeginDrag(PointerEventData e)
+        {
+            if (!EnabledForQuestion()) return;
+            e.eligibleForClick = false;
+            ghost = Instantiate(GetComponentInChildren<TMP_Text>(),GetComponentInParent<Canvas>().transform);
+            ghost.rectTransform.anchorMin = ghost.rectTransform.anchorMax = Vector2.one*.5f;
+            ghost.rectTransform.sizeDelta = new Vector2(150,44);
+            ghost.raycastTarget = false;
+            ghost.color = RpgUi.Gold;
+            OnDrag(e);
+        }
+        public void OnDrag(PointerEventData e)
+        {
+            if (ghost != null && RectTransformUtility.ScreenPointToWorldPointInRectangle(
+                (RectTransform)ghost.transform.parent, e.position, e.pressEventCamera, out var position))
+                ghost.transform.position = position;
+        }
+        public void OnEndDrag(PointerEventData e) => Clear();
+        private void OnDisable() => Clear();
+        private void Clear() { if (ghost != null) Destroy(ghost.gameObject); ghost = null; }
+    }
+}

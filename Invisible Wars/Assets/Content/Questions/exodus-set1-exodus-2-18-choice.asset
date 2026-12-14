@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-2-18-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-2-18-choice
+  prompt: "By what name does this verse call the father of the daughters Moses helped at the well?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "Reuel"
+  - id: "b"
+    text: "Hobab"
+  - id: "c"
+    text: "Amram"
+  - id: "d"
+    text: "Hur"
+  correctAnswerId: "a"
+  scriptureReference: "Exodus 2:18"
+  translation: KJV
+  explanation: "Reuel. And when they came to Reuel their father, he said, How is it that ye are come so soon to day?"
+  review: 1
+  format: 0

@@ -1,0 +1,80 @@
+{
+  "attacker": [
+    "Carry the news to his father. Tell him Egypt has taken another son.",
+    "By the time the real travelers arrive, the whole valley will swear they saw it.",
+    "Walk with us to the tents. Let us give the old man our condolences."
+  ],
+  "freed": [
+    "That voice is gone. I remember what it made me say. I never saw harm come to Benjamin.",
+    "The report was planted at the well. Benjamin is alive. Let me tell the people I misled.",
+    "I carried a lie across half the valley. Thank you for stopping me before I reached his father."
+  ],
+  "people": [
+    {
+      "id": "canaan.caravan",
+      "space": "CampWatch",
+      "name": "Caravan traveler",
+      "before": ["They went for bread. Now someone says the youngest will never return. I heard it at a roadside shelter and came on ahead.", "Nothing I saw on the road proves it. Try the village well. Every traveler stops there."],
+      "rescued": ["Benjamin is alive? Then I can walk back down the road and tell the people waiting there."],
+      "after": ["I saw the wagons myself. Benjamin had returned, and Joseph had sent provisions for the whole household."],
+      "repeatBefore": "Ask at the well. Someone there may know where the report began.",
+      "repeatRescued": "I’ll tell the next caravan that the report was false.",
+      "repeatAfter": "There’s grain on the road again, and news worth carrying."
+    },
+    {
+      "id": "canaan.well",
+      "space": "WorkLane",
+      "name": "Woman at the village well",
+      "before": ["A traveler swore Egypt’s ruler had Benjamin put to death. How much more grief can Israel bear?", "Everyone repeats it, but none of them saw it happen. Do you know whether the boy is alive?"],
+      "rescued": ["We mistook repetition for proof. I’ll tell the others here what you learned: the report of Benjamin’s death was false."],
+      "after": ["Benjamin has returned, and Joseph lives. Their father heard their own testimony. I’ll tell the people who waited here for word."],
+      "repeatBefore": "I’m keeping the water jars here in case the brothers come through.",
+      "repeatRescued": "We speak of Benjamin as living now.",
+      "repeatAfter": "I heard it from the household after the brothers arrived."
+    },
+    {
+      "id": "canaan.market-witness",
+      "space": "SawPit",
+      "name": "Market witness",
+      "possessed": true,
+      "before": ["I told the people at the well I saw it happen. Give them a witness and they stop asking for proof.", "Carry the news to his father. Tell him Egypt has taken another son."],
+      "rescued": ["Benjamin lives? Then I nearly carried a lie to a grieving father. Thank you for stopping me.", "I’ll tell the stallholders what I saw with my own eyes: nothing. Those words came from the spirit."],
+      "after": ["The brothers have brought provisions and news of Joseph. I’ve told the people at my stall that I gave them a false report."],
+      "repeatRescued": "I’ve started putting the report right at the stalls.",
+      "repeatAfter": "Today the market hears news from the brothers themselves."
+    },
+    {
+      "id": "canaan.shepherd",
+      "space": "Inn",
+      "name": "Shepherd at the rest enclosure",
+      "before": ["One visitor said Benjamin had been killed. The next told the same tale, almost word for word. Sit awhile if you need to gather your strength."],
+      "rescued": ["I’ll tell everyone who rests here that Benjamin is safe. We can wait for the family to bring its own news."],
+      "after": ["We feared Egypt had taken another son. Now we learn that Joseph was overseeing the grain that kept this family alive."],
+      "repeatBefore": "The fire’s small, but there’s room beside it.",
+      "repeatRescued": "No traveler leaves my fire carrying that report.",
+      "repeatAfter": "Keep the fire going. There’s good news to share tonight."
+    },
+    {
+      "id": "canaan.ravine-messenger",
+      "space": "TravelersTent",
+      "name": "Ravine messenger",
+      "possessed": true,
+      "before": ["The ravine hides a faster road to Israel’s tents. The family will hear what we want them to hear before the brothers arrive."],
+      "rescued": ["That voice is gone. I remember the words it made me speak. Please, do not let the others reach Israel.", "Their commander is waiting beyond the last ridge. He means to walk in with the mourners."],
+      "after": ["I stood on the ridge when the brothers came home. Their father got to hear them himself."],
+      "repeatRescued": "Look for the visitors gathering above the tents.",
+      "repeatAfter": "The road is clear. I can finally take it home."
+    },
+    {
+      "id": "canaan.ridge",
+      "space": "RidgePath",
+      "name": "Household watchman",
+      "before": ["People are gathering outside the tents. They say they came to comfort Israel, but they all tell the same story about Benjamin. I’ve kept them beyond the wall."],
+      "rescued": ["If Benjamin lives, we should hold that ground until his brothers arrive. The man speaking for those visitors worries me most."],
+      "after": ["The brothers told Jacob that Joseph governs Egypt. He barely spoke until he saw the wagons. Then he said he would go and see him."],
+      "repeatBefore": "The visitors wait below the wall.",
+      "repeatRescued": "I’ll keep the gate clear for the brothers.",
+      "repeatAfter": "We’re getting the household ready for the journey."
+    }
+  ]
+}

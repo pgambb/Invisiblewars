@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-12-15
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.24
+  prompt: "What did the people do while Miriam remained outside the camp?"
+  difficulty: 1
+  choices:
+  - id: option-0
+    text: "Sent the scouts ahead"
+  - id: option-1
+    text: "Waited for her return before traveling"
+  - id: option-2
+    text: "Returned to Egypt"
+  - id: option-3
+    text: "Crossed the Jordan"
+  correctAnswerId: option-1
+  scriptureReference: "Numbers 12:15"
+  translation: KJV
+  explanation: "And Miriam was shut out from the camp seven days: and the people journeyed not till Miriam was brought in again ."
+  review: 1

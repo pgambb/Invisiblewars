@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-luke-2-8-12
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.luke-2-8-12'
+  prompt: 'Who were watching their flock when an angel announced Jesus'' birth?'
+  difficulty: 0
+  choices:
+  - id: 'shepherds'
+    text: 'Shepherds'
+  - id: 'fishermen'
+    text: 'Fishermen'
+  - id: 'soldiers'
+    text: 'Soldiers'
+  - id: 'merchants'
+    text: 'Merchants'
+  correctAnswerId: 'shepherds'
+  scriptureReference: 'Luke 2:8-12'
+  translation: KJV
+  explanation: 'Shepherds were keeping watch over their flock at night.'
+  review: 1

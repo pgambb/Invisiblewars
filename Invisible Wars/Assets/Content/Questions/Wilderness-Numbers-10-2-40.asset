@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-10-2-40
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.40
+  prompt: "What material did the Lord specify for the two trumpets used to assemble the congregation?"
+  difficulty: 3
+  choices:
+  - id: option-0
+    text: "Bronze"
+  - id: option-1
+    text: "Silver"
+  - id: option-2
+    text: "Ram's horn"
+  - id: option-3
+    text: "Gold"
+  correctAnswerId: option-1
+  scriptureReference: "Numbers 10:2"
+  translation: KJV
+  explanation: "Make thee two trumpets of silver; of a whole piece shalt thou make them: that thou mayest use them for the calling of the assembly, and for the journeying of the camps."
+  review: 1

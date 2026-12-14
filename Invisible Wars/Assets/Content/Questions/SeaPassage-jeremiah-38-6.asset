@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: SeaPassage-jeremiah-38-6
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: seapassage-jeremiah-38-6
+  prompt: "What did Jeremiah sink into at the bottom of the dungeon?"
+  difficulty: 1
+  choices:
+  - id: answer0
+    text: "Mire"
+  - id: answer1
+    text: "Deep water"
+  - id: answer2
+    text: "Loose sand"
+  - id: answer3
+    text: "Gravel"
+  correctAnswerId: answer0
+  scriptureReference: "Jeremiah 38:6"
+  translation: KJV
+  explanation: "Then took they Jeremiah, and cast him into the dungeon of Malchiah the son of Hammelech, that was in the court of the prison: and they let down Jeremiah with cords. And in the dungeon there was no water, but mire: so Jeremiah sunk in the mire."
+  review: 1

@@ -1,0 +1,9 @@
+{
+  "displayName": "The Grief Bearer",
+  "portrait": "PrototypeArt/BoardFalseWitness",
+  "health": 37,
+  "taunts": [
+    "We told the same story at every well. How many witnesses can a father bear to hear?",
+    "When Israel hears what Egypt has done, his sorrow will carry him to the grave. He will never lay a hand on Joseph’s sons."
+  ]
+}

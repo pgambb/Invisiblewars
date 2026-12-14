@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-2-kings-5-12-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-2-kings-5-12-choice
+  prompt: "Which river did Naaman name alongside Pharpar?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "Abana"
+  - id: "b"
+    text: "Chebar"
+  - id: "c"
+    text: "Ulai"
+  - id: "d"
+    text: "Hiddekel"
+  correctAnswerId: "a"
+  scriptureReference: "2 Kings 5:12"
+  translation: KJV
+  explanation: "Abana. Are not Abana and Pharpar, rivers of Damascus, better than all the waters of Israel? may I not wash in them, and be clean? So he turned and went away in a rage."
+  review: 1
+  format: 0

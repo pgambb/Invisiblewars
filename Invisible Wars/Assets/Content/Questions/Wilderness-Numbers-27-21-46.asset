@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-27-21-46
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.46
+  prompt: "Before which priest was Joshua to stand for judgment by the Urim?"
+  difficulty: 3
+  choices:
+  - id: option-0
+    text: "Ithamar"
+  - id: option-1
+    text: "Eleazar"
+  - id: option-2
+    text: "Phinehas"
+  - id: option-3
+    text: "Aaron"
+  correctAnswerId: option-1
+  scriptureReference: "Numbers 27:21"
+  translation: KJV
+  explanation: "And he shall stand before Eleazar the priest, who shall ask counsel for him after the judgment of Urim before the LORD : at his word shall they go out, and at his word they shall come in, both he, and all the children of Israel with him, even all the congregation."
+  review: 1

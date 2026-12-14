@@ -1,5 +1,7 @@
 # Invisible Wars — Project Plan
 
+> **Current planning status.** The seven playable chapters and their handoffs are in the Unity project. Use this roadmap for tutorial, release and future campaign or multiplayer planning. Earlier milestone checklists and prototype decisions describe prior builds. [Outstanding work](README.md)
+
 Status: Planning
 Current phase: Phase 3 — Build the first combat encounter
 
@@ -47,6 +49,7 @@ Support abilities target the hero in single-player and may target allies in mult
   - **Noah** uses John Bacchus Dykes’s **Eternal Father, Strong to Save**, set to MELITA (1861), with low strings, horn and sparse percussion. [Hymnary score](https://hymnary.org/tune/melita_dykes)
   - **Abraham** uses Russell Kelso Carter’s **Standing on the Promises** (1886), with plucked strings and a fuller refrain. [Timeless Truths score](https://library.timelesstruths.org/music/Standing_on_the_Promises/)
   - **Jacob** uses Lowell Mason’s **Nearer, My God, to Thee**, set to BETHANY (1856), with flute and soft accompaniment. [Open Hymnal score](https://openhymnal.org/Pdf/Nearer_My_God_To_Thee-Bethany.pdf)
+  - **Joseph** uses **Great Is Thy Faithfulness**, set to William M. Runyan’s FAITHFULNESS (1923), with felt piano and low strings. [Open Hymnal score](https://openhymnal.org/Pdf/Great_Is_Thy_Faithfulness-Faithfulness_Runyan.pdf)
 - The game menu has a music-volume slider and a separate mute toggle. These preferences persist across boards and control travel, battle, and victory or defeat music. Gameplay sound effects have their own levels.
 - The die has a short rolling rattle, separate board-contact sounds at the two bounces, and a final settling sound.
 - Show the six-sided die tumbling and bouncing on the board before it settles on the rolled number. Start hero movement after the result is visible.
@@ -141,7 +144,7 @@ Built-in ImageGen briefs and assets under `Assets/Content/Resources/Story/` incl
 
 ### Fourth adventure - Jacob, The False Charge
 
-On the way to meet Esau, Jacob's household is threatened by a fallen angel trying to pass off a fictional attack as Jacob's order. The 60-space nighttime board branches through a guarded ravine or riverside pasture and reunites at a rocky ford for the boss fight. The longer branch offers the optional angel trial at Jabbok Bank. Esau and his men remain outside the encounter roster. The Genesis 33 reconciliation closes the chapter. See the [Jacob board plan](Jacob_The_False_Charge.md) for story beats, routes, encounters, and the cumulative Genesis 1-33 question pool.
+On the way to meet Esau, Jacob's household is threatened by a fallen angel trying to pass off a fictional attack as Jacob's order. The 60-space nighttime board branches through a guarded ravine or riverside pasture and reunites at a rocky ford for the boss fight. The longer branch offers the optional angel trial at Jabbok Bank. Esau and his men remain outside the encounter roster. The Genesis 33 reconciliation closes the chapter. See the [Jacob board plan](Archived/Jacob_The_False_Charge.md) for story beats, routes, encounters, and the cumulative Genesis 1-33 question pool.
 
 ### Map enemy visibility
 
@@ -151,7 +154,7 @@ Use the existing enemy sprites and connected hex paths on every board. Give enem
 
 The five-board campaign is the progression target. The current build has four playable boards. Score thresholds for levels 2, 3, and 4 are **5,500**, **14,500**, and **28,500**. These are playtest targets, with level 4 intended to be reached by board 5 on a typical successful run. Heroes gain the same amount of current HP and maximum HP when they level up. The Future Warrior gains 4 per level, the Archaeologist gains 3, the Bible Scholar gains 2, and the Minister gains 1.
 
-At level 5, the next playable map displays **Choose a Gift**. The hero previews the nine gifts and confirms one through a two-column window styled like the existing game menus. See the [gift selection flow](Gifts_of_the_Spirit.md#choosing-a-gift-on-the-map) and the [gift effects and costs](Gifts_of_the_Spirit.md#the-nine-proposals).
+At level 5, the next playable map displays **Choose a Gift**. The hero previews the nine gifts and confirms one through a two-column window styled like the existing game menus. See the [gift selection flow](Archived/Gifts_of_the_Spirit.md#choosing-a-gift-on-the-map) and the [gift effects and costs](Archived/Gifts_of_the_Spirit.md#the-nine-proposals).
 
 | Occupation | Level 3 ability | Limit |
 | --- | --- | --- |
@@ -232,7 +235,7 @@ A rest costs no Faith and can restore 1 HP and 1 Faith. Allow up to four attempt
 
 ## 6. Heroes and occupations
 
-See the [Character window implementation plan](Character_Window.md) for the Menu entry, Stats, Abilities, Equipment, Status Effects, and pause behavior.
+See the [Character window implementation plan](Archived/Character_Window.md) for the Menu entry, Stats, Abilities, Equipment, Status Effects, and pause behavior.
 
 Each occupation needs:
 
@@ -271,7 +274,7 @@ To design:
 
 ### Bible Scholar
 
-Starts with 10 HP and attacks with a crooked walking stick. Discernment (3 Faith) hides one wrong answer on the next question. Scriptural Rebuke (3 Faith) adds 2 damage on a correct answer and prevents a fresh Fear check. Its bonus rises to 3 at level 4 for the same cost. Steady Mind blocks 1 HP for 2 Faith at level 1, then 2 HP for 3 Faith at level 2. Call Fire Down unlocks at level 4 for 8 Faith. It doubles damage on a correct answer, with a 25% chance to triple it.
+Starts with 10 HP and attacks with a crooked walking stick. Discernment (3 Faith) hides one wrong answer on the next question. Scriptural Rebuke (3 Faith) adds 2 damage on a correct answer and prevents a fresh Fear check. Its bonus rises to 3 at level 4 for the same cost. Steady Mind blocks 1 HP for 2 Faith at level 1, then 2 HP for 3 Faith at level 2. Call Fire Down unlocks at level 4 for 8 Faith. It doubles damage on a correct answer, with a 25% chance to triple it. A surviving enemy cannot ready Fear abilities for the next 1d4 questions. A special already readied for the hit resolves by its usual rules. During the stun, wrong answers still trigger normal attacks. Another hit refreshes the stun only if its roll lasts longer than the turns remaining.
 
 ### Archaeologist
 
@@ -436,7 +439,7 @@ To decide:
 
 ## 10. Enemies and Fear
 
-See [Boss Abilities](Boss_Abilities.md) for the boss encounters, difficulty-based interrupts, and Burning rules. See [Normal Enemy Specials](Normal_Enemy_Specials.md) for the current regular-enemy roster, Fear effects, and animation coverage.
+See [Boss Abilities](Archived/Boss_Abilities.md) for the boss encounters, difficulty-based interrupts, and Burning rules. See [Normal Enemy Specials](Archived/Normal_Enemy_Specials.md) for the current regular-enemy roster, Fear effects, and animation coverage.
 
 ### Enemy categories
 
@@ -516,7 +519,7 @@ for visible cues and reduced-motion presentation.
 ### Established Fear timing
 
 - A successful activation roll readies a special for that enemy. A rising sound and purple aura announce the charge. Readying it spends no Fear.
-- A correct answer cancels an ordinary readied special without spending Fear. A telegraphed attack or heal can be reduced or interrupted. A readied guard only spends Fear when it absorbs damage. Later questions run a fresh activation check.
+- A correct answer at the required tier cancels a readied offensive special without spending Fear. See the [dice and Fear rules](Archived/Dice_and_Fear_Proposals.md) for the Medium floor and partial counters. A readied guard only spends Fear when it absorbs damage. Later questions run a fresh activation check.
 - A wrong answer or timeout triggers a readied offensive special or heal and spends its Fear cost if it takes effect. A cloak that prevents the move leaves the enemy's Fear unspent. A timeout follows the same damage, defense, and Fear rules as a wrong answer.
 - Apply any immediate damage modifier before offering a reactive defense. The miss triggers the special even when a defense absorbs the resulting damage. Effects that change a timer, choice order, or difficulty apply to a later question because the miss that paid for them has already resolved.
 
@@ -548,12 +551,12 @@ Keep each type's current HP at level 1. Add 2 HP per level above 1 as a first ba
 
 1. Give each enemy its standard attack and one randomly selected special from its type's list. A standard hit still uses the question's 1–4 HP damage, based on difficulty.
 2. Before each attack question, after the hero commits or saves Faith, check the equipped special if it is affordable and has neither been readied nor used. The chance is the level's base chance plus its bonus for each Faith committed this turn, plus 3 percentage points per current shared Fear, capped at 85%. For example, a level 2 foe facing a 2-Faith attack rolls at 29% before the map bonus.
-3. Announce a readied special by name and show its cost. A failed activation check can be retried next turn. A correct answer clears the readied special without spending Fear and a later question can roll again.
+3. Announce a readied special by name and show its cost. A failed activation check can be retried next turn. A correct answer at the announced counter tier clears the special without spending Fear. Later questions get a fresh activation roll.
 4. On a wrong answer or timeout, spend local Fear first and cover the rest from the map pool. Spending shared Fear lowers the activation bonus for future checks. Credit any Fear from the current hit after paying for the special. A special can fire once per encounter.
 
 ### Approved enemy special moves
 
-The [regular enemy reference](Normal_Enemy_Specials.md) documents the current timing for counters, guards, and other Fear moves. A queued effect applies only within that fight. Show its name at the affected choice or timer. If a move would restrict the next question, preserve at least one difficulty with unused questions. A scramble rearranges the choices while preserving their answer IDs and the correct answer.
+The [regular enemy reference](Archived/Normal_Enemy_Specials.md) documents the current timing for counters, guards, and other Fear moves. A queued effect applies only within that fight. Show its name at the affected choice or timer. If a move would restrict the next question, preserve at least one difficulty with unused questions. A scramble rearranges the choices while preserving their answer IDs and the correct answer.
 
 #### Warrior
 
@@ -588,12 +591,12 @@ The [regular enemy reference](Normal_Enemy_Specials.md) documents the current ti
 |---|---:|---|
 | Intimidation | 1 | Shorten the next question's timer by 2 seconds. |
 | Cheap Shot | 2 | Add 1 HP to the current hit, or 2 HP if the hero committed Faith to that attack. |
-| Shakedown | 2 | Take up to 1 uncommitted Faith from the hero's remaining balance. |
+| Shakedown | 2 | Take up to 2 uncommitted Faith in place of the normal HP hit. Medium or higher interrupts it. |
 | Ambush | 3 | Add 1 HP to the current hit and shorten the next question's timer by 2 seconds. |
 
 #### Fallen Angel
 
-The Fallen Angel starts at 24 HP, above the level 4 Warrior's 18 HP, and starts with 5 local Fear under the Jacob playtest's board-based boss scaling. Its activation chance is 30%, plus 5 percentage points per committed Faith, the current map bonus, and up to 35 percentage points scaled to the share of its maximum HP it has lost. The final chance is capped at 85%. Dark Guard pays its cost when it absorbs damage. Dread Blade, Renewal, and Dread Cry round out the current loadout. The [boss reference](Boss_Abilities.md) records current effects and costs.
+The Fallen Angel starts at 24 HP, above the level 4 Warrior's 18 HP, and starts with 5 local Fear under the Jacob playtest's board-based boss scaling. Its activation chance is 30%, plus 5 percentage points per committed Faith, the current map bonus, and up to 35 percentage points scaled to the share of its maximum HP it has lost. The final chance is capped at 85%. Dark Guard pays its cost when it absorbs damage. Dread Blade, Renewal, and Dread Cry round out the current loadout. The [boss reference](Archived/Boss_Abilities.md) records current effects and costs.
 
 | Special | Fear cost | Proposed effect |
 |---|---:|---|
@@ -662,7 +665,7 @@ Some cards are fictional keepsakes inspired by the passages below, including pas
 | Hedge of Protection | Fictional prayer inspired by Job 1:10 | Absorb 1 HP on the next wrong answer or timeout. The prayer stays active after a correct answer. |
 | Safe Passage | Fictional item | Skip a regular encounter. The final boss always fights. |
 | Lamp Oil | Fictional item | Add 3 seconds to the next combat question. |
-| Traveler's Cloak | Fictional item | Spend 4 Faith to remove one random active harmful status. The cloak stays in inventory for reuse. See the [cloak redesign](Boss_Abilities.md#travelers-cloak-redesign). |
+| Traveler's Cloak | Fictional item | Spend 4 Faith to remove one random active harmful status. The cloak stays in inventory for reuse. See the [cloak redesign](Archived/Boss_Abilities.md#travelers-cloak-redesign). |
 
 ### Enemy moves that apply conditions
 
@@ -975,7 +978,7 @@ Tasks:
 - Test all occupations and failure conditions.
 - Test saves and updates.
 - Fix defects.
-- Test and package the standalone Windows build and write launch instructions.
+- The [Windows quick start](../Invisible%20Wars/WINDOWS-START.txt) ships in the standalone ZIP. Verify a new player can extract, launch and begin without assistance.
 
 Complete when:
 
@@ -992,6 +995,8 @@ Tasks:
 - Extend progression without invalidating older saves.
 
 Plan this phase after version 1 is stable.
+
+The proposed chapter after Joseph is [Moses — Through the Sea](Archived/Moses_Through_The_Sea.md), covering the departure from Egypt, the pillar of cloud and fire, and the Red Sea crossing.
 
 ### Phase 10 — Add LAN multiplayer
 

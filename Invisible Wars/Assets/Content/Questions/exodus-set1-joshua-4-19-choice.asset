@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-joshua-4-19-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-joshua-4-19-choice
+  prompt: "On which day of the first month did Israel come up from the Jordan?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "The tenth"
+  - id: "b"
+    text: "The seventh"
+  - id: "c"
+    text: "The fourteenth"
+  - id: "d"
+    text: "The twenty-first"
+  correctAnswerId: "a"
+  scriptureReference: "Joshua 4:19"
+  translation: KJV
+  explanation: "The tenth. And the people came up out of Jordan on the tenth day of the first month, and encamped in Gilgal, in the east border of Jericho."
+  review: 1
+  format: 0

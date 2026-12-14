@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Joseph-genesis-47-9
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'joseph.genesis-47-9'
+  prompt: 'How old did Jacob tell Pharaoh he was?'
+  difficulty: 2
+  choices:
+  - id: '130-years'
+    text: '130 years'
+  - id: '110-years'
+    text: '110 years'
+  - id: '137-years'
+    text: '137 years'
+  - id: '147-years'
+    text: '147 years'
+  correctAnswerId: '130-years'
+  scriptureReference: 'Genesis 47:9'
+  translation: KJV
+  explanation: 'Jacob said the years of his pilgrimage were 130.'
+  review: 1

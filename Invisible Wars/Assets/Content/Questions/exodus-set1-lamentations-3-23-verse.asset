@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-lamentations-3-23-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-lamentations-3-23-verse
+  prompt: "They are new every [1]: [2] is thy [3]."
+  difficulty: 3
+  choices:
+  - id: "morning"
+    text: "morning"
+  - id: "great"
+    text: "great"
+  - id: "faithfulness"
+    text: "faithfulness"
+  - id: "fresh"
+    text: "fresh"
+  - id: "evening"
+    text: "evening"
+  correctAnswerId: ""
+  scriptureReference: "Lamentations 3:23"
+  translation: KJV
+  explanation: "They are new every morning: great is thy faithfulness."
+  review: 1
+  format: 2
+  wordOrder:
+  - "morning"
+  - "great"
+  - "faithfulness"

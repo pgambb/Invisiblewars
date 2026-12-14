@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: CrossingReserve-psalm-23-1
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: crossingreserve-psalm-23-1
+  prompt: 'What does David call the Lord in the opening verse?'
+  difficulty: 0
+  choices:
+  - id: answer0
+    text: 'My shepherd'
+  - id: answer1
+    text: 'My gardener'
+  - id: answer2
+    text: 'My watchman'
+  - id: answer3
+    text: 'My messenger'
+  correctAnswerId: answer0
+  scriptureReference: 'Psalm 23:1'
+  translation: KJV
+  explanation: 'My shepherd is the answer given in Psalm 23:1.'
+  review: 1

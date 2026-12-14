@@ -113,7 +113,8 @@ namespace InvisibleWars
                             (y >= 1 && y <= 5 && Mathf.Abs(x - 6) == y - 1) || (x == 6 && y is 5 or 6 or 7 or 8),
                         "strike" => (x >= 4 && x <= 10 && y >= 4 && y <= 10 && Mathf.Abs(x - y) <= 1) ||
                             (x >= 2 && x <= 6 && y >= 2 && y <= 6 && (x + y == 8 || x == y)),
-                        _ => Mathf.Abs(x - 6) + Mathf.Abs(y - 6) == 5 || x == 6 && y == 6
+                        "faith" => Mathf.Abs(x - 6) + Mathf.Abs(y - 6) == 5 || x == 6 && y == 6,
+                        _ => CombatIcons.Pixel(name, x, y)
                     };
                     t.SetPixel(x, y, mark ? Color.white : Color.clear);
                 }

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: CrossingReserve-acts-9-11
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: crossingreserve-acts-9-11
+  prompt: 'What was the street called where Ananias was sent?'
+  difficulty: 3
+  choices:
+  - id: answer0
+    text: 'Straight'
+  - id: answer1
+    text: 'Broad'
+  - id: answer2
+    text: 'Royal'
+  - id: answer3
+    text: 'East'
+  correctAnswerId: answer0
+  scriptureReference: 'Acts 9:11'
+  translation: KJV
+  explanation: 'Straight is the answer given in Acts 9:11.'
+  review: 1

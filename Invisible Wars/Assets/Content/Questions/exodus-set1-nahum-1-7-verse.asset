@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-nahum-1-7-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-nahum-1-7-verse
+  prompt: "The LORD is good, a [1] [2] in the day of trouble; and he knoweth them that [3] in him."
+  difficulty: 3
+  choices:
+  - id: "strong"
+    text: "strong"
+  - id: "hold"
+    text: "hold"
+  - id: "trust"
+    text: "trust"
+  - id: "great"
+    text: "great"
+  - id: "sure"
+    text: "sure"
+  correctAnswerId: ""
+  scriptureReference: "Nahum 1:7"
+  translation: KJV
+  explanation: "The LORD is good, a strong hold in the day of trouble; and he knoweth them that trust in him."
+  review: 1
+  format: 2
+  wordOrder:
+  - "strong"
+  - "hold"
+  - "trust"

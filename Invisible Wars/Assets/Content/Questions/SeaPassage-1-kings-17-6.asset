@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: SeaPassage-1-kings-17-6
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: seapassage-1-kings-17-6
+  prompt: "How often did ravens bring Elijah food at the brook?"
+  difficulty: 1
+  choices:
+  - id: answer0
+    text: "Morning and evening"
+  - id: answer1
+    text: "At noon only"
+  - id: answer2
+    text: "Every third morning"
+  - id: answer3
+    text: "Once each Sabbath"
+  correctAnswerId: answer0
+  scriptureReference: "1 Kings 17:6"
+  translation: KJV
+  explanation: "And the ravens brought him bread and flesh in the morning, and bread and flesh in the evening; and he drank of the brook."
+  review: 1

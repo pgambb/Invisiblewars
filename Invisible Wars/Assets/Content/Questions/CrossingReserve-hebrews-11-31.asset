@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: CrossingReserve-hebrews-11-31
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: crossingreserve-hebrews-11-31
+  prompt: 'Who received the spies with peace?'
+  difficulty: 2
+  choices:
+  - id: answer0
+    text: 'Rahab'
+  - id: answer1
+    text: 'Ruth'
+  - id: answer2
+    text: 'Rachel'
+  - id: answer3
+    text: 'Rebekah'
+  correctAnswerId: answer0
+  scriptureReference: 'Hebrews 11:31'
+  translation: KJV
+  explanation: 'Rahab is the answer given in Hebrews 11:31.'
+  review: 1

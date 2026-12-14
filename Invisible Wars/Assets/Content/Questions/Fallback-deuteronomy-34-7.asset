@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-deuteronomy-34-7
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.deuteronomy-34-7'
+  prompt: 'How old was Moses when he died?'
+  difficulty: 1
+  choices:
+  - id: '120-years'
+    text: '120 years'
+  - id: '80-years'
+    text: '80 years'
+  - id: '110-years'
+    text: '110 years'
+  - id: '130-years'
+    text: '130 years'
+  correctAnswerId: '120-years'
+  scriptureReference: 'Deuteronomy 34:7'
+  translation: KJV
+  explanation: 'Deuteronomy records that Moses was 120 years old.'
+  review: 1

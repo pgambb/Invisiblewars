@@ -83,6 +83,8 @@ namespace InvisibleWars
                     CancelReset();
                 else if (MenuIsOpen)
                     CloseExitMenu();
+                else if (AdvancementOpen)
+                    BackAdvancement();
                 else if (merchantPanel != null && merchantPanel.activeSelf)
                     CloseMerchant();
                 else if (fieldActionPanel != null && fieldActionPanel.activeSelf)
@@ -166,6 +168,7 @@ namespace InvisibleWars
 
         private void OpenExitMenu()
         {
+            CancelHeldRoll();
             if (MenuIsOpen)
                 return;
             bool atTitle = occupationBackdrop != null && occupationBackdrop.activeSelf;
@@ -173,8 +176,9 @@ namespace InvisibleWars
                 : "Loading a save resumes at the last saved board start.";
             titleButton.gameObject.SetActive(!atTitle);
             characterButton.gameObject.SetActive(!atTitle && run != null);
-            bool resetAvailable = !atTitle && !ItemRollInProgress && ((boardPanel.activeInHierarchy && !moving && battle == null && innStay == null) ||
-                (battlePanel != null && battlePanel.activeInHierarchy && (battle?.IsFinished == true || NeedsQuestions)));
+            bool resetAvailable = !atTitle && (chapter == BoardChapter.Wilderness ||
+                !ItemRollInProgress && ((boardPanel.activeInHierarchy && !moving && battle == null && innStay == null) ||
+                (battlePanel != null && battlePanel.activeInHierarchy && (battle?.IsFinished == true || NeedsQuestions))));
             menuResetButton.gameObject.SetActive(resetAvailable);
             menuOptions.SetActive(true);
             resetConfirmation.SetActive(false);
@@ -232,6 +236,19 @@ namespace InvisibleWars
         private void ConfirmBoardReset()
         {
             CloseExitMenu();
+            if (chapter == BoardChapter.Wilderness)
+            {
+                // A fresh scene also cancels any pending fork, battle, or terrain question.
+                nextChapterEntry = chapterEntry;
+                if (nextChapterEntry != null)
+                {
+                    nextChapterEntry.Prayer = prayer;
+                    nextChapterEntry.EncounterSeed = encounterSeed;
+                }
+                resumeCheckpoint = true;
+                SceneManager.LoadScene(ChapterScene(chapter));
+                return;
+            }
             ResetBoard();
             EventSystem.current?.SetSelectedGameObject(rollButton.gameObject);
         }

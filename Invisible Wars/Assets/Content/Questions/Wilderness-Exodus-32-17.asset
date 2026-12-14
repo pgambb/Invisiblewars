@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Exodus-32-17
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.26
+  prompt: "Who first described the noise from the camp to Moses as the sound of war?"
+  difficulty: 2
+  choices:
+  - id: option-0
+    text: "Eleazar"
+  - id: option-1
+    text: "Aaron"
+  - id: option-2
+    text: "Joshua"
+  - id: option-3
+    text: "Caleb"
+  correctAnswerId: option-2
+  scriptureReference: "Exodus 32:17"
+  translation: KJV
+  explanation: "And when Joshua heard the noise of the people as they shouted, he said unto Moses, There is a noise of war in the camp."
+  review: 1

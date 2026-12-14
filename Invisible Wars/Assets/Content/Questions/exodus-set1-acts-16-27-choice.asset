@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-acts-16-27-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-acts-16-27-choice
+  prompt: "What did the keeper of the prison draw when he thought the prisoners had fled?"
+  difficulty: 2
+  choices:
+  - id: "a"
+    text: "His sword"
+  - id: "b"
+    text: "His bow"
+  - id: "c"
+    text: "His staff"
+  - id: "d"
+    text: "His net"
+  correctAnswerId: "a"
+  scriptureReference: "Acts 16:27"
+  translation: KJV
+  explanation: "His sword. And the keeper of the prison awaking out of his sleep, and seeing the prison doors open, he drew out his sword, and would have killed himself, supposing that the prisoners had been fled."
+  review: 1
+  format: 0

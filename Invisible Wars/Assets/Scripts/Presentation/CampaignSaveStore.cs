@@ -8,7 +8,8 @@ namespace InvisibleWars
     [Serializable]
     internal sealed class CampaignCheckpoint
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 8;
+        public PrayerProgress prayer;
         public int version;
         public string id;
         public string name;
@@ -17,6 +18,7 @@ namespace InvisibleWars
         public int health;
         public int faith;
         public int faithBlessing;
+        public string[] leadershipVictories;
         public bool hipInjury;
         public int score;
         public bool expandedPouch;
@@ -29,12 +31,16 @@ namespace InvisibleWars
         public int weaponUpgrade;
         public int armorUpgrade;
         public int lastUpgradeLevel;
+        public int firstAdvancedSkill;
+        public int spiritGift;
+        public JosephDialogueProgress josephDialogue;
 
         [Serializable]
         internal sealed class ItemStack
         {
             public string item;
             public int count;
+            public bool backpack;
         }
 
         public bool TryRead(out BoardChapter board, out HeroOccupation hero, out TreasureInventory items)
@@ -43,15 +49,25 @@ namespace InvisibleWars
             bool validBoard = TryNamedValue(chapter, out board);
             bool validHero = TryNamedValue(occupation, out hero);
             int heroLevel = HeroOccupations.LevelForScore(score);
+            items.Configure(heroLevel,hero);
             if (version is < 1 or > CurrentVersion || !validBoard || !validHero ||
                 !Guid.TryParseExact(id, "N", out _) || string.IsNullOrWhiteSpace(name) ||
                 name.Length > CampaignSaveStore.MaxNameLength || faith < 0 || score < 0 ||
                 health <= 0 || health > HeroOccupations.MaxHealth(hero, heroLevel) - (hipInjury ? 2 : 0) ||
                 faithBlessing is < 0 or > 6 || hipInjury != (faithBlessing > 0) ||
-                faith > HeroOccupations.MaxFaith(hero, heroLevel) + faithBlessing ||
+                (leadershipVictories?.Length ?? 0) > (hero == HeroOccupation.ProdigalSon ? 3 : 0) ||
+                (leadershipVictories != null && (Array.Exists(leadershipVictories, string.IsNullOrWhiteSpace) ||
+                    new HashSet<string>(leadershipVictories).Count != leadershipVictories.Length)) ||
+                faith > HeroOccupations.MaxFaith(hero, heroLevel) + faithBlessing + (leadershipVictories?.Length ?? 0) ||
                 !new HeroGear(weaponUpgrade, armorUpgrade, lastUpgradeLevel).IsValid(heroLevel) || !lootProgress.IsValid ||
-                inventory == null || inventory.Length > TreasureInventory.ExpandedMaxUnique + TreasureInventory.MaxTreasures || usedQuestions == null ||
+                inventory == null || inventory.Length > 12 || usedQuestions == null ||
                 Array.Exists(usedQuestions, string.IsNullOrWhiteSpace))
+                return false;
+
+            var skills = AdvancedSkills.For(hero);
+            if (firstAdvancedSkill != 0 && (heroLevel < 2 ||
+                firstAdvancedSkill != (int)skills.First && firstAdvancedSkill != (int)skills.Second) ||
+                spiritGift != 0 && (heroLevel < 5 || !Enum.IsDefined(typeof(SpiritGift), spiritGift)))
                 return false;
 
             if (expandedPouch)
@@ -61,7 +77,7 @@ namespace InvisibleWars
             foreach (var stack in inventory)
             {
                 if (stack == null || !TryNamedValue(stack.item, out Treasure item) ||
-                    !items.TryRestoreStack(item, stack.count))
+                    !items.TryRestoreStack(item, stack.count, stack.backpack))
                     return false;
             }
             return true;
@@ -132,6 +148,32 @@ namespace InvisibleWars
             {
                 File.Delete(temporary);
             }
+        }
+
+        internal void UpdatePrayer(string id, BoardChapter chapter, PrayerProgress progress)
+        {
+            if (!Guid.TryParseExact(id, "N", out _)) return;
+            string path = Path.Combine(directory, id + ".json");
+            if (!File.Exists(path)) return;
+            var checkpoint = JsonUtility.FromJson<CampaignCheckpoint>(File.ReadAllText(path));
+            if (checkpoint == null || checkpoint.id != id || checkpoint.chapter != chapter.ToString()) return;
+            checkpoint.prayer = progress;
+            Write(checkpoint);
+        }
+
+        internal void UpdateJosephDialogue(string id, JosephDialogueProgress progress)
+        {
+            if (!Guid.TryParseExact(id, "N", out _))
+                throw new ArgumentException("Invalid campaign save ID.", nameof(id));
+            string path = Path.Combine(directory, id + ".json");
+            if (!File.Exists(path))
+                return;
+            var checkpoint = JsonUtility.FromJson<CampaignCheckpoint>(File.ReadAllText(path));
+            if (checkpoint == null || checkpoint.id != id || checkpoint.chapter != nameof(BoardChapter.Joseph))
+                return;
+            checkpoint.josephDialogue = progress;
+            checkpoint.version = CampaignCheckpoint.CurrentVersion;
+            Write(checkpoint);
         }
     }
 }

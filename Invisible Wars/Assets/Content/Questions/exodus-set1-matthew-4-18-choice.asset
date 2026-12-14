@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-matthew-4-18-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-matthew-4-18-choice
+  prompt: "What were Peter and Andrew casting into the sea when Jesus saw them?"
+  difficulty: 1
+  choices:
+  - id: "a"
+    text: "A net"
+  - id: "b"
+    text: "An anchor"
+  - id: "c"
+    text: "A rope"
+  - id: "d"
+    text: "A basket"
+  correctAnswerId: "a"
+  scriptureReference: "Matthew 4:18"
+  translation: KJV
+  explanation: "A net. And Jesus, walking by the sea of Galilee, saw two brethren, Simon called Peter, and Andrew his brother, casting a net into the sea: for they were fishers."
+  review: 1
+  format: 0

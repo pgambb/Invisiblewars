@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-1-kings-17-8-10
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.1-kings-17-8-10'
+  prompt: 'In which place did Elijah meet the widow gathering sticks?'
+  difficulty: 2
+  choices:
+  - id: 'zarephath'
+    text: 'Zarephath'
+  - id: 'gilgal'
+    text: 'Gilgal'
+  - id: 'bethel'
+    text: 'Bethel'
+  - id: 'samaria'
+    text: 'Samaria'
+  correctAnswerId: 'zarephath'
+  scriptureReference: '1 Kings 17:8-10'
+  translation: KJV
+  explanation: 'The Lord directed Elijah to Zarephath, where he met the widow at the gate.'
+  review: 1

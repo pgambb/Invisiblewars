@@ -1,103 +1,255 @@
-﻿using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace InvisibleWars
 {
-    internal sealed class BoardPathTiles : MonoBehaviour
+    public sealed class BoardPathTiles : MonoBehaviour
     {
-        private const int TextureSize = 128;
-        private Texture2D outline;
-        private Sprite tileSprite;
+        [SerializeField, Range(.45f, .78f)] private float hexWidth = .74f;
+        [SerializeField, Range(.11f, .22f)] private float trailWidth = .17f;
+        [SerializeField] private Color stone = new Color32(177, 148, 104, 255);
+        [SerializeField] private Color earth = new Color32(119, 91, 58, 232);
 
-        public void Initialize(Transform[] spaces, BoardChapter chapter)
+        private readonly List<Object> assets = new();
+        private readonly Dictionary<(BoardSpace From, BoardSpace To), SpriteRenderer> trails = new();
+        private SpriteRenderer[] tiles;
+        private Sprite[] styles;
+        private Sprite strip;
+        private bool[] completed;
+        private int[] arrivals;
+        private BoardChapter chapter;
+        private BoardSpace position;
+        private bool choosing;
+        private int highlighted = -1;
+
+        public void Initialize(Transform[] spaces, BoardChapter board)
         {
-            outline = CreateOutline();
-            tileSprite = Sprite.Create(outline, new Rect(0, 0, TextureSize, TextureSize),
-                new Vector2(0.5f, 0.5f), TextureSize);
-
-            var radii = new float[spaces.Length];
+            chapter = board;
+            if (board == BoardChapter.Moses)
+                hexWidth = .56f;
+            completed = new bool[spaces.Length];
+            arrivals = new int[spaces.Length];
+            tiles = new SpriteRenderer[spaces.Length];
+            styles = new[]
+            {
+                MakeHex(stone, 105, 0), MakeHex(new Color32(132, 110, 79, 255), 128, 1),
+                MakeHex(new Color32(224, 192, 128, 255), 138, 0),
+                MakeHex(new Color32(255, 221, 145, 255), 155, 0),
+                MakeHex(new Color32(201, 139, 112, 255), 156, 2),
+                MakeHex(new Color32(255, 224, 150, 255), 159, 3)
+            };
+            strip = MakeSprite("Trail shading", 32, (x, y) =>
+            {
+                float distance = Mathf.Abs(y - .5f) * 2f;
+                float shade = distance < .57f ? 1f : distance < .81f ? .30f : .20f;
+                float grain = Mathf.Repeat(x * 213f + y * 127f, .1f);
+                return new Color(shade - grain, shade - grain, shade * .94f - grain,
+                    Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(.80f, 1f, distance)));
+            });
             for (int i = 0; i < spaces.Length; i++)
             {
-                Transform space = spaces[i];
-                var marker = space.GetComponent<SpriteRenderer>();
-                if (marker != null)
+                var space = spaces[i];
+                if (space.TryGetComponent(out SpriteRenderer marker))
                     marker.enabled = false;
-                var edge = space.parent.Find(space.name + " Edge");
-                if (edge != null)
-                    edge.gameObject.SetActive(false);
-
-                float clearance = float.PositiveInfinity;
-                for (int other = 0; other < spaces.Length; other++)
-                {
-                    if (i != other)
-                        clearance = Mathf.Min(clearance, Vector2.Distance(space.localPosition, spaces[other].localPosition));
-                }
-                radii[i] = Mathf.Min(0.40f, clearance * 0.51f);
-                var tile = new GameObject(space.name + " Path Hex", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
-                tile.transform.SetParent(space.parent, false);
-                tile.transform.localPosition = space.localPosition;
-                tile.transform.localScale = Vector3.one * (radii[i] * 2f);
-                tile.sprite = tileSprite;
-                tile.sortingOrder = 2;
+                DisableLegacy(space.parent, space.name + " Edge");
+                var point = transform.InverseTransformPoint(space.position);
+                tiles[i] = AddSprite(space.name + " Path Hex", styles[0], point, 2);
+                tiles[i].transform.localScale = Vector3.one * hexWidth;
             }
-
             for (int i = 0; i < spaces.Length; i++)
             {
-                foreach (var exit in BoardRun.Exits((BoardSpace)i, chapter))
+                var from = (BoardSpace)i;
+                foreach (var to in BoardRun.Exits(from, chapter))
                 {
-                    int destination = (int)exit;
-                    string name = $"{spaces[i].name} to {spaces[destination].name}";
-                    var center = spaces[i].parent.Find(name);
-                    if (center != null)
-                        center.gameObject.SetActive(false);
-                    var edge = spaces[i].parent.Find(name + " edge");
-                    if (edge == null || !edge.TryGetComponent(out SpriteRenderer link))
-                        continue;
+                    var a = spaces[i];
+                    var b = spaces[(int)to];
+                    string name = $"{a.name} to {b.name}";
+                    DisableLegacy(a.parent, name);
+                    DisableLegacy(a.parent, name + " edge");
+                    Vector2 start = transform.InverseTransformPoint(a.position);
+                    Vector2 end = transform.InverseTransformPoint(b.position);
+                    trails.Add((from, to), AddTrail(name + " Trail", start, end, trailWidth, earth, 0));
+                    arrivals[(int)to]++;
+                    if (IsCrossing(chapter, from, to))
+                        AddCrossing(start, end);
+                }
+            }
+            RenderTiles();
+        }
 
-                    Vector3 start = spaces[i].localPosition;
-                    Vector3 end = spaces[destination].localPosition;
-                    Vector3 direction = (end - start).normalized;
-                    Vector3 visibleStart = start + direction * radii[i] * 0.87f;
-                    Vector3 visibleEnd = end - direction * radii[destination] * 0.87f;
-                    edge.localPosition = (visibleStart + visibleEnd) * 0.5f;
-                    edge.localScale = new Vector3(Mathf.Max(0f, Vector3.Dot(visibleEnd - visibleStart, direction)), 0.034f, 1f);
-                    link.color = new Color32(24, 23, 20, 178);
+        internal void SetSeaRoute(bool opened)
+        {
+            if (chapter != BoardChapter.Moses) return;
+            for (int i = 0; i < tiles.Length; i++)
+                if (ExodusRoute.BeyondShore((BoardSpace)i))
+                    tiles[i].gameObject.SetActive(opened);
+            foreach (var (edge, trail) in trails)
+                if (ExodusRoute.BeyondShore(edge.To))
+                    trail.gameObject.SetActive(opened);
+        }
+
+        public void ResetRoute()
+        {
+            System.Array.Clear(completed, 0, completed.Length);
+            position = BoardSpace.Start;
+            choosing = false;
+            highlighted = -1;
+            RenderTiles();
+        }
+
+        public void SetRoute(BoardSpace current, bool choose, int focus)
+        {
+            if (position == current && choosing == choose && highlighted == focus)
+                return;
+            if (position != current)
+                completed[(int)position] = true;
+            position = current;
+            choosing = choose;
+            highlighted = focus;
+            RenderTiles();
+        }
+
+        public bool Contains(BoardSpace space, Vector2 world)
+        {
+            Vector2 point = (world - (Vector2)tiles[(int)space].transform.position) / hexWidth;
+            return HexInset(point.x, point.y) >= 0;
+        }
+
+        private void RenderTiles()
+        {
+            for (int i = 0; i < tiles.Length; i++)
+                tiles[i].sprite = styles[i == (int)position ? 5 : i == (int)BoardSpace.Boss ? 4 : completed[i] ? 1 : 0];
+            foreach (var trail in trails.Values)
+                trail.color = earth;
+            if (!choosing)
+                return;
+
+            var branches = BoardRun.Exits(position, chapter);
+            for (int i = 0; i < branches.Count; i++)
+            {
+                bool focused = i == highlighted;
+                BoardSpace from = position, to = branches[i];
+                if (to != BoardSpace.Boss)
+                    tiles[(int)to].sprite = styles[focused ? 3 : 2];
+                while (trails.TryGetValue((from, to), out var line))
+                {
+                    line.color = focused ? new Color32(238, 194, 109, 255) : new Color32(188, 151, 94, 246);
+                    var exits = BoardRun.Exits(to, chapter);
+                    if (exits.Count != 1 || arrivals[(int)to] > 1)
+                        break;
+                    from = to;
+                    to = exits[0];
                 }
             }
         }
 
-        private static Texture2D CreateOutline()
+        private static void DisableLegacy(Transform parent, string name)
         {
-            var texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, false)
+            var legacy = parent.Find(name);
+            if (legacy != null)
+                legacy.gameObject.SetActive(false);
+        }
+
+        private static bool IsCrossing(BoardChapter board, BoardSpace from, BoardSpace to) => board switch
+        {
+            BoardChapter.Genesis => from == BoardSpace.CreekBank && to == BoardSpace.CreekBridge,
+            BoardChapter.Noah => from == BoardSpace.CreekBank && to == BoardSpace.CreekBridge ||
+                                 from == BoardSpace.Reeds && to == BoardSpace.BrokenCrossing,
+            BoardChapter.Jacob => from == BoardSpace.TravelersTent && to == BoardSpace.TimberRuts ||
+                                  from == BoardSpace.HighTrail && to == BoardSpace.MossRock ||
+                                  from == BoardSpace.MossRock && to == BoardSpace.SupportBeams ||
+                                  from == BoardSpace.SupportBeams && to == BoardSpace.LimestoneGate ||
+                                  from == BoardSpace.LimestoneGate && to == BoardSpace.WadiShelf,
+            _ => false
+        };
+
+        private void AddCrossing(Vector2 start, Vector2 end)
+        {
+            AddTrail("Ford decking", Vector2.Lerp(start, end, .12f), Vector2.Lerp(start, end, .88f),
+                trailWidth * 1.48f, new Color32(139, 123, 99, 255), 0);
+            Vector2 direction = (end - start).normalized;
+            var normal = new Vector2(-direction.y, direction.x) * trailWidth * .65f;
+            for (int i = 0; i < 4; i++)
             {
-                name = "Terrain Path Hex",
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
-            };
-            var pixels = new Color32[TextureSize * TextureSize];
-            const float radius = 0.48f;
-            const float slope = 0.8660254f;
-            for (int y = 0; y < TextureSize; y++)
-            {
-                float py = Mathf.Abs((y + 0.5f) / TextureSize - 0.5f);
-                for (int x = 0; x < TextureSize; x++)
-                {
-                    float px = Mathf.Abs((x + 0.5f) / TextureSize - 0.5f);
-                    float inside = radius * slope - Mathf.Max(py, slope * px + 0.5f * py);
-                    float outer = Mathf.SmoothStep(0f, 1f, (inside + 0.006f) / 0.013f);
-                    float inner = Mathf.SmoothStep(0f, 1f, (inside - 0.034f) / 0.014f);
-                    byte alpha = (byte)Mathf.RoundToInt(255 * outer * (1f - inner));
-                    pixels[y * TextureSize + x] = new Color32(20, 18, 15, alpha);
-                }
+                var center = Vector2.Lerp(start, end, .29f + .14f * i);
+                AddTrail("Ford stepping stone", center - normal, center + normal, .10f,
+                    new Color32(185, 174, 151, 255), 1);
             }
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            return texture;
+        }
+
+        private SpriteRenderer AddTrail(string label, Vector2 start, Vector2 end, float width, Color color, int order)
+        {
+            var sprite = AddSprite(label, strip, (start + end) * .5f, order);
+            Vector2 delta = end - start;
+            sprite.transform.localScale = new Vector3(delta.magnitude, width, 1f);
+            sprite.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+            sprite.color = color;
+            return sprite;
+        }
+
+        private SpriteRenderer AddSprite(string label, Sprite sprite, Vector2 point, int order)
+        {
+            var renderer = new GameObject(label).AddComponent<SpriteRenderer>();
+            renderer.transform.SetParent(transform, false);
+            renderer.transform.localPosition = point;
+            renderer.sprite = sprite;
+            renderer.sortingOrder = order;
+            return renderer;
+        }
+
+        private static float HexInset(float x, float y)
+        {
+            const float slope = .8660254f;
+            return .48f * slope - Mathf.Max(Mathf.Abs(y), slope * Mathf.Abs(x) + .5f * Mathf.Abs(y));
+        }
+
+        private Sprite MakeHex(Color border, byte fillAlpha, int mark)
+        {
+            return MakeSprite("Board hex", 128, (x, y) =>
+            {
+                float px = x - .5f, py = y - .5f;
+                float inset = HexInset(px, py);
+                if (inset < -.006f)
+                    return Color.clear;
+                if (inset < .032f)
+                    return new Color(.14f, .10f, .075f, Mathf.SmoothStep(0, 1, (inset + .006f) / .012f));
+                if (inset < .067f || mark == 2 && inset > .087f && inset < .111f)
+                    return border;
+                if (inset < .080f)
+                    return new Color32(35, 26, 19, 255);
+            if (mark == 1 && Mathf.Abs(px) + Mathf.Abs(py + .24f) < .051f ||
+                    mark == 2 && Mathf.Abs(px) + Mathf.Abs(py + .21f) < .064f ||
+                    mark == 3 && Mathf.Abs(px) < .09f && Mathf.Abs(py + .265f + .50f * Mathf.Abs(px)) < .029f)
+                    return border;
+                byte grain = (byte)(Mathf.Repeat(x * 391f + y * 613f, 12f));
+                return new Color32((byte)(63 + grain), (byte)(46 + grain), (byte)(32 + grain), fillAlpha);
+            });
+        }
+
+        private Sprite MakeSprite(string label, int size, System.Func<float, float, Color> pixel)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = label, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                    pixels[y * size + x] = pixel((x + .5f) / size, (y + .5f) / size);
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * .5f, size,
+                0, SpriteMeshType.FullRect);
+            assets.Add(sprite);
+            assets.Add(tex);
+            return sprite;
         }
 
         private void OnDestroy()
         {
-            Destroy(tileSprite);
-            Destroy(outline);
+            foreach (var asset in assets)
+                Destroy(asset);
         }
     }
 }
+

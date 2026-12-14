@@ -1,0 +1,11 @@
+{
+  "displayName": "Egyptian Guard",
+  "portrait": "Story/MosesGuard",
+  "health": 12,
+  "taunts": [
+    "Turn back. Pharaoh will receive you."
+  ],
+  "thanks": [
+    "The voice that drove me is gone. The people are heading for the shore."
+  ]
+}

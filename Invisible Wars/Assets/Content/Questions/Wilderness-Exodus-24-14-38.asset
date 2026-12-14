@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Exodus-24-14-38
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.38
+  prompt: "Which two men did Moses tell the elders to approach if disputes arose during his absence?"
+  difficulty: 3
+  choices:
+  - id: option-0
+    text: "Joshua and Caleb"
+  - id: option-1
+    text: "Eleazar and Ithamar"
+  - id: option-2
+    text: "Nadab and Abihu"
+  - id: option-3
+    text: "Aaron and Hur"
+  correctAnswerId: option-3
+  scriptureReference: "Exodus 24:14"
+  translation: KJV
+  explanation: "And he said unto the elders, Tarry ye here for us, until we come again unto you: and, behold, Aaron and Hur are with you: if any man have any matters to do, let him come unto them."
+  review: 1

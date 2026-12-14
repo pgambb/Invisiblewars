@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: SeaPassage-joshua-15-19
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: seapassage-joshua-15-19
+  prompt: "What did Caleb's daughter ask him to give her along with land in the south?"
+  difficulty: 2
+  choices:
+  - id: answer0
+    text: "Springs of water"
+  - id: answer1
+    text: "Vineyards"
+  - id: answer2
+    text: "A threshing floor"
+  - id: answer3
+    text: "Flocks of goats"
+  correctAnswerId: answer0
+  scriptureReference: "Joshua 15:19"
+  translation: KJV
+  explanation: "Who answered, Give me a blessing; for thou hast given me a south land; give me also springs of water. And he gave her the upper springs, and the nether springs."
+  review: 1

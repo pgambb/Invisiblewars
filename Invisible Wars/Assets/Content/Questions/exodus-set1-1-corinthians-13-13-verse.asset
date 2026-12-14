@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-1-corinthians-13-13-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-1-corinthians-13-13-verse
+  prompt: "And now abideth faith, [1], [2], these three; but the [3] of these is charity."
+  difficulty: 2
+  choices:
+  - id: "hope"
+    text: "hope"
+  - id: "charity"
+    text: "charity"
+  - id: "greatest"
+    text: "greatest"
+  - id: "grace"
+    text: "grace"
+  correctAnswerId: ""
+  scriptureReference: "1 Corinthians 13:13"
+  translation: KJV
+  explanation: "And now abideth faith, hope, charity, these three; but the greatest of these is charity."
+  review: 1
+  format: 2
+  wordOrder:
+  - "hope"
+  - "charity"
+  - "greatest"

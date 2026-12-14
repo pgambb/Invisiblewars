@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: SeaPassage-ecclesiastes-10-1
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: seapassage-ecclesiastes-10-1
+  prompt: "What spoils the apothecary's ointment in the opening of Ecclesiastes 10?"
+  difficulty: 2
+  choices:
+  - id: answer0
+    text: "Dead flies"
+  - id: answer1
+    text: "Broken reeds"
+  - id: answer2
+    text: "A little leaven"
+  - id: answer3
+    text: "Bitter herbs"
+  correctAnswerId: answer0
+  scriptureReference: "Ecclesiastes 10:1"
+  translation: KJV
+  explanation: "Dead flies cause the ointment of the apothecary to send forth a stinking savour: so doth a little folly him that is in reputation for wisdom and honour."
+  review: 1

@@ -13,12 +13,16 @@ namespace InvisibleWars
         private static readonly Color ResourceCue = new Color32(247, 178, 73, 255);
         private readonly RawImage[] fearOrbs = new RawImage[2];
         private readonly RawImage[] heroConditions = new RawImage[9];
+        private readonly RawImage[] confusionSparks = new RawImage[ConfusionSwirl.SparkCount];
         private Texture2D statusPip;
+        private Texture2D confusionStar;
         private Material timeAuraMaterial;
         private bool heroBurning;
         private bool heroPoisoned;
         private bool heroPitchMarked;
         private bool steadyStatusArt;
+        private bool heroConfused;
+        private float confusionPhase;
 
         private void CreateStatusArt()
         {
@@ -39,6 +43,12 @@ namespace InvisibleWars
                 fearOrbs[i] = StatusPip("Fear effect orb", enemy.rectTransform);
             for (int i = 0; i < heroConditions.Length; i++)
                 heroConditions[i] = StatusPip("Hero status particle", hero.rectTransform);
+            confusionStar = ConfusionSwirl.CreateStar();
+            for (int i = 0; i < confusionSparks.Length; i++)
+            {
+                confusionSparks[i] = StatusPip("Hero confusion spark", hero.rectTransform);
+                confusionSparks[i].texture = confusionStar;
+            }
         }
 
         private RawImage StatusPip(string name, RectTransform parent)
@@ -53,7 +63,7 @@ namespace InvisibleWars
 
         private static Color FearColor(FearSpecial move)
         {
-            if (FearSpecials.GuardAmount(move) > 0)
+            if (FearSpecials.GuardAmount(move) > 0 || move == FearSpecial.CoverWeakSpot)
                 return GuardCue;
             if (FearSpecials.StrikeAmount(move) > 0 || move is FearSpecial.EmberBrand or FearSpecial.VenomArrow or FearSpecial.PitchMark)
                 return DamageCue;
@@ -86,10 +96,53 @@ namespace InvisibleWars
             steadyStatusArt = reducedMotion;
         }
 
+        internal void SetConfusion(bool active, bool reducedMotion = false)
+        {
+            steadyStatusArt = reducedMotion;
+            if (heroConfused == active)
+                return;
+            heroConfused = active;
+            confusionPhase = .37f;
+            UpdateConfusionArt();
+        }
+
+        private void UpdateConfusionArt()
+        {
+            bool visible = heroConfused && hero.color.a > 0f;
+            if (visible && !steadyStatusArt && menuIsOpen?.Invoke() != true)
+                confusionPhase += Time.unscaledDeltaTime * 3.7f;
+            var bounds = hero.rectTransform.rect.size;
+            // Anchor to the helmet or head inside the transparent sprite frame.
+            float headHeight = heroOccupation switch
+            {
+                HeroOccupation.BibleScholar => .83f,
+                HeroOccupation.Archaeologist => .82f,
+                _ => .80f
+            };
+            var anchor = new Vector2(.5f, headHeight);
+            Vector2 orbit = new Vector2(bounds.x * .112f, bounds.y * .03f);
+            float size = Mathf.Clamp(bounds.y * .065f, 13f, 23f);
+            for (int i = 0; i < confusionSparks.Length; i++)
+            {
+                var spark = confusionSparks[i];
+                if (spark.gameObject.activeSelf != visible)
+                    spark.gameObject.SetActive(visible);
+                if (!visible)
+                    continue;
+                var sample = ConfusionSwirl.Sample(i, steadyStatusArt ? .37f : confusionPhase);
+                var rect = spark.rectTransform;
+                rect.anchorMin = rect.anchorMax = anchor;
+                rect.anchoredPosition = Vector2.up * (size * .84f) + Vector2.Scale(orbit, sample.Offset);
+                rect.sizeDelta = Vector2.one * (size * sample.Scale);
+                spark.color = sample.Tint;
+            }
+        }
+
         private void UpdateStatusArt()
         {
             if (cards == null || !cards.activeInHierarchy)
                 return;
+            UpdateConfusionArt();
             float time = steadyStatusArt ? 0f : Time.unscaledTime;
             var bounds = enemy.rectTransform.rect.size;
             for (int i = 0; i < fearOrbs.Length; i++)

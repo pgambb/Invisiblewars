@@ -17,6 +17,7 @@ namespace InvisibleWars
 
         private AudioSource travel;
         private AudioSource boardHymn;
+        private AudioSource neboRefrain;
         private AudioSource introMusic;
         private AudioSource introCue;
         private AudioSource combat;
@@ -28,6 +29,8 @@ namespace InvisibleWars
         private AudioClip bossLoop;
         private AudioClip timerTick;
         private AudioClip fearCharge;
+        private AudioClip encounterCue;
+        private AudioClip bossEncounterCue;
         private AudioClip treasureTrumpet;
         private readonly Dictionary<CombatTechnique, AudioClip> techniqueClips = new Dictionary<CombatTechnique, AudioClip>();
         private AudioClip sword;
@@ -87,6 +90,9 @@ namespace InvisibleWars
                 BoardChapter.Noah => "NoahEternalFatherStrongToSave",
                 BoardChapter.Abraham => "AbrahamStandingOnThePromises",
                 BoardChapter.Jacob => "JacobNearerMyGodToThee",
+                BoardChapter.Joseph => "JosephGreatIsThyFaithfulness",
+                BoardChapter.Moses => "MosesTellItToJesus",
+                BoardChapter.Wilderness => "WildernessStormyBanks",
                 _ => null
             };
             var hymn = hymnName == null ? null : Load(hymnName);
@@ -104,6 +110,8 @@ namespace InvisibleWars
 
             timerTick = Load("TimerTick");
             fearCharge = Load("FearCharge");
+            encounterCue = Load("EncounterCue");
+            bossEncounterCue = Load("BossEncounterCue");
             foreach (CombatTechnique technique in System.Enum.GetValues(typeof(CombatTechnique)))
             {
                 if (technique != CombatTechnique.None)
@@ -163,11 +171,26 @@ namespace InvisibleWars
             ApplyMusicVolume();
         }
 
-        public void SetBoardMap(bool onMap)
+        private bool seaAmbience;
+
+        internal void SetNeboRefrain(bool active)
+        {
+            if(active)
+            {
+                if(neboRefrain==null)neboRefrain=CreateSource("Nebo overlook");
+                neboRefrain.clip=Load("WildernessNeboRefrain");
+                neboRefrain.Play();
+            }
+            else if(neboRefrain!=null)neboRefrain.Stop();
+            ApplyMusicVolume();
+        }
+
+        public void SetBoardMap(bool onMap, bool sea = false)
         {
             bool useHymn = onMap && boardHymn != null;
-            if (boardMap == useHymn)
+            if (boardMap == useHymn && seaAmbience == sea)
                 return;
+            seaAmbience = sea;
             boardMap = useHymn;
             ApplyMusicVolume();
         }
@@ -213,7 +236,8 @@ namespace InvisibleWars
         {
             float master = MusicMuted ? 0f : MusicVolume;
             float travelLevel = travelMix * master * (1f - introMix);
-            travel.volume = boardMap ? 0f : travelLevel;
+            if(neboRefrain!=null)neboRefrain.volume=.24f*master;
+            travel.volume = boardMap || seaAmbience || (neboRefrain!=null && neboRefrain.isPlaying) ? 0f : travelLevel;
             combat.volume = combatMix * master;
             outcome.volume = OutcomeVolume * master;
             if (boardHymn != null)
@@ -347,11 +371,13 @@ namespace InvisibleWars
 
         public void PlayFearCharge() => Play(fearCharge, 0.38f);
 
+        public void PlayEncounter(bool boss) => Play(boss ? bossEncounterCue : encounterCue, boss ? .56f : .48f);
+
         public void PlayAttack(bool playerAttacks, HeroOccupation hero, BasicEnemy? enemy)
         {
             var clip = playerAttacks ? hero switch
             {
-                HeroOccupation.BibleScholar => staff,
+                HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => staff,
                 HeroOccupation.Archaeologist => whip,
                 HeroOccupation.Minister => lightning,
                 _ => sword

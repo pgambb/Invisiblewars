@@ -5,6 +5,7 @@ using UnityEngine;
 namespace InvisibleWars
 {
     public enum QuestionDifficulty { Easy, Medium, Hard, VeryHard }
+    public enum QuestionFormat { MultipleChoice, TrueFalse, CompleteVerse }
     public enum QuestionReview { Draft, Reviewed }
 
     [Serializable]
@@ -31,6 +32,10 @@ namespace InvisibleWars
         [SerializeField] private QuestionReview review;
 
         public string Id => id;
+        [SerializeField] private QuestionFormat format;
+        [SerializeField] private string[] wordOrder = Array.Empty<string>();
+        public QuestionFormat Format => format;
+        public IReadOnlyList<string> WordOrder => wordOrder;
         public string Prompt => prompt;
         public QuestionDifficulty Difficulty => difficulty;
         public IReadOnlyList<AnswerChoice> Choices => choices;

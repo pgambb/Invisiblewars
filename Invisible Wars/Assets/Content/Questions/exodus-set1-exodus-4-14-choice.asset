@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-4-14-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-4-14-choice
+  prompt: "Which tribal title does the Lord use when naming Aaron as Moses' spokesman?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "The Levite"
+  - id: "b"
+    text: "The Danite"
+  - id: "c"
+    text: "The Judahite"
+  - id: "d"
+    text: "The Benjamite"
+  correctAnswerId: "a"
+  scriptureReference: "Exodus 4:14"
+  translation: KJV
+  explanation: "The Levite. And the anger of the LORD was kindled against Moses, and he said, Is not Aaron the Levite thy brother? I know that he can speak well. And also, behold, he cometh forth to meet thee: and when he seeth thee, he will be glad in his heart."
+  review: 1
+  format: 0

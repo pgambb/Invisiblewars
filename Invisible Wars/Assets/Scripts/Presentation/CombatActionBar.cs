@@ -1,0 +1,300 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using Random = UnityEngine.Random;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private sealed class CombatSlot
+        {
+            public Button Button;
+            public TMP_Text Label;
+            public GameObject Chains;
+            public Action Use;
+            public string Details;
+            public bool Glowing;
+        }
+
+        private readonly List<CombatSlot> combatSlots = new();
+        private RectTransform combatBar, combatTooltip;
+        private TMP_Text combatTooltipText;
+        private int combatSlotCount;
+        private Button combatPickerSource;
+
+        private void CreateCombatBar(RectTransform panel)
+        {
+            combatBar = new GameObject("Combat abilities", typeof(RectTransform)).GetComponent<RectTransform>();
+            combatBar.SetParent(panel, false);
+            RpgUi.Place(combatBar, .038f, .022f, .605f, .38f);
+            for (int i = 0; i < 10; i++)
+            {
+                var slot = new CombatSlot();
+                slot.Button = AddButton("Ability", combatBar, 0f, 1f, () =>
+                {
+                    if (!MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf && trivia == null &&
+                        slot.Button.gameObject.activeInHierarchy && slot.Use != null)
+                    {
+                        combatPickerSource = slot.Button;
+                        slot.Use();
+                    }
+                });
+                slot.Label = slot.Button.GetComponentInChildren<TMP_Text>(true);
+                slot.Chains = DifficultyLockArt.CreateOverlay(slot.Button.transform);
+                slot.Chains.SetActive(false);
+                combatSlots.Add(slot);
+            }
+            combatTooltip = AddPanel("Ability tooltip", panel, new Vector2(.23f, 1.02f), new Vector2(.77f, 1.35f));
+            combatTooltip.GetComponent<Image>().raycastTarget = false;
+            combatTooltip.GetComponent<Image>().color = RpgUi.Deep;
+            RpgUi.Frame(combatTooltip, RpgUi.Gold);
+            combatTooltipText = DockText("Ability tooltip text", combatTooltip, .035f, .06f, .965f, .94f, 16f, RpgUi.Ivory);
+            combatTooltip.gameObject.SetActive(false);
+        }
+
+        private void RefreshCombatBar(bool choosingAction, bool choosingDifficulty)
+        {
+            combatSlotCount = 0;
+            combatTooltip.gameObject.SetActive(false);
+            bool show = choosingAction || choosingDifficulty;
+            combatBar.gameObject.SetActive(show);
+            if (!show)
+                return;
+
+            int level = run.HeroLevel;
+            int actions = HeroOccupations.ActionCount(occupation, HeroOccupations.MaxLevel);
+            for (int index = 1; index <= actions; index++)
+            {
+                int slot = index;
+                int unlock = (occupation, slot) switch
+                {
+                    (HeroOccupation.ProdigalSon, 1) => 2,
+                    (HeroOccupation.ProdigalSon, 2) or (HeroOccupation.BibleScholar, 3) => 4,
+                    _ => 1
+                };
+                var ability = HeroOccupations.Action(occupation, slot, Mathf.Max(level, unlock));
+                PutCombatAbility(ability, CombatIcons.Action(occupation, slot), choosingAction &&
+                    level >= unlock && battle.CanAffordAction(slot), () => CommitFaith(slot), unlock,
+                    battle.CommittedActionSlot == slot ? "Committed" : null,
+                    battle.IsAngelTrial && occupation == HeroOccupation.Archaeologist && slot == 1 ? "Disabled during the angel trial." : null);
+            }
+
+            if (occupation == HeroOccupation.ProdigalSon && battle.LeadershipCombat)
+            {
+                var call = new HeroAbility("Call for Aid", 1,
+                    $"{battle.CallChance}% chance per question. Shield up to {battle.AllyShield} on a miss. " +
+                    $"On a standard hit, the ally adds {battle.AllyDamage} damage.");
+                PutCombatAbility(call, "ward", battle.CanCallAid, () =>
+                {
+                    if (!battle.TryCallAid()) return;
+                    ShowBattleTurn("A man of valour answers your call.");
+                    battleStage.SignalForAid();
+                }, 1, battle.AidCalled ? "Called" : battle.CanCallAid ? "Ready" : null, null);
+            }
+            if (occupation != HeroOccupation.ProdigalSon)
+                PutCombatAbility(HeroOccupations.MasterAbility(occupation), CombatIcons.Mastery(occupation),
+                choosingAction && battle.CanUseMasterAbility(run), UseBattleMasterAbility, 3,
+                battle.CommittedActionSlot == 4 ? "Committed" : null,
+                occupation is HeroOccupation.Archaeologist or HeroOccupation.FutureWarrior && run.BoardAbilityUsed
+                    ? "Already used on this board." : null);
+
+            switch (occupation)
+            {
+                case HeroOccupation.FutureWarrior:
+                    if (level >= 6)
+                        PutCombatAbility(new HeroAbility("Double Strike", 8, "Offer a second strike after a hit."), "double", false,
+                            null, 6, battle.Readied ? "Ready" : null, null);
+                    else PutSustained(CombatTechnique.DoubleStrike, "double", 2,
+                        battle.DoubleStrikeActive ? "Armed" : null);
+                    break;
+                case HeroOccupation.Archaeologist:
+                    if (level >= 6)
+                        PutCombatAbility(new HeroAbility("Expose Weakness II", 5, "Add 4 damage and bypass guard."),
+                            CombatIcons.Action(occupation, 2), choosingAction && battle.Readied && battle.CanAffordAction(2) && battle.Faith >= 5,
+                            () => CommitAttack(2, true), 6, battle.Readied ? "Ready" : null, null);
+                    PutSustained(CombatTechnique.Fieldcraft, "field", 1,
+                        battle.FieldcraftActive ? "Active" : null, battle.FieldcraftActive);
+                    PutSustained(CombatTechnique.ImprovedFieldcraft, "field-plus", 4,
+                        battle.FieldcraftImproved ? "Active" : null, unavailable: !battle.FieldcraftActive ? "Activate Fieldcraft first." : null);
+                    break;
+                case HeroOccupation.Minister:
+                    PutSustained(CombatTechnique.DivineIntervention, "intervene", 1,
+                        battle.InterventionActive ? "Armed" : battle.InterventionUsed ? "Used" : null);
+                    break;
+            }
+
+            if (!battle.IsAngelTrial)
+            {
+                var pair = AdvancedSkills.For(occupation);
+                PutAdvanced(pair.First);
+                PutAdvanced(pair.Second);
+                if (spiritGift == SpiritGift.DiscerningSpirits && !battle.Knows(AdvancedSkill.ScanWeakness))
+                    PutScan();
+                if (spiritGift != SpiritGift.None)
+                {
+                    var gift = new HeroAbility(SpiritGifts.Name(spiritGift), SpiritGifts.Cost(spiritGift), SpiritGifts.Description(spiritGift));
+                    PutCombatAbility(gift, "gift-" + (int)spiritGift, battle.CanUseGift,
+                        spiritGift == SpiritGift.DiscerningSpirits ? OpenFearChoices :
+                            () => FinishCombatSkill(battle.UseGift(Random.Range(1, 5))), 1, battle.GiftActiveCue,
+                        spiritGift == SpiritGift.WordOfWisdom ? "Use its button beside the open question." :
+                        spiritGift == SpiritGift.DiversKindsOfTongues && battle.ArmedSpecial == FearSpecial.None ? "Wait for the enemy to ready a capturable Fear move." :
+                        spiritGift == SpiritGift.DiversKindsOfTongues ? $"Readied move: {FearSpecials.Name(battle.ArmedSpecial)}." : null,
+                        canDismiss: battle.MiracleActive);
+                }
+            }
+
+            int columns = Mathf.Max(4, Mathf.Min(5, combatSlotCount));
+            for (int i = 0; i < combatSlots.Count; i++)
+            {
+                var slot = combatSlots[i];
+                slot.Button.gameObject.SetActive(i < combatSlotCount);
+                if (i >= combatSlotCount)
+                    continue;
+                int col = i % columns;
+                float y = combatSlotCount <= columns ? .12f : i / columns == 0 ? .52f : .015f;
+                float height = combatSlotCount <= columns ? .69f : .465f;
+                RpgUi.Place((RectTransform)slot.Button.transform, col / (float)columns, y,
+                    (col + .95f) / columns, y + height);
+            }
+
+            void PutSustained(CombatTechnique technique, string icon, int unlock, string active, bool canDeactivate = false,
+                string unavailable = null)
+            {
+                var ability = HeroOccupations.SustainedAbility(technique);
+                PutCombatAbility(ability, icon, canDeactivate || battle.CanActivateSustained(technique),
+                    canDeactivate ? () =>
+                    {
+                        if (battle.TryDeactivateFieldcraft())
+                            ShowBattleTurn("Fieldcraft deactivated. Maximum Faith restored.");
+                    } : () => ActivateSustained(technique), unlock, active,
+                    canDeactivate ? "Select to end Fieldcraft and restore maximum Faith." : unavailable, canDismiss: canDeactivate);
+            }
+
+            void PutAdvanced(AdvancedSkill skill)
+            {
+                if (skill is AdvancedSkill.PressTheAttack or AdvancedSkill.HoldTheLine)
+                {
+                    if (!battle.LeadershipCombat || !battle.Knows(skill)) return;
+                    PutCombatAbility(new HeroAbility(AdvancedSkills.Name(skill), 1, AdvancedSkills.Description(skill)),
+                        skill == AdvancedSkill.PressTheAttack ? "sword" : "ward", battle.CanGiveOrder(skill),
+                        () => { if (battle.TryGiveOrder(skill)) ShowBattleTurn(AdvancedSkills.Name(skill) + " ordered."); },
+                        2, battle.AidOrder == skill ? "Ordered" : null, "Choose one order after calling the ally.");
+                    return;
+                }
+                if (skill is AdvancedSkill.Riposte or AdvancedSkill.CrossReference or AdvancedSkill.Deliverance)
+                    return;
+                if (!battle.Knows(skill))
+                {
+                    if (firstAdvancedSkill != AdvancedSkill.None)
+                        PutCombatAbility(new HeroAbility(AdvancedSkills.Name(skill), 0, AdvancedSkills.Description(skill)),
+                            "advanced-" + (int)skill, false, null, 4, null, null);
+                    return;
+                }
+                if (skill == AdvancedSkill.ScanWeakness)
+                {
+                    PutScan();
+                    return;
+                }
+                var ability = new HeroAbility(AdvancedSkills.Name(skill), skill == AdvancedSkill.FaultLine ? 3 : 0,
+                    $"{AdvancedSkills.Description(skill)} {battle.AdvancedChance(skill)}% at its trigger.");
+                bool hasTier = skill != AdvancedSkill.DrivingStrike || TierAvailable(QuestionDifficulty.Hard) || TierAvailable(QuestionDifficulty.VeryHard);
+                bool hasItem = skill != AdvancedSkill.ImprovisedWeapon ||
+                    TreasureInventory.Pool.Any(item => treasures.Count(item) > 0 && AdvancedSkills.CanImprovise(item));
+                PutCombatAbility(ability, "advanced-" + (int)skill, hasTier && hasItem && battle.CanArmAdvanced(skill),
+                    skill == AdvancedSkill.ImprovisedWeapon ? OpenImprovisedItems :
+                    () => FinishCombatSkill(battle.TryArmAdvanced(skill) ? $"{AdvancedSkills.Name(skill)} ready." : null),
+                    1, battle.AdvancedActiveCue(skill), !hasTier ? "Requires an available Hard or Very Hard question." :
+                    !hasItem ? "Requires a normal consumable from your pouch." :
+                    skill == AdvancedSkill.FaultLine ? "Available before the first question against regular enemies." :
+                    skill == AdvancedSkill.ImprovisedWeapon && battle.ItemsDisabled ? "Items are locked by enemy Fear." : null,
+                    hardLock: skill == AdvancedSkill.ImprovisedWeapon && battle.ItemsDisabled);
+            }
+
+            void PutScan()
+            {
+                var ability = new HeroAbility("Scan Weakness", battle.ScanRequirement, AdvancedSkills.Description(AdvancedSkill.ScanWeakness));
+                string scanNote = battle.ScanActive ? $"{battle.ScanPrepaid} prepaid actions. Select to end the scan and resume Faith gains."
+                    : battle.ScanMatchup == ScanMatchup.Immune ? "This enemy is immune." : $"{battle.ScanChance}% current success chance.";
+                PutCombatAbility(ability, "advanced-3", battle.CanScan, ActivateScanWeakness, 1,
+                    battle.ScanActive ? "Active" : null, scanNote,
+                    hardLock: battle.ScanMatchup == ScanMatchup.Immune, canDismiss: battle.ScanActive);
+            }
+        }
+
+        private void PutCombatAbility(HeroAbility ability, string icon, bool ready, Action action,
+            int unlock, string state, string note, bool hardLock = false, bool canDismiss = false)
+        {
+            var slot = combatSlots[combatSlotCount++];
+            bool levelLocked = run.HeroLevel < unlock;
+            bool fearLocked = !canDismiss && battle.IsFaithAbilityLocked(ability.Name);
+            bool locked = hardLock || levelLocked || fearLocked;
+            slot.Glowing = state == "Ready" && !locked;
+            slot.Use = ready && !locked ? action : null;
+            bool dimmed = locked || slot.Use == null && (state == null || state == "Used");
+            slot.Button.image.color = dimmed ? RpgUi.Deep :
+                state != null ? new Color32(85, 76, 48, 255) : new Color32(101, 72, 44, 255);
+            slot.Label.color = dimmed ? RpgUi.Muted : RpgUi.Ivory;
+            slot.Label.fontSizeMin = 9f;
+            slot.Label.fontSizeMax = 13f;
+            string cost = canDismiss ? "Free to end" : ability.Cost > 0 ? $"{ability.Cost} Faith" : "";
+            string sublabel = state == "Ready" && cost.Length > 0 ? $"Ready - {cost}" : state ?? cost;
+            slot.Label.text = ability.Name + (locked ? "" : $"\n{sublabel}");
+            RpgUi.Icon(slot.Button, icon);
+            var symbol = slot.Button.transform.Find("Control icon").GetComponent<Image>();
+            symbol.rectTransform.sizeDelta = Vector2.one * 19f;
+            symbol.color = dimmed ? new Color32(116, 107, 94, 255) : RpgUi.Gold;
+            if (locked)
+                RpgUi.Place(slot.Label.rectTransform, .035f, .67f, .965f, .99f);
+            else
+            {
+                RpgUi.Place(slot.Label.rectTransform, 0f, .02f, 1f, .98f);
+                slot.Label.rectTransform.offsetMin = new Vector2(23f, 0f);
+                slot.Label.rectTransform.offsetMax = new Vector2(-4f, 0f);
+            }
+            slot.Chains.transform.SetAsLastSibling();
+            slot.Chains.SetActive(locked);
+            string reason = levelLocked ? $"Unlocks at level {unlock}." : fearLocked ? "Locked by enemy Fear." :
+                hardLock ? "This target is immune." : slot.Use == null && state == null && battle.Faith < ability.Cost ?
+                $"Needs {ability.Cost} Faith. You have {battle.Faith}." :
+                slot.Use == null && string.IsNullOrEmpty(note) && state == null ? "Unavailable at this point in the turn." : "";
+            slot.Details = $"<b>{ability.Name}</b>{(cost.Length > 0 ? $" · {cost} (you have {battle.Faith})" : "")}   {state}\n{ability.Description}" +
+                (string.IsNullOrEmpty(note) ? "" : $" {note}") + (reason.Length == 0 ? "" : $" {reason}");
+        }
+
+        private void UpdateCombatTooltip()
+        {
+            if (combatTooltip == null)
+                return;
+            string details = null;
+            if (combatBar.gameObject.activeInHierarchy && !MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf && trivia == null)
+            {
+                var selected = EventSystem.current?.currentSelectedGameObject;
+                var mouse = Mouse.current;
+                for (int i = 0; i < combatSlotCount; i++)
+                {
+                    var slot = combatSlots[i];
+                    if (slot.Glowing)
+                        slot.Button.image.color = Color.Lerp(new Color(.43f,.30f,.13f), new Color(.83f,.57f,.16f),
+                            reduceStoryMotion ? .7f : Mathf.PingPong(Time.unscaledTime, 1f));
+                    if (mouse != null && RectTransformUtility.RectangleContainsScreenPoint(
+                        (RectTransform)slot.Button.transform, mouse.position.ReadValue()))
+                    {
+                        details = slot.Details;
+                        break;
+                    }
+                    if (slot.Button.gameObject == selected)
+                        details = slot.Details;
+                }
+            }
+            combatTooltip.gameObject.SetActive(details != null);
+            if (details != null)
+                combatTooltipText.text = details;
+        }
+    }
+}

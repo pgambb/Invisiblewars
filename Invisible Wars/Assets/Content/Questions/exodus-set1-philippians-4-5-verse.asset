@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-philippians-4-5-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-philippians-4-5-verse
+  prompt: "Let your moderation be [1] unto all [2]. The Lord is at [3]."
+  difficulty: 3
+  choices:
+  - id: "known"
+    text: "known"
+  - id: "men"
+    text: "men"
+  - id: "hand"
+    text: "hand"
+  - id: "patience"
+    text: "patience"
+  - id: "seen"
+    text: "seen"
+  correctAnswerId: ""
+  scriptureReference: "Philippians 4:5"
+  translation: KJV
+  explanation: "Let your moderation be known unto all men. The Lord is at hand."
+  review: 1
+  format: 2
+  wordOrder:
+  - "known"
+  - "men"
+  - "hand"

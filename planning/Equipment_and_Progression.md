@@ -1,5 +1,7 @@
 # Equipment, Enemy Health, and Levels 5–10
 
+> **Current planning status.** The hero cap is now 6. Open work includes gear traits, higher-level unlocks, trivia capacity testing, and reconciling the proposed +2 equipment ceiling with existing saves that can contain +3. [Outstanding work](README.md)
+
 Planning for the boards after Jacob and Esau. The agreed direction keeps the numeric weapon and armor cap at **+2** and adds distinct equipment perks at **levels 5, 7 and 9**. All tuning and example perks below are proposals.
 
 ## Current build

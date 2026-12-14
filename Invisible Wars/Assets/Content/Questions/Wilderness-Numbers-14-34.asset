@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-14-34
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.18
+  prompt: "How did the years of wandering correspond to the days spent searching the land?"
+  difficulty: 1
+  choices:
+  - id: option-0
+    text: "A month for each day"
+  - id: option-1
+    text: "A season for each tribe"
+  - id: option-2
+    text: "A year for each day"
+  - id: option-3
+    text: "A year for each scout"
+  correctAnswerId: option-2
+  scriptureReference: "Numbers 14:34"
+  translation: KJV
+  explanation: "After the number of the days in which ye searched the land, even forty days, each day for a year, shall ye bear your iniquities, even forty years, and ye shall know my breach of promise."
+  review: 1

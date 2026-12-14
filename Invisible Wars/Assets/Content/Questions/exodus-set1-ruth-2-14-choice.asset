@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-ruth-2-14-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-ruth-2-14-choice
+  prompt: "At mealtime, what did Boaz tell Ruth to dip her morsel into?"
+  difficulty: 1
+  choices:
+  - id: "a"
+    text: "Vinegar"
+  - id: "b"
+    text: "Honey"
+  - id: "c"
+    text: "Oil"
+  - id: "d"
+    text: "Milk"
+  correctAnswerId: "a"
+  scriptureReference: "Ruth 2:14"
+  translation: KJV
+  explanation: "Vinegar. And Boaz said unto her, At mealtime come thou hither, and eat of the bread, and dip thy morsel in the vinegar. And she sat beside the reapers: and he reached her parched corn, and she did eat, and was sufficed, and left."
+  review: 1
+  format: 0

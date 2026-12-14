@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-13-25
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.17
+  prompt: "How long did the scouts spend searching the land?"
+  difficulty: 1
+  choices:
+  - id: option-0
+    text: "Forty days"
+  - id: option-1
+    text: "Seventy days"
+  - id: option-2
+    text: "Thirty days"
+  - id: option-3
+    text: "Seven days"
+  correctAnswerId: option-0
+  scriptureReference: "Numbers 13:25"
+  translation: KJV
+  explanation: "And they returned from searching of the land after forty days."
+  review: 1

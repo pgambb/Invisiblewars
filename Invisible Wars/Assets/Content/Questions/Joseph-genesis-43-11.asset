@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Joseph-genesis-43-11
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'joseph.genesis-43-11'
+  prompt: 'Which pair of nuts did Jacob tell his sons to take as part of their gift?'
+  difficulty: 3
+  choices:
+  - id: 'nuts-and-almonds'
+    text: 'Nuts and almonds'
+  - id: 'walnuts-and-pistachios'
+    text: 'Walnuts and pistachios'
+  - id: 'hazelnuts-and-walnuts'
+    text: 'Hazelnuts and walnuts'
+  - id: 'almonds-and-chestnuts'
+    text: 'Almonds and chestnuts'
+  correctAnswerId: 'nuts-and-almonds'
+  scriptureReference: 'Genesis 43:11'
+  translation: KJV
+  explanation: 'The KJV lists nuts and almonds among the gifts.'
+  review: 1

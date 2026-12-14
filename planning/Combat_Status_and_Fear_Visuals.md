@@ -1,5 +1,7 @@
 # Combat status and Fear visuals
 
+> **Current planning status.** The combat Faith meter, skill cost and balance previews, and status callouts are implemented. Playtest readability with a new player. Shared Fear activation effects remain open. [Outstanding work](README.md)
+
 This plan describes the enemy's telegraph and the hero's active status display. Use the existing battle layout, portraits, and sprite art. Color, icons, and labels should agree so the player can read the effect during a timed question.
 
 ## Enemy Fear telegraphs
@@ -42,7 +44,7 @@ Every board effect has a visible cue when it starts, a readable icon and label w
 | Widow’s Barrel of Meal | Soft gold motes rise from the hero's footsteps like flour stirred from the ground. A green HP cue confirms recovery. |
 | Widow’s Cruse of Oil | An amber drop falls and leaves a small ring of light at the hero's feet. The Faith icon pulses as recovery is earned. |
 | Traveler’s Prayer Cloth | A cloth icon sways gently and its stitch marks show progress. The cloth gives a brief warm glow when the step threshold grants HP. |
-| Slowed | A shadow crosses the die. When the penalty triggers, show both dice and highlight the lower result. Keep a slowdown icon while the bane is active. |
+| Slowed | A shadow crosses the die. When the penalty triggers, show both dice and highlight the lower result. Keep a slowdown icon while the bane is active. See the [hold-and-release proposal](Archived/Dice_and_Fear_Proposals.md). |
 | Fear | As a passed enemy intercepts the hero, pulse its tile in red-violet and briefly frame it with an encounter marker. |
 | Poison Cloud | A low green cloud clings to the route around the hero. At each six-space trigger, puff outward and show the HP loss and Poisoned icon. |
 | Doubt | Keep a faint violet ripple near the hero. At each six-space trigger, a small amber spark fades from the Faith icon and the HUD shows the loss. |
@@ -53,3 +55,15 @@ Every board effect has a visible cue when it starts, a readable icon and label w
 | Elijah’s Mantle blocks board Fear | A brief sweep of cloth and light pushes back the incoming cue. The active boon and its animation stay in place. |
 
 The board HUD should name any replaced boon and the newly applied Fear effect. Fade the boon as the Fear cue appears, then keep the incoming icon until the effect is resolved or removed. Tell the player when a ward prevents a Fear effect. For new board effects, include the animation, HUD cue and reduced-motion form in the same implementation pass. The [Environmental Fear playtest](Invisible_Wars_Plan.md#environmental-fear-future-proposal) uses first-pass particles and status labels. The table above also describes more specific cues to refine during playtesting.
+
+## Playtest follow-up for the combat HUD
+
+The playtester had trouble understanding how Faith pays for skills. Active status effects already appear beneath the character, but they are easy to miss.
+
+Implemented and checked in Unity Play Mode:
+
+- The hero card displays separate HP and Faith bars with current and maximum values. The Faith meter uses the battle's effective capacity, including reservations.
+- Combat ability details show cost and current Faith before selection. A ready skill keeps its cost on the button. A signed change beside the hero's name shows the deduction or gain.
+- A backed status panel names newly applied effects. Timed locks show their remaining questions. Clearing the last effect hides the panel.
+
+For a future playtest, ask the player to identify their active status and predict how much Faith a skill will leave before selecting it.

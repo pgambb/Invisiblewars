@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-jeremiah-32-9-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-jeremiah-32-9-choice
+  prompt: "How much silver did Jeremiah weigh for the field in Anathoth?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "Seventeen shekels"
+  - id: "b"
+    text: "Ten shekels"
+  - id: "c"
+    text: "Twenty shekels"
+  - id: "d"
+    text: "Thirty shekels"
+  correctAnswerId: "a"
+  scriptureReference: "Jeremiah 32:9"
+  translation: KJV
+  explanation: "Seventeen shekels. And I bought the field of Hanameel my uncle's son, that was in Anathoth, and weighed him the money, even seventeen shekels of silver."
+  review: 1
+  format: 0

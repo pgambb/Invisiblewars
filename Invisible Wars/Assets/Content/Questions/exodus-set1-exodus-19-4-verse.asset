@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-19-4-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-19-4-verse
+  prompt: "Ye have seen what I did unto the Egyptians, and how I bare you on [1]' [2], and brought you unto [3]."
+  difficulty: 3
+  choices:
+  - id: "eagles"
+    text: "eagles"
+  - id: "wings"
+    text: "wings"
+  - id: "myself"
+    text: "myself"
+  - id: "chariots"
+    text: "chariots"
+  - id: "ravens"
+    text: "ravens"
+  correctAnswerId: ""
+  scriptureReference: "Exodus 19:4"
+  translation: KJV
+  explanation: "Ye have seen what I did unto the Egyptians, and how I bare you on eagles' wings, and brought you unto myself."
+  review: 1
+  format: 2
+  wordOrder:
+  - "eagles"
+  - "wings"
+  - "myself"

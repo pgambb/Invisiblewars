@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: CrossingReserve-judges-6-11
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: crossingreserve-judges-6-11
+  prompt: 'What was Gideon threshing by the winepress?'
+  difficulty: 1
+  choices:
+  - id: answer0
+    text: 'Wheat'
+  - id: answer1
+    text: 'Barley'
+  - id: answer2
+    text: 'Flax'
+  - id: answer3
+    text: 'Grapes'
+  correctAnswerId: answer0
+  scriptureReference: 'Judges 6:11'
+  translation: KJV
+  explanation: 'Wheat is the answer given in Judges 6:11.'
+  review: 1

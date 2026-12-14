@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: CrossingReserve-mark-2-4
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: crossingreserve-mark-2-4
+  prompt: 'How did the men lower their friend to Jesus?'
+  difficulty: 0
+  choices:
+  - id: answer0
+    text: 'Through the roof'
+  - id: answer1
+    text: 'Through a window'
+  - id: answer2
+    text: 'From a tree'
+  - id: answer3
+    text: 'From a boat'
+  correctAnswerId: answer0
+  scriptureReference: 'Mark 2:4'
+  translation: KJV
+  explanation: 'Through the roof is the answer given in Mark 2:4.'
+  review: 1

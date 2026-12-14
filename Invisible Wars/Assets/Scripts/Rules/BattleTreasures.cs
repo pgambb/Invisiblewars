@@ -13,16 +13,16 @@ namespace InvisibleWars
         private bool apronWard;
         private bool RejectStatus => StatusWard || apronWard;
 
-        internal bool CanReactWithApron(BoardRun run) => !RejectStatus && !IsAngelTrial && Faith >= 6 &&
+        internal bool CanReactWithApron(BoardRun run) => !ItemsDisabled && !RejectStatus && !IsAngelTrial && Faith >= 6 &&
             FearSpecials.Cost(ArmedSpecial) <= run.Fear + localFear &&
             ArmedSpecial is FearSpecial.EmberBrand or FearSpecial.VenomArrow or FearSpecial.PitchMark or
                 FearSpecial.FalseTestimony or FearSpecial.Confusion or FearSpecial.Urgency or FearSpecial.Pressure or
-                FearSpecial.DirtyTricks or FearSpecial.CounterfeitReward or FearSpecial.WordsOfDoubt or
+                FearSpecial.DirtyTricks or FearSpecial.CounterfeitReward or FearSpecial.WordsOfDoubt or FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems or
                 FearSpecial.LoadedChoice or FearSpecial.CutTheSeconds or FearSpecial.CinderHaste or FearSpecial.DreadCry;
 
         internal void ReactWithApron()
         {
-            Faith -= 6;
+            PayFaith(6);
             apronWard = true;
         }
 
@@ -53,9 +53,10 @@ namespace InvisibleWars
         internal void ReceiveTreasureHealing(int hp) =>
             WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + hp);
 
-        internal void SpendTreasureFaith(int cost)
+        internal void SpendTreasureFaith(int cost, bool reservation = false)
         {
-            Faith -= cost;
+            if (reservation) Faith -= cost;
+            else PayFaith(cost);
             immediateFaithSpent += cost;
             if (CommittedFaith == 0)
                 Turn = NextTurn();
@@ -67,7 +68,7 @@ namespace InvisibleWars
             Treasure.PaulHandkerchief => Faith >= 6 && HasCloakTarget(run),
             Treasure.SeamlessCoat => Faith >= 14 && !usedSeamless,
             Treasure.JosephCoat => josephWard || Faith >= 14 && !usedJoseph,
-            Treasure.ElijahGirdle => Faith >= 14 && !usedGirdle,
+            Treasure.ElijahGirdle => Faith >= 14 && !usedGirdle && !TimeTreasureReady,
             Treasure.GoliathSword => Faith >= 10 && bleedQuestions == 0,
             Treasure.PiercingSpear => piercingSpear || Faith >= 10,
             _ => false
@@ -114,7 +115,7 @@ namespace InvisibleWars
                     piercingSpear = !piercingSpear;
                     if (piercingSpear)
                     {
-                        SpendTreasureFaith(10);
+                        SpendTreasureFaith(10, reservation: true);
                         Faith = Math.Min(MaxFaith, Faith);
                     }
                     else if (CommittedFaith == 0)

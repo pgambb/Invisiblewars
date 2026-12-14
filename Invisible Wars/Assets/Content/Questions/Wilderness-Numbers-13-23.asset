@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-13-23
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.03
+  prompt: "How did the scouts carry the great cluster of grapes?"
+  difficulty: 0
+  choices:
+  - id: option-0
+    text: "In a clay jar"
+  - id: option-1
+    text: "On a staff between two men"
+  - id: option-2
+    text: "On a shield"
+  - id: option-3
+    text: "In a sling"
+  correctAnswerId: option-1
+  scriptureReference: "Numbers 13:23"
+  translation: KJV
+  explanation: "And they came unto the brook of Eshcol, and cut down from thence a branch with one cluster of grapes, and they bare it between two upon a staff; and they brought of the pomegranates, and of the figs."
+  review: 1

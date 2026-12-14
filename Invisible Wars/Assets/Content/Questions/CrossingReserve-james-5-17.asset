@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: CrossingReserve-james-5-17
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: crossingreserve-james-5-17
+  prompt: 'Who prayed earnestly that it might not rain?'
+  difficulty: 1
+  choices:
+  - id: answer0
+    text: 'Elias'
+  - id: answer1
+    text: 'Elisha'
+  - id: answer2
+    text: 'Isaiah'
+  - id: answer3
+    text: 'Enoch'
+  correctAnswerId: answer0
+  scriptureReference: 'James 5:17'
+  translation: KJV
+  explanation: 'Elias is the answer given in James 5:17.'
+  review: 1

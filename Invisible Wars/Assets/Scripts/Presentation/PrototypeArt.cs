@@ -11,7 +11,8 @@ namespace InvisibleWars
 
         private MaterialPropertyBlock tileTexture;
         private readonly Vector3[] faceNormals = new Vector3[6];
-        private GameObject die;
+        private GameObject die, secondDie, winnerFrame, secondWinnerFrame;
+        private Sprite diceBracketSprite;
         private Material dieMaterial;
         private Material tileMaterial;
         private Mesh tileMesh;
@@ -32,28 +33,101 @@ namespace InvisibleWars
 
         public static string HeroPrefix(HeroOccupation occupation) => occupation switch
         {
+            HeroOccupation.ProdigalSon => "BoardProdigalSon",
             HeroOccupation.BibleScholar => "BoardScholar",
             HeroOccupation.Archaeologist => "BoardArchaeologist",
             HeroOccupation.Minister => "BoardMinister",
             _ => "BoardHero"
         };
 
-        public IEnumerator RollDie(int result)
+        public IEnumerator RollDie(int result) => RollDice(result, 0, false);
+
+        public void ShakeDice(float elapsed, bool two, bool reducedMotion)
         {
             if (die == null)
-                yield break;
+                return;
+            SetDiceVisibility(two);
+            PoseHeldDie(die.transform, elapsed, 0, reducedMotion);
+            if (two)
+                PoseHeldDie(secondDie.transform, elapsed, 1, reducedMotion);
+        }
 
+        private void SetDiceVisibility(bool two)
+        {
+            die.SetActive(true);
+            secondDie.SetActive(two);
+        }
+
+        private static Vector3 DicePosition(int index, bool two, float progress)
+        {
+            float from = index == 0 ? -2.3f : -1.07f;
+            float to = !two ? 1.55f : index == 0 ? .89f : 2.23f;
+            return new Vector3(Mathf.Lerp(from, to, progress), index == 0 ? .55f : .30f, -1.4f);
+        }
+
+        private static void PoseHeldDie(Transform model, float elapsed, int index, bool reduced)
+        {
+            float time = reduced ? 0f : elapsed;
+            model.localPosition = DicePosition(index, true, 0f) + HeldOffset(time, index);
+            model.localRotation = HeldTumble(time, index);
+        }
+
+        private static Vector3 HeldOffset(float time, int index)
+        {
+            float pressure = Mathf.Clamp01(time * 12f);
+            return new Vector3(.085f * Mathf.Sin(time * 31f + index * 2.4f),
+                .072f * Mathf.Sin(time * 38f + index * 1.6f), 0f) * pressure;
+        }
+
+        private static Quaternion HeldTumble(float time, int index) =>
+            Quaternion.Euler(21f + (1120f - index * 211f) * time,
+                -29f + index * 72f + (867f + index * 199f) * time,
+                12f + index * 19f - (432f + index * 113f) * time);
+
+        public void AnchorDice(Transform camera)
+        {
+            if (die == null) return;
+            var anchor = new GameObject("Following dice").transform;
+            anchor.SetParent(camera,false);
+            anchor.localPosition = new Vector3(0,0,-camera.position.z);
+            foreach (var piece in new[] {die,secondDie,winnerFrame,secondWinnerFrame})
+                if (piece != null) piece.transform.SetParent(anchor,false);
+        }
+
+        public void EndDiceShake()
+        {
+            if (die != null)
+                die.SetActive(false);
+            if (secondDie != null)
+                secondDie.SetActive(false);
+            if (winnerFrame != null)
+                winnerFrame.SetActive(false);
+            if (secondWinnerFrame != null)
+                secondWinnerFrame.SetActive(false);
+        }
+
+        public IEnumerator RollDice(int first, int second, bool reducedMotion, System.Action onSettled = null,
+            float? heldSeconds = null)
+        {
+            if (die == null)
+            {
+                onSettled?.Invoke();
+                yield break;
+            }
+
+            bool two = second > 0;
             var camera = Camera.main;
             Vector3 towardCamera = camera != null ? -camera.transform.forward : Vector3.back;
-            Vector3 localTowardCamera = transform.InverseTransformDirection(towardCamera);
-            Quaternion settled = Quaternion.FromToRotation(faceNormals[result - 1], localTowardCamera);
-            die.SetActive(true);
+            Vector3 normal = transform.InverseTransformDirection(towardCamera);
+            Quaternion firstFace = Quaternion.FromToRotation(faceNormals[first - 1], normal);
+            Quaternion secondFace = two ? Quaternion.FromToRotation(faceNormals[second - 1], normal) : Quaternion.identity;
+            SetDiceVisibility(two);
             sound.PlayDiceRoll();
 
-            const float duration = 0.92f;
+            const float duration = .92f;
             const int hops = 3;
             int lastContact = 0;
-            for (float elapsed = 0f; elapsed < duration; elapsed += MapDelta)
+            for (float elapsed = 0f; !reducedMotion && elapsed < duration; elapsed += MapDelta)
             {
                 float progress = elapsed / duration;
                 int contact = Mathf.FloorToInt(progress * hops);
@@ -62,22 +136,51 @@ namespace InvisibleWars
                     sound.PlayDiceBounce(contact);
                     lastContact = contact;
                 }
-                float travel = 1f - Mathf.Pow(1f - progress, 2f);
-                float bounce = Mathf.Abs(Mathf.Sin(progress * Mathf.PI * hops)) * (1f - progress) * 0.85f;
-                die.transform.localPosition = new Vector3(Mathf.Lerp(-2.3f, 1.55f, travel), 0.55f + bounce, -1.4f);
-                float spin = Mathf.Min(progress, 0.76f);
-                var tumble = Quaternion.Euler(24f + 730f * spin, 470f * spin, 190f * spin);
-                float finish = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.70f, 1f, progress));
-                die.transform.localRotation = Quaternion.Slerp(tumble, settled, finish);
+                PoseRollingDie(die.transform, progress, elapsed, hops, firstFace, 0, two, heldSeconds);
+                if (two)
+                    PoseRollingDie(secondDie.transform, progress, elapsed, hops, secondFace, 1, true, heldSeconds);
                 yield return null;
             }
 
-            die.transform.localPosition = new Vector3(1.55f, 0.55f, -1.4f);
-            die.transform.localRotation = settled;
+            Settle(die.transform, DicePosition(0, two, 1f), firstFace);
+            if (two)
+            {
+                Settle(secondDie.transform, DicePosition(1, true, 1f), secondFace);
+                winnerFrame.transform.localPosition = DicePosition(0, true, 1f) + Vector3.back * .45f;
+                secondWinnerFrame.transform.localPosition = DicePosition(1, true, 1f) + Vector3.back * .45f;
+                winnerFrame.SetActive(first <= second);
+                secondWinnerFrame.SetActive(second <= first);
+            }
             sound.PlayDiceSettle();
-            yield return WaitOnBoard(0.50f);
-            die.SetActive(false);
+            onSettled?.Invoke();
+            yield return WaitOnBoard(two ? .90f : .50f);
+            EndDiceShake();
         }
+
+        private static void PoseRollingDie(Transform model, float progress, float elapsed, int hops, Quaternion settled,
+            int index, bool two, float? heldSeconds)
+        {
+            float travel = 1f - Mathf.Pow(1f - progress, 2f);
+            float bounce = Mathf.Abs(Mathf.Sin(progress * Mathf.PI * hops)) * (1f - progress) * (index == 0 ? .85f : .59f);
+            model.localPosition = DicePosition(index, two, travel) + Vector3.up * bounce;
+            float spin = Mathf.Min(progress, .76f);
+            var tumble = Quaternion.Euler(17f + (730f - index * 178f) * spin,
+                -20f + index * 32f + (470f - index * 102f) * spin, (190f + index * 106f) * spin);
+            if (heldSeconds is float releasedAt)
+            {
+                model.localPosition += HeldOffset(releasedAt, index) * (1f - Mathf.SmoothStep(0f, 1f, progress * 4f));
+                tumble = HeldTumble(releasedAt + elapsed * (1f - .44f * progress), index);
+            }
+            float finish = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.70f, 1f, progress));
+            model.localRotation = Quaternion.Slerp(tumble, settled, finish);
+        }
+
+        private static void Settle(Transform model, Vector3 position, Quaternion rotation)
+        {
+            model.localPosition = position;
+            model.localRotation = rotation;
+        }
+
 
         private IEnumerator WaitOnBoard(float seconds)
         {
@@ -158,8 +261,45 @@ namespace InvisibleWars
                 faceNormals[i] = (sum / count - center).normalized;
             }
 
-            die.SetActive(false);
+            secondDie = Instantiate(die, transform);
+            secondDie.name = "Violet Board Die";
+            foreach (var mesh in secondDie.GetComponentsInChildren<MeshRenderer>())
+            {
+                bool isBody = mesh.name.StartsWith("Ivory", System.StringComparison.Ordinal);
+                tint.SetColor("_Tint", isBody ? new Color32(135, 91, 177, 255) : new Color32(248, 230, 191, 255));
+                mesh.SetPropertyBlock(tint);
+            }
+            var white = Texture2D.whiteTexture;
+            diceBracketSprite = Sprite.Create(white, new Rect(0, 0, white.width, white.height), Vector2.one / 2f, white.width);
+            winnerFrame = CreateDiceBracket("Ivory die selected");
+            secondWinnerFrame = CreateDiceBracket("Violet die selected");
+            EndDiceShake();
         }
+
+        private GameObject CreateDiceBracket(string name)
+        {
+            var bracket = new GameObject(name);
+            bracket.transform.SetParent(transform, false);
+            foreach (float x in new[] { -.52f, .52f })
+            foreach (float y in new[] { -.52f, .52f })
+            {
+                AddBracketStroke(bracket.transform, new Vector2(x - Mathf.Sign(x) * .11f, y), new Vector2(.22f, .045f));
+                AddBracketStroke(bracket.transform, new Vector2(x, y - Mathf.Sign(y) * .11f), new Vector2(.045f, .22f));
+            }
+            return bracket;
+        }
+
+        private void AddBracketStroke(Transform bracket, Vector2 center, Vector2 dimensions)
+        {
+            var stroke = new GameObject("Selection corner").AddComponent<SpriteRenderer>();
+            stroke.transform.SetParent(bracket, false);
+            stroke.transform.localPosition = center;
+            stroke.transform.localScale = new Vector3(dimensions.x, dimensions.y, 1f);
+            stroke.sprite = diceBracketSprite;
+            stroke.sortingOrder = 10;
+            stroke.color = new Color32(255, 224, 132, 255);
+        }
+
 
         private IEnumerator AnimateTreasure()
         {
@@ -218,11 +358,12 @@ namespace InvisibleWars
 
             var original = space.GetComponent<SpriteRenderer>();
             var tile = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)).GetComponent<MeshRenderer>();
-            tile.transform.SetPositionAndRotation(space.position + Vector3.back * 0.02f, space.rotation);
+            tile.transform.SetPositionAndRotation(space.position + Vector3.back * 0.02f, Quaternion.identity);
             tile.transform.SetParent(space, true);
+            tile.transform.localScale *= .77f;
             tile.GetComponent<MeshFilter>().sharedMesh = tileMesh;
             tile.sortingLayerID = original.sortingLayerID;
-            tile.sortingOrder = original.sortingOrder;
+            tile.sortingOrder = 4;
             tile.sharedMaterial = tileMaterial;
             SetTileTexture(tile, texture);
             original.enabled = false;
@@ -241,6 +382,8 @@ namespace InvisibleWars
                 Destroy(dieMaterial);
             if (tileMaterial != null)
                 Destroy(tileMaterial);
+            if (diceBracketSprite != null)
+                Destroy(diceBracketSprite);
             if (tileMesh != null)
                 Destroy(tileMesh);
         }

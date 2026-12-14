@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: CrossingReserve-romans-16-22
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: crossingreserve-romans-16-22
+  prompt: 'Who identifies himself as the writer taking down the epistle?'
+  difficulty: 2
+  choices:
+  - id: answer0
+    text: 'Tertius'
+  - id: answer1
+    text: 'Gaius'
+  - id: answer2
+    text: 'Erastus'
+  - id: answer3
+    text: 'Quartus'
+  correctAnswerId: answer0
+  scriptureReference: 'Romans 16:22'
+  translation: KJV
+  explanation: 'Tertius is the answer given in Romans 16:22.'
+  review: 1

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-2-kings-2-11
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.2-kings-2-11'
+  prompt: 'How was Elijah taken up into heaven?'
+  difficulty: 0
+  choices:
+  - id: 'by-a-whirlwind'
+    text: 'By a whirlwind'
+  - id: 'by-an-earthquake'
+    text: 'By an earthquake'
+  - id: 'by-a-river'
+    text: 'By a river'
+  - id: 'by-a-snowfall'
+    text: 'By a snowfall'
+  correctAnswerId: 'by-a-whirlwind'
+  scriptureReference: '2 Kings 2:11'
+  translation: KJV
+  explanation: 'Elijah went up in a whirlwind after he was separated from Elisha.'
+  review: 1

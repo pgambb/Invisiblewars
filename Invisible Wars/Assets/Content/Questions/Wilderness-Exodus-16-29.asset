@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Exodus-16-29
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.10
+  prompt: "What were the people to do on the seventh day instead of going out for manna?"
+  difficulty: 0
+  choices:
+  - id: option-0
+    text: "Return to Sinai"
+  - id: option-1
+    text: "Remain where they were"
+  - id: option-2
+    text: "Move the camp"
+  - id: option-3
+    text: "Gather twice as much"
+  correctAnswerId: option-1
+  scriptureReference: "Exodus 16:29"
+  translation: KJV
+  explanation: "See, for that the LORD hath given you the sabbath, therefore he giveth you on the sixth day the bread of two days; abide ye every man in his place, let no man go out of his place on the seventh day."
+  review: 1

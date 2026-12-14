@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Deuteronomy-31-10-35
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.35
+  prompt: "At which festival was the law to be read publicly in the year of release?"
+  difficulty: 2
+  choices:
+  - id: option-0
+    text: "Feast of Tabernacles"
+  - id: option-1
+    text: "Day of Atonement"
+  - id: option-2
+    text: "Feast of Weeks"
+  - id: option-3
+    text: "Passover"
+  correctAnswerId: option-0
+  scriptureReference: "Deuteronomy 31:10"
+  translation: KJV
+  explanation: "And Moses commanded them, saying, At the end of every seven years, in the solemnity of the year of release, in the feast of tabernacles,"
+  review: 1

@@ -1,6 +1,6 @@
 namespace InvisibleWars
 {
-    public enum HeroOccupation { FutureWarrior, BibleScholar, Archaeologist, Minister }
+    public enum HeroOccupation { FutureWarrior, BibleScholar, Archaeologist, Minister, ProdigalSon }
 
     public enum CombatTechnique
     {
@@ -43,14 +43,15 @@ namespace InvisibleWars
         {
             HeroOccupation.FutureWarrior => "Future Warrior",
             HeroOccupation.BibleScholar => "Bible Scholar",
+            HeroOccupation.ProdigalSon => "Prodigal Son",
             _ => hero.ToString()
         };
 
-        public const int MaxLevel = 4;
+        public const int MaxLevel = 6;
         public const int MasterAbilityCost = 4;
 
         public static int LevelForScore(int score) =>
-            score >= ScoreForLevel(4) ? 4 : score >= ScoreForLevel(3) ? 3 : score >= ScoreForLevel(2) ? 2 : 1;
+            score >= ScoreForLevel(6) ? 6 : score >= ScoreForLevel(5) ? 5 : score >= ScoreForLevel(4) ? 4 : score >= ScoreForLevel(3) ? 3 : score >= ScoreForLevel(2) ? 2 : 1;
 
         internal static int ScoreForLevel(int level) => level switch
         {
@@ -58,6 +59,8 @@ namespace InvisibleWars
             2 => 5500,
             3 => 14500,
             4 => 28500,
+            5 => 42000,
+            6 => 56000,
             _ => -1
         };
 
@@ -70,15 +73,15 @@ namespace InvisibleWars
         {
             HeroOccupation.FutureWarrior => 4,
             HeroOccupation.Archaeologist => 3,
-            HeroOccupation.BibleScholar => 2,
+            HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => 2,
             _ => 1
         });
 
-        public static int MaxFaith(HeroOccupation hero, int level = 1) => 8 +
+        public static int MaxFaith(HeroOccupation hero, int level = 1) => (hero == HeroOccupation.ProdigalSon ? 1 : 8) +
             (System.Math.Clamp(level, 1, MaxLevel) - 1) * (hero switch
             {
                 HeroOccupation.Archaeologist => 2,
-                HeroOccupation.BibleScholar => 3,
+                HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => 3,
                 HeroOccupation.Minister => 4,
                 _ => 1
             });
@@ -86,13 +89,14 @@ namespace InvisibleWars
         public static string WeaponName(HeroOccupation hero) => hero switch
         {
             HeroOccupation.Archaeologist => "Whip",
-            HeroOccupation.BibleScholar => "Walking stick",
+            HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => "Walking stick",
             HeroOccupation.Minister => "Bible",
             _ => "Sword"
         };
 
         public static string ArmorName(HeroOccupation hero) => hero switch
         {
+            HeroOccupation.ProdigalSon => "Patched travel cloak",
             HeroOccupation.Archaeologist => "Field coat",
             HeroOccupation.BibleScholar => "Scholar's robe",
             HeroOccupation.Minister => "Minister's vestments",
@@ -111,6 +115,7 @@ namespace InvisibleWars
 
         public static int ActionCount(HeroOccupation hero, int level = 1) => hero switch
         {
+            HeroOccupation.ProdigalSon => level >= 4 ? 2 : level >= 2 ? 1 : 0,
             HeroOccupation.FutureWarrior => 1,
             HeroOccupation.BibleScholar when level >= 4 => 3,
             _ => 2
@@ -118,6 +123,8 @@ namespace InvisibleWars
 
         internal static int ActionDamageBonus(HeroOccupation hero, int slot, int level) => (hero, slot) switch
         {
+            (HeroOccupation.ProdigalSon, 1) => 2,
+            (HeroOccupation.ProdigalSon, 2) => 4,
             (HeroOccupation.FutureWarrior, 1) => level >= 3 ? 3 : 2,
             (HeroOccupation.BibleScholar, 2) => level >= 4 ? 3 : 2,
             (HeroOccupation.Archaeologist or HeroOccupation.Minister, 2) => 2,
@@ -136,11 +143,15 @@ namespace InvisibleWars
 
         public static HeroAbility Action(HeroOccupation hero, int slot, int level = 1) => (hero, slot) switch
         {
+            (HeroOccupation.ProdigalSon, 1) => new HeroAbility("Team Up", 4,
+                "Rush with the staff fighter. +2 damage on a hit. Called aid can shield a miss."),
+            (HeroOccupation.ProdigalSon, 2) => new HeroAbility("Triple Team Up", 6,
+                "The shield bearer opens the rush. +4 damage on a hit. Called aid can shield a miss."),
             (HeroOccupation.BibleScholar, 1) => new HeroAbility("Discernment", 3, "Hide one wrong answer"),
             (HeroOccupation.BibleScholar, 2) => new HeroAbility("Scriptural Rebuke", 3,
                 $"+{ActionDamageBonus(hero, slot, level)} damage on a hit. Prevents a new Fear roll."),
             (HeroOccupation.BibleScholar, 3) when level >= 4 => new HeroAbility("Call Fire Down", 8,
-                "Double damage on a hit. 25% chance to triple it."),
+                "Double damage on a hit, with a 25% chance to triple it. Stun the enemy for 1d4 turns, blocking Fear."),
             (HeroOccupation.Archaeologist, 1) => new HeroAbility("Guided Survey", 2, "Offer a question one tier easier when available"),
             (HeroOccupation.Archaeologist, 2) => new HeroAbility("Expose Weakness", 3, "+2 damage on a hit; bypasses the guard"),
             (HeroOccupation.Minister, 1) => new HeroAbility("Healing Prayer", level >= 3 ? 6 : 4,

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-14-45-43
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.43
+  prompt: "How far did the Amalekites and Canaanites drive back those who went up despite Moses' warning?"
+  difficulty: 3
+  choices:
+  - id: option-0
+    text: "Hebron"
+  - id: option-1
+    text: "Hormah"
+  - id: option-2
+    text: "Hazeroth"
+  - id: option-3
+    text: "Horeb"
+  correctAnswerId: option-1
+  scriptureReference: "Numbers 14:45"
+  translation: KJV
+  explanation: "Then the Amalekites came down, and the Canaanites which dwelt in that hill, and smote them, and discomfited them, even unto Hormah."
+  review: 1

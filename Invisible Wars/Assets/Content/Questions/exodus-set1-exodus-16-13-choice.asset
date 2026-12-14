@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-16-13-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-16-13-choice
+  prompt: "Which birds came up and covered Israel's camp in the evening?"
+  difficulty: 1
+  choices:
+  - id: "a"
+    text: "Quails"
+  - id: "b"
+    text: "Doves"
+  - id: "c"
+    text: "Ravens"
+  - id: "d"
+    text: "Sparrows"
+  correctAnswerId: "a"
+  scriptureReference: "Exodus 16:13"
+  translation: KJV
+  explanation: "Quails. And it came to pass, that at even the quails came up, and covered the camp: and in the morning the dew lay round about the host."
+  review: 1
+  format: 0

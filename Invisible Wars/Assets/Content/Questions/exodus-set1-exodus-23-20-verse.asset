@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-23-20-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-23-20-verse
+  prompt: "Behold, I send an Angel before thee, to keep thee in the [1], and to bring thee into the [2] which I have [3]."
+  difficulty: 3
+  choices:
+  - id: "way"
+    text: "way"
+  - id: "place"
+    text: "place"
+  - id: "prepared"
+    text: "prepared"
+  - id: "pillar"
+    text: "pillar"
+  - id: "sea"
+    text: "sea"
+  correctAnswerId: ""
+  scriptureReference: "Exodus 23:20"
+  translation: KJV
+  explanation: "Behold, I send an Angel before thee, to keep thee in the way, and to bring thee into the place which I have prepared."
+  review: 1
+  format: 2
+  wordOrder:
+  - "way"
+  - "place"
+  - "prepared"

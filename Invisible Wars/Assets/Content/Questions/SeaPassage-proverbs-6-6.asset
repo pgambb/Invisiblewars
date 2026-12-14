@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: SeaPassage-proverbs-6-6
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: seapassage-proverbs-6-6
+  prompt: "Which creature does Proverbs tell the sluggard to observe?"
+  difficulty: 0
+  choices:
+  - id: answer0
+    text: "The ant"
+  - id: answer1
+    text: "The raven"
+  - id: answer2
+    text: "The locust"
+  - id: answer3
+    text: "The dove"
+  correctAnswerId: answer0
+  scriptureReference: "Proverbs 6:6"
+  translation: KJV
+  explanation: "Go to the ant, thou sluggard; consider her ways, and be wise:"
+  review: 1

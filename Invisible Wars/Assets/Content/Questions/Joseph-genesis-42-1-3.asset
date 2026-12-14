@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Joseph-genesis-42-1-3
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'joseph.genesis-42-1-3'
+  prompt: 'Why did Jacob send ten of his sons to Egypt the first time?'
+  difficulty: 0
+  choices:
+  - id: 'to-buy-grain'
+    text: 'To buy grain'
+  - id: 'to-sell-sheep'
+    text: 'To sell sheep'
+  - id: 'to-hire-soldiers'
+    text: 'To hire soldiers'
+  - id: 'to-visit-pharaoh'
+    text: 'To visit Pharaoh'
+  correctAnswerId: 'to-buy-grain'
+  scriptureReference: 'Genesis 42:1-3'
+  translation: KJV
+  explanation: 'Jacob sent them to buy grain so their household could live.'
+  review: 1

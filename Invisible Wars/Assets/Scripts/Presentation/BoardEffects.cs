@@ -57,7 +57,7 @@ namespace InvisibleWars
             boardEffectPrompt = panel.gameObject;
             effectText = AddText("Effect confirmation text", panel, new Vector2(.06f, .36f), new Vector2(.94f, .91f));
             effectAccept = AddButton("Confirm", panel, .53f, .91f, () => FinishBoardConfirmation(true), .08f, .29f);
-            AddButton("Cancel", panel, .09f, .47f, () => FinishBoardConfirmation(false), .08f, .29f);
+            effectCancel = AddButton("Cancel", panel, .09f, .47f, () => FinishBoardConfirmation(false), .08f, .29f);
             boardEffectPrompt.SetActive(false);
 
             var picker = AddPanel("Pick a harmful status", screen, new Vector2(.23f, .18f), new Vector2(.77f, .82f));
@@ -168,6 +168,7 @@ namespace InvisibleWars
 
         private IEnumerator CheckBoardFear()
         {
+            if (chapter == BoardChapter.Moses && seaSequence) yield break;
             int chance = boardEffects.Chance(run.Fear);
             if (run.Fear < 10 || chance == 0 || Random.Range(0, 100) >= chance)
                 yield break;
@@ -180,7 +181,7 @@ namespace InvisibleWars
                 bool prevented = false;
                 OpenBoardConfirmation($"Spend 8 Faith on Elijah’s Mantle to block {BaneTitle(bane)}?", () =>
                 {
-                    warriorFaith -= 8;
+                    PayBoardFaith(8);
                     prevented = true;
                     message.text = "Elijah’s Mantle blocked board Fear.";
                     boardCue = .8f;
@@ -221,8 +222,9 @@ namespace InvisibleWars
 
             if (boardEffects.Advance())
             {
-                if (boardEffects.Bane == BoardBane.PoisonCloud)
+                if (boardEffects.Bane == BoardBane.PoisonCloud && !(chapter == BoardChapter.Moses && seaSequence))
                 {
+                    ShowDamageCue(Mathf.Min(1, warriorHealth), onBoard: true);
                     warriorHealth = Mathf.Max(0, warriorHealth - 1);
                     if (!robeActive) boardPoison = true;
                     run.RecordWarriorDamage(1);
@@ -252,7 +254,7 @@ namespace InvisibleWars
                 run.FinishMovement();
                 moving = false;
                 boardPanel.SetActive(false);
-                boardDefeatPanel.SetActive(true);
+                if (!TryCampaignMiracle("poison")) boardDefeatPanel.SetActive(true);
                 return false;
             }
             UpdateControls();
@@ -270,6 +272,8 @@ namespace InvisibleWars
 
         private void OpenBoardConfirmation(string text, Action action, Action decline = null)
         {
+            effectCancel.gameObject.SetActive(true);
+            effectAccept.GetComponentInChildren<TMP_Text>(true).text = "Confirm";
             effectText.text = text;
             confirmBoardEffect = action;
             rejectBoardEffect = decline;
@@ -337,7 +341,8 @@ namespace InvisibleWars
                 }
                 void Activate()
                 {
-                    warriorFaith -= item == Treasure.BuddingRod ? 4 : 10;
+                    if (item == Treasure.BuddingRod) warriorFaith -= 4;
+                    else PayBoardFaith(10);
                     FinishBoardBoon();
                     activeBoonItem = item;
                     boardEffects.ReplaceWith(boon);
@@ -361,7 +366,7 @@ namespace InvisibleWars
                     RollItemDice(item, 6, 1, roll =>
                     {
                         if (item == Treasure.GideonsTrumpet)
-                            warriorFaith -= 14;
+                            PayBoardFaith(14);
                         else
                             treasures.TryConsume(item);
                         int removed = run.RemoveWorldFear(roll + run.HeroLevel);
@@ -387,7 +392,7 @@ namespace InvisibleWars
                     ReportBoardEffect(robeActive ? "Jonathan’s Robe is active. 6 maximum Faith reserved." : "Jonathan’s Robe released its Faith reservation.");
                     break;
                 case Treasure.GideonsFleece:
-                    warriorFaith -= 4;
+                    PayBoardFaith(4);
                     freezeNextPatrols = true;
                     ReportBoardEffect("Patrols will stay still on the next roll.");
                     break;
@@ -402,14 +407,14 @@ namespace InvisibleWars
                 case Treasure.BrassSerpent:
                     var statuses = StatusTargets();
                     statuses[Random.Range(0, statuses.Count)].Clear();
-                    warriorFaith -= 4;
+                    PayBoardFaith(4);
                     ReportBoardEffect($"{name} removed harmful conditions.");
                     break;
                 case Treasure.PaulHandkerchief:
                     RollItemDice(item, 6, 1, roll =>
                     {
                         foreach (var condition in StatusTargets()) condition.Clear();
-                        warriorFaith -= 6;
+                        PayBoardFaith(6);
                         RecoverOnBoard(roll, 0, $"{name} removed harmful conditions.");
                     });
                     break;
@@ -439,7 +444,7 @@ namespace InvisibleWars
         }
 
         private bool CanUseBattleCure(Treasure item) =>
-            !battle.IsAngelTrial && (item == Treasure.PrayerCloth && battle.Faith >= 4 && StatusTargets().Count > 0 ||
+            !battle.ItemsDisabled && !battle.IsAngelTrial && (item == Treasure.PrayerCloth && battle.Faith >= 4 && StatusTargets().Count > 0 ||
                 item == Treasure.AlabasterBox && (StatusTargets().Count > 0 || boardEffects.Bane != BoardBane.None));
 
         private bool TryUseBattleCure(Treasure item)
@@ -457,6 +462,8 @@ namespace InvisibleWars
             {
                 boardEffects.ClearBane();
                 foreach (var condition in statuses) condition.Clear();
+                if (statuses.Count > 0)
+                    battle.NoteStatusCured();
                 boardPoison = false;
                 int previous = battle.WarriorHealth;
                 battle.ReceiveTreasureHealing(roll);
@@ -491,13 +498,14 @@ namespace InvisibleWars
             condition.Clear();
             if (battle != null)
             {
+                battle.NoteStatusCured();
                 battle.SpendTreasureFaith(4);
                 pouchPanel.SetActive(false);
                 ShowBattleTurn($"Prayer Cloth removed {condition.Name}.");
             }
             else
             {
-                warriorFaith -= 4;
+                PayBoardFaith(4);
                 ReportBoardEffect($"Prayer Cloth removed {condition.Name}.");
             }
         }

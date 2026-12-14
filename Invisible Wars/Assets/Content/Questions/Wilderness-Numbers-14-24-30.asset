@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-14-24-30
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.30
+  prompt: "What distinguished Caleb in the Lord's account of his response to the scouting mission?"
+  difficulty: 2
+  choices:
+  - id: option-0
+    text: "He was the oldest scout"
+  - id: option-1
+    text: "He followed the Lord fully"
+  - id: option-2
+    text: "He drew the first map"
+  - id: option-3
+    text: "He traveled there alone"
+  correctAnswerId: option-1
+  scriptureReference: "Numbers 14:24"
+  translation: KJV
+  explanation: "But my servant Caleb, because he had another spirit with him, and hath followed me fully, him will I bring into the land whereinto he went; and his seed shall possess it."
+  review: 1

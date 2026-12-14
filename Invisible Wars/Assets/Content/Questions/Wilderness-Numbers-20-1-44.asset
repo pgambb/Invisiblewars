@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-20-1-44
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.44
+  prompt: "Where was Miriam buried?"
+  difficulty: 3
+  choices:
+  - id: option-0
+    text: "Mount Hor"
+  - id: option-1
+    text: "Kadesh"
+  - id: option-2
+    text: "The plains of Moab"
+  - id: option-3
+    text: "Hazeroth"
+  correctAnswerId: option-1
+  scriptureReference: "Numbers 20:1"
+  translation: KJV
+  explanation: "Then came the children of Israel, even the whole congregation, into the desert of Zin in the first month: and the people abode in Kadesh; and Miriam died there, and was buried there."
+  review: 1

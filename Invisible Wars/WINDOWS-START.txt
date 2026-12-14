@@ -1,0 +1,18 @@
+﻿Invisible Wars - Windows quick start
+
+1. Right-click the downloaded ZIP and choose Extract All.
+2. Open the extracted folder and run Invisible Wars.exe. Keep the executable,
+   Invisible Wars_Data, UnityPlayer.dll and the other extracted files together.
+3. At the title screen, start a new named campaign or choose Load Game to
+   continue an existing one. Use the same Windows account to see your saves.
+
+On the board, use Roll Die to move. During combat, check the Faith meter and
+a skill's cost before choosing a difficulty. Use Menu for the character
+window, music settings, or to quit.
+
+Campaigns save at board entrances. Loading Wilderness or confirming Reset
+board restarts the chase at its entrance. Joseph also saves the household
+debrief after the brothers' revelation.
+
+When updating, extract the new ZIP to a fresh folder and launch its copy of
+Invisible Wars.exe. Campaign saves are stored separately from the game folder.

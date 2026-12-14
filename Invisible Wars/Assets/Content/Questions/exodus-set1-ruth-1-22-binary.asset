@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-ruth-1-22-binary
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-ruth-1-22-binary
+  prompt: "Naomi and Ruth reached Bethlehem at the beginning of barley harvest."
+  difficulty: 1
+  choices:
+  - id: "true"
+    text: "True"
+  - id: "false"
+    text: "False"
+  correctAnswerId: "true"
+  scriptureReference: "Ruth 1:22"
+  translation: KJV
+  explanation: "So Naomi returned, and Ruth the Moabitess, her daughter in law, with her, which returned out of the country of Moab: and they came to Beth-lehem in the beginning of barley harvest."
+  review: 1
+  format: 1

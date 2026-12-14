@@ -1,0 +1,11 @@
+{
+  "displayName": "Egyptian Chariot",
+  "portrait": "Story/MosesChariot",
+  "health": 14,
+  "taunts": [
+    "The wheels are faster than your feet."
+  ],
+  "thanks": [
+    "The voice that drove me is gone. The people are heading for the shore."
+  ]
+}

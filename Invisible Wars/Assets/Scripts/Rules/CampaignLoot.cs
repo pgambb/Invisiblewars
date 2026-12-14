@@ -52,6 +52,7 @@ namespace InvisibleWars
         };
 
         public static int SilverAward(int level, bool boss) => boss ? 4 : level >= 3 ? 2 : 1;
+        public static int AvoidanceScore(int level) => VictoryPoints(level) * 4 / 5;
 
         public (bool Found, int Chance, int Voucher) RollVictory(int level, bool boss, int roll, bool awardSilver = true)
         {
@@ -173,6 +174,44 @@ namespace InvisibleWars
             Treasure.MosesRod, Treasure.DavidSling, Treasure.JerichoHorn, Treasure.SamsonJawbone, Treasure.AaronSerpentRod,
             Treasure.JonathanRobe, Treasure.ScarletCord, Treasure.FishingNet, Treasure.RunningShoes, Treasure.FloatingAxe, Treasure.PaulApron
         };
+
+        private static readonly Treasure[] CommonEnemyDrops =
+        {
+            Treasure.OilAndWine, Treasure.MannaJar, Treasure.SmoothStone, Treasure.HealingScroll,
+            Treasure.HedgeOfProtection, Treasure.LampOil, Treasure.Camouflage, Treasure.CakeAndWater,
+            Treasure.ScribesBookmark, Treasure.RavensBread, Treasure.ElijahWater, Treasure.HearthCake
+        };
+
+        private static readonly Treasure[] UncommonEnemyDrops =
+        {
+            Treasure.GideonsFleece, Treasure.OliveLeaf, Treasure.FishCoin, Treasure.FigPoultice,
+            Treasure.FiveLoaves, Treasure.ElishaOil, Treasure.CanaWaterpot, Treasure.PrayerCloth,
+            Treasure.BrassSerpent, Treasure.PaulHandkerchief, Treasure.FishingNet, Treasure.ScarletCord,
+            Treasure.ElijahMantle, Treasure.TravelersPrayerCloth, Treasure.BuddingRod
+        };
+
+        private static readonly Treasure[] RareEnemyDrops =
+        {
+            Treasure.SafePassage, Treasure.TravelersCloak, Treasure.CampingGear, Treasure.GideonsTrumpet,
+            Treasure.ProvisionBasket, Treasure.AlabasterBox, Treasure.BoardManna, Treasure.WidowOil,
+            Treasure.WidowMeal, Treasure.HemToken, Treasure.SeamlessCoat, Treasure.JosephCoat,
+            Treasure.ElijahGirdle, Treasure.GoliathSword, Treasure.PiercingSpear, Treasure.MosesRod,
+            Treasure.DavidSling, Treasure.JerichoHorn, Treasure.SamsonJawbone, Treasure.AaronSerpentRod,
+            Treasure.JonathanRobe, Treasure.RunningShoes, Treasure.FloatingAxe, Treasure.PaulApron
+        };
+
+        public static Treasure DrawRegularEnemy(BoardChapter chapter, int level, int rarityRoll, int itemRoll)
+        {
+            CheckRoll(rarityRoll);
+            CheckRoll(itemRoll);
+            var (common, rare) = (level - BoardEncounters.TypicalLevel(chapter)) switch
+            {
+                < 0 => (80, 2), 0 => (70, 5), 1 => (60, 9), _ => (50, 14)
+            };
+            var pool = rarityRoll < common ? CommonEnemyDrops
+                : rarityRoll >= 100 - rare ? RareEnemyDrops : UncommonEnemyDrops;
+            return pool[itemRoll * pool.Length / 100];
+        }
 
         public static Treasure Draw(LootSource source, int roll, int utilityRoll = -1)
         {

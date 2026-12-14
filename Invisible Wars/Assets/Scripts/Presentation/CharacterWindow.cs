@@ -186,7 +186,7 @@ namespace InvisibleWars
         {
             var text = new StringBuilder();
             int level = run.HeroLevel;
-            int baseFaith = HeroOccupations.MaxFaith(occupation, level);
+            int baseFaith = HeroOccupations.MaxFaith(occupation, level) + leadershipVictories.Count;
             int reserved = Mathf.Max(0, baseFaith + faithBlessing - InspectedMaxFaith);
             CharacterRow(text, "Health & Faith", $"Health {InspectedHealth}/{InspectedMaxHealth}" +
                 (hipInjury ? " · Hip injury: −2 maximum HP" : "") +
@@ -202,10 +202,14 @@ namespace InvisibleWars
             }
             CharacterRow(text, "Question tiers", string.Join("    ·    ", tiers.GetRange(0, 2)) + "\n" + string.Join("    ·    ", tiers.GetRange(2, 2)) +
                 "\nA correct answer deals damage and earns the listed Faith. A miss or timeout starts from the same damage tier before Fear or defenses.");
-            const double baseTime = TriviaAttempt.TimeLimitSeconds;
+            double baseTime = mosesQuiz switch
+            {
+                TriviaBattle.JourneyQuiz.Volley => 10, TriviaBattle.JourneyQuiz.Crossing => 12,
+                TriviaBattle.JourneyQuiz.Shore => 15, _ => TriviaAttempt.TimeLimitSeconds
+            };
             double timer = trivia != null && !trivia.IsFinished ? questionTime :
                 baseTime - (battle?.TimerPenalty ?? 0) + (battle?.BonusTreasureSeconds ?? 0) -
-                (battle != null && !battle.IsAngelTrial && firstBattleQuestion && boardEffects.Bane == BoardBane.Ashfall ? 2 : 0);
+                (battle != null && !InMosesQuiz && !battle.IsAngelTrial && firstBattleQuestion && boardEffects.Bane == BoardBane.Ashfall ? 2 : 0);
             string clock = trivia != null && !trivia.IsFinished ? $" · {trivia.SecondsRemaining(TriviaClock):0.0}s remaining" : "";
             CharacterRow(text, "Question timer", $"Base {baseTime:0}s · Effective {timer:0.#}s{clock}");
             if (gear.Weapon + gear.Armor > 0)
@@ -221,6 +225,16 @@ namespace InvisibleWars
             var text = new StringBuilder();
             int level = run.HeroLevel;
             CharacterRow(text, "Standard attack · 0 Faith", "Choose a difficulty and answer the question. A hit deals the tier’s base damage.");
+            var advanced = AdvancedSkills.For(occupation);
+            foreach (var skill in new[] { advanced.First, advanced.Second })
+            {
+                int learned = AdvancedSkills.LearnedAt(occupation, firstAdvancedSkill, skill, level);
+                string access = learned > 0 ? $"Learned at level {learned}"
+                    : firstAdvancedSkill == AdvancedSkill.None ? "Choose one at level 2" : "Unlocks at level 4";
+                CharacterRow(text, $"{AdvancedSkills.Name(skill)} · {access}", AdvancedSkills.Description(skill));
+            }
+            if (spiritGift != SpiritGift.None)
+                CharacterRow(text, $"{SpiritGifts.Name(spiritGift)} · {SpiritGifts.Cost(spiritGift)} Faith", SpiritGifts.Description(spiritGift));
             for (int slot = 1; slot <= HeroOccupations.ActionCount(occupation, level); slot++)
             {
                 var ability = HeroOccupations.Action(occupation, slot, level);
@@ -237,19 +251,30 @@ namespace InvisibleWars
             switch (occupation)
             {
                 case HeroOccupation.FutureWarrior:
-                    AddSustained(CombatTechnique.DoubleStrike, level >= 2, battle?.DoubleStrikeActive == true,
+                    if (level >= 6) CharacterRow(text, "Double Strike", "35% readiness per question. After a hit, spend 8 Faith to strike again.");
+                    else AddSustained(CombatTechnique.DoubleStrike, level >= 2, battle?.DoubleStrikeActive == true,
                         "Reserves 8 maximum Faith until the strike triggers or combat ends. Unlocks at level 2.");
                     break;
                 case HeroOccupation.Archaeologist:
+                    if (level >= 6) CharacterRow(text, "Expose Weakness II", "35% readiness. Spend 5 Faith for +4 damage through guard.");
                     AddSustained(CombatTechnique.Fieldcraft, true, battle?.FieldcraftActive == true,
                         "Reserves 3 maximum Faith. Can be switched off.");
                     AddSustained(CombatTechnique.ImprovedFieldcraft, level >= 4, battle?.FieldcraftImproved == true,
                         "Requires active Fieldcraft and reserves 6 more maximum Faith. Unlocks at level 4.");
                     break;
                 case HeroOccupation.Minister:
+                    if (level >= 6) CharacterRow(text, "Resurrection", $"Once per encounter. Current chance {treasures.ResurrectionChance(spiritGift)}%. Rise at full HP, lose all carried items and Faith.");
                     AddSustained(CombatTechnique.DivineIntervention, true, battle?.InterventionActive == true,
                         "Reserves 4 maximum Faith. Once per encounter.");
                     break;
+            }
+            if (occupation == HeroOccupation.BibleScholar && level >= 6)
+                CharacterRow(text, "Dodge and backpack", "23% dodge. When defense is unavailable, sacrifice a random backpack item to avoid the hit.");
+            if (occupation == HeroOccupation.ProdigalSon)
+            {
+                CharacterRow(text, "Call for Aid | 1 Faith", $"Call chance {battle?.CallChance ?? 25 + 3*(level-1)}%. An ally strikes on a hit or shields on a miss.");
+                CharacterRow(text, "Steadfast | Level 6", "Correct Medium, Hard and Very Hard answers add 2, 4 and 6 percentage points for this encounter, up to 55%.");
+                return text.ToString();
             }
             var master = HeroOccupations.MasterAbility(occupation);
             bool boardSkill = occupation is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist;
@@ -288,10 +313,10 @@ namespace InvisibleWars
                 gear.Armor > 0 ? $"Blocks up to {gear.Armor} HP when the armor upgrade triggers." : "Base armor.");
             if (occupation == HeroOccupation.FutureWarrior)
                 CharacterRow(text, "Shield", $"Shield of Faith · {HeroOccupations.Defense(occupation, run.HeroLevel).Description}.");
-            CharacterRow(text, "Pouch", $"Normal items {treasures.ItemCount}/{treasures.ItemCapacity} · Treasures {treasures.TreasureCount}/{TreasureInventory.MaxTreasures}");
+            CharacterRow(text, "Pouch", $"Normal items {treasures.ItemCount}/{treasures.ItemCapacity} · Treasures {treasures.TreasureCount}/{treasures.TreasureCapacity}");
             foreach (var item in TreasureInventory.Pool)
-                if (TreasureInventory.IsTreasure(item) && treasures.Count(item) > 0)
-                    CharacterRow(text, $"{TreasureInventory.Name(item)} ×{treasures.Count(item)}", TreasureInventory.Label(item).Split('·', 2)[1].Trim());
+                if ((TreasureInventory.IsTreasure(item) || treasures.InBackpack(item)) && treasures.Count(item) > 0)
+                    CharacterRow(text, $"{TreasureInventory.Name(item)} ×{treasures.Count(item)}{(treasures.InBackpack(item) ? " (backpack)" : "")}", TreasureInventory.Label(item).Split('·', 2)[1].Trim());
             return text.ToString();
         }
 

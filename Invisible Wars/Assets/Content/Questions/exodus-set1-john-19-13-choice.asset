@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-john-19-13-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-john-19-13-choice
+  prompt: "What Hebrew name does John give for the place called the Pavement?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "Gabbatha"
+  - id: "b"
+    text: "Golgotha"
+  - id: "c"
+    text: "Gethsemane"
+  - id: "d"
+    text: "Gennesaret"
+  correctAnswerId: "a"
+  scriptureReference: "John 19:13"
+  translation: KJV
+  explanation: "Gabbatha. When Pilate therefore heard that saying, he brought Jesus forth, and sat down in the judgment seat in a place that is called the Pavement, but in the Hebrew, Gabbatha."
+  review: 1
+  format: 0

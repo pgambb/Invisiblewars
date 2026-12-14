@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-14-2-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-14-2-choice
+  prompt: "Which place was on the opposite side of Israel's appointed camp by the sea?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "Baal-zephon"
+  - id: "b"
+    text: "Massah"
+  - id: "c"
+    text: "Bethlehem"
+  - id: "d"
+    text: "Beerlahairoi"
+  correctAnswerId: "a"
+  scriptureReference: "Exodus 14:2"
+  translation: KJV
+  explanation: "Baal-zephon. Speak unto the children of Israel, that they turn and encamp before Pi-hahiroth, between Migdol and the sea, over against Baal-zephon: before it shall ye encamp by the sea."
+  review: 1
+  format: 0

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Moses-exodus-7-20
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: moses-exodus-7-20
+  prompt: 'What happened to the water in the river?'
+  difficulty: 0
+  choices:
+  - id: answer0
+    text: 'It turned to blood'
+  - id: answer1
+    text: 'It froze'
+  - id: answer2
+    text: 'It became oil'
+  - id: answer3
+    text: 'It dried up'
+  correctAnswerId: answer0
+  scriptureReference: 'Exodus 7:20'
+  translation: KJV
+  explanation: 'It turned to blood is the answer given in Exodus 7:20.'
+  review: 1

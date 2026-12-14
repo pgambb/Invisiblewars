@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-1-samuel-14-4-5
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.1-samuel-14-4-5'
+  prompt: 'Which of the two named rocks in the pass faced north toward Michmash?'
+  difficulty: 3
+  choices:
+  - id: 'bozez'
+    text: 'Bozez'
+  - id: 'seneh'
+    text: 'Seneh'
+  - id: 'ebenezer'
+    text: 'Ebenezer'
+  - id: 'rimmon'
+    text: 'Rimmon'
+  correctAnswerId: 'bozez'
+  scriptureReference: '1 Samuel 14:4-5'
+  translation: KJV
+  explanation: 'The rock named Bozez was on the north side opposite Michmash.'
+  review: 1

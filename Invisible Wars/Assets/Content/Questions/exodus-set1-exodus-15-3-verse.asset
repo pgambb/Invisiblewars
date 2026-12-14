@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-exodus-15-3-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-exodus-15-3-verse
+  prompt: "The LORD is a [1] of [2]: the LORD is his [3]."
+  difficulty: 2
+  choices:
+  - id: "man"
+    text: "man"
+  - id: "war"
+    text: "war"
+  - id: "name"
+    text: "name"
+  - id: "shield"
+    text: "shield"
+  correctAnswerId: ""
+  scriptureReference: "Exodus 15:3"
+  translation: KJV
+  explanation: "The LORD is a man of war: the LORD is his name."
+  review: 1
+  format: 2
+  wordOrder:
+  - "man"
+  - "war"
+  - "name"

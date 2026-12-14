@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-1-peter-5-7-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-1-peter-5-7-verse
+  prompt: "Casting all your [1] upon him; for he [2] for [3]."
+  difficulty: 3
+  choices:
+  - id: "care"
+    text: "care"
+  - id: "careth"
+    text: "careth"
+  - id: "you"
+    text: "you"
+  - id: "laying"
+    text: "laying"
+  - id: "burden"
+    text: "burden"
+  correctAnswerId: ""
+  scriptureReference: "1 Peter 5:7"
+  translation: KJV
+  explanation: "Casting all your care upon him; for he careth for you."
+  review: 1
+  format: 2
+  wordOrder:
+  - "care"
+  - "careth"
+  - "you"

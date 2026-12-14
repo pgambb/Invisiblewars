@@ -50,7 +50,7 @@ namespace InvisibleWars
             switch (item)
             {
                 case Treasure.MosesRod:
-                    warriorFaith -= 8;
+                    PayBoardFaith(8);
                     mosesArmed = true;
                     ReportBoardEffect("Moses’ Rod is ready for your next roll.");
                     break;
@@ -59,7 +59,7 @@ namespace InvisibleWars
                     ReportBoardEffect("Samson’s Jawbone is ready. Faith is spent only if you meet a foe.");
                     break;
                 case Treasure.JerichoHorn:
-                    warriorFaith -= 10;
+                    PayBoardFaith(10);
                     ClosePouch();
                     prototypeAudio.PlayTreasureTrumpet();
                     StartCoroutine(RollThenWalkExtended(Random.Range(1, 7), run.HeroLevel));
@@ -70,7 +70,7 @@ namespace InvisibleWars
                         return false;
                     treasures.LastConsumed = null;
                     axeUsed = true;
-                    warriorFaith -= 8;
+                    PayBoardFaith(8);
                     ReportBoardEffect($"The Floating Axe Head restored {TreasureInventory.Name(restored)}.");
                     break;
                 case Treasure.DavidSling:
@@ -124,7 +124,7 @@ namespace InvisibleWars
         {
             if (MenuIsOpen || !slingTargets.gameObject.activeSelf || enemy.Defeated ||
                 warriorFaith < 14 || !treasures.TryConsume(Treasure.DavidSling)) return;
-            warriorFaith -= 14;
+            PayBoardFaith(14);
             HideSlingTargets();
             ShowArtifactResult(enemy, 100, "David’s Sling", ResumeBoard);
         }
@@ -151,7 +151,7 @@ namespace InvisibleWars
             boardActors.Remove(enemy);
             enemy.Defeat();
             if (campaignLoot.RollVictory(enemy.Level, false, Random.Range(0, 100), awardSilver: false).Found)
-                ShowItemReward(CampaignLoot.Draw(LootSource.Enemy, Random.Range(0, 100), Random.Range(0, 100)), result, next);
+                ShowItemReward(CampaignLoot.DrawRegularEnemy(chapter, enemy.Level, Random.Range(0, 100), Random.Range(0, 100)), result, next);
             else
                 next(result);
         }
@@ -174,7 +174,7 @@ namespace InvisibleWars
             {
                 if (shoesUsed || warriorFaith < 8 || treasures.Count(Treasure.RunningShoes) == 0) return;
                 shoesUsed = true;
-                warriorFaith -= 8;
+                PayBoardFaith(8);
             }
             else if (!treasures.TryConsume(Treasure.FishingNet))
                 return;
@@ -191,11 +191,14 @@ namespace InvisibleWars
             foreach (var next in route)
             {
                 run.EscapeStep(next);
+                if(race!=null){race.hero=(int)next;wildMap.SetVerticesDirty();}
                 yield return boardActors.MoveHero(spaces[(int)next].position);
+                boardPath.SetRoute(next, false, -1);
                 ShowLocation(next);
             }
             moving = false;
-            ResumeBoard($"{name} took you past the encounter.");
+            if(race!=null)FinishWildEncounter($"{name} took you past the encounter.");
+            else ResumeBoard($"{name} took you past the encounter.");
         }
 
         private void WeakenEnemy()
@@ -204,7 +207,7 @@ namespace InvisibleWars
                 enemyWeakened || warriorFaith < 6 || treasures.Count(Treasure.AaronSerpentRod) == 0) return;
             RollItemDice(Treasure.AaronSerpentRod, 6, 1, roll =>
             {
-                warriorFaith -= 6;
+                PayBoardFaith(6);
                 int reduced = battle.WeakenBeforeFight(roll + run.HeroLevel);
                 enemyWeakened = true;
                 aaronIntroButton.gameObject.SetActive(false);

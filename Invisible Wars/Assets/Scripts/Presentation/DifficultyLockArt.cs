@@ -16,13 +16,18 @@ namespace InvisibleWars
         {
             heading = card.GetComponentInChildren<TMP_Text>(true);
             reason = reasonLabel;
+            overlay = CreateOverlay(card.transform);
+            SetLocked(false);
+        }
+
+        internal static GameObject CreateOverlay(Transform parent)
+        {
             chainSprite ??= CreateChain();
             padlockSprite ??= CreatePadlock();
 
             var plate = new GameObject("Difficulty chains and padlock", typeof(RectTransform)).GetComponent<RectTransform>();
-            plate.SetParent(card.transform, false);
+            plate.SetParent(parent, false);
             RpgUi.Place(plate, 0.05f, 0.31f, 0.95f, 0.69f);
-            overlay = plate.gameObject;
 
             AddChain(plate, 0.55f, 3.5f, new Color32(180, 168, 147, 255));
             AddChain(plate, 0.44f, -3.5f, new Color32(144, 140, 132, 255));
@@ -31,7 +36,7 @@ namespace InvisibleWars
             lockImage.rectTransform.anchoredPosition = Vector2.zero;
             lockImage.rectTransform.sizeDelta = new Vector2(21f, 24f);
 
-            SetLocked(false);
+            return plate.gameObject;
         }
 
         public void SetLocked(bool locked, string explanation = null)

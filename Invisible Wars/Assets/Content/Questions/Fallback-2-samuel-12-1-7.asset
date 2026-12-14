@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-2-samuel-12-1-7
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.2-samuel-12-1-7'
+  prompt: 'Who confronted David with the story of a rich man taking a poor man''s lamb?'
+  difficulty: 1
+  choices:
+  - id: 'nathan'
+    text: 'Nathan'
+  - id: 'gad'
+    text: 'Gad'
+  - id: 'zadok'
+    text: 'Zadok'
+  - id: 'joab'
+    text: 'Joab'
+  correctAnswerId: 'nathan'
+  scriptureReference: '2 Samuel 12:1-7'
+  translation: KJV
+  explanation: 'The Lord sent Nathan to David with the story.'
+  review: 1

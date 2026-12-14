@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Exodus-34-29
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.27
+  prompt: "What change in his appearance did Moses initially fail to notice when he descended with the tablets?"
+  difficulty: 2
+  choices:
+  - id: option-0
+    text: "His hair had turned white"
+  - id: option-1
+    text: "His robe had turned blue"
+  - id: option-2
+    text: "His face shone"
+  - id: option-3
+    text: "His hands were stained"
+  correctAnswerId: option-2
+  scriptureReference: "Exodus 34:29"
+  translation: KJV
+  explanation: "And it came to pass, when Moses came down from mount Sinai with the two tables of testimony in Moses\u2019 hand, when he came down from the mount, that Moses wist not that the skin of his face shone while he talked with him."
+  review: 1

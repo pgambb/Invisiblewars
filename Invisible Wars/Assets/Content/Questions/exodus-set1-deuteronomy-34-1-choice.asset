@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-deuteronomy-34-1-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-deuteronomy-34-1-choice
+  prompt: "From which mountain did Moses look across from the plains of Moab?"
+  difficulty: 3
+  choices:
+  - id: "a"
+    text: "Nebo"
+  - id: "b"
+    text: "Gerizim"
+  - id: "c"
+    text: "Ebal"
+  - id: "d"
+    text: "Carmel"
+  correctAnswerId: "a"
+  scriptureReference: "Deuteronomy 34:1"
+  translation: KJV
+  explanation: "Nebo. And Moses went up from the plains of Moab unto the mountain of Nebo, to the top of Pisgah, that is over against Jericho. And the LORD shewed him all the land of Gilead, unto Dan,"
+  review: 1
+  format: 0

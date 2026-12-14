@@ -19,6 +19,16 @@ namespace InvisibleWars
         private TMP_FontAsset levelFont;
         private Material markerMaterial;
         private MaterialPropertyBlock markerTexture;
+        private SpriteRenderer[] confusionSparks;
+        private Texture2D confusionStar;
+        private BoardEncounters boardEncounters;
+        private Sprite chariot;
+        private Sprite[] chariotWalk;
+        private System.Func<bool> reducedMotion;
+        private SpriteRenderer campCommander;
+        private readonly List<BoardEncounter> covered = new();
+        private bool confused, steadyConfusion;
+        private float confusionPhase;
 
         internal static string EnemyArtPrefix(BasicEnemy enemy) => enemy switch
         {
@@ -40,10 +50,11 @@ namespace InvisibleWars
         private bool IsPaused => paused?.Invoke() == true;
 
         public void Initialize(Transform hero, Transform[] boardSpaces, TMP_FontAsset font,
-            BoardChapter chapter = BoardChapter.Genesis, System.Func<bool> isPaused = null)
+            BoardChapter chapter = BoardChapter.Genesis, System.Func<bool> isPaused = null, System.Func<bool> reduce = null)
         {
             spaces = boardSpaces;
             paused = isPaused;
+            reducedMotion = reduce;
             levelFont = font;
             var outlineShader = Resources.Load<Shader>("PrototypeArt/BoardActorOutline");
             if (outlineShader != null)
@@ -52,29 +63,46 @@ namespace InvisibleWars
                 markerTexture = new MaterialPropertyBlock();
             }
             heroImage = hero.gameObject.AddComponent<SpriteRenderer>();
-            heroImage.sortingOrder = 7;
+            heroImage.sortingOrder = 8;
+            if (markerMaterial != null)
+                heroImage.sharedMaterial = markerMaterial;
             SetOccupation(HeroOccupation.FutureWarrior);
+            if (chapter == BoardChapter.Moses)
+            {
+                Sprite Art(string name, float size) => CreateSprite(Resources.Load<Texture2D>("Story/Moses" + name), size);
+                chariot = Art("Chariot", .72f);
+                chariotWalk = System.Array.ConvertAll(PrototypeArt.ReadFrames("MosesChariotWalk", 6), frame => CreateSprite(frame, .72f));
+                var guard = Art("Guard", .68f);
+                var archer = Art("Archer", .68f);
+                foreach (BasicEnemy enemy in System.Enum.GetValues(typeof(BasicEnemy)))
+                    enemySprites[enemy] = enemy == BasicEnemy.Bowman ? archer : guard;
+                campCommander = CreateMarker("Last Camp commander", Art("Commander", .96f));
+                campCommander.transform.position = Position(ExodusRoute.LastCamp);
+                return;
+            }
+
             foreach (BasicEnemy enemy in System.Enum.GetValues(typeof(BasicEnemy)))
             {
                 string prefix = EnemyArtPrefix(enemy);
-                enemySprites.Add(enemy, CreateSprite(PrototypeArt.ReadTexture(prefix), 0.91f));
+                enemySprites.Add(enemy, CreateSprite(PrototypeArt.ReadTexture(prefix), 0.69f));
                 patrolWalks.Add(enemy, System.Array.ConvertAll(PrototypeArt.ReadFrames(prefix + "Walk", 6),
-                    frame => CreateSprite(frame, 0.91f)));
+                    frame => CreateSprite(frame, 0.69f)));
             }
 
             var (bossArt, markerName) = chapter switch
             {
                 BoardChapter.Jacob => ("BoardCinderHerald", "Sower of Strife Marker"),
+                BoardChapter.Joseph => ("BoardFalseWitness", "Grief Bearer Marker"),
                 BoardChapter.Abraham => ("BoardFalseWitness", "False Witness Marker"),
                 BoardChapter.Noah => ("BoardCinderHerald", "Cinder Herald Marker"),
                 _ => ("BoardFallenAngel", "Fallen Angel Marker")
             };
             var boss = CreateMarker(markerName,
-                CreateSprite(PrototypeArt.ReadTexture(bossArt), 1.18f));
+                CreateSprite(PrototypeArt.ReadTexture(bossArt), .91f));
             boss.transform.position = Position(BoardSpace.Boss);
             if (chapter == BoardChapter.Jacob)
             {
-                var angel = CreateMarker("Wrestle the Angel", CreateSprite(PrototypeArt.ReadTexture("BoardFallenAngel"), 0.95f));
+                var angel = CreateMarker("Wrestle the Angel", CreateSprite(PrototypeArt.ReadTexture("BoardFallenAngel"), .77f));
                 angel.color = new Color(0.80f, 0.91f, 1f);
                 angel.transform.position = Position(BoardSpace.JabbokBank);
                 var ladder = new GameObject("Ladder Landmark").AddComponent<SpriteRenderer>();
@@ -83,6 +111,65 @@ namespace InvisibleWars
                 ladder.transform.rotation = Quaternion.Euler(0f, 0f, -11f);
                 ladder.sortingOrder = 6;
                 ladder.sprite = CreateLadder();
+            }
+        }
+
+        internal IEnumerator ShowMapActivation(HeroOccupation occupation, string effect, bool reduced)
+        {
+            bool rise = effect == "Resurrection";
+            string prefix = occupation == HeroOccupation.FutureWarrior ? "Warrior" : PrototypeArt.HeroPrefix(occupation);
+            var poses = rise ? PrototypeArt.ReadFrames(prefix + "Fall", occupation == HeroOccupation.FutureWarrior ? 6 : 4) : null;
+            var rising = poses == null ? null : System.Array.ConvertAll(poses, pose => CreateSprite(pose, .85f));
+            var layer = new GameObject(effect).AddComponent<SpriteRenderer>();
+            layer.transform.SetParent(heroImage.transform, false);
+            layer.sortingOrder = heroImage.sortingOrder + 2;
+            var sheet = Resources.Load<Texture2D>("AbilityEffects/" + effect);
+            Sprite frame = null;
+            try
+            {
+                if (rise && !reduced) SetMarkerSprite(heroImage, rising[rising.Length - 1] ?? heroIdle);
+                if (rise)
+                {
+                    var beam = Sprite.Create(Texture2D.whiteTexture, new Rect(0,0,1,1), new Vector2(.5f,1f),1);
+                    layer.sprite = beam;
+                    layer.transform.localPosition = Vector3.up * 4;
+                    layer.color = new Color(1f,.86f,.47f,.48f);
+                    for (float t=0; t<1; t+=IsPaused ? 0 : Time.deltaTime * 1.8f)
+                    {
+                        layer.transform.localScale = new Vector3(.36f, reduced ? 4f : 4f*t, 1);
+                        yield return null;
+                    }
+                    Destroy(beam);
+                }
+                layer.transform.localPosition = Vector3.up * .45f;
+                layer.transform.localScale = Vector3.one;
+                layer.color = Color.white;
+                int previous = -1;
+                for (float t=0; t<1; t+=IsPaused ? 0 : Time.deltaTime / (reduced ? .4f : rise ? 1.45f : .65f))
+                {
+                    int i = reduced ? 18 : Mathf.Min(29,(int)(t*30));
+                    if (sheet != null && i != previous)
+                    {
+                        int w=sheet.width/6, h=sheet.height/5;
+                        if (frame != null) Destroy(frame);
+                        frame = Sprite.Create(sheet,new Rect(i%6*w,(4-i/6)*h,w,h),Vector2.one*.5f,h/1.65f);
+                        layer.sprite = frame;
+                        previous = i;
+                    }
+                    if (rise)
+                    {
+                        int pose = Mathf.Clamp((int)((1f - t / .68f) * rising.Length), 0, rising.Length - 1);
+                        SetMarkerSprite(heroImage, reduced || t >= .68f ? heroIdle : rising[pose] ?? heroIdle);
+                    }
+                    yield return null;
+                }
+            }
+            finally
+            {
+                SetMarkerSprite(heroImage,heroIdle);
+                if (rising != null) foreach (var pose in rising) ReleaseSprite(pose);
+                if (frame != null) Destroy(frame);
+                Destroy(layer.gameObject);
             }
         }
 
@@ -95,10 +182,10 @@ namespace InvisibleWars
                     ReleaseSprite(frame);
             }
             string prefix = PrototypeArt.HeroPrefix(occupation);
-            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + "Idle"), 1.08f);
+            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + "Idle"), .85f);
             var walk = PrototypeArt.ReadFrames(prefix + "Walk", 6);
-            heroWalk = System.Array.ConvertAll(walk, frame => CreateSprite(frame, 1.08f));
-            heroImage.sprite = heroIdle;
+            heroWalk = System.Array.ConvertAll(walk, frame => CreateSprite(frame, .85f));
+            SetMarkerSprite(heroImage, heroIdle);
             heroImage.flipX = true;
         }
 
@@ -113,6 +200,10 @@ namespace InvisibleWars
 
         public void Reset(BoardEncounters encounters)
         {
+            boardEncounters = encounters;
+            if (campCommander != null) campCommander.gameObject.SetActive(true);
+            covered.Clear();
+            SetConfusion(false);
             foreach (var marker in markers.Values)
             {
                 marker.gameObject.SetActive(false);
@@ -120,12 +211,12 @@ namespace InvisibleWars
             }
             markers.Clear();
 
-            heroImage.sprite = heroIdle;
+            SetMarkerSprite(heroImage, heroIdle);
             heroImage.flipX = true;
             foreach (var encounter in encounters.All)
             {
                 string name = encounter.IsPatrol ? $"Patrol: {encounter.Enemy}" : $"Camp: {encounter.Enemy}";
-                var marker = CreateMarker(name, enemySprites[encounter.Enemy]);
+                var marker = CreateMarker(name, encounter.IsPatrol && chariot != null ? chariot : enemySprites[encounter.Enemy]);
                 marker.transform.position = Position(encounter.Space);
                 AddLevelBadge(marker.transform, encounter.Level, encounter.IsPatrol);
                 markers.Add(encounter, marker);
@@ -134,17 +225,67 @@ namespace InvisibleWars
 
         private void AddLevelBadge(Transform marker, int level, bool patrol)
         {
+            var backing = new GameObject("Level badge backing").AddComponent<SpriteRenderer>();
+            backing.transform.SetParent(marker, false);
+            backing.transform.localPosition = new Vector3(.24f, .40f);
+            backing.transform.localScale = new Vector3(patrol ? .34f : .27f, .20f, 1f);
+            backing.sprite = MarkerPlate();
+            backing.color = patrol ? new Color32(221, 149, 88, 255) : new Color32(189, 162, 112, 255);
+            backing.sortingOrder = 7;
             var badge = new GameObject("Enemy Level").AddComponent<TextMeshPro>();
             badge.transform.SetParent(marker, false);
-            badge.transform.localPosition = new Vector3(0.23f, 0.48f, 0);
-            badge.rectTransform.sizeDelta = new Vector2(0.42f, 0.24f);
+            badge.transform.localPosition = backing.transform.localPosition;
+            badge.rectTransform.sizeDelta = new Vector2(.34f, .20f);
             badge.font = levelFont;
-            badge.fontSize = 1.9f;
+            badge.fontSize = 1.36f;
             badge.alignment = TextAlignmentOptions.Center;
             badge.color = new Color32(255, 235, 170, 255);
             badge.outlineWidth = 0.25f;
             badge.text = patrol ? $"> L{level}" : $"L{level}";
-            badge.sortingOrder = 7;
+            badge.sortingOrder = 8;
+        }
+
+        internal void SetConfusion(bool active, bool reducedMotion = false)
+        {
+            confused = active;
+            steadyConfusion = reducedMotion;
+            confusionPhase = .37f;
+            if (confusionSparks == null && active)
+            {
+                confusionStar = ConfusionSwirl.CreateStar();
+                var star = CreateSprite(confusionStar, .24f);
+                confusionSparks = new SpriteRenderer[ConfusionSwirl.SparkCount];
+                for (int i = 0; i < confusionSparks.Length; i++)
+                {
+                    var spark = new GameObject("Hero confusion spark").AddComponent<SpriteRenderer>();
+                    spark.transform.SetParent(heroImage.transform, false);
+                    spark.sprite = star;
+                    spark.sortingOrder = 9;
+                    confusionSparks[i] = spark;
+                }
+            }
+            if (confusionSparks != null)
+                foreach (var spark in confusionSparks)
+                    spark.gameObject.SetActive(active);
+            UpdateConfusionArt();
+        }
+
+        private void LateUpdate() => UpdateConfusionArt();
+
+        private void UpdateConfusionArt()
+        {
+            if (!confused)
+                return;
+            if (!steadyConfusion && !IsPaused)
+                confusionPhase += Time.unscaledDeltaTime * 3.7f;
+            for (int i = 0; i < confusionSparks.Length; i++)
+            {
+                var sample = ConfusionSwirl.Sample(i, confusionPhase);
+                var spark = confusionSparks[i];
+                spark.transform.localPosition = new Vector2(sample.Offset.x * .22f, .72f + sample.Offset.y * .065f);
+                spark.transform.localScale = Vector3.one * sample.Scale;
+                spark.color = sample.Tint;
+            }
         }
 
         public IEnumerator MoveHero(Vector3 destination)
@@ -160,19 +301,51 @@ namespace InvisibleWars
                 float progress = elapsed / StepSeconds;
                 actor.position = Vector3.Lerp(from, destination, progress);
                 int frame = Mathf.Min((int)(progress * heroWalk.Length), heroWalk.Length - 1);
-                heroImage.sprite = heroWalk[frame] != null ? heroWalk[frame] : heroIdle;
+                SetMarkerSprite(heroImage, heroWalk[frame] != null ? heroWalk[frame] : heroIdle);
                 yield return null;
             }
             actor.position = destination;
-            heroImage.sprite = heroIdle;
+            SetMarkerSprite(heroImage, heroIdle);
         }
 
         public IEnumerator MovePatrols()
         {
+            if (chariot != null)
+            {
+                foreach (var (patrol, route) in boardEncounters.ChariotMoves)
+                {
+                    if (!markers.TryGetValue(patrol, out var marker)) continue;
+                    SetMarkerSprite(marker, chariot);
+                    bool steady = reducedMotion?.Invoke() == true;
+                    foreach (var space in route)
+                    {
+                        var start = marker.transform.position;
+                        var end = Position(space);
+                        marker.flipX = end.x > start.x;
+                        float distance = Vector3.Distance(end, heroImage.transform.position);
+                        GetComponent<ExodusSpectacle>()?.Sound("Hooves", end, Mathf.Lerp(.5f,.09f,Mathf.Clamp01(distance/7)));
+                        for (float t = 0; t < 1; t += IsPaused ? 0 : Time.deltaTime * 4)
+                        {
+                            float gait = steady ? 0 : Mathf.Abs(Mathf.Sin(t * 2 * Mathf.PI)) * .035f;
+                            marker.transform.position = Vector3.Lerp(start, end, t) + Vector3.up * gait;
+                            if (!steady) SetMarkerSprite(marker, chariotWalk[(int)(t * chariotWalk.Length)] ?? chariot);
+                            yield return null;
+                        }
+                        marker.transform.position = end;
+                        SetMarkerSprite(marker, chariot);
+                    }
+                }
+                yield break;
+            }
             var moves = new List<(SpriteRenderer Marker, Sprite Idle, Sprite[] Walk, Vector3 Start, Vector3 End, float Duration)>();
             float totalSeconds = 0f;
             foreach (var (encounter, marker) in markers)
             {
+                if (encounter.Defeated)
+                {
+                    marker.gameObject.SetActive(false);
+                    continue;
+                }
                 if (encounter.IsPatrol && !encounter.Defeated && !marker.name.StartsWith("Patrol:"))
                 {
                     marker.name = $"Patrol: {encounter.Enemy}";
@@ -213,6 +386,41 @@ namespace InvisibleWars
             }
         }
 
+        internal void ClearLastCamp() => campCommander.gameObject.SetActive(false);
+
+        internal IEnumerator TakeVolleyCover(BoardEncounters encounters, List<BoardSpace> targets, bool reduced)
+        {
+            foreach (var encounter in encounters.All)
+                if (!encounter.Defeated && targets.Contains(encounter.Space) && markers.ContainsKey(encounter))
+                    covered.Add(encounter);
+            for (float t = 0; t < 1; t += IsPaused ? 0 : Time.deltaTime * 2.8f)
+            {
+                foreach (var encounter in covered)
+                {
+                    var marker = markers[encounter];
+                    float dodge = Mathf.SmoothStep(0, 1, t);
+                    float hop = reduced ? 0 : Mathf.Sin(t * Mathf.PI) * .19f;
+                    var offset = new Vector3(reduced ? 0 : dodge * .42f, hop + dodge * .1f);
+                    marker.transform.position = Position(encounter.Space) + offset;
+                    marker.color = new Color(1, 1, 1, 1 - dodge);
+                }
+                yield return null;
+            }
+            foreach (var encounter in covered) markers[encounter].gameObject.SetActive(false);
+        }
+
+        internal void RestoreVolleyCover()
+        {
+            foreach (var encounter in covered)
+                if (!encounter.Defeated && markers.TryGetValue(encounter, out var marker))
+                {
+                    marker.transform.position = Position(encounter.Space);
+                    marker.color = Color.white;
+                    marker.gameObject.SetActive(true);
+                }
+            covered.Clear();
+        }
+
         public void Remove(BoardEncounter encounter)
         {
             if (encounter != null && markers.TryGetValue(encounter, out var marker))
@@ -220,7 +428,7 @@ namespace InvisibleWars
         }
 
         private Vector3 Position(BoardSpace space) =>
-            spaces[(int)space].position + new Vector3(0f, 0.11f, 0f);
+            spaces[(int)space].position;
 
         private SpriteRenderer CreateMarker(string label, Sprite sprite)
         {
@@ -233,7 +441,7 @@ namespace InvisibleWars
             var plate = new GameObject("Encounter ground marker").AddComponent<SpriteRenderer>();
             plate.transform.SetParent(marker.transform, false);
             plate.transform.localPosition = new Vector3(0f, 0.025f, 0f);
-            plate.transform.localScale = new Vector3(0.48f, 0.21f, 1f);
+            plate.transform.localScale = new Vector3(.37f, .16f, 1f);
             plate.sprite = MarkerPlate();
             plate.color = label.StartsWith("Patrol:") ? new Color32(255, 186, 117, 255) : new Color32(228, 213, 169, 225);
             plate.sortingOrder = 5;
@@ -315,6 +523,8 @@ namespace InvisibleWars
                 Destroy(markerPlateTexture);
             if (ladderTexture != null)
                 Destroy(ladderTexture);
+            if (confusionStar != null)
+                Destroy(confusionStar);
         }
     }
 }

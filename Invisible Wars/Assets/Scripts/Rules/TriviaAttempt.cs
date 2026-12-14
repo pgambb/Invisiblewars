@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace InvisibleWars
 {
@@ -17,8 +18,11 @@ namespace InvisibleWars
         public TriviaAttempt(BibleQuestion question, double timeLimit = TimeLimitSeconds)
         {
             if (question == null || question.Review != QuestionReview.Reviewed ||
-                question.Choices.Count is not (ChoiceCount or ExpandedChoiceCount))
-                throw new ArgumentException("A reviewed question with four or six choices is required.", nameof(question));
+                !(question.Format switch { QuestionFormat.TrueFalse => question.Choices.Count == 2,
+                    QuestionFormat.CompleteVerse => question.WordOrder.Count is >= 2 and <= 4 &&
+                        question.Choices.Count > question.WordOrder.Count && question.Choices.Count <= question.WordOrder.Count + 3,
+                    _ => question.Choices.Count is ChoiceCount or ExpandedChoiceCount }))
+                throw new ArgumentException("Question format and answer count must agree.", nameof(question));
 
             foreach (var choice in question.Choices)
             {
@@ -26,11 +30,28 @@ namespace InvisibleWars
                     throw new ArgumentException("Answer IDs must be unique and nonempty.", nameof(question));
             }
 
+            if (question.Format == QuestionFormat.CompleteVerse)
+            {
+                if (question.WordOrder.Distinct().Count() != question.WordOrder.Count || !question.WordOrder.All(validAnswers.Contains))
+                    throw new ArgumentException("The verse needs distinct word IDs from its bank.");
+                wordCount = question.WordOrder.Count;
+                correctAnswerId = string.Join("|", question.WordOrder);
+                this.timeLimit = timeLimit;
+                return;
+            }
             if (!validAnswers.Contains(question.CorrectAnswerId))
                 throw new ArgumentException("The correct answer ID must identify one of the choices.", nameof(question));
 
             correctAnswerId = question.CorrectAnswerId;
             this.timeLimit = timeLimit;
+        }
+
+        private readonly int wordCount;
+        public bool TrySubmitWords(string[] words, double now)
+        {
+            if (wordCount == 0 || words == null || words.Length != wordCount ||
+                !words.All(validAnswers.Contains) || words.Distinct().Count() != wordCount) return false;
+            return Finish(string.Join("|", words), now);
         }
 
         public string AnswerId { get; private set; }
@@ -49,6 +70,10 @@ namespace InvisibleWars
             ? Math.Max(0d, deadline.Value - now)
             : timeLimit;
 
+        internal bool TimerRunning(double now) => !IsFinished && deadline.HasValue && now < deadline.Value;
+
+        internal void AddTime(double seconds) => deadline += seconds;
+
         public bool TryExpire(double now)
         {
             if (IsFinished || !deadline.HasValue || now < deadline.Value)
@@ -60,7 +85,12 @@ namespace InvisibleWars
 
         public bool TrySubmit(string answerId, double now)
         {
-            if (IsFinished || !deadline.HasValue || TryExpire(now) || !validAnswers.Contains(answerId))
+            return wordCount == 0 && validAnswers.Contains(answerId) && Finish(answerId, now);
+        }
+
+        private bool Finish(string answerId, double now)
+        {
+            if (IsFinished || !deadline.HasValue || TryExpire(now))
                 return false;
 
             AnswerId = answerId;

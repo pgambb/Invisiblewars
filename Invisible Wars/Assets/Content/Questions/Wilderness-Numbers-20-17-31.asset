@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Wilderness-Numbers-20-17-31
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: wilderness.trail.31
+  prompt: "Which route did Moses ask permission to use when passing through Edom?"
+  difficulty: 2
+  choices:
+  - id: option-0
+    text: "The road to Gaza"
+  - id: option-1
+    text: "The way of Shur"
+  - id: option-2
+    text: "The way of the sea"
+  - id: option-3
+    text: "The king's highway"
+  correctAnswerId: option-3
+  scriptureReference: "Numbers 20:17"
+  translation: KJV
+  explanation: "Let us pass, I pray thee, through thy country: we will not pass through the fields, or through the vineyards, neither will we drink of the water of the wells: we will go by the king\u2019s high way, we will not turn to the right hand nor to the left, until we have passed thy borders."
+  review: 1

@@ -18,7 +18,48 @@ namespace InvisibleWars
         public const int MaxTreasures = 2;
         public bool Expanded { get; private set; }
         internal Treasure? LastConsumed { get; set; }
-        public int ItemCapacity => Expanded ? ExpandedMaxUnique : MaxUnique;
+        private int level = 1;
+        public bool HasBackpack { get; private set; }
+        private readonly bool[] packed = new bool[Pool.Length];
+        public int PouchItems => (Expanded ? ExpandedMaxUnique : MaxUnique) + (level >= 4 ? 1 : 0);
+        public int PouchTreasures => MaxTreasures + (level >= 6 ? 1 : 0);
+        public int ItemCapacity => PouchItems + (HasBackpack ? 2 : 0);
+        public int TreasureCapacity => PouchTreasures + (HasBackpack ? 1 : 0);
+        public bool InBackpack(Treasure item) => Count(item) > 0 && packed[(int)item];
+        public void Configure(int heroLevel, HeroOccupation hero)
+        {
+            level = heroLevel;
+            HasBackpack = level >= 6 && hero == HeroOccupation.BibleScholar;
+        }
+        private bool Room(Treasure item, bool backpack)
+        {
+            bool rare = IsTreasure(item);
+            int capacity = backpack ? (HasBackpack ? (rare ? 1 : 2) : 0) : (rare ? PouchTreasures : PouchItems);
+            return Array.FindAll(Pool, x => Count(x) > 0 && InBackpack(x) == backpack && IsTreasure(x) == rare).Length < capacity;
+        }
+        internal bool MoveStack(Treasure item, Treasure? swap = null)
+        {
+            if (!HasBackpack || Count(item) == 0) return false;
+            bool toPack = !InBackpack(item);
+            if (swap.HasValue)
+            {
+                var other = swap.Value;
+                if (Count(other) == 0 || IsTreasure(other) != IsTreasure(item) || InBackpack(other) != toPack) return false;
+                packed[(int)other] = !toPack;
+            }
+            else if (!Room(item,toPack)) return false;
+            packed[(int)item] = toPack;
+            return true;
+        }
+        internal int ResurrectionChance(SpiritGift gift) =>
+            25 + 10 * TreasureCount + 2 * ItemCount + (gift == SpiritGift.GiftOfHealing ? 20 : 0);
+
+        internal void LoseInventory()
+        {
+            Array.Clear(counts,0,counts.Length);
+            Array.Clear(packed,0,packed.Length);
+            LastConsumed = null;
+        }
         public int ItemCount => UniqueCount - TreasureCount;
         public int TreasureCount => Array.FindAll(Pool, item => IsTreasure(item) && Count(item) > 0).Length;
         public static bool IsTreasure(Treasure item) => item is Treasure.GideonsTrumpet or Treasure.GideonsFleece
@@ -37,7 +78,7 @@ namespace InvisibleWars
         }
 
         private bool HasSlot(Treasure item) =>
-            IsTreasure(item) ? TreasureCount < MaxTreasures : ItemCount < ItemCapacity;
+            IsTreasure(item) ? TreasureCount < TreasureCapacity : ItemCount < ItemCapacity;
 
         private readonly int[] counts = new int[Pool.Length];
 
@@ -46,6 +87,9 @@ namespace InvisibleWars
         public TreasureInventory Copy()
         {
             var inventory = new TreasureInventory { Expanded = Expanded, LastConsumed = LastConsumed };
+            inventory.level = level;
+            inventory.HasBackpack = HasBackpack;
+            Array.Copy(packed, inventory.packed, packed.Length);
             Array.Copy(counts, inventory.counts, counts.Length);
             return inventory;
         }
@@ -55,15 +99,19 @@ namespace InvisibleWars
             if (Count(item) >= StackLimit(item) ||
                 (Count(item) == 0 && !HasSlot(item)))
                 return false;
+            if (Count(item) == 0) packed[(int)item] = !Room(item,false);
             counts[(int)item] += Math.Min(StartingCharges(item), StackLimit(item) - Count(item));
             return true;
         }
 
-        internal bool TryRestoreStack(Treasure item, int count)
+        internal bool TryRestoreStack(Treasure item, int count, bool? backpack = null)
         {
             if (count <= 0 || count > StackLimit(item) || Count(item) != 0 ||
                 !HasSlot(item))
                 return false;
+            bool toPack = backpack ?? !Room(item,false);
+            if (!Room(item,toPack)) return false;
+            packed[(int)item] = toPack;
             counts[(int)item] = count;
             return true;
         }
@@ -90,8 +138,9 @@ namespace InvisibleWars
         {
             if (oldItem == newItem || Count(oldItem) == 0 || Count(newItem) != 0 || IsTreasure(oldItem) != IsTreasure(newItem))
                 return false;
+            bool backpack = InBackpack(oldItem);
             counts[(int)oldItem] = 0;
-            return TryAdd(newItem);
+            return TryRestoreStack(newItem, StartingCharges(newItem), backpack);
         }
 
         public bool TryConsume(Treasure item) => RemoveCopy(item, track: true);
@@ -110,7 +159,7 @@ namespace InvisibleWars
         {
             if (Count(item) == 0 || !battle.TryUseTreasure(item, run, healingRoll: healingRoll))
                 return false;
-            return IsTreasure(item) || item == Treasure.TravelersCloak || TryConsume(item);
+            return IsTreasure(item) || item is Treasure.ScribesBookmark or Treasure.TravelersCloak || TryConsume(item);
         }
 
         public static string Name(Treasure item) => item switch
@@ -170,33 +219,49 @@ namespace InvisibleWars
             _ => "Traveler’s Cloak"
         };
 
-        public static string Label(Treasure item) => Name(item) + " · " + (item switch
+        public static string Label(Treasure item) => Name(item) + " · " + Description(item);
+
+        public static string UseLocation(Treasure item) => item switch
+        {
+            Treasure.JordanStone or Treasure.TravelersCloak or Treasure.AlabasterBox or Treasure.PrayerCloth
+                or Treasure.BrassSerpent or Treasure.PaulHandkerchief => "Map or battle",
+            Treasure.SafePassage or Treasure.AaronSerpentRod or Treasure.FishingNet or Treasure.RunningShoes => "Before battle",
+            Treasure.CampingGear or Treasure.Camouflage => "During a map rest",
+            Treasure.FishCoin => "Inn only",
+            Treasure.BronzeSerpent or Treasure.OilAndWine or Treasure.MannaJar or Treasure.SmoothStone
+                or Treasure.HedgeOfProtection or Treasure.LampOil or Treasure.ScribesBookmark or Treasure.FigPoultice
+                or Treasure.SeamlessCoat or Treasure.JosephCoat or Treasure.ElijahGirdle or Treasure.GoliathSword
+                or Treasure.PiercingSpear or Treasure.ScarletCord or Treasure.PaulApron => "Battle only",
+            _ => "Map only"
+        };
+
+        public static string Description(Treasure item) => item switch
         {
             Treasure.BronzeSerpent => "Cure Poisoned",
             Treasure.JordanStone => "Clear difficulty locks or automatically prevent one trail deception",
             Treasure.OilAndWine => "Recover 3 HP",
             Treasure.MannaJar => "Recover 2 Faith",
             Treasure.SmoothStone => "+2 damage on next correct answer",
-            Treasure.HealingScroll => "Answer four questions to heal before moving",
+            Treasure.HealingScroll => "Before moving, answer one question at each difficulty. Each correct answer restores 1 HP",
             Treasure.HedgeOfProtection => "Block 1 HP on your next miss",
             Treasure.SafePassage => "Skip one regular encounter",
-            Treasure.LampOil => "Add 3 seconds to the next question",
-            Treasure.CampingGear => "+1 HP and +1 Faith on one successful rest per landing",
+            Treasure.LampOil => "Add 3 seconds before or during a question",
+            Treasure.CampingGear => "Adds 1 HP and 1 Faith to one successful rest per landing",
             Treasure.Camouflage => "Keeps patrols still for one rest",
             Treasure.CakeAndWater => "Recover 1d4 HP and 2 Faith before moving",
             Treasure.ScribesBookmark => "Remove one wrong answer from the next battle question",
-            Treasure.GideonsTrumpet => "14 Faith · Convert World Fear to Faith · Reusable",
-            Treasure.OliveLeaf => "Convert World Fear to Faith",
+            Treasure.GideonsTrumpet => "14 Faith · Roll 1d6 and add your hero level. Convert up to that much World Fear into Faith. Reusable",
+            Treasure.OliveLeaf => "Roll 1d6 and add your hero level. Convert up to that much World Fear into Faith",
             Treasure.GideonsFleece => "4 Faith · Freeze patrols for one roll · Reusable",
             Treasure.ProvisionBasket => "Permanently add two normal item slots",
             Treasure.AlabasterBox => "Clear harmful effects and heal 1d6 per effect",
             Treasure.FishCoin => "Skip inn trivia and recover up to 4 HP and 4 Faith",
-            Treasure.FigPoultice => "Heal 1 HP for four battle questions",
+            Treasure.FigPoultice => "Heal 1 HP after each of the next four questions. If you win sooner, recover the remaining HP",
             Treasure.BoardManna => "10 Faith · Heal per step on this board",
             Treasure.WidowOil => "10 Faith · Recover Faith per step on this board",
             Treasure.WidowMeal => "10 Faith · Heal per step on this board",
             Treasure.BuddingRod => "4 Faith · Heal every four steps",
-            Treasure.ElijahMantle => "8 Faith · Prevent incoming board Fear",
+            Treasure.ElijahMantle => "When a board Fear effect is about to activate, you can spend 8 Faith to prevent it",
             Treasure.TravelersPrayerCloth => "Heal every eight spaces, twice per board",
             Treasure.HearthCake => "Restore 1d4 HP",
             Treasure.ElijahWater => "Restore 1d4 Faith",
@@ -210,10 +275,10 @@ namespace InvisibleWars
             Treasure.PaulHandkerchief => "6 Faith · Clear up to two statuses and heal 1d6",
             Treasure.SeamlessCoat => "14 Faith · Gain 10 temporary HP",
             Treasure.JosephCoat => "14 Faith · Negate one damage event; suspend Faith gain until used",
-            Treasure.ElijahGirdle => "14 Faith · Add 10 seconds to the next question",
+            Treasure.ElijahGirdle => "14 Faith · Add 10 seconds before or during a question",
             Treasure.GoliathSword => "10 Faith · Deal 1 damage on the next four questions",
             Treasure.PiercingSpear => "10 Faith · Toggle enemy Fear guard bypass",
-            Treasure.ScarletCord => "6 Faith · Arm survival at 1 HP once",
+            Treasure.ScarletCord => "Automatically spend 6 Faith and consume the cord to survive a lethal hit at 1 HP",
             Treasure.MosesRod => "8 Faith · Remove foes along your next roll",
             Treasure.DavidSling => "14 Faith · Defeat a chosen regular enemy",
             Treasure.JerichoHorn => "10 Faith · Move farther and heal when passing enemies",
@@ -223,8 +288,8 @@ namespace InvisibleWars
             Treasure.FloatingAxe => "8 Faith · Recover the last consumed treasure",
             Treasure.PaulApron => "6 Faith · Prevent the next harmful status when offered",
             Treasure.JonathanRobe => "6 Faith · Toggle status immunity and reserve 6 Faith",
-            Treasure.AaronSerpentRod => "6 Faith · Weaken a foe before battle",
+            Treasure.AaronSerpentRod => "6 Faith · Roll 1d6 and add your hero level to reduce a regular foe's HP, leaving at least 1 HP",
             _ => "4 Faith to clear one random harmful status; reusable"
-        });
+        };
     }
 }

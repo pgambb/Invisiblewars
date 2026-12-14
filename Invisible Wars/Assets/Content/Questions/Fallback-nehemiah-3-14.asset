@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Fallback-nehemiah-3-14
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'fallback.nehemiah-3-14'
+  prompt: 'Who repaired the dung gate in Jerusalem?'
+  difficulty: 3
+  choices:
+  - id: 'malchiah-son-of-rechab'
+    text: 'Malchiah son of Rechab'
+  - id: 'hanun-of-zanoah'
+    text: 'Hanun of Zanoah'
+  - id: 'shallun-son-of-colhozeh'
+    text: 'Shallun son of Colhozeh'
+  - id: 'eliashib-the-high-priest'
+    text: 'Eliashib the high priest'
+  correctAnswerId: 'malchiah-son-of-rechab'
+  scriptureReference: 'Nehemiah 3:14'
+  translation: KJV
+  explanation: 'Nehemiah credits Malchiah son of Rechab with rebuilding that gate.'
+  review: 1

@@ -84,7 +84,10 @@ namespace InvisibleWars
             angelTrialAttempted = true;
             run.FinishMovement();
             battle = new TriviaBattle(false, AngelTrialQuestions, warriorHealth, warriorFaith, occupation);
-            battle.ConfigureHero(run.HeroLevel, faithBlessing, hipInjury, 0);
+            battle.Inventory = treasures;
+            battle.RandomIndex = max => UnityEngine.Random.Range(0, max);
+            battle.FaithPaid = RecordFaithPaid;
+            battle.ConfigureHero(run.HeroLevel, FaithCapacityBonus, hipInjury, 0);
             battle.BeginAngelTrial();
             battleOpponent = null;
             battleEnemyName = "The Angel";

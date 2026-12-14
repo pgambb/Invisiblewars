@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: exodus-set1-proverbs-15-1-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: exodus-set1-proverbs-15-1-verse
+  prompt: "A soft answer turneth away [1]: but grievous words stir up [2]."
+  difficulty: 1
+  choices:
+  - id: "wrath"
+    text: "wrath"
+  - id: "anger"
+    text: "anger"
+  - id: "wise"
+    text: "wise"
+  correctAnswerId: ""
+  scriptureReference: "Proverbs 15:1"
+  translation: KJV
+  explanation: "A soft answer turneth away wrath: but grievous words stir up anger."
+  review: 1
+  format: 2
+  wordOrder:
+  - "wrath"
+  - "anger"

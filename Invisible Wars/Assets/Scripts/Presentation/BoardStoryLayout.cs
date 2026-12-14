@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using TMPro;
@@ -235,8 +235,10 @@ namespace InvisibleWars
 
             bool final = storyIndex == compiledStory.Count - 1;
             storyContinue.GetComponentInChildren<TMP_Text>(true).text = !final ? "Continue"
-                : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the Waystation" : "View credits")
-                : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" : chapter == BoardChapter.Jacob ? "Follow the messengers" : "Enter the Valley");
+                : afterStory != null ? "Continue to the shore"
+                : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the Waystation" : chapter == BoardChapter.Joseph ? "Hear from the household" : "View credits")
+                : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" :
+                    chapter == BoardChapter.Jacob ? "Follow the messengers" : chapter == BoardChapter.Joseph ? "Follow the rumors" : chapter == BoardChapter.Moses ? "Leave Egypt" : chapter == BoardChapter.Wilderness ? "Follow the fallen staff" : "Enter the Valley");
         }
 
         private void FadeStoryPanel()
