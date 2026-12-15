@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-psalms-107-20-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-psalms-107-20-verse
+  prompt: "He sent his [1], and [2] them, and delivered them from their destructions."
+  difficulty: 2
+  choices:
+  - id: "w2"
+    text: "healed"
+  - id: "w1"
+    text: "word"
+  - id: "d1"
+    text: "seed"
+  - id: "d2"
+    text: "saved"
+  correctAnswerId: ""
+  scriptureReference: "Psalms 107:20"
+  translation: KJV
+  explanation: "He sent his word, and healed them, and delivered them from their destructions."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

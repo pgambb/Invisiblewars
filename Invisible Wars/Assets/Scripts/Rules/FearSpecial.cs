@@ -11,7 +11,7 @@ namespace InvisibleWars
         DarkGuard, DreadCry, FallenBlade, VeilOfDoubt,
         FirebrandCharge, SplinteringBlow, CutTheSeconds, PitchMark, FallingDebris, RallySaboteurs,
         CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony, Pressure, DreadBlade, Renewal, EmberBrand, AshMantle,
-        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken, VenomThorns, FrostGale, StormField, PitchWall, PitchWallII, EarthRampart, ChainSnare, WaterWave, GatherDread
+        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken, VenomThorns, FrostGale, StormField, PitchWall, PitchWallII, EarthRampart, ChainSnare, WaterWave, GatherDread, FieryFurnace, DeepFreeze, PitchToss
     }
 
     public static class FearSpecials
@@ -100,6 +100,7 @@ namespace InvisibleWars
 
         public static int Cost(FearSpecial special) => special switch
         {
+            FearSpecial.FieryFurnace or FearSpecial.DeepFreeze => 5,
             FearSpecial.None => 0,
             FearSpecial.ChainSnare or FearSpecial.WaterWave => 3,
             FearSpecial.PitchWall or FearSpecial.EarthRampart => 2,

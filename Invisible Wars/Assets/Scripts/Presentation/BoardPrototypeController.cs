@@ -283,14 +283,17 @@ namespace InvisibleWars
             PositionTrapMarkers();
             UpdateMosesScene();
             if (race != null) UpdateWildView();
-            if (livingBoard != null)
+            if (run != null && nightTerrain != null)
             {
-                if (sceneryMovePending && !moving && run.RemainingSteps == 0)
+                if (sceneryMovePending && !moving && battle?.IsPickpocket != true && run.RemainingSteps == 0)
                 {
-                    livingBoard.CompletedMove();
+                    run.CompleteBoardMove();
+                    boardActors.ShowNightWatch(run.Encounters);
                     sceneryMovePending = false;
                 }
-                livingBoard.Tick(boardPanel.activeInHierarchy && !MenuIsOpen && !storyRunning && !AdvancementOpen &&
+                UpdateNightLight();
+                UpdateThiefChase();
+                livingBoard?.Tick(boardPanel.activeInHierarchy && !MenuIsOpen && !storyRunning && !AdvancementOpen &&
                     (pouchPanel == null || !pouchPanel.activeSelf), reduceStoryMotion, hero.position,
                     Time.deltaTime, prototypeAudio.MusicMuted ? 0f : prototypeAudio.MusicVolume);
             }
@@ -336,7 +339,7 @@ namespace InvisibleWars
                 yield break;
             }
             freezeNextPatrols = false;
-            sceneryMovePending = livingBoard != null;
+            sceneryMovePending = true;
             if (chapter == BoardChapter.Moses) mosesMovePending = true;
             string note = second > 0 ? $"Slowed · dice {first} and {second}. Using {Mathf.Min(first, second)}. "
                 : $"Rolled {first}. ";
@@ -433,6 +436,10 @@ namespace InvisibleWars
                 livingBoard?.Arrive(destination);
                 ShowLocation(destination);
                 if (!ApplyBoardStep(destination)) yield break;
+                if (recoveryLabel && destination == recoverySpace)
+                    yield return RecoverNightItem();
+                if (BeginNightTheft(destination))
+                    yield break;
                 if (chapter is BoardChapter.Abraham or BoardChapter.Jacob)
                     yield return ShowAbrahamClue(destination);
                 if (chapter == BoardChapter.Jacob && destination == BoardSpace.JabbokBank && !angelTrialAttempted)
@@ -601,6 +608,7 @@ namespace InvisibleWars
             boardPath.ResetRoute();
             ResetMoses();
             sceneryMovePending = false;
+            ResetNightBoard();
             if (livingBoard != null)
             {
                 livingBoard.gameObject.SetActive(false);
@@ -609,13 +617,13 @@ namespace InvisibleWars
             if (chapter == BoardChapter.Wilderness) ResetWilderness();
             else if (chapter != BoardChapter.Moses)
             {
-                var ground = GetComponentsInChildren<SpriteRenderer>(true).First(r => r.name.StartsWith("Illustrated", System.StringComparison.Ordinal));
+                var ground = nightTerrain;
                 ground.color = Color.white;
                 PrepareIdolLandscape(ground);
                 var scenery = new GameObject("Living board scenery");
                 scenery.transform.SetParent(transform, false);
                 livingBoard = scenery.AddComponent<LivingBoard>();
-                livingBoard.Setup(chapter, spaces, ground, encounterSeed);
+                livingBoard.Setup(chapter, spaces, encounterSeed);
             }
             message.text = "Roll the die to begin.";
             UpdateControls();
@@ -1025,11 +1033,11 @@ namespace InvisibleWars
             ResetDoubtLabels();
             if (constructFighting) selectedQuestion = SimulatedQuestion(selectedQuestion.Difficulty);
             activeQuestion = selectedQuestion;
-            questionTime = trapQuestion != null ? TrapQuestionSeconds :
+            questionTime = trapQuestion != null ? (threatenedItem.HasValue ? theftSeconds : TrapQuestionSeconds) :
                 nextQuestionSeconds ?? ((selectedQuestion.Format == QuestionFormat.CompleteVerse ? 30d : TriviaAttempt.TimeLimitSeconds) - (battle?.TimerPenalty ?? 0) -
                     BoardQuestionPenalty() + (battle?.BonusTreasureSeconds ?? 0) + (battle?.ConsumeGiftTime() ?? 0));
             nextQuestionSeconds = null;
-            trivia = new TriviaAttempt(activeQuestion, questionTime);
+            trivia = new TriviaAttempt(activeQuestion, questionTime, 1d + Mathf.Max(battle?.TimerAcceleration ?? 0, battle?.Rushed == true ? 20 : 0) / 100d);
             battleStage.SetConfusion(battle?.ScramblesAnswers == true, reduceStoryMotion);
             displayedChoiceCount = activeQuestion.Format != QuestionFormat.MultipleChoice ? activeQuestion.Choices.Count : battle?.ExpandsChoices == true ? activeQuestion.Choices.Count : TriviaAttempt.ChoiceCount;
             if (terrainProvision.HasValue)
@@ -1060,7 +1068,7 @@ namespace InvisibleWars
                 questionHeading.text = (terrainProvision.Value ? "Wilderness provision" : "Serpent trail") + "  |  " + difficulty;
             questionPoints.transform.parent.gameObject.SetActive(!terrainProvision.HasValue);
             if (trapQuestion != null)
-                questionHeading.text = $"Patrol trap · {difficulty}";
+                questionHeading.text = threatenedItem.HasValue ? $"Stop the pickpocket  |  {difficulty}" : $"Patrol trap · {difficulty}";
             if (mosesQuiz == TriviaBattle.JourneyQuiz.Crossing)
                 questionHeading.text += $" | {crossingCorrect} correct | {crossingAnswered}/24 answered";
             if (battle != null && !InMosesQuiz)
@@ -1076,6 +1084,7 @@ namespace InvisibleWars
             }
             if (battle?.IsAngelTrial == true)
                 questionHeading.text = $"Wrestle the Angel  |  {5 - battle.EnemyHealth}/4  |  Very Hard";
+            if (battle?.Rushed == true) questionHeading.text += "  |  Rushed: timer +20%";
             questionPrompt.text = activeQuestion.Prompt;
             for (int i = 0; i < answerButtons.Length; i++)
             {
@@ -1106,6 +1115,7 @@ namespace InvisibleWars
                 questionClock.text = "";
                 questionTimerFill.parent.gameObject.SetActive(false);
                 trivia.StartTimer(0);
+                StartFieldClock(trivia);
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
                 if (battle.CanSwapQuestion(run))
                     StartCoroutine(ConstructCheapShot(trivia));
@@ -1136,6 +1146,7 @@ namespace InvisibleWars
             }
             double started = TriviaClock;
             attempt.StartTimer(started);
+            StartFieldClock(attempt);
             RefreshTimeTreasures(true);
             foreach (var button in answerButtons)
                 button.interactable = true;
@@ -1329,6 +1340,7 @@ namespace InvisibleWars
         private void ShowQuestionResult(TriviaAttempt attempt, bool apronResolved = false, bool? followUp = null)
         {
             if (combatView != CombatView.Question && !apronResolved) return;
+            FinishFieldClock(attempt);
             combatView = CombatView.Confirmation;
             EventSystem.current?.SetSelectedGameObject(null);
             battleStage.SetConfusion(false, reduceStoryMotion);
@@ -1398,11 +1410,13 @@ namespace InvisibleWars
             resolvedDetails = result + "\n" + questionPrompt.text;
             if (activeQuestion.Format != QuestionFormat.CompleteVerse)
                 resolvedDetails += "\nCorrect answer: " + activeQuestion.Choices.First(c => c.Id == activeQuestion.CorrectAnswerId).Text;
+            if (battle?.IsPickpocket == true)
+                effect += ResolvePickpocket(attempt.IsCorrect);
             resolvedEffect = effect.Trim();
             if (onBattleStage)
             {
                 var action = battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt, followUp);
-                StartCoroutine(PlayThenReview(action));
+                StartCoroutine(PlayThenReview(battle.IsPickpocket ? PresentThiefRound(action) : action));
             }
             else StartCoroutine(ReviewBoardAnswer(attempt));
         }
@@ -1615,6 +1629,13 @@ namespace InvisibleWars
                 StartCoroutine(FinishGrove());
                 return;
             }
+            if (battle.IsPickpocket && stolenItem.HasValue)
+            {
+                Treasure recovered = stolenItem.Value;
+                stolenItem = null;
+                OfferLoot(recovered, "The thief dropped your item.", text => ContinueAfterVictory());
+                return;
+            }
             var opponent = activeEncounter;
             if (opponent == null)
                 return;
@@ -1647,6 +1668,7 @@ namespace InvisibleWars
 
         private void LeaveRegularEncounter()
         {
+            if (battle.IsPickpocket) { pendingThief = null; threatenedItem = null; battleStage.SetThiefItem(null); }
             altarDefense = false;
             warriorHealth = battle.WarriorHealth;
             warriorFaith = battle.Faith;
@@ -1880,6 +1902,7 @@ namespace InvisibleWars
             bool spirit = groveSummoned && encounter == groveOpponent;
             bool lieutenant = constructFighting && constructOpponent == "Idol Bearer" || encounter != null && run.Idol?.Standing == true && encounter == run.Idol.Bearer;
             activeEncounter = encounter;
+            nightOpponent = encounter != null && run.AtNight && (encounter == run.Encounters.NightShadow || encounter == run.Encounters.NightThief);
             firstBattleQuestion = true;
             bool isBoss = encounter == null;
             battleOpponent = encounter?.Enemy;
@@ -1904,11 +1927,24 @@ namespace InvisibleWars
                 : (intro?.health ?? 12) + 2 * (level - 1);
             if (isBoss && chapter is not (BoardChapter.Genesis or BoardChapter.Moses))
                 enemyHealth += new System.Random(encounterSeed).Next(1, 7);
-            if (race != null) enemyHealth = isBoss ? 54 : wildEnemy==0 ? 34 : wildEnemy == 1 && level == 5 ? 22 : wildEnemy is >= 1 and <= 4 ? 16 + 2*race.Pieces : 7;
+            bool captors = race != null && wildEnemy == 0 && !isBoss && !spirit && !lieutenant;
+            bool rankedLieutenant = spirit || lieutenant || (!isBoss && race != null && wildEnemy == 1 && level == 5);
+            var rank = rankedLieutenant ? TriviaBattle.FearRank.Lieutenant : isBoss ? TriviaBattle.FearRank.ChapterBoss :
+                captors ? TriviaBattle.FearRank.SubBoss : TriviaBattle.FearRank.Minion;
+            if (race != null) enemyHealth = isBoss ? 54 : captors ? (level >= 10 ? 40 : 34) : wildEnemy == 1 && level == 5 ? 22 : wildEnemy is >= 1 and <= 4 ? 16 + 2*race.Pieces : 7;
             if (spirit || lieutenant)
             {
                 enemyHealth = spirit ? 15 : enemyHealth + 4;
                 battleEnemyName = spirit ? "Spirit of the Grove" : "Idol Bearer";
+            }
+            if (rank == TriviaBattle.FearRank.Minion && level >= 9)
+                enemyHealth = Mathf.Min(enemyHealth, level >= 13 ? 28 : 22);
+            bool thiefFight = encounter != null && encounter == pendingThief;
+            if (thiefFight)
+            {
+                enemyHealth = 8 + Mathf.Min(2, level - 1);
+                battleEnemyName = "Night Pickpocket";
+                battleOpponent = BasicEnemy.RopeCutter;
             }
             int bossLevel = 5 + (int)chapter;
             if (constructFighting && isBoss)
@@ -1917,7 +1953,7 @@ namespace InvisibleWars
                 bossLevel = constructEnemyLevel;
             }
             fearCheckedForQuestion = false;
-            battle = race!=null && !isBoss && wildEnemy==0 ? new TriviaBattle(false,enemyHealth,warriorHealth,warriorFaith,occupation,level,FearSpecial.PincerStrike,FearSpecial.CoveringGuard) : sower
+            battle = captors ? new TriviaBattle(false,enemyHealth,warriorHealth,warriorFaith,occupation,level,FearSpecial.PincerStrike,FearSpecial.CoveringGuard) : sower
                 ? new TriviaBattle(true, enemyHealth, warriorHealth, warriorFaith, occupation, bossLevel,
                     FearSpecial.VenomThorns, FearSpecial.DreadBlade, FearSpecial.DarkGuard, FearSpecial.Urgency, FearSpecial.CounterfeitReward,
                     FearSpecial.PlayerStunFaith, FearSpecial.PlayerStunItems)
@@ -1939,13 +1975,13 @@ namespace InvisibleWars
                     FearSpecial.DreadBlade, FearSpecial.DarkGuard, FearSpecial.Renewal, FearSpecial.DreadCry)
                 : new TriviaBattle(false, enemyHealth, warriorHealth, warriorFaith, occupation,
                     level, encounter.Special, FearSpecials.Followups(encounter.Enemy, encounter.Special, level));
-            battle.RebukeLieutenant = spirit || lieutenant || race != null && wildEnemy == 1 && level == 5;
-            battle.RebukeBossResistance = race != null && wildEnemy == 0;
-            var rank = spirit || lieutenant ? TriviaBattle.FearRank.Lieutenant : isBoss ? TriviaBattle.FearRank.ChapterBoss :
-                battle.RebukeBossResistance ? TriviaBattle.FearRank.SubBoss : battle.RebukeLieutenant ? TriviaBattle.FearRank.Lieutenant : TriviaBattle.FearRank.Minion;
+            battle.RebukeLieutenant = rankedLieutenant;
+            battle.RebukeBossResistance = captors;
             battle.ConfigureFearRank(rank, rank == TriviaBattle.FearRank.Lieutenant && !spirit ? FearSpecial.ChainSnare :
                 isBoss && chapter == BoardChapter.Wilderness ? FearSpecial.WaterWave : FearSpecial.None,
                 charges: rank != TriviaBattle.FearRank.Minion && !spirit);
+            battle.AssignFearMoves(encounter?.Enemy ?? BasicEnemy.Warrior, chapter, encounterSeed ^ (encounter?.Level ?? bossLevel) ^ ((int)(encounter?.Origin ?? default) * 397) ^ (int)(encounter?.Enemy ?? default));
+            if (thiefFight) battle.MakePickpocket();
             battle.GroveSpirit = spirit;
             battle.HasEmberMantle = cinderHerald;
             battle.BurnStrength = cinderHerald ? 2 : 1;
@@ -1972,7 +2008,7 @@ namespace InvisibleWars
             UpdateBattleVitals();
             boardPanel.SetActive(false);
             prototypeAudio.PlayEncounter(isBoss || spirit);
-            if (constructFighting || intro == null)
+            if (thiefFight || constructFighting || intro == null)
             {
                 OpenBattleView();
                 return;
@@ -2039,6 +2075,8 @@ namespace InvisibleWars
             if (activeEncounter != null) activeEncounter.Fought = true;
             HideBoardRenderers();
             battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, EquippedCombatClip, battle.GroveSpirit);
+            if (nightOpponent) battleStage.ShadeNightEnemy();
+            if (battle.IsPickpocket) battleStage.SetThiefItem(null);
             prototypeAudio.SetCombat(true, battle.IsBoss || battle.GroveSpirit);
             SetBattleStageLayout(true);
             battleVitals.transform.parent.gameObject.SetActive(true);
@@ -2152,6 +2190,7 @@ namespace InvisibleWars
 
         private string ResolveBattleQuestion(bool correct, bool? followUp)
         {
+            if (battle.IsFinished && battle.WarriorHealth == 0 && battle.FieldResult != null) return battle.FieldResult;
             int previousFaith = battle.Faith;
             if (battle.IsAngelTrial)
             {
@@ -2172,6 +2211,7 @@ namespace InvisibleWars
             battle.TryResolveQuestion(correct, wisdomOriginalTier ?? activeQuestion.Difficulty, run,
                 Random.Range(0, 100), Random.Range(0, 100), Random.Range(0, 100), stunRoll, Random.Range(0, 100),
                 Random.Range(1, 5), activeQuestion.Difficulty, followUp ?? true);
+            battleStage.ShowField(battle, reduceStoryMotion);
             if (battle.LastSpecialUsed == FearSpecial.None)
                 battleStage.ClearFear();
             int damageTaken = Mathf.Max(0, previousHealth - battle.WarriorHealth);
@@ -2349,6 +2389,12 @@ namespace InvisibleWars
                 }
                 battle.ResolveSecondStrike(false);
             }
+            if (battle.IsPickpocket && battle.ThiefAction == ThiefMove.Fled && battle.EnemyHealth > 0 &&
+                battle.PendingDamage == 0 && battle.WarriorHealth > 0)
+            {
+                StartCoroutine(EscapeToBoard());
+                return;
+            }
             UpdateBattleVitals();
             bool outOfQuestions = !InMosesQuiz && NeedsQuestions;
             bool choosingDifficulty = !outOfQuestions && battle.Turn == BattleTurn.AttackQuestion;
@@ -2395,8 +2441,13 @@ namespace InvisibleWars
                 battlePrompt.text += "\n" + defenseResult;
             if (choosingAction || choosingDifficulty)
             {
+                if (battle.IsPickpocket) battlePrompt.text += battle.HasStolenItem
+                    ? $"\nHolding {TreasureInventory.Name(stolenItem.Value)}. Escape {battle.EscapeChance}% (2 Fear)."
+                    : $"\nSteal {battle.StealChance}% on a miss." + (battle.Rushed ? " Rushed: next timer +20%." : "");
                 if (battle.RebukeAttempted)
                     battlePrompt.text += battle.RebukeHeld ? "\nRebuke held. Fear silenced." : $"\n{battleEnemyName} resisted the Rebuke.";
+                if (battle.HasExposure || battle.Believing || battle.ShelterPoints > 0) battlePrompt.text += "\n" + battle.FieldStatus;
+                battleStage.ShowField(battle, reduceStoryMotion);
                 if (battle.ChargingQuestions > 0) battlePrompt.text += $"\nGather Dread: guards 2 damage and gathers +2 local Fear per question ({battle.ChargingQuestions} remaining).";
                 if (battle.RampartHealth > 0) battlePrompt.text += $"\nEarth Rampart: {battle.RampartHealth} stone HP. Excess damage hits the angel.";
                 if (battle.PitchWallTurns > 0)

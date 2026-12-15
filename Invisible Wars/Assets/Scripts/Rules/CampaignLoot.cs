@@ -211,6 +211,11 @@ namespace InvisibleWars
             Treasure.JonathanRobe, Treasure.RunningShoes, Treasure.FloatingAxe, Treasure.PaulApron
         };
 
+        internal static int DropRarity(Treasure item) =>
+            Array.IndexOf(CommonEnemyDrops, item) >= 0 ? 0 :
+            Array.IndexOf(UncommonEnemyDrops, item) >= 0 ? 1 :
+            Array.IndexOf(RareEnemyDrops, item) >= 0 ? 2 : -1;
+
         public static Treasure DrawRegularEnemy(BoardChapter chapter, int level, int rarityRoll, int itemRoll)
         {
             CheckRoll(rarityRoll);

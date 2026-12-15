@@ -10,6 +10,7 @@ namespace InvisibleWars
         internal bool UnlimitedHeroHp, UnlimitedFaith, UnlimitedEnemyHp, UnlimitedEnemyFear;
         internal System.Collections.Generic.IEnumerable<FearSpecial> ConstructMoves()
         {
+            if (assignedFear != null) { foreach (var move in assignedFear) yield return move; yield break; }
             yield return special;
             foreach (var move in remainingSpecials) yield return move;
         }
@@ -58,6 +59,7 @@ namespace InvisibleWars
             message = "Choose a combat turn first.";
             if (IsAngelTrial || Turn is not (BattleTurn.AttackQuestion or BattleTurn.ChooseAction) || move == FearSpecial.None)
                 return false;
+            if (IsField(move) && !CanRaiseField(move)) { message = "Environment already active or dispelled."; return false; }
             string target = null;
             if (move == FearSpecial.ChainSnare)
             {

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-2-timothy-1-7-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-2-timothy-1-7-verse
+  prompt: "For God hath not given us the spirit of [1]; but of power, and of love, and of a [2] mind."
+  difficulty: 1
+  choices:
+  - id: "d1"
+    text: "doubt"
+  - id: "w1"
+    text: "fear"
+  - id: "d2"
+    text: "quiet"
+  - id: "w2"
+    text: "sound"
+  correctAnswerId: ""
+  scriptureReference: "2 Timothy 1:7"
+  translation: KJV
+  explanation: "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

@@ -14,7 +14,7 @@ namespace InvisibleWars
         private Quiz mosesQuiz;
         private QuestionDeck crossingQuestions;
         private TriviaBattle crossingEncounter;
-        private int crossingAnswered, crossingCorrect, questionsHere, shoreCorrect, completedMosesMoves;
+        private int crossingAnswered, crossingCorrect, questionsHere, shoreCorrect;
         private bool seaSequence, mosesMovePending, guidedShoreReview;
         private bool InMosesQuiz => mosesQuiz != Quiz.None;
         private string MosesQuestionTitle => mosesQuiz switch
@@ -34,7 +34,7 @@ namespace InvisibleWars
         {
             if (chapter != BoardChapter.Moses) return;
             mosesQuiz = Quiz.None;
-            crossingAnswered = crossingCorrect = questionsHere = shoreCorrect = completedMosesMoves = 0;
+            crossingAnswered = crossingCorrect = questionsHere = shoreCorrect = 0;
             seaSequence = mosesMovePending = guidedShoreReview = false;
             boardPath.SetSeaRoute(false);
             crossingQuestions = null;
@@ -108,7 +108,7 @@ namespace InvisibleWars
         {
             if (chapter != BoardChapter.Moses || !mosesMovePending) return;
             mosesMovePending = false;
-            completedMosesMoves++;
+            run.CompleteBoardMove();
             run.VolleyHexes.Clear();
             exodus.ClearVolley();
             boardActors.RestoreVolleyCover();
@@ -117,7 +117,7 @@ namespace InvisibleWars
         private void UpdateMosesScene()
         {
             if (exodus == null) return;
-            exodus.UpdateLandscape(seaSequence ? 2 : ExodusRoute.LightPhase(completedMosesMoves), seaSequence);
+            exodus.UpdateLandscape(seaSequence ? 2 : run.LightPhase, seaSequence);
         }
 
         private bool HandleMosesArrival(BoardSpace destination)

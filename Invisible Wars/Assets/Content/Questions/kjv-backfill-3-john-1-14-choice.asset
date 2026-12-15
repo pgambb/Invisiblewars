@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-3-john-1-14-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-3-john-1-14-choice
+  prompt: "How does the elder ask that the friends be greeted at the end of Third John?"
+  difficulty: 1
+  choices:
+  - id: "c"
+    text: "At the gate"
+  - id: "d"
+    text: "In a letter"
+  - id: "a"
+    text: "By name"
+  - id: "b"
+    text: "With a song"
+  correctAnswerId: "a"
+  scriptureReference: "3 John 1:14"
+  translation: KJV
+  explanation: "But I trust I shall shortly see thee, and we shall speak face to face. Peace be to thee. Our friends salute thee. Greet the friends by name."
+  review: 1
+  format: 0
+  wordOrder: []

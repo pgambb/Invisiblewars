@@ -202,6 +202,7 @@ namespace InvisibleWars
             race.ReplaceOrdinaryRunners();
             wildMap.SetVerticesDirty();
             race.turns++;
+            run.CompleteBoardMove();
             race.worldFear = run.Fear;
             wildView.Refresh(race,hero.position,reduceStoryMotion);
             wildBusy=moving=false;

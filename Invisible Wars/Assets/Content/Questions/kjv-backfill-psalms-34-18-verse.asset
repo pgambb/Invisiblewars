@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-psalms-34-18-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-psalms-34-18-verse
+  prompt: "The LORD is nigh unto them that are of a [1] heart; and saveth such as be of a [2] spirit."
+  difficulty: 2
+  choices:
+  - id: "w1"
+    text: "broken"
+  - id: "d1"
+    text: "humble"
+  - id: "d2"
+    text: "meek"
+  - id: "w2"
+    text: "contrite"
+  correctAnswerId: ""
+  scriptureReference: "Psalms 34:18"
+  translation: KJV
+  explanation: "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-leviticus-19-10-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-leviticus-19-10-choice
+  prompt: "For whom were the fallen grapes of the vineyard to be left?"
+  difficulty: 1
+  choices:
+  - id: "b"
+    text: "The priests and the singers"
+  - id: "d"
+    text: "The soldiers and the guards"
+  - id: "a"
+    text: "The poor and the stranger"
+  - id: "c"
+    text: "The elders and the judges"
+  correctAnswerId: "a"
+  scriptureReference: "Leviticus 19:10"
+  translation: KJV
+  explanation: "And thou shalt not glean thy vineyard, neither shalt thou gather every grape of thy vineyard; thou shalt leave them for the poor and stranger: I am the LORD your God."
+  review: 1
+  format: 0
+  wordOrder: []

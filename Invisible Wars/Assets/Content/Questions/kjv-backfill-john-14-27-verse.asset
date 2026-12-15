@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-john-14-27-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-john-14-27-verse
+  prompt: "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be [1], neither let it be [2]."
+  difficulty: 1
+  choices:
+  - id: "w1"
+    text: "troubled"
+  - id: "d1"
+    text: "weary"
+  - id: "d2"
+    text: "ashamed"
+  - id: "w2"
+    text: "afraid"
+  correctAnswerId: ""
+  scriptureReference: "John 14:27"
+  translation: KJV
+  explanation: "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

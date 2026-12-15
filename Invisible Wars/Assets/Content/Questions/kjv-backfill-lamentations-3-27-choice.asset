@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-lamentations-3-27-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-lamentations-3-27-choice
+  prompt: "What does Lamentations say it is good for a man to bear in his youth?"
+  difficulty: 2
+  choices:
+  - id: "d"
+    text: "The trumpet"
+  - id: "a"
+    text: "The yoke"
+  - id: "c"
+    text: "The sceptre"
+  - id: "b"
+    text: "The crown"
+  correctAnswerId: "a"
+  scriptureReference: "Lamentations 3:27"
+  translation: KJV
+  explanation: "It is good for a man that he bear the yoke in his youth."
+  review: 1
+  format: 0
+  wordOrder: []

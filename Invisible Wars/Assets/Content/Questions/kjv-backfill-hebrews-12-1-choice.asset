@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-hebrews-12-1-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-hebrews-12-1-choice
+  prompt: "How does Hebrews say we should run the race set before us?"
+  difficulty: 0
+  choices:
+  - id: "b"
+    text: "In secret"
+  - id: "a"
+    text: "With patience"
+  - id: "d"
+    text: "In pairs"
+  - id: "c"
+    text: "With haste"
+  correctAnswerId: "a"
+  scriptureReference: "Hebrews 12:1"
+  translation: KJV
+  explanation: "Wherefore seeing we also are compassed about with so great a cloud of witnesses, let us lay aside every weight, and the sin which doth so easily beset us, and let us run with patience the race that is set before us,"
+  review: 1
+  format: 0
+  wordOrder: []

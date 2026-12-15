@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-proverbs-3-5-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-proverbs-3-5-verse
+  prompt: "[1] in the LORD with all thine heart; and lean not unto thine own [2]."
+  difficulty: 0
+  choices:
+  - id: "w2"
+    text: "understanding"
+  - id: "w1"
+    text: "Trust"
+  - id: "d2"
+    text: "wisdom"
+  - id: "d1"
+    text: "Hope"
+  correctAnswerId: ""
+  scriptureReference: "Proverbs 3:5"
+  translation: KJV
+  explanation: "Trust in the LORD with all thine heart; and lean not unto thine own understanding."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

@@ -1,0 +1,56 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using static InvisibleWars.FearSpecial;
+
+namespace InvisibleWars
+{
+    public sealed partial class TriviaBattle
+    {
+        private FearSpecial[] assignedFear;
+        private bool HasFearMove(FearSpecial move) => assignedFear == null || Array.IndexOf(assignedFear, move) >= 0;
+
+        internal void AssignFearMoves(BasicEnemy type, BoardChapter chapter, int seed)
+        {
+            var random = new Random(seed);
+            int count = fearRank switch {
+                FearRank.ChapterBoss => 9 + random.Next(4), FearRank.SubBoss => 7 + random.Next(2),
+                FearRank.Lieutenant => 5 + random.Next(2), _ => 4 };
+            var moves = new List<FearSpecial>();
+            void Add(FearSpecial move)
+            {
+                if (!(chapter == BoardChapter.Genesis && !IsBoss && move == VenomArrow) && move != None && moves.Count < count && !moves.Contains(move) && GiftFearCost(move) <= fearCapacity)
+                    moves.Add(move);
+            }
+            // The encounter supplies fixed moves first; optional slots use its saved board seed.
+            Add(special);
+            if (IsBoss && chapter == BoardChapter.Noah) Add(FieryFurnace);
+            if (IsBoss && chapter == BoardChapter.Joseph) Add(DeepFreeze);
+            if (!IsBoss && type == BasicEnemy.PitchBearer) Add(PitchToss);
+            foreach (var move in remainingSpecials) Add(move);
+            if (!IsBoss && type is BasicEnemy.PitchBearer or BasicEnemy.Firebrand && !moves.Any(FearSpecials.IsPitchWall)) Add(PitchWall);
+
+            FearSpecial[] pool;
+            if (IsBoss)
+                pool = chapter switch {
+                    BoardChapter.Noah => new[]{ FirebrandCharge, PitchMark, Intimidation, Pressure, DarkGuard, Renewal, DreadCry, ReadTheRhythm },
+                    BoardChapter.Joseph => new[]{ DeepFreeze, FrostGale, Pressure, CutTheSeconds, ReadTheRhythm, Intimidation, FalseCounsel },
+                    BoardChapter.Genesis => new[]{ EarthRampart, FallingDebris, SplinteringBlow, ShieldParry, Ambush, CounterStrike, Intimidation },
+                    BoardChapter.Wilderness => new[]{ WaterWave, StormField, ChainSnare, Pressure, Intimidation, ReadTheRhythm, Urgency },
+                    _ => new[]{ FalseCounsel, FalseTruce, BorrowedFace, TwistedWords, Confusion, Pressure, CounterfeitReward, Shaken } };
+            else if (fearRank == FearRank.SubBoss)
+                pool = new[]{ CoveringGuard, PincerStrike, CounterStrike, ShieldParry, Ambush, Intimidation, ChainSnare, ReadTheRhythm };
+            else pool = type switch {
+                BasicEnemy.Bowman => new[]{ RangingShot, PinningShot, ShieldPin, CriticalShot, Ambush, ReadTheRhythm },
+                BasicEnemy.FalseGuide or BasicEnemy.FalseProphet or BasicEnemy.FalseMessenger => new[]{ FalseCounsel, LoadedChoice, WordsOfDoubt, Confusion, TwistedWords, Shaken, FalseTruce },
+                BasicEnemy.Firebrand or BasicEnemy.PitchBearer => new[]{ PitchToss, PitchMark, FirebrandCharge, CinderHaste, Intimidation, Ambush },
+                BasicEnemy.RopeCutter or BasicEnemy.CampInfiltrator or BasicEnemy.PossessedScout or BasicEnemy.FutureThug => new[]{ DirtyTricks, CheapShot, Ambush, CutTheSeconds, Shakedown, ReadTheRhythm },
+                _ => new[]{ ShieldParry, CounterStrike, SplinteringBlow, Intimidation, FerociousTaunt, DirtyTricks, Ambush, ReadTheRhythm } };
+            foreach (var move in pool.OrderBy(_ => random.Next())) Add(move);
+            assignedFear = moves.ToArray();
+            special = moves[0];
+            remainingSpecials.Clear();
+            foreach (var move in moves.Skip(1)) remainingSpecials.Enqueue(move);
+        }
+    }
+}

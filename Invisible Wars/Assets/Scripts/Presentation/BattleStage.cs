@@ -35,6 +35,7 @@ namespace InvisibleWars
             return portrait.TransformPoint(portrait.rect.center);
         }
         private RawImage enemy;
+        internal void ShadeNightEnemy() => enemy.color = new Color(.45f,.39f,.54f);
         private RawImage mosesLedge;
         private RawImage heroAura;
         private RawImage enemyAura, mantleAura;
@@ -384,6 +385,8 @@ namespace InvisibleWars
                 SetTexture(mosesLedge,PrototypeArt.ReadTexture("WildMosesLedge"));
             }
             if(mosesLedge!=null)mosesLedge.gameObject.SetActive(captorGuard!=null);
+            if (weatherArt != null) weatherArt.gameObject.SetActive(false);
+            if (wardArt != null) wardArt.gameObject.SetActive(false);
             SetTexture(background, backdrop);
             bool scenicCards = chapter != BoardChapter.Genesis;
             background.color = Color.white;
@@ -395,6 +398,8 @@ namespace InvisibleWars
             if (rampart != null) rampart.ResetArt();
             SetPitchWall(false, false);
             SetEmberMantle(false);
+            enemy.enabled = true;
+            SetThiefItem(null);
             hero.color = enemy.color = Color.white;
             backing.SetActive(true);
             cards.SetActive(true);
@@ -699,6 +704,8 @@ namespace InvisibleWars
 
         private void OnDestroy()
         {
+            if (weatherMaterial != null) Destroy(weatherMaterial);
+            if (wardMaterial != null) Destroy(wardMaterial);
             if (auraMaterial != null)
                 Destroy(auraMaterial);
             if (timeAuraMaterial != null)

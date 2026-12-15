@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-psalms-23-4-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-psalms-23-4-verse
+  prompt: "Yea, though I walk through the [1] of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they [2] me."
+  difficulty: 0
+  choices:
+  - id: "d2"
+    text: "guide"
+  - id: "w2"
+    text: "comfort"
+  - id: "w1"
+    text: "valley"
+  - id: "d1"
+    text: "mountain"
+  correctAnswerId: ""
+  scriptureReference: "Psalms 23:4"
+  translation: KJV
+  explanation: "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

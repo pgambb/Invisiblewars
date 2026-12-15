@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-romans-8-37-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-romans-8-37-verse
+  prompt: "Nay, in all these things we are more than [1] through him that [2] us."
+  difficulty: 0
+  choices:
+  - id: "w2"
+    text: "loved"
+  - id: "w1"
+    text: "conquerors"
+  - id: "d2"
+    text: "called"
+  - id: "d1"
+    text: "servants"
+  correctAnswerId: ""
+  scriptureReference: "Romans 8:37"
+  translation: KJV
+  explanation: "Nay, in all these things we are more than conquerors through him that loved us."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

@@ -94,7 +94,7 @@ namespace InvisibleWars
             new[] { ArmedSpecial, special, FearSpecial.TwistedWords }.Concat(remainingSpecials)
                 .Concat(new[] { FearSpecial.ReadTheRhythm, FearSpecial.CoverWeakSpot, FearSpecial.BreakConcentration }
                     .Where(move => !sharedSpent.Contains(move)))
-                .Where(move => move != FearSpecial.None && move != blockedMove).Distinct().ToArray();
+                .Where(move => move != FearSpecial.None && move != blockedMove && HasFearMove(move)).Distinct().ToArray();
 
         public bool CanUseGift => CanUseCombatUtility && ChosenGift != SpiritGift.None &&
             (miracleActive || !FaithSkillsDisabled && Faith >= SpiritGifts.Cost(ChosenGift) && (ChosenGift switch

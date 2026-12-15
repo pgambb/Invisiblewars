@@ -2,7 +2,7 @@
 
 > **Current planning status.** The final approval sections govern upcoming changes. Earlier rows mix current moves and design suggestions. The False Prophet now has Shaken, Words of Doubt text recoil and the revised False Truce guard. The Future Thug’s two-second Cheap Shot swap is available in a separate Windows pilot. Ranked interruption and pricing are implemented. Additional animation families remain open. [Outstanding work](README.md)
 
-The combat rules define **58 named Fear moves**. The Construct can queue each one. Campaign enemies draw from their assigned moves and eligible shared counters. Fallen Blade and Veil of Doubt remain legacy entries.
+The combat rules define **61 named Fear moves**. The Construct can queue each one. Campaign enemies draw from their assigned moves and eligible shared counters. Fallen Blade and Veil of Doubt remain legacy entries.
 
 ## Ranked Fear in combat
 
@@ -16,7 +16,25 @@ A correct answer below the threshold can still damage the enemy. A surviving ene
 
 Guards, walls and Gather Dread can be interrupted before they take effect. Cheap Shot and Twisted Words telegraph on one question and affect the following question if their warning goes unanswered. Cheap Shot needs an unanswered multiple-choice card. Twisted Words needs an available True/False card. These rules supersede older interruption examples below.
 
+## Environmental Fear and stacking Cold
+
+The Cinder Herald can ignite Fiery Furnace. Every 12 seconds spent answering costs 1 HP, with at most one pulse per question. Time carries forward between questions. Burn-resistant chest armor absorbs the pulse. The Grief Bearer can raise Deep Freeze, adding 10 Cold per completed question. A connecting Frost Gale adds 25 instead. At 50, 75 or 100 Cold, the next question timer runs 10%, 20% or 30% faster.
+
+The Pitch Bearer throws sticky pitch. It speeds up the next two question timers by 20%, independently of Cold. When both apply, use the faster rate. A normal cleanse clears personal exposure and suppresses an active field for two questions. A dispelling treasure prevents the current field from returning during that fight. Fields cost 5/6/7 Fear by rank and can be interrupted before activation.
+
+| Level 8 ability | Protection |
+|---|---|
+| Scholar — Adapt | 4 Faith for four protected environmental pulses or buildup events. |
+| Prodigal Son — Endure | 3 Faith for a three-point buffer. |
+| Future Warrior — Quench | 4 Faith for a four-point shield bubble. |
+| Minister — I Believe | Reserve 8 Faith for protection while active. Release restores capacity. |
+| Archaeologist — Prayer Shawl | 3 Faith for a three-point buffer. |
+
+The Construct checks cover all five protections, interruption, heat timing, Burn resistance, cleansing, Cold and Pitch. Check readability and pacing with players on longer verse questions.
+
 ## How enemies get their moves
+
+Minions carry four moves, lieutenants five or six, sub-bosses seven or eight and chapter bosses nine to twelve. Authored signatures and follow-ups get first choice, then the encounter seed fills available slots from a thematic pool. Every assigned move must fit the local Fear capacity. Shared counters require assignment. The Construct distinguishes assigned moves from manual overrides.
 
 Ordinary board generation draws a primary from the enemy type's pool using the board encounter seed. Each type also has authored follow-ups. This means two bowmen can open differently, while two enemies with the same primary and type receive the same follow-up list. Wilderness runners override the normal primary draw.
 
@@ -217,3 +235,8 @@ When Shield Pin takes effect against a Future Warrior, the arrow lodges at the r
 - Rock Rain could buy the Genesis angel a brief recovery. Test the wall first to measure how many extra questions its protection adds.
 - Sand Toss could be a physical trick for ordinary enemies. Telegraph it before the attack decision, let Defend avoid it, and test a 1d4 + 2 second veil over the following question. Check timed, keyboard, and reduced-motion play before enabling it.
 - Test enemy scaling against Noah arrivals at levels 2 and 3. Try a seeded adjustment of at most one level on first contact, preserve it on reload, and retain a visible threat cue on the board. Compare questions per fight before deciding whether to hide exact levels.
+
+## Campaign playtest observations
+
+- December 15, 2026 — Peter completed Genesis and saw no Fear ability activate during the boss fight. The boss had 23 Fear banked at the end.
+- December 15, 2026 - Future Knight versus the Cinder Herald on Noah's board. Peter kept answering correctly and saw no noticeable Fear ability while attacking. No ending Fear total was reported. Reproduce with ordinary campaign rolls in the Construct and distinguish moves never readied from moves interrupted by an answer.

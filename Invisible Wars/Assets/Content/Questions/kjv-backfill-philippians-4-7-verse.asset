@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-philippians-4-7-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-philippians-4-7-verse
+  prompt: "And the [1] of God, which passeth all understanding, shall keep your [2] and minds through Christ Jesus."
+  difficulty: 2
+  choices:
+  - id: "d2"
+    text: "minds"
+  - id: "w2"
+    text: "hearts"
+  - id: "d1"
+    text: "love"
+  - id: "w1"
+    text: "peace"
+  correctAnswerId: ""
+  scriptureReference: "Philippians 4:7"
+  translation: KJV
+  explanation: "And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-john-3-16-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-john-3-16-verse
+  prompt: "For God so loved the [1], that he gave his only begotten Son, that whosoever believeth in him should not perish, but have [2] life."
+  difficulty: 0
+  choices:
+  - id: "w1"
+    text: "world"
+  - id: "d2"
+    text: "abundant"
+  - id: "d1"
+    text: "earth"
+  - id: "w2"
+    text: "everlasting"
+  correctAnswerId: ""
+  scriptureReference: "John 3:16"
+  translation: KJV
+  explanation: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

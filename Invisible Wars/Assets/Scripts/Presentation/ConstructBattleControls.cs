@@ -107,7 +107,7 @@ namespace InvisibleWars
                 button.gameObject.SetActive(index<selectableMoves.Length);
                 if(index>=selectableMoves.Length) continue;
                 var move=selectableMoves[index];
-                button.GetComponentInChildren<TMP_Text>().text=FearSpecials.Name(move);
+                button.GetComponentInChildren<TMP_Text>().text=FearSpecials.Name(move) + (Array.IndexOf(nativeMoves,move)>=0 ? " (assigned)" : "");
                 button.image.color=move==selectedMove ? new Color32(145,102,41,255) : new Color32(62,49,40,255);
             }
             movePageLabel.text=$"{movePage+1} / {(selectableMoves.Length+moveButtons.Length-1)/moveButtons.Length}";

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-2-thessalonians-3-13-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-2-thessalonians-3-13-choice
+  prompt: "What does Paul urge the brethren to keep doing without growing weary?"
+  difficulty: 1
+  choices:
+  - id: "b"
+    text: "Keeping silence"
+  - id: "a"
+    text: "Doing good"
+  - id: "c"
+    text: "Building houses"
+  - id: "d"
+    text: "Writing letters"
+  correctAnswerId: "a"
+  scriptureReference: "2 Thessalonians 3:13"
+  translation: KJV
+  explanation: "But ye, brethren, be not weary in well doing."
+  review: 1
+  format: 0
+  wordOrder: []

@@ -43,6 +43,7 @@ namespace InvisibleWars
         internal List<(string Name, Action Clear)> HarmfulStatuses(BoardRun run)
         {
             var statuses = new List<(string, Action)>();
+            if (HasExposure) statuses.Add(("Environmental exposure", () => CleanseExposure(true)));
             if (ShakenQuestions > 0) statuses.Add(("Shaken", () => ShakenQuestions = 0));
             if (Burning) statuses.Add(("Burning", () => Burning = false));
             if (Poisoned) statuses.Add(("Poisoned", () => Poisoned = false));
@@ -92,7 +93,7 @@ namespace InvisibleWars
                     break;
                 case Treasure.BrassSerpent:
                     var serpentTargets = HarmfulStatuses(run);
-                    serpentTargets[random.Next(serpentTargets.Count)].Clear();
+                    serpentTargets[HasExposure ? 0 : random.Next(serpentTargets.Count)].Clear();
                     SpendTreasureFaith(4);
                     break;
                 case Treasure.PaulHandkerchief:

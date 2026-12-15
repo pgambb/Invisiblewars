@@ -27,6 +27,21 @@ namespace InvisibleWars
             return minimum;
         }
 
+        internal Vector3 ThiefBush(Vector3 foot)
+        {
+            // Pick an off-road landing on the camera-facing side of the yard.
+            Vector2 spot = (Vector2)foot + Vector2.up * .85f;
+            for (int i=0;i<10;i++)
+            {
+                float angle = (i + .5f) * Mathf.PI * .2f;
+                Vector2 candidate = (Vector2)foot + new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*.9f;
+                if (Mathf.Abs(candidate.x)<7.6f && Mathf.Abs(candidate.y)<3.6f && RouteClearance(candidate)>.36f)
+                { spot=candidate; break; }
+            }
+            Add("Yard brush", 25, spot, .78f, 5);
+            return spot;
+        }
+
         private void BuildBrush()
         {
             for (int i = 0; i < spaces.Length; i++)

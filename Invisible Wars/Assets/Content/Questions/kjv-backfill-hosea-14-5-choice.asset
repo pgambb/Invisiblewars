@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-hosea-14-5-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-hosea-14-5-choice
+  prompt: "In Hosea, God says he will be like what to Israel, causing him to grow like a lily?"
+  difficulty: 2
+  choices:
+  - id: "a"
+    text: "The dew"
+  - id: "d"
+    text: "A wall"
+  - id: "b"
+    text: "A plough"
+  - id: "c"
+    text: "A furnace"
+  correctAnswerId: "a"
+  scriptureReference: "Hosea 14:5"
+  translation: KJV
+  explanation: "I will be as the dew unto Israel: he shall grow as the lily, and cast forth his roots as Lebanon."
+  review: 1
+  format: 0
+  wordOrder: []

@@ -14,9 +14,11 @@ namespace InvisibleWars
         private readonly string correctAnswerId;
         private readonly double timeLimit;
         private double? deadline;
+        private readonly double clockSpeed;
 
-        public TriviaAttempt(BibleQuestion question, double timeLimit = TimeLimitSeconds)
+        public TriviaAttempt(BibleQuestion question, double timeLimit = TimeLimitSeconds, double clockSpeed = 1d)
         {
+            this.clockSpeed = Math.Max(1d, clockSpeed);
             if (question == null || question.Review != QuestionReview.Reviewed ||
                 !(question.Format switch { QuestionFormat.TrueFalse => question.Choices.Count == 2,
                     QuestionFormat.CompleteVerse => question.WordOrder.Count is >= 2 and <= 4 &&
@@ -63,16 +65,16 @@ namespace InvisibleWars
 
         public void StartTimer(double now)
         {
-            deadline ??= now + timeLimit;
+            deadline ??= now + timeLimit / clockSpeed;
         }
 
         public double SecondsRemaining(double now) => deadline.HasValue
-            ? Math.Max(0d, deadline.Value - now)
+            ? Math.Max(0d, (deadline.Value - now) * clockSpeed)
             : timeLimit;
 
         internal bool TimerRunning(double now) => !IsFinished && deadline.HasValue && now < deadline.Value;
 
-        internal void AddTime(double seconds) => deadline += seconds;
+        internal void AddTime(double seconds) => deadline += seconds / clockSpeed;
 
         public bool TryExpire(double now)
         {

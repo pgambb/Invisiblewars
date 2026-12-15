@@ -31,7 +31,15 @@ Peter's original game took about five correct answers for a minion, seven to nin
 
 These are **final encounter HP** for upcoming content. Do not add the existing per-level HP bonus on top. The overlap at the top is deliberate. A two-creature sub-boss can make nine hits tense with a shared HP bar and a coordinated guard. A chapter boss can justify twelve with a phase change and a clearly signaled opening. If a wall normally absorbs four damage, include those four points in the fight's effective HP budget. Keep repeated patrol fights near the low end, with occasional lighter scouts where the board needs them. Use the chapter and enemy role to author the challenge; returning with a stronger character should still feel faster.
 
-**Where the damage growth comes from.** Test a class training bonus of +1 to the ordinary attack at level 9 and +2 total at 13. Apply it once per attack action, including a team attack. Leave item throws, status ticks and defensive questions on their own rules. This gives every hero a reliable improvement even if no weapon drops. The table assumes Hard's base 3 damage, the proposed training bonus, and roughly 0.3-0.6 expected weapon damage. These are benchmark loads, not gear requirements. Recalculate HP from observed mixed-tier damage before expanding a band.
+**Where the damage growth comes from.** Attack training adds +1 to the ordinary attack at level 9 and +2 total at 13. Apply it once per attack action, including a team attack. Leave item throws, status ticks and defensive questions on their own rules. This gives every hero a reliable improvement even if no weapon drops. The table assumes Hard's base 3 damage, the proposed training bonus, and roughly 0.3-0.6 expected weapon damage. These are benchmark loads, not gear requirements. Recalculate HP from observed mixed-tier damage before expanding a band.
+
+### Implemented attack training and encounter HP
+
+All five classes gain +1 attack damage at hero level 9 and +2 total at level 13. Apply training after the attack multiplier and before guard and resistance. Coordinated attacks receive the bonus once. Item-only throws, ongoing damage, defensive questions and board quizzes keep their existing calculations. The attack preview includes training.
+
+Use enemy level to set final ordinary-minion HP ceilings of 22 at levels 9?12 and 28 from level 13. Keep a lower authored HP value when it already fits. The Wilderness Twin Captors have 34 HP through level 9 and 40 HP from level 10. Lieutenants and chapter bosses keep their own HP budgets. These rules run in both Windows players. The Construct can select levels through 15; unlocking the later campaign levels remains a separate milestone.
+
+**Verification on the implemented rules.** The Construct checked 28 level/role combinations and 196 attack preview and resolution cases, including both Prodigal team attacks. A separate run played 288 three-fight sequences at levels 10 and 15 (Rope Cutter, Idol Bearer, Cinder Herald) with HP, Faith and World Fear carried forward. All sequences cleared under the simulated 85% accuracy policy. Saving the offensive skill until the boss versus spending whenever affordable produced median boss lengths of 7 versus 7 questions for the Future Warrior, 7 versus 7.5 for the Minister, and 7.5 versus 9 for the Prodigal Son. The Prodigal Son entered the boss with median Faith of 35.5 versus 10. These figures pool both levels and measure this specific three-fight route.
 
 ### Construct pacing benchmark, December 15, 2026
 
@@ -58,6 +66,28 @@ The baseline was commit `02abf46`. The comparison added the proposed training bo
 The Construct supplied the opponent, HP, level, Fear role and hero setup. Each version ran 24 seeds for each of four opponents, three levels and three attack policies (864 fights per version). The Future Warrior entered at the enemy's level with full HP and Faith, +1 weapon and armor, and zero World Fear. Mixed rolls selected 25% Medium, 60% Hard and 15% Very Hard, using the closest available tier when locked. The same seeds drove both versions. The runner resolved combat questions directly, permitted eligible enemy Fear rolls and used no items or defensive actions. These counts measure combat resolution. They exclude reading time, question-format difficulty and board attrition. The Warrior won every simulated fight. This is a pacing comparison, not a campaign survival estimate.
 
 **Balance decision.** Advance the training bonus to cross-class testing. At level 15 it brought the lieutenant from 13 ordinary answers to 8. For higher-level minions, test the proposed final HP budgets of 22 and 28 at levels 10 and 15; the Rope Cutter reached 25 and 35. Preserve a payoff for arriving at a boss with Faith. Run the Captors and Herald again with ranged and low-Faith heroes before adjusting boss HP or Fear recovery. The Captors stayed at 34 HP across all three levels, so they give a useful comparison for how much guards change fight length.
+
+### Ranged and low-Faith follow-up
+
+The Construct ran 4,608 paired simulations using the Future Warrior and Minister at levels 10 and 15, entering each fight with either full or zero Faith. Each combination used 24 seeds. Three configurations compared the current game, attack training alone, and attack training plus a Rope Cutter HP ceiling (22 at level 10 and 28 at level 15). Another 384 fights tested the Twin Captors at 40 HP with training. All changes in this pass were experimental.
+
+| Opponent in the candidate setup | Median correct Hard answers at level 10 | Median correct Hard answers at level 15 |
+|---|---:|---:|
+| Rope Cutter (22 / 28 HP) | 5 | 6 |
+| Idol Bearer | 8 | 9 |
+| Twin Captors (40 HP) | 9 | 9 |
+| Cinder Herald | 9 | 10 |
+
+These medians are for ordinary attacks with zero entry Faith and matched for both heroes. At level 15 the original Rope Cutter took 11 answers, training alone took 7, and the 28-HP candidate took 6. Moving the Captors from 34 to 40 HP raised the trained ordinary-attack median from 8 to 9 at both levels.
+
+The second policy used the earlier mixed difficulty distribution and 85% simulated accuracy. It spent Faith on Sword of Truth or Rebuke Darkness whenever affordable. With training, the level-15 Cinder Herald took the Warrior 7 questions from full Faith and 8 from zero. The Minister took 7.5 and 9 respectively. Across both experiments nine losses occurred, all on the same Minister answer seed. The tests used full starting HP, +1 gear, zero starting World Fear and no healing, items or defensive actions. These results measure fight length; they give limited evidence about survival or the lasting cost of spending Faith across a board.
+
+**Recommendation.** Carry the attack training values, the 22/28 HP minion benchmarks and the 40 HP high-level Captors variant into the level 7?15 prototype. Preserve the existing campaign encounters while evaluating the other three classes. Check multi-hit and ally attacks for double-counted training, and repeat a short sequence of fights with HP and Faith carried forward before tuning boss Fear income.
+
+### Level 8 environmental defenses
+
+Adapt, Endure, Quench, I Believe and Prayer Shawl unlock at level 8. Playtest environmental pressure against quick and slow readers on the Noah and Joseph boards before changing these costs. [Environmental Fear rules and class costs](Enemy_Fear_Skills.md#environmental-fear-and-stacking-cold)
+
 
 ## Enemy Fear growth and direct attacks
 
@@ -119,7 +149,7 @@ Defer durability until after that comparison. Candidate test values are 12 resis
 
 ## Class milestones through level 15
 
-Design targets for the first balance pass. Levels 1-6 retain their playable skills. HP and Faith grow each level. Levels 9 and 13 also test the ordinary attack training bonus above. Level 8 replaces the listed skill in its existing slot. At 10 choose one branch for that skill. Levels 12 and 15 refine the chosen branch. Each activation pays the listed Faith cost once. Branch effects expire with the encounter. All costs and effects after level 6 are proposed.
+Design targets for the first balance pass. Levels 1-6 retain their playable skills. HP and Faith grow each level. Levels 9 and 13 apply the ordinary attack training bonus above. Level 8 replaces the listed skill in its existing slot. At 10 choose one branch for that skill. Levels 12 and 15 refine the chosen branch. Each activation pays the listed Faith cost once. Branch effects expire with the encounter. All costs and effects after level 6 are proposed.
 
 | Class and playable predecessor | Level 8 replacement | Level 10 choice | Level 12 improvement | Level 15 mastery | Encounter to test |
 |---|---|---|---|---|---|

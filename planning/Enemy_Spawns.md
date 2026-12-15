@@ -128,3 +128,16 @@ Blessed attacks add +1 damage in combat and bypass the grove spirit’s melee re
 **First balance test.** Test the early Abraham encounter with a Prodigal Son below level 5, ordinary equipment and no blessing. Tune the lieutenant so this is a viable fight with a few extra correct answers. Round damage once per combined attack so splitting a team animation into several small hits cannot bypass resistance. Show the outcome in combat feedback, for example “Spirit resisted · 5 → 3” or “Scan Weakness · full damage.”
 
 **Required forward-only playtest.** Reproduce the reported case where the hero has already passed the bearer when the idol rises. From that position, following the ordinary forward route must lead to the grove on the boss hex. The spirit fight must open even if the hero never meets the bearer again. Arrival recalls the distant idol. Grove victory must refill Faith and start the returning boss fight on the same hex without another roll or button press. In the idol announcement, mark the grove and say “Confront the spirit at the grove ahead.” Offer interception only as an opportunity if the bearer crosses the hero’s path.
+
+
+## Board nights and the Noah pilot
+
+All seven chapters follow two daylight moves, dusk, two night moves and dawn. The Red Sea sequence stays at night. Each accepted nighttime board roll adds one extra World Fear, including Wilderness race turns. Searches and field days that ordinarily raise World Fear also grant one extra at night. Time spent answering, reading or paused adds no Fear.
+
+Noah can turn up to two surviving ordinary enemies ahead into night roamers. They favor the next eight road spaces and use open exits. Existing patrols and the idol bearer keep their roles. Cleared spaces remain cleared. One roamer can start a pickpocket fight per night. He announces an ordinary pouch item. Its rarity sets the opening attack question (Easy/15s, Medium/13s or Hard/11s). Equipment, treasures, backpack contents and multi-charge provisions are protected. After the opening, use ordinary combat choices. The thief has 8–10 HP.
+
+Steal rolls after each wrong answer or timeout. It starts at 30%, gains 15 percentage points per failed grab and caps at 75%. Rushed costs 2 Fear and makes the following timer 20% faster, with a one-question cooldown. Once he takes one copy, he gives the hero a full question before trying Escape. Escape costs 2 Fear, starts at 35%, rises by 15 points per failure and caps at 80%. The thief gains one local Fear per question and can draw on World Fear. Lethal hero damage prevents the attempt.
+
+The thief reaches for the pouch on a grab and slips on a failed grab or escape. If he flees successfully, he runs through smoke and advances 1d4 road spaces toward the boss. After each subsequent completed move he runs again. Passing his marked space recovers the item. At the boss he vanishes in smoke. At dawn he jumps into the brush and disappears with the item. The Construct offers the Noah Night Pickpocket for combat testing.
+
+Playtest the frequency of visible pass-bys on both branches and whether the additional nighttime Fear changes route or rest decisions before extending night enemies to other chapters.

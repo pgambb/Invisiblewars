@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-psalms-55-22-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-psalms-55-22-verse
+  prompt: "Cast thy [1] upon the LORD, and he shall [2] thee: he shall never suffer the righteous to be moved."
+  difficulty: 1
+  choices:
+  - id: "d2"
+    text: "deliver"
+  - id: "d1"
+    text: "trouble"
+  - id: "w2"
+    text: "sustain"
+  - id: "w1"
+    text: "burden"
+  correctAnswerId: ""
+  scriptureReference: "Psalms 55:22"
+  translation: KJV
+  explanation: "Cast thy burden upon the LORD, and he shall sustain thee: he shall never suffer the righteous to be moved."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

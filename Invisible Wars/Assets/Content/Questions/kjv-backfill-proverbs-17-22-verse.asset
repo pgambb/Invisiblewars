@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-proverbs-17-22-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-proverbs-17-22-verse
+  prompt: "A [1] heart doeth good like a [2]: but a broken spirit drieth the bones."
+  difficulty: 1
+  choices:
+  - id: "w2"
+    text: "medicine"
+  - id: "w1"
+    text: "merry"
+  - id: "d1"
+    text: "quiet"
+  - id: "d2"
+    text: "honey"
+  correctAnswerId: ""
+  scriptureReference: "Proverbs 17:22"
+  translation: KJV
+  explanation: "A merry heart doeth good like a medicine: but a broken spirit drieth the bones."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

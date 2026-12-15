@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-jeremiah-17-14-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-jeremiah-17-14-verse
+  prompt: "[1] me, O LORD, and I shall be healed; save me, and I shall be saved: for thou art my [2]."
+  difficulty: 2
+  choices:
+  - id: "w2"
+    text: "praise"
+  - id: "w1"
+    text: "Heal"
+  - id: "d1"
+    text: "Keep"
+  - id: "d2"
+    text: "strength"
+  correctAnswerId: ""
+  scriptureReference: "Jeremiah 17:14"
+  translation: KJV
+  explanation: "Heal me, O LORD, and I shall be healed; save me, and I shall be saved: for thou art my praise."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

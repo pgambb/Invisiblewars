@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-1-peter-2-24-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-1-peter-2-24-verse
+  prompt: "Who his own self bare our sins in his own body on the tree, that we, being dead to sins, should live unto righteousness: by whose [1] ye were [2]."
+  difficulty: 3
+  choices:
+  - id: "w1"
+    text: "stripes"
+  - id: "d1"
+    text: "wounds"
+  - id: "w2"
+    text: "healed"
+  - id: "d2"
+    text: "saved"
+  correctAnswerId: ""
+  scriptureReference: "1 Peter 2:24"
+  translation: KJV
+  explanation: "Who his own self bare our sins in his own body on the tree, that we, being dead to sins, should live unto righteousness: by whose stripes ye were healed."
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

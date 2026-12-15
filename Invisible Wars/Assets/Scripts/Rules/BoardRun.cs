@@ -45,6 +45,18 @@ namespace InvisibleWars
         private readonly HashSet<BoardSpace> openedCaches = new HashSet<BoardSpace>();
 
         public BoardSpace Position { get; private set; } = BoardSpace.Start;
+        internal int CompletedMoves { get; private set; }
+        internal int LightPhase => Chapter == BoardChapter.Moses && (SeaOpened || Position == ExodusRoute.Shore)
+            ? 2 : ExodusRoute.LightPhase(CompletedMoves);
+        internal bool AtNight => LightPhase == 2;
+        internal string PhaseName => LightPhase switch { 1 => "Dusk", 2 => "Night", 3 => "Dawn", _ => "Day" };
+        internal void CompleteBoardMove()
+        {
+            if (CompletedMoves == RollNumber) return;
+            CompletedMoves = RollNumber;
+            if (Chapter == BoardChapter.Noah) Encounters.SetNightWatch(AtNight, Position);
+        }
+
         internal int RollNumber { get; private set; }
         public int RemainingSteps { get; private set; }
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
@@ -287,7 +299,7 @@ namespace InvisibleWars
             LandedExactly = false;
             landedOnEmptyGround = false;
             stoppedByPatrol = false;
-            Fear++;
+            Fear += AtNight ? 2 : 1;
             MovePatrols(freezePatrols, false);
             return true;
         }
@@ -297,7 +309,7 @@ namespace InvisibleWars
             if (!CanSearch)
                 return false;
             searchedSpaces.Add(Position);
-            Fear++;
+            Fear += AtNight ? 2 : 1;
             return true;
         }
 
@@ -313,7 +325,7 @@ namespace InvisibleWars
         internal void SpendFieldDay()
         {
             RestsLeft = Math.Max(0, RestsLeft - 1);
-            Fear++;
+            Fear += AtNight ? 2 : 1;
         }
 
         internal BoardEncounter MoveFieldPatrols(bool camouflaged)
@@ -433,11 +445,15 @@ namespace InvisibleWars
         internal void RestoreWilderness(WildernessRace state)
         {
             Position = (BoardSpace)state.hero;
-            RollNumber = state.turns;
+            CompletedMoves = RollNumber = state.turns;
             Fear = Math.Max(0, state.worldFear);
         }
 
-        internal void BeginWildernessRoll() => RollNumber++;
+        internal void BeginWildernessRoll()
+        {
+            if (AtNight) Fear++;
+            RollNumber++;
+        }
 
         internal void EscapeStep(BoardSpace next)
         {

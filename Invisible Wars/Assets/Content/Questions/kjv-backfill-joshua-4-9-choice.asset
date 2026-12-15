@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-joshua-4-9-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-joshua-4-9-choice
+  prompt: "Where did Joshua set up twelve stones at the place where the priests had stood?"
+  difficulty: 2
+  choices:
+  - id: "d"
+    text: "At the gate of Jericho"
+  - id: "c"
+    text: "On Mount Carmel"
+  - id: "a"
+    text: "In the Jordan"
+  - id: "b"
+    text: "Beside the Red Sea"
+  correctAnswerId: "a"
+  scriptureReference: "Joshua 4:9"
+  translation: KJV
+  explanation: "And Joshua set up twelve stones in the midst of Jordan, in the place where the feet of the priests which bare the ark of the covenant stood: and they are there unto this day."
+  review: 1
+  format: 0
+  wordOrder: []

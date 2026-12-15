@@ -271,7 +271,7 @@ namespace InvisibleWars
         {
             Treasure.Fieldstone => "Ammunition for Improvised Weapon. Carry up to three outside pouch capacity.",
             Treasure.BronzeSerpent => "Cure Poisoned",
-            Treasure.JordanStone => "Clear difficulty locks or automatically prevent one trail deception",
+            Treasure.JordanStone => "Clear difficulty locks, Pitch or Cold; shelter from the environment for 2 questions, or prevent one trail deception",
             Treasure.OilAndWine => "Recover 3 HP",
             Treasure.MannaJar => "Recover 2 Faith",
             Treasure.SmoothStone => "Use in combat for +2 damage on the next correct answer, or spend at an empty rest space to build an altar",
@@ -305,7 +305,7 @@ namespace InvisibleWars
             Treasure.CanaWaterpot => "Restore half of maximum Faith",
             Treasure.HemToken => "Refill HP and Faith",
             Treasure.PrayerCloth => "4 Faith · Remove one chosen harmful status",
-            Treasure.BrassSerpent => "4 Faith · Remove one random harmful status",
+            Treasure.BrassSerpent => "4 Faith · Dispel the encounter environment or remove one harmful status",
             Treasure.PaulHandkerchief => "6 Faith · Clear up to two statuses and heal 1d6",
             Treasure.SeamlessCoat => "14 Faith · Gain 10 temporary HP",
             Treasure.JosephCoat => "14 Faith · Negate one damage event; suspend Faith gain until used",

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-2-corinthians-4-7-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-2-corinthians-4-7-choice
+  prompt: "In what kind of vessels does Paul say we have treasure?"
+  difficulty: 1
+  choices:
+  - id: "a"
+    text: "Earthen vessels"
+  - id: "c"
+    text: "Golden vessels"
+  - id: "d"
+    text: "Iron vessels"
+  - id: "b"
+    text: "Silver vessels"
+  correctAnswerId: "a"
+  scriptureReference: "2 Corinthians 4:7"
+  translation: KJV
+  explanation: "But we have this treasure in earthen vessels, that the excellency of the power may be of God, and not of us."
+  review: 1
+  format: 0
+  wordOrder: []

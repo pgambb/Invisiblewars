@@ -156,6 +156,17 @@ namespace InvisibleWars
                     "ward", battle.CanDefendQuestion, () => { if (battle.TryDefendQuestion()) ShowBattleTurn(); },
                     1, battle.Defending ? "Defending" : null, occupation == HeroOccupation.Minister && battle.Faith == 0 && !FearSpecials.IsDirect(battle.ArmedSpecial) ? "Requires 1 available Faith." : null, canDismiss: true);
 
+            if (battle.HasExposure && battle.Knows(AdvancedSkill.Deliverance))
+                PutCombatAbility(new HeroAbility("Deliverance",4,"Clear Cold and Pitch; shelter from the environment for two questions."),
+                    "ward",battle.CanCleanseExposure,()=>FinishCombatSkill(battle.DeliverFromExposure()),4,null,null);
+            if (level >= 8 && battle.Journey == TriviaBattle.JourneyQuiz.None && !battle.IsAngelTrial &&
+                (battle.HasExposure || TriviaBattle.IsField(battle.ArmedSpecial) || battle.Believing || battle.ShelterPoints > 0))
+                PutCombatAbility(new HeroAbility(battle.WeatherDefense, battle.WeatherCost,
+                    occupation == HeroOccupation.Minister ? "Reserve 8 maximum Faith for environmental protection. Toggle to release." :
+                    $"Absorb {battle.WeatherCost} environmental pulses. Armor applies first."),
+                    "ward", battle.CanWeatherDefense, () => FinishCombatSkill(battle.UseWeatherDefense()), 8,
+                    battle.Believing ? "Active" : null, null, canDismiss:true);
+
             int columns = Mathf.Max(4, combatSlotCount);
             for (int i = 0; i < combatSlots.Count; i++)
             {

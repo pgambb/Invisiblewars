@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-mark-4-38-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-mark-4-38-choice
+  prompt: "What was Jesus sleeping on in the back of the storm-tossed ship?"
+  difficulty: 0
+  choices:
+  - id: "d"
+    text: "A folded sail"
+  - id: "a"
+    text: "A pillow"
+  - id: "b"
+    text: "A coil of rope"
+  - id: "c"
+    text: "A fishing net"
+  correctAnswerId: "a"
+  scriptureReference: "Mark 4:38"
+  translation: KJV
+  explanation: "And he was in the hinder part of the ship, asleep on a pillow: and they awake him, and say unto him, Master, carest thou not that we perish?"
+  review: 1
+  format: 0
+  wordOrder: []

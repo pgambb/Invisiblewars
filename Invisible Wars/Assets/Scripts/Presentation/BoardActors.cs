@@ -439,7 +439,7 @@ namespace InvisibleWars
                 }
 
                 Vector3 destination = Position(encounter.Space);
-                if (encounter.IsPatrol && !encounter.Defeated && marker.transform.position != destination)
+                if ((encounter.IsPatrol || encounter == boardEncounters.NightShadow || encounter == boardEncounters.NightThief) && !encounter.Defeated && marker.transform.position != destination)
                 {
                     Vector3 start = marker.transform.position;
                     float duration = Mathf.Clamp(Vector3.Distance(start, destination) / 8f, 0.38f, 1.15f);

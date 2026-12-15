@@ -140,6 +140,7 @@ namespace InvisibleWars
         {
             if (FearSpecials.IsDirect(move) && (fearQuestions < nextDirectQuestion || action != 0 || Defending ||
                 committedAdvanced != AdvancedSkill.None || immediateFaithSpent != 0 || move == FearSpecial.ChainSnare && ChainTarget() == null)) return false;
+            if (IsField(move) && !CanRaiseField(move) || move == FearSpecial.PitchToss && PitchQuestions > 0) return false;
             if (move == FearSpecial.GatherDread && localFear > fearCapacity-3) return false;
             bool strike = FearSpecials.StrikeAmount(move) > 0;
             if (move == FearSpecial.EarthRampart && RampartHealth > 0 || move == blockedMove || faithGiftActive && !IsBoss && !IsGuard(move) ||
@@ -268,6 +269,11 @@ namespace InvisibleWars
 
             switch (move)
             {
+                case FearSpecial.FieryFurnace:
+                case FearSpecial.DeepFreeze:
+                    if (CanRaiseField(move)) EnvironmentMove = move;
+                    break;
+                case FearSpecial.PitchToss: if (!RejectStatus) PitchQuestions = 2; break;
                 case FearSpecial.TwistedWords: PaidTwistedFear = LastFearCost; QuestionEffect = move; break;
                 case FearSpecial.Renewal: HealEnemy(amount); break;
                 case FearSpecial.FallenBlade: break;

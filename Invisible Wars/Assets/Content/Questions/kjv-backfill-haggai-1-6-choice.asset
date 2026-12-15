@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-haggai-1-6-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-haggai-1-6-choice
+  prompt: "Haggai compared the people’s wages to money put into what?"
+  difficulty: 2
+  choices:
+  - id: "d"
+    text: "A borrowed purse"
+  - id: "a"
+    text: "A bag with holes"
+  - id: "b"
+    text: "A sealed jar"
+  - id: "c"
+    text: "A locked chest"
+  correctAnswerId: "a"
+  scriptureReference: "Haggai 1:6"
+  translation: KJV
+  explanation: "Ye have sown much, and bring in little; ye eat, but ye have not enough; ye drink, but ye are not filled with drink; ye clothe you, but there is none warm; and he that earneth wages earneth wages to put it into a bag with holes."
+  review: 1
+  format: 0
+  wordOrder: []

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-2-corinthians-5-7-verse
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-2-corinthians-5-7-verse
+  prompt: "(For we walk by [1], not by [2]:)"
+  difficulty: 0
+  choices:
+  - id: "w2"
+    text: "sight"
+  - id: "d2"
+    text: "knowledge"
+  - id: "w1"
+    text: "faith"
+  - id: "d1"
+    text: "hope"
+  correctAnswerId: ""
+  scriptureReference: "2 Corinthians 5:7"
+  translation: KJV
+  explanation: "(For we walk by faith, not by sight:)"
+  review: 1
+  format: 2
+  wordOrder:
+  - "w1"
+  - "w2"

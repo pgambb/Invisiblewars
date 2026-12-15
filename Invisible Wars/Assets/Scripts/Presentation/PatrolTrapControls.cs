@@ -133,6 +133,17 @@ namespace InvisibleWars
         {
             if (MenuIsOpen || trapQuestion == null) return;
             trapPanel.gameObject.SetActive(false);
+            if (pendingThief != null)
+            {
+                var opening = trapQuestion;
+                trapQuestion = null;
+                StartBattle(pendingThief);
+                if (battle.Turn == BattleTurn.ChooseAction) battle.TryCommitFaith(0);
+                battlePanel.SetActive(false);
+                nextQuestionSeconds = theftSeconds;
+                OpenQuestion(opening);
+                return;
+            }
             OpenQuestion(trapQuestion);
         }
 

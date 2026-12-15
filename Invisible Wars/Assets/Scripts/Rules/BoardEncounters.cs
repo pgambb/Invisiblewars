@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace InvisibleWars
 {
@@ -286,6 +287,30 @@ namespace InvisibleWars
             return roll < low ? 1 : roll < middle ? 2 : roll < high ? 3 : 4;
         }
 
+        internal BoardEncounter NightThief { get; private set; }
+        internal BoardEncounter NightShadow { get; private set; }
+        private bool nightWatch;
+        internal void SetNightWatch(bool night, BoardSpace hero)
+        {
+            if (nightWatch == night) return;
+            nightWatch = night;
+            NightThief = NightShadow = null;
+            if (!night || chapter != BoardChapter.Noah) return;
+            var ahead = new Dictionary<BoardSpace,int> { [hero] = 0 };
+            var frontier = new Queue<BoardSpace>();
+            frontier.Enqueue(hero);
+            while (frontier.Count > 0)
+                {
+                var current = frontier.Dequeue();
+                foreach (var next in BoardRun.Exits(current, chapter))
+                    if (ahead.TryAdd(next, ahead[current] + 1)) frontier.Enqueue(next);
+            }
+            var options = encounters.Where(e => ahead.ContainsKey(e.Space) && !e.Defeated && e != IdolBearer && e.Space != hero && !e.IsPatrol)
+                .OrderBy(e => ahead[e.Space] > 8).ThenBy(e => random.Next()).Take(2).ToArray();
+            NightThief = options.FirstOrDefault();
+            NightShadow = options.Skip(1).FirstOrDefault();
+        }
+
         internal BoardEncounter IdolBearer { get; set; }
         public BoardEncounter At(BoardSpace space) => IdolBearer != null && !IdolBearer.Defeated && IdolBearer.Space == space ? IdolBearer :
             encounters.Find(encounter => !encounter.Defeated && encounter.Space == space);
@@ -319,6 +344,16 @@ namespace InvisibleWars
                     available.Add(space);
             }
 
+            // Night workers follow the road one space at a time.
+            foreach (var walker in new[] { NightThief, NightShadow })
+            {
+                if (walker == null || walker.Defeated || walker.IsPatrol || walker == IdolBearer) continue;
+                var exits = BoardRun.Exits(walker.Space, chapter).Where(available.Contains).ToArray();
+                if (exits.Length == 0) continue;
+                var destination = exits[random.Next(exits.Length)];
+                walker.MoveTo(destination);
+                available.Remove(destination);
+            }
             // One search roll per patrol phase keeps large patrol groups from multiplying the bonus.
             bool seekAltar = altar.HasValue && available.Contains(altar.Value) && random.Next(100) < AltarSearchChance;
             foreach (var encounter in encounters)

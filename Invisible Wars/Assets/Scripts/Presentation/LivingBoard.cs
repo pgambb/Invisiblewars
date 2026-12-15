@@ -6,10 +6,10 @@ namespace InvisibleWars
     internal sealed partial class LivingBoard : MonoBehaviour
     {
         private BoardChapter chapter;
-        private SpriteRenderer terrain;
         private Sprite[] atlas;
         private float clock;
         private int moves;
+        private float familyPhaseStarted;
         private Transform[] spaces;
         private System.Random random;
         private readonly SpriteRenderer[] people = new SpriteRenderer[3];
@@ -22,11 +22,10 @@ namespace InvisibleWars
         private float lift;
         private static readonly Vector2 Door = new(1.42f, .92f);
 
-        internal void Setup(BoardChapter board, Transform[] route, SpriteRenderer ground, int seed)
+        internal void Setup(BoardChapter board, Transform[] route, int seed)
         {
             chapter = board;
             spaces = route;
-            terrain = ground;
             random = new System.Random(seed ^ 12043);
             var texture = Resources.Load<Texture2D>("PrototypeArt/LivingBoardDetails");
             int tile = texture.width / 8;
@@ -82,7 +81,11 @@ namespace InvisibleWars
             if (chapter == BoardChapter.Noah && space == BoardSpace.Rejoin) beamQueued = true;
         }
 
-        internal void CompletedMove() => moves++;
+        internal void SetDay(int completedMoves)
+        {
+            if (completedMoves != moves) familyPhaseStarted = clock;
+            moves = completedMoves;
+        }
 
         internal void Tick(bool visible, bool reduced, Vector2 hero, float dt, float volume)
         {
@@ -97,15 +100,12 @@ namespace InvisibleWars
 
         private void FamilyDay(bool reduced, float dt, float volume)
         {
-            int phase = moves % 8;
-            bool meal = phase == 2;
-            bool work = phase < 5 && !meal;
-            bool home = phase >= 5;
-            Color tint = phase >= 6 ? new Color(.41f,.49f,.65f) :
-                phase == 5 ? new Color(.91f,.68f,.53f) : phase == 0 ? new Color(1f,.89f,.77f) : Color.white;
-            terrain.color = reduced ? tint : Color.Lerp(terrain.color, tint, 1f - Mathf.Exp(-2f * dt));
+            int phase = moves % 6;
+            bool meal = phase == 1 && clock - familyPhaseStarted < 4f;
+            bool home = phase is 2 or 3 or 4;
+            bool work = !home && !meal;
             lamp.gameObject.SetActive(home);
-            lamp.color = phase >= 6 ? new Color(.78f,.63f,.51f) : Color.white;
+            lamp.color = phase is 3 or 4 ? new Color(.78f,.63f,.51f) : Color.white;
             bread.gameObject.SetActive(meal);
             for (int i = 0; i < people.Length; i++)
             {

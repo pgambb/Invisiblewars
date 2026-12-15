@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-zephaniah-3-17-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-zephaniah-3-17-choice
+  prompt: "How does Zephaniah describe the LORD rejoicing over his people at the end of the verse?"
+  difficulty: 2
+  choices:
+  - id: "c"
+    text: "With dancing"
+  - id: "b"
+    text: "With a trumpet blast"
+  - id: "a"
+    text: "With singing"
+  - id: "d"
+    text: "With a shout from the gate"
+  correctAnswerId: "a"
+  scriptureReference: "Zephaniah 3:17"
+  translation: KJV
+  explanation: "The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing."
+  review: 1
+  format: 0
+  wordOrder: []

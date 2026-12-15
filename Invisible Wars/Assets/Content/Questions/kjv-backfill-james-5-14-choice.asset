@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-james-5-14-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-james-5-14-choice
+  prompt: "Whom does James instruct a sick person to call for prayer and anointing?"
+  difficulty: 0
+  choices:
+  - id: "d"
+    text: "The city physicians"
+  - id: "b"
+    text: "The Roman magistrates"
+  - id: "c"
+    text: "The temple musicians"
+  - id: "a"
+    text: "The elders of the church"
+  correctAnswerId: "a"
+  scriptureReference: "James 5:14"
+  translation: KJV
+  explanation: "Is any sick among you? let him call for the elders of the church; and let them pray over him, anointing him with oil in the name of the Lord:"
+  review: 1
+  format: 0
+  wordOrder: []

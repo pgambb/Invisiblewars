@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-micah-4-4-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-micah-4-4-choice
+  prompt: "Alongside his vine, under which tree does Micah picture each man sitting without fear?"
+  difficulty: 1
+  choices:
+  - id: "c"
+    text: "His almond tree"
+  - id: "b"
+    text: "His olive tree"
+  - id: "a"
+    text: "His fig tree"
+  - id: "d"
+    text: "His cedar tree"
+  correctAnswerId: "a"
+  scriptureReference: "Micah 4:4"
+  translation: KJV
+  explanation: "But they shall sit every man under his vine and under his fig tree; and none shall make them afraid: for the mouth of the LORD of hosts hath spoken it."
+  review: 1
+  format: 0
+  wordOrder: []

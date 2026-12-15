@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: kjv-backfill-ruth-3-15-choice
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: kjv-backfill-ruth-3-15-choice
+  prompt: "What grain did Boaz pour into Ruth's covering for her to carry away?"
+  difficulty: 0
+  choices:
+  - id: "b"
+    text: "Wheat"
+  - id: "a"
+    text: "Barley"
+  - id: "d"
+    text: "Rye"
+  - id: "c"
+    text: "Millet"
+  correctAnswerId: "a"
+  scriptureReference: "Ruth 3:15"
+  translation: KJV
+  explanation: "Also he said, Bring the vail that thou hast upon thee, and hold it. And when she held it, he measured six measures of barley, and laid it on her: and she went into the city."
+  review: 1
+  format: 0
+  wordOrder: []

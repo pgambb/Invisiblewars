@@ -463,6 +463,32 @@ namespace InvisibleWars
             Play(cheapShotLaugh,.44f);
         }
 
+        private static readonly AudioClip[] weatherCues = new AudioClip[5];
+        internal void PlayWeather(int kind)
+        {
+            if (!weatherCues[kind])
+            {
+                const int rate = 22050;
+                var data = new float[rate];
+                var random = new System.Random(741 + kind);
+                float noise = 0;
+                for (int i=0;i<data.Length;i++)
+                {
+                    float t=i/(float)rate;
+                    noise = .85f*noise + .15f*((float)random.NextDouble()*2-1);
+                    float wave = kind switch {
+                        1 => noise*2 + .2f*Mathf.Sin(2*Mathf.PI*(65*t+12*t*t)),
+                        2 => Bell(t,940)+.5f*Bell(t-.12f,1390),
+                        3 => noise+Mathf.Sin(2*Mathf.PI*(155*t-62*t*t))*Mathf.Exp(-9*t),
+                        _ => Bell(t,480)+.5f*Bell(t-.1f,720) };
+                    data[i]=.45f*wave*Mathf.Min(1,t*40)*Mathf.Exp(-3*t)*(1-t);
+                }
+                var clip=AudioClip.Create("Weather cue "+kind,data.Length,1,rate,false);
+                clip.SetData(data,0); weatherCues[kind]=clip;
+            }
+            Play(weatherCues[kind],.55f);
+        }
+
         public void PlayFearCharge() => Play(fearCharge, 0.38f);
 
         public void PlayEncounter(bool boss) => Play(boss ? bossEncounterCue : encounterCue, boss ? .56f : .48f);

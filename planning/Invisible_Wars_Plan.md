@@ -1086,3 +1086,25 @@ timing, or existing behavior.
 - Faith storage and persistence.
 - Treasure-card activation and failure rules.
 - Specific abilities for the other occupations.
+
+## Bible-wide trivia backfill
+
+The first backfill adds 54 multiple-choice questions to the shared reserve and 40 two-blank KJV memory passages. The Red Sea crossing draws from the multiple-choice pool. Regular encounters can draw both formats when the board's questions at the selected difficulty run out.
+
+For subsequent batches, prioritize underrepresented chapters and Very Hard questions. Choose familiar wording for verse completions, with an ongoing mix of healing, sickness, comfort and overcoming. Check the fact being tested against existing prompts, verify the wording against a second KJV text, and check that filling both blanks reproduces the passage. The game ships the reviewed questions for offline play. [Verse dataset used for this batch](https://huggingface.co/datasets/DatadudeDev/Bible/tree/635ace5)
+
+## Genesis exploration and passage of time
+
+Design proposal for a Genesis playtest. Keep the d6 for the first trial so that map changes can be evaluated independently. A d4 remains an option if movement still feels too fast.
+
+- Use an abbreviated 24-hour game clock. Charge 15, 30 or 45 game minutes for a short, ordinary or long road segment actually traveled. Scenic bends can extend beyond one screen without adding landing spaces.
+- Charge a fixed 30 minutes for a minion encounter, 45 for a lieutenant, and 60 for a sub-boss or chapter boss. Reading Scripture and time spent choosing answers do not advance the clock. Show any lighting change on returning to the board.
+- Rest advances four hours and camping eight. Preview the finishing time before the player commits. Set the starting hour and road lengths so most journeys see one sunset and several meaningful night moves. A direct journey might reach the angel near dusk and a longer journey the next morning.
+- Follow the hero with the camera as on Sinai. Test a shorter ridge road with a view of an approaching patrol and a longer woodland route with a sheltered campsite. Use the daytime herd and nighttime eyes as cues. Extra road should create choices about encounters.
+- Peter proposed two-way travel, fog over unexplored ground, and optional trails that require retracing steps. For a first trial, reveal nearby exits, remember discovered roads and landmarks, and show moving enemies only within sight. Compare one looping route with one short out-and-back spur. Test how players choose direction at forks, what makes a return trip worthwhile, and how revisits interact with encounter rewards, patrols and the day/night clock.
+
+### Approved Genesis map direction
+
+Start with Genesis and evaluate its travel time before applying the design to another board. Regenerate the landscape as adjoining map pieces. Align the road, terrain and scenery at each shared edge so the camera can follow a continuous journey across several screens. Lay out the main road, ridge and woodland loop, and spring spur together before making the finished art. Measure the direct route and an exploratory round trip with the d6 and game clock to check the sunset target above.
+
+On reaching the inn in either direction, pause movement and offer Visit Inn or Keep Walking, even when the roll has movement left. Charge 4 silver only when the player confirms a stay. Show the price and wake-up time before payment. Players may enter to browse the existing inn services. On reaching an unopened treasure chest, offer Search Chest or Keep Walking. Declining either stop resumes remaining movement. A searched chest stays empty on the return trip.

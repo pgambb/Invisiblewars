@@ -42,6 +42,7 @@ namespace InvisibleWars
                 BoardChapter.Wilderness => Enumerable.Range(0, WildNames.Length).Select(WildName).ToArray(),
                 _ => BoardEncounters.RosterFor(constructChapter).Select(e => e.ToString()).ToArray()
             };
+            if (constructChapter == BoardChapter.Noah) normal = normal.Concat(new[] { "Night Pickpocket" }).ToArray();
             return normal.Concat(new[] { ConstructBosses[(int)constructChapter], "Spirit of the Grove", "Idol Bearer" })
                 .Concat(constructChapter == BoardChapter.Jacob ? new[] { "Jabbok Angel" } : Array.Empty<string>()).ToArray();
         }
@@ -131,7 +132,8 @@ namespace InvisibleWars
             bool bearer = name == "Idol Bearer";
             bool chariot = name == "Egyptian Chariot";
             BasicEnemy enemy;
-            if (grove || bearer) enemy = BasicEnemy.FalseGuide;
+            if (name == "Night Pickpocket") enemy = BasicEnemy.RopeCutter;
+            else if (grove || bearer) enemy = BasicEnemy.FalseGuide;
             else if (chapter == BoardChapter.Wilderness) { wildEnemy = opponentIndex; enemy = WildFoes[wildEnemy]; }
             else if (chapter == BoardChapter.Moses) enemy = chariot ? BasicEnemy.ArmedInfiltrator : opponentIndex == 1 ? BasicEnemy.Bowman : BasicEnemy.Warrior;
             else enemy = (BasicEnemy)Enum.Parse(typeof(BasicEnemy), name);
@@ -140,6 +142,14 @@ namespace InvisibleWars
                 : FearSpecials.Draw(enemy, new System.Random(encounterSeed));
             if (chapter == BoardChapter.Genesis && special == FearSpecial.VenomArrow) special = FearSpecial.CriticalShot;
             var foe = new BoardEncounter(BoardSpace.Warrior, enemy, constructEnemyLevel, special, chariot);
+            pendingThief = null;
+            threatenedItem = stolenItem = null;
+            if (name == "Night Pickpocket")
+            {
+                pendingThief = foe;
+                threatenedItem = Treasure.LampOil;
+                if (treasures.Count(Treasure.LampOil)==0) treasures.TryAdd(Treasure.LampOil);
+            }
             if (grove) { groveSummoned = true; groveOpponent = foe; }
             StartBattle(foe);
         }

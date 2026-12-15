@@ -121,6 +121,9 @@ namespace InvisibleWars
             int amount = battle.ArmedEffectAmount(run);
             string outcome = move switch
             {
+                FearSpecial.FieryFurnace => "1 Burn per 12 accumulated answering seconds; maximum one pulse per question",
+                FearSpecial.DeepFreeze => "gain 10% Cold per question; the timer accelerates from 50%",
+                FearSpecial.PitchToss => "sticky pitch speeds the next two question timers by 20%",
                 FearSpecial.Renewal => $"heal {amount} HP",
                 FearSpecial.Shakedown => $"steal up to {Mathf.Min(amount, battle.Faith)} Faith instead of the normal HP hit",
                 FearSpecial.CheapShot => "swap the next unanswered multiple-choice question",
@@ -170,6 +173,7 @@ namespace InvisibleWars
             string charge = battle.LastChargeBlock > 0 ? $"\nGather Dread blocked {battle.LastChargeBlock} damage." : "";
             string text = battle.LastSpecialUsed == FearSpecial.None ? string.Empty
                 : $"\n{FearSpecials.Name(battle.LastSpecialUsed)} used ({battle.LastFearCost} Fear).";
+            if (battle.FieldResult != null) text += "\n" + battle.FieldResult;
             if (battle.GroveSpirit && battle.LastEnemyHitDamage > 0)
                 text += battle.SpiritResisted > 0 ? $"\nSpirit resisted {battle.SpiritResisted} damage." : "\nSpirit struck for full damage.";
             if (battle.LastAdvancedEffect != null)

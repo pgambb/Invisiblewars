@@ -76,6 +76,7 @@ namespace InvisibleWars
 
         internal bool TryReadyTwist(BoardRun run)
         {
+            if (IsPickpocket || !HasFearMove(FearSpecial.TwistedWords)) return false;
             if (Turn != BattleTurn.AttackQuestion || Journey != JourneyQuiz.None || IsAngelTrial ||
                 armed || ChargingQuestions > 0 || faithGiftActive && !IsBoss || QuestionEffect != FearSpecial.None || EnemyStunTurns > 0 ||
                 blockedMove == FearSpecial.TwistedWords || RebukeHeld || AvailableFear(run) < GiftFearCost(FearSpecial.TwistedWords)) return false;
@@ -125,7 +126,7 @@ namespace InvisibleWars
 #else
         public int MaxFaith => NormalFaithCapacity;
 #endif
-        private int NormalFaithCapacity => HeroOccupations.MaxFaith(Occupation, heroLevel) + faithBlessing - MapFaithReservation - (piercingSpear ? 10 : 0)
+        private int NormalFaithCapacity => HeroOccupations.MaxFaith(Occupation, heroLevel) + faithBlessing - (Believing ? 8 : 0) - MapFaithReservation - (piercingSpear ? 10 : 0)
             - (scanActive ? ScanRequirement : 0) - (DoubleStrikeActive ? HeroOccupations.DoubleStrikeCost : 0)
             - (InterventionActive ? HeroOccupations.InterventionCost : 0)
             - (fieldcraftRank > 0 ? HeroOccupations.FieldcraftCost : 0)
@@ -375,6 +376,9 @@ namespace InvisibleWars
                 (QuestionEffect is FearSpecial.CounterfeitReward or FearSpecial.VeilOfDoubt ? 1 : 0));
 
         private bool BypassesGuard => Occupation == HeroOccupation.Archaeologist && action == 2;
+        private int AttackTrainingBonus => Journey != JourneyQuiz.None || IsAngelTrial ? 0 :
+            heroLevel >= 13 ? 2 : heroLevel >= 9 ? 1 : 0;
+
         private int RawDamage(QuestionDifficulty difficulty) =>
             QuestionDamage(difficulty) + (stoneReady ? 2 : 0) + committedDamageBonus + FirstStrikeBonus;
 
@@ -482,7 +486,7 @@ namespace InvisibleWars
         {
             int hit = Math.Max(ArmedSpecial==FearSpecial.CoveringGuard ? 1 : 0,
                 RawDamage(difficulty) * (CommittedTechnique == CombatTechnique.CallFireDown ? 2 : 1) +
-                (BlessedAttacks ? 1 : 0) - (BypassesGuard || piercingSpear || CanInterruptArmedSpecial(difficulty) ? 0 : FearSpecials.GuardAmount(ArmedSpecial)));
+                AttackTrainingBonus + (BlessedAttacks ? 1 : 0) - (BypassesGuard || piercingSpear || CanInterruptArmedSpecial(difficulty) ? 0 : FearSpecials.GuardAmount(ArmedSpecial)));
             int combined = (SpiritResists ? (hit + 1) / 2 : hit) + (committedAdvanced == AdvancedSkill.ImprovisedWeapon ? 3 : 0);
             return ChargingQuestions > 0 && !BypassesGuard && !piercingSpear ? Math.Max(0,combined-2) : combined;
         }
@@ -538,7 +542,7 @@ namespace InvisibleWars
         public bool TryReadyFear(BoardRun run, int roll, int counterRoll = -1,
             Func<QuestionDifficulty, bool> hasTierAtLeast = null, Func<bool> hasExpandedQuestion = null, bool beforeCommit = false)
         {
-            if ((Turn != BattleTurn.AttackQuestion && !(Turn == BattleTurn.ChooseAction && NeedsEarlyFear)) ||
+            if (IsPickpocket || (Turn != BattleTurn.AttackQuestion && !(Turn == BattleTurn.ChooseAction && NeedsEarlyFear)) ||
                 Journey != JourneyQuiz.None || armed || ChargingQuestions > 0 || EnemyStunTurns > 0 || IsAngelTrial ||
                 RebukeHeld)
                 return false;
@@ -556,7 +560,7 @@ namespace InvisibleWars
                     : scanActive && !sharedSpent.Contains(FearSpecial.CoverWeakSpot) ? FearSpecial.CoverWeakSpot
                     : consecutiveTierCount >= 2 && !sharedSpent.Contains(FearSpecial.ReadTheRhythm)
                         ? FearSpecial.ReadTheRhythm : FearSpecial.None;
-                if (candidate != FearSpecial.None && candidate != blockedMove && available >= GiftFearCost(candidate) &&
+                if (candidate != FearSpecial.None && HasFearMove(candidate) && candidate != blockedMove && available >= GiftFearCost(candidate) &&
                     (!faithGiftActive || IsBoss || IsGuard(candidate)) &&
                     (!FearSpecials.CanInterrupt(candidate) || hasTierAtLeast?.Invoke(FearCounterTier) != false))
                 {
@@ -659,6 +663,8 @@ namespace InvisibleWars
             LastFaithStolen = 0;
             if (scanActive && scanPrepaid == 0 && Faith == 0)
                 StopScan();
+            bool coldWasActive = EnvironmentMove == FearSpecial.DeepFreeze;
+            bool pitchWasActive = PitchQuestions > 0;
             bool burningAtStart = Burning;
             bool shakenAtStart = ShakenQuestions > 0;
             bool upgradeTriggered = upgradeRoll >= 0 && upgradeRoll < UpgradeChance(heroLevel, Faith);
@@ -739,6 +745,7 @@ namespace InvisibleWars
                 int teamBonus = LastTeamSize > 0 ? committedDamageBonus : 0;
                 int hit = (RawDamage(difficulty) - QuestionDamage(difficulty) + CaptureBaseDamage(difficulty, skillRoll)
                     - teamBonus) * LastAttackMultiplier + LastWeaponBonus + teamBonus + bonus + CaptureFlatDamage(difficulty);
+                hit += AttackTrainingBonus;
                 if (BlessedAttacks) hit++;
                 FirstStrikeBonus = 0;
                 if (LastImprovisedItem.HasValue)
@@ -831,6 +838,7 @@ namespace InvisibleWars
                 LastEnemyStunRoll = Math.Clamp(stunRoll, 1, 4);
                 EnemyStunTurns = Math.Max(EnemyStunTurns, LastEnemyStunRoll);
             }
+            ResolveEnvironment(coldWasActive, pitchWasActive);
             RecoverEnemyFear();
             lastSpentSpecial = LastSpecialUsed;
             Defending = false;
@@ -1006,6 +1014,7 @@ namespace InvisibleWars
         {
             if (!IsFinished)
                 return;
+            Believing = false;
             DoubleStrikeActive = InterventionActive = false;
             fieldcraftRank = 0;
             EnemyStunTurns = 0;
@@ -1169,7 +1178,7 @@ namespace InvisibleWars
             {
                 Treasure.BronzeSerpent => Poisoned,
                 Treasure.FigPoultice => !IsAngelTrial && poulticeQuestions == 0,
-                Treasure.JordanStone => QuestionEffect is FearSpecial.DirtyTricks or FearSpecial.WordsOfDoubt
+                Treasure.JordanStone => HasExposure || QuestionEffect is FearSpecial.DirtyTricks or FearSpecial.WordsOfDoubt
                     or FearSpecial.LoadedChoice or FearSpecial.Pressure,
                 Treasure.OilAndWine => WarriorHealth < HeroMaxHealth,
                 Treasure.MannaJar => Faith < MaxFaith,
@@ -1189,7 +1198,7 @@ namespace InvisibleWars
             {
                 case Treasure.BronzeSerpent: Poisoned = false; break;
                 case Treasure.FigPoultice: poulticeQuestions = 4; break;
-                case Treasure.JordanStone: QuestionEffect = FearSpecial.None; break;
+                case Treasure.JordanStone: CleanseExposure(false); QuestionEffect = FearSpecial.None; break;
                 case Treasure.OilAndWine: WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + 3); break;
                 case Treasure.MannaJar:
                     Faith = Math.Min(MaxFaith, Faith + 2);
@@ -1209,7 +1218,7 @@ namespace InvisibleWars
         }
 
         private bool HasCloakTarget(BoardRun run) =>
-            ShakenQuestions > 0 || Burning || Poisoned || run?.PitchMarked == true || QuestionEffect != FearSpecial.None || LockedFaithAbility != null;
+            HasExposure || ShakenQuestions > 0 || Burning || Poisoned || run?.PitchMarked == true || QuestionEffect != FearSpecial.None || LockedFaithAbility != null;
 
         private void UseCloak(BoardRun run, System.Random random)
         {
@@ -1227,6 +1236,7 @@ namespace InvisibleWars
             if (LockedFaithAbility != null)
                 eligible.Add(($"{LockedFaithAbility} lock", () => LockedFaithAbility = null));
 
+            if (HasExposure) eligible.Add(("Environmental exposure", () => CleanseExposure(false)));
             var condition = eligible[random.Next(eligible.Count)];
             PayFaith(CloakFaithCost);
             immediateFaithSpent += CloakFaithCost;
