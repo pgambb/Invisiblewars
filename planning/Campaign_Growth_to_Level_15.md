@@ -33,6 +33,32 @@ These are **final encounter HP** for upcoming content. Do not add the existing p
 
 **Where the damage growth comes from.** Test a class training bonus of +1 to the ordinary attack at level 9 and +2 total at 13. Apply it once per attack action, including a team attack. Leave item throws, status ticks and defensive questions on their own rules. This gives every hero a reliable improvement even if no weapon drops. The table assumes Hard's base 3 damage, the proposed training bonus, and roughly 0.3-0.6 expected weapon damage. These are benchmark loads, not gear requirements. Recalculate HP from observed mixed-tier damage before expanding a band.
 
+### Construct pacing benchmark, December 15, 2026
+
+The baseline was commit `02abf46`. The comparison added the proposed training bonus to each ordinary attack action, once, before guard and resistance. A level 9 hero gained +1 and a level 13 hero gained +2 total. This comparison ran in the verification copy.
+
+**Median questions to victory with correct Hard answers and ordinary attacks.** Each cell shows baseline / with training.
+
+| Opponent and combat role | Level 6 | Level 10 | Level 15 | Target |
+|---|---:|---:|---:|---:|
+| Rope Cutter, minion | 5 / 5 | 8 / 6 | 10 / 7 | About 5 |
+| Idol Bearer, lieutenant | 8 / 8 | 10 / 8 | 13 / 8 | 7?9 |
+| Twin Captors, sub-boss | 10 / 10 | 10 / 8 | 13 / 8 | 9?11 |
+| Cinder Herald, chapter boss | 9 / 9 | 11 / 9 | 16 / 10 | 10?15 |
+
+**Mixed questions at 85% simulated accuracy.** Each cell shows median total questions with ordinary attacks / with Sword of Truth whenever affordable.
+
+| Opponent | Baseline level 6 | Baseline level 10 | Baseline level 15 | Training level 6 | Training level 10 | Training level 15 |
+|---|---:|---:|---:|---:|---:|---:|
+| Rope Cutter | 6 / 3 | 9 / 4.5 | 12.5 / 6.5 | 6 / 3 | 7 / 4 | 8 / 5 |
+| Idol Bearer | 9 / 5 | 12 / 7 | 15 / 8.5 | 9 / 5 | 9 / 6 | 9.5 / 6.5 |
+| Twin Captors | 12.5 / 6.5 | 12 / 6.5 | 15 / 7 | 12.5 / 6.5 | 9 / 5.5 | 9 / 5.5 |
+| Cinder Herald | 10.5 / 5.5 | 13 / 7 | 19 / 9 | 10.5 / 5.5 | 10 / 6 | 11.5 / 7 |
+
+The Construct supplied the opponent, HP, level, Fear role and hero setup. Each version ran 24 seeds for each of four opponents, three levels and three attack policies (864 fights per version). The Future Warrior entered at the enemy's level with full HP and Faith, +1 weapon and armor, and zero World Fear. Mixed rolls selected 25% Medium, 60% Hard and 15% Very Hard, using the closest available tier when locked. The same seeds drove both versions. The runner resolved combat questions directly, permitted eligible enemy Fear rolls and used no items or defensive actions. These counts measure combat resolution. They exclude reading time, question-format difficulty and board attrition. The Warrior won every simulated fight. This is a pacing comparison, not a campaign survival estimate.
+
+**Balance decision.** Advance the training bonus to cross-class testing. At level 15 it brought the lieutenant from 13 ordinary answers to 8. For higher-level minions, test the proposed final HP budgets of 22 and 28 at levels 10 and 15; the Rope Cutter reached 25 and 35. Preserve a payoff for arriving at a boss with Faith. Run the Captors and Herald again with ranged and low-Faith heroes before adjusting boss HP or Fear recovery. The Captors stayed at 34 HP across all three levels, so they give a useful comparison for how much guards change fight length.
+
 ## Enemy Fear growth and direct attacks
 
 Proposed for the level 7-15 prototype. Current combat already combines local and World Fear, checks affordability and eligibility, and lets wounded bosses ready moves more often. Give each rank both a spending budget and a frequency target. A well-funded chapter boss should still feel dangerous when World Fear is zero. A high World Fear run should give that boss access to its more expensive moves.
