@@ -169,7 +169,7 @@ namespace InvisibleWars
         private void RenderArcherShot(FearSpecial move, RectTransform target, float elapsed, float impact, bool reduced)
         {
             techniqueEffects.gameObject.SetActive(true);
-            Vector2 end = techniqueEffects.InverseTransformPoint(target.position);
+            Vector2 end = techniqueEffects.InverseTransformPoint(coverBraced ? CoverContactPoint() : target.position);
             Vector2 start = techniqueEffects.InverseTransformPoint(enemy.rectTransform.position);
             float travel = Mathf.InverseLerp(impact - .18f, impact, elapsed);
             bool ranging = move == FearSpecial.RangingShot;
@@ -192,7 +192,7 @@ namespace InvisibleWars
             if (move == FearSpecial.None || elapsed < impact - 0.13f)
                 return;
             techniqueEffects.gameObject.SetActive(true);
-            Vector2 center = techniqueEffects.InverseTransformPoint(target.position);
+            Vector2 center = techniqueEffects.InverseTransformPoint(coverBraced ? CoverContactPoint() : target.position);
             float progress = Mathf.Clamp01((elapsed - impact + 0.13f) / 0.40f);
             var tint = defending ? new Color(0.45f, 0.83f, 1f) : move switch
             {

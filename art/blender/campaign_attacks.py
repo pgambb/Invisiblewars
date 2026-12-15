@@ -131,9 +131,7 @@ def render_cast(prefix, rig, kind):
                 part.parent=grip
                 part.location-=grip.location
     draw_bow = bow_tackle(egypt) if kind=="bow" else None
-    scene.render.resolution_x=scene.render.resolution_y=160
-    scene.render.resolution_percentage=100
-    scene.display.render_aa="FXAA"
+    art.set_cast_quality(scene)
     scene.frame_set(1)
     # Preserve existing keyed hips, wings and guard movement. Reset each pose
     # explicitly so unkeyed objects also return to their original transforms.

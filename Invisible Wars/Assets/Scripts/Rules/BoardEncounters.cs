@@ -150,20 +150,22 @@ namespace InvisibleWars
         internal bool TryRemoveTrap(BoardSpace space) => traps.Remove(space);
         internal static int TrapChance(int level) => level switch { 1 => 10, 2 => 18, 3 => 36, _ => 48 };
 
-        public BoardEncounters(int seed, BoardChapter chapter = BoardChapter.Genesis)
-        {
-            this.chapter = chapter;
-            random = new Random(seed);
-            spaceCount = BoardRun.SpaceCount(chapter);
-            if (chapter == BoardChapter.Wilderness) return;
-            var roster = chapter switch
+        internal static IReadOnlyList<BasicEnemy> RosterFor(BoardChapter chapter) => chapter switch
             {
                 BoardChapter.Jacob or BoardChapter.Joseph => JacobRoster,
                 BoardChapter.Abraham => AbrahamRoster,
                 BoardChapter.Noah => NoahRoster,
                 _ => GenesisRoster
             };
-            BasicEnemy Draw() => roster[random.Next(roster.Length)];
+
+        public BoardEncounters(int seed, BoardChapter chapter = BoardChapter.Genesis)
+        {
+            this.chapter = chapter;
+            random = new Random(seed);
+            spaceCount = BoardRun.SpaceCount(chapter);
+            if (chapter == BoardChapter.Wilderness) return;
+            var roster = RosterFor(chapter);
+            BasicEnemy Draw() => roster[random.Next(roster.Count)];
             BoardEncounter Make(BoardSpace space, BasicEnemy enemy, bool isPatrol = false, int minimumLevel = 1)
             {
                 int roll = random.Next(100);

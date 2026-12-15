@@ -53,7 +53,7 @@ namespace InvisibleWars
         private BibleQuestion DrawCombatQuestion(QuestionDifficulty tier)
         {
             if (battle.IsAngelTrial) return DrawBoardQuestion(tier);
-            if (binaryDeck.CountAt(tier) > 0 && Random.Range(0, 100) < 20 && battle.TryTwist(run))
+            if (binaryDeck.CountAt(tier) > 0 && battle.ApplyTwistedQuestion())
             {
                 prototypeAudio.PlayFearCharge();
                 return binaryDeck.Draw(tier);

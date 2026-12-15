@@ -1,8 +1,20 @@
 # Enemy Fear skills
 
-> **Current planning status.** The final approval sections govern upcoming changes. Earlier rows mix current moves and design suggestions. The False Prophet now has Shaken, Words of Doubt text recoil and the revised False Truce guard. The Future Thug’s two-second Cheap Shot swap is available in a separate Windows pilot. Ranked enemy moves and additional animation families remain open. [Outstanding work](README.md)
+> **Current planning status.** The final approval sections govern upcoming changes. Earlier rows mix current moves and design suggestions. The False Prophet now has Shaken, Words of Doubt text recoil and the revised False Truce guard. The Future Thug’s two-second Cheap Shot swap is available in a separate Windows pilot. Ranked interruption and pricing are implemented. Additional animation families remain open. [Outstanding work](README.md)
 
-The combat rules define **49 named Fear moves**. Of these, **47 have a current assignment or shared combat path**. Fallen Blade and Veil of Doubt are defined but absent from the current loadouts. Both counts exclude None.
+The combat rules define **58 named Fear moves**. The Construct can queue each one. Campaign enemies draw from their assigned moves and eligible shared counters. Fallen Blade and Veil of Doubt remain legacy entries.
+
+## Ranked Fear in combat
+
+| Enemy level | Rank | Minimum correct answer to interrupt | Fear price |
+|---|---|---|---|
+| 1-5 | I | Medium | Authored cost |
+| 6-10 | II | Hard | Authored cost + 1 |
+| 11-15 | III | Very Hard | Authored cost + 2 |
+
+A correct answer below the threshold can still damage the enemy. A surviving enemy resolves its readied ability. Defend plus the required answer stops a direct strike such as Chain Snare or Water Wave. Range, immunity and armor still apply. Enemy role determines its pool and recharge cadence.
+
+Guards, walls and Gather Dread can be interrupted before they take effect. Cheap Shot and Twisted Words telegraph on one question and affect the following question if their warning goes unanswered. Cheap Shot needs an unanswered multiple-choice card. Twisted Words needs an available True/False card. These rules supersede older interruption examples below.
 
 ## How enemies get their moves
 
@@ -14,7 +26,7 @@ Ordinary board generation draws a primary from the enemy type's pool using the b
 | Bowman | Ranging Shot, Pinning Shot, Shield Pin, Critical Shot, or Venom Arrow | Pinning Shot, or Ranging Shot if Pinning Shot was drawn |
 | False Prophet | False Counsel, Counterfeit Reward, Loaded Choice, False Truce, or Words of Doubt | Shaken, then False Counsel or Counterfeit Reward if False Counsel was drawn |
 | Future Thug | Intimidation, Cheap Shot, Shakedown, or Ambush | Intimidation, or Cheap Shot if Intimidation was drawn |
-| Firebrand / Pitch Bearer | Firebrand Charge / Pitch Mark respectively | Intimidation |
+| Firebrand / Pitch Bearer | Firebrand Charge / Pitch Mark respectively | Pitch Wall (tier II at enemy level 6), then Intimidation |
 | Hewer / Scaffold Wrecker / Ravine Ambusher | Splintering Blow / Falling Debris / Accusing Voice respectively | Counter Strike |
 | Rope Cutter | Cut the Seconds | Ambush |
 | Overseer | Rally Saboteurs | Shakedown, then Pressure |
@@ -29,7 +41,8 @@ Ordinary board generation draws a primary from the enemy type's pool using the b
 
 | Encounter | Authored moves |
 |---|---|
-| Genesis boss, Joseph boss, Moses commander, Accuser of Nebo | Dread Blade, Dark Guard, Renewal, Dread Cry |
+| Genesis fallen angel | Earth Rampart, Dread Blade, Dark Guard, Renewal, Dread Cry. The rampart has one point of strength per Fear spent (normally 2), persists across questions, and shatters when exhausted. Excess attack damage hits the angel. |
+| Joseph boss, Moses commander, Accuser of Nebo | Dread Blade, Dark Guard, Renewal, Dread Cry |
 | Noah's Cinder Herald | Ember Brand, Cinder Wave, Ash Mantle, Choking Smoke |
 | Abraham's False Witness | Accusing Voice, False Testimony, Borrowed Face, Pressure |
 | Jacob's Sower of Strife | Dread Blade, Dark Guard, Urgency, Counterfeit Reward, Stun Faith Skills, Stun Items |
@@ -80,6 +93,8 @@ Costs below are base Fear costs. Damage figures give the move's base strength be
 | Fallen Blade | 2 | Unassigned legacy entry. Its resolution branch applies no special effect. | - decision: +2 attack. visualally this should look like a ghostly reaper style blade that is animaed as a cut through of the player when it hits. Can be randomly assigned to appropriate bladed enemies or a boss.  IF a boss make it 3 fear cost with a +4 hp damage
 | Veil of Doubt | 3 | Unassigned legacy entry. Its question effect combines answer shuffling with 1 less Faith earned on a hit. | decision: for false prophets or teachers.  When the timer is 1/4 of the way through, we need a cloud animation that covers up all possible answers, shuffles the answers and then the cloud vanishes.
 | Firebrand Charge | 2 | 3-damage fire strike. Pitch Mark adds 1 and is consumed. |
+| Pitch Wall | 2 | Toss and ignite pitch before the attack. For 2 questions, crossing the flames in melee has a 25% chance to inflict Burning. |
+| Pitch Wall II | 4 | Available at enemy level 5. The wall lasts 3 questions and has a 40% chance per melee crossing. Both tiers roll once per attacking turn. Defend, whip and ranged attacks avoid the roll. Burning deals 1 HP per tick under the existing dousing and chest resistance rules. |
 | Splintering Blow | 2 | 4-damage strike. Can also pin the Future Warrior's defense. |
 | Cut the Seconds | 1 | Removes 2 seconds from the question timer. |
 | Pitch Mark | 1 | Marks the hero for 1 extra damage from the next qualifying fire strike. |
@@ -196,3 +211,9 @@ In the pilot the Future Thug spends 2 Fear when a fresh same-tier multiple-choic
 ## Shield, poison and lock feedback
 
 When Shield Pin takes effect against a Future Warrior, the arrow lodges at the raised shield. Interrupted and warded casts skip the cue. A poison drop and the damage label identify the one poison HP included in a resolved miss. Temporary health, armor, shield rounding, dodges and fully blocked hits are accounted for before displaying that loss. The cue adds no damage. A newly locked difficulty or Faith ability briefly tints its padlock, then keeps the ordinary lock marker. Reduced motion uses stationary cues.
+
+## Next playtest ideas
+
+- Rock Rain could buy the Genesis angel a brief recovery. Test the wall first to measure how many extra questions its protection adds.
+- Sand Toss could be a physical trick for ordinary enemies. Telegraph it before the attack decision, let Defend avoid it, and test a 1d4 + 2 second veil over the following question. Check timed, keyboard, and reduced-motion play before enabling it.
+- Test enemy scaling against Noah arrivals at levels 2 and 3. Try a seeded adjustment of at most one level on first contact, preserve it on reload, and retain a visible threat cue on the board. Compare questions per fight before deciding whether to hide exact levels.

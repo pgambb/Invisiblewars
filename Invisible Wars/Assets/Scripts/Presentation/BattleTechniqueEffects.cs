@@ -116,14 +116,14 @@ namespace InvisibleWars
         };
 
         private void AnimateTechnique(CombatTechnique technique, RectTransform target, float progress,
-            bool charging = false, int multiplier = 1)
+            bool charging = false, int multiplier = 1, bool reduced = false)
         {
             techniqueEffects.gameObject.SetActive(true);
             Vector2 center = techniqueEffects.InverseTransformPoint(target.position);
             Color tint = TechniqueColor(technique);
             if (technique == CombatTechnique.CallFireDown && !charging)
             {
-                AnimateFireDescent(center, progress, multiplier);
+                AnimateFireRain(center, target.rect.height, progress * FireRainSeconds, multiplier, reduced);
                 return;
             }
 
@@ -185,47 +185,66 @@ namespace InvisibleWars
             }
         }
 
-        private void AnimateFireDescent(Vector2 center, float progress, int multiplier)
+        private const float FireRainSeconds = 5f;
+        private static Sprite fallingFlame;
+
+        private static Sprite FallingFlame()
         {
-            const float contact = 0.55f;
-            float fall = Mathf.InverseLerp(0.12f, contact, progress);
-            float burst = Mathf.InverseLerp(contact, 1f, progress);
-            for (int i = 0; i < techniquePieces.Length; i++)
+            if (fallingFlame != null) return fallingFlame;
+            const int width = 32, height = 64;
+            var texture = new Texture2D(width,height,TextureFormat.RGBA32,false)
+                { name = "Falling flame", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[width*height];
+            for (int y=0;y<height;y++)
+            for (int x=0;x<width;x++)
             {
-                float angle = i * 2.39996f;
-                Color flame = Color.Lerp(new Color(1f, 0.21f, 0.06f), new Color(1f, 0.94f, 0.48f), (i % 5) * 0.24f);
-                Vector2 position;
-                Vector2 size;
-                float alpha;
-                if (progress < 0.12f)
-                {
-                    position = center + new Vector2(65f * Mathf.Cos(angle), 46f * Mathf.Sin(angle));
-                    size = new Vector2(16f, 6f);
-                    alpha = progress / 0.12f;
-                }
-                else if (progress < contact)
-                {
-                    float lane = i % multiplier - (multiplier - 1) * 0.5f;
-                    position = center + new Vector2(lane * 34f + Mathf.Sin(angle) * 16f,
-                        240f * (1f - fall * fall) + i / multiplier * 8f);
-                    size = new Vector2(9f + i % 5 * 2f, 26f + fall * 30f);
-                    alpha = 0.60f + 0.39f * fall;
-                }
-                else
-                {
-                    float radius = burst * (56f + (i % 7) * 9f);
-                    position = center + new Vector2(Mathf.Cos(angle) * radius,
-                        Mathf.Sin(angle) * radius * 0.52f + 68f * Mathf.Sqrt(burst));
-                    size = new Vector2(14f, 22f) * Mathf.Lerp(1.5f, 0.2f, burst);
-                    alpha = 1f - burst;
-                }
-                PutTechniqueLight(i, position, size, 12f * Mathf.Sin(angle), flame, alpha);
+                float v = (y+.5f)/height;
+                float u = (x+.5f)/width*2-1;
+                float bend = .32f*v*Mathf.Sin(v*8);
+                float radius = Mathf.Sqrt(Mathf.Sin(Mathf.PI*v))*(1-v)*.87f;
+                float edge = Mathf.Abs(u-bend)/Mathf.Max(.015f,radius);
+                float heat = Mathf.Clamp01((1-edge)*(1-v)*1.8f);
+                var color = Color.Lerp(new Color(1,.19f,.025f),new Color(1,.96f,.67f),heat);
+                color.a = Mathf.Clamp01((1-edge)*5);
+                pixels[y*width+x]=color;
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false,true);
+            fallingFlame = Sprite.Create(texture,new Rect(0,0,width,height),Vector2.one*.5f);
+            return fallingFlame;
+        }
+
+        private void AnimateFireRain(Vector2 center,float height,float elapsed,int multiplier,bool reduced)
+        {
+            var flame = FallingFlame();
+            int count = reduced ? 6 : multiplier >= 3 ? 25 : 18;
+            for (int i=0;i<techniquePieces.Length;i++)
+            {
+                var piece = techniquePieces[i];
+                float period = 1.12f+.065f*(i%5);
+                float age = elapsed-i*(.94f/count);
+                int wave = Mathf.FloorToInt(age/period);
+                float phase = Mathf.Repeat(age,period)/period;
+                float fade = Mathf.Clamp01((FireRainSeconds-elapsed)/.30f);
+                if (i>=count || age<0) { piece.color = Color.clear; continue; }
+                float lane = Mathf.Repeat(i*.618034f+wave*.381966f,1)-.5f;
+                float drop = Mathf.Clamp01(phase/.72f);
+                float flare = Mathf.InverseLerp(.72f,1,phase);
+                float altitude = (reduced ? .50f : 1.12f)*(1-drop*drop);
+                float x = lane*.68f+(reduced ? 0 : .12f*(1-drop));
+                float y = .16f-.11f*(i%4)+altitude+.045f*Mathf.Sin(flare*Mathf.PI);
+                float size = height*(.095f+.014f*(i%4));
+                Vector2 shape = new Vector2(size*(.46f+.55f*flare),size*(1.16f-.75f*flare));
+                float opacity = Mathf.Clamp01(phase*12)*(1-flare)*fade*(reduced ? .68f : .96f);
+                PutTechniqueLight(i,center+height*new Vector2(x,y),shape,reduced ? 0 : -9+4*Mathf.Sin(age*7+i),
+                    Color.white,opacity,flame);
             }
         }
 
-        private void PutTechniqueLight(int index, Vector2 position, Vector2 size, float angle, Color tint, float alpha)
+        private void PutTechniqueLight(int index, Vector2 position, Vector2 size, float angle, Color tint, float alpha, Sprite sprite = null)
         {
             var light = techniquePieces[index];
+            light.sprite = sprite;
             light.rectTransform.anchoredPosition = position;
             light.rectTransform.sizeDelta = size;
             light.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);

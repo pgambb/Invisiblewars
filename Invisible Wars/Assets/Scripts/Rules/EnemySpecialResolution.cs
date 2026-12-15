@@ -7,6 +7,8 @@ namespace InvisibleWars
         private FearSpecial lastSpentSpecial;
         private string armedFaithTarget;
         private string queuedFaithLock;
+        private bool queuedChainSnare, chainSnareLock;
+        internal bool ChainSnared => chainSnareLock && LockedFaithAbility != null && !IsFinished;
         private bool queuedBurnDamage;
 
         public int ShakenQuestions { get; private set; }
@@ -32,7 +34,8 @@ namespace InvisibleWars
         private int activeBurnDamage = 1;
         internal bool HasEmberMantle { get; set; }
         private int mantleQuestions;
-        internal bool MantleHot => HasEmberMantle && mantleQuestions % 2 == 0;
+        private bool mantleCool;
+        internal bool MantleHot => HasEmberMantle && !mantleCool;
         internal bool LastMantleIgnited { get; private set; }
 
         private void ResolveEmberMantle(bool contact, bool alreadyBurning)
@@ -46,7 +49,53 @@ namespace InvisibleWars
                 BurningTier = QuestionDifficulty.Hard;
                 activeBurnDamage = 1;
             }
-            mantleQuestions++;
+            if (mantleQuestions == 0)
+                mantleQuestions = RollMantleDuration();
+            if (--mantleQuestions == 0)
+            {
+                mantleCool = !mantleCool;
+                mantleQuestions = RollMantleDuration();
+            }
+        }
+        private int RollMantleDuration()
+        {
+            int sides = heroLevel >= 5 ? 6 : 4;
+            return 1 + Math.Clamp(RandomIndex?.Invoke(sides) ?? 0, 0, sides - 1);
+        }
+
+        internal int RampartHealth { get; private set; }
+        internal int LastRampartBlock { get; private set; }
+
+        private int ThroughRampart(int incoming)
+        {
+            if (ChargingQuestions > 0 && !BypassesGuard && !piercingSpear)
+            {
+                int block = Math.Min(incoming,Math.Max(0,2-LastChargeBlock));
+                LastChargeBlock += block;
+                incoming -= block;
+            }
+            int absorbed = Math.Min(incoming, RampartHealth);
+            RampartHealth -= absorbed;
+            LastRampartBlock += absorbed;
+            return incoming - absorbed;
+        }
+
+        internal FearSpecial ActivePitchWall { get; private set; }
+        internal int PitchWallTurns { get; private set; }
+        internal bool LastPitchIgnited { get; private set; }
+
+        private void ResolvePitchCrossing(bool crossed, bool alreadyBurning)
+        {
+            LastPitchIgnited = false;
+            if (PitchWallTurns <= 0) return;
+            PitchWallTurns--;
+            if (crossed && EnemyHealth > 0 && WarriorHealth > 0 && !alreadyBurning && !Burning &&
+                !RejectStatus && RandomIndex?.Invoke(100) < FearSpecials.WallBurnChance(ActivePitchWall))
+            {
+                Burning = LastPitchIgnited = true;
+                BurningTier = QuestionDifficulty.Hard;
+                activeBurnDamage = 1;
+            }
         }
         private int poisonStrength = 1;
         internal int PoisonDamage => Poisoned ? poisonStrength - (Resistance == ChestResistance.Poison ? 1 : 0) : 0;
@@ -76,11 +125,12 @@ namespace InvisibleWars
         };
 
         public bool CanInterruptArmedSpecial(QuestionDifficulty answered) => FearSpecials.CanInterrupt(ArmedSpecial) &&
-            (answered >= FearSpecials.RequiredTier(ArmedSpecial) || ArmedSpecial == FearSpecial.ReadTheRhythm &&
-                answered >= QuestionDifficulty.Medium && answered != lastTier);
+            (!FearSpecials.IsDirect(ArmedSpecial) || Defending) &&
+            answered >= FearCounterTier;
 
         public int RemainingArmedEffect(QuestionDifficulty answered, BoardRun run)
         {
+            if (FearSpecials.IsDirect(ArmedSpecial)) return CanInterruptArmedSpecial(answered) ? 0 : FearSpecials.StrikeAmount(ArmedSpecial);
             int amount = ArmedEffectAmount(run);
             return amount == 0 || CanInterruptArmedSpecial(answered) ? 0 : Math.Max(1, amount - QuestionDamage(answered));
         }
@@ -88,20 +138,32 @@ namespace InvisibleWars
         private bool FitsFearRoll(FearSpecial move, bool counterOnly, int available,
             Func<QuestionDifficulty, bool> hasTierAtLeast, Func<bool> hasExpandedQuestion)
         {
+            if (FearSpecials.IsDirect(move) && (fearQuestions < nextDirectQuestion || action != 0 || Defending ||
+                committedAdvanced != AdvancedSkill.None || immediateFaithSpent != 0 || move == FearSpecial.ChainSnare && ChainTarget() == null)) return false;
+            if (move == FearSpecial.GatherDread && localFear > fearCapacity-3) return false;
             bool strike = FearSpecials.StrikeAmount(move) > 0;
-            if (move == blockedMove || faithGiftActive && !IsBoss && !IsGuard(move) ||
+            if (move == FearSpecial.EarthRampart && RampartHealth > 0 || move == blockedMove || faithGiftActive && !IsBoss && !IsGuard(move) ||
                 (move is FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems) && (FaithSkillsDisabled || ItemsDisabled) ||
                 GiftFearCost(move) > available || (IsBoss && move == lastSpentSpecial) ||
-                (!IsBoss && strike != counterOnly) || (move == FearSpecial.EmberBrand && Burning) ||
+                (!fearRank.HasValue && !IsBoss && strike != counterOnly) || (move == FearSpecial.EmberBrand && Burning) ||
                 (move == FearSpecial.Shaken && ShakenQuestions > 0) || (move == FearSpecial.Shakedown && Faith == 0))
                 return false;
-            if (move!=FearSpecial.PincerStrike && FearSpecials.CanInterrupt(move) && hasTierAtLeast != null &&
-                !hasTierAtLeast(FearSpecials.RequiredTier(move)))
+            if (FearSpecials.CanInterrupt(move) && hasTierAtLeast != null &&
+                !hasTierAtLeast(FearCounterTier))
                 return false;
             if (move == FearSpecial.Renewal && EnemyHealth == EnemyMaxHealth)
                 return false;
             return move != FearSpecial.FalseTestimony || (IsBoss
                 ? FindFaithTarget() != null : hasExpandedQuestion?.Invoke() != false);
+        }
+
+        private string ChainTarget()
+        {
+            for (int slot=1;slot<=HeroOccupations.ActionCount(Occupation,heroLevel);slot++)
+                if (CanAffordAction(slot) && (HeroOccupations.ActionDamageBonus(Occupation,slot,heroLevel)>0 ||
+                    HeroOccupations.ActionTechnique(Occupation,slot)==CombatTechnique.CallFireDown))
+                    return HeroOccupations.Action(Occupation,slot,heroLevel).Name;
+            return null;
         }
 
         private string FindFaithTarget()
@@ -123,10 +185,14 @@ namespace InvisibleWars
             return null;
         }
 
-        internal bool CanSwapQuestion(BoardRun run) => ArmedSpecial == FearSpecial.CheapShot &&
-            Turn == BattleTurn.AttackQuestion && AvailableFear(run) >= GiftFearCost(FearSpecial.CheapShot);
+        internal bool CanSwapQuestion(BoardRun run) => QuestionEffect == FearSpecial.CheapShot && Turn == BattleTurn.AttackQuestion;
 
-        internal bool SpendCheapShot(BoardRun run) => CanSwapQuestion(run) && PayForSpecial(run);
+        internal bool SpendCheapShot(BoardRun run)
+        {
+            if (!CanSwapQuestion(run)) return false;
+            QuestionEffect = FearSpecial.None;
+            return true;
+        }
 
         private bool PayForSpecial(BoardRun run)
         {
@@ -142,7 +208,7 @@ namespace InvisibleWars
             LastFearCost = cost;
             if (sharedCounter != FearSpecial.None)
                 sharedSpent.Add(sharedCounter);
-            AdvanceSpecial(reschedule: IsBoss || move is FearSpecial.PincerStrike or FearSpecial.CoveringGuard);
+            AdvanceSpecial(reschedule: fearRank >= FearRank.Lieutenant || IsBoss || move is FearSpecial.PincerStrike or FearSpecial.CoveringGuard);
             return true;
         }
 
@@ -157,7 +223,25 @@ namespace InvisibleWars
         private bool ResolveArmedSpecial(BoardRun run, QuestionDifficulty difficulty, bool correct, int lockRoll, int faithAtAnswer)
         {
             var move = ArmedSpecial;
-            if (correct && move==FearSpecial.PincerStrike) return false;
+            if (FearSpecials.IsDirect(move))
+            {
+                string skill = armedFaithTarget;
+                if (!PayForSpecial(run)) return false;
+                if (correct && Defending && difficulty >= FearCounterTier)
+                {
+                    LastSpecialAvoided = move;
+                    return true;
+                }
+                LastSpecialDamage = FearSpecials.StrikeAmount(move);
+                if (move == FearSpecial.ChainSnare && !RejectStatus)
+                {
+                    LastFaithLock = queuedFaithLock = skill;
+                    queuedChainSnare = skill != null;
+                }
+                return true;
+            }
+            if (correct && move == FearSpecial.StormField && (RangedAttack || Defending)) return false;
+            if (FearSpecials.GuardAmount(move) > 0 || move == FearSpecial.CoverWeakSpot) return false;
             if (!FearSpecials.CanInterrupt(move) || correct && CanInterruptArmedSpecial(difficulty) ||
                 move == FearSpecial.BreakConcentration && !scanActive)
                 return false;
@@ -184,6 +268,7 @@ namespace InvisibleWars
 
             switch (move)
             {
+                case FearSpecial.TwistedWords: PaidTwistedFear = LastFearCost; QuestionEffect = move; break;
                 case FearSpecial.Renewal: HealEnemy(amount); break;
                 case FearSpecial.FallenBlade: break;
                 case FearSpecial.Shakedown:
@@ -205,7 +290,7 @@ namespace InvisibleWars
                     {
                         Burning = true;
                         activeBurnDamage = BurnStrength;
-                        BurningTier = FearSpecials.RequiredTier(move);
+                        BurningTier = FearCounterTier;
                     }
                     break;
                 case FearSpecial.FalseTestimony when IsBoss:
@@ -261,6 +346,8 @@ namespace InvisibleWars
                 LastBurnDamage = healthBeforeBurn - WarriorHealth;
             }
             queuedBurnDamage = false;
+            chainSnareLock = queuedChainSnare;
+            queuedChainSnare = false;
             LockedFaithAbility = queuedFaithLock;
             queuedFaithLock = null;
             if (WarriorHealth == 0 || EnemyHealth == 0)

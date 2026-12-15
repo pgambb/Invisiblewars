@@ -68,7 +68,7 @@ namespace InvisibleWars
             reviewOutcome.gameObject.SetActive(!expanded);
             reviewEffect.gameObject.SetActive(!expanded);
             reviewReading.gameObject.SetActive(!expanded);
-            readScripture.GetComponentInChildren<TMP_Text>().text = expanded ? "Back to result" : "Read Scripture";
+            readScripture.GetComponentInChildren<TMP_Text>().text = constructFighting && !expanded ? "Combat details" : expanded ? "Back to result" : "Read Scripture";
             if (expanded)
             {
                 Canvas.ForceUpdateCanvases();
@@ -96,6 +96,13 @@ namespace InvisibleWars
             string effect = resolvedEffect.Trim();
             int line = effect.IndexOf('\n');
             reviewEffect.text = line > 0 ? effect.Substring(0,line) : effect;
+            if (onBattleStage && battle.HasEmberMantle && !battle.IsFinished)
+            {
+                battleStage.SetEmberMantle(battle.MantleHot, reduceStoryMotion);
+                reviewEffect.text += battle.MantleHot
+                    ? (battle.ReachAttack ? "\nMantle hot. Your whip stays outside the flames." : "\nMantle hot. Next attack: 25% burn risk on melee contact.")
+                    : "\nMantle cool. Next attack: melee contact is safe.";
+            }
             reviewReading.text = resolvedReference + "\n" + resolvedExplanation;
             reviewPassage.text = resolvedReference + "\n\n" + resolvedExplanation + "\n\n" + resolvedDetails + "\n" + effect;
             LayoutReading(false);

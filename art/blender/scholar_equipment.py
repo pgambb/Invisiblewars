@@ -87,7 +87,7 @@ def key(obj,frame):
     for prop in ("location","rotation_euler","scale"):
         obj.keyframe_insert(data_path=prop,frame=frame)
 
-def pose(frame,values,fall):
+def pose(frame,values,fall,casting=False):
     x,z,pitch,slide,lean,stride = values
     body.location = (-.004*fall,0,-abs(stride)*.001)
     body.rotation_euler = (0,rad(lean+fall),rad(-lean*.45))
@@ -97,6 +97,11 @@ def pose(frame,values,fall):
     axis = staff.rotation_euler.to_matrix() @ Vector((0,0,1))
     for i,(upper,lower,hand) in enumerate(arms):
         end = rear+i*slide*axis
+        if casting:
+            # Release the planted staff and open both hands at shoulder height.
+            reach = slide
+            outside = -.62 if i else .62
+            end = end.lerp(Vector((outside,-.38,2.32)),reach)
         start = upper.location
         delta = end-start
         direction = delta.normalized()
@@ -127,6 +132,11 @@ for clip,poses in clips.items():
     for i,values in enumerate(poses):
         frame += 1
         pose(frame,values,16*i if clip=="Fall" else 0)
+cast_only = "--rebuke" in sys.argv
+cast_start = frame
+for lift in (.25,.65,1):
+    frame += 1
+    pose(frame,(.36,1.04,0,lift,-3,5),0,True)
 scene.frame_end = frame
 marks = []
 for variant in range(8):
@@ -136,6 +146,10 @@ for variant in range(8):
                           (plain,not robed),(mantle,robed),(pack,packed)):
         for obj in parts: obj.hide_render = obj.hide_viewport = not visible
     scene.frame_set(1)
+    if cast_only:
+        for i in range(3):
+            art.render(scene,f"{prefix}Rebuke_{i:02}",cast_start+i+1)
+        continue
     if variant == 0:
         bpy.context.preferences.filepaths.save_version = 0
         art.save("ScholarEquipment")
@@ -149,4 +163,4 @@ for variant in range(8):
                 point = world_to_camera_view(scene,scene.camera,staff.matrix_world @ Vector((0,0,contact)))
                 assert 0<point.x<1 and 0<point.y<1
                 marks.append(dict(clip=prefix+clip,x=point.x,y=point.y))
-(art.UNITY/"ScholarContacts.json").write_text(json.dumps({"attacks":marks},indent=2)+"\n")
+if not cast_only: (art.UNITY/"ScholarContacts.json").write_text(json.dumps({"attacks":marks},indent=2)+"\n")

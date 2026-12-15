@@ -11,7 +11,7 @@ namespace InvisibleWars
         DarkGuard, DreadCry, FallenBlade, VeilOfDoubt,
         FirebrandCharge, SplinteringBlow, CutTheSeconds, PitchMark, FallingDebris, RallySaboteurs,
         CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony, Pressure, DreadBlade, Renewal, EmberBrand, AshMantle,
-        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken, VenomThorns
+        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken, VenomThorns, FrostGale, StormField, PitchWall, PitchWallII, EarthRampart, ChainSnare, WaterWave, GatherDread
     }
 
     public static class FearSpecials
@@ -37,9 +37,11 @@ namespace InvisibleWars
             _ => (FearSpecial)random.Next((int)FearSpecial.Intimidation, (int)FearSpecial.Ambush + 1)
         };
 
-        public static FearSpecial[] Followups(BasicEnemy enemy, FearSpecial primary)
+        public static FearSpecial[] Followups(BasicEnemy enemy, FearSpecial primary, int enemyLevel = 1)
         {
             var secondary = Followup(enemy, primary);
+            if (enemy is BasicEnemy.Firebrand or BasicEnemy.PitchBearer)
+                return new[] { enemyLevel >= 6 ? FearSpecial.PitchWallII : FearSpecial.PitchWall, secondary };
             if (enemy == BasicEnemy.FalseProphet)
                 return new[] { FearSpecial.Shaken, secondary };
             if (enemy is BasicEnemy.FalseMessenger or BasicEnemy.ShepherdAmbusher)
@@ -67,6 +69,12 @@ namespace InvisibleWars
             _ => FearSpecial.DirtyTricks
         };
 
+        public static bool IsDirect(FearSpecial move) => move is FearSpecial.ChainSnare or FearSpecial.WaterWave;
+
+        public static bool IsPitchWall(FearSpecial move) => move is FearSpecial.PitchWall or FearSpecial.PitchWallII;
+        public static int WallTurns(FearSpecial move) => move == FearSpecial.PitchWallII ? 3 : 2;
+        public static int WallBurnChance(FearSpecial move) => move == FearSpecial.PitchWallII ? 40 : 25;
+
         public static int GuardAmount(FearSpecial special) => special switch
         {
             FearSpecial.ShieldParry => 1,
@@ -76,30 +84,16 @@ namespace InvisibleWars
 
         public static int StrikeAmount(FearSpecial special) => special switch
         {
-            FearSpecial.PincerStrike => 2,
+            FearSpecial.ChainSnare or FearSpecial.PincerStrike => 2,
+            FearSpecial.WaterWave => 3,
             FearSpecial.CounterStrike or FearSpecial.RangingShot or FearSpecial.Ambush or
-                FearSpecial.FirebrandCharge or FearSpecial.CinderWave or FearSpecial.ReadTheRhythm => 3,
+                FearSpecial.FirebrandCharge or FearSpecial.CinderWave or FearSpecial.ReadTheRhythm or FearSpecial.FrostGale or FearSpecial.StormField => 3,
             FearSpecial.DreadBlade or FearSpecial.CriticalShot or FearSpecial.SplinteringBlow or
                 FearSpecial.FallingDebris or FearSpecial.AccusingVoice => 4,
             _ => 0
         };
 
-        public static bool CanInterrupt(FearSpecial special) => special != FearSpecial.None &&
-            special != FearSpecial.CoverWeakSpot && special != FearSpecial.CheapShot && GuardAmount(special) == 0;
-
-        public static QuestionDifficulty RequiredTier(FearSpecial special)
-        {
-            var costTier = Cost(special) >= 6 ? QuestionDifficulty.VeryHard :
-                Cost(special) >= 3 ? QuestionDifficulty.Hard : QuestionDifficulty.Medium;
-            var authoredTier = special switch
-            {
-                FearSpecial.DreadBlade or FearSpecial.EmberBrand => QuestionDifficulty.Hard,
-                FearSpecial.Renewal => QuestionDifficulty.VeryHard,
-                _ => StrikeAmount(special) == 4 ? QuestionDifficulty.VeryHard :
-                    StrikeAmount(special) > 0 ? QuestionDifficulty.Hard : QuestionDifficulty.Medium
-            };
-            return costTier > authoredTier ? costTier : authoredTier;
-        }
+        public static bool CanInterrupt(FearSpecial special) => special != FearSpecial.None;
 
         public const int RenewalAmount = 4;
         public const int ShakedownAmount = 2;
@@ -107,8 +101,11 @@ namespace InvisibleWars
         public static int Cost(FearSpecial special) => special switch
         {
             FearSpecial.None => 0,
+            FearSpecial.ChainSnare or FearSpecial.WaterWave => 3,
+            FearSpecial.PitchWall or FearSpecial.EarthRampart => 2,
+            FearSpecial.PitchWallII => 4,
             FearSpecial.FalseTestimony or FearSpecial.DreadBlade or FearSpecial.Renewal or
-                FearSpecial.CinderWave or FearSpecial.AccusingVoice => 4,
+                FearSpecial.CinderWave or FearSpecial.AccusingVoice or FearSpecial.FrostGale or FearSpecial.StormField => 4,
             FearSpecial.EmberBrand or FearSpecial.VenomThorns => 5,
             FearSpecial.AshMantle or FearSpecial.BorrowedFace or FearSpecial.DreadCry or FearSpecial.Shaken => 3,
             FearSpecial.Pressure or FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems => 8,
@@ -121,6 +118,7 @@ namespace InvisibleWars
 
         public static string Name(FearSpecial special) => special switch
         {
+            FearSpecial.PitchWallII => "Pitch Wall II",
             FearSpecial.TwistedWords => "Twisted Words",
             FearSpecial.CutTheSeconds => "Cut the Seconds",
             FearSpecial.CinderHaste => "Choking Smoke",

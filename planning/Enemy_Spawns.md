@@ -111,7 +111,7 @@ The board marker depicts an open-air limestone high place with a hewn wooden pol
 | Archaeologist | Either rank of active Fieldcraft restores full damage. The Improvised Weapon throw deals 3 Blessed damage. Apply ordinary melee resistance separately to the follow-up unless Fieldcraft or Blessed attacks is active. |
 | Prodigal Son | Full damage requires a blessing. Include his allies and team attacks in the same rule. A possible Chosen Warrior skill is deferred. |
 
-For Fieldcraft, animate stones stacking directly in front of the Archaeologist. Build to knee height for ordinary Fieldcraft and waist height for Improved Fieldcraft. When the defensive effect triggers, the rocks burst outward and disappear. Fieldcraft currently stays armed after a block. Suggested presentation is to reform the stones after the impact if the ability is still active and clear them when it ends. This combat altar has no board-altar recovery or World Fear effect.
+Fieldcraft uses improvised cover. When a block triggers, the Archaeologist glances down, catches the edge of a loose slab with his whip, and pulls it upright as he crouches. Pivot the slab around its buried edge in battlefield space. Time the incoming hit to strike its exposed face, throwing a few chips toward the attacker. Let it fall flat before the Archaeologist steps forward. Improved Fieldcraft levers up a broader slab with visible layers of stone. If the block roll fails, show his late duck and the usual hit reaction. While Fieldcraft remains armed, keep its skill icon lit. In Reduced Motion, show the crouched pose, planted slab and a single impact mark.
 
 #### Blessed attacks and Holy Oil
 

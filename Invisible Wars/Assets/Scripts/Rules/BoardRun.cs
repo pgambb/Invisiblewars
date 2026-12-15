@@ -47,10 +47,22 @@ namespace InvisibleWars
         public BoardSpace Position { get; private set; } = BoardSpace.Start;
         internal int RollNumber { get; private set; }
         public int RemainingSteps { get; private set; }
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+        private int worldFearBalance;
+        internal bool UnlimitedWorldFear { get; set; }
+        public int Fear
+        {
+            get => UnlimitedWorldFear ? Math.Max(32, worldFearBalance) : worldFearBalance;
+            private set { if (!UnlimitedWorldFear) worldFearBalance = value; }
+        }
+        internal void AdjustConstructWorldFear(int delta) => Fear = Math.Clamp(Fear + delta, 0, 99);
+#else
         public int Fear { get; private set; }
+#endif
         public int FearBonus => Fear * ActivationPointsPerWorldFear;
         public int Score { get; private set; }
-        public int HeroLevel => HeroOccupations.LevelForScore(Score);
+        internal int? SimulationLevel { get; set; }
+        public int HeroLevel => SimulationLevel ?? HeroOccupations.LevelForScore(Score);
         public bool BoardAbilityUsed { get; private set; }
         public bool PitchMarked { get; internal set; }
         public bool LandedExactly { get; private set; }

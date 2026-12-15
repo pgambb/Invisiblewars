@@ -1,0 +1,74 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace InvisibleWars.Editor
+{
+    [InitializeOnLoad]
+    public static class WindowsPlayers
+    {
+        private const string ConstructSession = "InvisibleWars.PlayConstruct";
+        private const string EntryScene = "Assets/Scenes/GeneratedBoardPrototype.unity";
+
+        static WindowsPlayers()
+        {
+            EditorApplication.playModeStateChanged += state =>
+            {
+                if (state == PlayModeStateChange.EnteredEditMode)
+                    SessionState.EraseBool(ConstructSession);
+            };
+        }
+
+        [MenuItem("Invisible Wars/The Construct/Play in Editor")]
+        public static void PlayConstruct()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode ||
+                !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene(EntryScene);
+            SessionState.SetBool(ConstructSession, true);
+            EditorApplication.EnterPlaymode();
+        }
+
+        [MenuItem("Invisible Wars/Build Windows/The Construct")]
+        public static void BuildConstruct() => Build(true);
+
+        [MenuItem("Invisible Wars/Build Windows/Campaign")]
+        public static void BuildCampaign() => Build(false);
+
+        private static void Build(bool construct)
+        {
+            string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+            if (scenes.FirstOrDefault() != EntryScene)
+                throw new InvalidOperationException("The Genesis title scene must be first in Build Settings.");
+
+            string root = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Builds");
+            string folder = construct ? "The Construct" : "WildernessPursuit";
+            string executable = construct ? "The Construct.exe" : "Invisible Wars.exe";
+            string previousName = PlayerSettings.productName;
+            try
+            {
+                // The shipped campaign uses this Unity product identity for saves and preferences.
+                PlayerSettings.productName = construct ? "The Construct" : "Invisible Wars Noah Weapons Trial";
+                var options = new BuildPlayerOptions
+                {
+                    scenes = scenes,
+                    target = BuildTarget.StandaloneWindows64,
+                    locationPathName = Path.Combine(root, folder, executable),
+                    extraScriptingDefines = construct ? new[] { "INVISIBLE_WARS_CONSTRUCT" } : Array.Empty<string>()
+                };
+                var summary = BuildPipeline.BuildPlayer(options).summary;
+                if (summary.result != BuildResult.Succeeded)
+                    throw new InvalidOperationException(executable + " build failed: " + summary.result);
+                Debug.Log(executable + " built successfully.");
+            }
+            finally
+            {
+                PlayerSettings.productName = previousName;
+            }
+        }
+    }
+}

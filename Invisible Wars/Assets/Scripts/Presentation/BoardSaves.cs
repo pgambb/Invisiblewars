@@ -48,8 +48,8 @@ namespace InvisibleWars
             classMenu = titlePanel.gameObject;
             var main = AddPanel("Title menu", cover, new Vector2(0.32f, 0.23f), new Vector2(0.68f, 0.67f));
             mainTitleMenu = main.gameObject;
-            newGameButton = AddButton("New game", main, 0.12f, 0.88f, OpenNameMenu, 0.55f, 0.87f);
-            loadGameButton = AddButton("Load game", main, 0.12f, 0.88f, OpenLoadMenu, 0.13f, 0.45f);
+            newGameButton = AddButton("New game", main, 0.12f, 0.88f, OpenNameMenu, .55f, .87f);
+            loadGameButton = AddButton("Load game", main, 0.12f, 0.88f, OpenLoadMenu, .13f, .45f);
             var notePlate = AddPanel("Story and trivia note", main, new Vector2(-0.27f, -0.32f), new Vector2(1.27f, -0.07f));
             notePlate.GetComponent<Image>().color = new Color32(25, 20, 17, 218);
             notePlate.GetComponent<Image>().raycastTarget = false;

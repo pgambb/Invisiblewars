@@ -46,6 +46,7 @@ namespace InvisibleWars
         private Texture2D[] previewSwing, previewReaction;
         private bool Arranging => layoutEditor != null && layoutEditor.gameObject.activeSelf;
         private Canvas layoutCanvas;
+        private bool UsesCombatFrames => onBattleStage || InMosesQuiz;
         private float LayoutScale => (layout.size == 2 ? 1.4f : layout.size == 1 ? 1.2f : layout.size == 3 ? .85f : 1f)
             / Mathf.Max(1f, layoutCanvas.scaleFactor / 1.35f);
         private static readonly string[] PartNames = { "Commands", "Question", "Result", "Hero nameplate", "Enemy nameplate", "Pouch" };
@@ -127,7 +128,7 @@ namespace InvisibleWars
             if (!layoutScreen || !questionPanel || !reviewDock) return;
             PlaceCombatFrame((RectTransform)questionPanel.transform, LayoutPart.Question);
             PlaceCombatFrame(reviewDock, LayoutPart.Result);
-            if (!onBattleStage) return;
+            if (!UsesCombatFrames) return;
             PlaceCombatFrame((RectTransform)battlePanel.transform, LayoutPart.Commands);
             PlaceCombatFrame((RectTransform)heroHealthLabel.transform.parent, LayoutPart.Hero);
             PlaceCombatFrame((RectTransform)enemyHealthLabel.transform.parent, LayoutPart.Enemy);

@@ -99,41 +99,40 @@ namespace InvisibleWars
                     .Any(tier => battle.PickDifficulty(tier, TierAvailable, 0) >= required ||
                         battle.PickDifficulty(tier, TierAvailable, 99) >= required);
             if (battle.TryReadyFear(run, Random.Range(0, 100), Random.Range(0, 100), HasTierAtLeast,
-                () => questionDeck.HasExpandedQuestions || abrahamReviewDeck?.HasExpandedQuestions == true || boardFallbackDeck.HasExpandedQuestions || archiveDeck.HasExpandedQuestions))
-                battleStage.ReadyFear(battle.ArmedSpecial);
+                () => questionDeck.HasExpandedQuestions || abrahamReviewDeck?.HasExpandedQuestions == true || boardFallbackDeck.HasExpandedQuestions || archiveDeck.HasExpandedQuestions, beforeCommit: battle.NeedsEarlyFear) ||
+                HasTierAtLeast(battle.FearCounterTier) && Random.Range(0, 100) < 20 &&
+                (constructFighting || Enumerable.Range(0, 4).Any(i => binaryDeck.CountAt((QuestionDifficulty)i) > 0)) && battle.TryReadyTwist(run))
+            {
+                if (battle.ArmedSpecial != FearSpecial.None)
+                    battleStage.ReadyFear(battle.ArmedSpecial, reduceStoryMotion);
+                else if (battle.PitchWallTurns > 0)
+                    battleStage.SetPitchWall(true, reduceStoryMotion);
+            }
         }
 
         private string EnemyTelegraph()
         {
             var move = battle.ArmedSpecial;
             string name = FearSpecials.Name(move);
-            string label = $"{name} ready ({battle.GiftFearCost(move)} Fear)";
-            if (move == FearSpecial.CheapShot) return $"{label}: swaps an unanswered multiple-choice question after 2 seconds.";
-            if (move == FearSpecial.PincerStrike) return $"{label}  ?  A miss adds 2 damage to one incoming hit.";
-            if (move == FearSpecial.CoveringGuard) return $"{label}  ?  Blocks up to 2 damage. A successful hit deals at least 1.";
-            if (move == FearSpecial.CoverWeakSpot)
-                return $"{label}: blocks the Scan Weakness bonus.";
-            if (move == FearSpecial.FalseTruce)
-                return $"{label}: guards 2 damage. A guarded Easy or Medium hit draws a 2-damage retaliation.";
-            int guard = FearSpecials.GuardAmount(move);
-            if (guard > 0)
-                return $"{label}: blocks up to {guard} HP on a hit.";
-            if (!FearSpecials.CanInterrupt(move))
-                return label;
-
-            string tier = DifficultyName(FearSpecials.RequiredTier(move));
+            string tier = DifficultyName(battle.FearCounterTier);
+            string label = $"{name} (Rank {battle.FearAbilityRank}, {battle.GiftFearCost(move)} Fear)";
+            if (FearSpecials.IsDirect(move))
+                return $"{label}: {FearSpecials.StrikeAmount(move)} damage. Defend and answer {tier} or higher to stop it.";
             int amount = battle.ArmedEffectAmount(run);
-            if (move == FearSpecial.ReadTheRhythm)
-                return $"{label}: {amount} HP. Stop with {tier}+ or a different tier at Medium or higher.";
             string outcome = move switch
             {
                 FearSpecial.Renewal => $"heal {amount} HP",
                 FearSpecial.Shakedown => $"steal up to {Mathf.Min(amount, battle.Faith)} Faith instead of the normal HP hit",
+                FearSpecial.CheapShot => "swap the next unanswered multiple-choice question",
+                FearSpecial.TwistedWords => "turn the next question into True or False",
                 FearSpecial.BreakConcentration => "remove an extra prepaid scan turn",
                 FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems =>
                     $"lock {(move == FearSpecial.PlayerStunFaith ? "Faith abilities" : "items")} for {(battle.IsBoss ? "1d4 turns" : "1 turn")}",
                 FearSpecial.Shaken => $"drain up to {battle.ShakenBudget} Faith over four questions",
                 FearSpecial.EmberBrand => $"inflict Burning for {battle.BurnStrength} HP per tick",
+                FearSpecial.StormField => battle.RangedAttack || battle.Defending ? "your ranged or defensive answer avoids contact on a hit" :
+                    "contact or whip follow-up can take an electrical counter; throw only to stay safe",
+                FearSpecial.FrostGale => "a 3 HP blast of cold",
                 FearSpecial.VenomThorns => "poison for 2 extra HP on qualifying hits this encounter",
                 FearSpecial.FalseTestimony when battle.ArmedFaithTarget != null => $"lock {battle.ArmedFaithTarget} next turn",
                 _ => amount > 0 ? $"{amount} HP hit" : null
@@ -144,9 +143,10 @@ namespace InvisibleWars
         private string EnemyInterruptHint(QuestionDifficulty difficulty)
         {
             string hint = string.Empty;
+            if (FearSpecials.IsDirect(battle.ArmedSpecial)) return battle.Defending ? "\n"+battle.DefensePreview(difficulty) : "\nSurviving enemy strikes back";
             if (battle.ArmedSpecial == FearSpecial.FalseTruce)
-                hint = difficulty >= QuestionDifficulty.Hard ? "\nCorrect: avoid retaliation" : "\nGuarded hit: 2 damage before defenses";
-            else if(battle.ArmedSpecial==FearSpecial.PincerStrike) hint="\nCorrect: evade the pincer";
+                hint = difficulty >= battle.FearCounterTier ? "\nCorrect: avoid retaliation" : "\nGuarded hit: 2 damage before defenses";
+            else if (battle.ArmedSpecial == FearSpecial.StormField && (battle.RangedAttack || battle.Defending)) hint = "\nCorrect: avoid field contact";
             else if (battle.CanInterruptArmedSpecial(difficulty))
                 hint = "\nCorrect: interrupt";
             else if (FearSpecials.CanInterrupt(battle.ArmedSpecial))
@@ -167,12 +167,14 @@ namespace InvisibleWars
 
         private string EnemySpecialFeedback()
         {
+            string charge = battle.LastChargeBlock > 0 ? $"\nGather Dread blocked {battle.LastChargeBlock} damage." : "";
             string text = battle.LastSpecialUsed == FearSpecial.None ? string.Empty
                 : $"\n{FearSpecials.Name(battle.LastSpecialUsed)} used ({battle.LastFearCost} Fear).";
             if (battle.GroveSpirit && battle.LastEnemyHitDamage > 0)
                 text += battle.SpiritResisted > 0 ? $"\nSpirit resisted {battle.SpiritResisted} damage." : "\nSpirit struck for full damage.";
             if (battle.LastAdvancedEffect != null)
                 text += "\n" + battle.LastAdvancedEffect;
+            if (battle.LastPitchIgnited) text += "\nYou crossed the burning pitch and caught fire. A correct Hard or higher answer douses it.";
             if (battle.LastMantleIgnited) text += "\nEmber Mantle ignited you. Burning starts next question (1 HP). A correct Hard or higher answer douses it.";
             if (battle.LastMiracleDamage > 0)
                 text += $"\nWorking of Miracles reflected {battle.LastMiracleDamage} HP.";
@@ -206,7 +208,7 @@ namespace InvisibleWars
                 text += $"\nBurning dealt {battle.LastBurnDamage} HP.";
             if (battle.LastSpecialDamage > 0 && battle.PendingDamage > 0)
                 text += "\nYou can choose a defense after continuing.";
-            return text;
+            return text + charge;
         }
     }
 }

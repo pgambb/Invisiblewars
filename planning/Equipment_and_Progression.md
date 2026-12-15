@@ -177,3 +177,8 @@ Each cell below gives remaining **multiple choice / six-choice subset / verse / 
 The original Wilderness Hard pool missed two true/false requests and finished with zero verse cards. Extra Hard finished with two true/false cards. Added eight Hard true/false, four Extra Hard true/false and three Hard verse excerpts to the Wilderness bank. All requested formats were available on the rerun. The crossing drew 24 of its 199 eligible cards. The test covered 240 draws across the two chapters. A longer run or heavier preference for one format can still exhaust that pool.
 
 The new statements and excerpt wording were checked against the KJV. [Numbers 10](https://biblehub.com/kjv/numbers/10.htm), [Numbers 11](https://www.biblegateway.com/passage/?search=Numbers%2011&version=KJV), [Numbers 21](https://www.biblegateway.com/passage/?search=Numbers%2021&version=KJV), [Numbers 33](https://biblehub.com/kjv/numbers/33.htm), [Deuteronomy 31](https://biblehub.com/kjv/deuteronomy/31.htm)
+## Deferred combat character art polish
+
+- [ ] Compare the level 1 Future Warrior and the opposing Level 3 Warrior side by side in combat. Their proportions and armor detailing look like different art styles. Bring them into the same visual style while keeping each fighter recognizable.
+- [ ] Review the Level 1 Bowman alongside both warriors at gameplay size. Match their proportions, shading, and level of armor detail while keeping the Bowman's hood and bow easy to recognize.
+

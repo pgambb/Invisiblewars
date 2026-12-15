@@ -76,9 +76,19 @@ namespace InvisibleWars
         public bool GiftRemovesChoice => knowledgeTurns > 0 || capturedMove is FearSpecial.FalseCounsel or FearSpecial.Confusion ||
             capturedMove == FearSpecial.FalseTestimony && capturedBoss;
         public bool GiftHalvesChoices => interpretation == 2 || capturedMove == FearSpecial.FalseTestimony && !capturedBoss;
-        public int GiftFearCost(FearSpecial move) =>
-            (!IsBoss && move is (FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems) ? 3 : FearSpecials.Cost(move))
-            * (faithGiftActive && IsBoss ? 2 : 1);
+        public int FearAbilityRank => level >= 11 ? 3 : level >= 6 ? 2 : 1;
+        public QuestionDifficulty FearCounterTier => (QuestionDifficulty)FearAbilityRank;
+
+        public int GiftFearCost(FearSpecial move)
+        {
+            if (move == FearSpecial.None) return 0;
+            int baseCost = !IsBoss && move is (FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems)
+                ? 3 : FearSpecials.Cost(move);
+            int cost = baseCost + FearAbilityRank - 1;
+            if (move == FearSpecial.TwistedWords && Occupation == HeroOccupation.BibleScholar && action is 1 or 4)
+                cost += CommittedFaith;
+            return cost * (faithGiftActive && IsBoss ? 2 : 1);
+        }
 
         public IReadOnlyList<FearSpecial> GiftFearChoices() =>
             new[] { ArmedSpecial, special, FearSpecial.TwistedWords }.Concat(remainingSpecials)
@@ -172,7 +182,7 @@ namespace InvisibleWars
         }
 
         private static bool CanCapture(FearSpecial move) =>
-            move is not (FearSpecial.None or FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems or FearSpecial.CoverWeakSpot or FearSpecial.BreakConcentration);
+            move is not (FearSpecial.ChainSnare or FearSpecial.WaterWave or FearSpecial.GatherDread or FearSpecial.None or FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems or FearSpecial.CoverWeakSpot or FearSpecial.BreakConcentration);
 
         private int CaptureBaseDamage(QuestionDifficulty tier, int roll)
         {
@@ -247,6 +257,6 @@ namespace InvisibleWars
             queuedGiftLock = 0;
         }
 
-        private bool IsGuard(FearSpecial move) => FearSpecials.GuardAmount(move) > 0 || move == FearSpecial.CoverWeakSpot;
+        private bool IsGuard(FearSpecial move) => move == FearSpecial.EarthRampart || FearSpecials.IsPitchWall(move) || FearSpecials.GuardAmount(move) > 0 || move == FearSpecial.CoverWeakSpot;
     }
 }

@@ -93,7 +93,27 @@ def camera(scene, position, target, size):
     return item
 
 
+def set_cast_quality(scene):
+    # Full-size combat art also supplies the smaller board tokens.
+    scene.render.resolution_x = scene.render.resolution_y = 384
+    scene.render.resolution_percentage = 100
+    scene.display.render_aa = "8"
+
+
+def is_cast_frame(name):
+    return name.startswith(("BoardWarrior", "BoardThug", "BoardBowman", "BoardProphet",
+        "BoardFirebrand", "BoardHewer", "BoardRopeCutter", "BoardPitchBearer", "BoardScaffoldWrecker",
+        "BoardOverseer", "BoardFalseGuide", "BoardCampInfiltrator", "BoardRavineAmbusher",
+        "BoardAbrahamDisguise", "BoardFallenAngel", "BoardCinderHerald", "BoardFalseWitness",
+        "Angel", "Cinder", "FalseWitness", "DepartingSpirit", "MosesGuard", "MosesArcher",
+        "MosesCommander", "MosesChariot", "MosesLucifer", "HewerWood", "HewerBearded",
+        "CutterKnife", "CutterHook", "WreckerTimber", "WreckerBanded", "WildRunner",
+        "WildCaptors", "WildCarry", "WildTravel")) and not name.endswith("Portrait")
+
+
 def render(scene, name, frame, folder=UNITY):
+    if is_cast_frame(name):
+        set_cast_quality(scene)
     scene.frame_set(frame)
     scene.render.filepath = str(folder / f"{name}.png")
     bpy.ops.render.render(write_still=True)

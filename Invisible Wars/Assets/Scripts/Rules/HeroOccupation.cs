@@ -69,7 +69,7 @@ namespace InvisibleWars
             HeroOccupation.BibleScholar => 10,
             HeroOccupation.Minister => 11,
             _ => 12
-        }) + (System.Math.Clamp(level, 1, MaxLevel) - 1) * (hero switch
+        }) + (System.Math.Clamp(level, 1, 15) - 1) * (hero switch
         {
             HeroOccupation.FutureWarrior => 4,
             HeroOccupation.Archaeologist => 3,
@@ -78,7 +78,7 @@ namespace InvisibleWars
         });
 
         public static int MaxFaith(HeroOccupation hero, int level = 1) => (hero == HeroOccupation.ProdigalSon ? 1 : 8) +
-            (System.Math.Clamp(level, 1, MaxLevel) - 1) * (hero switch
+            (System.Math.Clamp(level, 1, 15) - 1) * (hero switch
             {
                 HeroOccupation.Archaeologist => 2,
                 HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => 3,
@@ -150,11 +150,11 @@ namespace InvisibleWars
                 "The shield bearer and staff fighter set up your finishing punch. +4 damage on a hit. Called aid can shield a miss."),
             (HeroOccupation.BibleScholar, 1) => new HeroAbility("Discernment", 3, "Hide one wrong answer"),
             (HeroOccupation.BibleScholar, 2) => new HeroAbility("Scriptural Rebuke", 3,
-                $"+{ActionDamageBonus(hero, slot, level)} damage on a hit. Prevents a new Fear roll."),
+                $"+{ActionDamageBonus(hero, slot, level)} staff damage on a hit if Rebuke holds. Cast early or interrupt a readied Fear move before choosing difficulty. One attempt per question."),
             (HeroOccupation.BibleScholar, 3) when level >= 4 => new HeroAbility("Call Fire Down", 8,
                 "Double damage on a hit, with a 25% chance to triple it. Stun the enemy for 1d4 turns, blocking Fear."),
             (HeroOccupation.Archaeologist, 1) => new HeroAbility("Guided Survey", 2, "Offer a question one tier easier when available"),
-            (HeroOccupation.Archaeologist, 2) => new HeroAbility("Expose Weakness", 3, "+2 damage on a hit; bypasses the guard"),
+            (HeroOccupation.Archaeologist, 2) => new HeroAbility("Expose Weakness", 3, "+2 damage on a hit. Ignores enemy guard. Earth Rampart absorbs damage first."),
             (HeroOccupation.Minister, 1) => new HeroAbility("Healing Prayer", level >= 3 ? 6 : 4,
                 $"Recover {HealingPrayerRecovery(level)} HP on a correct answer"),
             (HeroOccupation.Minister, 2) => new HeroAbility("Rebuke Darkness", 3, "+2 damage on a hit"),

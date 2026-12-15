@@ -78,6 +78,13 @@ namespace InvisibleWars
             exitShortcut = new InputAction("Exit menu", InputActionType.Button, "<Keyboard>/escape");
             exitShortcut.performed += _ =>
             {
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+                if (constructConsole != null && constructConsole.gameObject.activeSelf)
+                {
+                    CloseConstructControls();
+                    return;
+                }
+#endif
                 if (Arranging) CloseLayoutEditor();
                 else if (CharacterIsOpen)
                     CloseCharacterWindow();
@@ -185,8 +192,9 @@ namespace InvisibleWars
             exitMessage.text = atTitle ? string.Empty
                 : "Loading a save resumes at the last saved board start.";
             titleButton.gameObject.SetActive(!atTitle);
+            if (constructFighting) titleButton.GetComponentInChildren<TMP_Text>().text = "Return to Construct";
             characterButton.gameObject.SetActive(!atTitle && run != null);
-            bool resetAvailable = !atTitle && (chapter == BoardChapter.Wilderness ||
+            bool resetAvailable = !constructFighting && !atTitle && (chapter == BoardChapter.Wilderness ||
                 !ItemRollInProgress && ((boardPanel.activeInHierarchy && !moving && battle == null && innStay == null) ||
                 (battlePanel != null && battlePanel.activeInHierarchy && (battle?.IsFinished == true || NeedsQuestions))));
             menuResetButton.gameObject.SetActive(resetAvailable);
@@ -287,6 +295,7 @@ namespace InvisibleWars
 
         private void ReturnToTitle()
         {
+            if (constructFighting) { ReturnToConstruct(); return; }
             PlayerPrefs.Save();
             SceneManager.LoadScene("GeneratedBoardPrototype");
         }

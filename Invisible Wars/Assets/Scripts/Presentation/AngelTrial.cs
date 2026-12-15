@@ -83,10 +83,10 @@ namespace InvisibleWars
             angelOffer.SetActive(false);
             angelTrialAttempted = true;
             run.FinishMovement();
-            battle = new TriviaBattle(false, AngelTrialQuestions, warriorHealth, warriorFaith, occupation);
+            battle = new TriviaBattle(false, AngelTrialQuestions, warriorHealth, warriorFaith, occupation, constructFighting ? constructEnemyLevel : 1);
             battle.Inventory = treasures;
             battle.RandomIndex = max => UnityEngine.Random.Range(0, max);
-            battle.FaithPaid = RecordFaithPaid;
+            if (!constructFighting) battle.FaithPaid = RecordFaithPaid;
             battle.ConfigureHero(run.HeroLevel, FaithCapacityBonus, hipInjury, 0);
             battle.MapFaithReservation = BoardFaithReservation;
             battle.BeginAngelTrial();

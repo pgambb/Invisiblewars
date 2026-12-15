@@ -71,7 +71,7 @@ namespace InvisibleWars
         private readonly Vector2[] doubtRest = new Vector2[7];
         private Button[] answerButtons;
         private TMP_Text battleVitals;
-        private TMP_Text enemyHealthLabel;
+        private TMP_Text enemyHealthLabel, mantleBadge;
         private TMP_Text heroHealthLabel;
         private RectTransform heroStatusPlate, combatFaithFill;
         private TMP_Text heroStatusHeading, heroStatusList, faithChange;
@@ -236,6 +236,7 @@ namespace InvisibleWars
             boardActors.Initialize(hero, spaces, font, chapter, () => MenuIsOpen, () => reduceStoryMotion);
             boardActors.SetOccupation(occupation, EquippedCombatClip);
             ResetBoard();
+            if (constructFighting) { StartConstructBattle(); return; }
             if (!loaded && chapter == BoardChapter.Wilderness)
                 SaveBoardStart();
             if (loaded && chapter == BoardChapter.Joseph && josephProgress.revealed)
@@ -270,7 +271,6 @@ namespace InvisibleWars
             UpdateCombatTooltip();
             if (battleStage != null)
             {
-                battleStage.SetFieldAltar(onBattleStage && battle?.FieldcraftActive == true ? (battle.FieldcraftImproved ? 2 : 1) : 0, reduceStoryMotion);
                 if (onBattleStage && battle?.ScanActive == true && !battle.IsFinished)
                     battleStage.ShowScanLock(reduceStoryMotion);
                 else
@@ -726,6 +726,14 @@ namespace InvisibleWars
             var cover = AddPanel("Title Background", screen, Vector2.zero, Vector2.one);
             occupationBackdrop = cover.gameObject;
             SetStoryImage(AddStoryImage(cover), Resources.Load<Texture2D>("Story/Threshold"));
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+            if (ConstructPlayer)
+            {
+                CreateConstructMenu(cover);
+                occupationBackdrop.SetActive(false);
+                return;
+            }
+#endif
             var title = AddText("Game Title", cover, new Vector2(0.13f, 0.79f), new Vector2(0.87f, 0.98f));
             title.text = "INVISIBLE WARS";
             title.fontStyle = FontStyles.Bold;
@@ -907,7 +915,16 @@ namespace InvisibleWars
             boardPanel.SetActive(false);
             HideBoardRenderers();
             previewOccupation = occupation;
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+            if (ConstructPlayer)
+            {
+                OpenConstructMenu();
+                Debug.Log("The Construct battle setup opened.");
+                return;
+            }
+#endif
             ShowTitleMenu();
+            Debug.Log("Invisible Wars campaign title opened.");
         }
 
         private void SelectOccupation(HeroOccupation heroClass)
@@ -984,6 +1001,7 @@ namespace InvisibleWars
         private void OnDestroy()
         {
             if (idolMist != null) Destroy(idolMist);
+            foreach (var simulated in simulatedQuestions) if (simulated != null) Destroy(simulated);
             if (cheapShotFace != null) Destroy(cheapShotFace.texture);
             if (recoveryGlow != null) Destroy(recoveryGlow);
             if (tetrahedronFace != null) Destroy(tetrahedronFace);
@@ -1005,6 +1023,7 @@ namespace InvisibleWars
             preserveQuestionOpening = false;
             prophecyEliminated = null;
             ResetDoubtLabels();
+            if (constructFighting) selectedQuestion = SimulatedQuestion(selectedQuestion.Difficulty);
             activeQuestion = selectedQuestion;
             questionTime = trapQuestion != null ? TrapQuestionSeconds :
                 nextQuestionSeconds ?? ((selectedQuestion.Format == QuestionFormat.CompleteVerse ? 30d : TriviaAttempt.TimeLimitSeconds) - (battle?.TimerPenalty ?? 0) -
@@ -1033,7 +1052,7 @@ namespace InvisibleWars
                 ? "Very Hard" : activeQuestion.Difficulty.ToString();
             questionHeading.text = innStay != null
                 ? $"{(healingScroll ? "Healing scroll" : betweenBoards ? "Waystation" : chapter == BoardChapter.Noah ? "Supply shelter" : "Inn")} {innStay.Answered + 1}/{InnStay.QuestionCount}  ·  {difficulty}"
-                : $"Attack question  ·  {difficulty}";
+                : $"{(battle?.Defending == true ? "Defend question" : "Attack question")}  ·  {difficulty}";
             if (altarQuestion) questionHeading.text = $"Building the altar · Day {run.AltarStages + 1}/4 · {difficulty}";
             if (InMosesQuiz)
                 questionHeading.text = MosesQuestionTitle + "  |  " + difficulty;
@@ -1081,7 +1100,23 @@ namespace InvisibleWars
             combatTooltip.gameObject.SetActive(false);
             LayoutCombatAnswers(shownChoices, verse);
             questionPanel.SetActive(true);
-            StartCoroutine(RunQuestionCountdown(trivia));
+            if (constructFighting)
+            {
+                questionHeading.text = "The Construct  |  " + difficulty;
+                questionClock.text = "";
+                questionTimerFill.parent.gameObject.SetActive(false);
+                trivia.StartTimer(0);
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+                if (battle.CanSwapQuestion(run))
+                    StartCoroutine(ConstructCheapShot(trivia));
+                if (battle.PaidTwistedFear > 0 && battle.ConstructTwisted)
+                    questionHeading.text += "  |  Twisted Words";
+#endif
+                foreach (var button in answerButtons) button.interactable = true;
+                answerKeys.Enable();
+                EventSystem.current?.SetSelectedGameObject(answerButtons[0].gameObject);
+            }
+            else StartCoroutine(RunQuestionCountdown(trivia));
         }
 
         private IEnumerator RunQuestionCountdown(TriviaAttempt attempt)
@@ -1272,7 +1307,7 @@ namespace InvisibleWars
                 !answerButtons[choiceIndex].interactable)
                 return;
 
-            double now = TriviaClock;
+            double now = constructFighting ? 0 : TriviaClock;
             if (activeQuestion.Format == QuestionFormat.CompleteVerse) { SelectVerseWord(choiceIndex); return; }
             if (activeQuestion.Format != QuestionFormat.TrueFalse && battle?.ProphecyReady == true && displayedChoices[choiceIndex].Id != activeQuestion.CorrectAnswerId &&
                 trivia.SecondsRemaining(now) > 0 && battle.TryUseProphecy())
@@ -1291,7 +1326,7 @@ namespace InvisibleWars
             }
         }
 
-        private void ShowQuestionResult(TriviaAttempt attempt, bool apronResolved = false)
+        private void ShowQuestionResult(TriviaAttempt attempt, bool apronResolved = false, bool? followUp = null)
         {
             if (combatView != CombatView.Question && !apronResolved) return;
             combatView = CombatView.Confirmation;
@@ -1320,8 +1355,14 @@ namespace InvisibleWars
                 }
             }
 
+            if (onBattleStage && attempt.IsCorrect && !followUp.HasValue && battle.ReadiedThrow is Treasure item && battle.EnemyHealth > Mathf.Max(0, 3 - battle.RampartHealth))
+            {
+                StartCoroutine(OfferWhipFollowUp(attempt, item));
+                return;
+            }
+
             string result = attempt.HasTimedOut ? "Time’s up" : attempt.IsCorrect ? "Correct" : "Incorrect";
-            if (attempt.IsCorrect && !terrainProvision.HasValue)
+            if (!constructFighting && attempt.IsCorrect && !terrainProvision.HasValue)
             {
                 int previousLevel = run.HeroLevel;
                 int awarded = run.AddAnswerScore(activeQuestion.Difficulty,
@@ -1336,10 +1377,10 @@ namespace InvisibleWars
             string effect = altarQuestion ? RecordAltarAnswer(attempt.IsCorrect) : terrainProvision.HasValue ? ResolveTerrainAnswer(terrainProvision.Value, attempt.IsCorrect)
                 : trapQuestion != null ? string.Empty
                 : InMosesQuiz ? ResolveMosesQuestion(attempt.IsCorrect)
-                : innStay != null ? ResolveInnQuestion(attempt.IsCorrect) : ResolveBattleQuestion(attempt.IsCorrect);
+                : innStay != null ? ResolveInnQuestion(attempt.IsCorrect) : ResolveBattleQuestion(attempt.IsCorrect, followUp);
             if (battle != null && !battle.IsAngelTrial && !InMosesQuiz)
-                questionHeading.text = $"Attack question  |  {DifficultyName(wisdomOriginalTier ?? activeQuestion.Difficulty)}";
-            if (activeQuestion.Format == QuestionFormat.TrueFalse)
+                questionHeading.text = $"{(battle.LastDefended ? "Defend question" : "Attack question")}  |  {DifficultyName(wisdomOriginalTier ?? activeQuestion.Difficulty)}";
+            if (!constructFighting && activeQuestion.Format == QuestionFormat.TrueFalse)
                 result += activeQuestion.CorrectAnswerId == "true" ? " - True" : " - False";
             if (!attempt.IsCorrect && !attempt.HasTimedOut && activeQuestion.Format == QuestionFormat.CompleteVerse)
             {
@@ -1360,7 +1401,7 @@ namespace InvisibleWars
             resolvedEffect = effect.Trim();
             if (onBattleStage)
             {
-                var action = battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt);
+                var action = battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt, followUp);
                 StartCoroutine(PlayThenReview(action));
             }
             else StartCoroutine(ReviewBoardAnswer(attempt));
@@ -1368,8 +1409,29 @@ namespace InvisibleWars
 
         private static IEnumerator NoCombatAnimation() { yield break; }
 
-        private IEnumerator PresentCombatResult(TriviaAttempt attempt)
+        private IEnumerator OfferWhipFollowUp(TriviaAttempt attempt, Treasure item)
         {
+            var encounter = battle;
+            questionPanel.SetActive(false);
+            int throwDamage = Mathf.Max(0, 3 - encounter.RampartHealth);
+            yield return battleStage.Strike(true, false, false, () =>
+            {
+                battleStage.SetRampart(Mathf.Max(0, encounter.RampartHealth - 3), reduceStoryMotion);
+                FloatCombatText($"{throwDamage} Blessed", 1, RpgUi.Gold);
+                enemyHealthNumber.text = $"{encounter.EnemyHealth - throwDamage} / {encounter.EnemyMaxHealth} HP";
+                SetBarFill(enemyHealthFill, (float)(encounter.EnemyHealth - throwDamage) / encounter.EnemyMaxHealth);
+            }, reduced: reduceStoryMotion, improvisedItem: item);
+            if (encounter != battle || attempt != trivia) yield break;
+            string risk = encounter.ArmedSpecial == FearSpecial.StormField ? " The whip can trigger Storm Field." :
+                encounter.MantleHot ? " Your whip is safe against Ember Mantle." : "";
+            OpenBoardConfirmation($"Your throw landed for {throwDamage} Blessed damage." + risk,
+                () => ShowQuestionResult(attempt, true, true), () => ShowQuestionResult(attempt, true, false),
+                "Follow up", "Stay back");
+        }
+
+        private IEnumerator PresentCombatResult(TriviaAttempt attempt, bool? followUp)
+        {
+            if (!attempt.IsCorrect) yield return battleStage.ReleaseRebuke(reduceStoryMotion);
             bool shieldPinned = occupation == HeroOccupation.FutureWarrior && battle.LastSpecialUsed == FearSpecial.ShieldPin &&
                 battle.QuestionEffect == FearSpecial.ShieldPin;
             if (shieldPinned || battle.LastShakenTransfer > 0 || battle.LastSpecialUsed == FearSpecial.PinningShot && battle.QuestionEffect == FearSpecial.PinningShot)
@@ -1386,19 +1448,25 @@ namespace InvisibleWars
                 if (battle.LastSpecialUsed == FearSpecial.PinningShot && battle.QuestionEffect == FearSpecial.PinningShot)
                     yield return battleStage.ShowPinningWeb(reduceStoryMotion);
             }
-            if (attempt.IsCorrect || battle.PendingDamage == 0)
+            if (attempt.IsCorrect && !battle.LastDefended || battle.PendingDamage == 0)
             {
                 bool blocked = attempt.IsCorrect ? battle.LastGuardBlocked > 0
                     : battle.LastAllyBlock > 0 && battle.LastHeroHitDamage == 0 || (battle.LastArmorBlocked > 0 || battle.LastPassiveBlocked > 0) &&
                         (battle.LastIncomingDamage <= battle.LastPassiveBlocked || battle.LastPassiveTechnique == CombatTechnique.DivineIntervention);
-                yield return PresentBattleQuestion(attempt.IsCorrect, blocked);
+                yield return PresentBattleQuestion(attempt.IsCorrect && !battle.LastDefended, blocked || battle.LastDefended && attempt.IsCorrect && battle.LastHeroHitDamage == 0, followUp);
                 yield break;
             }
 
         }
 
-        private IEnumerator PresentBattleQuestion(bool playerAttacked, bool blocked)
+        private IEnumerator PresentBattleQuestion(bool playerAttacked, bool blocked, bool? followUp = null)
         {
+            if (battle.LastSpecialUsed == FearSpecial.EarthRampart)
+                battleStage.SetRampart(battle.RampartHealth + battle.LastRampartBlock, reduceStoryMotion);
+            if (FearSpecials.IsPitchWall(battle.LastSpecialUsed))
+                battleStage.SetPitchWall(true, reduceStoryMotion);
+            if (battle.LastSpecialUsed == FearSpecial.GatherDread)
+                battleStage.SetDreadGuard(true, reduceStoryMotion);
             bool allyResponds = playerAttacked ? battle.AllyFollowedUp : battle.LastAllyBlock > 0;
             if (playerAttacked && battle.LastSpecialUsed == FearSpecial.FalseTruce && battle.LastGuardBlocked > 0)
                 yield return battleStage.ShowTruceFlag(reduceStoryMotion);
@@ -1408,8 +1476,8 @@ namespace InvisibleWars
                 (battle.LastFaithStolen == 0 || battle.LastIncomingDamage > 0))
             {
                 var special = playerAttacked && !blocked ? FearSpecial.None : battle.LastSpecialUsed;
-                bool skipMelee = false;
-                if (playerAttacked && battle.LastImprovisedItem.HasValue)
+                bool skipMelee = followUp == false;
+                if (playerAttacked && !followUp.HasValue && battle.LastImprovisedItem.HasValue)
                 {
                     int melee = battle.LastEnemyHitDamage - battle.LastThrowDamage;
                     skipMelee = battle.ThrowDefeatedEnemy;
@@ -1425,6 +1493,12 @@ namespace InvisibleWars
                 if (!skipMelee) yield return battleStage.Strike(playerAttacked, blocked,
                     playerAttacked ? battle.EnemyHealth == 0 : battle.WarriorHealth == 0, () =>
                     {
+                        if (playerAttacked && battle.LastRebukeHeld) battleStage.BreakRebuke(reduceStoryMotion);
+                        if (playerAttacked && battle.LastRampartBlock > 0)
+                        {
+                            battleStage.SetRampart(battle.RampartHealth, reduceStoryMotion);
+                            FloatCombatText($"Stone blocked {battle.LastRampartBlock}", 1, RpgUi.Gold);
+                        }
                         if (blocked) FloatCombatText("Blocked", playerAttacked ? 1 : 2, RpgUi.Gold);
                         if (!playerAttacked && special == FearSpecial.CriticalShot) FloatCombatText("Critical shot", 2, RpgUi.Gold);
                         if (playerAttacked)
@@ -1434,7 +1508,9 @@ namespace InvisibleWars
                         UpdateBattleVitals();
                     },
                     special, playerAttacked ? battle.LastAttackTechnique : battle.LastPassiveTechnique,
-                    battle.LastAttackMultiplier, allyResponds, reduceStoryMotion, battle.LastTeamSize);
+                    battle.LastAttackMultiplier, allyResponds, reduceStoryMotion, battle.LastTeamSize,
+                    stance: !playerAttacked && battle.LastDefended && (battle.LastDefendBlock > 0 || occupation == HeroOccupation.Archaeologist), stanceBlocked: battle.LastDefendBlock > 0,
+                    scanDodge: battle.LastScanDodge, improvedCover: battle.FieldcraftImproved);
             }
             if (playerAttacked && battle.LastSpecialDamage > 0 && battle.PendingDamage == 0)
                 yield return battleStage.Strike(false, battle.LastPassiveBlocked > 0 && battle.LastIncomingDamage <= battle.LastPassiveBlocked,
@@ -1802,7 +1878,7 @@ namespace InvisibleWars
                 return;
             }
             bool spirit = groveSummoned && encounter == groveOpponent;
-            bool lieutenant = encounter != null && run.Idol?.Standing == true && encounter == run.Idol.Bearer;
+            bool lieutenant = constructFighting && constructOpponent == "Idol Bearer" || encounter != null && run.Idol?.Standing == true && encounter == run.Idol.Bearer;
             activeEncounter = encounter;
             firstBattleQuestion = true;
             bool isBoss = encounter == null;
@@ -1835,6 +1911,11 @@ namespace InvisibleWars
                 battleEnemyName = spirit ? "Spirit of the Grove" : "Idol Bearer";
             }
             int bossLevel = 5 + (int)chapter;
+            if (constructFighting && isBoss)
+            {
+                enemyHealth = Mathf.Max(1, enemyHealth + 2 * (constructEnemyLevel - bossLevel));
+                bossLevel = constructEnemyLevel;
+            }
             fearCheckedForQuestion = false;
             battle = race!=null && !isBoss && wildEnemy==0 ? new TriviaBattle(false,enemyHealth,warriorHealth,warriorFaith,occupation,level,FearSpecial.PincerStrike,FearSpecial.CoveringGuard) : sower
                 ? new TriviaBattle(true, enemyHealth, warriorHealth, warriorFaith, occupation, bossLevel,
@@ -1846,17 +1927,31 @@ namespace InvisibleWars
                 : cinderHerald
                 ? new TriviaBattle(true, enemyHealth, warriorHealth, warriorFaith, occupation, bossLevel,
                     FearSpecial.EmberBrand, FearSpecial.CinderWave, FearSpecial.AshMantle, FearSpecial.CinderHaste)
+                : isBoss && (griefBearer || chapter == BoardChapter.Wilderness)
+                ? new TriviaBattle(true, enemyHealth, warriorHealth, warriorFaith, occupation, bossLevel,
+                    griefBearer ? FearSpecial.FrostGale : FearSpecial.StormField, FearSpecial.DreadBlade,
+                    FearSpecial.DarkGuard, FearSpecial.Renewal, FearSpecial.DreadCry)
+                : isBoss && chapter == BoardChapter.Genesis
+                ? new TriviaBattle(true, enemyHealth, warriorHealth, warriorFaith, occupation, bossLevel,
+                    FearSpecial.EarthRampart, FearSpecial.DreadBlade, FearSpecial.DarkGuard, FearSpecial.Renewal, FearSpecial.DreadCry)
                 : isBoss
                 ? new TriviaBattle(true, enemyHealth, warriorHealth, warriorFaith, occupation, bossLevel,
                     FearSpecial.DreadBlade, FearSpecial.DarkGuard, FearSpecial.Renewal, FearSpecial.DreadCry)
                 : new TriviaBattle(false, enemyHealth, warriorHealth, warriorFaith, occupation,
-                    level, encounter.Special, FearSpecials.Followups(encounter.Enemy, encounter.Special));
+                    level, encounter.Special, FearSpecials.Followups(encounter.Enemy, encounter.Special, level));
+            battle.RebukeLieutenant = spirit || lieutenant || race != null && wildEnemy == 1 && level == 5;
+            battle.RebukeBossResistance = race != null && wildEnemy == 0;
+            var rank = spirit || lieutenant ? TriviaBattle.FearRank.Lieutenant : isBoss ? TriviaBattle.FearRank.ChapterBoss :
+                battle.RebukeBossResistance ? TriviaBattle.FearRank.SubBoss : battle.RebukeLieutenant ? TriviaBattle.FearRank.Lieutenant : TriviaBattle.FearRank.Minion;
+            battle.ConfigureFearRank(rank, rank == TriviaBattle.FearRank.Lieutenant && !spirit ? FearSpecial.ChainSnare :
+                isBoss && chapter == BoardChapter.Wilderness ? FearSpecial.WaterWave : FearSpecial.None,
+                charges: rank != TriviaBattle.FearRank.Minion && !spirit);
             battle.GroveSpirit = spirit;
             battle.HasEmberMantle = cinderHerald;
             battle.BurnStrength = cinderHerald ? 2 : 1;
             battle.Inventory = treasures;
             battle.RandomIndex = max => UnityEngine.Random.Range(0, max);
-            battle.FaithPaid = RecordFaithPaid;
+            if (!constructFighting) battle.FaithPaid = RecordFaithPaid;
             battle.IntroductoryCall = leadershipVictories.Count == 0 && chapter == BoardChapter.Genesis && !battle.IsBoss;
             battle.ConfigureHero(run.HeroLevel, FaithCapacityBonus, hipInjury, pendingTrialHealth);
             battle.FirstAdvancedSkill = firstAdvancedSkill;
@@ -1877,7 +1972,7 @@ namespace InvisibleWars
             UpdateBattleVitals();
             boardPanel.SetActive(false);
             prototypeAudio.PlayEncounter(isBoss || spirit);
-            if (intro == null)
+            if (constructFighting || intro == null)
             {
                 OpenBattleView();
                 return;
@@ -1938,6 +2033,9 @@ namespace InvisibleWars
 
         private void OpenBattleView()
         {
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+            if (constructFighting) CreateConstructControls();
+#endif
             if (activeEncounter != null) activeEncounter.Fought = true;
             HideBoardRenderers();
             battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, EquippedCombatClip, battle.GroveSpirit);
@@ -2013,7 +2111,8 @@ namespace InvisibleWars
 
             PrepareEnemySpecial();
             var actual = battle.PickDifficulty(difficulty, TierAvailable, Random.Range(0, 100));
-            var question = DrawCombatQuestion(actual);
+            if (constructFighting) battle.ApplyTwistedQuestion();
+            var question = constructFighting ? SimulatedQuestion(actual) : DrawCombatQuestion(actual);
             if (question == null)
                 return;
 
@@ -2027,6 +2126,7 @@ namespace InvisibleWars
                 return MosesQuizHasTier(difficulty);
             if (battle.IsAngelTrial)
                 return difficulty == QuestionDifficulty.VeryHard && BoardQuestionCountAt(difficulty) > 0;
+            if (constructFighting) return battle.CanChooseAdvancedTier(difficulty) && !battle.LocksTier(difficulty, QuestionDifficulty.VeryHard);
             if (CombatCountAt(difficulty) == 0 || !battle.CanChooseAdvancedTier(difficulty))
                 return false;
 
@@ -2050,7 +2150,7 @@ namespace InvisibleWars
             return difficulty == highest;
         }
 
-        private string ResolveBattleQuestion(bool correct)
+        private string ResolveBattleQuestion(bool correct, bool? followUp)
         {
             int previousFaith = battle.Faith;
             if (battle.IsAngelTrial)
@@ -2071,7 +2171,7 @@ namespace InvisibleWars
             int stunRoll = correct && battle.CommittedTechnique == CombatTechnique.CallFireDown ? Random.Range(1, 5) : 1;
             battle.TryResolveQuestion(correct, wisdomOriginalTier ?? activeQuestion.Difficulty, run,
                 Random.Range(0, 100), Random.Range(0, 100), Random.Range(0, 100), stunRoll, Random.Range(0, 100),
-                Random.Range(1, 5), activeQuestion.Difficulty);
+                Random.Range(1, 5), activeQuestion.Difficulty, followUp ?? true);
             if (battle.LastSpecialUsed == FearSpecial.None)
                 battleStage.ClearFear();
             int damageTaken = Mathf.Max(0, previousHealth - battle.WarriorHealth);
@@ -2079,7 +2179,10 @@ namespace InvisibleWars
 
             if (correct)
             {
+                if (battle.LastDefended)
+                    return $"{(battle.LastGuardCritical ? "Critical hit! " : "")}{battle.DefenseName}: blocked {battle.LastDefendBlock} HP. Faith spent {battle.LastDefenseFaithSpent}, gained {battle.LastDefenseFaithEarned}." + EnemySpecialFeedback();
                 string guardFeedback = battle.LastGuardBlocked > 0 ? $" Enemy guard blocked {battle.LastGuardBlocked} HP." : string.Empty;
+                if (battle.LastRampartBlock > 0) guardFeedback += $" Stone blocked {battle.LastRampartBlock}. " + (battle.RampartHealth == 0 ? "Rampart shattered." : $"{battle.RampartHealth} stone HP left.");
                 if (battle.LastSpecialAvoided != FearSpecial.None)
                     guardFeedback += $"\nYou avoided {FearSpecials.Name(battle.LastSpecialAvoided)}.";
                 if (battle.LastTeamSize > 0)
@@ -2140,7 +2243,7 @@ namespace InvisibleWars
                 result += $" Burning dealt {battle.LastBurnDamage} HP.";
             if (InMosesQuiz)
             {
-                if (useShield) prototypeAudio.PlayBlock();
+                if (blocked > 0) prototypeAudio.PlayDefense(occupation);
                 ShowDamageCue(damageTaken, onBoard: true);
                 ContinueMosesQuestion();
                 return;
@@ -2168,7 +2271,8 @@ namespace InvisibleWars
                 if (blocked) FloatCombatText("Blocked", 2, RpgUi.Gold);
                 ShowDamageCue(battle.LastHeroHitDamage, battle.LastTemporaryHealthSpent, poison: battle.LastPoisonHurt);
                 UpdateBattleVitals();
-            }, battle.LastSpecialUsed, technique, reduced: reduceStoryMotion);
+            }, battle.LastSpecialUsed, technique, reduced: reduceStoryMotion, stance: battle.LastDefended && (battle.LastDefendBlock > 0 || occupation == HeroOccupation.Archaeologist),
+                stanceBlocked: battle.LastDefendBlock > 0, scanDodge: battle.LastScanDodge, improvedCover: battle.FieldcraftImproved);
             if (battle.LastPoisonHurt) yield return battleStage.ShowPoisonDrop(reduceStoryMotion);
             if (battle.LastBurnDamage > 0)
                 yield return PresentBurnDamage();
@@ -2196,9 +2300,26 @@ namespace InvisibleWars
             }
         }
 
+        private void ReactWithRebuke()
+        {
+            if (!battle.TryReactWithRebuke()) return;
+            UpdateBattleVitals();
+            battlePanel.SetActive(false);
+            StartCoroutine(PresentRebukeReaction());
+        }
+
+        private IEnumerator PresentRebukeReaction()
+        {
+            if (battle.RebukeHeld) battleStage.ClearFear();
+            yield return battleStage.CastRebuke(battle.RebukeHeld, reduceStoryMotion);
+            ShowBattleTurn();
+        }
+
         private IEnumerator ChargeAttackAbility()
         {
-            if (battle.CommittedTechnique == CombatTechnique.None)
+            if (battle.CommittedTechnique == CombatTechnique.ScripturalRebuke)
+                yield return battleStage.CastRebuke(battle.RebukeHeld, reduceStoryMotion);
+            else if (battle.CommittedTechnique == CombatTechnique.None)
                 yield return battleStage.ClassActivation(occupation, battle.CommittedActionSlot, reduceStoryMotion);
             else
                 yield return battleStage.PowerUp(defense: false, battle.CommittedTechnique);
@@ -2210,8 +2331,10 @@ namespace InvisibleWars
 
         private void ShowBattleTurn(string defenseResult = null)
         {
+            if (constructFighting && battle.Turn == BattleTurn.Victory) { FinishConstructBattle(); return; }
             if (battle.GroveSpirit && battle.Turn == BattleTurn.Victory) { ContinueAfterVictory(); return; }
             if (HandleCombatSurvival(() => ShowBattleTurn(defenseResult))) return;
+            if (constructFighting && battle.IsFinished) { FinishConstructBattle(); return; }
             if (battle.Turn == BattleTurn.Defeat && TryCampaignMiracle("battle-" + battleEnemyName)) return;
             if (battle.SecondStrikePending)
             {
@@ -2232,9 +2355,12 @@ namespace InvisibleWars
             bool choosingAction = !outOfQuestions && battle.Turn == BattleTurn.ChooseAction;
             LayoutCombatDock(choosingDifficulty || choosingAction);
             if (choosingDifficulty || choosingAction) battle.PrepareReadiness();
-            if (choosingDifficulty && !InMosesQuiz)
+            if ((choosingDifficulty || choosingAction && battle.NeedsEarlyFear) && !InMosesQuiz)
                 PrepareEnemySpecial();
-            battleStage.SetEmberMantle(battle.MantleHot && (choosingAction || choosingDifficulty));
+            battleStage.SetDreadGuard(battle.ChargingQuestions > 0 && !battle.IsFinished, reduceStoryMotion);
+            battleStage.SetRampart(battle.RampartHealth, reduceStoryMotion);
+            battleStage.SetPitchWall(battle.PitchWallTurns > 0 && !battle.IsFinished, reduceStoryMotion);
+            battleStage.SetEmberMantle(battle.MantleHot && !battle.IsFinished, reduceStoryMotion);
             bool choosingDefense = battle.Turn == BattleTurn.ChooseDefense;
             bool regularVictory = battle.Turn == BattleTurn.Victory && !battle.IsBoss;
             bool bossVictory = battle.Turn == BattleTurn.Victory && battle.IsBoss;
@@ -2269,8 +2395,15 @@ namespace InvisibleWars
                 battlePrompt.text += "\n" + defenseResult;
             if (choosingAction || choosingDifficulty)
             {
+                if (battle.RebukeAttempted)
+                    battlePrompt.text += battle.RebukeHeld ? "\nRebuke held. Fear silenced." : $"\n{battleEnemyName} resisted the Rebuke.";
+                if (battle.ChargingQuestions > 0) battlePrompt.text += $"\nGather Dread: guards 2 damage and gathers +2 local Fear per question ({battle.ChargingQuestions} remaining).";
+                if (battle.RampartHealth > 0) battlePrompt.text += $"\nEarth Rampart: {battle.RampartHealth} stone HP. Excess damage hits the angel.";
+                if (battle.PitchWallTurns > 0)
+                    battlePrompt.text += $"\n{FearSpecials.Name(battle.ActivePitchWall)}: {battle.PitchWallTurns} turns. Crossing risks Burning ({FearSpecials.WallBurnChance(battle.ActivePitchWall)}%).";
                 if (battle.HasEmberMantle)
-                    battlePrompt.text += battle.MantleHot ? "\nEmber Mantle glows: melee hits risk Burning (25%). Ranged attacks are safe."
+                    battlePrompt.text += battle.MantleHot ? (battle.ReachAttack ? "\nMantle hot: your whip is safe." :
+                        battle.RangedAttack || battle.Defending ? "\nMantle hot: you are outside contact range." : "\nMantle hot: contact risks Burning (25%).")
                         : "\nEmber Mantle is cool: melee is safe.";
                 if (battle.LeadershipCombat) battlePrompt.text += $"\nCall for Aid | {battle.CallChance}%";
                 if (battle.QuestionEffect != FearSpecial.None)
@@ -2278,7 +2411,7 @@ namespace InvisibleWars
                 if (battle.ArmedSpecial != FearSpecial.None)
                     battlePrompt.text += "\n" + EnemyTelegraph();
                 if (battle.LockedFaithAbility != null)
-                    battlePrompt.text += $"\nFalse Testimony locked {battle.LockedFaithAbility} this turn.";
+                    battlePrompt.text += $"\n{(battle.ChainSnared ? "Chain Snare" : "False Testimony")} locked {battle.LockedFaithAbility} this turn.";
                 if (battle.Burning)
                     battlePrompt.text += $"\nBurning: a correct {DifficultyName(battle.BurningTier)} or higher answer douses it.";
             }
@@ -2321,6 +2454,7 @@ namespace InvisibleWars
                     difficultyButtons[i].GetComponentInChildren<TMP_Text>(true).text = available == 0
                         ? $"{label}\nAll questions used"
                         : lockedByEffect ? label
+                        : battle.Defending ? $"{label}\n{battle.DefensePreview(effective)}\n+{faith} Faith on correct"
                         : alternative != effective ? $"{label}\n{DifficultyName(effective)} or {DifficultyName(alternative)}\n{FearSpecials.Name(battle.QuestionEffect)}"
                         : $"{label}{(effective != difficulty ? $" → {DifficultyName(effective)}" : "")}\nHit {battle.HitDamage(effective)} HP · Risk {risk} HP\n{faith} Faith on a hit" + EnemyInterruptHint(effective);
                 }
@@ -2374,12 +2508,20 @@ namespace InvisibleWars
                 FloatCombatText($"+{battle.WarriorHealth-presentedHeroHp} HP", 2, RpgUi.Faith);
             presentedHeroHp = battle.WarriorHealth;
             heroHealthLabel.text = $"{HeroOccupations.Name(occupation)} · Lv {run.HeroLevel}";
-            enemyHealthLabel.text = battleEnemyName;
+            enemyHealthLabel.text = InMosesQuiz ? MosesQuestionTitle : battleEnemyName;
+            bool showMantle = battle.HasEmberMantle && !battle.IsFinished;
+            mantleBadge.gameObject.SetActive(showMantle);
+            RpgUi.Place(enemyHealthLabel.rectTransform, .05f, .13f, showMantle ? .62f : .95f, .195f);
+            if (showMantle)
+            {
+                mantleBadge.text = battle.MantleHot ? "MANTLE HOT" : "MANTLE COOL";
+                mantleBadge.color = battle.MantleHot ? new Color32(255,168,76,255) : new Color32(139,215,239,255);
+            }
             enemyHealthFill.parent.gameObject.SetActive(true);
             heroHealthNumber.text = $"{battle.WarriorHealth} / {battle.HeroMaxHealth} HP" +
                 (battle.TemporaryHealth > 0 ? $"  +{battle.TemporaryHealth} temp" : "");
             enemyHealthNumber.text = battle.IsAngelTrial ? $"{battle.TrialCorrect} correct" : $"{battle.EnemyHealth} / {battle.EnemyMaxHealth} HP";
-            if (InMosesQuiz) enemyHealthNumber.text = MosesQuestionStatus;
+            if (InMosesQuiz) enemyHealthNumber.text = mosesQuiz == TriviaBattle.JourneyQuiz.Volley ? "10s / +1 arrow damage" : MosesQuestionStatus;
             if (battle.IsAngelTrial || InMosesQuiz)
                 enemyHealthFill.parent.gameObject.SetActive(false);
             if (displayedBattle != battle)
@@ -2392,6 +2534,7 @@ namespace InvisibleWars
                 activeStatusNames.Clear();
             }
             RefreshHeroStatusPanel();
+            battleStage.SetChainSnare(battle.ChainSnared, reduceStoryMotion);
             battleStage.SetHeroConditions(battle.Burning, battle.Poisoned, run.PitchMarked, reduceStoryMotion);
             battleStage.SetConfusion(battle.ScramblesAnswers && (trivia == null || !trivia.IsFinished), reduceStoryMotion);
             SetBarFill(enemyHealthFill, (float)battle.EnemyHealth / battle.EnemyMaxHealth);
@@ -2418,6 +2561,11 @@ namespace InvisibleWars
                 new Vector2(.025f,.853f), new Vector2(.31f,1.43f), RpgUi.Health);
             (enemyHealthLabel, enemyHealthNumber, enemyHealthFill) = AddFighterStatus("Enemy", banner,
                 new Vector2(.66f,.853f), new Vector2(.90f,1.43f), RpgUi.Health);
+            var enemyCard = (RectTransform)enemyHealthLabel.transform.parent;
+            mantleBadge = DockText("Ember Mantle phase", enemyCard, .63f, .13f, .96f, .195f, 16f, RpgUi.Gold);
+            mantleBadge.alignment = TextAlignmentOptions.MidlineRight;
+            mantleBadge.fontStyle = FontStyles.Bold;
+            mantleBadge.gameObject.SetActive(false);
             var heroCard = (RectTransform)heroHealthLabel.transform.parent;
             RpgUi.Place((RectTransform)warriorHealthFill.parent, .05f, .09f, .48f, .12f);
             combatFaithFill = Meter(heroCard, "Combat Faith meter", .54f, .09f, .95f, .12f, RpgUi.Faith);

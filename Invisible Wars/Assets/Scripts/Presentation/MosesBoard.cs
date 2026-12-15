@@ -174,6 +174,7 @@ namespace InvisibleWars
             questionsHere = 0;
             boardPanel.SetActive(false);
             battleEnemyName = MosesQuestionTitle;
+            RefreshBattleFrames();
             battleVitals.transform.parent.gameObject.SetActive(true);
             if (kind == Quiz.Crossing && crossingEncounter != null)
             {

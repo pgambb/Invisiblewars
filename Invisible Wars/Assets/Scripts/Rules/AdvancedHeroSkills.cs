@@ -50,7 +50,7 @@ namespace InvisibleWars
             AdvancedSkill.ScanWeakness => "Watch for a gold Ready button before choosing difficulty. Activate once per fight for bonus damage on hits. While scanning, maximum Faith is reduced by the activation cost.",
             AdvancedSkill.CrossReference => "A streak of three distinct correct difficulty tiers can add 2 damage.",
             AdvancedSkill.FaultLine => "3 Faith sets a hazard. Correctly answering a damaging Fear counter can add 2 damage.",
-            AdvancedSkill.ImprovisedWeapon => "Spend a Fieldstone or normal consumable. A correct answer deals 3 Blessed damage, then a melee strike if the target survives. Eye for Stone can find ammunition on a Search.",
+            AdvancedSkill.ImprovisedWeapon => "Spend a Fieldstone or normal consumable. A correct answer deals 3 Blessed damage, then choose a whip follow-up or stay back if the target survives. Eye for Stone can find ammunition on a Search.",
             AdvancedSkill.Deliverance => "Cure a harmful status. A correct Hard or Very Hard answer can add 2 damage.",
             AdvancedSkill.Offering => "On a correct answer, trade up to 2 Faith you would earn for the same amount of damage.",
             _ => string.Empty
@@ -88,7 +88,7 @@ namespace InvisibleWars
         public bool ScanVisible => ScanMatchup != ScanMatchup.Immune &&
             (Knows(AdvancedSkill.ScanWeakness) || ChosenGift == SpiritGift.DiscerningSpirits);
         public int ScanRequirement => (IsBoss ? 7 : level + 2) + 4;
-        private bool CanUseCombatUtility => !IsAngelTrial && Turn is BattleTurn.ChooseAction or BattleTurn.AttackQuestion;
+        private bool CanUseCombatUtility => !IsAngelTrial && !Defending && Turn is BattleTurn.ChooseAction or BattleTurn.AttackQuestion;
         public bool Knows(AdvancedSkill skill) => AdvancedSkills.LearnedAt(Occupation, FirstAdvancedSkill, skill, heroLevel) > 0;
         public int AdvancedChance(AdvancedSkill skill)
         {

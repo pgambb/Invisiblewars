@@ -494,6 +494,27 @@ namespace InvisibleWars
 
         public void StopAttack() => attack.Stop();
 
+        private readonly Dictionary<HeroOccupation, AudioClip> defenseClips = new();
+        internal void PlayDefense(HeroOccupation occupation)
+        {
+            if (!defenseClips.TryGetValue(occupation, out var clip))
+            {
+                clip = Load(occupation switch
+                {
+                    HeroOccupation.Minister => "MinisterWard",
+                    HeroOccupation.Archaeologist => "FieldSlab",
+                    HeroOccupation.BibleScholar => "ScholarEvade",
+                    HeroOccupation.ProdigalSon => "BearerGuard",
+                    _ => "KnightBrace"
+                });
+                defenseClips.Add(occupation, clip);
+            }
+            Play(clip, .65f);
+        }
+
+        private AudioClip rebukeGlass;
+        internal void PlayRebukeGlass() => Play(rebukeGlass ??= Load("RebukeGlass"), .6f);
+
         public void PlayBlock()
         {
             StopAttack();

@@ -34,7 +34,7 @@ namespace InvisibleWars
             combatBar = new GameObject("Combat abilities", typeof(RectTransform)).GetComponent<RectTransform>();
             combatBar.SetParent(panel, false);
             RpgUi.Place(combatBar, .025f, .035f, .765f, .35f);
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 12; i++)
             {
                 var slot = new CombatSlot();
                 slot.Button = AddButton("Ability", combatBar, 0f, 1f, () =>
@@ -80,9 +80,10 @@ namespace InvisibleWars
                     _ => 1
                 };
                 var ability = HeroOccupations.Action(occupation, slot, Mathf.Max(level, unlock));
-                PutCombatAbility(ability, CombatIcons.Action(occupation, slot), choosingAction &&
-                    level >= unlock && battle.CanAffordAction(slot), () => CommitFaith(slot), unlock,
-                    battle.CommittedActionSlot == slot ? "Committed" : null,
+                bool react = choosingDifficulty && occupation == HeroOccupation.BibleScholar && slot == 2 && battle.CanReactWithRebuke;
+                PutCombatAbility(ability, CombatIcons.Action(occupation, slot), react || choosingAction &&
+                    level >= unlock && battle.CanAffordAction(slot), () => { if (react) ReactWithRebuke(); else CommitFaith(slot); }, unlock,
+                    react ? "Ready" : battle.CommittedActionSlot == slot ? "Committed" : null,
                     battle.IsAngelTrial && occupation == HeroOccupation.Archaeologist && slot == 1 ? "Disabled during the angel trial." : null);
             }
 
@@ -116,7 +117,7 @@ namespace InvisibleWars
                     break;
                 case HeroOccupation.Archaeologist:
                     if (level >= 6)
-                        PutCombatAbility(new HeroAbility("Expose Weakness II", 5, "Add 4 damage and bypass guard."),
+                        PutCombatAbility(new HeroAbility("Expose Weakness II", 5, "Add 4 damage and ignore enemy guard. Earth Rampart absorbs damage first."),
                             CombatIcons.Action(occupation, 2), choosingAction && battle.Readied && battle.CanAffordAction(2) && battle.Faith >= 5,
                             () => CommitAttack(2, true), 6, battle.Readied ? "Ready" : null, null);
                     PutSustained(CombatTechnique.Fieldcraft, "field", 1,
@@ -149,6 +150,11 @@ namespace InvisibleWars
                         canDismiss: battle.MiracleActive);
                 }
             }
+
+            if (battle.Journey == TriviaBattle.JourneyQuiz.None && !battle.IsAngelTrial)
+                PutCombatAbility(new HeroAbility(battle.DefenseName, 0, $"{DefenseHelp()} Correct answers earn Faith after protection resolves. Enemy critical chance: {battle.GuardCriticalChance}% for +1 incoming damage. A miss takes the attack."),
+                    "ward", battle.CanDefendQuestion, () => { if (battle.TryDefendQuestion()) ShowBattleTurn(); },
+                    1, battle.Defending ? "Defending" : null, occupation == HeroOccupation.Minister && battle.Faith == 0 && !FearSpecials.IsDirect(battle.ArmedSpecial) ? "Requires 1 available Faith." : null, canDismiss: true);
 
             int columns = Mathf.Max(4, combatSlotCount);
             for (int i = 0; i < combatSlots.Count; i++)
@@ -230,6 +236,15 @@ namespace InvisibleWars
             }
         }
 
+        private string DefenseHelp() => occupation switch
+        {
+            HeroOccupation.Minister => "Requires 1 Faith. Block half the question damage, rounded up. Remaining damage can spend 25% of starting Faith, rounded up, up to 3.",
+            HeroOccupation.BibleScholar => "Avoid half the question damage, rounded up. Scan adds 2. Spend up to 2 Faith on the remainder.",
+            HeroOccupation.Archaeologist => "Take cover: 65% chance to block 2 HP, or 3 with Improved Fieldcraft.",
+            HeroOccupation.ProdigalSon => "Your shield bearer blocks 1 / 2 / 2 / 3 damage by question difficulty.",
+            _ => "Brace your shield and block damage equal to the question tier."
+        };
+
         private void PutCombatAbility(HeroAbility ability, string icon, bool ready, Action action,
             int unlock, string state, string note, bool hardLock = false, bool canDismiss = false)
         {
@@ -238,14 +253,15 @@ namespace InvisibleWars
             bool fearLocked = !canDismiss && battle.IsFaithAbilityLocked(ability.Name);
             bool locked = hardLock || levelLocked || fearLocked;
             slot.Glowing = state == "Ready" && !locked;
-            slot.Use = ready && !locked ? action : null;
+            slot.Use = ready && !locked && !battle.Defending ? action : null;
             bool dimmed = locked || slot.Use == null && (state == null || state == "Used");
             slot.Button.image.color = dimmed ? RpgUi.Deep :
                 state != null ? new Color32(85, 76, 48, 255) : new Color32(101, 72, 44, 255);
             slot.Label.color = dimmed ? RpgUi.Muted : RpgUi.Ivory;
             slot.Label.fontSizeMin = 12f;
             slot.Label.fontSizeMax = 16f;
-            string cost = canDismiss ? "Free to end" : ability.Cost > 0 ? $"{ability.Cost} Faith" : "";
+            string cost = ability.Name == battle.DefenseName ? (occupation == HeroOccupation.Minister ? (FearSpecials.IsDirect(battle.ArmedSpecial) ? "Free brace" : "1 Faith to ready") : occupation == HeroOccupation.BibleScholar ? "0-2 Faith" : "0 Faith") : canDismiss ? "Free to end" : ability.Cost > 0 ? $"{ability.Cost} Faith" : "";
+            if (occupation == HeroOccupation.BibleScholar && ability.Name == "Scriptural Rebuke") cost += $" / {battle.RebukeChance}%";
             string sublabel = state == "Ready" && cost.Length > 0 ? $"Ready - {cost}" : state ?? cost;
             slot.Label.text = ability.Name + (locked ? "" : $"\n{sublabel}");
             RpgUi.Icon(slot.Button, icon);

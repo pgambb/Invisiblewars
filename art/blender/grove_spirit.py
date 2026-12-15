@@ -111,6 +111,7 @@ def high_place():
 
 def guardian():
     scene = scene_setup((-.16,0,1.6),(0,-9,3.12),4.1)
+    scene.cycles.samples = 32
     ash = mat("Blackened cedar",(.065,.039,.058))
     cloth = mat("Indigo linen",(.105,.063,.18))
     lightcloth = mat("Worn plum",(.22,.12,.25))

@@ -287,10 +287,11 @@ namespace InvisibleWars
             return boardEffects.Bane == BoardBane.Ashfall ? 2 : 0;
         }
 
-        private void OpenBoardConfirmation(string text, Action action, Action decline = null)
+        private void OpenBoardConfirmation(string text, Action action, Action decline = null, string acceptLabel = "Confirm", string declineLabel = "Cancel")
         {
             effectCancel.gameObject.SetActive(true);
-            effectAccept.GetComponentInChildren<TMP_Text>(true).text = "Confirm";
+            effectAccept.GetComponentInChildren<TMP_Text>(true).text = acceptLabel;
+            effectCancel.GetComponentInChildren<TMP_Text>(true).text = declineLabel;
             effectText.text = text;
             confirmBoardEffect = action;
             rejectBoardEffect = decline;
