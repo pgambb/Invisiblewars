@@ -81,8 +81,8 @@ The first playtest applies the opponent modifier once at encounter start. A leve
 
 - Require enough Faith for the attempt fee plus **4 Faith**. Spend the attempt fee when the player rolls. On a failure, leave the extra 4 Faith available. On a success, put the extra 4 Faith toward upkeep so the next four questions are covered.
 - Charge **1 Faith per completed question** from the prepaid upkeep first. Correct answers, misses, and timeouts each count as one turn. Starting with the fifth question, use 1 available Faith per question. End the effect before the next question if the Scholar cannot pay.
-- Suspend Faith gains from all sources while Scan Weakness is active. The Scholar can toggle it off before selecting a question to resume gaining Faith on that question. The last covered question follows the active rules, so Faith gain resumes on the following question if the effect expires.
-- Turning it off ends the effect for that encounter. The original one-attempt limit still applies. Unused prepaid Faith expires when the skill ends. Show the remaining prepaid turns and the **Faith gain suspended** status while active.
+- While Scan Weakness is active, reduce maximum Faith by its full activation cost. Answers and recovery items can replenish Faith up to that maximum. Ending the scan restores capacity without refilling the bar.
+- Turning it off ends the effect for that encounter. The original one-attempt limit still applies. Unused prepaid Faith expires when the skill ends. Show the remaining prepaid turns and the reduction in maximum Faith while active.
 
 ### Balance proposals
 

@@ -91,21 +91,22 @@ namespace InvisibleWars
             rollButton.interactable=!moving && !wildBusy && battle==null;
         }
 
-        private IEnumerator RunWilderness(int die,int bonus,float? held)
+        private IEnumerator RunWilderness(int die,int bonus,float? held,bool stationary=false)
         {
             if(wildBusy)yield break;
             var currentRace = race;
             run.BeginWildernessRoll();
             wildBusy=moving=true;
             int pieces=race.Pieces,modifier=race.nextMove;
-            int steps=Mathf.Max(1,die+bonus+pieces+modifier);
-            race.nextMove=0;
+            int steps=stationary ? 0 : Mathf.Max(1,die+bonus+pieces+modifier);
+            if (!stationary) race.nextMove=0;
             var random=new System.Random(unchecked(encounterSeed+race.turns*7919));
             int[] allowances=race.runners.Select((n,i)=>i==0 ? 5-pieces/2 : random.Next(1,7)).ToArray();
             string roll="Roll "+die+"  + map "+pieces+(modifier!=0?"  terrain "+modifier:"")+"  = "+steps;
+            if(stationary) roll="Made one Holy Oil. The runners advance.";
             message.text=roll;
             UpdateControls();
-            yield return prototypeArt.RollDice(die,0,reduceStoryMotion,()=>message.text=roll,held);
+            if (!stationary) yield return prototypeArt.RollDice(die,0,reduceStoryMotion,()=>message.text=roll,held);
             bool encountered=false,recovery=false;
             string feedback="";
             for(int beat=0;beat<Mathf.Max(steps,allowances.Max()) || steps>0;beat++)
@@ -183,7 +184,11 @@ namespace InvisibleWars
                             feedback="Moses is free. He runs beside you.";
                             yield return wildView.Rescue(hero.position,reduceStoryMotion);
                         }
-                        if(wildWon && hit>=1 && hit<=4)feedback+=" Map segment recovered!";
+                        if (wildWon && hit >= 1 && hit <= 4)
+                        {
+                            SignalDiscovery();
+                            feedback += " Map segment recovered!";
+                        }
                         wildEnemy=-1;
                         wildView.Refresh(race,hero.position,reduceStoryMotion);
                     }
@@ -192,7 +197,7 @@ namespace InvisibleWars
                 {steps=0;feedback+=" The molten calf cuts off your run.";}
                 if(steps==0 && beat+1>=allowances.Max())break;
             }
-            if(wildView.IsSnake(race.hero))yield return WildTerrainQuestion(false);
+            if(!stationary && wildView.IsSnake(race.hero))yield return WildTerrainQuestion(false);
             if(recovery)yield return WildTerrainQuestion(true);
             race.ReplaceOrdinaryRunners();
             wildMap.SetVerticesDirty();

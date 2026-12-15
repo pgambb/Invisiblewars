@@ -88,6 +88,7 @@ namespace InvisibleWars
             battle.RandomIndex = max => UnityEngine.Random.Range(0, max);
             battle.FaithPaid = RecordFaithPaid;
             battle.ConfigureHero(run.HeroLevel, FaithCapacityBonus, hipInjury, 0);
+            battle.MapFaithReservation = BoardFaithReservation;
             battle.BeginAngelTrial();
             battleOpponent = null;
             battleEnemyName = "The Angel";
@@ -99,7 +100,7 @@ namespace InvisibleWars
         {
             int correct = battle.TrialCorrect;
             warriorHealth = battle.WarriorHealth;
-            warriorFaith = battle.Faith;
+            warriorFaith = Mathf.Min(battle.Faith, BoardMaxFaith);
             pendingTrialHealth += battle.TrialBonusHealth;
             battle = null;
             battlePanel.SetActive(false);
@@ -119,10 +120,12 @@ namespace InvisibleWars
                 yield return prototypeArt.RollDie(blessing);
                 faithBlessing = blessing;
                 hipInjury = true;
-                warriorFaith += blessing;
+                warriorFaith = Mathf.Min(BoardMaxFaith, warriorFaith + blessing);
                 warriorHealth = Mathf.Min(warriorHealth, HeroMaxHealth);
                 moving = false;
-                result += $" +{blessing} maximum and current Faith. Maximum HP reduced by 2.";
+                result += $" Blessing roll: {blessing}. +{blessing} permanent Faith capacity. Faith {warriorFaith}/{BoardMaxFaith}.";
+                if (BoardFaithReservation > 0) result += $" {BoardFaithReservation} Faith reserved.";
+                result += " Maximum HP reduced by 2.";
             }
 
             ResumeBoard(result);

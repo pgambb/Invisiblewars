@@ -35,7 +35,12 @@ namespace InvisibleWars
         private Coroutine storyFade;
         private string displayedArt;
         private float storyMeasureWidth;
-        private float storyMeasuredScale;
+        private float storyMeasuredScale, storyMeasureHeight;
+        private ScrollRect shoreScroll;
+        private RawImage shoreHero;
+        private TMP_Text shoreText;
+        private bool FarShoreDialogue => chapter == BoardChapter.Moses && storyIsEpilogue;
+        private const float ScrollGutter = 20f;
 
         private readonly struct StorySlice
         {
@@ -150,22 +155,42 @@ namespace InvisibleWars
 
         private void RefreshStoryLayout(bool force = false)
         {
-            float panelWidth = Mathf.Min(880f, storyRoot.rect.width * 0.86f);
+            bool shore = FarShoreDialogue;
+            float panelWidth = shore ? Mathf.Min(1050f, storyRoot.rect.width * .92f)
+                : Mathf.Min(880f, storyRoot.rect.width * .86f);
             float textWidth = Mathf.Max(100f, panelWidth - 2 * StoryPadding);
-            float scale = storyTextScale;
+            float scale = storyTextScale * (shore ? layout.size switch { 1 => 1.2f, 2 => 1.4f, _ => 1f } : 1f);
+            if (shore && shoreScroll && shoreScroll.vertical && !MenuIsOpen)
+            {
+                var keyboard = Keyboard.current;
+                var pad = Gamepad.current;
+                bool down = keyboard?.downArrowKey.isPressed == true || pad?.dpad.down.isPressed == true;
+                bool up = keyboard?.upArrowKey.isPressed == true || pad?.dpad.up.isPressed == true;
+                if (down != up)
+                {
+                    float travel = Mathf.Max(1f, shoreText.rectTransform.rect.height - shoreScroll.viewport.rect.height);
+                    shoreScroll.verticalNormalizedPosition = Mathf.Clamp01(shoreScroll.verticalNormalizedPosition
+                        + (up ? 1f : -1f) * 230f * Time.unscaledDeltaTime / travel);
+                }
+            }
             if (!force && Mathf.Abs(storyMeasureWidth - textWidth) < 1f &&
-                Mathf.Approximately(storyMeasuredScale, scale))
+                Mathf.Approximately(storyMeasuredScale, scale) && Mathf.Abs(storyRoot.rect.height - storyMeasureHeight) < 1f)
                 return;
 
             StorySlice current = compiledStory.Count > 0 ? compiledStory[storyIndex] : default;
             storyMeasureWidth = textWidth;
             storyMeasuredScale = scale;
+            storyMeasureHeight = storyRoot.rect.height;
             storyNarration.fontSize = StoryFontSize * scale;
             storyHeading.fontSizeMax = 25f * scale;
             float lineBudget = storyNarration.GetPreferredValues("Mg\nMg\nMg", textWidth, 0f).y + 1f;
             compiledStory.Clear();
             for (int i = 0; i < storyPages.Length; i++)
-                PaginateStoryScene(i, storyPages[i].narration ?? "", lineBudget);
+            {
+                string narration = storyPages[i].narration ?? "";
+                if (shore) compiledStory.Add(new StorySlice(i, 0, narration.Replace("\n\n", "\n")));
+                else PaginateStoryScene(i, narration, lineBudget);
+            }
 
             storyIndex = 0;
             for (int i = 0; i < compiledStory.Count; i++)
@@ -229,9 +254,17 @@ namespace InvisibleWars
                 prototypeAudio?.PlayIntroSceneCue(page.scene);
             }
 
-            storyNarration.text = slice.Text;
-            storyDialogue.sizeDelta = new Vector2(storyDialogue.sizeDelta.x,
-                Mathf.Max(StoryMinimumHeight, NarrationHeight(slice.Text) + StoryFooter + 22f));
+            if (FarShoreDialogue)
+                ShowFarShorePassage(slice.Text, page.scene);
+            else
+            {
+                if (shoreScroll) shoreScroll.transform.parent.gameObject.SetActive(false);
+                if (shoreHero) shoreHero.gameObject.SetActive(false);
+                storyNarration.gameObject.SetActive(true);
+                storyNarration.text = slice.Text;
+                storyDialogue.sizeDelta = new Vector2(storyDialogue.sizeDelta.x,
+                    Mathf.Max(StoryMinimumHeight, NarrationHeight(slice.Text) + StoryFooter + 22f));
+            }
             storyPageNumber.gameObject.SetActive(compiledStory.Count > 1);
             storyPageNumber.text = $"{storyIndex + 1} / {compiledStory.Count}";
 
@@ -241,6 +274,78 @@ namespace InvisibleWars
                 : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the Waystation" : chapter == BoardChapter.Joseph ? "Hear from the household" : "View credits")
                 : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" :
                     chapter == BoardChapter.Jacob ? "Follow the messengers" : chapter == BoardChapter.Joseph ? "Follow the rumors" : chapter == BoardChapter.Moses ? "Leave Egypt" : chapter == BoardChapter.Wilderness ? "Follow the fallen staff" : "Enter the Valley");
+        }
+
+        private void ShowFarShorePassage(string text, string shot)
+        {
+            if (!shoreScroll)
+            {
+                var body = AddPanel("Far shore reading area", storyDialogue, Vector2.zero, Vector2.one);
+                body.GetComponent<Image>().enabled = false;
+                body.offsetMin = new Vector2(StoryPadding, StoryFooter);
+                body.offsetMax = new Vector2(-StoryPadding, -17f);
+                var view = AddPanel("Passage viewport", body, Vector2.zero, Vector2.one);
+                view.GetComponent<Image>().color = Color.clear;
+                view.gameObject.AddComponent<RectMask2D>();
+                shoreScroll = view.gameObject.AddComponent<ScrollRect>();
+                shoreScroll.viewport = view;
+                shoreScroll.horizontal = false;
+                shoreScroll.movementType = ScrollRect.MovementType.Clamped;
+                shoreScroll.scrollSensitivity = 36f;
+                shoreText = Instantiate(storyNarration, view);
+                shoreText.rectTransform.anchorMin = Vector2.up;
+                shoreText.rectTransform.anchorMax = Vector2.one;
+                shoreText.rectTransform.pivot = Vector2.up;
+                shoreText.rectTransform.offsetMin = shoreText.rectTransform.offsetMax = Vector2.zero;
+                shoreScroll.content = shoreText.rectTransform;
+                var track = AddPanel("Passage scrollbar", body, Vector2.right, Vector2.one);
+                track.offsetMin = new Vector2(-14, 0);
+                var handle = AddPanel("Thumb", track, Vector2.zero, Vector2.one);
+                handle.GetComponent<Image>().color = RpgUi.Gold;
+                var bar = track.gameObject.AddComponent<Scrollbar>();
+                bar.handleRect = handle;
+                bar.targetGraphic = handle.GetComponent<Image>();
+                bar.direction = Scrollbar.Direction.BottomToTop;
+                bar.navigation = new Navigation { mode = Navigation.Mode.None };
+                shoreScroll.verticalScrollbar = bar;
+
+                var portrait = new GameObject("Hero at the far shore", typeof(RectTransform), typeof(RawImage));
+                shoreHero = portrait.GetComponent<RawImage>();
+                var rect = shoreHero.rectTransform;
+                rect.SetParent(storyRoot, false);
+                rect.SetSiblingIndex(storyImage.transform.parent.GetSiblingIndex() + 1);
+                rect.anchorMin = rect.anchorMax = new Vector2(.035f, 0f);
+                rect.pivot = Vector2.zero;
+                shoreHero.color = new Color(.67f,.62f,.65f,1f);
+                shoreHero.raycastTarget = false;
+            }
+
+            storyNarration.gameObject.SetActive(false);
+            shoreScroll.transform.parent.gameObject.SetActive(true);
+            shoreText.text = text;
+            shoreText.fontSize = storyNarration.fontSize;
+            float maxTextHeight = Mathf.Max(60f, storyRoot.rect.height * .41f - StoryFooter - 20f);
+            float contentHeight = shoreText.GetPreferredValues(text, storyMeasureWidth, 0f).y + 3f;
+            bool overflow = contentHeight > maxTextHeight;
+            shoreScroll.viewport.offsetMax = new Vector2(overflow ? -ScrollGutter : 0, 0);
+            if (overflow)
+                contentHeight = shoreText.GetPreferredValues(text, storyMeasureWidth - ScrollGutter, 0f).y + 3f;
+            storyDialogue.sizeDelta = new Vector2(storyDialogue.sizeDelta.x, Mathf.Max(StoryMinimumHeight,
+                Mathf.Min(contentHeight, maxTextHeight) + StoryFooter + 20f));
+            shoreText.rectTransform.sizeDelta = new Vector2(0,contentHeight);
+            shoreScroll.vertical = overflow;
+            shoreScroll.verticalScrollbar.gameObject.SetActive(overflow);
+            shoreScroll.StopMovement();
+            shoreText.rectTransform.anchoredPosition = Vector2.zero;
+            shoreScroll.verticalNormalizedPosition = 1f;
+
+            bool reverse = shot == "FarShoreRefusal";
+            shoreHero.gameObject.SetActive(reverse);
+            if (reverse)
+            {
+                shoreHero.texture = Resources.Load<Texture2D>("Story/FarShoreHero" + occupation);
+                shoreHero.rectTransform.sizeDelta = Vector2.one * Mathf.Min(storyRoot.rect.height * .79f, storyRoot.rect.width * .43f);
+            }
         }
 
         private void FadeStoryPanel()

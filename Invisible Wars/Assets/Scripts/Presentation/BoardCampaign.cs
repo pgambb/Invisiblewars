@@ -110,10 +110,25 @@ namespace InvisibleWars
             else
                 warriorHealth += increase;
             string skill = string.Empty;
+            if (level > previous && previous < 6)
+            {
+                skillPulsePending |= previous < 2 && level >= 2;
+                giftPulsePending |= previous < 5 && level >= 5;
+                if (previous < 2 && level >= 2) skill += " Choose a Skill on the board.";
+                if (previous < 5 && level >= 5) skill += " Choose a Gift on the board.";
+            }
             if (previous < 3 && level >= 3)
-                skill = occupation == HeroOccupation.ProdigalSon ? " Ally strike increased to +2 damage." :
+                skill += occupation == HeroOccupation.ProdigalSon ? " Ally strike increased to +2 damage." :
                     $" {HeroOccupations.MasterAbility(occupation).Name} unlocked.";
-            if (previous < 4 && level >= 4) skill += " +1 normal item slot.";
+            if (previous < 4 && level >= 4)
+            {
+                skill += " +1 normal item slot.";
+                if (firstAdvancedSkill != AdvancedSkill.None)
+                {
+                    var pair = AdvancedSkills.For(occupation);
+                    skill += $" {AdvancedSkills.Name(firstAdvancedSkill == pair.First ? pair.Second : pair.First)} learned.";
+                }
+            }
             if (previous < 6 && level >= 6) skill += " +1 treasure slot. " + (occupation switch
             {
                 HeroOccupation.FutureWarrior => "Double Strike can now ready before each question.",
@@ -148,6 +163,7 @@ namespace InvisibleWars
         {
             if (!clues.TryGetValue(space, out var clue) || !seenClues.Add(space))
                 yield break;
+            SignalDiscovery();
             clueText.text = $"<b>{clue.heading}</b>\n{clue.text}";
             cluePanel.SetActive(true);
             EventSystem.current?.SetSelectedGameObject(clueContinue.gameObject);
@@ -174,7 +190,8 @@ namespace InvisibleWars
                 run.MovePatrols(freezeNextPatrols, false);
                 freezeNextPatrols = false;
                 yield return PresentPatrolMove();
-                while (retraced < penalty && run.TryRetraceStep(out var step))
+                if (run.BearerAtHero) encounter = run.Idol.Bearer;
+                while (encounter == null && retraced < penalty && run.TryRetraceStep(out var step))
                 {
                     SyncAltar();
                     yield return boardActors.MoveHero(spaces[(int)step].position);

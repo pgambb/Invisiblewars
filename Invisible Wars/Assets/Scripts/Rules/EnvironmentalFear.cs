@@ -34,6 +34,7 @@ namespace InvisibleWars
             for (int i = 1; i <= (int)BoardBane.TangledTrails; i++)
             {
                 var bane = (BoardBane)i;
+                if (chapter == BoardChapter.Genesis && bane == BoardBane.PoisonCloud) continue;
                 if (fear >= Cost(bane) && (bane != BoardBane.Ashfall || chapter == BoardChapter.Noah))
                     result.Add(bane);
             }

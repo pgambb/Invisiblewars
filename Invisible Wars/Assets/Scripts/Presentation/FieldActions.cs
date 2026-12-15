@@ -187,7 +187,13 @@ namespace InvisibleWars
 
         private IEnumerator PresentPatrolMove()
         {
+            if (run.Encounters.TakeAltarWarning())
+            {
+                message.text = "A chariot has spotted your altar!";
+                yield return WaitWhilePlaying(1.1f);
+            }
             yield return boardActors.MovePatrols();
+            yield return PresentIdolPhase();
             if (boardEffects.AltarProtection && !run.AltarStanding && altarArt != null &&
                 run.Encounters.At(run.AltarSpace) is BoardEncounter patrol)
             {
@@ -232,6 +238,13 @@ namespace InvisibleWars
             fieldActionPanel.SetActive(false);
             var result = campaignLoot.RollSearch(Random.Range(1, boardEffects.Bane == BoardBane.TangledTrails ? 5 : 9), Random.Range(0, 100));
             string summary = $"Search voucher +{result.Voucher} | Rolled at {result.Chance}%.";
+            int chance = AdvancedSkills.FieldstoneChance(occupation, firstAdvancedSkill, run.HeroLevel);
+            if (chance > 0 && treasures.Count(Treasure.Fieldstone) < 3 && Random.Range(0, 100) < chance &&
+                treasures.TryAdd(Treasure.Fieldstone))
+            {
+                summary += $" Found a Fieldstone ({treasures.Count(Treasure.Fieldstone)}/3).";
+                if (!result.Found) SignalDiscovery();
+            }
             if (result.Found)
                 ShowItemReward(CampaignLoot.Draw(LootSource.Search, Random.Range(0, 100), Random.Range(0, 100)), summary);
             else

@@ -2,7 +2,75 @@
 
 > **Current planning status.** The hero cap is now 6. Open work includes gear traits, higher-level unlocks, trivia capacity testing, and reconciling the proposed +2 equipment ceiling with existing saves that can contain +3. [Outstanding work](README.md)
 
-Planning for the boards after Jacob and Esau. The agreed direction keeps the numeric weapon and armor cap at **+2** and adds distinct equipment perks at **levels 5, 7 and 9**. All tuning and example perks below are proposals.
+Planning for the boards after Jacob and Esau. The earlier proposal kept the numeric weapon and armor cap at **+2** and added distinct equipment perks at **levels 5, 7 and 9**. All tuning and example perks below are proposals.
+
+## December 14 discussion: class equipment through level 15
+
+Peter proposed extending weapon and armor ranks through +4. This is open for discussion and revisits the earlier +2 ceiling and ranked trait proposals below. The first visual review would be the Future Knight. The supplied fantasy weapon sheet illustrates how silhouette, guard and blade profile can distinguish weapons at game size.
+
+| Class | Requested weapon progression | Possible armor details for review |
+| --- | --- | --- |
+| Future Knight | Keep the starter sword. Develop three distinct upgrade silhouettes. Candidates are a straight cruciform longsword, a forward-curved falchion and a broad leaf-shaped blade with swept quillons. | Quilted lining, mail collar, polished breastplate, then overlapping shoulder plates. |
+| Prodigal Son | Bare knuckles, leather wraps, iron-reinforced wraps, then leather gauntlets. Keep the fists and kick silhouette readable. | Frayed hide, stitched harness, reinforced belt, then a fur-edged shoulder guard. |
+| Bible Scholar | Start with a wooden walking stick. Explore carved wood, pale inlay and dark steel fittings, with small Christian symbols. | Woven mantle, embroidered edge, reinforced shoulder, then a clasped traveling mantle compatible with the backpack. |
+| Minister | Plain Bible, then a Bible with a hanging chain and cross, then a hardbound Bible. Preserve the one-handed opening and pointing animation. | Stitched cuffs, stole, embroidered trim and a cross clasp. |
+| Archaeologist | Start with the leather whip. Explore braided accessories and a green scale-textured lash with a bladed tip. | Canvas field vest, leather patches, reinforced shoulders and scaled trim. |
+
+**Rank drops.** A numeric weapon proc could add 1, 2, 3 or 4 damage. Peter wants drops spaced through level 15 with +4 reserved for late play. One candidate for first eligibility is levels 1, 5, 10 and 15. Armor was suggested at levels 1–3, 3–6, 6–9 and 10–15. One interpretation unlocks the higher rank at each shared boundary: +1 at level 1, +2 at 3, +3 at 6 and +4 at 10. These are ceilings for possible drops. Older characters can hold +3 gear by level 5 under the existing rules; preserve earned gear if the new schedule is adopted. A rank may refine a prior model with a new guard, finish or fitting where fewer visual styles were requested.
+
+**Weapon effects.** One permanent upgrade per weapon: Bleed, Poison, Fire or Blessed. Each has a fixed activation chance. Decide how the effect is awarded. It belongs to the individual weapon. Recommended first test: one independent roll per successful weapon attack, including a multi-hit combo, with no extra rolls from ongoing damage. Keep weapon rank, effect chance and cosmetic style distinct. Existing burning resolves at question boundaries; existing poison modifies qualifying incoming hits. Enemy-facing status rules and Bleed need explicit definitions. Blessed could deal immediate bonus damage on a proc, using the existing Blessed damage interaction for that hit. Review stacking with Holy Oil and the already-Blessed Improvised Weapon toss. This revisits the older proposed Blessed critical hit.
+
+## Individual equipment drops and the inn vault
+
+Peter wants loot to award a particular weapon or piece of armor with its own rank and properties. A +2 sword replaces the equipped sword only if the player chooses it. Retire the reward that lets the player add +1 to either slot. Keep the existing character's earned weapon and armor bonuses on equivalent equipped pieces when converting a save.
+
+The inn offers a silver-rented vault for spare gear and items. The player can return to the vault to change their loadout, or equip a fresh drop in the field. Fire-resistant and poison-resistant armor are examples of pieces worth keeping across chapters.
+
+Suggestions for the first playtest, pending discussion:
+
+* Give each hero one vault accessible from campaign inns. Rent covers one board and includes repeat visits. Renewal preserves all stored possessions. Set the price against actual silver earnings.
+* Compare a drop with the equipped piece before accepting it. Show rank, damage or protection, and the exact effect. When swapping in the field, explicitly show the fate of the displaced piece. Consider one return slot that can carry it to the inn but cannot be used to change equipment on the road.
+* Keep vault contents outside pouch and backpack capacity. Apply existing carry limits when withdrawing items. Give the player a clue about the next chapter's hazards at the last inn where they can act on it.
+
+### Proposed equipment types for the first playable version
+
+Equip one weapon and one protective garment. A new garment competes with the current one even when their names describe different body parts. This keeps the existing single armor roll and gives the player a reason to save another outfit at the inn.
+
+| Type shown on the item | Examples | Equipped slot |
+| --- | --- | --- |
+| Class weapon | Knight's sword, Scholar's walking staff, Minister's Bible, Archaeologist's whip, Prodigal Son's hand wraps or gauntlets | Weapon |
+| Cloak or mantle | Pilgrim's cloak, shepherd's mantle | Armor |
+| Coat or vest | Padded coat, leather field vest | Armor |
+| Robe or tunic | Scholar's tunic, Minister's traveling robe | Armor |
+| Mail or breastplate | Mail shirt, Knight's breastplate | Armor |
+
+Only the chest slot can roll a resistance when a piece drops. Mantles, cloaks, vests, robes and breastplates all occupy that slot. A piece may have one resistance alongside its ordinary armor rank. Start with Burn and Poison. Keep the Knight's shield tied to his existing defensive skill.
+
+A mantle marked **Burn resistance +1** subtracts 1 HP from each Burning damage tick, to a minimum of zero. The initial fire hit lands under its usual rules. Burning can still be applied, lasts its normal duration and follows its usual clearing rules. The chance is in finding a resistant piece. Its listed reduction applies on every matching tick. Poison resistance reduces only the poison contribution when poison would deal damage under its existing rules. For example, a 3 HP strike with 1 added poison damage costs 3 HP with Poison resistance +1, before other defenses.
+
+For a first difficulty test, introduce 1 HP effects, then have a clearly identified lieutenant inflict 2 HP ticks. Compare runs with matching resistance, ordinary gear plus healing or cleansing, and no preparation. Warn players while they still have access to an inn vault. Before making a particular resistance essential for a mandatory fight, give players a dependable way to obtain it.
+
+## First playable equipment and boss pass
+
+Found gear now has its own slot, rank and chest resistance. One parcel carries a spare piece to an inn. The gear vault holds six pieces and costs two silver per chapter. The first drops use existing class equipment art. Dedicated item appearances, general item storage and weapon infusions remain future work.
+
+Noah's Cinder Herald can inflict Burning for 2 HP per surviving tick. Jacob's Sower of Strife can inflict Venom Thorns for 2 extra poison damage on qualifying hits during the encounter. Ordinary burning and poison use their existing rules. Chest resistance reduces the matching contribution by 1. Genesis excludes venom arrows and environmental Poison Cloud.
+
+### Future boss art and encounters
+
+Reserve conjured natural forces, including fireballs and lightning blasts, for fallen angels. Possessed people can wield physical tools and weapons. Give scriptural creatures abilities grounded in their own passages. Research seraphim, cherubim, giants, the Nephilim, dragons and Leviathan individually before choosing their role and silhouette. Scripture and the game's fictional dialogue should be clearly distinguishable.
+
+For a Daniel vision, start with the sea, reveal the first beast's eagle wings, then show its lion form. Let a narrator read the corresponding verse as the beast appears. Give this encounter a distinctive movement pattern, such as a wingbeat before a physical pounce. [Daniel 7:3-4 (KJV)](https://www.biblegateway.com/passage/?search=Daniel%207%3A3-4&version=KJV)
+
+## Proposed first balance test through level 15
+
+Peter approved retuning the proof-of-concept percentages. These figures are candidates for comparison in playtests.
+
+* Test individual equipment drops at 25% on eligible victory rewards and 30% on eligible caches for the first comparison. Track eligible rolls and how many heroes reach each new rank before the next one unlocks. Preserve ranks already earned.
+* Test numeric weapon and armor activation at 25% plus one percentage point per hero level and one per current Faith, capped at 50%. A level 6 hero at 0 or 10 Faith gets 31% or 41%. Add the weapon bonus once after attack multipliers. Armor can still absorb all remaining damage.
+* Test weapon ranks at levels 1, 5, 10 and 15 and armor ranks at 1, 3, 6 and 10. Level sets the highest rank a piece can drop with. Each eligible reward can offer an actual piece for comparison. The current odd-level-only rule can skip an entire upgrade opportunity on level-up and cannot reach both +4 slots under this schedule. Check that players have an opportunity to use a +4 weapon during the final chapter.
+* Start permanent weapon effects at a fixed 20% for one roll per landed attack action. A team attack gets one roll. Ongoing damage never rolls again. Keep the effect on its original weapon when the player changes equipment. Blessed uses the existing damage interaction once on that hit, including when Holy Oil is active.
+* Record questions to defeat each enemy role, armor damage prevented, actual damage from each effect before the target dies, and Faith spent on class abilities. Compare early, middle and final boards. Tune individual effect rates if Bleed, Poison, Fire or Blessed diverge in practice.
 
 ## Current build
 

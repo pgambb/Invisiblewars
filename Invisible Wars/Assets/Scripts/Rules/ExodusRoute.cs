@@ -36,6 +36,23 @@ namespace InvisibleWars
             return targets;
         }
 
+        internal static IEnumerable<BoardSpace> RoadNeighbors(BoardSpace space)
+        {
+            foreach (var road in Roads)
+                for (int i = 0; i < road.Length; i++)
+                    if (road[i] == space)
+                    {
+                        if (i > 0) yield return road[i - 1];
+                        if (i + 1 < road.Length) yield return road[i + 1];
+                    }
+        }
+
+        private static readonly BoardSpace[][] Roads =
+        {
+            Approach, new[] { BoardSpace.Fork }.Concat(Ridge).Append(BoardSpace.Rejoin).ToArray(),
+            new[] { BoardSpace.Fork }.Concat(Reeds).Append(BoardSpace.Rejoin).ToArray(), Finale
+        };
+
         internal static int[] DistancesFrom(BoardSpace hero)
         {
             var distances = Enumerable.Repeat(int.MaxValue, BoardRun.SpaceCount(BoardChapter.Moses)).ToArray();
@@ -45,14 +62,10 @@ namespace InvisibleWars
             while (front.Count > 0)
             {
                 var next = front.Dequeue();
-                for (int i = 0; i < distances.Length; i++)
+                foreach (var candidate in RoadNeighbors(next))
                 {
-                    var candidate = (BoardSpace)i;
-                    if (distances[i] != int.MaxValue ||
-                        !(BoardRun.Exits(next, BoardChapter.Moses).Contains(candidate) ||
-                          BoardRun.Exits(candidate, BoardChapter.Moses).Contains(next)))
-                        continue;
-                    distances[i] = distances[(int)next] + 1;
+                    if (distances[(int)candidate] != int.MaxValue) continue;
+                    distances[(int)candidate] = distances[(int)next] + 1;
                     front.Enqueue(candidate);
                 }
             }

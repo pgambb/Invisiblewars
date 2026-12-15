@@ -12,7 +12,7 @@ Keep today's level 1–6 thresholds. A first candidate for the total score neede
 | Minister | 16 / 28 | 25 / 64 | Let a well-timed heal turn excess healing into a small ward. |
 | Prodigal Son | 22 / 16 | 40 / 43 | After a successful team attack, choose an offensive or defensive order for the next turn. |
 
-The table extends current per-level gains. The Prodigal Son's three victory milestones bring his Faith caps to 19 and 46. Other blessings and gear are excluded. Levels 7 and 9 can carry forward the planned equipment perks and the +2 numeric gear ceiling. Give level 8 a class refinement, level 10 a choice of specialization, level 12 an improvement to that choice and level 15 a signature mastery. Levels 11, 13 and 14 still grant HP and Faith. Playtest ceilings on automatic dodge, proc and resurrection chances, and on high-Faith equipment triggers, before enabling higher levels. Preserve existing player unlocks.
+The table extends current per-level gains. The Prodigal Son's three victory milestones bring his Faith caps to 19 and 46. Other blessings and gear are excluded. Equipment ranks come from individual drops. Use the milestone table below for class refinements. Playtest ceilings on automatic dodge, proc and resurrection chances, and on high-Faith equipment triggers, before enabling higher levels. Preserve existing player unlocks.
 
 Current ordinary enemy HP is authored base plus 2 per enemy level above 1. Ordinary local Fear starts at enemy level minus 1. Boss HP is separately authored, and bosses at level 5+ currently start with their level in local Fear. Keep existing boards' authored progression. For new boards, assign enemy levels by chapter and role so an underleveled player can choose a lighter route and an earned level still feels valuable.
 
@@ -23,6 +23,34 @@ Current ordinary enemy HP is authored base plus 2 per enemy level above 1. Ordin
 | 13–15 | 12–16 | 20–28 | 30–40 | 7 | 9 |
 
 Use these as final HP ranges, with enemy level choosing the lower, middle or upper end within its band. Bosses get authored HP based on 8–12 successful answers at the expected party damage. At 4 effective damage, a 20 HP regular takes 5 hits, and a 40 HP boss takes 10. Budget one telegraphed Fear move at a time, with one plain question between disruptive moves in ordinary encounters. These are starting local budgets; World Fear remains a separate campaign pressure and must be included in high-Fear tests.
+
+## Agreed development order
+
+Map the five classes through level 15 on one page. For each milestone, show the existing skill it replaces, the new effect, its Faith cost and the enemy behavior it answers. Build and playtest levels 7-9 first. Use 2-3 correct answers for minions, 3-5 for regulars and 5-7 for lieutenants as initial pacing targets. Track accuracy separately from correct answers needed to win. Compare ordinary armor, matching resistance, and healing or cleansing in the same encounter before expanding the gear catalog. The current individual-piece design supersedes the older slot-perk and +2 ceiling proposals below. [Equipment plan](Equipment_and_Progression.md)
+
+Defer durability until after that comparison. Candidate test values are 12 resistance uses and four ordinary victories' silver for a full inn repair. Spend one use each time the garment prevents matching status damage. At zero, suspend its resistance and keep its ordinary armor rank. Measure encounters between repairs and access to inns before changing silver drops.
+
+## Class milestones through level 15
+
+Design targets for the first balance pass. Levels 1-6 retain their playable skills. Levels 7, 9, 11, 13 and 14 advance HP and Faith using the projections above. Level 8 replaces the listed skill in its existing slot. At 10 choose one branch for that skill. Levels 12 and 15 refine the chosen branch. Each activation pays the listed Faith cost once. Branch effects expire with the encounter. All costs and effects after level 6 are proposed.
+
+| Class and playable predecessor | Level 8 replacement | Level 10 choice | Level 12 improvement | Level 15 mastery | Encounter to test |
+|---|---|---|---|---|---|
+| Future Knight ? Shield of Faith, 3 Faith | After a successful shield block, absorb 1 from the next direct hit before the following answer resolves. 3 Faith. | Guard keeps the follow-up protection. Riposte replaces it with +1 on the next landed melee attack. 3 Faith. | Guard absorbs 2. Riposte adds 2. | Once per encounter Guard also covers a second direct hit, or Riposte pierces 2 ordinary guard on that attack. 3 Faith throughout. | A lieutenant with a two-hit attack, followed by a guarded boss. |
+| Archaeologist ? Expose Weakness II, 5 Faith when ready | A successful exposure also marks the enemy through the next answer. The next correct hit adds 1. 5 Faith. | Breach lets the marked hit pierce 1 guard. Patience lets the mark survive one miss. 5 Faith. | Breach pierces 2 guard. Patience adds 2 on consuming the mark. | Once per fight Breach ignores all ordinary guard on the marked hit, or Patience carries the mark into one additional correct hit. 5 Faith. | A guarded enemy that alternates between guarding and attacking. |
+| Bible Scholar ? Discernment, 3 Faith | Hide one wrong choice and add 2 seconds on an eligible question. 3 Faith. | Study adds 4 seconds instead. Insight keeps 2 seconds and refunds 1 Faith on a correct Hard or harder answer. 3 Faith up front. | Study adds 5 seconds. Insight refunds 2 once per fight, then 1. | Once per fight Study cancels one timer penalty, or Insight also reveals the next enemy Fear intent when one is scheduled. 3 Faith. | A timer-cutting enemy. Preserve current question-format restrictions. |
+| Minister ? Healing Prayer, 6 Faith | Recover 3 HP on a correct answer. 6 Faith. | Shelter converts up to 1 excess healing into protection against the next direct hit. Relief reduces the next Burn or Poison damage by 1. 6 Faith. | Shelter can store 2. Relief covers two status damage events. | Once per fight Shelter can store 3, or Relief clears one active Burn or Poison after healing. 6 Faith. | A direct counter followed by attrition. Cap recovery at max HP and consume protection only when useful. |
+| Prodigal Son ? Triple Team Up, 6 Faith | Keep the +4 hit. On success the shield bearer blocks 1 from the next direct hit through the next answer. 6 Faith. | Hold keeps that protection. Press trades it for +1 on the next landed attack through the next answer. 6 Faith. | Hold blocks 2. Press adds 2. | Once per encounter Hold covers a second direct hit, or Press lets its follow-up ignore ordinary guard. 6 Faith. | A boss with alternating contact risk. Keep Team Up available for 4 Faith and roll contact retaliation once per team action. |
+
+Test levels 7-9 with the same class, encounter seed and gear before and after the level 8 refinement. Record questions to win, HP lost to misses and passives separately, Faith spent, and how often each refinement changed an outcome. Keep the current playable cap until the first band has been balanced.
+
+## Playable enemy passive for Noah's Cinder Herald
+
+Peter wants some enemies to threaten the hero after a successful attack. Test one visible passive, **Ember Mantle**. Before the player commits a skill or chooses difficulty, show when the mantle is glowing and what contact risks. Proposed first test: alternate glowing and cool questions. While glowing, roll once per landed melee action for a 25% chance of inflicting ordinary Burning. A combination gets one roll even if several hits land. An entirely ranged action avoids contact. A thrown weapon followed by a melee strike still makes contact.
+
+Resolve and credit the correct answer and its full attack first. Skip retaliation on a killing blow or if the hero is already Burning. On a trigger, show the source and apply a 1 HP burn starting on the next question, using the usual extinguish and chest-resistance rules. The Herald's existing Ember Brand retains its separate 2 HP strength. Show the stronger warning when appropriate and test that the two sources cannot stack or downgrade an active burn.
+
+Test with the Prodigal Son carrying ordinary gear as well as with a ranged hero and a Burn-resistant mantle. The melee hero should be able to take a calculated risk during the glow, save a burst for a cool turn, or extinguish the burn by answering well. Record retaliation damage separately from damage on misses and ask testers what they would do differently after seeing the passive once.
 
 ## Combat pacing and the Faith reserve
 
@@ -39,3 +67,15 @@ On an empty rest space, the hero can commit David's Smooth Stone to an altar. St
 **Approved World Fear protection.** Retain the accumulated World Fear total. While the completed altar stands, suspend active World Fear effects and prevent new ones from triggering. Enemies can still use their own combat Fear skills. When the altar falls, World Fear effects resume at the current total.
 
 An unattended altar gives ordinary patrols one 15% search roll per active patrol phase. A successful search sends one patrol to the altar if its square is available. Ordinary patrol movement can also find it. Frozen patrols skip the search. Egyptian chariots can look along their existing loop while outside hero-pursuit range. They must reach the altar within their normal movement allowance.
+
+## Eye for Stone and Improvised Weapon
+
+The Archaeologist learns Eye for Stone with Improvised Weapon. Each completed board Search independently rolls for one Fieldstone. Start at 30% and add two percentage points per character level gained after learning the skill, capped at 50%. Keep the ordinary treasure roll and vouchers intact. Only the Archaeologist can find Fieldstones. Keep up to three in a dedicated stack outside pouch capacity, with the count visible in the pouch and Improvised Weapon picker. Fieldstones serve only as ammunition for this skill. Altar construction still requires David's Smooth Stone.
+
+Commit one eligible item or Fieldstone per use. On a correct answer, show the toss landing for 3 Blessed damage. If the enemy survives, show the Archaeologist closing in for his normal melee strike. Apply grove resistance to the melee strike according to his own active effects. The toss carries its own blessing for that impact. A miss spends the committed item and follows the usual miss resolution.
+
+## Discovery and advancement cue
+
+Show a yellow exclamation mark above the active hero model for every class for discoveries and newly available skill or gift choices. Give it a slight glow, play a short recognizable chime on appearance, then fade the mark. Play the advancement chime once when the relevant choice button first becomes available on the board. Opening the picker clears the overhead mark. Confirming a choice is silent. Use the same cue for the Archaeologist finding a Fieldstone, ordinary board finds, cache discoveries, and newly awarded loot.
+
+A Search that yields a Fieldstone and treasure plays one chime and names both finds in the reward feedback. When a choice is pending, briefly highlight the corresponding “Choose a Skill” or “Choose a Gift” button and leave a small yellow mark on that button until the choice is made. Returning from a menu or loading a save should restore pending indicators quietly. Use the existing effects-volume and mute settings, and a steady glow and fade for reduced motion.

@@ -11,7 +11,8 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
         private RectTransform trapsLayer, trapPanel;
-        private readonly Dictionary<BoardSpace, TMP_Text> trapMarkers = new();
+        private readonly Dictionary<BoardSpace, BearTrapMarker> trapMarkers = new();
+        private BoardSpace? snappingTrap;
         private TMP_Text trapNotice;
         private Button trapContinue, trapProtect, trapTakeHit, trapHedge;
         private BibleQuestion trapQuestion;
@@ -22,6 +23,7 @@ namespace InvisibleWars
         private void CreateTrapControls(Transform screen)
         {
             trapsLayer = AddPanel("Trap markers", screen, Vector2.zero, Vector2.one);
+            trapsLayer.SetSiblingIndex(boardPanel.transform.GetSiblingIndex());
             trapsLayer.GetComponent<Image>().enabled = false;
             trapPanel = AddPanel("Patrol trap", screen, new Vector2(.26f, .32f), new Vector2(.74f, .68f));
             RpgUi.Frame(trapPanel, RpgUi.Gold);
@@ -42,23 +44,20 @@ namespace InvisibleWars
             if (!show) return;
             foreach (var marker in trapMarkers.Values)
                 marker.gameObject.SetActive(false);
-            foreach (var space in run.Encounters.Traps)
+            foreach (var space in snappingTrap.HasValue ? run.Encounters.Traps.Append(snappingTrap.Value) : run.Encounters.Traps)
             {
                 if (!trapMarkers.TryGetValue(space, out var marker))
                 {
-                    marker = AddText("Trap on " + space, trapsLayer, Vector2.one * .5f, Vector2.one * .5f);
-                    marker.rectTransform.sizeDelta = new Vector2(55, 23);
-                    marker.fontStyle = FontStyles.Bold;
-                    marker.fontSizeMax = 14;
-                    marker.color = RpgUi.Gold;
-                    marker.text = "! Trap";
-                    marker.outlineWidth = .24f;
+                    marker = new GameObject("Bear trap on " + space, typeof(RectTransform), typeof(CanvasRenderer)).AddComponent<BearTrapMarker>();
+                    marker.rectTransform.SetParent(trapsLayer, false);
+                    marker.rectTransform.sizeDelta = new Vector2(34, 34);
+                    marker.raycastTarget = false;
                     trapMarkers.Add(space, marker);
                 }
                 marker.gameObject.SetActive(true);
                 var point = boardCamera.WorldToScreenPoint(spaces[(int)space].position);
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(trapsLayer, point, null, out var local))
-                    marker.rectTransform.anchoredPosition = local + Vector2.up * 13f;
+                    marker.rectTransform.anchoredPosition = local;
             }
         }
 
@@ -66,6 +65,34 @@ namespace InvisibleWars
         {
             if (!run.LandedExactly || run.Encounters.At(run.Position) != null || !run.Encounters.TryRemoveTrap(run.Position))
                 return false;
+            StartCoroutine(SnapTrap(run.Position));
+            return true;
+        }
+
+        private System.Collections.IEnumerator SnapTrap(BoardSpace space)
+        {
+            snappingTrap = space;
+            moving = true;
+            boardPanel.SetActive(true);
+            UpdateControls();
+            PositionTrapMarkers();
+            var marker = trapMarkers[space];
+            for (float elapsed = 0; elapsed < .42f;)
+            {
+                if (!MenuIsOpen) elapsed += Mathf.Min(.08f,Time.unscaledDeltaTime);
+                marker.Closure = reduceStoryMotion ? 1 : Mathf.SmoothStep(0, 1, elapsed / .23f);
+                marker.SetVerticesDirty();
+                yield return null;
+            }
+            marker.Closure = 0;
+            marker.SetVerticesDirty();
+            snappingTrap = null;
+            moving = false;
+            ResolveLandedTrap();
+        }
+
+        private void ResolveLandedTrap()
+        {
             var tiers = Enumerable.Range(0, 4).Select(tier => (QuestionDifficulty)tier).ToArray();
             var tier = tiers[Random.Range(0, tiers.Length)];
             int detection = occupation switch
@@ -78,7 +105,7 @@ namespace InvisibleWars
             if (detected && tier == QuestionDifficulty.Easy)
             {
                 ResumeBoard("Trap found and disarmed.");
-                return true;
+                return;
             }
             if (detected)
                 tier = (QuestionDifficulty)((int)tier - 1);
@@ -88,7 +115,7 @@ namespace InvisibleWars
             if (trapQuestion == null)
             {
                 ResumeBoard("Trap disarmed. No unused question was available at its difficulty or below.");
-                return true;
+                return;
             }
             boardPanel.SetActive(false);
             trapPanel.gameObject.SetActive(true);
@@ -99,7 +126,7 @@ namespace InvisibleWars
             trapTakeHit.gameObject.SetActive(false);
             trapHedge.gameObject.SetActive(false);
             EventSystem.current?.SetSelectedGameObject(trapContinue.gameObject);
-            return true;
+            return;
         }
 
         private void BeginTrapQuestion()
@@ -146,12 +173,12 @@ namespace InvisibleWars
 
         private void ShowTrapProtection(bool takeHedge)
         {
-            trapNotice.text = $"Trap triggered · {trapDamage} HP incoming.";
+            trapNotice.text = $"Trap triggered Â· {trapDamage} HP incoming.";
             trapPanel.gameObject.SetActive(true);
             trapContinue.gameObject.SetActive(false);
             trapProtect.gameObject.SetActive(occupation != HeroOccupation.ProdigalSon && trapDamage > 0 && (CanSacrificeToTrap || warriorFaith >= TrapProtection.Cost) &&
                 (occupation != HeroOccupation.Minister || trapDamage >= warriorHealth));
-            trapProtect.GetComponentInChildren<TMP_Text>(true).text = CanSacrificeToTrap ? "Sacrifice a random backpack item" : $"{TrapProtection.Name} · {TrapProtection.Cost} Faith";
+            trapProtect.GetComponentInChildren<TMP_Text>(true).text = CanSacrificeToTrap ? "Sacrifice a random backpack item" : $"{TrapProtection.Name} Â· {TrapProtection.Cost} Faith";
             trapTakeHit.gameObject.SetActive(true);
             trapTakeHit.GetComponentInChildren<TMP_Text>(true).text = trapDamage > 0 ? "Take the hit" : "Continue";
             trapHedge.gameObject.SetActive(takeHedge && trapDamage > 0);

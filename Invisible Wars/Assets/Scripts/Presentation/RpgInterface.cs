@@ -152,12 +152,13 @@ namespace InvisibleWars
 
             if (battle.ShakenQuestions > 0) Add("Shaken", $"{battle.ShakenQuestions} questions left");
             if (battle.Burning) Add("Burning", $"Douse: {DifficultyName(battle.BurningTier)}+");
-            if (battle.Poisoned) Add("Poisoned", "+1 damage on a miss");
+            if (battle.Poisoned) Add("Poisoned", $"+{battle.PoisonDamage} damage on a miss");
             if (run.PitchMarked) Add("Pitch Mark", "+1 damage on next fire hit");
             if (battle.LockedFaithAbility != null) Add(battle.LockedFaithAbility + " locked", "1 question");
             if (battle.FaithSkillsDisabled) Add("Faith skills stunned", QuestionsLeft(battle.FaithLockTurns));
             if (battle.ItemsDisabled) Add("Items stunned", QuestionsLeft(battle.ItemLockTurns));
-            if (battle.ScanActive) Add("Scan active", $"{battle.ScanPrepaid} prepaid, no Faith gains");
+            if (battle.BlessedAttacks) Add("Blessed attacks", "+1 damage · pierces spirit resistance");
+            if (battle.ScanActive) Add("Scan active", $"{battle.ScanPrepaid} prepaid · −{battle.ScanRequirement} max Faith");
             if (battle.QuestionEffect != FearSpecial.None)
                 Add(FearSpecials.Name(battle.QuestionEffect), battle.TimerPenalty > 0
                     ? $"-{battle.TimerPenalty}s, 1 question" : "1 question");

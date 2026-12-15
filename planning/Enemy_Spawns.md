@@ -85,3 +85,46 @@ The trial saves about one question per ordinary interruption. The lieutenant cos
 A seeded level 6 Prodigal Son run freed Moses, collected all four segments and defeated the Nebo boss. It took 26 completed circuit rolls before the final ascent. The hero fought 20 encounters including the boss, answered four combat questions against the Tablet Keeper, reached the Twin Captors with 17 Faith and answered 11 questions against the final boss.
 
 The automated driver chose shortcuts at about one fork in three and used Hard answers, missing every sixteenth combat question. It used Team Up on affordable openings and Triple Team Up against the lieutenant, captors and boss when it had at least 9 Faith. It used the live board movement, collisions and combat rules, skipped reward selection, and submitted combat outcomes directly. The longest gap between fights was 14 hero steps, from road space 34 through the Broken Tablets side to space 8 near the Struck Rock. That stretch is a candidate for an unaided player's visual review.
+
+## Traveling idol on Abraham’s board
+
+The chapter seed gives Abraham one 15% chance. When World Fear reaches 4, an eligible patrol ahead of the hero stays in place and spends 1 World Fear on each of four active patrol turns. The builder must have at least five living allies reachable by road. Frozen patrol turns and a lack of Fear pause construction. Defeating the builder ends the attempt for that board.
+
+When the idol is raised, the bronze ram appears at the center of the board with a toll. The normal hymn gives way to *Bearer’s Lament*, and the landscape turns cold and hazy. A small translucent ram shows the bearer’s next square. It can follow roads in either direction and seeks the nearest unvisited ally. Each distinct ally it reaches grants 1 World Fear. An encounter with the hero stops movement. Defeating the bearer restores the usual board atmosphere and ends further gains. An altar continues to protect against environmental Fear independently.
+
+The proposed later-board odds rise five percentage points per chapter to a ceiling of 30%. Only Abraham is enabled for this playtest.
+
+### Grove encounter on Abraham’s board
+
+The board marker depicts an open-air limestone high place with a hewn wooden pole and a low rough-stone altar. The spirit is a fictional wingless guardian with a bronze mask, violet eyes and hooked claws. Its editable Blender model and dedicated swing, hit and fall poses are in [GroveSpirit.blend](../art/blender/GroveSpirit.blend).
+
+1. When construction finishes, promote the patroller who built the idol to lieutenant and show them marching with the bronze idol. The fallen angel takes flight and vanishes into the sky as the grove rises out of the boss pad. Mark that hex as the forward destination.
+2. When the hero reaches the grove, stop movement and show the idol on the bearer, even if the camera must briefly cut away. A bolt travels from the idol into the sky. A second bolt descends into the grove, and the idol reappears beside the hero. Switch from the bearer’s march to boss encounter music as the demonic lieutenant appears. For reduced motion, use a steady glow and dissolve.
+3. Grove victory destroys the idol and grove and ends further idol Fear gains. Refill the hero’s Faith bar, visibly and once. The fallen angel flies down, circles the clearing, lands on the occupied boss pad and starts the real boss fight automatically. Only the real boss awards chapter completion.
+
+| Attacker | Damage against the grove spirit |
+| --- | --- |
+| Ordinary melee | Half damage, rounded up. A 5-damage strike deals 3. |
+| Minister | Attacks using the Word of God deal full damage. |
+| Knight | Sword of Truth deals full damage. Ordinary sword attacks follow the melee rule. |
+| Scholar | An active Scan Weakness restores full damage for as long as the scan lasts. |
+| Archaeologist | Either rank of active Fieldcraft restores full damage. The Improvised Weapon throw deals 3 Blessed damage. Apply ordinary melee resistance separately to the follow-up unless Fieldcraft or Blessed attacks is active. |
+| Prodigal Son | Full damage requires a blessing. Include his allies and team attacks in the same rule. A possible Chosen Warrior skill is deferred. |
+
+For Fieldcraft, animate stones stacking directly in front of the Archaeologist. Build to knee height for ordinary Fieldcraft and waist height for Improved Fieldcraft. When the defensive effect triggers, the rocks burst outward and disappear. Fieldcraft currently stays armed after a block. Suggested presentation is to reform the stones after the impact if the ability is still active and clear them when it ends. This combat altar has no board-altar recovery or World Fear effect.
+
+#### Blessed attacks and Holy Oil
+
+Blessed attacks add +1 damage in combat and bypass the grove spirit’s melee resistance. Keep one visible status for the encounter. Suggested tuning applies the bonus once per resolved attack, including a combined Team Up. Guidance remains a possible level-5 prayer costing 10 Faith to grant this same status. The Minister’s existing Blessed skill grants temporary HP. Use “Blessed attacks” for the offensive status in the interface. The separate Blessed weapon equipment trait remains under review.
+
+| Item or skill | Planned behavior |
+| --- | --- |
+| Holy Oil | Ordinary encounter consumable for all classes. One dose grants Blessed attacks for the current fight. Costs zero Faith and appears in the common enemy drop pool. Artwork is in [HolyOil.png](../Invisible%20Wars/Assets/Content/Resources/PrototypeArt/HolyOil.png). |
+| Elisha’s Pot of Oil | Encounter only. A single use restores Faith to the current usable maximum and grants Blessed attacks for the rest of that encounter. Allow activation whenever either benefit applies. |
+| Make Holy Water | Innate Minister passive from level 1. Show a separate Convert button beside the Widow’s Cruse of Oil and Waterpot of Cana in the pouch. The player chooses which ingredient to spend. Convert one into one Holy Oil. On the map spend 4 Faith and advance one normal board round, including normal patrol movement. In an encounter spend 8 Faith. Place the output in the pouch for explicit use. Check room for the result before charging Faith or taking the ingredient. Exclude a Cruse already sustaining a board effect. |
+
+**Early interception.** Defeating the lieutenant bearer ends the idol threat immediately. Remove the idol and grove, stop further idol Fear gains and play the fallen angel’s return flight and landing at the boss pad. The player can continue forward to that pad. If the bearer remains out of reach, the grove route still summons the idol, and grove victory immediately starts the angel fight on the occupied pad. Retain World Fear already earned. Grove victory refills Faith after encounter cleanup. Early bearer victory preserves the hero’s current Faith. Combat conversion costs 8 Faith and leaves the attack opportunity available. Both routes have passed Unity play-mode verification.
+
+**First balance test.** Test the early Abraham encounter with a Prodigal Son below level 5, ordinary equipment and no blessing. Tune the lieutenant so this is a viable fight with a few extra correct answers. Round damage once per combined attack so splitting a team animation into several small hits cannot bypass resistance. Show the outcome in combat feedback, for example “Spirit resisted · 5 → 3” or “Scan Weakness · full damage.”
+
+**Required forward-only playtest.** Reproduce the reported case where the hero has already passed the bearer when the idol rises. From that position, following the ordinary forward route must lead to the grove on the boss hex. The spirit fight must open even if the hero never meets the bearer again. Arrival recalls the distant idol. Grove victory must refill Faith and start the returning boss fight on the same hex without another roll or button press. In the idol announcement, mark the grove and say “Confront the spirit at the grove ahead.” Offer interception only as an opportunity if the bearer crosses the hero’s path.

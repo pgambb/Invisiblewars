@@ -24,7 +24,8 @@ namespace InvisibleWars
         private TMP_Text rewardDetails;
         private Button rewardContinue;
         private Button equipWeapon;
-        private Button equipArmor;
+        private Button keepForInn;
+        private GearPiece foundGear;
         private Action<string> rewardNext;
         private Action acknowledgeReward;
         private GameObject creditsPanel;
@@ -86,26 +87,32 @@ namespace InvisibleWars
             rewardHeadline.fontStyle = FontStyles.Bold;
             rewardHeadline.fontSizeMax = 36;
             rewardDetails = AddText("Reward details", panel, new Vector2(0.06f, 0.29f), new Vector2(0.94f, 0.71f));
-            equipWeapon = AddButton("Upgrade weapon", panel, 0.05f, 0.48f, () => ApplyUpgrade(true), 0.17f, 0.28f);
-            equipArmor = AddButton("Upgrade armor", panel, 0.52f, 0.95f, () => ApplyUpgrade(false), 0.17f, 0.28f);
+            equipWeapon = AddButton("Equip", panel, .05f, .48f, () => AcceptGear(true), .17f, .28f);
+            keepForInn = AddButton("Take to inn", panel, .52f, .95f, () => AcceptGear(false), .17f, .28f);
             rewardContinue = AddButton("Continue", panel, 0.30f, 0.70f, ContinueReward, 0.035f, 0.145f);
             rewardPanel.SetActive(false);
         }
 
         private bool TryOfferUpgrade(int chance, Action<string> next)
         {
-            if (!gear.CanUpgrade(run.HeroLevel) || Random.Range(0, 100) >= chance)
-                return false;
-
+            if (Random.Range(0, 100) >= chance) return false;
+            int level = run.HeroLevel;
+            bool weapon = Random.Range(0, 2) == 0;
+            int ceiling = weapon ? (level >= 15 ? 4 : level >= 10 ? 3 : level >= 5 ? 2 : 1)
+                : (level >= 10 ? 4 : level >= 6 ? 3 : level >= 3 ? 2 : 1);
+            foundGear = new GearPiece { weapon = weapon, rank = Random.Range(1, ceiling + 1) };
+            if (!weapon && Random.Range(0, 2) == 0)
+                foundGear.resistance = Random.Range(0, 2) == 0 ? ChestResistance.Burn : ChestResistance.Poison;
+            var worn = gear.Worn(weapon);
+            if (worn.Equals(foundGear)) return false;
             rewardNext = next;
-            acknowledgeReward = () => next("You left the gear upgrade behind.");
-            equipWeapon.GetComponentInChildren<TMP_Text>(true).text =
-                $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon + 1}";
-            equipArmor.GetComponentInChildren<TMP_Text>(true).text =
-                $"{HeroOccupations.ArmorName(occupation)} +{gear.Armor + 1}";
-            int activation = TriviaBattle.UpgradeChance(run.HeroLevel, warriorFaith);
-            ShowReward("Gear upgrade found", $"+1 upgrade · Choose weapon or armor\n" +
-                $"{activation}% activation chance with your current level and Faith.", true);
+            acknowledgeReward = () => next("You passed up the equipment.");
+            bool saveOld = !gear.Storage.carrying && worn.rank > 0;
+            string outcome = saveOld ? "Equip sends your old piece to the inn parcel." :
+                "Equip replaces your current piece. The old piece is left behind.";
+            if (gear.Storage.carrying) outcome += " Your inn parcel is full.";
+            keepForInn.interactable = !gear.Storage.carrying;
+            ShowReward("Equipment found", $"Found: {foundGear.Label(occupation)}\nWearing: {worn.Label(occupation)}\n{outcome}", true);
             return true;
         }
 
@@ -127,17 +134,18 @@ namespace InvisibleWars
         private void ShowItemReward(Treasure item, string source, Action<string> next = null)
         {
             next ??= ResumeBoard;
-            acknowledgeReward = () => OfferLoot(item, source, next);
+            acknowledgeReward = () => OfferLoot(item, source, next, announced: true);
             ShowReward("Item found", TreasureInventory.Name(item) + "\n" + source, false);
         }
 
         private void ShowReward(string heading, string details, bool upgrade)
         {
+            SignalDiscovery();
             boardPanel.SetActive(false);
             rewardHeadline.text = heading;
             rewardDetails.text = $"{details}\n\n{PouchLabel}";
             equipWeapon.gameObject.SetActive(upgrade);
-            equipArmor.gameObject.SetActive(upgrade);
+            keepForInn.gameObject.SetActive(upgrade);
             rewardContinue.GetComponentInChildren<TMP_Text>(true).text = upgrade ? "Pass" : "Continue";
             StartCoroutine(BurstReward(upgrade ? equipWeapon : rewardContinue));
         }
@@ -169,16 +177,26 @@ namespace InvisibleWars
             EventSystem.current?.SetSelectedGameObject(focus.gameObject);
         }
 
-        private void ApplyUpgrade(bool weapon)
+        private void AcceptGear(bool equip)
         {
-            if (!rewardPanel.activeSelf || rewardNext == null || !gear.CanUpgrade(run.HeroLevel))
-                return;
-            gear = gear.Upgrade(weapon, run.HeroLevel);
-            if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            if (MenuIsOpen || !rewardPanel.activeSelf || rewardNext == null) return;
+            var storage = gear.Storage;
+            var worn = gear.Worn(foundGear.weapon);
+            if (!equip && storage.carrying) return;
+            if (!equip || !storage.carrying && worn.rank > 0)
+            {
+                storage.parcel = equip ? worn : foundGear;
+                storage.carrying = true;
+                gear = gear.WithStorage(storage);
+            }
+            if (equip)
+            {
+                gear = gear.Equip(foundGear);
+                if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            }
             var next = rewardNext;
             CloseReward();
-            string name = weapon ? HeroOccupations.WeaponName(occupation) : HeroOccupations.ArmorName(occupation);
-            next($"{name} upgraded to +{(weapon ? gear.Weapon : gear.Armor)}.");
+            next((equip ? "Equipped " : "Packed for the inn: ") + foundGear.Label(occupation) + ".");
         }
 
         private void ContinueReward()
@@ -225,7 +243,7 @@ namespace InvisibleWars
                 "Restoration, from The Southern Harmony (1835)\n" +
                 "<b>Nearer, My God, to Thee</b>\nMusic by Lowell Mason\n\n" +
                 "Original game music\n<b>The First Gate</b>\nBoard Travel\nBattle Action\n" +
-                "Boss Assault\nBattle Victory\nBattle Defeat\n\n\n" +
+                "Bearer’s Lament (idol procession)\nBoss Assault\nBattle Victory\nBattle Defeat\n\n\n" +
                 "Built with Unity\n\n\nThank you for playing!";
             creditsText = text.rectTransform;
             creditsText.pivot = new Vector2(0.5f, 1f);

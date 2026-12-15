@@ -8,7 +8,7 @@ namespace InvisibleWars
     [Serializable]
     internal sealed class CampaignCheckpoint
     {
-        public const int CurrentVersion = 8;
+        public const int CurrentVersion = 9;
         public PrayerProgress prayer;
         public int version;
         public string id;
@@ -29,6 +29,7 @@ namespace InvisibleWars
         public string[] usedQuestions;
         public ItemStack[] inventory;
         public EquipmentLoadout knightLoadout;
+        public GearStorage gearStorage;
         public int weaponUpgrade;
         public int armorUpgrade;
         public int lastUpgradeLevel;
@@ -60,7 +61,7 @@ namespace InvisibleWars
                 (leadershipVictories != null && (Array.Exists(leadershipVictories, string.IsNullOrWhiteSpace) ||
                     new HashSet<string>(leadershipVictories).Count != leadershipVictories.Length)) ||
                 faith > HeroOccupations.MaxFaith(hero, heroLevel) + faithBlessing + (leadershipVictories?.Length ?? 0) ||
-                !new HeroGear(weaponUpgrade, armorUpgrade, lastUpgradeLevel).IsValid(heroLevel) || !lootProgress.IsValid ||
+                !new HeroGear(weaponUpgrade, armorUpgrade, lastUpgradeLevel, knightLoadout, gearStorage).IsValid(heroLevel) || !lootProgress.IsValid ||
                 inventory == null || inventory.Length > 12 || usedQuestions == null ||
                 Array.Exists(usedQuestions, string.IsNullOrWhiteSpace))
                 return false;

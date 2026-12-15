@@ -27,6 +27,32 @@ namespace InvisibleWars
             ShakenQuestions--;
         }
 
+        internal ChestResistance Resistance { get; set; }
+        internal int BurnStrength { get; set; } = 1;
+        private int activeBurnDamage = 1;
+        internal bool HasEmberMantle { get; set; }
+        private int mantleQuestions;
+        internal bool MantleHot => HasEmberMantle && mantleQuestions % 2 == 0;
+        internal bool LastMantleIgnited { get; private set; }
+
+        private void ResolveEmberMantle(bool contact, bool alreadyBurning)
+        {
+            LastMantleIgnited = false;
+            if (!HasEmberMantle) return;
+            if (MantleHot && contact && EnemyHealth > 0 && WarriorHealth > 0 && !alreadyBurning &&
+                !Burning && !RejectStatus && RandomIndex?.Invoke(100) < 25)
+            {
+                Burning = LastMantleIgnited = true;
+                BurningTier = QuestionDifficulty.Hard;
+                activeBurnDamage = 1;
+            }
+            mantleQuestions++;
+        }
+        private int poisonStrength = 1;
+        internal int PoisonDamage => Poisoned ? poisonStrength - (Resistance == ChestResistance.Poison ? 1 : 0) : 0;
+        internal int LastBurnResisted { get; private set; }
+        internal int LastPoisonResisted { get; private set; }
+
         public bool Burning { get; private set; }
         public QuestionDifficulty BurningTier { get; private set; }
         public string LockedFaithAbility { get; private set; }
@@ -175,14 +201,25 @@ namespace InvisibleWars
                     if (!RejectStatus) ShakenQuestions = 4;
                     break;
                 case FearSpecial.EmberBrand:
-                    if (!RejectStatus) Burning = true;
-                    BurningTier = FearSpecials.RequiredTier(move);
+                    if (!RejectStatus)
+                    {
+                        Burning = true;
+                        activeBurnDamage = BurnStrength;
+                        BurningTier = FearSpecials.RequiredTier(move);
+                    }
                     break;
                 case FearSpecial.FalseTestimony when IsBoss:
                     if (!RejectStatus) queuedFaithLock = faithTarget;
                     LastFaithLock = queuedFaithLock;
                     break;
-                case FearSpecial.VenomArrow: if (!RejectStatus) Poisoned = true; break;
+                case FearSpecial.VenomArrow:
+                case FearSpecial.VenomThorns:
+                    if (!RejectStatus)
+                    {
+                        Poisoned = true;
+                        poisonStrength = move == FearSpecial.VenomThorns ? 2 : 1;
+                    }
+                    break;
                 case FearSpecial.PitchMark: if (!RejectStatus) run.PitchMarked = true; break;
                 case FearSpecial.RallySaboteurs: run.RallySaboteurs(); break;
                 default: if (!RejectStatus) QuestionEffect = move; break;
@@ -219,7 +256,8 @@ namespace InvisibleWars
             if (queuedBurnDamage && WarriorHealth > 0 && EnemyHealth > 0)
             {
                 int healthBeforeBurn = WarriorHealth;
-                TakeDamage(1, ongoing: true);
+                LastBurnResisted = Resistance == ChestResistance.Burn ? 1 : 0;
+                TakeDamage(activeBurnDamage - LastBurnResisted, ongoing: true);
                 LastBurnDamage = healthBeforeBurn - WarriorHealth;
             }
             queuedBurnDamage = false;

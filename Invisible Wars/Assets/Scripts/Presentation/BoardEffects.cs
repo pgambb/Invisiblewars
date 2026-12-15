@@ -124,6 +124,11 @@ namespace InvisibleWars
             if (boardStatusText == null)
                 return;
             string status = ActiveBoardEffect;
+            if (run?.Idol?.Bearer is BoardEncounter bearer && !bearer.Defeated)
+                status += (status.Length > 0 ? "\n" : "") + (run.Idol.Standing
+                    ? $"Idol bearer · {run.Idol.Visits} allies visited"
+                    : $"Idol under construction · {run.Idol.Days}/4 days");
+            if (idolDefeatNotice > Time.unscaledTime) status += "\nThe idol has fallen.";
             if (run?.AltarStanding == true) status += "\nAltar standing · +4 Faith per square · World Fear effects suspended";
             if (altarLossNoticeUntil > Time.unscaledTime) status += "\nA patrol knocked down your altar.";
             if (boardPoison) status += (status.Length > 0 ? "\n" : "") + "Poisoned";
@@ -234,12 +239,14 @@ namespace InvisibleWars
             {
                 if (boardEffects.Bane == BoardBane.PoisonCloud && !(chapter == BoardChapter.Moses && seaSequence))
                 {
-                    ShowDamageCue(Mathf.Min(1, warriorHealth), onBoard: true);
-                    warriorHealth = Mathf.Max(0, warriorHealth - 1);
+                    int poisonDamage = gear.Storage.chestResistance == ChestResistance.Poison ? 0 : 1;
+                    if (poisonDamage > 0) ShowDamageCue(poisonDamage, onBoard: true);
+                    warriorHealth = Mathf.Max(0, warriorHealth - poisonDamage);
                     if (!robeActive) boardPoison = true;
-                    run.RecordWarriorDamage(1);
+                    run.RecordWarriorDamage(poisonDamage);
                     boardCue = .6f;
-                    message.text = "Poison Cloud · −1 HP and Poisoned";
+                    message.text = poisonDamage == 0 ? "Poison Cloud: coat resisted 1 damage." : "Poison Cloud: lost 1 HP.";
+                    if (boardPoison) message.text += " Poisoned.";
                 }
                 if (boardEffects.Bane == BoardBane.Doubt)
                 {
@@ -322,7 +329,7 @@ namespace InvisibleWars
                 Treasure.ProvisionBasket => !treasures.Expanded,
                 Treasure.JonathanRobe => robeActive || warriorFaith >= 6,
                 Treasure.HearthCake or Treasure.RavensBread => warriorHealth < HeroMaxHealth,
-                Treasure.ElijahWater or Treasure.ElishaOil or Treasure.CanaWaterpot => warriorFaith < BoardMaxFaith,
+                Treasure.ElijahWater or Treasure.CanaWaterpot => warriorFaith < BoardMaxFaith,
                 Treasure.FiveLoaves or Treasure.HemToken => warriorHealth < HeroMaxHealth || warriorFaith < BoardMaxFaith,
                 Treasure.AlabasterBox => boardEffects.Bane != BoardBane.None || boardPoison || run.PitchMarked,
                 Treasure.PrayerCloth or Treasure.BrassSerpent => warriorFaith >= 4 && (boardPoison || run.PitchMarked),
@@ -389,7 +396,6 @@ namespace InvisibleWars
                 case Treasure.HearthCake:
                 case Treasure.ElijahWater:
                 case Treasure.RavensBread:
-                case Treasure.ElishaOil:
                 case Treasure.FiveLoaves:
                 case Treasure.CanaWaterpot:
                 case Treasure.HemToken:
@@ -478,9 +484,9 @@ namespace InvisibleWars
                 int previous = battle.WarriorHealth;
                 battle.ReceiveTreasureHealing(roll);
                 treasures.TryConsume(item);
-                pouchPanel.SetActive(false);
                 int healed = battle.WarriorHealth - previous;
-                ShowBattleTurn($"Alabaster Box cleared {cleared} harmful effects. +{healed} HP.");
+                UpdateBattleVitals();
+                RefreshUsedPouch($"Alabaster Box cleared {cleared} harmful effects. +{healed} HP.");
                 PlayItemRecovery(healed, 0, inBattle: true);
             });
             return true;
@@ -510,8 +516,8 @@ namespace InvisibleWars
             {
                 battle.NoteStatusCured();
                 battle.SpendTreasureFaith(4);
-                pouchPanel.SetActive(false);
-                ShowBattleTurn($"Prayer Cloth removed {condition.Name}.");
+                UpdateBattleVitals();
+                RefreshUsedPouch($"Prayer Cloth removed {condition.Name}.");
             }
             else
             {
@@ -536,7 +542,8 @@ namespace InvisibleWars
 
         private void ReportBoardEffect(string text)
         {
-            ClosePouch();
+            if (pouchPanel.activeSelf) RefreshUsedPouch(text);
+            else ClosePouch();
             message.text = text;
             RefreshBoardEffects();
         }
@@ -568,7 +575,7 @@ namespace InvisibleWars
             {
                 Treasure.ElijahWater => roll,
                 Treasure.CakeAndWater => 2,
-                Treasure.ElishaOil or Treasure.HemToken => BoardMaxFaith,
+                Treasure.HemToken => BoardMaxFaith,
                 Treasure.CanaWaterpot => (BoardMaxFaith + 1) / 2,
                 Treasure.FiveLoaves => 1,
                 _ => 0

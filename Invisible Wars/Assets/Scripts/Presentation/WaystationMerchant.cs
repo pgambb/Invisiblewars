@@ -22,6 +22,124 @@ namespace InvisibleWars
         private List<Treasure> merchantStock;
         private readonly List<Treasure> merchantHeld = new List<Treasure>();
 
+        private const int VaultRent = 2;
+        private GameObject gearVault;
+        private Button vaultDoor, vaultDeposit, vaultBack, retireParcel;
+        private bool confirmRetire;
+        private readonly Button[] vaultExchanges = new Button[6];
+        private TMP_Text vaultInfo;
+        private readonly Button[] vaultSlots = new Button[6];
+        private bool VaultRented => gear.Storage.rentalChapter == (int)chapter + 1;
+
+        private void CreateGearVault(Transform screen, RectTransform inn)
+        {
+            vaultDoor = AddButton("Gear vault", inn, .76f, .97f, OpenGearVault, .70f, .95f);
+            var panel = AddPanel("Inn gear vault", screen, new Vector2(.22f,.11f), new Vector2(.78f,.89f));
+            RpgUi.Frame(panel, RpgUi.Gold);
+            gearVault = panel.gameObject;
+            vaultInfo = AddText("Vault summary", panel, new Vector2(.06f,.76f), new Vector2(.94f,.97f));
+            for (int i = 0; i < vaultSlots.Length; i++)
+            {
+                int index = i;
+                float top = .74f - .081f * i;
+                vaultSlots[i] = AddButton("Equip stored piece", panel, .08f, .68f, () => EquipFromVault(index), top-.07f, top);
+                vaultExchanges[i] = AddButton("Swap parcel", panel, .70f, .94f, () => ExchangeParcel(index), top-.07f, top);
+            }
+            retireParcel = AddButton("Leave parcel", panel, .06f,.41f, () => {
+                var storage = gear.Storage;
+                if (MenuIsOpen || !gearVault.activeSelf || !storage.carrying) return;
+                if (confirmRetire) { storage.carrying = false; gear = gear.WithStorage(storage); }
+                confirmRetire = !confirmRetire && storage.carrying;
+                RefreshVault();
+            }, .207f,.274f);
+            vaultDeposit = AddButton("Deposit parcel", panel, .06f,.67f, UseVault, .07f,.19f);
+            vaultBack = AddButton("Back",panel,.70f,.95f, () => {
+                gearVault.SetActive(false);
+                innPanel.SetActive(true);
+                EventSystem.current?.SetSelectedGameObject(vaultDoor.gameObject);
+            }, .07f,.19f);
+            gearVault.SetActive(false);
+        }
+
+        private void OpenGearVault()
+        {
+            if (MenuIsOpen || healingScroll || !innPanel.activeSelf) return;
+            innPanel.SetActive(false);
+            gearVault.SetActive(true);
+            confirmRetire = false;
+            RefreshVault();
+            EventSystem.current?.SetSelectedGameObject(vaultBack.gameObject);
+        }
+
+        private void RefreshVault()
+        {
+            var storage = gear.Storage;
+            int count = storage.vault?.Length ?? 0;
+            retireParcel.gameObject.SetActive(storage.carrying);
+            retireParcel.GetComponentInChildren<TMP_Text>().text = confirmRetire ? "Confirm discard" : "Discard parcel";
+            vaultInfo.text = $"Inn gear vault  {count}/{vaultSlots.Length}  |  {campaignLoot.Silver} silver\n" +
+                (storage.carrying ? "Parcel: " + storage.parcel.Label(occupation) : "Your parcel is empty.");
+            vaultDeposit.GetComponentInChildren<TMP_Text>().text = VaultRented ? "Deposit parcel" : $"Rent for this board ({VaultRent} silver)";
+            vaultDeposit.interactable = VaultRented ? storage.carrying && count < vaultSlots.Length : campaignLoot.Silver >= VaultRent;
+            for (int i = 0; i < vaultSlots.Length; i++)
+            {
+                var button = vaultSlots[i];
+                button.gameObject.SetActive(i < count);
+                vaultExchanges[i].gameObject.SetActive(storage.carrying && i < count && VaultRented);
+                if (i >= count) continue;
+                button.GetComponentInChildren<TMP_Text>().text = "Equip " + storage.vault[i].Label(occupation);
+                button.interactable = VaultRented;
+            }
+        }
+
+        private void UseVault()
+        {
+            if (MenuIsOpen || !gearVault.activeSelf) return;
+            var storage = gear.Storage;
+            if (!VaultRented)
+            {
+                if (!campaignLoot.TryPayVaultRent(VaultRent)) return;
+                storage.rentalChapter = (int)chapter + 1;
+            }
+            else
+            {
+                if (!storage.carrying || (storage.vault?.Length ?? 0) >= vaultSlots.Length) return;
+                var pieces = new List<GearPiece>(storage.vault ?? System.Array.Empty<GearPiece>()) { storage.parcel };
+                storage.vault = pieces.ToArray();
+                storage.carrying = false;
+            }
+            gear = gear.WithStorage(storage);
+            RefreshVault();
+        }
+
+        private void ExchangeParcel(int index)
+        {
+            var storage = gear.Storage;
+            if (MenuIsOpen || !gearVault.activeSelf || !VaultRented || !storage.carrying ||
+                storage.vault == null || index < 0 || index >= storage.vault.Length) return;
+            confirmRetire = false;
+            storage.vault = (GearPiece[])storage.vault.Clone();
+            (storage.parcel, storage.vault[index]) = (storage.vault[index], storage.parcel);
+            gear = gear.WithStorage(storage);
+            RefreshVault();
+        }
+
+        private void EquipFromVault(int index)
+        {
+            var storage = gear.Storage;
+            if (MenuIsOpen || !gearVault.activeSelf || !VaultRented || storage.vault == null ||
+                index < 0 || index >= storage.vault.Length) return;
+            var pieces = new List<GearPiece>(storage.vault);
+            var piece = pieces[index];
+            var old = gear.Worn(piece.weapon);
+            if (old.rank == 0) pieces.RemoveAt(index);
+            else pieces[index] = old;
+            storage.vault = pieces.ToArray();
+            gear = gear.WithStorage(storage).Equip(piece);
+            if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            RefreshVault();
+        }
+
         private bool HasWaystationMerchant => betweenBoards && NextChapter.HasValue && ((int)chapter + 1) % 2 == 0;
 
         private void CreateWaystationMerchant(Transform screen, RectTransform innControls)
@@ -139,7 +257,7 @@ namespace InvisibleWars
             merchantMessage.text = merchantStock.Count == 0 ? feedback + " The shelves are empty." : feedback;
             merchantHeld.Clear();
             foreach (var item in TreasureInventory.Pool)
-                if (treasures.Count(item) > 0)
+                if (item != Treasure.Fieldstone && treasures.Count(item) > 0)
                     merchantHeld.Add(item);
 
             if (merchantSelection is not Treasure selectedItem ||

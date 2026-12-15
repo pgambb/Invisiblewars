@@ -185,7 +185,7 @@ namespace InvisibleWars
         {
             FearSpecial.CheapShot => 3,
             FearSpecial.DirtyTricks => heroLevel,
-            FearSpecial.VenomArrow or FearSpecial.EmberBrand => QuestionDamage(tier),
+            FearSpecial.VenomArrow or FearSpecial.VenomThorns or FearSpecial.EmberBrand => QuestionDamage(tier),
             FearSpecial.FalseTestimony when capturedBoss => 1,
             FearSpecial.BorrowedFace => 0,
             _ => FearSpecials.StrikeAmount(capturedMove) + FearSpecials.GuardAmount(capturedMove)

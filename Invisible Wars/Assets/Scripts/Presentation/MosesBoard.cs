@@ -13,6 +13,7 @@ namespace InvisibleWars
         private ExodusSpectacle exodus;
         private Quiz mosesQuiz;
         private QuestionDeck crossingQuestions;
+        private TriviaBattle crossingEncounter;
         private int crossingAnswered, crossingCorrect, questionsHere, shoreCorrect, completedMosesMoves;
         private bool seaSequence, mosesMovePending, guidedShoreReview;
         private bool InMosesQuiz => mosesQuiz != Quiz.None;
@@ -37,6 +38,7 @@ namespace InvisibleWars
             seaSequence = mosesMovePending = guidedShoreReview = false;
             boardPath.SetSeaRoute(false);
             crossingQuestions = null;
+            crossingEncounter = null;
             exodus ??= gameObject.AddComponent<ExodusSpectacle>();
             exodus.Setup(spaces, () => MenuIsOpen, () => reduceStoryMotion);
             boardDefeatPanel.GetComponentInChildren<TMPro.TMP_Text>(true).text = "Your hero fell to the Poison Cloud.";
@@ -147,6 +149,7 @@ namespace InvisibleWars
             }
             if (destination == BoardSpace.Boss)
             {
+                crossingEncounter = null;
                 FinishMosesMove();
                 StartCoroutine(ResolveMosesFinale());
                 return true;
@@ -171,8 +174,15 @@ namespace InvisibleWars
             questionsHere = 0;
             boardPanel.SetActive(false);
             battleEnemyName = MosesQuestionTitle;
-            battle = new TriviaBattle(false, 100000, warriorHealth, warriorFaith, occupation);
             battleVitals.transform.parent.gameObject.SetActive(true);
+            if (kind == Quiz.Crossing && crossingEncounter != null)
+            {
+                battle = crossingEncounter;
+                battle.ResumeCrossingStop(warriorHealth, warriorFaith);
+                ShowBattleTurn();
+                return;
+            }
+            battle = new TriviaBattle(false, 100000, warriorHealth, warriorFaith, occupation);
             battle.Inventory = treasures;
             battle.RandomIndex = max => UnityEngine.Random.Range(0, max);
             battle.FaithPaid = RecordFaithPaid;
@@ -183,11 +193,13 @@ namespace InvisibleWars
             battle.ChosenGift = spiritGift;
             battle.MapFaithReservation = BoardFaithReservation;
             battle.ArmorUpgrade = gear.Armor;
+            battle.Resistance = gear.Storage.chestResistance;
             battle.WeaponUpgrade = gear.Weapon;
             battle.ConsumeImprovisedItem = item => treasures.TryConsume(item);
             battle.LethalTreasure = () => kind == Quiz.Volley && treasures.TryConsume(Treasure.ScarletCord);
             battle.StatusWard = robeActive;
             battle.UseJourneyRules(kind);
+            if (kind == Quiz.Crossing) crossingEncounter = battle;
             ShowBattleTurn();
         }
 

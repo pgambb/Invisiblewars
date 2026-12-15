@@ -265,6 +265,9 @@ namespace InvisibleWars
             var text = new StringBuilder();
             int level = run.HeroLevel;
             CharacterRow(text, "Standard attack · 0 Faith", "Choose a difficulty and answer the question. A hit deals the tier’s base damage.");
+            int stoneChance = AdvancedSkills.FieldstoneChance(occupation, firstAdvancedSkill, level);
+            if (stoneChance > 0)
+                CharacterRow(text, "Eye for Stone", $"Each Search has a {stoneChance}% chance to find a Fieldstone. Carry up to three.");
             var advanced = AdvancedSkills.For(occupation);
             foreach (var skill in new[] { advanced.First, advanced.Second })
             {
@@ -371,7 +374,7 @@ namespace InvisibleWars
                 text.AppendLine("Select a piece below to swap its appearance. Upgrade ranks determine combat bonuses.");
             CharacterRow(text, $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon}",
                 gear.Weapon > 0 ? $"+{gear.Weapon} damage when the weapon upgrade triggers." : "Base weapon.");
-            CharacterRow(text, $"{HeroOccupations.ArmorName(occupation)} +{gear.Armor}",
+            CharacterRow(text, gear.Worn(false).Label(occupation),
                 gear.Armor > 0 ? $"Blocks up to {gear.Armor} HP when the armor upgrade triggers." : "Base armor.");
             if (occupation == HeroOccupation.FutureWarrior)
                 CharacterRow(text, "Shield", $"Shield of Faith · {HeroOccupations.Defense(occupation, run.HeroLevel).Description}.");

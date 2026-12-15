@@ -27,6 +27,8 @@ namespace InvisibleWars
         private Texture2D callSignal;
         public Vector2 HeroScreenPosition => RectTransformUtility.WorldToScreenPoint(
             hero.canvas.worldCamera, hero.rectTransform.TransformPoint(hero.rectTransform.rect.center));
+        internal Vector2 DiscoveryPosition => RectTransformUtility.WorldToScreenPoint(hero.canvas.worldCamera,
+            hero.rectTransform.TransformPoint(new Vector2(hero.rectTransform.rect.center.x, hero.rectTransform.rect.yMax)));
         internal Vector3 DamageCuePosition(bool forEnemy)
         {
             var portrait = forEnemy ? enemy.rectTransform : hero.rectTransform;
@@ -35,7 +37,14 @@ namespace InvisibleWars
         private RawImage enemy;
         private RawImage mosesLedge;
         private RawImage heroAura;
-        private RawImage enemyAura;
+        private RawImage enemyAura, mantleAura;
+
+        internal void SetEmberMantle(bool hot)
+        {
+            if (mantleAura == null) return;
+            mantleAura.gameObject.SetActive(hot && auraMaterial != null);
+            if (hot) mantleAura.texture = enemy.texture;
+        }
         private float fearCueTime;
         private RawImage departingSpirit;
         private Texture2D freedVillager;
@@ -219,7 +228,7 @@ namespace InvisibleWars
         }
 
         public void Show(BoardSpace space, HeroOccupation occupation, BasicEnemy? enemyType,
-            BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string equipmentClip = null)
+            BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string equipmentClip = null, bool groveSpirit = false)
         {
             heroOccupation = occupation;
             opponent = enemyType;
@@ -263,7 +272,7 @@ namespace InvisibleWars
                 enemyFall = PrototypeArt.ReadFrames("Moses" + art + "Defeat", 5);
                 freedVillager = null;
             }
-            else if (enemyType is BasicEnemy regular)
+            else if (!groveSpirit && enemyType is BasicEnemy regular)
             {
                 string enemyPrefix = chapter == BoardChapter.Wilderness ? BoardPrototypeController.WildRunnerArt(regular) : BoardActors.EnemyArtPrefix(regular);
                 string freedPrefix = enemyPrefix;
@@ -285,7 +294,7 @@ namespace InvisibleWars
             }
             else
             {
-                string bossArt = angelTrial ? "Angel" : chapter is BoardChapter.Jacob or BoardChapter.Noah ? "Cinder"
+                string bossArt = groveSpirit ? "GroveSpirit" : angelTrial ? "Angel" : chapter is BoardChapter.Jacob or BoardChapter.Noah ? "Cinder"
                     : chapter is BoardChapter.Joseph or BoardChapter.Abraham ? "FalseWitness" : "Angel";
                 attackClip = bossArt + "Swing";
                 enemySwing = PrototypeArt.ReadFrames(attackClip, 6);
@@ -297,7 +306,7 @@ namespace InvisibleWars
             activeChapter = chapter;
             attackContact = CampaignAttackContact.Find(attackClip);
             enemyIsRanged = attackContact?.style == "bow" || (attackContact == null && enemyType == BasicEnemy.Bowman);
-            borrowedFace = chapter == BoardChapter.Abraham && !enemyType.HasValue
+            borrowedFace = !groveSpirit && chapter == BoardChapter.Abraham && !enemyType.HasValue
                 ? PrototypeArt.ReadTexture("BoardAbrahamDisguiseIdle") : null;
             borrowedFaceSwing = borrowedFace == null ? null : PrototypeArt.ReadFrames("BoardAbrahamDisguiseSwing", 4);
             var backdrop = chapter == BoardChapter.Wilderness ? Resources.Load<Texture2D>("Story/WildernessPursuit") : chapter == BoardChapter.Moses ? Resources.Load<Texture2D>("Story/MosesExodus") : chapter == BoardChapter.Jacob
@@ -327,6 +336,7 @@ namespace InvisibleWars
             enemy.rectTransform.localScale = Vector3.one * (scenicCards && !enemyType.HasValue ? 1.20f : 1f);
             SetTexture(hero, heroIdle);
             SetTexture(enemy, enemyIdle);
+            SetEmberMantle(false);
             hero.color = enemy.color = Color.white;
             backing.SetActive(true);
             cards.SetActive(true);
@@ -355,6 +365,7 @@ namespace InvisibleWars
         public void Hide()
         {
             ClearScanLock();
+            SetFieldAltar(0,true);
             tossedItem.gameObject.SetActive(false);
             attackJuice.CancelPresentation();
             striking = false;
@@ -381,6 +392,8 @@ namespace InvisibleWars
             if (shader != null)
                 auraMaterial = new Material(shader);
             heroAura = CreateAura("Hero Aura", hero);
+            mantleAura = CreateAura("Ember Mantle", enemy);
+            mantleAura.color = new Color(1f, .46f, .10f, .82f);
             enemyAura = CreateAura("Enemy Fear Aura", enemy);
 
             chargeSparks = new Image[8];
@@ -516,6 +529,7 @@ namespace InvisibleWars
             UpdateIdlePose();
             UpdateStatusArt();
             UpdateScanLock();
+            if (mantleAura != null && mantleAura.gameObject.activeSelf) mantleAura.texture = enemy.texture;
             if (enemyAura != null && enemyAura.gameObject.activeSelf)
             {
                 if (enemyAura.texture != enemy.texture)
@@ -690,6 +704,12 @@ namespace InvisibleWars
             FearSpecial special = FearSpecial.None, CombatTechnique technique = CombatTechnique.None, int multiplier = 1,
             bool allyResponds = false, bool reduced = false, int teamSize = 0, Treasure? improvisedItem = null)
         {
+            bool fieldBlock = !playerAttacks && technique is (CombatTechnique.Fieldcraft or CombatTechnique.ImprovedFieldcraft);
+            if (fieldBlock)
+            {
+                var impact = onImpact;
+                onImpact = () => { ScatterFieldAltar(); impact(); };
+            }
             striking = true;
             ResetIdlePose();
             guardStarted=-1f;
@@ -774,7 +794,7 @@ namespace InvisibleWars
             bool casting = playerAttacks && heroOccupation == HeroOccupation.Minister;
             bool ranged = !playerAttacks && enemyIsRanged;
 
-            bool hasHazard = !playerAttacks && special is (FearSpecial.CinderWave or FearSpecial.FirebrandCharge
+            bool hasHazard = !playerAttacks && special is (FearSpecial.CinderWave or FearSpecial.VenomThorns
                 or FearSpecial.FallingDebris or FearSpecial.CinderHaste or FearSpecial.PitchMark or FearSpecial.EmberBrand);
             bool fire = technique == CombatTechnique.CallFireDown;
             bool doubleStrike = technique == CombatTechnique.DoubleStrike;
@@ -894,7 +914,7 @@ namespace InvisibleWars
                 {
                     float effectProgress = fire || doubleStrike ? elapsed / swingSeconds
                         : Mathf.Clamp01((elapsed - impactTime + 0.08f) / 0.34f);
-                    AnimateTechnique(technique, defender.rectTransform, effectProgress, multiplier: multiplier);
+                    if (!fieldBlock) AnimateTechnique(technique, defender.rectTransform, effectProgress, multiplier: multiplier);
                 }
                 if (!playerAttacks && special is (FearSpecial.RangingShot or FearSpecial.CriticalShot))
                     RenderArcherShot(special, defender.rectTransform, elapsed, impactTime, reduced);
@@ -1004,7 +1024,7 @@ namespace InvisibleWars
             return special switch
             {
                 FearSpecial.EmberBrand or FearSpecial.FirebrandCharge or FearSpecial.CinderWave => new Color32(255, 116, 44, 255),
-                FearSpecial.VenomArrow => new Color32(145, 240, 66, 255),
+                FearSpecial.VenomArrow or FearSpecial.VenomThorns => new Color32(145, 240, 66, 255),
                 _ => new Color32(255, 224, 139, 255)
             };
         }
@@ -1016,6 +1036,7 @@ namespace InvisibleWars
             bool smoke = special == FearSpecial.CinderHaste;
             bool pitch = special == FearSpecial.PitchMark;
             bool wave = special == FearSpecial.CinderWave;
+            bool thorns = special == FearSpecial.VenomThorns;
             var root = (RectTransform)hazardPieces[0].transform.parent;
             root.gameObject.SetActive(true);
             Vector3 end = root.InverseTransformPoint(defender.position);
@@ -1030,6 +1051,15 @@ namespace InvisibleWars
                 var offset = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
                 float spread = Mathf.Lerp(15f, wave ? 68f : 42f, scatter);
                 piece.rectTransform.localPosition = Vector3.Lerp(start, end, travel) + offset * spread;
+                if (thorns)
+                {
+                    float rise = Mathf.SmoothStep(0f, 1f, travel);
+                    piece.rectTransform.localPosition = end + new Vector3(offset.x * 42f, -65f + rise * (40f + 12f * offset.y));
+                    piece.rectTransform.localRotation = Quaternion.Euler(0f, 0f, offset.x * 35f);
+                    piece.rectTransform.sizeDelta = new Vector2(4f, 30f * rise);
+                    piece.color = new Color(.41f,.67f,.20f, charge * (1f - scatter));
+                    continue;
+                }
                 piece.rectTransform.localRotation = Quaternion.Euler(0f, 0f, i * 31f + 110f * travel);
                 piece.rectTransform.sizeDelta = new Vector2(debris ? 23f : 15f, debris ? 6f : 10f) * (wave ? 1.35f : 1f);
                 Color tint = debris ? new Color(0.53f, 0.33f, 0.16f) : smoke ? new Color(0.39f, 0.32f, 0.35f)
@@ -1122,9 +1152,9 @@ namespace InvisibleWars
             fighter.gameObject.SetActive(false);
         }
 
-        private static string ImprovisedProp(Treasure item) => item switch
+        internal static string ImprovisedProp(Treasure item) => item switch
         {
-            Treasure.SmoothStone or Treasure.JordanStone => "Stone",
+            Treasure.Fieldstone or Treasure.SmoothStone or Treasure.JordanStone => "Stone",
             Treasure.LampOil or Treasure.ElishaOil or Treasure.ElijahWater or Treasure.OilAndWine => "Bottle",
             Treasure.CanaWaterpot or Treasure.MannaJar => "Jar",
             Treasure.HearthCake or Treasure.CakeAndWater or Treasure.RavensBread or Treasure.FiveLoaves => "Loaf",

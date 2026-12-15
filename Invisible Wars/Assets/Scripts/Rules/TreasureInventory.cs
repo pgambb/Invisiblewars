@@ -7,7 +7,7 @@ namespace InvisibleWars
         BronzeSerpent, JordanStone, OilAndWine, MannaJar, SmoothStone,
         HealingScroll, HedgeOfProtection, SafePassage, LampOil, TravelersCloak, CampingGear, Camouflage, CakeAndWater, ScribesBookmark, GideonsTrumpet, OliveLeaf, GideonsFleece, ProvisionBasket, AlabasterBox, FishCoin, FigPoultice, BoardManna, WidowOil, WidowMeal, BuddingRod, ElijahMantle, TravelersPrayerCloth,
         HearthCake, ElijahWater, RavensBread, ElishaOil, FiveLoaves, CanaWaterpot, HemToken,
-        PrayerCloth, BrassSerpent, PaulHandkerchief, SeamlessCoat, JosephCoat, ElijahGirdle, GoliathSword, PiercingSpear, ScarletCord, MosesRod, DavidSling, JerichoHorn, SamsonJawbone, AaronSerpentRod, JonathanRobe, FishingNet, RunningShoes, FloatingAxe, PaulApron
+        PrayerCloth, BrassSerpent, PaulHandkerchief, SeamlessCoat, JosephCoat, ElijahGirdle, GoliathSword, PiercingSpear, ScarletCord, MosesRod, DavidSling, JerichoHorn, SamsonJawbone, AaronSerpentRod, JonathanRobe, FishingNet, RunningShoes, FloatingAxe, PaulApron, HolyOil, Fieldstone
     }
 
     public sealed class TreasureInventory
@@ -19,6 +19,7 @@ namespace InvisibleWars
         public bool Expanded { get; private set; }
         internal Treasure? LastConsumed { get; set; }
         private int level = 1;
+        private HeroOccupation owner;
         public bool HasBackpack { get; private set; }
         private readonly bool[] packed = new bool[Pool.Length];
         public int PouchItems => (Expanded ? ExpandedMaxUnique : MaxUnique) + (level >= 4 ? 1 : 0);
@@ -29,13 +30,14 @@ namespace InvisibleWars
         public void Configure(int heroLevel, HeroOccupation hero)
         {
             level = heroLevel;
+            owner = hero;
             HasBackpack = level >= 6 && hero == HeroOccupation.BibleScholar;
         }
         private bool Room(Treasure item, bool backpack)
         {
             bool rare = IsTreasure(item);
             int capacity = backpack ? (HasBackpack ? (rare ? 1 : 2) : 0) : (rare ? PouchTreasures : PouchItems);
-            return Array.FindAll(Pool, x => Count(x) > 0 && InBackpack(x) == backpack && IsTreasure(x) == rare).Length < capacity;
+            return Array.FindAll(Pool, x => x != Treasure.Fieldstone && Count(x) > 0 && InBackpack(x) == backpack && IsTreasure(x) == rare).Length < capacity;
         }
         internal bool MoveStack(Treasure item, Treasure? swap = null)
         {
@@ -60,7 +62,7 @@ namespace InvisibleWars
             Array.Clear(packed,0,packed.Length);
             LastConsumed = null;
         }
-        public int ItemCount => UniqueCount - TreasureCount;
+        public int ItemCount => UniqueCount - TreasureCount - (Count(Treasure.Fieldstone) > 0 ? 1 : 0);
         public int TreasureCount => Array.FindAll(Pool, item => IsTreasure(item) && Count(item) > 0).Length;
         public static bool IsTreasure(Treasure item) => item is Treasure.GideonsTrumpet or Treasure.GideonsFleece
             or Treasure.ProvisionBasket or Treasure.AlabasterBox or Treasure.BoardManna or Treasure.WidowOil
@@ -88,6 +90,7 @@ namespace InvisibleWars
         {
             var inventory = new TreasureInventory { Expanded = Expanded, LastConsumed = LastConsumed };
             inventory.level = level;
+            inventory.owner = owner;
             inventory.HasBackpack = HasBackpack;
             Array.Copy(packed, inventory.packed, packed.Length);
             Array.Copy(counts, inventory.counts, counts.Length);
@@ -96,6 +99,12 @@ namespace InvisibleWars
 
         public bool TryAdd(Treasure item)
         {
+            if (item == Treasure.Fieldstone)
+            {
+                if (owner != HeroOccupation.Archaeologist || Count(item) >= StackLimit(item)) return false;
+                counts[(int)item]++;
+                return true;
+            }
             if (Count(item) >= StackLimit(item) ||
                 (Count(item) == 0 && !HasSlot(item)))
                 return false;
@@ -104,8 +113,28 @@ namespace InvisibleWars
             return true;
         }
 
+        internal bool CanMakeOil(Treasure ingredient) =>
+            ingredient is (Treasure.WidowOil or Treasure.CanaWaterpot) && Count(ingredient) > 0 &&
+            Count(Treasure.HolyOil) < StackLimit(Treasure.HolyOil) &&
+            (Count(Treasure.HolyOil) > 0 || HasSlot(Treasure.HolyOil) ||
+             ingredient == Treasure.CanaWaterpot && Count(ingredient) == 1);
+
+        internal bool MakeOil(Treasure ingredient)
+        {
+            if (!CanMakeOil(ingredient)) return false;
+            TryConsume(ingredient);
+            return TryAdd(Treasure.HolyOil);
+        }
+
         internal bool TryRestoreStack(Treasure item, int count, bool? backpack = null)
         {
+            if (item == Treasure.Fieldstone)
+            {
+                if (owner != HeroOccupation.Archaeologist || backpack == true || Count(item) != 0 ||
+                    count < 1 || count > StackLimit(item)) return false;
+                counts[(int)item] = count;
+                return true;
+            }
             if (count <= 0 || count > StackLimit(item) || Count(item) != 0 ||
                 !HasSlot(item))
                 return false;
@@ -127,6 +156,7 @@ namespace InvisibleWars
 
         public static int StackLimit(Treasure item) => item switch
         {
+            Treasure.Fieldstone => 3,
             Treasure.HedgeOfProtection => 4,
             Treasure.SafePassage or Treasure.CampingGear => 1,
             Treasure.HearthCake or Treasure.ElijahWater => 4,
@@ -136,7 +166,7 @@ namespace InvisibleWars
 
         public bool TryReplaceSet(Treasure oldItem, Treasure newItem)
         {
-            if (oldItem == newItem || Count(oldItem) == 0 || Count(newItem) != 0 || IsTreasure(oldItem) != IsTreasure(newItem))
+            if (oldItem == Treasure.Fieldstone || newItem == Treasure.Fieldstone || oldItem == newItem || Count(oldItem) == 0 || Count(newItem) != 0 || IsTreasure(oldItem) != IsTreasure(newItem))
                 return false;
             bool backpack = InBackpack(oldItem);
             counts[(int)oldItem] = 0;
@@ -164,6 +194,8 @@ namespace InvisibleWars
 
         public static string Name(Treasure item) => item switch
         {
+            Treasure.Fieldstone => "Fieldstone",
+            Treasure.HolyOil => "Holy Oil",
             Treasure.BronzeSerpent => "Bronze Serpent Token",
             Treasure.JordanStone => "Jordan Memorial Stone",
             Treasure.OilAndWine => "Samaritan’s Oil and Wine",
@@ -223,13 +255,13 @@ namespace InvisibleWars
 
         public static string UseLocation(Treasure item) => item switch
         {
-            Treasure.SmoothStone or Treasure.JordanStone or Treasure.TravelersCloak or Treasure.AlabasterBox or Treasure.PrayerCloth
+            Treasure.HedgeOfProtection or Treasure.SmoothStone or Treasure.JordanStone or Treasure.TravelersCloak or Treasure.AlabasterBox or Treasure.PrayerCloth
                 or Treasure.BrassSerpent or Treasure.PaulHandkerchief => "Map or battle",
             Treasure.SafePassage or Treasure.AaronSerpentRod or Treasure.FishingNet or Treasure.RunningShoes => "Before battle",
             Treasure.CampingGear or Treasure.Camouflage => "During a map rest",
             Treasure.FishCoin => "Inn only",
-            Treasure.BronzeSerpent or Treasure.OilAndWine or Treasure.MannaJar
-                or Treasure.HedgeOfProtection or Treasure.LampOil or Treasure.ScribesBookmark or Treasure.FigPoultice
+            Treasure.Fieldstone or Treasure.HolyOil or Treasure.ElishaOil or Treasure.BronzeSerpent or Treasure.OilAndWine or Treasure.MannaJar
+                or Treasure.LampOil or Treasure.ScribesBookmark or Treasure.FigPoultice
                 or Treasure.SeamlessCoat or Treasure.JosephCoat or Treasure.ElijahGirdle or Treasure.GoliathSword
                 or Treasure.PiercingSpear or Treasure.ScarletCord or Treasure.PaulApron => "Battle only",
             _ => "Map only"
@@ -237,13 +269,14 @@ namespace InvisibleWars
 
         public static string Description(Treasure item) => item switch
         {
+            Treasure.Fieldstone => "Ammunition for Improvised Weapon. Carry up to three outside pouch capacity.",
             Treasure.BronzeSerpent => "Cure Poisoned",
             Treasure.JordanStone => "Clear difficulty locks or automatically prevent one trail deception",
             Treasure.OilAndWine => "Recover 3 HP",
             Treasure.MannaJar => "Recover 2 Faith",
             Treasure.SmoothStone => "Use in combat for +2 damage on the next correct answer, or spend at an empty rest space to build an altar",
             Treasure.HealingScroll => "Before moving, answer one question at each difficulty. Each correct answer restores 1 HP",
-            Treasure.HedgeOfProtection => "Block 1 HP on your next miss",
+            Treasure.HedgeOfProtection => "Encounter: block 1 damage on your next miss. Map: after a failed patrol-trap question, choose Hedge on the damage prompt to spend one copy and block 1 damage. Once per trap.",
             Treasure.SafePassage => "Skip one regular encounter",
             Treasure.LampOil => "Add 3 seconds before or during a question",
             Treasure.CampingGear => "Adds 1 HP and 1 Faith to one successful rest per landing",
@@ -266,7 +299,8 @@ namespace InvisibleWars
             Treasure.HearthCake => "Restore 1d4 HP",
             Treasure.ElijahWater => "Restore 1d4 Faith",
             Treasure.RavensBread => "Restore 1d6 HP",
-            Treasure.ElishaOil => "Refill Faith",
+            Treasure.ElishaOil => "Refill Faith and bless attacks for this encounter. +1 damage per attack and full damage against the grove spirit",
+            Treasure.HolyOil => "Bless attacks for this encounter. +1 damage per attack and full damage against the grove spirit",
             Treasure.FiveLoaves => "Restore 1 HP and 1 Faith",
             Treasure.CanaWaterpot => "Restore half of maximum Faith",
             Treasure.HemToken => "Refill HP and Faith",

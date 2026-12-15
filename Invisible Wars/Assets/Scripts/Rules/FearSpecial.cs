@@ -11,7 +11,7 @@ namespace InvisibleWars
         DarkGuard, DreadCry, FallenBlade, VeilOfDoubt,
         FirebrandCharge, SplinteringBlow, CutTheSeconds, PitchMark, FallingDebris, RallySaboteurs,
         CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony, Pressure, DreadBlade, Renewal, EmberBrand, AshMantle,
-        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken
+        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken, VenomThorns
     }
 
     public static class FearSpecials
@@ -109,7 +109,7 @@ namespace InvisibleWars
             FearSpecial.None => 0,
             FearSpecial.FalseTestimony or FearSpecial.DreadBlade or FearSpecial.Renewal or
                 FearSpecial.CinderWave or FearSpecial.AccusingVoice => 4,
-            FearSpecial.EmberBrand => 5,
+            FearSpecial.EmberBrand or FearSpecial.VenomThorns => 5,
             FearSpecial.AshMantle or FearSpecial.BorrowedFace or FearSpecial.DreadCry or FearSpecial.Shaken => 3,
             FearSpecial.Pressure or FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems => 8,
             FearSpecial.ShieldParry or FearSpecial.RangingShot or FearSpecial.PinningShot or FearSpecial.FalseCounsel

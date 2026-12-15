@@ -81,6 +81,9 @@ namespace InvisibleWars
         public bool CanRest => IsFieldLanding && RestsLeft > 0;
         private bool IsFieldLanding => landedOnEmptyGround && CanRoll && Encounters.At(Position) == null;
         public BoardEncounters Encounters { get; }
+        internal TravelingIdol Idol { get; }
+        internal void GainIdolFear() => Fear++;
+        internal bool BearerAtHero => Idol?.Broken == false && Idol.Bearer is BoardEncounter bearer && !bearer.Defeated && bearer.Space == Position;
         public BoardChapter Chapter { get; }
         public bool Finished => Chapter == BoardChapter.Wilderness ? (int)Position == 45 : Position == BoardSpace.Boss;
         public bool CanRoll => !Finished && RemainingSteps == 0;
@@ -90,6 +93,8 @@ namespace InvisibleWars
         public BoardRun(int encounterSeed = 0, BoardChapter chapter = BoardChapter.Genesis, int startingScore = 0)
         {
             Chapter = chapter;
+            if (chapter == BoardChapter.Abraham && new Random(encounterSeed ^ 0x194FA).Next(100) < 15)
+                Idol = new TravelingIdol();
             Score = startingScore;
             Encounters = new BoardEncounters(encounterSeed, chapter);
         }
@@ -314,7 +319,13 @@ namespace InvisibleWars
                 if (!frozen) Encounters.MoveChariotsOnLoop(Position, target);
             }
             else if (!frozen)
+            {
+                bool traveling = Idol?.Standing == true;
+                Idol?.BuildDay(this);
+                Encounters.IdolBearer = Idol?.Broken == true ? null : Idol?.Bearer;
                 Encounters.AdvancePatrols(Position, trail, allowInterception, target);
+                Idol?.Travel(this, traveling);
+            }
             CheckAltarAfterPatrols();
         }
 

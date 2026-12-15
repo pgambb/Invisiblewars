@@ -29,6 +29,15 @@ namespace InvisibleWars
             Progress = progress;
         }
 
+        internal bool TryPayVaultRent(int rent)
+        {
+            if (rent <= 0 || Silver < rent) return false;
+            var progress = Progress;
+            progress.silver -= rent;
+            Progress = progress;
+            return true;
+        }
+
         public static int FightBase(HeroOccupation occupation) => occupation switch
         {
             HeroOccupation.Archaeologist => 20,
@@ -97,7 +106,7 @@ namespace InvisibleWars
         public bool TryBuy(Treasure item, TreasureInventory inventory)
         {
             int cost = BuyPrice(item);
-            if (Silver < cost || !inventory.TryAdd(item))
+            if (item == Treasure.Fieldstone || Silver < cost || !inventory.TryAdd(item))
                 return false;
             ChangeSilver(-cost);
             return true;
@@ -105,7 +114,7 @@ namespace InvisibleWars
 
         public bool TrySell(Treasure item, TreasureInventory inventory)
         {
-            if (!inventory.RemoveCopy(item, track: false))
+            if (item == Treasure.Fieldstone || !inventory.RemoveCopy(item, track: false))
                 return false;
             ChangeSilver(SellPrice(item));
             return true;
@@ -181,7 +190,7 @@ namespace InvisibleWars
         {
             Treasure.OilAndWine, Treasure.MannaJar, Treasure.SmoothStone, Treasure.HealingScroll,
             Treasure.HedgeOfProtection, Treasure.LampOil, Treasure.Camouflage, Treasure.CakeAndWater,
-            Treasure.ScribesBookmark, Treasure.RavensBread, Treasure.ElijahWater, Treasure.HearthCake
+            Treasure.ScribesBookmark, Treasure.RavensBread, Treasure.ElijahWater, Treasure.HearthCake, Treasure.HolyOil
         };
 
         private static readonly Treasure[] UncommonEnemyDrops =

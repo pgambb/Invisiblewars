@@ -203,7 +203,7 @@ namespace InvisibleWars
                     return;
                 }
                 var ability = new HeroAbility(AdvancedSkills.Name(skill), skill == AdvancedSkill.FaultLine ? 3 : 0,
-                    $"{AdvancedSkills.Description(skill)} {battle.AdvancedChance(skill)}% at its trigger.");
+                    skill == AdvancedSkill.ImprovisedWeapon ? AdvancedSkills.Description(skill) : $"{AdvancedSkills.Description(skill)} {battle.AdvancedChance(skill)}% at its trigger.");
                 bool hasTier = skill != AdvancedSkill.DrivingStrike || TierAvailable(QuestionDifficulty.Hard) || TierAvailable(QuestionDifficulty.VeryHard);
                 bool hasItem = skill != AdvancedSkill.ImprovisedWeapon ||
                     TreasureInventory.Pool.Any(item => treasures.Count(item) > 0 && AdvancedSkills.CanImprovise(item));
@@ -220,10 +220,12 @@ namespace InvisibleWars
             void PutScan()
             {
                 var ability = new HeroAbility("Scan Weakness", battle.ScanRequirement, AdvancedSkills.Description(AdvancedSkill.ScanWeakness));
-                string scanNote = battle.ScanActive ? $"{battle.ScanPrepaid} prepaid actions. Select to end the scan and resume Faith gains."
-                    : battle.ScanMatchup == ScanMatchup.Immune ? "This enemy is immune." : $"{battle.ScanChance}% current success chance.";
+                string scanNote = battle.ScanActive ? $"{battle.ScanPrepaid} prepaid actions. Maximum Faith reduced by {battle.ScanRequirement}. Select to end the scan."
+                    : battle.ScanMatchup == ScanMatchup.Immune ? "This enemy is immune." : battle.ScanUsed ? "Already activated this fight."
+                    : battle.CanScan ? "Weakness spotted. Activate now to mark the target."
+                    : $"{battle.ScanChance}% chance to spot a weakness before each question.";
                 PutCombatAbility(ability, "advanced-3", battle.CanScan, ActivateScanWeakness, 1,
-                    battle.ScanActive ? "Active" : null, scanNote,
+                    battle.ScanActive ? "Active" : battle.ScanUsed ? "Used" : battle.CanScan ? "Ready" : null, scanNote,
                     hardLock: battle.ScanMatchup == ScanMatchup.Immune, canDismiss: battle.ScanActive);
             }
         }
@@ -294,7 +296,6 @@ namespace InvisibleWars
                         (RectTransform)slot.Button.transform, mouse.position.ReadValue()))
                     {
                         details = slot.Details;
-                        break;
                     }
                     if (!pointerTooltips && slot.Button.gameObject == selected)
                         details = slot.Details;

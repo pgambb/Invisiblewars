@@ -27,6 +27,12 @@ namespace InvisibleWars
             return skill != pair.First && skill != pair.Second ? 0 : skill == first && level >= 2 ? 2 : level >= 4 ? 4 : 0;
         }
 
+        public static int FieldstoneChance(HeroOccupation hero, AdvancedSkill first, int level)
+        {
+            int learned = LearnedAt(hero, first, AdvancedSkill.ImprovisedWeapon, level);
+            return learned == 0 ? 0 : Math.Min(50, 30 + 2 * (level - learned));
+        }
+
         public static string Name(AdvancedSkill skill) => skill switch
         {
             AdvancedSkill.PressTheAttack => "Press the Attack", AdvancedSkill.HoldTheLine => "Hold the Line",
@@ -41,10 +47,10 @@ namespace InvisibleWars
             AdvancedSkill.HoldTheLine => "After calling, spend 1 additional Faith for +1 shield on a miss.",
             AdvancedSkill.Riposte => "A shield block can store up to 2 damage for the next correct answer.",
             AdvancedSkill.DrivingStrike => "Commit to Hard or Very Hard. A hit can add 3 damage. A miss adds 1 incoming damage.",
-            AdvancedSkill.ScanWeakness => "One scan per fight. Adds half your level, rounded up, to hits while active. Upkeep suspends Faith gains.",
+            AdvancedSkill.ScanWeakness => "Watch for a gold Ready button before choosing difficulty. Activate once per fight for bonus damage on hits. While scanning, maximum Faith is reduced by the activation cost.",
             AdvancedSkill.CrossReference => "A streak of three distinct correct difficulty tiers can add 2 damage.",
             AdvancedSkill.FaultLine => "3 Faith sets a hazard. Correctly answering a damaging Fear counter can add 2 damage.",
-            AdvancedSkill.ImprovisedWeapon => "Spend a normal consumable now. A correct hit can deal 3 extra damage.",
+            AdvancedSkill.ImprovisedWeapon => "Spend a Fieldstone or normal consumable. A correct answer deals 3 Blessed damage, then a melee strike if the target survives. Eye for Stone can find ammunition on a Search.",
             AdvancedSkill.Deliverance => "Cure a harmful status. A correct Hard or Very Hard answer can add 2 damage.",
             AdvancedSkill.Offering => "On a correct answer, trade up to 2 Faith you would earn for the same amount of damage.",
             _ => string.Empty
@@ -67,7 +73,7 @@ namespace InvisibleWars
     {
         internal AdvancedSkill FirstAdvancedSkill { get; set; }
         internal ScanMatchup ScanMatchup { get; set; }
-        private bool scanAttempted, scanActive, faultLine, deliverance;
+        private bool scanRollMade, scanReady, scanUsed, scanActive, faultLine, deliverance;
         private int scanPrepaid, scanBonus, scanStreak, riposte, crossTiers;
         private AdvancedSkill committedAdvanced;
         private Treasure committedItem;
@@ -107,29 +113,36 @@ namespace InvisibleWars
             }
         }
 
-        public bool CanScan => CanUseCombatUtility && ScanVisible &&
-            (scanActive || !FaithSkillsDisabled && !scanAttempted && Faith >= ScanRequirement);
+        public bool ScanUsed => scanUsed;
 
-        public string UseScan(int roll)
+        private void PrepareScanReadiness()
+        {
+            if (scanRollMade || scanUsed || !ScanVisible || !CanUseCombatUtility) return;
+            scanRollMade = true;
+            scanReady = RandomIndex?.Invoke(100) < ScanChance;
+        }
+
+        public bool CanScan => CanUseCombatUtility && ScanVisible &&
+            (scanActive || !IsFaithAbilityLocked("Scan Weakness") && scanReady && !scanUsed && Faith >= ScanRequirement);
+
+        public string UseScan()
         {
             if (!CanScan)
                 return null;
             if (scanActive)
             {
                 StopScan();
-                return "Scan Weakness ended. Faith gains resumed.";
+                return $"Scan Weakness ended. Maximum Faith restored to {MaxFaith}.";
             }
-            bool success = roll < ScanChance;
-            scanAttempted = true;
-            SpendTreasureFaith(ScanRequirement - (success ? 0 : 4));
-            if (!success)
-                return "Scan Weakness failed.";
+            scanUsed = true;
+            scanReady = false;
+            SpendTreasureFaith(ScanRequirement);
             scanActive = true;
             scanPrepaid = 4;
             int bonus = Knows(AdvancedSkill.ScanWeakness) ? (heroLevel + 1) / 2 : heroLevel >= 8 ? 2 : 1;
             scanBonus = ScanMatchup == ScanMatchup.Weak ? bonus + 1
                 : ScanMatchup == ScanMatchup.Resistant ? Math.Max(1, bonus - 1) : bonus;
-            return $"Weakness found. +{scanBonus} damage per hit. Faith gains suspended.";
+            return $"Weakness found. +{scanBonus} damage per hit. Maximum Faith is now {MaxFaith}.";
         }
 
         public bool CanArmAdvanced(AdvancedSkill skill) => CanUseCombatUtility && Knows(skill) &&
@@ -209,8 +222,7 @@ namespace InvisibleWars
             {
                 if (committedAdvanced == AdvancedSkill.DrivingStrike && tier >= QuestionDifficulty.Hard)
                     return DescribeBonus(AdvancedSkill.DrivingStrike, 3);
-                if (committedAdvanced == AdvancedSkill.ImprovisedWeapon)
-                    return DescribeBonus(AdvancedSkill.ImprovisedWeapon, 3);
+
                 if (committedAdvanced == AdvancedSkill.Offering && faithAward > 0)
                 {
                     int offered = Math.Min(2, faithAward);

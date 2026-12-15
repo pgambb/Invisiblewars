@@ -196,7 +196,7 @@ namespace InvisibleWars
             float progress = Mathf.Clamp01((elapsed - impact + 0.13f) / 0.40f);
             var tint = defending ? new Color(0.45f, 0.83f, 1f) : move switch
             {
-                FearSpecial.VenomArrow => new Color(0.49f, 0.89f, 0.24f),
+                FearSpecial.VenomArrow or FearSpecial.VenomThorns => new Color(0.49f, 0.89f, 0.24f),
                 FearSpecial.EmberBrand => new Color(1f, 0.42f, 0.12f),
                 FearSpecial.Shakedown or FearSpecial.CounterfeitReward => new Color(0.98f, 0.72f, 0.23f),
                 _ => new Color(0.73f, 0.35f, 1f)

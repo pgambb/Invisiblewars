@@ -65,7 +65,7 @@ namespace InvisibleWars
         {
             if (FearSpecials.GuardAmount(move) > 0 || move == FearSpecial.CoverWeakSpot)
                 return GuardCue;
-            if (FearSpecials.StrikeAmount(move) > 0 || move is FearSpecial.EmberBrand or FearSpecial.VenomArrow or FearSpecial.PitchMark)
+            if (FearSpecials.StrikeAmount(move) > 0 || move is FearSpecial.EmberBrand or FearSpecial.VenomArrow or FearSpecial.VenomThorns or FearSpecial.PitchMark)
                 return DamageCue;
             return move switch
             {

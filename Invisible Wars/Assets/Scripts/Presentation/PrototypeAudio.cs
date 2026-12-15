@@ -32,7 +32,33 @@ namespace InvisibleWars
         private AudioClip fearCharge;
         private AudioClip encounterCue;
         private AudioClip bossEncounterCue;
-        private AudioClip treasureTrumpet;
+        private AudioClip treasureTrumpet, discoveryChime;
+
+        internal void PlayDiscovery()
+        {
+            if (MusicMuted) return;
+            if (!discoveryChime)
+            {
+                const int rate = 24000;
+                var samples = new float[rate * 3 / 4];
+                for (int i = 0; i < samples.Length; i++)
+                {
+                    float t = (float)i / rate;
+                    samples[i] = Bell(t, 784f) + .8f * Bell(t - .10f, 1174.66f);
+                }
+                discoveryChime = AudioClip.Create("Discovery chime", samples.Length, 1, rate, false);
+                discoveryChime.SetData(samples, 0);
+            }
+            Play(discoveryChime, .48f * MusicVolume);
+        }
+
+        private static float Bell(float t, float frequency)
+        {
+            if (t < 0) return 0;
+            float phase = t * frequency * 2f * Mathf.PI;
+            return .48f * Mathf.Clamp01(t / .005f) * Mathf.Exp(-9f * t) *
+                (Mathf.Sin(phase) + .15f * Mathf.Sin(phase * 2.01f));
+        }
         private readonly Dictionary<CombatTechnique, AudioClip> techniqueClips = new Dictionary<CombatTechnique, AudioClip>();
         private AudioClip sword;
         private AudioClip staff;
@@ -174,6 +200,32 @@ namespace InvisibleWars
             ApplyMusicVolume();
         }
 
+        private AudioSource idolMusic, idolBell;
+        private bool idolActive;
+        private float idolMix;
+
+        internal void SetIdolMusic(bool active)
+        {
+            if (idolActive == active) return;
+            idolActive = active;
+            if (active && idolMusic == null)
+            {
+                idolMusic = CreateSource("Idol procession");
+                idolMusic.clip = Load("BearerLament");
+                idolMusic.loop = true;
+                idolBell = CreateSource("Idol bronze bell");
+                idolBell.clip = Load("IdolBronzeBell");
+            }
+            ApplyMusicVolume();
+            if (active && !idolMusic.isPlaying) idolMusic.Play();
+            if (!active && idolBell != null) idolBell.Stop();
+        }
+
+        internal void TollIdolBell()
+        {
+            if (idolBell != null) idolBell.Play();
+        }
+
         private bool seaAmbience;
 
         private bool neboFarewell;
@@ -248,12 +300,14 @@ namespace InvisibleWars
         {
             float master = MusicMuted ? 0f : MusicVolume;
             float travelLevel = travelMix * master * (1f - introMix);
+            if (idolMusic != null) idolMusic.volume = boardMap && !inCombat ? travelLevel * idolMix : 0f;
+            if (idolBell != null) idolBell.volume = master * .53f;
             if(neboRefrain!=null)neboRefrain.volume=.24f*master;
             travel.volume = boardMap || seaAmbience || neboFarewell ? 0f : travelLevel;
             combat.volume = combatMix * master;
             outcome.volume = OutcomeVolume * master;
             if (boardHymn != null)
-                boardHymn.volume = boardMap && !neboFarewell ? travelLevel : 0f;
+                boardHymn.volume = boardMap && !neboFarewell ? travelLevel * (1f - idolMix) : 0f;
             if (introMusic != null)
             {
                 introMusic.volume = 0.36f * introBed * introMix * master;
@@ -263,6 +317,13 @@ namespace InvisibleWars
 
         private void Update()
         {
+            float target = idolActive ? 1f : 0f;
+            if (idolMix != target)
+            {
+                idolMix = Mathf.MoveTowards(idolMix, target, Time.unscaledDeltaTime / .9f);
+                ApplyMusicVolume();
+                if (idolMix == 0 && idolMusic != null) idolMusic.Stop();
+            }
             if (introActive || introMix > 0f)
             {
                 introMix = Mathf.MoveTowards(introMix, introActive ? 1f : 0f, Time.unscaledDeltaTime / CrossfadeSeconds);

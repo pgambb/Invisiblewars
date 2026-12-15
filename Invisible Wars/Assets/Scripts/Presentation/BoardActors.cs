@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace InvisibleWars
 {
-    public sealed class BoardActors : MonoBehaviour
+    public sealed partial class BoardActors : MonoBehaviour
     {
         private const float StepSeconds = 0.32f;
         private readonly List<Sprite> sprites = new List<Sprite>();
@@ -48,6 +48,7 @@ namespace InvisibleWars
         };
 
         private System.Func<bool> paused;
+        internal Vector3 DiscoveryPosition => new Vector3(heroImage.bounds.center.x, heroImage.bounds.max.y, heroImage.transform.position.z);
         private bool IsPaused => paused?.Invoke() == true;
 
         public void Initialize(Transform hero, Transform[] boardSpaces, TMP_FontAsset font,
@@ -113,6 +114,8 @@ namespace InvisibleWars
             var boss = CreateMarker(markerName,
                 CreateSprite(PrototypeArt.ReadTexture(bossArt), .91f));
             boss.transform.position = Position(BoardSpace.Boss);
+            bossMarker = boss;
+            restingBossSprite = boss.sprite;
             if (chapter == BoardChapter.Jacob)
             {
                 var angel = CreateMarker("Wrestle the Angel", CreateSprite(PrototypeArt.ReadTexture("BoardFallenAngel"), .77f));
@@ -215,6 +218,10 @@ namespace InvisibleWars
 
         public void Reset(BoardEncounters encounters)
         {
+            if (idolBadge != null) Destroy(idolBadge.gameObject);
+            idolBadge = null;
+            if (idolDestination != null) idolDestination.gameObject.SetActive(false);
+            ResetGrove();
             boardEncounters = encounters;
             if (campCommander != null) campCommander.gameObject.SetActive(true);
             covered.Clear();
@@ -236,6 +243,69 @@ namespace InvisibleWars
                 AddLevelBadge(marker.transform, encounter.Level, encounter.IsPatrol);
                 markers.Add(encounter, marker);
             }
+        }
+
+        private SpriteRenderer idolBadge;
+        private Sprite idolEmblem;
+        private SpriteRenderer idolDestination;
+        private TextMeshPro idolPulse;
+
+        internal void ShowIdol(TravelingIdol idol)
+        {
+            if (idol?.Bearer == null || idol.Broken || idol.Bearer.Defeated || !markers.TryGetValue(idol.Bearer, out var bearer))
+            {
+                if (idolBadge != null) idolBadge.gameObject.SetActive(false);
+                if (idolDestination != null) idolDestination.gameObject.SetActive(false);
+                return;
+            }
+            if (idolBadge == null)
+            {
+                idolEmblem ??= CreateSprite(PrototypeArt.ReadTexture("AbrahamRamIdol"), .53f);
+                idolBadge = new GameObject("Bearer standard").AddComponent<SpriteRenderer>();
+                idolBadge.transform.SetParent(bearer.transform, false);
+                idolBadge.transform.localPosition = new Vector3(-.20f,.53f,0);
+                idolBadge.sortingOrder = 14;
+                idolBadge.sprite = idolEmblem;
+            }
+            idolBadge.gameObject.SetActive(true);
+            idolBadge.color = idol.Standing ? Color.white : new Color(.75f,.64f,.83f,.83f);
+            if (idol.NextSpace.HasValue)
+            {
+                if (idolDestination == null)
+                {
+                    idolDestination = new GameObject("Idol bearer next step").AddComponent<SpriteRenderer>();
+                    idolDestination.transform.SetParent(transform,false);
+                    idolDestination.sprite = idolEmblem;
+                    idolDestination.sortingOrder = 7;
+                    idolDestination.color = new Color(.84f,.62f,1,.68f);
+                    idolDestination.transform.localScale = Vector3.one * .57f;
+                }
+                idolDestination.transform.position = Position(idol.NextSpace.Value) + new Vector3(.27f,-.09f,0);
+            }
+            if (idolDestination != null) idolDestination.gameObject.SetActive(idol.NextSpace.HasValue);
+        }
+
+        internal IEnumerator PulseIdolVisit(BoardSpace square, int amount, bool reduced)
+        {
+            if (idolPulse == null)
+            {
+                idolPulse = new GameObject("Idol visit").AddComponent<TextMeshPro>();
+                idolPulse.transform.SetParent(transform,false);
+                idolPulse.font = levelFont;
+                idolPulse.fontSize = 2.1f;
+                idolPulse.sortingOrder = 18;
+                idolPulse.alignment = TextAlignmentOptions.Center;
+                idolPulse.outlineWidth = .22f;
+            }
+            idolPulse.gameObject.SetActive(true);
+            idolPulse.text = $"+{amount} World Fear";
+            for (float t=0; t<1; t+= IsPaused ? 0 : Time.unscaledDeltaTime)
+            {
+                idolPulse.transform.position = Position(square) + Vector3.up * (.91f + (reduced ? 0 : .18f*t));
+                idolPulse.color = new Color(.88f,.65f,1,Mathf.Clamp01((1-t)*4));
+                yield return null;
+            }
+            idolPulse.gameObject.SetActive(false);
         }
 
         private void AddLevelBadge(Transform marker, int level, bool patrol)

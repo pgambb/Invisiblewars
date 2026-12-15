@@ -116,6 +116,7 @@ namespace InvisibleWars
             clearItems = TreasureInventory.Pool.Where(item => clearAvailable[(int)item] > 0).ToArray();
             foreach (var item in clearItems.OrderByDescending(item => treasures.Count(item) > 0))
                 clearKeeping.TryRestoreStack(item, clearAvailable[(int)item], treasures.Count(item) > 0 ? treasures.InBackpack(item) : (bool?)null);
+            if (clearOffers.Any(count => count > 0)) SignalDiscovery();
             clearPage = 0;
             inspectedClearItem = null;
             clearPanel.SetActive(true);

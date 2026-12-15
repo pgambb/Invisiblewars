@@ -24,6 +24,11 @@ namespace InvisibleWars
                 scanLock.texture = CreateScanReticle();
                 scanLock.raycastTarget = false;
             }
+            else if (scanLock.gameObject.activeSelf)
+            {
+                staticScanLock = reducedMotion;
+                return;
+            }
             scanLockTime = 0f;
             staticScanLock = reducedMotion;
             scanLock.gameObject.SetActive(true);
@@ -42,19 +47,15 @@ namespace InvisibleWars
                 return;
             if (menuIsOpen?.Invoke() != true)
                 scanLockTime += Time.unscaledDeltaTime;
-            if (scanLockTime >= .94f || enemy.color.a <= 0f)
-                ClearScanLock();
-            else
-                DrawScanLock();
+            DrawScanLock();
         }
 
         private void DrawScanLock()
         {
             float lockIn = staticScanLock ? 1f : Mathf.SmoothStep(0f, 1f, scanLockTime / .24f);
-            float fade = 1f - Mathf.SmoothStep(0f, 1f, (scanLockTime - .47f) / .47f);
             float size = Mathf.Clamp(enemy.rectTransform.rect.height * .24f, 58f, 98f);
             scanLock.rectTransform.sizeDelta = Vector2.one * size * Mathf.Lerp(1.42f, 1f, lockIn);
-            scanLock.color = new Color(1f, 1f, 1f, fade * Mathf.Lerp(.70f, 1f, lockIn));
+            scanLock.color = new Color(1f, 1f, 1f, enemy.color.a * Mathf.Lerp(.70f, 1f, lockIn));
         }
 
         private static Texture2D CreateScanReticle()

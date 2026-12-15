@@ -35,10 +35,12 @@ namespace InvisibleWars
             if (slingTargets != null) slingTargets.gameObject.SetActive(false);
         }
 
+        private bool SlingEligible(BoardEncounter enemy) => !enemy.Defeated && !(run.Idol?.Standing == true && enemy == run.Idol.Bearer);
+
         private bool CanUseArtifact(Treasure item) => item switch
         {
             Treasure.MosesRod or Treasure.SamsonJawbone => warriorFaith >= 8 && !mosesArmed && !jawboneArmed,
-            Treasure.DavidSling => warriorFaith >= 14 && run.Encounters.All.Any(enemy => !enemy.Defeated),
+            Treasure.DavidSling => warriorFaith >= 14 && run.Encounters.All.Any(SlingEligible),
             Treasure.JerichoHorn => warriorFaith >= 10,
             Treasure.FloatingAxe => warriorFaith >= 8 && !axeUsed && treasures.LastConsumed.HasValue && treasures.Count(treasures.LastConsumed.Value) == 0,
             _ => false
@@ -88,7 +90,7 @@ namespace InvisibleWars
             foreach (var old in slingButtons.Values) Destroy(old.gameObject);
             slingButtons.Clear();
             slingTargets.gameObject.SetActive(true);
-            foreach (var enemy in run.Encounters.All.Where(enemy => !enemy.Defeated))
+            foreach (var enemy in run.Encounters.All.Where(SlingEligible))
             {
                 var target = enemy;
                 var button = AddButton($"Target {enemy.Enemy}", slingTargets, 0, 0, () => ShootSling(target));
@@ -122,7 +124,7 @@ namespace InvisibleWars
 
         private void ShootSling(BoardEncounter enemy)
         {
-            if (MenuIsOpen || !slingTargets.gameObject.activeSelf || enemy.Defeated ||
+            if (MenuIsOpen || !slingTargets.gameObject.activeSelf || !SlingEligible(enemy) ||
                 warriorFaith < 14 || !treasures.TryConsume(Treasure.DavidSling)) return;
             PayBoardFaith(14);
             HideSlingTargets();

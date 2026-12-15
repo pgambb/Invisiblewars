@@ -85,6 +85,14 @@ namespace InvisibleWars
                     CancelReset();
                 else if (MenuIsOpen)
                     CloseExitMenu();
+                else if (pouchPanel != null && pouchPanel.activeSelf)
+                {
+                    if (ItemRollInProgress) return;
+                    if (statusPicker.activeSelf) statusPicker.SetActive(false);
+                    else if (boardEffectPrompt.activeSelf) FinishBoardConfirmation(false);
+                    else { ClosePouch(); return; }
+                    ShowPouch();
+                }
                 else if (AdvancementOpen)
                     BackAdvancement();
                 else if (merchantPanel != null && merchantPanel.activeSelf)

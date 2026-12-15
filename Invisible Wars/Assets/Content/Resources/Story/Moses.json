@@ -35,67 +35,67 @@
     {
       "heading": "The Far Shore",
       "narration": "The final families climb from the seabed onto the far shore.\n\nBehind them, the passage stretches between towering walls of water. Wind sweeps through the channel, carrying the distant cries of the pursuing army.\n\nYou turn toward Moses.\n\nA figure stands upon the ridge above him.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreRidge"
     },
     {
       "heading": "The Far Shore",
       "narration": "Darkness gathers in its outstretched hand, narrowing to a terrible point. Its aim passes over the fleeing families and settles upon the man who led them out.\n\nYou move.\n\nThe beam strikes your raised defense. Light flares across the shore, and the force drives you to one knee. For a moment, the world disappears behind its brilliance.\n\nThen the darkness breaks.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreRidge"
     },
     {
       "heading": "The Far Shore",
       "narration": "Moses passes beyond the line of attack. You rise between him and the figure on the ridge.\n\nLucifer lowers his hand.\n\n“So,” he says quietly. “You have crossed.”\n\nHe descends without haste, studying your battered armor.\n\n“Look at you. Sent from one age into another. Always arriving where someone else is about to die.”",
-      "scene": "MosesExodus"
+      "scene": "FarShoreRidge"
     },
     {
       "heading": "The Far Shore",
       "narration": "His gaze passes toward the people gathering beyond the shore.\n\n“They will remember Moses. They will tell their children of this sea. And you?”\n\nHe pauses.\n\n“Who will remember you?”\n\nThe ridge changes.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreRidge"
     },
     {
       "heading": "The Far Shore",
       "narration": "Before your eyes rise cities you have never visited: towers shining above crowded streets, great halls filled with waiting rulers, banners lifted over armies. You glimpse your own age—and places that seem to lie beyond it.\n\n“All this struggle,” Lucifer says, “for a life you are never allowed to live.”\n\nHe extends his hand.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreOffer"
     },
     {
       "heading": "The Far Shore",
       "narration": "“I can send you home. Or give you a home greater than the one you left. Wealth. Honor. Nations that answer when you speak.”\n\nThe vision draws nearer. You hear a multitude calling your name.\n\n“One act. Fall down and worship me. Serve me, and you need never fear being powerless again.”\n\nYou keep your weapon lowered, but your eyes remain on him.\n\n“And if I refuse?”",
-      "scene": "MosesExodus"
+      "scene": "FarShoreOffer"
     },
     {
       "heading": "The Far Shore",
       "narration": "The cities vanish.\n\nOnly the wind and the sea remain.\n\n“Then perhaps you die here,” he answers. “Far from your own time. Buried beneath a name no one knows. No kingdom. No reward. Nothing.”\n\nYou draw a breath.\n\n“I know where I belong.”\n\nLucifer’s expression hardens.\n\n“Do you?”\n\nYou remember Peter’s answer to the Lord.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreRefusal"
     },
     {
       "heading": "The Far Shore",
       "narration": "“Lord, to whom shall we go? thou hast the words of eternal life.”\n\nThen you face the tempter.\n\n“There is nowhere you can take me that is worth leaving Him. I love the Lord. I will not worship you.”\n\nThe wind pulls at Lucifer’s garments.\n\n“You would throw away nations for this?”\n\n“They were never yours to promise me.”\n\nHis offered hand closes.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreRefusal"
     },
     {
       "heading": "The Far Shore",
       "narration": "“Fool. You think refusing me makes you safe? You think this shore is the last place I can reach you?”\n\n“I did not say I was safe.”\n\nYou lift your head.\n\n“I said I would not serve you.”\n\nFor the first time, his composure breaks.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreRefusal"
     },
     {
       "heading": "The Far Shore",
       "narration": "“Every road you walk, every person you protect—you cannot watch them all! You must arrive in time. You must endure every trial. And sooner or later, you will fail.”\n\nBehind him, a wound of cold light opens in the air. Within it, metal rings turn around the machinery of a waiting time gate.\n\nLucifer glances toward it, and his anger settles into a thin smile.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreGate"
     },
     {
       "heading": "The Far Shore",
       "narration": "“But I can return.”\n\nHe steps backward.\n\n“Another road. Another generation. Another moment you thought was beyond my reach.”\n\nThe portal’s light stretches across the stones.\n\n“You have won this time,” he says. “Remember how much it cost you.”\n\nHis eyes hold yours.\n\n“I have plenty of time. I will see you again.”\n\nHe passes through the gate.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreGate"
     },
     {
       "heading": "The Far Shore",
       "narration": "The opening contracts to a bright line and disappears.\n\nYou remain standing until the last trace of it is gone. Then a shout rises behind you.\n\nAt the Lord’s command, Moses stretches his hand over the sea. The waters return, overwhelming Pharaoh’s pursuing host. Israel stands delivered upon the shore.\n\nYou bow your head.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreDeliverance"
     },
     {
       "heading": "The Far Shore",
       "narration": "The nations in Lucifer’s vision are gone. No multitude calls your name.\n\nAround you, children cling to their parents. Families find one another. Voices that trembled with fear begin to praise the Lord.\n\nYou listen—and give thanks with them.",
-      "scene": "MosesExodus"
+      "scene": "FarShoreDeliverance"
     }
   ]
 }

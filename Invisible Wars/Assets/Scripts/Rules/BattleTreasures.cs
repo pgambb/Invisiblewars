@@ -15,7 +15,7 @@ namespace InvisibleWars
 
         internal bool CanReactWithApron(BoardRun run) => !ItemsDisabled && !RejectStatus && !IsAngelTrial && Faith >= 6 &&
             FearSpecials.Cost(ArmedSpecial) <= run.Fear + localFear &&
-            ArmedSpecial is FearSpecial.Shaken or FearSpecial.EmberBrand or FearSpecial.VenomArrow or FearSpecial.PitchMark or
+            ArmedSpecial is FearSpecial.Shaken or FearSpecial.EmberBrand or FearSpecial.VenomArrow or FearSpecial.VenomThorns or FearSpecial.PitchMark or
                 FearSpecial.FalseTestimony or FearSpecial.Confusion or FearSpecial.Urgency or FearSpecial.Pressure or
                 FearSpecial.DirtyTricks or FearSpecial.CounterfeitReward or FearSpecial.WordsOfDoubt or FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems or
                 FearSpecial.LoadedChoice or FearSpecial.CutTheSeconds or FearSpecial.CinderHaste or FearSpecial.DreadCry;
@@ -33,6 +33,9 @@ namespace InvisibleWars
             SpendTreasureFaith(6);
             return damage;
         }
+        internal bool BlessedAttacks { get; private set; }
+        internal bool GroveSpirit { get; set; }
+        internal int SpiritResisted { get; private set; }
         internal bool JosephWard => josephWard;
         internal bool PiercingSpear => piercingSpear;
         internal double BonusTreasureSeconds => girdleReady ? 10 : 0;
@@ -65,6 +68,8 @@ namespace InvisibleWars
 
         private bool CanUseNewTreasure(Treasure item, BoardRun run) => !IsAngelTrial && (item switch
         {
+            Treasure.HolyOil => !BlessedAttacks,
+            Treasure.ElishaOil => !BlessedAttacks || Faith < MaxFaith,
             Treasure.BrassSerpent => Faith >= 4 && HasCloakTarget(run),
             Treasure.PaulHandkerchief => Faith >= 6 && HasCloakTarget(run),
             Treasure.SeamlessCoat => Faith >= 14 && !usedSeamless,
@@ -79,6 +84,12 @@ namespace InvisibleWars
         {
             switch (item)
             {
+                case Treasure.HolyOil:
+                case Treasure.ElishaOil:
+                    BlessedAttacks = true;
+                    if (item == Treasure.ElishaOil) Faith = MaxFaith;
+                    if (CommittedFaith == 0) Turn = NextTurn();
+                    break;
                 case Treasure.BrassSerpent:
                     var serpentTargets = HarmfulStatuses(run);
                     serpentTargets[random.Next(serpentTargets.Count)].Clear();

@@ -133,7 +133,8 @@ namespace InvisibleWars
                 FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems =>
                     $"lock {(move == FearSpecial.PlayerStunFaith ? "Faith abilities" : "items")} for {(battle.IsBoss ? "1d4 turns" : "1 turn")}",
                 FearSpecial.Shaken => $"drain up to {battle.ShakenBudget} Faith over four questions",
-                FearSpecial.EmberBrand => $"inflict {tier} Burning",
+                FearSpecial.EmberBrand => $"inflict Burning for {battle.BurnStrength} HP per tick",
+                FearSpecial.VenomThorns => "poison for 2 extra HP on qualifying hits this encounter",
                 FearSpecial.FalseTestimony when battle.ArmedFaithTarget != null => $"lock {battle.ArmedFaithTarget} next turn",
                 _ => amount > 0 ? $"{amount} HP hit" : null
             };
@@ -168,8 +169,11 @@ namespace InvisibleWars
         {
             string text = battle.LastSpecialUsed == FearSpecial.None ? string.Empty
                 : $"\n{FearSpecials.Name(battle.LastSpecialUsed)} used ({battle.LastFearCost} Fear).";
+            if (battle.GroveSpirit && battle.LastEnemyHitDamage > 0)
+                text += battle.SpiritResisted > 0 ? $"\nSpirit resisted {battle.SpiritResisted} damage." : "\nSpirit struck for full damage.";
             if (battle.LastAdvancedEffect != null)
                 text += "\n" + battle.LastAdvancedEffect;
+            if (battle.LastMantleIgnited) text += "\nEmber Mantle ignited you. Burning starts next question (1 HP). A correct Hard or higher answer douses it.";
             if (battle.LastMiracleDamage > 0)
                 text += $"\nWorking of Miracles reflected {battle.LastMiracleDamage} HP.";
             if (battle.LastShakenTransfer > 0)
@@ -194,6 +198,8 @@ namespace InvisibleWars
             if (battle.LastPassiveTechnique == CombatTechnique.DivineIntervention && battle.LastBurnDamage == 0 && battle.Burning &&
                 battle.LastIncomingDamage == 0)
                 text += "\nDivine Intervention protected you from the flame.";
+            if (battle.LastBurnResisted > 0) text += "\nChest piece blocked 1 Burning damage.";
+            if (battle.LastPoisonResisted > 0) text += "\nChest piece blocked 1 poison damage.";
             if (battle.LastBurnExtinguished)
                 text += "\nThe flame goes out.";
             else if (battle.LastBurnDamage > 0)

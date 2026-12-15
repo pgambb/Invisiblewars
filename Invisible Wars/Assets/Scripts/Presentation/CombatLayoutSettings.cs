@@ -21,18 +21,18 @@ namespace InvisibleWars
 
     public sealed partial class BoardPrototypeController
     {
-        private enum LayoutPart { Commands, Question, Result, Hero, Enemy }
+        private enum LayoutPart { Commands, Question, Result, Hero, Enemy, Pouch }
         private const string LayoutKey = "CombatLayout.v1";
         [Serializable] private class LayoutSettings
         {
             public int size;
             public bool locked = true, linked = true;
-            public Vector2[] positions = { new(.5f,0), new(.5f,0), new(.5f,0), new(0,1), new(1,1) };
+            public Vector2[] positions = { new(.5f,0), new(.5f,0), new(.5f,0), new(0,1), new(1,1), new(.5f,.5f) };
         }
 
         private LayoutSettings layout = new();
         private RectTransform layoutScreen, layoutEditor, sampleScreen, sampleArea;
-        private readonly RectTransform[] samples = new RectTransform[5];
+        private readonly RectTransform[] samples = new RectTransform[6];
         private Button arrangeButton, sizeButton, lockButton, linkButton, partButton, previewButton;
         private Button[] placementButtons;
         private TMP_Text layoutHint;
@@ -46,18 +46,23 @@ namespace InvisibleWars
         private Texture2D[] previewSwing, previewReaction;
         private bool Arranging => layoutEditor != null && layoutEditor.gameObject.activeSelf;
         private Canvas layoutCanvas;
-        private float LayoutScale => (layout.size == 2 ? 1.4f : layout.size == 1 ? 1.2f : 1f)
+        private float LayoutScale => (layout.size == 2 ? 1.4f : layout.size == 1 ? 1.2f : layout.size == 3 ? .85f : 1f)
             / Mathf.Max(1f, layoutCanvas.scaleFactor / 1.35f);
-        private static readonly string[] PartNames = { "Commands", "Question", "Result", "Hero nameplate", "Enemy nameplate" };
+        private static readonly string[] PartNames = { "Commands", "Question", "Result", "Hero nameplate", "Enemy nameplate", "Pouch" };
 
         private void LoadLayout()
         {
             try
             {
                 var data = JsonUtility.FromJson<LayoutSettings>(PlayerPrefs.GetString(LayoutKey, "{}"));
+                if (data?.positions?.Length == 5)
+                {
+                    Array.Resize(ref data.positions, 6);
+                    data.positions[5] = Vector2.one * .5f;
+                }
                 if (data?.positions?.Length == samples.Length)
                 {
-                    data.size = Mathf.Clamp(data.size, 0, 2);
+                    data.size = Mathf.Clamp(data.size, 0, 3);
                     foreach (var pos in data.positions)
                         if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return;
                     layout = data;
@@ -78,10 +83,11 @@ namespace InvisibleWars
         // subtracting the displayed panel size, so edge-aligned frames stay on screen.
         private Rect PanelBounds(LayoutPart part, Vector2 screenSize, out Vector2 travel)
         {
-            bool plate = part >= LayoutPart.Hero;
-            float width = plate ? (part == LayoutPart.Hero ? 340 : 300) : layout.size == 2 ? 940 : layout.size == 1 ? 990 : 1040;
+            bool plate = (part == LayoutPart.Hero || part == LayoutPart.Enemy);
+            float width = part == LayoutPart.Pouch ? 740 : plate ? (part == LayoutPart.Hero ? 340 : 300) : layout.size == 2 ? 940 : layout.size == 1 ? 990 : 1040;
             float height = part switch
             {
+                LayoutPart.Pouch => 370,
                 LayoutPart.Commands => largeCommandDock || Arranging ? 236 : 212,
                 LayoutPart.Question => layout.size == 2 ? 300 : layout.size == 1 ? 280 : 265,
                 LayoutPart.Result => readingExpanded && !Arranging ? 265 : 145,
@@ -89,7 +95,7 @@ namespace InvisibleWars
             };
             Vector2 margin = new(14, 12);
             // Leave access to Menu and headroom for a status list below a moved hero.
-            float top = plate ? 38 : 36;
+            float top = part == LayoutPart.Pouch ? 0 : plate ? 38 : 36;
             float bottom = part == LayoutPart.Hero && heroStatusPlate && heroStatusPlate.gameObject.activeSelf
                 ? -heroStatusPlate.anchorMin.y * 400 * LayoutScale : 0;
             var area = Vector2.Max(Vector2.one, screenSize - margin * 2 - new Vector2(0, top + bottom));
@@ -105,7 +111,7 @@ namespace InvisibleWars
             var screenSize = layoutScreen.rect.size;
             var bounds = PanelBounds(part, screenSize, out _);
             // The existing fighter card places its visible nameplate in its bottom fifth.
-            bool card = !sample && part >= LayoutPart.Hero;
+            bool card = !sample && (part == LayoutPart.Hero || part == LayoutPart.Enemy);
             var size = bounds.size;
             if (card) size.y *= 5;
             rect.anchorMin = rect.anchorMax = Vector2.zero;
@@ -117,6 +123,7 @@ namespace InvisibleWars
 
         private void RefreshBattleFrames()
         {
+            if (layoutScreen && pouchWindow) PlaceCombatFrame(pouchWindow, LayoutPart.Pouch);
             if (!layoutScreen || !questionPanel || !reviewDock) return;
             PlaceCombatFrame((RectTransform)questionPanel.transform, LayoutPart.Question);
             PlaceCombatFrame(reviewDock, LayoutPart.Result);
@@ -182,9 +189,9 @@ namespace InvisibleWars
             Button Control(string name,int col,int count,float y,Action click)
                 => AddButton(name,layoutEditor,.02f+.96f*col/count,.02f+.96f*(col+1)/count-.005f,
                     ()=>click(),y,y+.065f);
-            sizeButton = Control("Size",0,6,.095f,()=>{ layout.size=(layout.size+1)%3; RefreshLayoutEditor(); });
+            sizeButton = Control("Size",0,6,.095f,()=>{ layout.size=(layout.size+1)%4; RefreshLayoutEditor(); });
             lockButton = Control("Lock",1,6,.095f,()=>{ layout.locked=!layout.locked; RefreshLayoutEditor(); });
-            partButton = Control("Panel",2,6,.095f,()=>{ editingPart=(LayoutPart)(((int)editingPart+1)%5); RefreshLayoutEditor(); });
+            partButton = Control("Panel",2,6,.095f,()=>{ editingPart=(LayoutPart)(((int)editingPart+1)%samples.Length); RefreshLayoutEditor(); });
             linkButton = Control("Link",3,6,.095f,()=>{
                 if (layout.linked) layout.positions[1]=layout.positions[2]=layout.positions[0];
                 else if (editingPart<=LayoutPart.Result) layout.positions[0]=layout.positions[(int)editingPart];
@@ -233,7 +240,14 @@ namespace InvisibleWars
                 var label=DockText(title,parent,boxed?.04f:x,boxed?.04f:y,boxed?.96f:right,boxed?.96f:top,size,RpgUi.Ivory);
                 label.text=title;
             }
-            if(part==LayoutPart.Question)
+            if(part==LayoutPart.Pouch)
+            {
+                Label("Pouch",.04f,.80f,.35f,.96f,25);
+                Label("Items 3/3    Treasures 1/2",.38f,.80f,.95f,.96f,17);
+                Label("Lamp Oil      ×2      Use",.03f,.46f,.54f,.72f,18,true);
+                Label("Lamp Oil\nAdd 3 seconds",.56f,.22f,.97f,.75f,19,true);
+            }
+            else if(part==LayoutPart.Question)
             {
                 Label("Attack question    |    Hard",.035f,.84f,.96f,.97f,16);
                 Label("Who built the ark?",.035f,.57f,.96f,.83f,28);
@@ -278,7 +292,7 @@ namespace InvisibleWars
             void Caption(Button b,string value)=>b.GetComponentInChildren<TMP_Text>().text=value;
             bool playing=previewStarted>=0;
             Caption(lockButton,layout.locked?"Unlock positions":"Lock positions");
-            Caption(sizeButton,new[]{"Normal","Large","Extra Large"}[layout.size]);
+            Caption(sizeButton,new[]{"Normal","Large","Extra Large","Small"}[layout.size]);
             Caption(partButton,PartNames[(int)editingPart]);
             Caption(linkButton,layout.linked?"Docks linked":"Move separately");
             Caption(previewButton,playing?"Stop preview":"Preview a turn");
@@ -300,6 +314,7 @@ namespace InvisibleWars
             int phase=previewStarted<0?(editingPart<=LayoutPart.Result?(int)editingPart:0):
                 elapsed<1.3f?0:elapsed<3?1:elapsed<4.4f?-1:2;
             for(int i=0;i<3;i++)samples[i].gameObject.SetActive(i==phase);
+            samples[(int)LayoutPart.Pouch].gameObject.SetActive(previewStarted<0 && editingPart==LayoutPart.Pouch);
             float swing = Mathf.Clamp01((elapsed - 3f) / 1.4f);
             bool attacking = phase == -1;
             float lunge = attacking && !reduceStoryMotion ? .46f * Mathf.Sin(Mathf.PI * swing) : 0;

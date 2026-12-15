@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using Random = UnityEngine.Random;
+
 
 namespace InvisibleWars
 {
@@ -32,6 +32,8 @@ namespace InvisibleWars
         {
             chooseSkillButton = AddButton("Choose a Skill", dock, .23f, .405f, OpenSkillChoice, 1.08f, 1.43f);
             chooseGiftButton = AddButton("Choose a Gift", dock, .42f, .59f, OpenGiftChoice, 1.08f, 1.43f);
+            skillMark = MarkAdvancementButton(chooseSkillButton);
+            giftMark = MarkAdvancementButton(chooseGiftButton);
             RpgUi.StyleButton(chooseSkillButton, primary: true);
             RpgUi.StyleButton(chooseGiftButton, primary: true);
             wisdomButton = AddButton("Word of Wisdom · 10 Faith", (RectTransform)questionPanel.transform, .035f, .53f,
@@ -79,14 +81,37 @@ namespace InvisibleWars
             chooseGiftButton.gameObject.SetActive(!moving && run.CanRoll && run.HeroLevel >= 5 && spiritGift == SpiritGift.None);
         }
 
+        private void AnnouncePendingAdvancement()
+        {
+            if ((!skillPulsePending && !giftPulsePending) || !boardPanel.activeInHierarchy || moving ||
+                MenuIsOpen || storyRunning || betweenBoards || battle != null || AdvancementOpen || CharacterIsOpen ||
+                (pouchPanel && pouchPanel.activeInHierarchy)) return;
+
+            if (skillPulsePending && chooseSkillButton.gameObject.activeInHierarchy)
+            {
+                skillPulsePending = false;
+                SignalDiscovery();
+                StartCoroutine(PulseChoice(skillMark));
+            }
+            if (giftPulsePending && chooseGiftButton.gameObject.activeInHierarchy)
+            {
+                giftPulsePending = false;
+                SignalDiscovery();
+                StartCoroutine(PulseChoice(giftMark));
+            }
+        }
+
         private void OpenSkillChoice()
         {
             if (MenuIsOpen || moving || !run.CanRoll || firstAdvancedSkill != AdvancedSkill.None || run.HeroLevel < 2)
                 return;
             var pair = AdvancedSkills.For(occupation);
+            skillPulsePending = false;
+            HideChoiceCue();
             BeginAdvancement(true);
             foreach (var skill in new[] { pair.First, pair.Second })
                 advancementOptions.Add((AdvancedSkills.Name(skill),
+                    skill == AdvancedSkill.ImprovisedWeapon ? AdvancedSkills.Description(skill) :
                     occupation == HeroOccupation.ProdigalSon ? $"{AdvancedSkills.Description(skill)} The other order unlocks at level 4." :
                     $"{AdvancedSkills.Description(skill)}\nBase chance: {AdvancedSkills.BaseChance(skill)}%. The other skill unlocks at level 4.", () =>
                     {
@@ -100,6 +125,8 @@ namespace InvisibleWars
         {
             if (MenuIsOpen || moving || !run.CanRoll || spiritGift != SpiritGift.None || run.HeroLevel < 5)
                 return;
+            giftPulsePending = false;
+            HideChoiceCue();
             BeginAdvancement(true);
             choosingGift = true;
             advancementIndex = giftPreviewIndex;
@@ -130,7 +157,7 @@ namespace InvisibleWars
             }
             BeginAdvancement(false);
             foreach (var item in held)
-                advancementOptions.Add((TreasureInventory.Name(item), $"Spend one copy now. A correct hit can deal 3 extra damage.\n{TreasureInventory.Description(item)}",
+                advancementOptions.Add(($"{TreasureInventory.Name(item)} ×{treasures.Count(item)}", $"Spend one copy now. A correct answer deals 3 Blessed damage before your melee attack.\n{TreasureInventory.Description(item)}",
                     () => FinishCombatSkill(battle.TryArmAdvanced(AdvancedSkill.ImprovisedWeapon, item)
                         ? $"Improvised Weapon ready with {TreasureInventory.Name(item)}." : null)));
             OpenAdvancement();
@@ -155,13 +182,7 @@ namespace InvisibleWars
 
         private void ActivateScanWeakness()
         {
-            bool wasActive = battle.ScanActive;
-            string result = battle.UseScan(Random.Range(0, 100));
-            FinishCombatSkill(result);
-            if (!wasActive && battle.ScanActive)
-                battleStage.ShowScanLock(reduceStoryMotion);
-            else if (wasActive && !battle.ScanActive)
-                battleStage.ClearScanLock();
+            FinishCombatSkill(battle.UseScan());
         }
 
         private void BeginAdvancement(bool permanent)

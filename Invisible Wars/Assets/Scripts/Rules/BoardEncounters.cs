@@ -11,7 +11,8 @@ namespace InvisibleWars
         public BoardSpace Space { get; private set; }
         public BoardSpace Origin { get; }
         public BasicEnemy Enemy { get; }
-        public int Level { get; }
+        public int Level { get; private set; }
+        internal void PromoteIdolBearer() => Level = Math.Max(3, Level + 1);
         public FearSpecial Special { get; }
         public bool IsPatrol { get; private set; }
         public bool Defeated { get; private set; }
@@ -63,47 +64,88 @@ namespace InvisibleWars
 
         internal void MoveChariots(BoardSpace hero) => MoveChariotsOnLoop(hero, null);
 
+        private BoardEncounter altarHunter;
+        private bool chariotSpottedAltar;
+        internal bool TakeAltarWarning()
+        {
+            bool spotted = chariotSpottedAltar;
+            chariotSpottedAltar = false;
+            return spotted;
+        }
+
         internal void MoveChariotsOnLoop(BoardSpace hero, BoardSpace? altar)
         {
             ChariotMoves.Clear();
+            chariotSpottedAltar = false;
             if (ExodusRoute.Protected(hero)) return;
             FillPatrolVacancies(hero, Array.Empty<BoardSpace>());
             var loop = ExodusRoute.Loop;
             var distances = ExodusRoute.DistancesFrom(hero);
-            bool seekAltar = altar.HasValue && random.Next(100) < AltarSearchChance;
+            if (!altar.HasValue || altarHunter?.Defeated == true) altarHunter = null;
+            if (altar.HasValue && !ExodusRoute.Protected(altar.Value) && altarHunter == null && random.Next(100) < AltarSearchChance)
+            {
+                var toAltar = ExodusRoute.DistancesFrom(altar.Value);
+                foreach (var patrol in encounters)
+                    if (!patrol.Defeated && patrol.IsPatrol &&
+                        (altarHunter == null || toAltar[(int)patrol.Space] < toAltar[(int)altarHunter.Space]))
+                        altarHunter = patrol;
+                chariotSpottedAltar = altarHunter != null;
+            }
             foreach (var patrol in encounters)
             {
-                if (patrol.Defeated || !patrol.IsPatrol) continue;
+                if (patrol.Defeated || !patrol.IsPatrol || patrol.Space == hero) continue;
                 int at = Array.IndexOf(loop, patrol.Space);
-                if (at < 0 || patrol.Space == hero) continue;
-                int Index(int index) => (index + loop.Length) % loop.Length;
-                int forward = distances[(int)loop[Index(at + 1)]];
-                int back = distances[(int)loop[Index(at - 1)]];
-                int direction = distances[(int)patrol.Space] <= 8 && forward != back
-                    ? (forward < back ? 1 : -1) : (random.Next(2) == 0 ? 1 : -1);
-                var route = new List<BoardSpace>();
                 int steps = random.Next(2, 6);
-                if (seekAltar && distances[(int)patrol.Space] > 8)
+                List<BoardSpace> route;
+                if (patrol == altarHunter)
+                    route = FollowChariotRoad(patrol.Space, altar.Value, hero, steps);
+                else if (distances[(int)patrol.Space] <= 8)
+                    route = FollowChariotRoad(patrol.Space, hero, hero, steps);
+                else if (at < 0)
                 {
-                    for (int reach = 1; reach <= steps; reach++)
-                    {
-                        if (loop[Index(at + reach)] == altar) { direction = 1; break; }
-                        if (loop[Index(at - reach)] == altar) { direction = -1; break; }
-                    }
+                    var junction = Array.IndexOf(ExodusRoute.Approach, patrol.Space) >= 0 ? BoardSpace.Fork : BoardSpace.Rejoin;
+                    route = FollowChariotRoad(patrol.Space, junction, hero, steps);
                 }
-                for (int step = 1; step <= steps; step++)
+                else
                 {
-                    var next = loop[Index(at + step * direction)];
-                    var occupant = At(next);
-                    if (occupant != null) break;
-                    route.Add(next);
-                    if (next == hero || seekAltar && next == altar) break;
+                    route = new List<BoardSpace>();
+                    int direction = random.Next(2) == 0 ? 1 : -1;
+                    for (int i = 1; i <= steps; i++)
+                    {
+                        var next = loop[(at + i * direction + loop.Length) % loop.Length];
+                        if (At(next) != null) break;
+                        route.Add(next);
+                        if (next == hero) break;
+                    }
                 }
                 if (route.Count == 0) continue;
                 patrol.MoveTo(route[^1]);
                 ChariotMoves.Add(patrol, route);
                 if (patrol.Space == hero) break;
             }
+        }
+
+        private List<BoardSpace> FollowChariotRoad(BoardSpace start, BoardSpace target, BoardSpace hero, int steps)
+        {
+            var route = new List<BoardSpace>();
+            var distances = ExodusRoute.DistancesFrom(target);
+            var current = start;
+            for (int i = 0; i < steps && current != target; i++)
+            {
+                int previousCount = route.Count;
+                foreach (var next in ExodusRoute.RoadNeighbors(current))
+                {
+                    if (ExodusRoute.Protected(next) || distances[(int)next] >= distances[(int)current] ||
+                        At(next)?.IsPatrol == true) continue;
+                    route.Add(next);
+                    current = next;
+                    break;
+                }
+                if (route.Count == previousCount || current == hero) break;
+            }
+            // Riders can pass their own foot soldiers, but each encounter needs its own landing space.
+            while (route.Count > 0 && At(route[^1]) != null) route.RemoveAt(route.Count - 1);
+            return route;
         }
         internal bool TryRemoveTrap(BoardSpace space) => traps.Remove(space);
         internal static int TrapChance(int level) => level switch { 1 => 10, 2 => 18, 3 => 36, _ => 48 };
@@ -126,7 +168,9 @@ namespace InvisibleWars
             {
                 int roll = random.Next(100);
                 int level = LevelForRoll(chapter, roll);
-                return new BoardEncounter(space, enemy, Math.Max(minimumLevel, level), FearSpecials.Draw(enemy, random), isPatrol);
+                var move = FearSpecials.Draw(enemy, random);
+                if (chapter == BoardChapter.Genesis && move == FearSpecial.VenomArrow) move = FearSpecial.CriticalShot;
+                return new BoardEncounter(space, enemy, Math.Max(minimumLevel, level), move, isPatrol);
             }
 
             if (chapter == BoardChapter.Moses)
@@ -240,7 +284,8 @@ namespace InvisibleWars
             return roll < low ? 1 : roll < middle ? 2 : roll < high ? 3 : 4;
         }
 
-        public BoardEncounter At(BoardSpace space) =>
+        internal BoardEncounter IdolBearer { get; set; }
+        public BoardEncounter At(BoardSpace space) => IdolBearer != null && !IdolBearer.Defeated && IdolBearer.Space == space ? IdolBearer :
             encounters.Find(encounter => !encounter.Defeated && encounter.Space == space);
 
         internal void AdvancePatrols(BoardSpace hero, IEnumerable<BoardSpace> trail, bool allowInterception = false, BoardSpace? altar = null)
@@ -276,7 +321,7 @@ namespace InvisibleWars
             bool seekAltar = altar.HasValue && available.Contains(altar.Value) && random.Next(100) < AltarSearchChance;
             foreach (var encounter in encounters)
             {
-                if (!encounter.IsPatrol || encounter.Defeated)
+                if (!encounter.IsPatrol || encounter.Defeated || encounter == IdolBearer)
                     continue;
                 if (available.Count == 0)
                     break;
