@@ -232,6 +232,7 @@ namespace InvisibleWars
                 Destroy(marker.gameObject);
             }
             markers.Clear();
+            edenEnemyArt.Clear();
 
             SetMarkerSprite(heroImage, heroIdle);
             heroImage.flipX = true;
@@ -243,6 +244,37 @@ namespace InvisibleWars
                 AddLevelBadge(marker.transform, encounter.Level, encounter.IsPatrol);
                 markers.Add(encounter, marker);
             }
+        }
+
+        private readonly Dictionary<BoardEncounter, Renderer[]> edenEnemyArt = new();
+        internal void SnapEdenEnemies()
+        {
+            foreach (var (enemy, marker) in markers)
+            {
+                marker.transform.position = Position(enemy.Space);
+                if (enemy.Defeated) marker.gameObject.SetActive(false);
+            }
+            boardEncounters.EdenMoves.Clear();
+        }
+
+        private BoardRun edenObserver;
+        private readonly Dictionary<BoardEncounter,BoardSpace> edenAnimating = new();
+
+        internal void RevealEdenActors(BoardRun run)
+        {
+            edenObserver = run;
+            foreach(var marker in markers)
+            {
+                if(!edenEnemyArt.TryGetValue(marker.Key,out var art))
+                    edenEnemyArt[marker.Key] = art = marker.Value.GetComponentsInChildren<Renderer>(true);
+                bool visible = run.EdenInSight.Contains(edenAnimating.TryGetValue(marker.Key, out var current) ? current : marker.Key.Space);
+                foreach(var part in art) if(part != null) part.forceRenderingOff = !visible;
+            }
+            bool bossHidden = !run.EdenSeen.Contains(BoardSpace.Boss);
+            bossMarker.forceRenderingOff = bossHidden;
+            if (groveMarker) groveMarker.forceRenderingOff = bossHidden;
+            if (idolDestination && run.Idol?.NextSpace is BoardSpace next)
+                idolDestination.forceRenderingOff = !run.EdenInSight.Contains(next);
         }
 
         private SpriteRenderer idolBadge;
@@ -263,6 +295,7 @@ namespace InvisibleWars
                 idolEmblem ??= CreateSprite(PrototypeArt.ReadTexture("AbrahamRamIdol"), .53f);
                 idolBadge = new GameObject("Bearer standard").AddComponent<SpriteRenderer>();
                 idolBadge.transform.SetParent(bearer.transform, false);
+                edenEnemyArt.Remove(idol.Bearer);
                 idolBadge.transform.localPosition = new Vector3(-.20f,.53f,0);
                 idolBadge.sortingOrder = 14;
                 idolBadge.sprite = idolEmblem;
@@ -421,6 +454,31 @@ namespace InvisibleWars
                     }
                 }
                 yield break;
+            }
+            foreach (var (walker, path) in boardEncounters.EdenMoves)
+            {
+                if (walker.Defeated || !markers.TryGetValue(walker, out var marker)) continue;
+                var idle = enemySprites[walker.Enemy];
+                var frames = patrolWalks[walker.Enemy];
+                foreach (var space in path)
+                {
+                    var start = marker.transform.position;
+                    var end = Position(space);
+                    edenAnimating[walker] = space;
+                    if (edenObserver?.EdenInSight.Contains(space) == true && start != end)
+                    {
+                        marker.flipX = end.x > start.x;
+                        for (float t = 0; t < 1; t += IsPaused ? 0 : Time.unscaledDeltaTime * 4)
+                        {
+                            marker.transform.position = Vector3.Lerp(start, end, t);
+                            SetMarkerSprite(marker, frames[(int)(t * frames.Length) % frames.Length] ?? idle);
+                            yield return null;
+                        }
+                    }
+                    marker.transform.position = end;
+                }
+                edenAnimating.Remove(walker);
+                SetMarkerSprite(marker, idle);
             }
             var moves = new List<(SpriteRenderer Marker, Sprite Idle, Sprite[] Walk, Vector3 Start, Vector3 End, float Duration)>();
             float totalSeconds = 0f;

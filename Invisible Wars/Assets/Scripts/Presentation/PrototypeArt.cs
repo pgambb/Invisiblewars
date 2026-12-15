@@ -188,6 +188,23 @@ namespace InvisibleWars
                 yield return null;
         }
 
+        public void PlaceTreasure(Transform space)
+        {
+            if (chest == null) return;
+            chest.transform.SetParent(space, true);
+            chest.transform.position = space.position + Vector3.back * .02f;
+        }
+
+        public void SetTreasureDiscovered(bool discovered)
+        {
+            if (chest != null) chest.forceRenderingOff = !discovered;
+        }
+
+        public void ShowTreasure(bool visible)
+        {
+            if (chest != null) chest.gameObject.SetActive(visible);
+        }
+
         public void OpenTreasure()
         {
             if (chest != null && chestAnimation == null)
@@ -196,6 +213,7 @@ namespace InvisibleWars
 
         public void ResetBoard()
         {
+            ShowTreasure(true);
             if (chestAnimation != null)
             {
                 StopCoroutine(chestAnimation);

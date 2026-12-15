@@ -35,6 +35,11 @@ namespace InvisibleWars
         private void UpdateNightLight()
         {
             int phase = run.LightPhase;
+            if (chapter == BoardChapter.Genesis && phase != displayedPhase)
+            {
+                run.Encounters.SetNightWatch(run.AtNight, run.Position);
+                boardActors.ShowNightWatch(run.Encounters);
+            }
             if (chapter != BoardChapter.Moses)
             {
                 Color tint = phase switch {
@@ -43,17 +48,17 @@ namespace InvisibleWars
                 nightTerrain.color = reduceStoryMotion ? tint : Color.Lerp(nightTerrain.color, tint, 1f - Mathf.Exp(-3f * Time.deltaTime));
             }
             livingBoard?.SetDay(run.CompletedMoves);
-            if (phase != displayedPhase && boardFear != null)
+            if ((phase != displayedPhase || chapter == BoardChapter.Genesis) && boardFear != null)
             {
                 displayedPhase = phase;
-                boardFear.text = $"{run.PhaseName}  |  World Fear {run.Fear}";
+                boardFear.text = $"{run.BoardTime}  |  World Fear {run.Fear}";
             }
         }
 
         private bool BeginNightTheft(BoardSpace space)
         {
-            if (chapter != BoardChapter.Noah || !run.AtNight || stolenItem.HasValue ||
-                theftNight == run.CompletedMoves / 6 || space == BoardSpace.Boss) return false;
+            if (chapter is not (BoardChapter.Genesis or BoardChapter.Noah) || !run.AtNight || stolenItem.HasValue ||
+                theftNight == run.NightNumber || space == BoardSpace.Boss) return false;
             var thief = run.Encounters.NightThief;
             if (thief == null || thief.Defeated || thief != run.Encounters.At(space) || thief == run.Idol?.Bearer) return false;
             var targets = TreasureInventory.Pool.Where(item => treasures.Count(item) > 0 &&
@@ -66,7 +71,7 @@ namespace InvisibleWars
             if (trapQuestion == null) return false;
             pendingThief = thief;
             threatenedItem = target;
-            theftNight = run.CompletedMoves / 6;
+            theftNight = run.NightNumber;
             theftSeconds = 15 - rarity * 2;
             run.FinishMovement();
             moving = true;
@@ -175,8 +180,13 @@ namespace InvisibleWars
             for (int step=0; run.AtNight && step<roll && recoverySpace!=BoardSpace.Boss; step++)
             {
                 var exits = BoardRun.Exits(recoverySpace, chapter);
-                if (exits.Count == 0) break;
-                recoverySpace = exits[Random.Range(0,exits.Count)];
+                if (chapter != BoardChapter.Genesis && exits.Count == 0) break;
+                if (chapter == BoardChapter.Genesis)
+                {
+                    var distance = BoardRun.EdenDistances(BoardSpace.Boss);
+                    recoverySpace = BoardRun.EdenRoads[(int)recoverySpace].OrderBy(next => distance[(int)next]).First();
+                }
+                else recoverySpace = exits[Random.Range(0,exits.Count)];
                 yield return boardActors.RunThiefTo(body, spaces[(int)recoverySpace].position, false, reduceStoryMotion);
             }
             if (!run.AtNight || recoverySpace == BoardSpace.Boss)
@@ -228,6 +238,7 @@ namespace InvisibleWars
                 {
                     var pair = new GameObject("Night eyes");
                     pair.transform.SetParent(marker.transform,false);
+                    edenEnemyArt.Remove(entry.Key);
                     pair.transform.localPosition = new Vector3(0,marker.sprite.bounds.max.y*.79f,0);
                     var glyph = pair.AddComponent<TextMeshPro>();
                     glyph.fontSize = 1.35f;

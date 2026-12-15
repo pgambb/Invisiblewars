@@ -1,0 +1,100 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace InvisibleWars
+{
+    // Paint cloud banks over road corridors. Exploration cuts soft clearings through them.
+    internal sealed class EdenRoadFog : MonoBehaviour
+    {
+        private const int Width = 648, Height = 366;
+        private const float PixelsPerUnit = 12f;
+        private readonly byte[] road = new byte[Width * Height];
+        private readonly byte[] clear = new byte[Width * Height];
+        private readonly Color32[] pixels = new Color32[Width * Height];
+        private readonly Color32[] clouds = new Color32[Width * Height];
+        private Transform[] stops;
+        private Texture2D texture;
+        private Sprite sprite;
+        private SpriteRenderer layer;
+        private BoardRun lastRun;
+        private int seenCount = -1;
+
+        internal void Initialize(Transform[] spaces)
+        {
+            stops = spaces;
+            layer = gameObject.AddComponent<SpriteRenderer>();
+            layer.sortingOrder = 20;
+            texture = new Texture2D(Width, Height, TextureFormat.RGBA32, false)
+                { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            sprite = Sprite.Create(texture, new Rect(0, 0, Width, Height), Vector2.one * .5f,
+                PixelsPerUnit, 0, SpriteMeshType.FullRect);
+            layer.sprite = sprite;
+            for (int y = 0; y < Height; y++)
+                for (int x = 0; x < Width; x++)
+                {
+                    float noise = .55f * Mathf.PerlinNoise(x * .019f + 9, y * .019f)
+                        + .31f * Mathf.PerlinNoise(x * .064f, y * .064f + 4)
+                        + .14f * Mathf.PerlinNoise(x * .16f, y * .16f);
+                    float light = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.25f, .73f, noise));
+                    clouds[y * Width + x] = Color.Lerp(new Color(.31f,.37f,.46f,.54f),
+                        new Color(.92f,.94f,.95f,.94f), light);
+                }
+            for (int i = 0; i < BoardRun.EdenRoads.Length; i++)
+                foreach (var next in BoardRun.EdenRoads[i])
+                    if ((int)next > i) Stroke(road, i, (int)next, 3.7f);
+        }
+
+        internal void Show(bool visible, BoardRun run)
+        {
+            layer.forceRenderingOff = !visible;
+            if (!visible || run == null || (lastRun == run && seenCount == run.EdenSeen.Count)) return;
+            lastRun = run;
+            seenCount = run.EdenSeen.Count;
+            System.Array.Clear(clear, 0, clear.Length);
+            foreach (var stop in run.EdenSeen)
+            {
+                Stroke(clear, (int)stop, (int)stop, 3.9f);
+                foreach (var next in BoardRun.EdenRoads[(int)stop])
+                    if ((int)next > (int)stop && run.EdenSeen.Contains(next))
+                        Stroke(clear, (int)stop, (int)next, 3.9f);
+            }
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                pixels[i] = clouds[i];
+                pixels[i].a = (byte)(clouds[i].a * road[i] * (255 - clear[i]) / 65025);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false);
+        }
+
+        private void Stroke(byte[] mask, int from, int to, float radius)
+        {
+            Vector2 a = transform.InverseTransformPoint(stops[from].position);
+            Vector2 b = transform.InverseTransformPoint(stops[to].position);
+            Vector2 offset = new Vector2(Width, Height) * .5f;
+            a = a * PixelsPerUnit + offset;
+            b = b * PixelsPerUnit + offset;
+            radius *= PixelsPerUnit;
+            Vector2 direction = b - a;
+            float lengthSquared = Mathf.Max(.0001f, direction.sqrMagnitude);
+            Vector2 min = Vector2.Min(a, b) - Vector2.one * radius;
+            Vector2 max = Vector2.Max(a, b) + Vector2.one * radius;
+            for (int y = Mathf.Max(0, (int)min.y); y <= Mathf.Min(Height - 1, (int)max.y); y++)
+                for (int x = Mathf.Max(0, (int)min.x); x <= Mathf.Min(Width - 1, (int)max.x); x++)
+                {
+                    Vector2 delta = new Vector2(x, y) - a;
+                    float t = Mathf.Clamp01(Vector2.Dot(delta, direction) / lengthSquared);
+                    float distance = (delta - direction * t).magnitude;
+                    float coverage = Mathf.InverseLerp(radius, radius * .40f, distance);
+                    int i = y * Width + x;
+                    mask[i] = (byte)Mathf.Max(mask[i], Mathf.RoundToInt(255 * Mathf.SmoothStep(0, 1, coverage)));
+                }
+        }
+
+        private void OnDestroy()
+        {
+            if (sprite) Destroy(sprite);
+            if (texture) Destroy(texture);
+        }
+    }
+}

@@ -54,6 +54,7 @@ namespace InvisibleWars
             BasicEnemy.ShepherdAmbusher, BasicEnemy.ArmedInfiltrator };
         private readonly int spaceCount;
         private int startingPatrolCount;
+        private readonly Dictionary<BoardEncounter,BoardSpace> previousRoad = new();
         private readonly BoardChapter chapter;
         private readonly List<BoardEncounter> encounters = new List<BoardEncounter>();
         private readonly HashSet<BoardSpace> traps = new();
@@ -257,6 +258,12 @@ namespace InvisibleWars
             AddPatrol(BoardSpace.PineGrove, BoardSpace.DeerTrail);
             AddPatrol(BoardSpace.HollowLog, BoardSpace.FoxTrail);
 
+            if (chapter == BoardChapter.Genesis)
+            {
+                AddPatrol(BoardSpace.TimberRuts, BoardSpace.PitchCover);
+                AddPatrol(BoardSpace.BrokenCrossing, BoardSpace.SupportBeams);
+            }
+
             void AddPatrol(BoardSpace first, BoardSpace second)
             {
                 var start = random.Next(2) == 0 ? first : second;
@@ -287,6 +294,8 @@ namespace InvisibleWars
             return roll < low ? 1 : roll < middle ? 2 : roll < high ? 3 : 4;
         }
 
+        private IReadOnlyList<BoardSpace> NightRoads(BoardSpace space) => chapter == BoardChapter.Genesis ? BoardRun.EdenRoads[(int)space] : BoardRun.Exits(space, chapter);
+
         internal BoardEncounter NightThief { get; private set; }
         internal BoardEncounter NightShadow { get; private set; }
         private bool nightWatch;
@@ -295,14 +304,14 @@ namespace InvisibleWars
             if (nightWatch == night) return;
             nightWatch = night;
             NightThief = NightShadow = null;
-            if (!night || chapter != BoardChapter.Noah) return;
+            if (!night || chapter is not (BoardChapter.Genesis or BoardChapter.Noah)) return;
             var ahead = new Dictionary<BoardSpace,int> { [hero] = 0 };
             var frontier = new Queue<BoardSpace>();
             frontier.Enqueue(hero);
             while (frontier.Count > 0)
                 {
                 var current = frontier.Dequeue();
-                foreach (var next in BoardRun.Exits(current, chapter))
+                foreach (var next in NightRoads(current))
                     if (ahead.TryAdd(next, ahead[current] + 1)) frontier.Enqueue(next);
             }
             var options = encounters.Where(e => ahead.ContainsKey(e.Space) && !e.Defeated && e != IdolBearer && e.Space != hero && !e.IsPatrol)
@@ -315,8 +324,35 @@ namespace InvisibleWars
         public BoardEncounter At(BoardSpace space) => IdolBearer != null && !IdolBearer.Defeated && IdolBearer.Space == space ? IdolBearer :
             encounters.Find(encounter => !encounter.Defeated && encounter.Space == space);
 
+        internal readonly Dictionary<BoardEncounter,List<BoardSpace>> EdenMoves = new();
+
+        internal void WanderEden(BoardSpace hero, BoardSpace chest, BoardSpace? altar, bool night)
+        {
+            var eligible = encounters.Where(e => !e.Defeated && !e.IsPatrol && e.Space != hero &&
+                e.Origin != BoardSpace.Warrior && e != NightShadow && e != NightThief && e != IdolBearer)
+                .OrderBy(e => random.Next()).Take(night && random.Next(4) == 0 ? 2 : 1).ToArray();
+            foreach (var enemy in eligible)
+            {
+                BoardSpace? previous = null;
+                int distance = random.Next(1,5);
+                for (int step = 0; step < distance; step++)
+                {
+                    var choices = BoardRun.EdenRoads[(int)enemy.Space].Where(n => n != hero && n != chest && n != altar &&
+                        n is not (BoardSpace.Boss or BoardSpace.Start or BoardSpace.Inn) && !traps.Contains(n) && At(n) == null).ToList();
+                    if (choices.Count == 0) break;
+                    if (choices.Count > 1 && previous.HasValue) choices.Remove(previous.Value);
+                    previous = enemy.Space;
+                    var next = choices[random.Next(choices.Count)];
+                    if (!EdenMoves.TryGetValue(enemy, out var route)) EdenMoves[enemy] = route = new();
+                    route.Add(next);
+                    enemy.MoveTo(next);
+                }
+            }
+        }
+
         internal void AdvancePatrols(BoardSpace hero, IEnumerable<BoardSpace> trail, bool allowInterception = false, BoardSpace? altar = null)
         {
+            EdenMoves.Clear();
             FillPatrolVacancies(hero, trail);
             var occupied = new HashSet<BoardSpace> { BoardSpace.Boss };
             if (!allowInterception)
@@ -348,7 +384,7 @@ namespace InvisibleWars
             foreach (var walker in new[] { NightThief, NightShadow })
             {
                 if (walker == null || walker.Defeated || walker.IsPatrol || walker == IdolBearer) continue;
-                var exits = BoardRun.Exits(walker.Space, chapter).Where(available.Contains).ToArray();
+                var exits = NightRoads(walker.Space).Where(available.Contains).ToArray();
                 if (exits.Length == 0) continue;
                 var destination = exits[random.Next(exits.Length)];
                 walker.MoveTo(destination);
@@ -356,6 +392,8 @@ namespace InvisibleWars
             }
             // One search roll per patrol phase keeps large patrol groups from multiplying the bonus.
             bool seekAltar = altar.HasValue && available.Contains(altar.Value) && random.Next(100) < AltarSearchChance;
+            var heroDistances = chapter == BoardChapter.Genesis ? BoardRun.EdenDistances(hero) : null;
+            var altarDistances = heroDistances != null && seekAltar ? BoardRun.EdenDistances(altar.Value) : null;
             foreach (var encounter in encounters)
             {
                 if (!encounter.IsPatrol || encounter.Defeated || encounter == IdolBearer)
@@ -363,9 +401,34 @@ namespace InvisibleWars
                 if (available.Count == 0)
                     break;
 
-                int index = seekAltar ? available.IndexOf(altar.Value) : random.Next(available.Count);
+                BoardSpace target;
+                if (heroDistances != null)
+                {
+                    var roads = BoardRun.EdenRoads[(int)encounter.Space].Where(n => available.Contains(n) ||
+                        (At(n) != null && n != hero && BoardRun.EdenRoads[(int)n].Any(available.Contains))).ToList();
+                    if (roads.Count == 0) continue;
+                    var distances = heroDistances[(int)encounter.Space] <= 3 ? heroDistances : seekAltar ? altarDistances : null;
+                    if (distances != null)
+                    {
+                        int closest = roads.Min(next => distances[(int)next]);
+                        if (closest >= distances[(int)encounter.Space]) continue;
+                        roads.RemoveAll(next => distances[(int)next] != closest);
+                    }
+                    else if (roads.Count > 1 && previousRoad.TryGetValue(encounter,out var last))
+                        roads.Remove(last);
+                    target = roads[random.Next(roads.Count)];
+                    var path = new List<BoardSpace> { target };
+                    if (!available.Contains(target))
+                    {
+                        var exits = BoardRun.EdenRoads[(int)target].Where(available.Contains).ToArray();
+                        target = exits[random.Next(exits.Length)];
+                        path.Add(target);
+                    }
+                    EdenMoves[encounter] = path;
+                    previousRoad[encounter] = encounter.Space;
+                }
+                else target = seekAltar ? altar.Value : available[random.Next(available.Count)];
                 seekAltar = false;
-                var target = available[index];
                 if (target != altar && target != hero && CanSetTrap(encounter.Enemy, target) && random.Next(100) < TrapChance(encounter.Level))
                 {
                     traps.Add(target);
@@ -373,7 +436,7 @@ namespace InvisibleWars
                 }
                 else
                     encounter.MoveTo(target);
-                available.RemoveAt(index);
+                available.Remove(target);
             }
         }
 
@@ -389,7 +452,7 @@ namespace InvisibleWars
             if (vacancies <= 0)
                 return;
 
-            var candidates = encounters.FindAll(encounter => !encounter.Defeated && !encounter.IsPatrol && encounter.Space != hero &&
+            var candidates = encounters.FindAll(encounter => !encounter.Defeated && !encounter.IsPatrol && encounter != NightThief && encounter != NightShadow && encounter.Space != hero &&
                 (chapter != BoardChapter.Moses || Array.IndexOf(ExodusRoute.Loop, encounter.Space) >= 0));
             var behind = new HashSet<BoardSpace>(trail);
             var ahead = new HashSet<BoardSpace>();

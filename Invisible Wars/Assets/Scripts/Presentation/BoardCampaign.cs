@@ -259,8 +259,19 @@ namespace InvisibleWars
                 battlePanel.SetActive(false);
                 OfferLoot(RandomTreasure(), "Summon Treasure.", result => ShowBattleTurn(result));
             }
+            else if (occupation == HeroOccupation.BibleScholar)
+            {
+                battlePanel.SetActive(false);
+                StartCoroutine(ShowScholarMasterActivation());
+            }
             else
                 ShowBattleTurn(HeroOccupations.MasterAbility(occupation).Name + " used.");
+        }
+
+        private IEnumerator ShowScholarMasterActivation()
+        {
+            yield return battleStage.ClassActivation(HeroOccupation.BibleScholar, 1, reduceStoryMotion);
+            ShowBattleTurn(HeroOccupations.MasterAbility(occupation).Name + " used.");
         }
 
         private static Treasure RandomTreasure() => CampaignLoot.Draw(LootSource.Cache, Random.Range(0, 100), Random.Range(0, 100));

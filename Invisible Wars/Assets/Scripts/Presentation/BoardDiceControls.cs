@@ -14,7 +14,7 @@ namespace InvisibleWars
         private float rollHoldStart, nextRollSample, heldVisualSeconds;
         private KeyControl rollKey;
 
-        private bool RollInputAvailable => run != null && !moving && trivia == null && run.CanRoll &&
+        private bool RollInputAvailable => run != null && EdenPatrolReady && !edenChestOffer && !run.NeedsRoute && !moving && trivia == null && run.CanRoll &&
             !MenuIsOpen && !ItemRollInProgress && !AdvancementOpen && boardPanel.activeInHierarchy &&
             (slingTargets == null || !slingTargets.gameObject.activeSelf);
 

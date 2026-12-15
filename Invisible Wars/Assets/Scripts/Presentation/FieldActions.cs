@@ -110,10 +110,11 @@ namespace InvisibleWars
                 ? $"Continue altar · {run.AltarStages * 25}% · 1 Faith" : "Build altar · stone + 4 Faith over 4 days";
             int recovery = useCampingGear ? 2 : 1;
             fieldActionDetails.text =
+                (chapter == BoardChapter.Genesis && run.RemainingSteps > 0 ? $"Moves left: {run.RemainingSteps}. Taking an action ends this turn.\n" : "") +
                 $"Search: {(run.CanSearch ? $"{campaignLoot.SearchChance}% + 1d{(boardEffects.Bane == BoardBane.TangledTrails ? 4 : 8)} · {BoardRun.SearchFaithCost} Faith" : "Already searched here")}\n" +
                 $"Rest: up to {recovery} HP and {recovery} Faith · {run.RestsLeft}/{BoardRun.RestLimit} rests left\n" +
                 (useCamouflage ? "Camouflage keeps patrols in place." : "A patrol can interrupt a rest before you recover.") +
-                "\nEach action adds 1 World Fear. Camping Gear improves ordinary rest.";
+                (chapter == BoardChapter.Genesis ? "\nSearch, prayer or fast: 1 hour. Rest: 4 hours. Tent: 8 hours. Fear per hour: 1, or 2 at night." : "\nEach action adds 1 World Fear. Camping Gear improves ordinary rest.");
         }
 
         private bool CanOfferAltar => run.CanBuildAltar && (run.AltarStages > 0 || treasures.Count(Treasure.SmoothStone) > 0);
@@ -142,6 +143,7 @@ namespace InvisibleWars
 
         private void CommitAltarDay(bool first)
         {
+            if (chapter == BoardChapter.Genesis && TryLandOnTrap(endingTurn: true)) return;
             var question = DrawBoardQuestion((QuestionDifficulty)run.AltarStages);
             if (question == null) { CloseFieldActions(); ResumeBoard("No unused question remains for this altar stage."); return; }
             if (first && !treasures.TryConsume(Treasure.SmoothStone)) return;
@@ -170,7 +172,7 @@ namespace InvisibleWars
             }
             SyncAltar();
             var interruption = run.MoveFieldPatrols(false);
-            yield return PresentPatrolMove();
+            if (!run.SkipFieldPatrol) yield return PresentPatrolMove();
             while (MenuIsOpen) yield return null;
             moving = false;
             if (interruption != null)
@@ -232,10 +234,35 @@ namespace InvisibleWars
 
         private void SearchField()
         {
-            if (MenuIsOpen || !fieldActionPanel.activeSelf || warriorFaith < BoardRun.SearchFaithCost || !run.TrySearch())
+            if (MenuIsOpen || !fieldActionPanel.activeSelf || warriorFaith < BoardRun.SearchFaithCost || !run.CanSearch)
                 return;
+            if (chapter == BoardChapter.Genesis && TryLandOnTrap(endingTurn: true)) return;
+            if (!run.TrySearch()) return;
             PayBoardFaith(BoardRun.SearchFaithCost);
             fieldActionPanel.SetActive(false);
+            if (chapter == BoardChapter.Genesis)
+            {
+                StartCoroutine(FinishEdenSearch());
+                return;
+            }
+            AwardFieldSearch();
+        }
+
+        private IEnumerator FinishEdenSearch()
+        {
+            boardPanel.SetActive(true);
+            moving = true;
+            UpdateControls();
+            run.MoveEdenHour(false);
+            yield return PresentPatrolMove();
+            moving = false;
+            var patrol = run.Encounters.At(run.Position);
+            if (patrol != null) { StartBattle(patrol); yield break; }
+            AwardFieldSearch();
+        }
+
+        private void AwardFieldSearch()
+        {
             var result = campaignLoot.RollSearch(Random.Range(1, boardEffects.Bane == BoardBane.TangledTrails ? 5 : 9), Random.Range(0, 100));
             string summary = $"Search voucher +{result.Voucher} | Rolled at {result.Chance}%.";
             int chance = AdvancedSkills.FieldstoneChance(occupation, firstAdvancedSkill, run.HeroLevel);
@@ -258,6 +285,7 @@ namespace InvisibleWars
             if (moving || MenuIsOpen || !fieldActionPanel.activeSelf || !run.CanRest || !CanBenefitFromRest)
                 return;
             if (action != RecoveryAction.Rest && (warriorFaith >= BoardMaxFaith || action == RecoveryAction.Fast && warriorHealth <= 1)) return;
+            if (chapter == BoardChapter.Genesis && TryLandOnTrap(endingTurn: true)) return;
             bool hasGear = action == RecoveryAction.Rest && useCampingGear && CanUseCampingGear;
             bool camouflaged = useCamouflage && treasures.TryConsume(Treasure.Camouflage);
             fieldActionPanel.SetActive(false);
@@ -287,13 +315,38 @@ namespace InvisibleWars
 
             while (MenuIsOpen)
                 yield return null;
-            bool started = run.TryRest(camouflaged, out var interruption);
-            UpdateControls();
-            if (started && !camouflaged)
+            BoardEncounter interruption = null;
+            bool started;
+            int hours = action == RecoveryAction.Rest ? (hasGear ? 8 : 4) : 1;
+            int elapsedHours = 0;
+            if (chapter == BoardChapter.Genesis)
             {
-                message.text = "Patrols are moving...";
-                yield return PresentPatrolMove();
+                started = run.CanRest;
+                if (started)
+                {
+                    run.BeginHourlyRest();
+                    if (hasGear) run.UseCampingGear();
+                    while (elapsedHours < hours && interruption == null)
+                    {
+                        run.AdvanceEdenTime(60);
+                        elapsedHours++;
+                        message.text = $"{action} · {elapsedHours}/{hours} hours · {run.BoardTime}";
+                        run.MoveEdenHour(camouflaged);
+                        yield return PresentPatrolMove();
+                        interruption = run.Encounters.At(run.Position);
+                    }
+                }
             }
+            else
+            {
+                started = run.TryRest(camouflaged, out interruption);
+                if (started && !camouflaged)
+                {
+                    message.text = "Patrols are moving...";
+                    yield return PresentPatrolMove();
+                }
+            }
+            UpdateControls();
             if (hasGear)
             {
                 message.text = interruption == null ? "Packing up camp..." : "A patrol spotted the camp!";
@@ -305,6 +358,27 @@ namespace InvisibleWars
             moving = false;
             if (interruption != null)
             {
+                if (chapter == BoardChapter.Genesis)
+                {
+                    int hp = 0, recoveredFaith = 0;
+                    if (action == RecoveryAction.Rest)
+                    {
+                        int earned = (hasGear ? 2 : 1) * elapsedHours / hours;
+                        hp = Mathf.Min(earned, HeroMaxHealth - warriorHealth);
+                        recoveredFaith = Mathf.Min(earned, BoardMaxFaith - warriorFaith);
+                        warriorHealth += hp;
+                        warriorFaith += recoveredFaith;
+                    }
+                    else if (elapsedHours == hours)
+                    {
+                        recoveredFaith = ApplyPrayerOrFast(action);
+                    }
+                    message.text = $"Interrupted after {elapsedHours}/{hours} hours · +{hp} HP · +{recoveredFaith} Faith";
+                    UpdateBoardDock();
+                    moving = true;
+                    yield return WaitWhilePlaying(1.2f);
+                    moving = false;
+                }
                 restInterception = true;
                 StartBattle(interruption);
                 yield break;
@@ -317,16 +391,13 @@ namespace InvisibleWars
 
             if (action != RecoveryAction.Rest)
             {
-                int amount = action == RecoveryAction.Prayer ? 2 : Mathf.Min(Random.Range(1, 5), warriorHealth - 1);
-                amount = Mathf.Min(amount, BoardMaxFaith - warriorFaith);
-                if (action == RecoveryAction.Fast) warriorHealth -= amount;
-                warriorFaith += amount;
+                int amount = ApplyPrayerOrFast(action);
                 ResumeBoard(action == RecoveryAction.Prayer ? $"Prayer restored {amount} Faith."
                     : $"Fasting exchanged {amount} HP for {amount} Faith.");
                 PlayItemRecovery(0, amount);
                 yield break;
             }
-            if (hasGear)
+            if (hasGear && chapter != BoardChapter.Genesis)
                 run.UseCampingGear();
             int recovery = hasGear ? 2 : 1;
             int healed = Mathf.Min(recovery, HeroMaxHealth - warriorHealth);
@@ -341,6 +412,14 @@ namespace InvisibleWars
             ResumeBoard(result);
             if (hasGear)
                 PlayItemRecovery(healed, faith);
+        }
+        private int ApplyPrayerOrFast(RecoveryAction action)
+        {
+            int amount = action == RecoveryAction.Prayer ? 2 : Mathf.Min(Random.Range(1, 5), warriorHealth - 1);
+            amount = Mathf.Min(amount, BoardMaxFaith - warriorFaith);
+            if (action == RecoveryAction.Fast) warriorHealth -= amount;
+            warriorFaith += amount;
+            return amount;
         }
     }
 }

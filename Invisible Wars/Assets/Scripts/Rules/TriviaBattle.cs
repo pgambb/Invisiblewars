@@ -525,6 +525,8 @@ namespace InvisibleWars
             return (QuestionDifficulty)tier;
         }
 
+        private static int FearChanceCap(BoardRun run) => 85 + Math.Clamp((run.Fear - 10) / 2, 0, 10);
+
         public int ActivationChance(BoardRun run)
         {
             int totalFaith = CommittedFaith + immediateFaithSpent;
@@ -532,9 +534,9 @@ namespace InvisibleWars
             {
                 int chance = fearRank switch { FearRank.ChapterBoss => 65, FearRank.SubBoss => 55, FearRank.Lieutenant => 40, _ => 25 };
                 int pressure = fearRank == FearRank.ChapterBoss ? (EnemyMaxHealth-EnemyHealth)*15/Math.Max(1,EnemyMaxHealth) : 0;
-                return Math.Min(85,chance+pressure+run.FearBonus+Math.Min(5,totalFaith));
+                return Math.Min(FearChanceCap(run),chance+pressure+run.FearBonus+Math.Min(5,totalFaith));
             }
-            return Math.Min(85, run.FearBonus + (run.Chapter == BoardChapter.Abraham ? 10 : 0) + (IsBoss
+            return Math.Min(FearChanceCap(run), run.FearBonus + (run.Chapter == BoardChapter.Abraham ? 10 : 0) + (IsBoss
                 ? 30 + 5 * totalFaith + (EnemyMaxHealth - EnemyHealth) * 35 / Math.Max(1, EnemyMaxHealth)
                 : 10 + 3 * (level - 1) + (5 + 3 * (level - 1)) * totalFaith));
         }
@@ -550,7 +552,7 @@ namespace InvisibleWars
             if (fearRank.HasValue && roll >= ActivationChance(run)) return false;
             int available = AvailableFear(run);
             int counter = counterRoll < 0 ? roll : counterRoll;
-            int counterChance = Math.Min(85, 20 + 3 * (level - 1) + run.FearBonus +
+            int counterChance = Math.Min(FearChanceCap(run), 20 + 3 * (level - 1) + run.FearBonus +
                 (run.Chapter == BoardChapter.Abraham ? 10 : 0) +
                 (5 + 3 * (level - 1)) * (CommittedFaith + immediateFaithSpent));
             if (special is not (FearSpecial.PincerStrike or FearSpecial.CoveringGuard) && !NeedsEarlyFear && counter >= 0 && (fearRank.HasValue || counter < (IsBoss ? ActivationChance(run) : counterChance)))

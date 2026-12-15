@@ -1,0 +1,316 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private SpriteRenderer[] edenTiles;
+        private SpriteRenderer edenPainting;
+        private Vector3 edenCameraHome;
+        private bool followingEden;
+        private int edenZoom = EdenZoomLevels.Length - 1;
+        private bool edenChestOffer;
+        private bool declinedEdenChest;
+        private EdenRoadFog edenFog;
+
+        private const int EdenInnPrice = 4;
+        private bool edenPaidStay;
+        private BoardSpace[] edenPausedRoute;
+
+        private void PassEdenStop(string result)
+        {
+            var rest = edenPausedRoute;
+            edenPausedRoute = null;
+            if (rest == null || run.RemainingSteps == 0) { ResumeBoard(result); return; }
+            boardPanel.SetActive(true);
+            StartCoroutine(Walk(result + " ", rest));
+        }
+
+
+        private void PromptEdenInn()
+        {
+            boardPanel.SetActive(false);
+            OpenBoardConfirmation($"Stay at the inn for {EdenInnPrice} silver and end your turn? You have {campaignLoot.Silver} silver.",
+                () =>
+                {
+                    if (!campaignLoot.TrySpendSilver(EdenInnPrice))
+                    {
+                        PassEdenStop("A stay costs 4 silver.");
+                        return;
+                    }
+                    if (warriorHealth < HeroMaxHealth && !HasInnQuestions() && treasures.Count(Treasure.FishCoin) == 0)
+                    {
+                        campaignLoot.ChangeSilver(EdenInnPrice);
+                        PassEdenStop("No unused inn questions remain.");
+                        return;
+                    }
+                    edenPausedRoute = null;
+                    edenPaidStay = true;
+                    run.FinishMovement();
+                    OpenRestStop(warriorHealth < HeroMaxHealth && HasInnQuestions());
+                }, () => PassEdenStop("Passed the inn."), "Stay · 4 silver", "Pass");
+        }
+        private bool HasInnQuestions()
+        {
+            for (int i = 0; i < InnStay.QuestionCount; i++)
+                if (BoardQuestionCountAt((QuestionDifficulty)i) == 0) return false;
+            return true;
+        }
+
+        private void PromptEdenChest()
+        {
+            edenChestOffer = true;
+            message.text = $"A treasure chest lies beside the road. Moves left: {run.RemainingSteps}.";
+            UpdateControls();
+            EventSystem.current?.SetSelectedGameObject(upperButton.gameObject);
+        }
+
+        private void ResolveEdenChestChoice(bool search)
+        {
+            if (!edenChestOffer || MenuIsOpen || AdvancementOpen || !boardPanel.activeInHierarchy) return;
+            edenChestOffer = false;
+            if (!search)
+            {
+                declinedEdenChest = true;
+                PassEdenStop("Passed the chest.");
+                return;
+            }
+            edenPausedRoute = null;
+            if (TryLandOnTrap(endingTurn: true)) return;
+            if (!run.TryOpenEdenChest()) { ResumeBoard("The chest is empty."); return; }
+            run.FinishMovement();
+            mosesArmed = hornMoving = jawboneArmed = false;
+            prototypeArt.OpenTreasure();
+            ShowVictoryRewards(CampaignLoot.Draw(LootSource.Cache, Random.Range(0, 100), Random.Range(0, 100)),
+                "Opened the chest.", CacheUpgradeChance, ResumeBoard);
+        }
+        private static readonly float[] EdenZoomLevels = { 1f, 1.5f, 2f, 3f };
+        private readonly Dictionary<BoardSpace,List<Renderer>> edenLandmarks = new();
+        private void ZoomEden(int change)
+        {
+            if (!MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf)
+                edenZoom = Mathf.Clamp(edenZoom+change,0,EdenZoomLevels.Length-1);
+        }
+
+
+        private readonly List<BoardSpace> edenPlan = new();
+        private Button edenProceed, edenUndo, edenEnd;
+        private BoardSpace PlanTip => edenPlan.Count == 0 ? run.Position : edenPlan[edenPlan.Count - 1];
+        private bool PlanningTravel => run != null && run.NeedsRoute && !moving && !edenChestOffer
+            && boardPanel.activeInHierarchy && !MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf
+            && !storyRunning && !onBattleStage && trivia == null;
+
+        private void UpdateEdenPlanner(bool choosing)
+        {
+            var tip = PlanTip;
+            bool extend = choosing && edenPlan.Count < run.RemainingSteps && tip != BoardSpace.Boss;
+            var neighbors = BoardRun.EdenRoads[(int)tip];
+            var pointer = Pointer.current;
+            if (extend && pointer != null && pointer.press.wasPressedThisFrame &&
+                EventSystem.current?.IsPointerOverGameObject() != true)
+            {
+                Vector2 world = boardCamera.ScreenToWorldPoint(pointer.position.ReadValue());
+                foreach (var neighbor in neighbors)
+                    if (run.EdenSeen.Contains(neighbor) && boardPath.Contains(neighbor, world))
+                    {
+                        AppendEdenHex(neighbor);
+                        break;
+                    }
+            }
+            boardPath.ShowEdenPlan(choosing, run.Position, edenPlan, edenPlan.Count < run.RemainingSteps, run.EdenSeen);
+        }
+
+        private void AppendEdenHex(BoardSpace space)
+        {
+            if (!PlanningTravel || !run.EdenSeen.Contains(space) || edenPlan.Count >= run.RemainingSteps || PlanTip == BoardSpace.Boss ||
+                System.Array.IndexOf(BoardRun.EdenRoads[(int)PlanTip], space) < 0) return;
+            edenPlan.Add(space);
+            RefreshEdenPlanText();
+        }
+
+        private void RefreshEdenPlanText()
+        {
+            message.text = $"Route: {edenPlan.Count} of {run.RemainingSteps} moves. " +
+                (edenPlan.Count == 0 ? "Click a connected hex." : "Press Proceed to walk.");
+            RefreshEdenPlanButtons();
+        }
+
+        private void RefreshEdenPlanButtons()
+        {
+            if (edenProceed == null) return;
+            bool show = PlanningTravel;
+            if (moving || run.RemainingSteps == 0) edenPlan.Clear();
+            edenProceed.gameObject.SetActive(show);
+            edenUndo.gameObject.SetActive(show);
+            edenEnd.gameObject.SetActive(show);
+            edenProceed.interactable = edenUndo.interactable = edenPlan.Count > 0;
+            if (!show) boardPath?.ShowEdenPlan(false, run.Position, edenPlan, false);
+        }
+
+        private void ProceedEdenRoute()
+        {
+            if (!PlanningTravel || edenPlan.Count == 0) return;
+            var committed = edenPlan.ToArray();
+            edenPlan.Clear();
+            StartCoroutine(Walk("", committed));
+        }
+
+        private void UndoEdenHex()
+        {
+            if (!PlanningTravel || edenPlan.Count == 0) return;
+            edenPlan.RemoveAt(edenPlan.Count - 1);
+            RefreshEdenPlanText();
+        }
+
+        private void EndEdenTurn()
+        {
+            if (!PlanningTravel) return;
+            edenPlan.Clear();
+            run.FinishMovement();
+            mosesArmed = hornMoving = jawboneArmed = false;
+            var enemy = run.Encounters.At(run.Position);
+            if (enemy != null) StartBattle(enemy);
+            else if (!TryLandOnTrap(endingTurn: true)) ResumeBoard("Turn ended. Roll to continue.");
+        }
+
+        private void InitializeEdenMap()
+        {
+            edenPainting = transform.Find("Illustrated Board Terrain").GetComponent<SpriteRenderer>();
+            edenCameraHome = boardCamera.transform.position;
+            prototypeArt.AnchorDice(boardCamera.transform);
+            var art = edenPainting.sprite;
+            var rect = art.rect;
+            float ppu = art.pixelsPerUnit;
+            edenTiles = new SpriteRenderer[9];
+            for (int row = 0; row < 3; row++)
+                for (int col = 0; col < 3; col++)
+                {
+                    int x = Mathf.RoundToInt(rect.width * col / 3f);
+                    int y = Mathf.RoundToInt(rect.height * row / 3f);
+                    int w = Mathf.RoundToInt(rect.width * (col+1) / 3f) - x;
+                    int h = Mathf.RoundToInt(rect.height * (row+1) / 3f) - y;
+                    var tile = new GameObject($"Eden {col+1}, {row+1}").AddComponent<SpriteRenderer>();
+                    tile.transform.SetParent(edenPainting.transform,false);
+                    tile.transform.localPosition = new Vector3((x+w*.5f-art.pivot.x)/ppu,(y+h*.5f-art.pivot.y)/ppu,0);
+                    tile.sprite = Sprite.Create(art.texture,new Rect(rect.x+x,rect.y+y,w,h),
+                        Vector2.one*.5f,ppu,0,SpriteMeshType.FullRect);
+                    tile.sortingOrder = edenPainting.sortingOrder;
+                    tile.sharedMaterial = edenPainting.sharedMaterial;
+                    edenTiles[row*3+col] = tile;
+                }
+            edenPainting.enabled = false;
+            edenFog = new GameObject("Unexplored Eden roads").AddComponent<EdenRoadFog>();
+            edenFog.transform.SetParent(transform, false);
+            edenFog.Initialize(spaces);
+            var dock = (RectTransform)boardPanel.transform;
+            edenProceed = AddButton("Proceed", dock, .325f, .525f, ProceedEdenRoute, DockButtonBottom, DockButtonTop);
+            edenEnd = AddButton("End turn", dock, .539f, .743f, EndEdenTurn, DockButtonBottom, DockButtonTop);
+            edenUndo = AddButton("Undo step", dock, .34f, .49f, UndoEdenHex, 1.12f, 1.55f);
+            AddButton("Zoom in", dock,.68f,.81f,()=>ZoomEden(-1),1.12f,1.55f);
+            AddButton("Zoom out",dock,.82f,.97f,()=>ZoomEden(1),1.12f,1.55f);
+            for(int i=0;i<spaces.Length;i++)
+            {
+                var parts = new List<Renderer>(spaces[i].GetComponentsInChildren<Renderer>(true));
+                foreach(var suffix in new[]{" Label"," Label Back"})
+                {
+                    var child = transform.Find(spaces[i].name+suffix);
+                    if ((BoardSpace)i == BoardSpace.Treasure && child != null) child.gameObject.SetActive(false);
+                    if(child != null) parts.AddRange(child.GetComponentsInChildren<Renderer>(true));
+                }
+                edenLandmarks[(BoardSpace)i]=parts;
+            }
+        }
+
+        private int edenPreparedRoll = -1;
+        private bool firstEdenTravelHour;
+        private bool EdenPatrolReady => chapter != BoardChapter.Genesis || edenPreparedRoll == run.RollNumber;
+
+        private System.Collections.IEnumerator PrepareEdenRoll()
+        {
+            moving = true;
+            edenPreparedRoll = run.RollNumber;
+            firstEdenTravelHour = true;
+            UpdateControls();
+            if (run.RollUnnaturalNight(Random.Range(0, 100)))
+                yield return PresentUnnaturalNight();
+            message.text = "Patrols are moving.";
+            run.MovePatrols(freezeNextPatrols, true);
+            yield return PresentPatrolMove();
+            moving = false;
+            var enemy = run.Encounters.At(run.Position);
+            if (enemy != null) StartBattle(enemy);
+            else ResumeBoard("Roll to move.");
+        }
+
+        private System.Collections.IEnumerator PresentUnnaturalNight()
+        {
+            if (treasures.Count(Treasure.ElijahMantle) > 0 && warriorFaith >= 8)
+            {
+                bool prevented = false;
+                OpenBoardConfirmation("Spend 8 Faith on Elijah’s Mantle to block Unnatural Night?", () =>
+                {
+                    PayBoardFaith(8);
+                    prevented = true;
+                });
+                while (boardEffectPrompt.activeSelf) yield return null;
+                if (prevented) yield break;
+            }
+            FinishBoardBoon();
+            run.CastUnnaturalNight();
+            UpdateNightLight();
+            prototypeAudio.PlayNightHorn();
+            message.text = "Unnatural Night falls over Eden. 12 World Fear spent.";
+            RefreshBoardEffects();
+            for (float t = 0; t < 2; t += MenuIsOpen ? 0 : Time.unscaledDeltaTime)
+            {
+                if (idolMist && !reduceStoryMotion)
+                    idolMist.SetFloat("_NightSweep", Mathf.Sin(t * Mathf.PI / 2));
+                yield return null;
+            }
+            if (idolMist) idolMist.SetFloat("_NightSweep", 0);
+        }
+
+        private void UpdateEdenMap()
+        {
+            foreach (var tile in edenTiles) tile.color = edenPainting.color;
+            bool onMap = boardPanel.activeInHierarchy && !storyRunning && !onBattleStage;
+            edenFog.Show(onMap, run);
+            if (!onMap)
+            {
+                boardPath?.ShowEdenPlan(false, run.Position, edenPlan, false);
+                if (followingEden) boardCamera.transform.position = edenCameraHome;
+                followingEden = false;
+                return;
+            }
+            if (!EdenPatrolReady && run.CanRoll && !moving && !MenuIsOpen && !AdvancementOpen && !edenChestOffer &&
+                rollButton.gameObject.activeInHierarchy && !pouchPanel.activeSelf && !occupationBackdrop.activeSelf &&
+                !boardEffectPrompt.activeSelf && !betweenBoards && trivia == null && !ItemRollInProgress)
+                StartCoroutine(PrepareEdenRoll());
+            if (Mouse.current != null && EventSystem.current?.IsPointerOverGameObject() != true)
+            {
+                float wheel = Mouse.current.scroll.ReadValue().y;
+                if (wheel != 0) ZoomEden(wheel > 0 ? -1 : 1);
+            }
+            boardCamera.orthographicSize = Mathf.Max(5f,8.15f/boardCamera.aspect)*EdenZoomLevels[edenZoom];
+            boardPath.RevealEdenPaths(run.EdenSeen);
+            boardActors.RevealEdenActors(run);
+            foreach(var landmark in edenLandmarks)
+                foreach(var part in landmark.Value)
+                    if(part != null) part.forceRenderingOff = !run.EdenSeen.Contains(landmark.Key);
+            prototypeArt.SetTreasureDiscovered(run.EdenSeen.Contains(run.EdenChestSpace));
+            float halfY = boardCamera.orthographicSize;
+            float travelX = Mathf.Max(0,27f-halfY*boardCamera.aspect);
+            float travelY = Mathf.Max(0,15.1875f-halfY);
+            var center = hero.position;
+            var target = new Vector3(Mathf.Clamp(center.x,-travelX,travelX),
+                Mathf.Clamp(center.y,-travelY,travelY),edenCameraHome.z);
+            boardCamera.transform.position = followingEden && !reduceStoryMotion
+                ? Vector3.Lerp(boardCamera.transform.position,target,1-Mathf.Exp(-8f*Time.unscaledDeltaTime)) : target;
+            followingEden = true;
+        }
+    }
+}

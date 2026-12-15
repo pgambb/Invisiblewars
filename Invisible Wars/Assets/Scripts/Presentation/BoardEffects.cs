@@ -87,7 +87,7 @@ namespace InvisibleWars
 
         private void ResetBoardEffects()
         {
-            boardEffects = new EnvironmentalFear();
+            boardEffects = run.WorldEffects;
             ResetAltarPresentation();
             activeBoonItem = null;
             ResetArtifacts();
@@ -103,6 +103,7 @@ namespace InvisibleWars
 
         private string ActiveBoardEffect => boardEffects.Bane switch
         {
+            BoardBane.UnnaturalNight => "Unnatural Night · night encounters and double hourly Fear",
             BoardBane.Fear => "Fear · 20% chance a passed enemy stops you",
             BoardBane.PoisonCloud => "Poison Cloud · lose 1 HP and become poisoned every 6 spaces",
             BoardBane.Doubt => "Doubt · lose 1 Faith every 6 spaces",

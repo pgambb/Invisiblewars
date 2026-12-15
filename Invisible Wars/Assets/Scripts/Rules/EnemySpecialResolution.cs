@@ -201,7 +201,8 @@ namespace InvisibleWars
                 return false;
             var move = ArmedSpecial;
             int cost = GiftFearCost(move);
-            int local = Math.Min(cost, localFear);
+            int worldContribution = Math.Min(cost, Math.Min(3, run.Fear / 10));
+            int local = Math.Min(cost - worldContribution, localFear);
             if (!run.TrySpendFear(cost - local, cost))
                 return false;
             localFear -= local;
@@ -209,7 +210,7 @@ namespace InvisibleWars
             LastFearCost = cost;
             if (sharedCounter != FearSpecial.None)
                 sharedSpent.Add(sharedCounter);
-            AdvanceSpecial(reschedule: fearRank >= FearRank.Lieutenant || IsBoss || move is FearSpecial.PincerStrike or FearSpecial.CoveringGuard);
+            AdvanceSpecial(reschedule: assignedFear != null || fearRank >= FearRank.Lieutenant || IsBoss || move is FearSpecial.PincerStrike or FearSpecial.CoveringGuard);
             return true;
         }
 

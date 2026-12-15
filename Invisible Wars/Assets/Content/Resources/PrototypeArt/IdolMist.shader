@@ -8,6 +8,7 @@ Shader "InvisibleWars/IdolMist"
         [HideInInspector] _Flip ("Flip", Vector) = (1,1,1,1)
         _Strength ("Haze", Range(0,1)) = 0
         _Drift ("Drift", Float) = 0
+        _NightSweep ("Night shadow", Range(0,1)) = 0
     }
     SubShader
     {
@@ -20,10 +21,12 @@ Shader "InvisibleWars/IdolMist"
             #pragma fragment Mist
             #pragma multi_compile_instancing
             #include "UnitySprites.cginc"
-            float _Strength, _Drift;
+            float _Strength, _Drift, _NightSweep;
             half4 Mist(v2f input) : SV_Target
             {
                 half4 c = SampleSpriteTexture(input.texcoord) * input.color;
+                float edge = input.texcoord.x + input.texcoord.y*.22 + .04*sin(input.texcoord.y*17);
+                c.rgb *= 1 - .55 * _NightSweep * smoothstep(edge-.12, edge+.12, _NightSweep*1.5);
                 half luma = dot(c.rgb, half3(.24,.65,.11));
                 float2 uv = input.texcoord;
                 half bank = .5 + .5 * sin(uv.y*17 + 1.9*sin(uv.x*8+_Drift) + .7*sin(uv.x*22-_Drift*.5));

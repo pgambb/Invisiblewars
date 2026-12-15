@@ -8,7 +8,7 @@ Let the first board teach movement, trivia, and basic defenses with shorter enco
 
 ## Current implementation
 
-The playtest uses the board-specific weights below for regular enemies and patrols. Genesis also chooses one veteran on each branch and gives those enemies a minimum of level 2. Each board has its own enemy roster and placements. Regular enemy HP is the enemy type's authored base HP plus 2 per level above level 1. Boss HP is authored separately.
+The playtest uses the board-specific weights below for regular enemies and patrols. Genesis also chooses one veteran on each branch and gives those enemies a minimum of level 2. Each board has its own enemy roster and placements. Regular enemy HP is the enemy type's authored base HP plus 2 per level above level 1. Boss HP is authored separately. Genesis level 1 base HP is 8 for the Future Thug and False Prophet, 10 for the Bowman, and 12 for the Warrior. The Thug should survive a level 1 Knight opening with Sword of Truth and a +1 weapon proc on Very Hard.
 
 ## Proposed level weights per regular spawn
 

@@ -49,6 +49,13 @@ namespace InvisibleWars
         private void ShowLocation(BoardSpace space)
         {
             string name = spaces[(int)space].name;
+            if (chapter == BoardChapter.Genesis)
+            {
+                locationLabel.text = space == run.EdenChestSpace ? (run.EdenChestAvailable ? "Treasure chest" : "Open chest")
+                    : space == BoardSpace.Treasure ? "Trail" : name;
+                locationLabel.gameObject.SetActive(true);
+                return;
+            }
             if (chapter is BoardChapter.Joseph or BoardChapter.Moses or BoardChapter.Wilderness)
             {
                 locationLabel.text = chapter == BoardChapter.Moses && run.SeaOpened

@@ -29,7 +29,7 @@ namespace InvisibleWars
             Progress = progress;
         }
 
-        internal bool TryPayVaultRent(int rent)
+        internal bool TrySpendSilver(int rent)
         {
             if (rent <= 0 || Silver < rent) return false;
             var progress = Progress;
@@ -120,7 +120,7 @@ namespace InvisibleWars
             return true;
         }
 
-        private void ChangeSilver(int amount)
+        internal void ChangeSilver(int amount)
         {
             var state = Progress;
             state.silver += amount;

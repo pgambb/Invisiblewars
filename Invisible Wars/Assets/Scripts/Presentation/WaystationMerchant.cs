@@ -98,7 +98,7 @@ namespace InvisibleWars
             var storage = gear.Storage;
             if (!VaultRented)
             {
-                if (!campaignLoot.TryPayVaultRent(VaultRent)) return;
+                if (!campaignLoot.TrySpendSilver(VaultRent)) return;
                 storage.rentalChapter = (int)chapter + 1;
             }
             else

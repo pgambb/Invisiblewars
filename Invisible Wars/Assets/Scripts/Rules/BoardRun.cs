@@ -27,6 +27,95 @@ namespace InvisibleWars
         private static readonly BoardSpace[][] JosephConnections = BuildConnections(BoardChapter.Joseph);
         private static readonly BoardSpace[][] MosesConnections = BuildConnections(BoardChapter.Moses);
         private static readonly BoardSpace[][] WildernessConnections = BuildConnections(BoardChapter.Wilderness);
+        // Patrols and visibility follow physical roads in either direction.
+        internal static readonly BoardSpace[][] EdenRoads = BuildEdenRoads();
+        private static BoardSpace[][] BuildEdenRoads()
+        {
+            var roads = GenesisConnections.Select(_ => new HashSet<BoardSpace>()).ToArray();
+            for (int i=0; i<roads.Length; i++)
+                foreach (var next in GenesisConnections[i])
+                {
+                    roads[i].Add(next);
+                    roads[(int)next].Add((BoardSpace)i);
+                }
+            return roads.Select(neighbors => neighbors.OrderBy(space => space).ToArray()).ToArray();
+        }
+
+        internal static int[] EdenDistances(BoardSpace origin)
+        {
+            int[] distances = Enumerable.Repeat(int.MaxValue,EdenRoads.Length).ToArray();
+            var queue = new Queue<BoardSpace>();
+            distances[(int)origin] = 0;
+            queue.Enqueue(origin);
+            while(queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                foreach(var next in EdenRoads[(int)current])
+                {
+                    if(distances[(int)next] != int.MaxValue) continue;
+                    distances[(int)next] = distances[(int)current]+1;
+                    queue.Enqueue(next);
+                }
+            }
+            return distances;
+        }
+
+        internal int EdenMinutes { get; private set; } = 13*60;
+        internal HashSet<BoardSpace> EdenSeen { get; } = new();
+        internal HashSet<BoardSpace> EdenInSight { get; } = new();
+        private int EdenHour => EdenMinutes / 60 % 24;
+        private int EdenPhase => EdenHour < 4 || EdenHour >= 20 ? 2 : EdenHour < 6 ? 3 : EdenHour >= 18 ? 1 : 0;
+        internal EnvironmentalFear WorldEffects { get; } = new EnvironmentalFear();
+        private int unnaturalNightEnd;
+        private int nightRollChecked = -1;
+        internal bool UnnaturalNight => WorldEffects.Bane == BoardBane.UnnaturalNight && EdenMinutes < unnaturalNightEnd;
+        internal bool RollUnnaturalNight(int roll)
+        {
+            if (Chapter != BoardChapter.Genesis || nightRollChecked == RollNumber) return false;
+            nightRollChecked = RollNumber;
+            return unnaturalNightEnd == 0 && EdenPhase == 0 && !AltarStanding && !WorldEffects.AltarProtection &&
+                Fear >= 20 && roll >= 0 && roll < Math.Min(20, Fear - 10);
+        }
+
+        internal void CastUnnaturalNight()
+        {
+            RemoveWorldFear(EnvironmentalFear.Cost(BoardBane.UnnaturalNight));
+            WorldEffects.Apply(BoardBane.UnnaturalNight);
+            unnaturalNightEnd = EdenMinutes + 240;
+            Encounters.SetNightWatch(true, Position);
+            RefreshEdenSight(false);
+        }
+        internal string BoardTime => UnnaturalNight ? $"{EdenHour:00}:{EdenMinutes%60:00} · Unnatural Night · {(unnaturalNightEnd-EdenMinutes+59)/60}h left" : Chapter == BoardChapter.Genesis ? $"{EdenHour:00}:{EdenMinutes%60:00} {PhaseName}" : PhaseName;
+        internal void AdvanceEdenTime(int minutes)
+        {
+            if (Chapter != BoardChapter.Genesis) return;
+            int end = EdenMinutes + minutes;
+            for (int hour = EdenMinutes / 60; hour < end / 60; hour++)
+                Fear += hour % 24 < 4 || hour % 24 >= 20 || (UnnaturalNight && (hour + 1) * 60 <= unnaturalNightEnd) ? 2 : 1;
+            EdenMinutes = end;
+            if (unnaturalNightEnd > 0 && end >= unnaturalNightEnd)
+                WorldEffects.ExpireUnnaturalNight();
+            Encounters.SetNightWatch(AtNight, Position);
+            RefreshEdenSight(false);
+        }
+
+        internal void RevealEdenArrival()
+        {
+            if (Chapter != BoardChapter.Genesis) return;
+            RefreshEdenSight(true);
+        }
+
+        private void RefreshEdenSight(bool discover)
+        {
+            int[] distances = EdenDistances(Position);
+            EdenInSight.Clear();
+            for(int i=0;i<distances.Length;i++)
+                if (distances[i] <= (AtNight ? 1 : 2))
+                {
+                    if (discover) EdenSeen.Add((BoardSpace)i);
+                    if (EdenSeen.Contains((BoardSpace)i)) EdenInSight.Add((BoardSpace)i);
+                }
+        }
         internal bool SeaOpened { get; set; }
         internal bool LastCampCleared { get; set; }
         internal HashSet<BoardSpace> VolleyHexes { get; } = new();
@@ -46,8 +135,9 @@ namespace InvisibleWars
 
         public BoardSpace Position { get; private set; } = BoardSpace.Start;
         internal int CompletedMoves { get; private set; }
-        internal int LightPhase => Chapter == BoardChapter.Moses && (SeaOpened || Position == ExodusRoute.Shore)
+        internal int LightPhase => Chapter == BoardChapter.Genesis ? (UnnaturalNight ? 2 : EdenPhase) : Chapter == BoardChapter.Moses && (SeaOpened || Position == ExodusRoute.Shore)
             ? 2 : ExodusRoute.LightPhase(CompletedMoves);
+        internal int NightNumber => Chapter == BoardChapter.Genesis ? (UnnaturalNight ? (unnaturalNightEnd / 60 % 24 >= 20 ? (unnaturalNightEnd + 240) / 1440 : -2) : (EdenMinutes + 240) / 1440) : CompletedMoves / 6;
         internal bool AtNight => LightPhase == 2;
         internal string PhaseName => LightPhase switch { 1 => "Dusk", 2 => "Night", 3 => "Dawn", _ => "Day" };
         internal void CompleteBoardMove()
@@ -103,7 +193,7 @@ namespace InvisibleWars
         }
 
         public bool CanRest => IsFieldLanding && RestsLeft > 0;
-        private bool IsFieldLanding => landedOnEmptyGround && CanRoll && Encounters.At(Position) == null;
+        private bool IsFieldLanding => landedOnEmptyGround && (CanRoll || Chapter == BoardChapter.Genesis && NeedsRoute) && Encounters.At(Position) == null;
         public BoardEncounters Encounters { get; }
         internal TravelingIdol Idol { get; }
         internal void GainIdolFear() => Fear++;
@@ -111,16 +201,31 @@ namespace InvisibleWars
         public BoardChapter Chapter { get; }
         public bool Finished => Chapter == BoardChapter.Wilderness ? (int)Position == 45 : Position == BoardSpace.Boss;
         public bool CanRoll => !Finished && RemainingSteps == 0;
-        public bool IsJunction => Exits(Position, Chapter).Count > 1;
-        public bool NeedsRoute => RemainingSteps > 0 && !chosenRoute.HasValue && IsJunction;
+        internal IReadOnlyList<BoardSpace> TravelOptions => Chapter == BoardChapter.Genesis
+            ? EdenRoads[(int)Position] : Exits(Position, Chapter);
+        internal BoardSpace EdenChestSpace { get; }
+        internal bool EdenChestAvailable => Chapter == BoardChapter.Genesis && Position == EdenChestSpace &&
+            !openedCaches.Contains(Position);
+        internal bool TryOpenEdenChest() => EdenChestAvailable && openedCaches.Add(Position);
+        public bool IsJunction => Chapter == BoardChapter.Genesis ? EdenRoads[(int)Position].Length > 2 : Exits(Position, Chapter).Count > 1;
+        public bool NeedsRoute => RemainingSteps > 0 && !chosenRoute.HasValue && (Chapter == BoardChapter.Genesis || IsJunction);
 
-        public BoardRun(int encounterSeed = 0, BoardChapter chapter = BoardChapter.Genesis, int startingScore = 0)
+        public BoardRun(int encounterSeed = 0, BoardChapter chapter = BoardChapter.Genesis, int startingScore = 0, int? chestSeed = null)
         {
             Chapter = chapter;
-            if (chapter == BoardChapter.Abraham && new Random(encounterSeed ^ 0x194FA).Next(100) < 15)
+            RevealEdenArrival();
+            int idolChance = chapter switch { BoardChapter.Genesis => 5, BoardChapter.Abraham => 15, _ => 0 };
+            if (idolChance > 0 && new Random(encounterSeed ^ 0x194FA).Next(100) < idolChance)
                 Idol = new TravelingIdol();
             Score = startingScore;
             Encounters = new BoardEncounters(encounterSeed, chapter);
+            if (chapter == BoardChapter.Genesis)
+            {
+                var candidates = Enumerable.Range(0, EdenRoads.Length).Select(i => (BoardSpace)i)
+                    .Where(space => space is not (BoardSpace.Start or BoardSpace.Inn or BoardSpace.Boss)
+                        && Encounters.At(space) == null && !Encounters.Traps.Contains(space)).ToArray();
+                EdenChestSpace = candidates[new Random(chestSeed ?? (encounterSeed ^ 0x31CE)).Next(candidates.Length)];
+            }
         }
 
         public static int SpaceCount(BoardChapter chapter) => chapter switch
@@ -128,7 +233,7 @@ namespace InvisibleWars
             BoardChapter.Wilderness => 46,
             BoardChapter.Jacob => 60,
             BoardChapter.Abraham or BoardChapter.Joseph or BoardChapter.Moses => 48,
-            BoardChapter.Noah => 36,
+            BoardChapter.Noah or BoardChapter.Genesis => 36,
             _ => 24
         };
 
@@ -239,6 +344,19 @@ namespace InvisibleWars
                 Link(exits, BoardSpace.LowerRoute, BoardSpace.DryCreek, BoardSpace.BramblePass, BoardSpace.Ravine,
                     BoardSpace.Treasure, BoardSpace.HollowLog, BoardSpace.FoxTrail, BoardSpace.RavineEnd, BoardSpace.Rejoin);
                 Link(exits, BoardSpace.Rejoin, BoardSpace.RidgePath, BoardSpace.StandingStone, BoardSpace.Boss);
+                // Spur tips lead back to the junction where the player left the main road.
+                exits[(int)BoardSpace.Warrior] = new[] { BoardSpace.Fork, BoardSpace.WorkLane };
+                exits[(int)BoardSpace.WorkLane] = new[] { BoardSpace.SawPit, BoardSpace.Warrior };
+                exits[(int)BoardSpace.SawPit] = new[] { BoardSpace.WorkLane, BoardSpace.RopeStacks };
+                Link(exits, BoardSpace.RopeStacks, BoardSpace.SawPit);
+                exits[(int)BoardSpace.Inn] = new[] { BoardSpace.PineGrove, BoardSpace.ToolShed };
+                Link(exits, BoardSpace.ToolShed, BoardSpace.TimberRuts, BoardSpace.PitchCover, BoardSpace.MossRock);
+                exits[(int)BoardSpace.DryCreek] = new[] { BoardSpace.BramblePass, BoardSpace.BurntCart };
+                Link(exits, BoardSpace.BurntCart, BoardSpace.Shallows, BoardSpace.Reeds, BoardSpace.Treasure);
+                exits[(int)BoardSpace.FoxTrail] = new[] { BoardSpace.RavineEnd, BoardSpace.BrokenCrossing };
+                exits[(int)BoardSpace.BrokenCrossing] = new[] { BoardSpace.StreamCache, BoardSpace.FoxTrail };
+                exits[(int)BoardSpace.StreamCache] = new[] { BoardSpace.BrokenCrossing, BoardSpace.SupportBeams };
+                Link(exits, BoardSpace.SupportBeams, BoardSpace.StreamCache);
             }
             exits[(int)BoardSpace.Fork] = new[] { BoardSpace.UpperRoute, BoardSpace.LowerRoute };
             exits[(int)BoardSpace.Boss] = Array.Empty<BoardSpace>();
@@ -279,6 +397,8 @@ namespace InvisibleWars
             if (trail.Count == 0) return false;
             LeaveAltarSpace();
             Position = space = trail.Pop();
+            AdvanceEdenTime(60);
+            RevealEdenArrival();
             LandedExactly = landedOnEmptyGround = stoppedByPatrol = false;
             return true;
         }
@@ -299,8 +419,11 @@ namespace InvisibleWars
             LandedExactly = false;
             landedOnEmptyGround = false;
             stoppedByPatrol = false;
-            Fear += AtNight ? 2 : 1;
-            MovePatrols(freezePatrols, false);
+            if (Chapter != BoardChapter.Genesis)
+            {
+                Fear += AtNight ? 2 : 1;
+                MovePatrols(freezePatrols, false);
+            }
             return true;
         }
 
@@ -308,8 +431,10 @@ namespace InvisibleWars
         {
             if (!CanSearch)
                 return false;
+            if (Chapter == BoardChapter.Genesis) FinishMovement();
             searchedSpaces.Add(Position);
-            Fear += AtNight ? 2 : 1;
+            if (Chapter == BoardChapter.Genesis) AdvanceEdenTime(60);
+            else Fear += AtNight ? 2 : 1;
             return true;
         }
 
@@ -317,25 +442,54 @@ namespace InvisibleWars
         {
             interruption = null;
             if (!CanRest) return false;
+            if (Chapter == BoardChapter.Genesis)
+            {
+                BeginHourlyRest();
+                for (int hour = 0; hour < 4 && interruption == null; hour++)
+                {
+                    AdvanceEdenTime(60);
+                    MoveEdenHour(camouflaged);
+                    interruption = Encounters.At(Position);
+                }
+                return true;
+            }
             SpendFieldDay();
             interruption = MoveFieldPatrols(camouflaged);
             return true;
         }
 
+        internal bool SkipFieldPatrol { get; private set; }
+        internal void BeginHourlyRest()
+        {
+            FinishMovement();
+            RestsLeft = Math.Max(0, RestsLeft - 1);
+        }
+
+        internal void MoveEdenHour(bool frozen, bool sheltered = false)
+        {
+            MovePatrols(frozen, !sheltered);
+            if (!frozen && EdenMinutes / 60 % 2 == 0 && Encounters.At(Position)?.IsPatrol != true)
+                Encounters.WanderEden(Position, EdenChestSpace, AltarStages > 0 ? AltarSpace : (BoardSpace?)null, AtNight);
+        }
+
         internal void SpendFieldDay()
         {
+            SkipFieldPatrol = Chapter == BoardChapter.Genesis && RemainingSteps > 0;
+            if (Chapter == BoardChapter.Genesis) FinishMovement();
             RestsLeft = Math.Max(0, RestsLeft - 1);
             Fear += AtNight ? 2 : 1;
         }
 
         internal BoardEncounter MoveFieldPatrols(bool camouflaged)
         {
+            if (SkipFieldPatrol) return Encounters.At(Position);
             MovePatrols(camouflaged, true);
             return camouflaged ? null : Encounters.At(Position);
         }
 
         internal void MovePatrols(bool frozen, bool allowInterception)
         {
+            Encounters.EdenMoves.Clear();
             BoardSpace? target = AltarStanding && Position != AltarSpace ? AltarSpace : null;
             if (Chapter == BoardChapter.Moses)
             {
@@ -353,7 +507,11 @@ namespace InvisibleWars
             CheckAltarAfterPatrols();
         }
 
-        internal void UseCampingGear() => CampingGearUsed = true;
+        internal void UseCampingGear()
+        {
+            CampingGearUsed = true;
+
+        }
 
         public void RecordWarriorDamage(int damage)
         {
@@ -376,7 +534,7 @@ namespace InvisibleWars
 
         public bool TryChooseRoute(BoardSpace route)
         {
-            if (!NeedsRoute || !Exits(Position, Chapter).Contains(route))
+            if (!NeedsRoute || !TravelOptions.Contains(route))
                 return false;
 
             chosenRoute = route;
@@ -393,7 +551,7 @@ namespace InvisibleWars
 
         public bool TryStep(out BoardSpace destination) => TryStep(out destination, false);
 
-        internal bool TryStep(out BoardSpace destination, bool ignorePatrol)
+        internal bool TryStep(out BoardSpace destination, bool ignorePatrol, bool deferEdenArrival = false)
         {
             destination = Position;
             if (RemainingSteps == 0 || NeedsRoute ||
@@ -401,8 +559,10 @@ namespace InvisibleWars
                 return false;
 
             LeaveAltarSpace();
+            destination = chosenRoute ?? TravelOptions[0];
             trail.Push(Position);
-            Position = destination = chosenRoute ?? Exits(Position, Chapter)[0];
+            Position = destination;
+            if (!deferEdenArrival) { AdvanceEdenTime(60); RevealEdenArrival(); }
             chosenRoute = null;
             LandedExactly = RemainingSteps == 1;
             var encounter = VolleyHexes.Contains(destination) ? null : Encounters.At(destination);
@@ -410,6 +570,9 @@ namespace InvisibleWars
             landedOnEmptyGround = LandedExactly && encounter == null && !IsJunction &&
                 destination is not (BoardSpace.Boss or BoardSpace.Inn or BoardSpace.Treasure or BoardSpace.StreamCache or BoardSpace.JabbokBank)
                 && (Chapter != BoardChapter.Abraham || destination is not (BoardSpace.FirstLie or BoardSpace.SecondLie));
+            if (Chapter == BoardChapter.Genesis)
+                landedOnEmptyGround = encounter == null && destination is not (BoardSpace.Inn or BoardSpace.Boss)
+                    && !EdenChestAvailable;
             if (Chapter == BoardChapter.Moses && (ExodusRoute.Protected(destination) || VolleyHexes.Contains(destination)))
                 landedOnEmptyGround = false;
             CampingGearUsed = false;
@@ -460,6 +623,8 @@ namespace InvisibleWars
             LeaveAltarSpace();
             trail.Push(Position);
             Position = next;
+            AdvanceEdenTime(60);
+            RevealEdenArrival();
             LandedExactly = stoppedByPatrol = landedOnEmptyGround = false;
         }
 

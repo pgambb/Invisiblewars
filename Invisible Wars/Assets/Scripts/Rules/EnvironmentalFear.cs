@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace InvisibleWars
 {
-    public enum BoardBane { None, Fear, PoisonCloud, Doubt, Slowed, Ashfall, TangledTrails }
+    public enum BoardBane { None, Fear, PoisonCloud, Doubt, Slowed, Ashfall, TangledTrails, UnnaturalNight }
     public enum BoardBoon { None, Manna, WidowOil, WidowMeal, BuddingRod }
 
     public sealed class EnvironmentalFear
@@ -20,7 +20,7 @@ namespace InvisibleWars
         public static int Cost(BoardBane bane) => bane switch
         {
             BoardBane.Fear => 14,
-            BoardBane.PoisonCloud => 12,
+            BoardBane.PoisonCloud or BoardBane.UnnaturalNight => 12,
             BoardBane.Ashfall => 11,
             BoardBane.None => 0,
             _ => 10
@@ -54,6 +54,15 @@ namespace InvisibleWars
             storedBane = BoardBane.None;
             Boon = boon;
             steps = 0;
+        }
+
+        internal void ExpireUnnaturalNight()
+        {
+            if (storedBane == BoardBane.UnnaturalNight)
+            {
+                storedBane = BoardBane.None;
+                steps = 0;
+            }
         }
 
         public bool ClearBane()

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -11,7 +10,7 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
         private RectTransform trapsLayer, trapPanel;
-        private readonly Dictionary<BoardSpace, BearTrapMarker> trapMarkers = new();
+        private BearTrapMarker trapMarker;
         private BoardSpace? snappingTrap;
         private TMP_Text trapNotice;
         private Button trapContinue, trapProtect, trapTakeHit, trapHedge;
@@ -39,32 +38,28 @@ namespace InvisibleWars
         private void PositionTrapMarkers()
         {
             if (trapsLayer == null || run == null) return;
-            bool show = boardPanel.activeSelf;
-            trapsLayer.gameObject.SetActive(show);
-            if (!show) return;
-            foreach (var marker in trapMarkers.Values)
-                marker.gameObject.SetActive(false);
-            foreach (var space in snappingTrap.HasValue ? run.Encounters.Traps.Append(snappingTrap.Value) : run.Encounters.Traps)
+            bool visible = boardPanel.activeSelf && snappingTrap.HasValue;
+            trapsLayer.gameObject.SetActive(visible);
+            if (!visible) return;
+            if (!trapMarker)
             {
-                if (!trapMarkers.TryGetValue(space, out var marker))
-                {
-                    marker = new GameObject("Bear trap on " + space, typeof(RectTransform), typeof(CanvasRenderer)).AddComponent<BearTrapMarker>();
-                    marker.rectTransform.SetParent(trapsLayer, false);
-                    marker.rectTransform.sizeDelta = new Vector2(34, 34);
-                    marker.raycastTarget = false;
-                    trapMarkers.Add(space, marker);
-                }
-                marker.gameObject.SetActive(true);
-                var point = boardCamera.WorldToScreenPoint(spaces[(int)space].position);
-                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(trapsLayer, point, null, out var local))
-                    marker.rectTransform.anchoredPosition = local;
+                trapMarker = new GameObject("Triggered bear trap", typeof(RectTransform), typeof(CanvasRenderer)).AddComponent<BearTrapMarker>();
+                trapMarker.rectTransform.SetParent(trapsLayer, false);
+                trapMarker.rectTransform.sizeDelta = new Vector2(34, 34);
+                trapMarker.raycastTarget = false;
             }
+            var point = boardCamera.WorldToScreenPoint(spaces[(int)snappingTrap.Value].position);
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(trapsLayer, point, null, out var local))
+                trapMarker.rectTransform.anchoredPosition = local;
         }
 
-        private bool TryLandOnTrap()
+        private bool TryLandOnTrap(bool endingTurn = false)
         {
-            if (!run.LandedExactly || run.Encounters.At(run.Position) != null || !run.Encounters.TryRemoveTrap(run.Position))
+            if ((!endingTurn && (!run.LandedExactly || run.RemainingSteps > 0)) ||
+                run.Encounters.At(run.Position) != null || !run.Encounters.TryRemoveTrap(run.Position))
                 return false;
+            run.FinishMovement();
+            if (fieldActionPanel) fieldActionPanel.SetActive(false);
             StartCoroutine(SnapTrap(run.Position));
             return true;
         }
@@ -76,17 +71,24 @@ namespace InvisibleWars
             boardPanel.SetActive(true);
             UpdateControls();
             PositionTrapMarkers();
-            var marker = trapMarkers[space];
+            var marker = trapMarker;
+            bool sounded = false;
             for (float elapsed = 0; elapsed < .42f;)
             {
                 if (!MenuIsOpen) elapsed += Mathf.Min(.08f,Time.unscaledDeltaTime);
                 marker.Closure = reduceStoryMotion ? 1 : Mathf.SmoothStep(0, 1, elapsed / .23f);
                 marker.SetVerticesDirty();
+                if (!sounded && !MenuIsOpen && marker.Closure >= .85f)
+                {
+                    prototypeAudio.PlayTrapClank();
+                    sounded = true;
+                }
                 yield return null;
             }
             marker.Closure = 0;
             marker.SetVerticesDirty();
             snappingTrap = null;
+            PositionTrapMarkers();
             moving = false;
             ResolveLandedTrap();
         }

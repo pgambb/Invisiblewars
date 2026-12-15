@@ -538,6 +538,12 @@ namespace InvisibleWars
             Play(clip, .65f);
         }
 
+        private AudioClip nightHorn;
+        internal void PlayNightHorn() => Play(nightHorn ??= Load("UnnaturalNightHorn"), .65f);
+
+        private AudioClip trapClank;
+        internal void PlayTrapClank() => Play(trapClank ??= Load("BearTrapClank"), .65f);
+
         private AudioClip rebukeGlass;
         internal void PlayRebukeGlass() => Play(rebukeGlass ??= Load("RebukeGlass"), .6f);
 

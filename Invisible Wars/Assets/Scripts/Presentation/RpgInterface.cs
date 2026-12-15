@@ -98,7 +98,7 @@ namespace InvisibleWars
             boardFaithText.text = $"Faith {warriorFaith}/{maxFaith}";
             SetBarFill(boardHealthFill, (float)warriorHealth / HeroMaxHealth);
             SetBarFill(boardFaithFill, (float)warriorFaith / maxFaith);
-            boardFear.text = $"{run.PhaseName}  |  World Fear {run.Fear}";
+            boardFear.text = $"{run.BoardTime}  |  World Fear {run.Fear}";
             boardVitals.text = $"Score {run.Score:N0}  ·  Silver {campaignLoot.Silver}" + (run.PitchMarked ? "\nPitch-marked" : "");
             boardInventory.text = $"Items {treasures.ItemCount}/{treasures.ItemCapacity}  ·  Treasures {treasures.TreasureCount}/{treasures.TreasureCapacity}";
         }

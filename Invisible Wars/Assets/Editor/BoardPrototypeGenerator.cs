@@ -57,6 +57,31 @@ namespace InvisibleWars.Editor
             ("Standing Stone", 6.453f, 1.274f, Stone, false),
         };
 
+        private static (string Name,float X,float Y,Color Color,bool Labeled)[] EdenLayout()
+        {
+            var layout = new (string Name,float X,float Y,Color Color,bool Labeled)[BoardRun.SpaceCount(BoardChapter.Genesis)];
+            for (int i=0; i<Spaces.Length; i++)
+            {
+                var spot = Spaces[i];
+                layout[i] = (spot.Name,spot.X*3,spot.Y*3,spot.Color,spot.Labeled);
+            }
+            void Place(BoardSpace id,string label,float x,float y) =>
+                layout[(int)id] = (label,x,y,Pine,false);
+            Place(BoardSpace.WorkLane,"Orchard Lane",-19,4);
+            Place(BoardSpace.SawPit,"Fig Tree Rise",-20,7);
+            Place(BoardSpace.RopeStacks,"Western Lookout",-24,10);
+            Place(BoardSpace.ToolShed,"Shepherd's Ascent",-5,7.5f);
+            Place(BoardSpace.TimberRuts,"North Meadow",-1,10);
+            Place(BoardSpace.PitchCover,"Foothill Spring",5,8.5f);
+            Place(BoardSpace.BurntCart,"Thorn Hollow",-11,-6);
+            Place(BoardSpace.Shallows,"South Field",-12,-10);
+            Place(BoardSpace.Reeds,"Bramble Ridge",-4,-9);
+            Place(BoardSpace.BrokenCrossing,"Dry Wash",11,-6);
+            Place(BoardSpace.StreamCache,"Eastern Hollow",15,-8.5f);
+            Place(BoardSpace.SupportBeams,"End of the Gully",21,-11);
+            return layout;
+        }
+
         private static readonly (string Name, float X, float Y, Color Color, bool Labeled)[] NoahSpaces =
         {
             ("Valley Approach", -7.38f, 1.53f, Gold, true),
@@ -395,7 +420,7 @@ namespace InvisibleWars.Editor
             bool isMoses = chapter == BoardChapter.Moses;
             string outputScene = wild ? "Assets/Scenes/WildernessPursuit.unity" : isMoses ? "Assets/Scenes/MosesExodus.unity" : isJoseph ? "Assets/Scenes/JosephCanaan.unity" :
                 isJacob ? "Assets/Scenes/JacobNight.unity" : isAbraham ? AbrahamScenePath : isNoah ? NoahScenePath : ScenePath;
-            var layout = wild ? WildernessLayout() : isMoses ? MosesLayout() : isJoseph ? JosephLayout() : isJacob ? JacobSpaces : isAbraham ? AbrahamSpaces : isNoah ? NoahSpaces : Spaces;
+            var layout = wild ? WildernessLayout() : isMoses ? MosesLayout() : isJoseph ? JosephLayout() : isJacob ? JacobSpaces : isAbraham ? AbrahamSpaces : isNoah ? NoahSpaces : EdenLayout();
             var questionBank = Resources.Load<BibleQuestionBank>(
                 wild ? "Wilderness Questions" : isMoses ? "Moses Questions" : isJoseph ? "Joseph Questions" : isJacob ? "Jacob Questions" : isAbraham ? "Abraham Questions" :
                 isNoah ? "Noah Questions" : BibleQuestionBank.PrototypeResourceName);
@@ -415,6 +440,7 @@ namespace InvisibleWars.Editor
             camera.backgroundColor = isJoseph || isNoah ? new Color32(33, 27, 26, 255) : new Color32(22, 42, 36, 255);
             DrawTerrain(root, terrain, sprite, font, labelMaterial, chapter);
 
+            if (chapter == BoardChapter.Genesis) root.Find("Illustrated Board Terrain").localScale *= 3f;
             if (wild) root.Find("Illustrated Board Terrain").localScale *= 2.1f;
             int routes = 0;
             for (int from = 0; from < layout.Length; from++)
@@ -503,12 +529,12 @@ namespace InvisibleWars.Editor
                 AddLabel("Stream Path", root, square, font, labelMaterial, new Vector2(0.07f, -1.48f), 2.85f);
                 return;
             }
-            AddLabel("Genesis Wilderness", root, square, font, labelMaterial, new Vector2(-5.92f, 4.03f), 4.2f);
-            AddLabel("Family’s Fields", root, square, font, labelMaterial, new Vector2(-6.39f, 2.43f), 3.1f);
-            AddLabel("Abel’s Grazing Grounds", root, square, font, labelMaterial, new Vector2(0.46f, 3.43f), 3.1f);
-            AddLabel("Stream Crossing", root, square, font, labelMaterial, new Vector2(-2.83f, 0.82f), 2.85f);
-            AddLabel("Thorn Country", root, square, font, labelMaterial, new Vector2(-1.65f, -2.43f), 3.1f);
-            AddLabel("Wooded Foothills", root, square, font, labelMaterial, new Vector2(5.92f, 3.45f), 3.1f);
+            AddLabel("Genesis Wilderness", root, square, font, labelMaterial, 3f * new Vector2(-5.92f, 4.03f), 4.2f);
+            AddLabel("Family’s Fields", root, square, font, labelMaterial, 3f * new Vector2(-6.39f, 2.43f), 3.1f);
+            AddLabel("Abel’s Grazing Grounds", root, square, font, labelMaterial, 3f * new Vector2(0.46f, 3.43f), 3.1f);
+            AddLabel("Stream Crossing", root, square, font, labelMaterial, 3f * new Vector2(-2.83f, 0.82f), 2.85f);
+            AddLabel("Thorn Country", root, square, font, labelMaterial, 3f * new Vector2(-1.65f, -2.43f), 3.1f);
+            AddLabel("Wooded Foothills", root, square, font, labelMaterial, 3f * new Vector2(5.92f, 3.45f), 3.1f);
         }
 
         private static void DrawLine(string name, Transform root, Sprite sprite, Vector2 start, Vector2 end,

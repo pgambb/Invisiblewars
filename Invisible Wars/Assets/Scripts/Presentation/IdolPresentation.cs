@@ -63,10 +63,12 @@ namespace InvisibleWars
 
         private void PrepareIdolLandscape(SpriteRenderer ground)
         {
-            if (chapter != BoardChapter.Abraham) return;
+            if (chapter is not (BoardChapter.Genesis or BoardChapter.Abraham)) return;
             if (idolMist == null) idolMist = new Material(Resources.Load<Shader>("PrototypeArt/IdolMist"));
             ground.sharedMaterial = idolMist;
+            if (edenTiles != null) foreach (var tile in edenTiles) tile.sharedMaterial = idolMist;
             idolMist.SetFloat("_Strength",0f);
+            idolMist.SetFloat("_NightSweep",0f);
             mistStrength = 0;
             groveSummoned = false;
             groveOpponent = null;

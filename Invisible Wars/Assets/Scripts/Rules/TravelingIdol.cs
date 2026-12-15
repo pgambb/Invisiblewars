@@ -15,7 +15,7 @@ namespace InvisibleWars
         internal BoardSpace? NextSpace { get; private set; }
 
         // A breadth-first walk returns each reachable square and the first step to it.
-        private static Dictionary<BoardSpace, BoardSpace> Routes(BoardSpace start, bool forwardOnly, List<BoardSpace> nearest = null)
+        private static Dictionary<BoardSpace, BoardSpace> Routes(BoardChapter chapter, BoardSpace start, bool forwardOnly, List<BoardSpace> nearest = null)
         {
             var first = new Dictionary<BoardSpace, BoardSpace> { [start] = start };
             var queue = new Queue<BoardSpace>();
@@ -30,10 +30,15 @@ namespace InvisibleWars
                     first[next] = at == start ? next : first[at];
                     queue.Enqueue(next);
                 }
-                foreach (var next in BoardRun.Exits(at, BoardChapter.Abraham)) Add(next);
+                if (chapter == BoardChapter.Genesis)
+                {
+                    foreach (var next in BoardRun.EdenRoads[(int)at]) Add(next);
+                    continue;
+                }
+                foreach (var next in BoardRun.Exits(at, chapter)) Add(next);
                 if (forwardOnly) continue;
-                for (int n = 0; n < BoardRun.SpaceCount(BoardChapter.Abraham); n++)
-                    if (BoardRun.Exits((BoardSpace)n, BoardChapter.Abraham)?.Contains(at) == true) Add((BoardSpace)n);
+                for (int n = 0; n < BoardRun.SpaceCount(chapter); n++)
+                    if (BoardRun.Exits((BoardSpace)n, chapter)?.Contains(at) == true) Add((BoardSpace)n);
             }
             return first;
         }
@@ -44,12 +49,12 @@ namespace InvisibleWars
             if (Bearer == null)
             {
                 if (run.Fear < 4) return;
-                var ahead = Routes(run.Position, true);
+                var ahead = Routes(run.Chapter, run.Position, true);
                 foreach (var candidate in run.Encounters.All)
                 {
                     if (candidate.Defeated || !candidate.IsPatrol || candidate.Space == run.Position ||
                         !ahead.ContainsKey(candidate.Space)) continue;
-                    var roads = Routes(candidate.Space, false);
+                    var roads = Routes(run.Chapter, candidate.Space, false);
                     if (run.Encounters.All.Count(e => e != candidate && !e.Defeated && roads.ContainsKey(e.Space)) < 5) continue;
                     Bearer = candidate;
                     break;
@@ -71,7 +76,7 @@ namespace InvisibleWars
             var targets = new HashSet<BoardSpace>(run.Encounters.All
                 .Where(e => e != Bearer && !e.Defeated && !visited.Contains(e)).Select(e => e.Space));
             var nearest = new List<BoardSpace>();
-            var roads = Routes(Bearer.Space, false, nearest);
+            var roads = Routes(run.Chapter, Bearer.Space, false, nearest);
             NextSpace = null;
             foreach (var square in nearest)
                 if (square != Bearer.Space && targets.Contains(square))

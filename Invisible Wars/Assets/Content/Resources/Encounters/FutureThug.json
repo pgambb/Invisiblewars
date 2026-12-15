@@ -1,6 +1,6 @@
 {
   "displayName": "Future Thug",
-  "health": 4,
+  "health": 8,
   "portrait": "Encounters/FutureThugPortrait",
   "taunts": [
     "I brought a weapon through the gate. The herdsman carrying it never knew what it was.",

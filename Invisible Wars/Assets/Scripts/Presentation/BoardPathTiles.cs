@@ -77,6 +77,17 @@ namespace InvisibleWars
             RenderTiles();
         }
 
+        private readonly List<SpriteRenderer> edenFord = new();
+        internal void RevealEdenPaths(HashSet<BoardSpace> seen)
+        {
+            for(int i=0;i<tiles.Length;i++)
+                tiles[i].forceRenderingOff = !seen.Contains((BoardSpace)i);
+            foreach (var road in trails)
+                road.Value.forceRenderingOff = !seen.Contains(road.Key.From) || !seen.Contains(road.Key.To);
+            foreach (var plank in edenFord)
+                plank.forceRenderingOff = !seen.Contains(BoardSpace.CreekBank) || !seen.Contains(BoardSpace.CreekBridge);
+        }
+
         internal void SetSeaRoute(bool opened)
         {
             if (chapter != BoardChapter.Moses) return;
@@ -97,8 +108,10 @@ namespace InvisibleWars
             RenderTiles();
         }
 
-        public void SetRoute(BoardSpace current, bool choose, int focus)
+        private IReadOnlyList<BoardSpace> travelBranches;
+        public void SetRoute(BoardSpace current, bool choose, int focus, IReadOnlyList<BoardSpace> options = null)
         {
+            travelBranches = options;
             if (position == current && choosing == choose && highlighted == focus)
                 return;
             if (position != current)
@@ -107,6 +120,55 @@ namespace InvisibleWars
             choosing = choose;
             highlighted = focus;
             RenderTiles();
+        }
+
+        private readonly List<SpriteRenderer> planMarkers = new();
+        private int usedPlanMarkers;
+
+        internal void ShowEdenPlan(bool visible, BoardSpace start, IReadOnlyList<BoardSpace> path, bool canExtend, HashSet<BoardSpace> seen = null)
+        {
+            usedPlanMarkers = 0;
+            if (visible)
+            {
+                var from = start;
+                foreach (var next in path)
+                {
+                    DrawPlanLeg(from, next, true);
+                    from = next;
+                }
+                if (canExtend && from != BoardSpace.Boss)
+                    foreach (var next in BoardRun.EdenRoads[(int)from])
+                        if (seen != null && seen.Contains(next)) DrawPlanLeg(from, next, false);
+            }
+            for (int i = usedPlanMarkers; i < planMarkers.Count; i++)
+                planMarkers[i].enabled = false;
+        }
+
+        private void DrawPlanLeg(BoardSpace from, BoardSpace to, bool planned)
+        {
+            Vector2 a = tiles[(int)from].transform.localPosition;
+            Vector2 b = tiles[(int)to].transform.localPosition;
+            var delta = b - a;
+            var line = GetPlanMarker(strip, (a + b) * .5f, planned ? 23 : 21);
+            line.color = planned ? new Color32(255, 191, 61, 240) : new Color32(139, 219, 207, 170);
+            line.transform.localScale = new Vector3(delta.magnitude, trailWidth * (planned ? .56f : .28f), 1);
+            line.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+            var hex = GetPlanMarker(styles[planned ? 3 : 2], b, planned ? 24 : 22);
+            hex.transform.localScale = Vector3.one * hexWidth;
+            hex.transform.localRotation = Quaternion.identity;
+            hex.color = planned ? Color.white : new Color(.58f, 1f, .94f, .83f);
+        }
+
+        private SpriteRenderer GetPlanMarker(Sprite sprite, Vector2 point, int order)
+        {
+            if (usedPlanMarkers == planMarkers.Count)
+                planMarkers.Add(AddSprite("Eden route preview", sprite, point, order));
+            var marker = planMarkers[usedPlanMarkers++];
+            marker.enabled = true;
+            marker.sprite = sprite;
+            marker.sortingOrder = order;
+            marker.transform.localPosition = point;
+            return marker;
         }
 
         public bool Contains(BoardSpace space, Vector2 world)
@@ -124,13 +186,19 @@ namespace InvisibleWars
             if (!choosing)
                 return;
 
-            var branches = BoardRun.Exits(position, chapter);
+            var branches = travelBranches ?? BoardRun.Exits(position, chapter);
             for (int i = 0; i < branches.Count; i++)
             {
                 bool focused = i == highlighted;
                 BoardSpace from = position, to = branches[i];
                 if (to != BoardSpace.Boss)
                     tiles[(int)to].sprite = styles[focused ? 3 : 2];
+                if (chapter == BoardChapter.Genesis)
+                {
+                    if (trails.TryGetValue((from,to),out var forward)) forward.color = focused ? Color.yellow : stone;
+                    if (trails.TryGetValue((to,from),out var reverse)) reverse.color = focused ? Color.yellow : stone;
+                    continue;
+                }
                 while (trails.TryGetValue((from, to), out var line))
                 {
                     line.color = focused ? new Color32(238, 194, 109, 255) : new Color32(188, 151, 94, 246);
@@ -180,6 +248,8 @@ namespace InvisibleWars
         private SpriteRenderer AddTrail(string label, Vector2 start, Vector2 end, float width, Color color, int order)
         {
             var sprite = AddSprite(label, strip, (start + end) * .5f, order);
+            if (chapter == BoardChapter.Genesis && label.StartsWith("Ford ", System.StringComparison.Ordinal))
+                edenFord.Add(sprite);
             Vector2 delta = end - start;
             sprite.transform.localScale = new Vector3(delta.magnitude, width, 1f);
             sprite.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
