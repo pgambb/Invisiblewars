@@ -102,6 +102,13 @@ namespace InvisibleWars
             pitchWall.gameObject.SetActive(visible);
         }
         private float fearCueTime;
+        private Texture2D[] skyBowFrames;
+        private CampaignAttackContact skyBowGrip;
+        private Image skyArrow;
+        private float overheadElapsed = -1f;
+        private bool overheadBow;
+        private Texture2D[] edenLiftFrames;
+        private bool overheadStones;
         private RawImage departingSpirit;
         private Texture2D freedVillager;
         private Texture2D borrowedFace;
@@ -277,6 +284,7 @@ namespace InvisibleWars
             heroSwing = PrototypeArt.ReadFrames(clip + "Attack", attackFrames);
             heroHit = PrototypeArt.ReadFrames(clip + "Hit", 3);
             heroShield = PrototypeArt.ReadFrames(clip + "Guard", 7);
+            overheadKnight = heroOccupation == HeroOccupation.FutureWarrior ? PrototypeArt.ReadFrames(clip + "Overhead",3) : null;
             heroFall = PrototypeArt.ReadFrames(clip + "Fall", 6);
             weaponTip = CampaignAttackContact.Find(clip + "Attack");
             shieldFace = CampaignAttackContact.Find(clip + "Guard");
@@ -285,7 +293,7 @@ namespace InvisibleWars
         }
 
         public void Show(BoardSpace space, HeroOccupation occupation, BasicEnemy? enemyType,
-            BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string equipmentClip = null, bool groveSpirit = false)
+            BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string equipmentClip = null, bool groveSpirit = false, int crossingSpirit = -1)
         {
             heroOccupation = occupation;
             opponent = enemyType;
@@ -306,6 +314,7 @@ namespace InvisibleWars
             {
                 allyStrikes = PrototypeArt.ReadFrames("AidStrike",14);
                 allyBlocks = PrototypeArt.ReadFrames("AidShield",6);
+                overheadBearer = PrototypeArt.ReadFrames("AidOverhead",3);
             }
             string prefix = PrototypeArt.HeroPrefix(occupation);
             if (EquipmentLoadout.Supports(occupation))
@@ -319,7 +328,17 @@ namespace InvisibleWars
                 heroIdle = PrototypeArt.ReadTexture(prefix + "Idle");
                 weaponTip = shieldFace = null;
             }
-            if (chapter == BoardChapter.Moses && !groveSpirit)
+            if (crossingSpirit >= 0)
+            {
+                string art = BoardPrototypeController.SpiritArt[crossingSpirit];
+                attackClip = art + "Attack";
+                enemyIdle = PrototypeArt.ReadTexture(art);
+                enemySwing = PrototypeArt.ReadFrames(attackClip, 6);
+                enemyHit = PrototypeArt.ReadFrames(art+"Hit", 3);
+                enemyFall = PrototypeArt.ReadFrames(art+"Defeat", 5);
+                freedVillager = null;
+            }
+            else if (chapter == BoardChapter.Moses && !groveSpirit)
             {
                 string art = !enemyType.HasValue ? "Commander" : chariot ? "Chariot" : enemyType == BasicEnemy.Bowman ? "Archer" : "Guard";
                 enemyIdle = Resources.Load<Texture2D>("Story/Moses" + art);
@@ -351,8 +370,10 @@ namespace InvisibleWars
             }
             else
             {
-                string bossArt = groveSpirit ? "GroveSpirit" : angelTrial ? "Angel" : chapter is BoardChapter.Jacob or BoardChapter.Noah ? "Cinder"
-                    : chapter is BoardChapter.Joseph or BoardChapter.Abraham ? "FalseWitness" : "Angel";
+                string bossArt = groveSpirit ? "GroveSpirit" : angelTrial ? "Angel" : chapter switch {
+                    BoardChapter.Noah => "FurnaceHerald", BoardChapter.Abraham => "DustWitness",
+                    BoardChapter.Jacob => "BriarSower", BoardChapter.Joseph => "RimeBearer",
+                    BoardChapter.Wilderness => "StormAccuser", _ => "EarthSentinel" };
                 attackClip = bossArt + "Swing";
                 enemySwing = PrototypeArt.ReadFrames(attackClip, 6);
                 enemyFall = PrototypeArt.ReadFrames(bossArt + "Fall", 6);
@@ -360,6 +381,11 @@ namespace InvisibleWars
                 freedVillager = null;
                 enemyIdle = enemySwing[0];
             }
+            CancelOverheadCue();
+            edenLiftFrames = attackClip == "EarthSentinelSwing" ? PrototypeArt.ReadFrames("EarthSentinelLift", 8) : null;
+            string skyClip = chapter == BoardChapter.Moses ? "MosesArcherSkyAttack" : "BoardBowmanSkyAttack";
+            skyBowFrames = enemyType == BasicEnemy.Bowman ? PrototypeArt.ReadFrames(skyClip, 6) : null;
+            skyBowGrip = skyBowFrames != null ? CampaignAttackContact.Find(skyClip) : null;
             activeChapter = chapter;
             attackContact = CampaignAttackContact.Find(attackClip);
             enemyIsRanged = attackContact?.style == "bow" || (attackContact == null && enemyType == BasicEnemy.Bowman);
@@ -392,11 +418,13 @@ namespace InvisibleWars
             background.color = Color.white;
             heroCardArt.color = new Color32(27, 21, 18, 0);
             enemyCardArt.color = new Color32(27, 21, 18, 0);
-            enemy.rectTransform.localScale = Vector3.one * (scenicCards && !enemyType.HasValue ? 1.20f : 1f);
+            enemy.rectTransform.localScale = Vector3.one * (!enemyType.HasValue && !angelTrial && !groveSpirit && chapter != BoardChapter.Moses ? 1.52f : crossingSpirit >= 0 ? 1.25f : scenicCards && !enemyType.HasValue ? 1.20f : 1f);
             SetTexture(hero, heroIdle);
             SetTexture(enemy, enemyIdle);
             if (rampart != null) rampart.ResetArt();
             SetPitchWall(false, false);
+            SetPitchWeapon(false, false, false);
+            SetTarCoat(false);
             SetEmberMantle(false);
             enemy.enabled = true;
             SetThiefItem(null);
@@ -500,6 +528,11 @@ namespace InvisibleWars
 
         public void ReadyFear(FearSpecial move, bool reduced = false)
         {
+            CancelOverheadCue();
+            overheadStones = edenLiftFrames != null && move is (FearSpecial.HailOfStones or FearSpecial.FallingDebris);
+            overheadBow = move == FearSpecial.RainingArrows && skyBowFrames != null && skyBowGrip != null;
+            if (overheadBow || FearSpecials.IsOverhead(move) && enemySwing != null)
+                overheadElapsed = 0f;
             bool guard = FearSpecials.GuardAmount(move) > 0;
             guardStarted=move==FearSpecial.CoveringGuard ? Time.unscaledTime : -1f;
             fearAuraTint = FearColor(move);
@@ -507,9 +540,9 @@ namespace InvisibleWars
             reducedElements = reduced;
             int element = move switch
             {
-                FearSpecial.EmberBrand or FearSpecial.CinderWave => 0,
-                FearSpecial.FrostGale => 1,
-                FearSpecial.StormField => 2,
+                FearSpecial.AshShower or FearSpecial.EmberBrand or FearSpecial.CinderWave => 0,
+                FearSpecial.ChillingRain or FearSpecial.ChillingRainII or FearSpecial.FrostGale => 1,
+                FearSpecial.LightningStorm or FearSpecial.LightningStormII or FearSpecial.StormField => 2,
                 FearSpecial.VenomThorns => 3,
                 _ => -1
             };
@@ -535,8 +568,79 @@ namespace InvisibleWars
                 sound.PlayFearCharge();
         }
 
+        private void CancelOverheadCue()
+        {
+            if (overheadElapsed < 0f) return;
+            overheadElapsed = -1f;
+            enemy.texture = enemyIdle;
+            if (overheadStones) enemyAura.texture = enemyIdle;
+            if (skyArrow != null) skyArrow.gameObject.SetActive(false);
+        }
+
+        private void UpdateOverheadCue()
+        {
+            if (overheadElapsed < 0f || menuIsOpen?.Invoke() == true) return;
+            overheadElapsed += Time.unscaledDeltaTime;
+            if (overheadStones)
+            {
+                const float liftDuration = 1.4f;
+                if (overheadElapsed >= liftDuration)
+                {
+                    CancelOverheadCue();
+                    return;
+                }
+                int frame = reducedElements ? 3 : (int)(overheadElapsed * edenLiftFrames.Length / liftDuration);
+                enemy.texture = edenLiftFrames[frame];
+                enemyAura.texture = enemy.texture;
+                return;
+            }
+            const float release = .32f;
+            const float settle = .64f;
+            const float finish = .92f;
+            if (overheadElapsed >= finish)
+            {
+                CancelOverheadCue();
+                return;
+            }
+            var frames = overheadBow ? skyBowFrames : enemySwing;
+            int pose = overheadElapsed < .09f ? 0 : overheadElapsed < release ? 1 :
+                overheadElapsed < .42f ? 2 : overheadElapsed < .51f ? 3 : 4;
+            enemy.texture = overheadElapsed < settle ? frames[Mathf.Min(pose, frames.Length-1)] : enemyIdle;
+            if (!overheadBow || overheadElapsed < release) return;
+            if (skyArrow == null)
+            {
+                skyArrow = Instantiate(projectile, projectile.transform.parent);
+                skyArrow.name = "Raining Arrows warning shot";
+                skyArrow.rectTransform.sizeDelta = new Vector2(44f,3f);
+                void Feather(float x,float y,float angle,Color color)
+                {
+                    var vane = new GameObject("Arrow detail", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                    vane.raycastTarget = false;
+                    vane.color = color;
+                    vane.transform.SetParent(skyArrow.transform,false);
+                    vane.rectTransform.sizeDelta = new Vector2(9f,3f);
+                    vane.rectTransform.anchoredPosition = new Vector2(x,y);
+                    vane.rectTransform.localRotation = Quaternion.Euler(0,0,angle);
+                }
+                Feather(18f,2f,-28f,Color.white);
+                Feather(18f,-2f,28f,Color.white);
+                Feather(-19f,2f,-28f,new Color(.9f,.66f,.34f));
+                Feather(-19f,-2f,28f,new Color(.9f,.66f,.34f));
+            }
+            skyArrow.gameObject.SetActive(true);
+            var parent = (RectTransform)skyArrow.transform.parent;
+            Vector3 origin = parent.InverseTransformPoint(skyBowGrip.WorldPoint(enemy.rectTransform));
+            float direction = hero.rectTransform.position.x < enemy.rectTransform.position.x ? -1f : 1f;
+            float distance = reducedElements ? 65f : Mathf.Max(90f, parent.rect.yMax - origin.y + 40f);
+            float flight = Mathf.InverseLerp(release, finish, overheadElapsed);
+            skyArrow.rectTransform.localPosition = origin + new Vector3(direction, 1f) * (flight * distance);
+            skyArrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, direction < 0 ? 135f : 45f);
+            skyArrow.color = new Color(1f,.89f,.62f, reducedElements ? 1f-flight : 1f);
+        }
+
         public void ClearFear()
         {
+            CancelOverheadCue();
             if(guardStarted>=0 && captorGuard!=null){guardStarted=-1f;enemy.texture=enemyIdle;}
             enemyAura.gameObject.SetActive(false);
             foreach (var orb in fearOrbs)
@@ -641,8 +745,46 @@ namespace InvisibleWars
             }
         }
 
+        private UnityEngine.UI.RawImage flamingWeapon;
+        private Material weaponFlameMaterial;
+        private bool smashPose, stillFlame;
+        internal void SetPitchWeapon(bool active, bool braced, bool reduced)
+        {
+            if (active && flamingWeapon == null)
+            {
+                var shader = Resources.Load<Shader>("PrototypeArt/PitchWall");
+                if (!shader) return;
+                weaponFlameMaterial = new Material(shader);
+                flamingWeapon = new GameObject("Flaming weapon", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                flamingWeapon.transform.SetParent(enemy.transform, false);
+                flamingWeapon.material = weaponFlameMaterial;
+                flamingWeapon.raycastTarget = false;
+            }
+            if (smashPose && !braced && !striking && enemy != null) enemy.texture = enemyIdle;
+            smashPose = active && braced;
+            stillFlame = reduced;
+            if (flamingWeapon != null) flamingWeapon.gameObject.SetActive(active);
+            UpdatePitchWeapon();
+        }
+
+        private void UpdatePitchWeapon()
+        {
+            if (flamingWeapon == null || !flamingWeapon.gameObject.activeSelf) return;
+            var frame = enemy.rectTransform;
+            var tip = attackContact?.WorldPoint(frame) ?? frame.TransformPoint(new Vector3(-frame.rect.width*.15f, 0));
+            flamingWeapon.rectTransform.position = tip;
+            flamingWeapon.rectTransform.sizeDelta = new Vector2(frame.rect.width*.22f, frame.rect.height*.17f);
+            if (menuIsOpen?.Invoke() != true) weaponFlameMaterial.SetFloat("_Phase", stillFlame ? 1.3f : Time.time);
+            if (smashPose && !striking && !charging && enemySwing?.Length > 1)
+            {
+                enemy.texture = enemySwing[1];
+                enemyFrame.anchoredPosition = Vector2.down * frame.rect.height * .045f;
+            }
+        }
+
         private void UpdateIdlePose()
         {
+            UpdatePitchWeapon();
             if (cards == null || !cards.activeInHierarchy || striking || charging ||
                 techniqueEffects.gameObject.activeSelf || Time.timeScale == 0f || menuIsOpen?.Invoke() == true)
                 return;
@@ -670,6 +812,7 @@ namespace InvisibleWars
             UpdateRebukeFragments();
             UpdateIdlePose();
             DrawDreadGuard();
+            UpdateOverheadCue();
             UpdateSnareOrbit();
             if (pitchWall != null && pitchWall.isActiveAndEnabled && !reducedElements && !(menuIsOpen?.Invoke() ?? false))
             {
@@ -711,6 +854,7 @@ namespace InvisibleWars
             if (timeAuraMaterial != null)
                 Destroy(timeAuraMaterial);
             if (pitchMaterial != null) Destroy(pitchMaterial);
+            if (weaponFlameMaterial != null) Destroy(weaponFlameMaterial);
             if (rebukeMaterial != null) Destroy(rebukeMaterial);
             if (fireAura != null) Destroy(fireAura);
             if (specialAura != null) Destroy(specialAura);
@@ -871,12 +1015,14 @@ namespace InvisibleWars
             bool allyResponds = false, bool reduced = false, int teamSize = 0, Treasure? improvisedItem = null,
             bool stance = false, bool stanceBlocked = false, bool scanDodge = false, bool improvedCover = false)
         {
+            if (!playerAttacks && FearSpecials.IsOverhead(special)) sound.PlayOverhead(special);
             bool fieldBlock = !playerAttacks && technique is (CombatTechnique.Fieldcraft or CombatTechnique.ImprovedFieldcraft);
             bool showDefense = !playerAttacks && (stance || fieldBlock || blocked && (technique == CombatTechnique.SteadyMind || technique == CombatTechnique.ShieldOfFaith));
             bool caught = stance ? stanceBlocked || fieldBlock : fieldBlock || blocked;
             if (showDefense)
             {
                 raisedImprovedSlab = improvedCover || technique == CombatTechnique.ImprovedFieldcraft;
+                overheadDefense = FearSpecials.IsOverhead(special);
                 BeginDefensePose();
                 var impact = onImpact;
                 onImpact = () =>
@@ -885,6 +1031,7 @@ namespace InvisibleWars
                     impact();
                 };
             }
+            CancelOverheadCue();
             striking = true;
             ResetIdlePose();
             guardStarted=-1f;
@@ -970,10 +1117,10 @@ namespace InvisibleWars
             var target = (RectTransform)defender.transform.parent;
             Vector2 targetRest = target.anchoredPosition;
             bool casting = playerAttacks && heroOccupation == HeroOccupation.Minister;
-            bool ranged = !playerAttacks && enemyIsRanged;
+            bool ranged = !playerAttacks && enemyIsRanged && !FearSpecials.IsOverhead(special);
 
-            bool hasHazard = !playerAttacks && special is (FearSpecial.ChainSnare or FearSpecial.WaterWave or FearSpecial.CinderWave or FearSpecial.VenomThorns or FearSpecial.FrostGale or FearSpecial.StormField
-                or FearSpecial.FallingDebris or FearSpecial.CinderHaste or FearSpecial.PitchMark or FearSpecial.EmberBrand);
+            bool hasHazard = !playerAttacks && (FearSpecials.IsOverhead(special) || special is (FearSpecial.RainingArrows or FearSpecial.TwinCut or FearSpecial.Undertow or FearSpecial.BrineMist or FearSpecial.ChainSnare or FearSpecial.WaterWave or FearSpecial.CinderWave or FearSpecial.VenomThorns or FearSpecial.FrostGale or FearSpecial.StormField
+                or FearSpecial.FallingDebris or FearSpecial.CinderHaste or FearSpecial.PitchMark or FearSpecial.EmberBrand));
             bool fire = technique == CombatTechnique.CallFireDown;
             bool doubleStrike = technique == CombatTechnique.DoubleStrike;
             bool heroContactAttack = playerAttacks && weaponTip != null && !fire && !throwing;
@@ -992,9 +1139,9 @@ namespace InvisibleWars
             var movingFrame = attacker.transform.parent;
             Canvas.ForceUpdateCanvases();
             attackJuice.Begin(movingFrame, defender.transform, cards.transform, uiTarget: defender);
-            bool contactAttack = heroContactAttack || (!playerAttacks && !ranged && (equippedStrike.HasValue || attackContact != null && !hasHazard));
+            bool contactAttack = heroContactAttack || (!playerAttacks && !ranged && !FearSpecials.IsOverhead(special) && (equippedStrike.HasValue || attackContact != null && !hasHazard));
             bool wardContact = showDefense && caught && UsesCoverProp;
-            bool knightBlock = !wardContact && !playerAttacks && blocked && shieldFace != null;
+            bool knightBlock = !overheadDefense && !wardContact && !playerAttacks && blocked && shieldFace != null;
             Vector3 aim = wardContact ? CoverContactPoint() : knightBlock ? shieldFace.WorldPoint(hero.rectTransform,true)
                 : defender.rectTransform.TransformPoint(Vector3.up * (defender.rectTransform.rect.height * .045f));
             Vector3 swingOrigin = movingFrame.localPosition;
@@ -1263,6 +1410,37 @@ namespace InvisibleWars
                 var offset = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
                 float spread = Mathf.Lerp(15f, wave ? 68f : 42f, scatter);
                 piece.rectTransform.localPosition = Vector3.Lerp(start, end, travel) + offset * spread;
+                if (FearSpecials.IsOverhead(special) && special is not (FearSpecial.RainingArrows or FearSpecial.FallingDebris))
+                {
+                    bool bolt = special is FearSpecial.LightningStorm or FearSpecial.LightningStormII;
+                    bool rain = special is FearSpecial.ChillingRain or FearSpecial.ChillingRainII;
+                    bool net = special == FearSpecial.CargoNet;
+                    float lane = bolt ? i / 4 - 1 : i % 5 - 2;
+                    float fall = Mathf.Clamp01(travel * 1.5f - (bolt ? i / 4 : i % 3) * .12f);
+                    float y = (1-fall)*210 + (bolt ? (i%4)*16 : net ? (i/5)*8 : (i%3)*9);
+                    piece.rectTransform.localPosition = end + new Vector3(lane*(net ? 9 : 22) + (bolt ? (i%2)*5 : 0),y);
+                    piece.rectTransform.sizeDelta = bolt || rain ? new Vector2(bolt ? 4 : 2,bolt ? 22 : 15) :
+                        net ? new Vector2(2,34) : Vector2.one*(special == FearSpecial.HailOfStones ? 11 : 5);
+                    piece.rectTransform.localRotation = Quaternion.Euler(0,0,net ? (i%2==0 ? 45 : -45) : bolt ? (i%2==0 ? 23 : -23) : 12);
+                    Color color = bolt ? new Color(.76f,.87f,1) : rain ? Color.cyan : net ? new Color(.54f,.39f,.22f) :
+                        special == FearSpecial.AshShower ? new Color(.47f,.36f,.30f) : new Color(.54f,.48f,.4f);
+                    color.a = charge*(1-scatter);
+                    piece.color = color;
+                    continue;
+                }
+                if (special is FearSpecial.RainingArrows or FearSpecial.TwinCut or FearSpecial.BrineMist or FearSpecial.Undertow)
+                {
+                    bool arrows = special == FearSpecial.RainingArrows;
+                    bool cuts = special == FearSpecial.TwinCut;
+                    var front = Vector3.Lerp(start,end,travel);
+                    piece.rectTransform.localPosition = arrows ? end + new Vector3((i%5-2)*24, (1-travel)*(170+i*4)-i%3*12,0)
+                        : cuts ? end+new Vector3((i%2==0?1:-1)*(i*5-23),i*6-30,0)
+                        : front + new Vector3(offset.x*57,offset.y*31+16*Mathf.Sin(angle+travel*8),0);
+                    piece.rectTransform.sizeDelta = arrows ? new Vector2(4,32) : cuts ? new Vector2(9,30) : Vector2.one*(12+i%4*5);
+                    piece.rectTransform.localRotation = Quaternion.Euler(0,0,arrows ? -20 : cuts ? (i%2==0?45:-45) : angle*60);
+                    piece.color = arrows || cuts ? new Color(.98f,.80f,.51f,1-scatter) : new Color(.19f,.78f,.92f,(1-scatter)*.85f);
+                    continue;
+                }
                 if (FearSpecials.IsDirect(special))
                 {
                     float fraction=(i+1f)/hazardPieces.Length;

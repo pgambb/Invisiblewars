@@ -200,6 +200,9 @@ namespace InvisibleWars
                 AddPatrol(BoardSpace.WadiShelf, BoardSpace.HighTrail);
                 AddPatrol(BoardSpace.PitchCover, BoardSpace.FoxTrail);
                 AddPatrol(BoardSpace.TimberRuts, BoardSpace.StandingStone);
+                AddPatrol(BoardSpace.NightWatch, BoardSpace.MessengerPost);
+                foreach (var site in new[] { BoardSpace.JabbokBank, BoardSpace.SheepTrack, BoardSpace.MoonPool, BoardSpace.FalseStandard, BoardSpace.RavineWatch }.OrderBy(_ => random.Next()).Take(2))
+                    traps.Add(site);
                 return;
             }
             if (chapter == BoardChapter.Jacob)
@@ -315,7 +318,7 @@ namespace InvisibleWars
                 foreach (var next in NightRoads(current))
                     if (ahead.TryAdd(next, ahead[current] + 1)) frontier.Enqueue(next);
             }
-            var options = encounters.Where(e => ahead.ContainsKey(e.Space) && !e.Defeated && e != IdolBearer && e.Space != hero && !e.IsPatrol)
+            var options = encounters.Where(e => !IsJosephWitness(e.Origin) && ahead.ContainsKey(e.Space) && !e.Defeated && e != IdolBearer && e.Space != hero && !e.IsPatrol)
                 .OrderBy(e => ahead[e.Space] > 8).ThenBy(e => random.Next()).Take(2).ToArray();
             NightThief = options.FirstOrDefault();
             NightShadow = options.Skip(1).FirstOrDefault();
@@ -327,10 +330,13 @@ namespace InvisibleWars
 
         internal readonly Dictionary<BoardEncounter,List<BoardSpace>> EdenMoves = new();
 
+        private bool IsJosephWitness(BoardSpace space) => chapter == BoardChapter.Joseph &&
+            space is (BoardSpace.SawPit or BoardSpace.TravelersTent);
+
         internal void WanderEden(BoardSpace hero, IReadOnlyList<BoardSpace> chests, BoardSpace? altar, bool night)
         {
             var eligible = encounters.Where(e => !e.Defeated && !e.IsPatrol && e.Space != hero &&
-                e.Origin != BoardSpace.Warrior && e != NightShadow && e != NightThief && e != IdolBearer)
+                e.Origin != BoardSpace.Warrior && !IsJosephWitness(e.Origin) && e != NightShadow && e != NightThief && e != IdolBearer)
                 .OrderBy(e => random.Next()).Take(night && random.Next(4) == 0 ? 2 : 1).ToArray();
             foreach (var enemy in eligible)
             {
@@ -339,6 +345,7 @@ namespace InvisibleWars
                 for (int step = 0; step < distance; step++)
                 {
                     var choices = BoardRun.Roads(chapter)[(int)enemy.Space].Where(n => n != hero && !chests.Contains(n) && n != altar &&
+                        !(chapter == BoardChapter.Joseph && n is (BoardSpace.WorkLane or BoardSpace.CampWatch or BoardSpace.RidgePath or BoardSpace.SawPit or BoardSpace.TravelersTent)) &&
                         n is not (BoardSpace.Boss or BoardSpace.Start or BoardSpace.Inn) && !traps.Contains(n) && At(n) == null).ToList();
                     if (choices.Count == 0) break;
                     if (choices.Count > 1 && previous.HasValue) choices.Remove(previous.Value);

@@ -158,7 +158,7 @@ namespace InvisibleWars
 
             if (battle.HasExposure && battle.Knows(AdvancedSkill.Deliverance))
                 PutCombatAbility(new HeroAbility("Deliverance",4,"Clear Cold and Pitch; shelter from the environment for two questions."),
-                    "ward",battle.CanCleanseExposure,()=>FinishCombatSkill(battle.DeliverFromExposure()),4,null,null);
+                    "ward",battle.CanCleanseExposure,OpenDeliverancePicker,4,null,null);
             if (level >= 8 && battle.Journey == TriviaBattle.JourneyQuiz.None && !battle.IsAngelTrial &&
                 (battle.HasExposure || TriviaBattle.IsField(battle.ArmedSpecial) || battle.Believing || battle.ShelterPoints > 0))
                 PutCombatAbility(new HeroAbility(battle.WeatherDefense, battle.WeatherCost,
@@ -237,7 +237,8 @@ namespace InvisibleWars
             void PutScan()
             {
                 var ability = new HeroAbility("Scan Weakness", battle.ScanRequirement, AdvancedSkills.Description(AdvancedSkill.ScanWeakness));
-                string scanNote = battle.ScanActive ? $"{battle.ScanPrepaid} prepaid actions. Maximum Faith reduced by {battle.ScanRequirement}. Select to end the scan."
+                string scanNote = battle.ScanActive && battle.ScholarScan ? $"1.5x damage. {battle.ScanPrepaid} actions remaining. Select to end."
+                    : battle.ScanActive ? $"{battle.ScanPrepaid} prepaid actions. Maximum Faith reduced by {battle.ScanRequirement}. Select to end the scan."
                     : battle.ScanMatchup == ScanMatchup.Immune ? "This enemy is immune." : battle.ScanUsed ? "Already activated this fight."
                     : battle.CanScan ? "Weakness spotted. Activate now to mark the target."
                     : $"{battle.ScanChance}% chance to spot a weakness before each question.";

@@ -24,6 +24,7 @@ namespace InvisibleWars
         private TMP_Text saveNameStatus;
         private Button loadGameButton;
         private Button newGameButton;
+        private const string CopyrightNotice = "Copyright \u00A9 2026 Peter Gamble.";
         private GameObject mainTitleMenu;
         private GameObject nameMenu;
         private TMP_Text namedRunLabel;
@@ -46,8 +47,24 @@ namespace InvisibleWars
         private void CreateSaveControls(RectTransform titlePanel, RectTransform cover)
         {
             classMenu = titlePanel.gameObject;
-            var main = AddPanel("Title menu", cover, new Vector2(0.32f, 0.23f), new Vector2(0.68f, 0.67f));
-            mainTitleMenu = main.gameObject;
+            var startPage = new GameObject("Start page", typeof(RectTransform)).GetComponent<RectTransform>();
+            startPage.SetParent(cover, false);
+            startPage.anchorMin = Vector2.zero;
+            startPage.anchorMax = Vector2.one;
+            startPage.offsetMin = startPage.offsetMax = Vector2.zero;
+            mainTitleMenu = startPage.gameObject;
+
+            var beta = AddText("Beta version", startPage, new Vector2(.12f, .68f), new Vector2(.88f, .79f));
+            beta.text = "Beta Version";
+            beta.fontStyle = FontStyles.Bold;
+            beta.fontSizeMax = 50f;
+            beta.color = new Color32(254, 218, 143, 255);
+
+            var copyright = AddText("Copyright", startPage, new Vector2(.025f, .015f), new Vector2(.60f, .08f));
+            copyright.text = CopyrightNotice;
+            copyright.alignment = TextAlignmentOptions.MidlineLeft;
+
+            var main = AddPanel("Title menu", startPage, new Vector2(0.32f, 0.23f), new Vector2(0.68f, 0.67f));
             newGameButton = AddButton("New game", main, 0.12f, 0.88f, OpenNameMenu, .55f, .87f);
             loadGameButton = AddButton("Load game", main, 0.12f, 0.88f, OpenLoadMenu, .13f, .45f);
             var notePlate = AddPanel("Story and trivia note", main, new Vector2(-0.27f, -0.32f), new Vector2(1.27f, -0.07f));

@@ -15,7 +15,13 @@ namespace InvisibleWars
         private double heat;
         private bool furnaceTick;
         internal string FieldResult { get; private set; }
-        internal int TimerAcceleration => Math.Max(PitchQuestions > 0 ? 20 : 0,
+        internal bool WorldSlowed, Netted, AshCovered;
+        internal int ShockRank, ChillRate;
+        private int pendingShock;
+        internal string SkyCondition => ShockRank > 0 ? (ShockRank == 2 ? "Shocked: Hard and Very Hard locked" : "Shocked: Very Hard locked") :
+            ChillRate > 0 ? $"Chilled: timer +{ChillRate}%" : Netted ? "Netted: next close attack held" : AshCovered ? "Ash: next attack earns no Faith" : "";
+
+        internal int TimerAcceleration => Math.Max(Math.Max(ChillRate, WorldSlowed || PitchQuestions > 0 ? 20 : 0),
             ColdPercent >= 100 ? 30 : ColdPercent >= 75 ? 20 : ColdPercent >= 50 ? 10 : 0);
         internal string WeatherDefense => Occupation switch {
             HeroOccupation.Minister => "I Believe", HeroOccupation.BibleScholar => "Adapt",
@@ -33,6 +39,7 @@ namespace InvisibleWars
             SpendTreasureFaith(WeatherCost, reservation: Believing);
             return WeatherDefense + " active.";
         }
+        internal bool Waterlogged { get; private set; }
         internal bool HasExposure => EnvironmentMove != FearSpecial.None || ColdPercent > 0 || PitchQuestions > 0;
         internal string FieldStatus {
             get {
@@ -41,7 +48,8 @@ namespace InvisibleWars
                     parts.Add(furnaceTick ? "Furnace pulse" : $"Furnace: {Math.Ceiling(12 - heat)}s to heat");
                 if (EnvironmentMove == FearSpecial.DeepFreeze) parts.Add("Deep Freeze");
                 if (ColdPercent > 0) parts.Add($"Cold {ColdPercent}%");
-                if (PitchQuestions > 0) parts.Add($"Pitch: {PitchQuestions} questions");
+                if (PitchQuestions > 0) parts.Add($"{(Waterlogged ? "Waterlogged" : "Pitch")}: {PitchQuestions} questions");
+                if (SkyCondition.Length > 0) parts.Add(SkyCondition);
                 if (TimerAcceleration > 0) parts.Add($"Timer +{TimerAcceleration}%");
                 if (ShelterQuestions > 0) parts.Add($"Sheltered: {ShelterQuestions}");
                 if (Believing || ShelterPoints > 0) parts.Add(Believing ? WeatherDefense : $"{WeatherDefense}: {ShelterPoints}");
@@ -57,8 +65,8 @@ namespace InvisibleWars
             if (heat < 12) return false;
             heat = Math.Min(heat - 12, 11.999);
             furnaceTick = true;
-            if (Resistance == ChestResistance.Burn) FieldResult = "Burn resisted (0 HP).";
-            else if (ProtectEnvironment()) FieldResult = "Furnace pulse blocked.";
+            if (ProtectEnvironment()) FieldResult = "Furnace pulse blocked.";
+            else if ((AbsorbArmor?.Invoke(1, ChestResistance.Burn) ?? (Resistance == ChestResistance.Burn ? 1 : 0)) > 0) FieldResult = "Burn resisted (0 HP).";
             else
             {
                 int before = WarriorHealth;
@@ -85,10 +93,10 @@ namespace InvisibleWars
                 else if (coldWasActive && !ProtectEnvironment()) ColdPercent = Math.Min(100,ColdPercent + 10);
             }
             furnaceTick = false;
-            if (pitchWasActive && LastSpecialUsed != FearSpecial.PitchToss) PitchQuestions--;
+            if (pitchWasActive && LastSpecialUsed is not (FearSpecial.Undertow or FearSpecial.BrineMist)) PitchQuestions--;
             if (ShelterQuestions > 0) ShelterQuestions--;
         }
-        internal bool CanCleanseExposure => HasExposure && CanUseCombatUtility && !FaithSkillsDisabled &&
+        internal bool CanCleanseExposure => (HasExposure || WorldSlowed || SkyCondition.Length > 0) && CanUseCombatUtility && !FaithSkillsDisabled &&
             Knows(AdvancedSkill.Deliverance) && Faith >= 4;
         internal string DeliverFromExposure()
         {

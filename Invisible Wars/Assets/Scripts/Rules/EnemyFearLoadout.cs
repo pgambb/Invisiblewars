@@ -19,12 +19,25 @@ namespace InvisibleWars
             var moves = new List<FearSpecial>();
             void Add(FearSpecial move)
             {
+                if (FearSpecials.IsPitchWall(move) && Occupation is (HeroOccupation.Minister or HeroOccupation.Archaeologist)) move = FireCurse;
                 if (!(chapter == BoardChapter.Genesis && !IsBoss && move == VenomArrow) && move != None && moves.Count < count && !moves.Contains(move) && GiftFearCost(move) <= fearCapacity)
                     moves.Add(move);
             }
             // The encounter supplies fixed moves first; optional slots use its saved board seed.
+            if (IsBoss && chapter == BoardChapter.Noah) { Add(FieryFurnace); Add(PitchWall); }
+            if (IsBoss && chapter == BoardChapter.Abraham) Add(EarthRampart);
+            if (IsBoss && chapter == BoardChapter.Jacob) Add(EarthRampart);
+            if (IsBoss && chapter == BoardChapter.Wilderness) Add(DeepFreeze);
+            if (!IsBoss && type == BasicEnemy.Bowman && fearRank == FearRank.Minion) Add(RainingArrows);
+            if (!IsBoss && type is (BasicEnemy.Warrior or BasicEnemy.Hewer) && fearRank == FearRank.Minion) Add(TwinCut);
+            if (!IsBoss && type is (BasicEnemy.Firebrand or BasicEnemy.PitchBearer))
+                Add(FearSpecials.IsPitchWall(special) ? special : level >= 6 ? PitchWallII : PitchWall);
+            if (IsBoss && chapter == BoardChapter.Genesis) Add(HailOfStones);
+            if (IsBoss && chapter == BoardChapter.Noah) Add(AshShower);
+            if (IsBoss && chapter == BoardChapter.Joseph) Add(level >= 7 ? ChillingRainII : ChillingRain);
+            if (IsBoss && chapter == BoardChapter.Wilderness) Add(level >= 7 ? LightningStormII : LightningStorm);
+            if (!IsBoss && type == BasicEnemy.ScaffoldWrecker) Add(CargoNet);
             Add(special);
-            if (IsBoss && chapter == BoardChapter.Noah) Add(FieryFurnace);
             if (IsBoss && chapter == BoardChapter.Joseph) Add(DeepFreeze);
             if (!IsBoss && type == BasicEnemy.PitchBearer) Add(PitchToss);
             foreach (var move in remainingSpecials) Add(move);

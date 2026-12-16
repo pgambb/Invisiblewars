@@ -7,7 +7,7 @@ namespace InvisibleWars
         BronzeSerpent, JordanStone, OilAndWine, MannaJar, SmoothStone,
         HealingScroll, HedgeOfProtection, SafePassage, LampOil, TravelersCloak, CampingGear, Camouflage, CakeAndWater, ScribesBookmark, GideonsTrumpet, OliveLeaf, GideonsFleece, ProvisionBasket, AlabasterBox, FishCoin, FigPoultice, BoardManna, WidowOil, WidowMeal, BuddingRod, ElijahMantle, TravelersPrayerCloth,
         HearthCake, ElijahWater, RavensBread, ElishaOil, FiveLoaves, CanaWaterpot, HemToken,
-        PrayerCloth, BrassSerpent, PaulHandkerchief, SeamlessCoat, JosephCoat, ElijahGirdle, GoliathSword, PiercingSpear, ScarletCord, MosesRod, DavidSling, JerichoHorn, SamsonJawbone, AaronSerpentRod, JonathanRobe, FishingNet, RunningShoes, FloatingAxe, PaulApron, HolyOil, Fieldstone
+        PrayerCloth, BrassSerpent, PaulHandkerchief, SeamlessCoat, JosephCoat, ElijahGirdle, GoliathSword, PiercingSpear, ScarletCord, MosesRod, DavidSling, JerichoHorn, SamsonJawbone, AaronSerpentRod, JonathanRobe, FishingNet, RunningShoes, FloatingAxe, PaulApron, HolyOil, Fieldstone, RepairKit, Remedy, PilgrimsSalve
     }
 
     public sealed class TreasureInventory
@@ -145,6 +145,22 @@ namespace InvisibleWars
             return true;
         }
 
+        internal int RemoveStack(Treasure item)
+        {
+            int count = Count(item);
+            counts[(int)item] = 0;
+            packed[(int)item] = false;
+            return count;
+        }
+
+        internal bool AcceptStack(Treasure item, int count)
+        {
+            if (Count(item) == 0) return TryRestoreStack(item, count);
+            if (count < 1 || count > StackLimit(item) - Count(item)) return false;
+            counts[(int)item] += count;
+            return true;
+        }
+
         public int Count(Treasure item) => counts[(int)item];
 
         internal static int StartingCharges(Treasure item) => item switch
@@ -194,6 +210,9 @@ namespace InvisibleWars
 
         public static string Name(Treasure item) => item switch
         {
+            Treasure.RepairKit => "Armor Repair Kit",
+            Treasure.Remedy => "Healing Herbs",
+            Treasure.PilgrimsSalve => "Pilgrim's Salve",
             Treasure.Fieldstone => "Fieldstone",
             Treasure.HolyOil => "Holy Oil",
             Treasure.BronzeSerpent => "Bronze Serpent Token",
@@ -255,8 +274,10 @@ namespace InvisibleWars
 
         public static string UseLocation(Treasure item) => item switch
         {
-            Treasure.HedgeOfProtection or Treasure.SmoothStone or Treasure.JordanStone or Treasure.TravelersCloak or Treasure.AlabasterBox or Treasure.PrayerCloth
-                or Treasure.BrassSerpent or Treasure.PaulHandkerchief => "Map or battle",
+            Treasure.RepairKit => "Map only",
+            Treasure.Remedy => "Battle only",
+            Treasure.HedgeOfProtection or Treasure.SmoothStone or Treasure.JordanStone or Treasure.TravelersCloak => "Map or battle",
+            Treasure.PrayerCloth or Treasure.BrassSerpent or Treasure.PaulHandkerchief => "Battle only",
             Treasure.SafePassage or Treasure.AaronSerpentRod or Treasure.FishingNet or Treasure.RunningShoes => "Before battle",
             Treasure.CampingGear or Treasure.Camouflage => "During a map rest",
             Treasure.FishCoin => "Inn only",
@@ -269,6 +290,9 @@ namespace InvisibleWars
 
         public static string Description(Treasure item) => item switch
         {
+            Treasure.RepairKit => "Repairs 6 Armor HP on the map.",
+            Treasure.PilgrimsSalve => "Removes one harmful map condition. Use on the map.",
+            Treasure.Remedy => "Choose one harmful encounter effect to clear for this fight.",
             Treasure.Fieldstone => "Ammunition for Improvised Weapon. Carry up to three outside pouch capacity.",
             Treasure.BronzeSerpent => "Cure Poisoned",
             Treasure.JordanStone => "Clear difficulty locks, Pitch or Cold; shelter from the environment for 2 questions, or prevent one trail deception",

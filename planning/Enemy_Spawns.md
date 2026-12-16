@@ -1,6 +1,6 @@
 # Regular enemy spawn progression
 
-> **Current planning status.** Current code awards 80% victory score for an untouched enemy and supports board-relative drop rarity. Focus the next pass on later-map encounter mix, higher-level rewards, and playtest pacing. [Outstanding work](README.md)
+> **Current planning status.** Current code awards loot and victory score for defeated enemies and supports board-relative drop rarity. Focus the next pass on later-map encounter mix, higher-level rewards, and playtest pacing. [Outstanding work](README.md)
 
 ## Goal
 
@@ -26,16 +26,16 @@ The weights apply per eligible enemy. A 2% roll can still show up on roughly one
 
 ## Proposed score and loot by enemy level
 
-After the boss fight, replace the flat 100 score for each untouched regular enemy with a level-based award. Start at 80% of the existing victory bonus. The skipped enemy still contributes toward progression, while fighting it can earn the full victory bonus, trivia score, and other combat rewards.
+Campaign score comes from earned rewards during play. Each enemy left untouched awards zero score at board clear.
 
-| Enemy level | Current score per victory | Proposed score per untouched enemy |
+| Enemy level | Current score per victory | Score per untouched enemy |
 | --- | ---: | ---: |
-| 1 | 50 | 40 |
-| 2 | 100 | 80 |
-| 3 | 175 | 140 |
-| 4 | 250 | 200 |
+| 1 | 50 | 0 |
+| 2 | 100 | 0 |
+| 3 | 175 | 0 |
+| 4 | 250 | 0 |
 
-Use two steps for both combat drops and the untouched-enemy payout. First roll to see if there is a drop using the existing combat vouchers, which already increase by enemy level. On a success, pick the item's rarity based on the enemy's level **relative to that board's most common level**. Pass both the board and the individual enemy level into the item draw. For example, a level 2 enemy is above the usual level in Genesis, typical on Noah, and below the usual level on Abraham and Jacob.
+Use two steps for regular combat drops. First roll to see if there is a drop using the existing combat vouchers, which already increase by enemy level. On a success, pick the item's rarity based on the enemy's level **relative to that board's most common level**. Pass both the board and the individual enemy level into the item draw. For example, a level 2 enemy is above the usual level in Genesis, typical on Noah, and below the usual level on Abraham and Jacob.
 
 | Enemy level relative to the board's most common level | Proposed common | Proposed uncommon | Proposed rare |
 | --- | ---: | ---: | ---: |
@@ -44,7 +44,7 @@ Use two steps for both combat drops and the untouched-enemy payout. First roll t
 | One level above typical | 60% | 31% | 9% |
 | Two or more levels above typical | 50% | 36% | 14% |
 
-These percentages apply only after a successful drop roll. Pick from the board's eligible pool at the rolled rarity. Finish assigning individual items to rarity tiers before implementation. Boss loot, chest loot, and search loot retain their own rules. For untouched enemies, use the same reward order and eligibility as the existing payout. Show the level-based score breakdown on the reward screen and compare the total score and rare items on fast routes and combat-heavy routes. Early boards have more level 1 enemies under the proposed spawn weights, so check promotion timing when replacing the old flat award. [Loot and board-clear rewards](Item_Drop_Rates.md#board-clear-rewards-for-avoiding-combat)
+These percentages apply only after a successful drop roll. Pick from the board's eligible pool at the rolled rarity. Finish assigning individual items to rarity tiers before implementation. Boss loot, chest loot, and search loot retain their own rules. Show the count of avoided foes on the reward screen and compare the total score and rare items on fast routes and combat-heavy routes. Early boards have more level 1 enemies under the proposed spawn weights, so check promotion timing when replacing the old flat award. [Loot and board-clear rewards](Item_Drop_Rates.md#board-clear-rewards-for-avoiding-combat)
 
 ## Checks before implementation
 

@@ -99,7 +99,7 @@ namespace InvisibleWars
         private IEnumerator FinishGrove()
         {
             warriorHealth = battle.WarriorHealth;
-            boardPoison &= battle.Poisoned;
+            // Encounter cures leave the map source intact.
             CloseBattleView();
             battle = null;
             activeEncounter = groveOpponent = null;

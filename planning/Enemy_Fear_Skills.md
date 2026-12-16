@@ -22,6 +22,8 @@ The Cinder Herald can ignite Fiery Furnace. Every 12 seconds spent answering cos
 
 The Pitch Bearer throws sticky pitch. It speeds up the next two question timers by 20%, independently of Cold. When both apply, use the faster rate. A normal cleanse clears personal exposure and suppresses an active field for two questions. A dispelling treasure prevents the current field from returning during that fight. Fields cost 5/6/7 Fear by rank and can be interrupted before activation.
 
+**Sticky Pitch (Pitch Toss).** The jar lands after difficulty selection and before the timer starts. The hero wears black tar for two questions, beginning with the selected question. Both timers run 20% faster. A correct answer still earns its normal rewards. Cleansing removes the tar. If Cold also speeds the timer, use the stronger modifier.
+
 | Level 8 ability | Protection |
 |---|---|
 | Scholar — Adapt | 4 Faith for four protected environmental pulses or buildup events. |
@@ -99,7 +101,7 @@ Costs below are base Fear costs. Damage figures give the move's base strength be
 | False Counsel | 1 | Shuffles the visible answers midway through the question. | (animation: create smokey explosions over the answers before you shuffle and only shuffle while the smoke hides the shuffle, then let the smoke fade away.)
 | Counterfeit Reward | 2 | Reduces the Faith earned on a correct answer by 1, to a minimum of zero. | (animation: show a blue light swirling towards the player but then part of the light breaks off, turns purple and races toward the enemy model.)
 | Loaded Choice | 2 | Locks the highest available difficulty. |
-| False Truce | 3 | Guards up to 2 damage. On a guarded Easy or Medium hit, the surviving enemy retaliates for 2 before defenses. Hard and Extra Hard avoid the retaliation. | (animation: wave a white flag on activation from the enemy models side) decision: after the flag waves and vanishes return 2 damage back with the normal attack animation to the player unelss they block with hard or extra hard question.
+| False Truce | 3 | Guards up to 2 damage. When a correct attack meets the guard and the enemy survives, roll once to retaliate for 2 before defenses. Chance starts at 20% at enemy level 1, adds four percentage points per level and caps at 75%. | Wave the white flag before the guard resolves. |
 | Words of Doubt | 2 | Locks Easy and Medium. Answer lettering recoils for three seconds on hover or focus. Reduced motion uses stationary italic lettering. | (if possible, for the next 3 seconds, anytime the cursor gets near an answer, it moves away from the arrow.  After 3 seconds all moved answer return to their normal location)
 | Intimidation | 1 | Removes 2 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation)
  Intimidation 2 | 3 | Removes 5 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation)
@@ -111,8 +113,8 @@ Costs below are base Fear costs. Damage figures give the move's base strength be
 | Fallen Blade | 2 | Unassigned legacy entry. Its resolution branch applies no special effect. | - decision: +2 attack. visualally this should look like a ghostly reaper style blade that is animaed as a cut through of the player when it hits. Can be randomly assigned to appropriate bladed enemies or a boss.  IF a boss make it 3 fear cost with a +4 hp damage
 | Veil of Doubt | 3 | Unassigned legacy entry. Its question effect combines answer shuffling with 1 less Faith earned on a hit. | decision: for false prophets or teachers.  When the timer is 1/4 of the way through, we need a cloud animation that covers up all possible answers, shuffles the answers and then the cloud vanishes.
 | Firebrand Charge | 2 | 3-damage fire strike. Pitch Mark adds 1 and is consumed. |
-| Pitch Wall | 2 | Toss and ignite pitch before the attack. For 2 questions, crossing the flames in melee has a 25% chance to inflict Burning. |
-| Pitch Wall II | 4 | Available at enemy level 5. The wall lasts 3 questions and has a 40% chance per melee crossing. Both tiers roll once per attacking turn. Defend, whip and ranged attacks avoid the roll. Burning deals 1 HP per tick under the existing dousing and chest resistance rules. |
+| Pitch Wall | 2 | Toss and ignite pitch before the attack. For 2 questions, crossing the flames in melee has a 40% chance to inflict Burning. |
+| Pitch Wall II | 4 | Available at enemy level 6. The wall lasts 3 questions and has a 55% chance per melee crossing. Both tiers roll once per attacking turn. Defend, whip and ranged attacks avoid the roll. Burning deals 1 HP per tick under the existing dousing and chest resistance rules. |
 | Splintering Blow | 2 | 4-damage strike. Can also pin the Future Warrior's defense. |
 | Cut the Seconds | 1 | Removes 2 seconds from the question timer. |
 | Pitch Mark | 1 | Marks the hero for 1 extra damage from the next qualifying fire strike. |
@@ -126,7 +128,7 @@ Costs below are base Fear costs. Damage figures give the move's base strength be
 | Borrowed Face | 3 | Blocks 2 incoming damage. |
 | False Testimony | 4 | Ordinary enemy expands the question to six choices. A boss targets an available Faith ability and can lock it. |
 | Pressure | 8 | Locks Easy and Medium. |
-| Dread Blade | 4 | 4-damage strike. |
+| Dread Blade | 4 | Announced before the hero commits. Attack and the surviving enemy counters for 4 damage, even on a correct answer. Defend and answer the indicated tier or higher correctly to stop the strike. A lower correct defense uses the normal direct-strike mitigation. |
 | Renewal | 4 | Heals the enemy for up to 4 HP, capped at its maximum. Ineligible at full health. |
 | Ember Brand | 5 | Applies Burning. Subsequent questions can deal burn damage until the effect is extinguished. |
 | Ash Mantle | 3 | Blocks 2 incoming damage. |
@@ -138,6 +140,12 @@ Costs below are base Fear costs. Damage figures give the move's base strength be
 | Twisted Words | 2 | Draws a true-or-false question. Base cost 2 plus the Scholar's committed Faith on applicable choice-reduction actions. Requires an eligible card. |
 | Pincer Strike | 2 | Twin Captors add 2 damage to the normal hit on a miss. Any correct answer avoids the pincer. |
 | Covering Guard | 2 | Twin Captors absorb up to 2 damage from a hit, leaving at least 1 damage through. |
+
+**Pitch Wall.** The enemy pays Fear and raises the wall before difficulty selection. The Traveler's Cloak spends 4 Faith to douse the active wall first. This prevents its follow-up. A reached or ranged attack can clear the distance safely.
+
+**Flamethrower.** A miss on the wall's second question lets the enemy spend 3 Fear to blow the flames across the battlefield for a single 3-damage hit. The wall expires on impact. Without the extra Fear the usual miss resolves.
+
+**Fire's Curse.** Against a Minister or whip-wielding Archaeologist, a pitch enemy equips this two-question power-up in its wall slot. Base cost is 3 Fear, with normal rank modifiers. A miss adds 3 damage to the weapon strike. A correct first answer puts the enemy in a drawn-back stance. On question two, a successful attack against the surviving enemy draws an immediate weapon counter. A correct Defend extinguishes the +3 fire before class block and armor apply to the weapon hit. The primed smash rolls the same +1 physical critical on attack, defend, or miss (10% for ordinary foes, 15% for bosses).
 
 ## Shaken trial
 
@@ -183,7 +191,7 @@ The rows with new ranks, new effects, or animation directions above are design n
 | Ranging Shot II and III | Both are feasible. Give these ranks an explicit Hard interrupt threshold. A generic 4-damage strike currently implies Very Hard. For III, label a correct Hard or Very Hard answer as reducing 6 damage to 2. Let ordinary damage defenses handle that remaining hit. |
 | Pinning Shot II and Intimidation II | Straightforward timer variants. Show the seconds lost beside the clock as the arrow pins the foot or the taunt lands. Play the wind-up before the shortened timer starts. |
 | Rapid Fire Shot and Bleeding | Feasible, with a new status on the hero. The current sword already makes the enemy bleed. On a miss, use one opening hit of normal difficulty damage plus 1, then 1 HP after each of the next three resolved combat questions. This is up to four extra HP beyond a normal miss. Start at the proposed 8 Fear with a strong archer. Let a general cleanse stop later ticks and prevent stacking. |
-| False Truce | Keep the 2-point guard. Treat retaliation as a distinct 2-damage event so Hard or Very Hard success prevents the riposte while the flag still explains the guard. First test retaliation only when a correct lower-tier attack actually meets the guard. A miss already has an incoming hit. |
+| False Truce | Use the level-based retaliation roll above at every attack difficulty. Bypassing the guard or defeating the enemy avoids the retaliation. |
 | Words of Doubt | Moving clickable targets is feasible. Pointer detection alone gives keyboard and controller players a different game and can turn an intended correct click into a miss. Keep the existing tier lock. For the first three seconds, let the answer lettering recoil from hover or focus while its numbered button, hitbox and key binding stay put. Restore the lettering on selection or expiry. |
 | Cheap Shot | Swapping a live question is the highest-risk change. It touches the unseen-question deck, shuffle, timer items, keyboard focus and answer grading. Pilot on multiple choice only, once per effect. At two seconds, if the question is still unanswered and a fresh same-tier replacement exists, briefly cover it, swap the entire card, and give the replacement its full adjusted time including any purchased bonus. Re-arm input after release so a click meant for the first card cannot answer the second. An earlier submitted answer stands. I would test the swap on its own before combining it with the 3-damage counter. |
 | Fallen Blade | Feasible as a blade-user and selected boss move. Implement the proposed +2 normal or +4 boss damage as a bonus to the ordinary hit. The generic strike value usually replaces that hit. Show the two Fear prices, 2 and 3 respectively, in the preview. |
@@ -217,7 +225,7 @@ Review each move in its actual game state: armed, interrupted, applied, periodic
 
 - Shaken drains a total of 4 + floor(enemy level / 4) Faith across the next four combat questions. Put the larger ticks last. At enemy level 1 the sequence is 1, 1, 1, 1. At level 8 it is 1, 1, 2, 2. Each tick grants the enemy only the Faith actually taken as local Fear.
 - Dirty Tricks III costs 6 Fear and can force Extra Hard. Only arm it when a legal, unseen question will remain available.
-- False Truce retaliates for 2 damage when a correct Easy or Medium attack meets its guard. A correct Hard or Extra Hard answer avoids the retaliation.
+- The earlier pilot used a difficulty cutoff for False Truce. Current tuning uses the enemy-level roll above.
 - Reserve higher skill ranks for later campaign encounters. Any damage remaining after the trivia interrupt goes through the player's applicable defensive blocks and armor and can reach zero. In particular, the 2 damage left by a successful Hard or Extra Hard interrupt of Ranging Shot III is damage before defenses, with no guaranteed HP loss.
 
 ## Windows comparison builds

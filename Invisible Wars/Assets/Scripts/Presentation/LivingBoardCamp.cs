@@ -5,7 +5,7 @@ namespace InvisibleWars
     internal sealed partial class LivingBoard
     {
         // The well, market awning and houses share a yard above the caravan road.
-        private static readonly Vector2[] CampSpots = { new(-7.18f,.10f), new(-6.55f,-.65f), new(-4.29f,-.66f) };
+        private static readonly Vector2[] CampSpots = { new(-20.8f,.7f), new(-19.7f,1.6f), new(-17.6f,1.3f) };
         private readonly int[] station = { 0, 1, 2 };
         private SpriteRenderer bubble;
         private int speaker, listener = 1;

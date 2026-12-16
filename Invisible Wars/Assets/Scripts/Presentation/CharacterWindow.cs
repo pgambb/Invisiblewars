@@ -254,7 +254,7 @@ namespace InvisibleWars
             CharacterRow(text, "Question timer", $"Base {baseTime:0}s · Effective {timer:0.#}s{clock}");
             if (gear.Weapon + gear.Armor > 0)
                 CharacterRow(text, "Gear activation", $"{TriviaBattle.UpgradeChance(level, InspectedFaith)}% at current Faith. " +
-                    "An upgraded weapon can deal extra damage, and upgraded armor can reduce an incoming hit.");
+                    "An upgraded weapon can deal extra damage. Armor absorbs damage while it has durability.");
             CharacterRow(text, "Run Summary", $"{ChapterDisplayName(chapter)} · World Fear {run.Fear} · Silver {campaignLoot.Silver}\n" +
                 $"Combat loot chance {campaignLoot.FightChance}% · Field search base with vouchers {campaignLoot.SearchChance}%");
             return text.ToString();
@@ -374,8 +374,10 @@ namespace InvisibleWars
                 text.AppendLine("Select a piece below to swap its appearance. Upgrade ranks determine combat bonuses.");
             CharacterRow(text, $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon}",
                 gear.Weapon > 0 ? $"+{gear.Weapon} damage when the weapon upgrade triggers." : "Base weapon.");
+            CharacterRow(text, "Armor HP", $"{gear.Worn(false).HP}/{gear.Worn(false).MaxHP} ({(gear.Storage.chestResistance == ChestResistance.None ? "Normal" : gear.Storage.chestResistance.ToString())})");
             CharacterRow(text, gear.Worn(false).Label(occupation),
-                gear.Armor > 0 ? $"Blocks up to {gear.Armor} HP when the armor upgrade triggers." : "Base armor.");
+                gear.Storage.chestResistance == ChestResistance.None ? "Absorbs 1 damage while Armor HP remains." :
+                    $"Absorbs up to 2 {gear.Storage.chestResistance} damage or 1 physical damage.");
             if (occupation == HeroOccupation.FutureWarrior)
                 CharacterRow(text, "Shield", $"Shield of Faith · {HeroOccupations.Defense(occupation, run.HeroLevel).Description}.");
             CharacterRow(text, "Pouch", $"Normal items {treasures.ItemCount}/{treasures.ItemCapacity} · Treasures {treasures.TreasureCount}/{treasures.TreasureCapacity}");

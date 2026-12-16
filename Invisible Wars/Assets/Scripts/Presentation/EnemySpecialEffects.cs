@@ -8,6 +8,73 @@ namespace InvisibleWars
     {
         private Color fearAuraTint;
 
+        private RectTransform tarCoat;
+        internal void SetTarCoat(bool visible)
+        {
+            if (visible && tarCoat == null)
+            {
+                tarCoat = new GameObject("Sticky pitch on hero",typeof(RectTransform)).GetComponent<RectTransform>();
+                tarCoat.SetParent(hero.transform,false);
+                RpgUi.Place(tarCoat,.35f,.42f,.63f,.63f);
+                for (int i=0;i<14;i++)
+                {
+                    var drip = new GameObject("Tar drip",typeof(RectTransform),typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
+                    drip.raycastTarget=false;
+                    drip.transform.SetParent(tarCoat,false);
+                    float x=.1f+.73f*Mathf.Repeat(i*.618f,1);
+                    float y=.3f+.4f*Mathf.Sin(i*1.7f);
+                    RpgUi.Place(drip.rectTransform,x,y,x+.045f+.08f*(i%3),y+.22f);
+                    drip.color = new Color(.075f,.055f,.046f,.9f);
+                }
+            }
+            if (tarCoat != null) tarCoat.gameObject.SetActive(visible);
+        }
+
+        internal IEnumerator ShowPitchCast(bool fire, bool reduced)
+        {
+            var from = (Vector2)techniqueEffects.InverseTransformPoint(enemy.rectTransform.position);
+            var to = (Vector2)techniqueEffects.InverseTransformPoint(hero.rectTransform.position);
+            from += Vector2.up * (fire ? 58 : 12);
+            var rest = enemy.texture;
+            var clay = new Color(.56f,.29f,.13f);
+            var tar = new Color(.09f,.065f,.055f);
+            techniqueEffects.gameObject.SetActive(true);
+            sound.PlayTechnique(fire ? CombatTechnique.CallFireDown : CombatTechnique.Fieldcraft, casting:true);
+            for (float elapsed = 0; elapsed < 1f; elapsed += Time.unscaledDeltaTime / (reduced ? .45f : .95f))
+            {
+                while (menuIsOpen?.Invoke() == true) yield return null;
+                if (!reduced && enemySwing?.Length > 1)
+                    enemy.texture = enemySwing[Mathf.Min(enemySwing.Length-1, Mathf.FloorToInt(elapsed*enemySwing.Length))];
+                float p = Mathf.Clamp01(elapsed/.60f);
+                Vector2 jar = Vector2.Lerp(from,to,p) + Vector2.up * (reduced ? 0 : 68*Mathf.Sin(p*Mathf.PI));
+                for (int i=0; i<techniquePieces.Length; i++)
+                {
+                    float a = i*2.4f;
+                    if (fire)
+                    {
+                        float u = Mathf.Clamp01(elapsed*1.8f - i*.55f/techniquePieces.Length);
+                        var spread = new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(8+30*u);
+                        var color = u < .26f ? new Color(.87f,.86f,.71f) : Color.Lerp(Color.yellow, new Color(1,.22f,.04f), i%5/4f);
+                        PutTechniqueLight(i,Vector2.Lerp(from,to,u)+spread,new Vector2(42,9+i%6),-8,color,Mathf.Clamp01((1-elapsed)*6));
+                    }
+                    else if (p < 1)
+                    {
+                        Vector2 offset = i==1 ? Vector2.up*13 : i==2 ? Vector2.up*18 : Vector2.zero;
+                        PutTechniqueLight(i,jar+offset,i==0 ? new Vector2(24,26) : new Vector2(13,6),0,clay,i<3 ? 1:0);
+                    }
+                    else
+                    {
+                        float splash = Mathf.Clamp01((elapsed-.6f)*5);
+                        var offset = new Vector2(Mathf.Cos(a)*35,Mathf.Sin(a)*48)*splash;
+                        PutTechniqueLight(i,to+offset, new Vector2(8+i%12, 7+i%9+12*splash),a*32,tar,1);
+                    }
+                }
+                yield return null;
+            }
+            enemy.texture = rest;
+            techniqueEffects.gameObject.SetActive(false);
+        }
+
         public IEnumerator ShowEnemyHealing(Action onHeal)
         {
             sound.PlayTechnique(CombatTechnique.Fieldcraft, casting: true);

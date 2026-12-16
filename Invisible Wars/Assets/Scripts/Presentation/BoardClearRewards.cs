@@ -88,31 +88,11 @@ namespace InvisibleWars
             foreach (var item in TreasureInventory.Pool)
                 clearAvailable[(int)item] = treasures.Count(item);
 
-            int untouched = 0;
-            int avoidanceScore = 0;
-            var byLevel = new int[4];
+            int untouched = run.Encounters.All.Count(enemy => enemy.Untouched);
             var boss = campaignLoot.RollVictory(0, true, Random.Range(0, 100));
             if (boss.Found)
                 AddClearOffer(CampaignLoot.Draw(LootSource.Enemy, Random.Range(0, 100), Random.Range(0, 100)));
-            foreach (var enemy in run.Encounters.All)
-            {
-                if (!enemy.Untouched)
-                    continue;
-                enemy.Rewarded = true;
-                untouched++;
-                byLevel[enemy.Level - 1]++;
-                avoidanceScore += CampaignLoot.AvoidanceScore(enemy.Level);
-                if (campaignLoot.RollVictory(enemy.Level, false, Random.Range(0, 100), awardSilver: false).Found)
-                    AddClearOffer(CampaignLoot.DrawRegularEnemy(chapter, enemy.Level, Random.Range(0, 100), Random.Range(0, 100)));
-            }
-            int previous = run.HeroLevel;
-            run.AddScore(avoidanceScore);
-            string promotion = ApplyPromotion(previous);
-            clearKeeping.Configure(run.HeroLevel, occupation);
-            string breakdown = string.Join("  ·  ", Enumerable.Range(1, byLevel.Length).Where(level => byLevel[level - 1] > 0)
-                .Select(level => $"{byLevel[level - 1]} Lv {level} × {CampaignLoot.AvoidanceScore(level)}"));
-            clearSummary = $"Board cleared | {untouched} foes avoided · +{avoidanceScore} score · +4 silver" +
-                (untouched > 0 ? $"\n{breakdown}" : "") + promotion;
+            clearSummary = $"Board cleared | {untouched} foes avoided ? +4 silver";
             clearItems = TreasureInventory.Pool.Where(item => clearAvailable[(int)item] > 0).ToArray();
             foreach (var item in clearItems.OrderByDescending(item => treasures.Count(item) > 0))
                 clearKeeping.TryRestoreStack(item, clearAvailable[(int)item], treasures.Count(item) > 0 ? treasures.InBackpack(item) : (bool?)null);

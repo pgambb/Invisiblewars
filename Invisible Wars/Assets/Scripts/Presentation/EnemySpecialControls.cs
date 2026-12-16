@@ -116,6 +116,11 @@ namespace InvisibleWars
             string name = FearSpecials.Name(move);
             string tier = DifficultyName(battle.FearCounterTier);
             string label = $"{name} (Rank {battle.FearAbilityRank}, {battle.GiftFearCost(move)} Fear)";
+            if (move == FearSpecial.PitchToss) return label + ". Jar lands when you choose difficulty. Next two timers run 20% faster.";
+            if (!FearSpecials.CanInterrupt(move) && move != FearSpecial.None)
+                return label + (TriviaBattle.IsField(move) ? ". Field rises on resolution. Use shelter or cleansing." : ". Activates on resolution.");
+            if (move == FearSpecial.DreadBlade)
+                return $"{label}: Attack and the surviving enemy counters for {FearSpecials.StrikeAmount(move)} damage. Defend and answer {tier} or higher to block it.";
             if (FearSpecials.IsDirect(move))
                 return $"{label}: {FearSpecials.StrikeAmount(move)} damage. Defend and answer {tier} or higher to stop it.";
             int amount = battle.ArmedEffectAmount(run);
@@ -148,7 +153,7 @@ namespace InvisibleWars
             string hint = string.Empty;
             if (FearSpecials.IsDirect(battle.ArmedSpecial)) return battle.Defending ? "\n"+battle.DefensePreview(difficulty) : "\nSurviving enemy strikes back";
             if (battle.ArmedSpecial == FearSpecial.FalseTruce)
-                hint = difficulty >= battle.FearCounterTier ? "\nCorrect: avoid retaliation" : "\nGuarded hit: 2 damage before defenses";
+                hint = $"\nGuarded hit: {battle.TruceRetaliationChance}% chance to retaliate for 2 damage";
             else if (battle.ArmedSpecial == FearSpecial.StormField && (battle.RangedAttack || battle.Defending)) hint = "\nCorrect: avoid field contact";
             else if (battle.CanInterruptArmedSpecial(difficulty))
                 hint = "\nCorrect: interrupt";
@@ -173,6 +178,8 @@ namespace InvisibleWars
             string charge = battle.LastChargeBlock > 0 ? $"\nGather Dread blocked {battle.LastChargeBlock} damage." : "";
             string text = battle.LastSpecialUsed == FearSpecial.None ? string.Empty
                 : $"\n{FearSpecials.Name(battle.LastSpecialUsed)} used ({battle.LastFearCost} Fear).";
+            if (battle.LastSpecialUsed == FearSpecial.FireCurse)
+                text = battle.LastGuardCritical ? "\nCritical flaming weapon hit (+1)." : "\nFlaming weapon hit.";
             if (battle.FieldResult != null) text += "\n" + battle.FieldResult;
             if (battle.GroveSpirit && battle.LastEnemyHitDamage > 0)
                 text += battle.SpiritResisted > 0 ? $"\nSpirit resisted {battle.SpiritResisted} damage." : "\nSpirit struck for full damage.";

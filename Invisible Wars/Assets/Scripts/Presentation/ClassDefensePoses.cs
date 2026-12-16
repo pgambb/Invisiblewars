@@ -8,10 +8,19 @@ namespace InvisibleWars
         private RawImage defenseProp, whipLine;
         private readonly RawImage[] stoneChips = new RawImage[4];
         private bool defensePoseActive, coverBraced;
+        private bool overheadDefense;
+        private RawImage overheadProp;
+        private Texture2D[] overheadKnight, overheadBearer;
+        private int bearerLayer;
+        private Vector2 bearerSpriteHome;
         private bool raisedImprovedSlab;
         private bool UsesCoverProp => heroOccupation is HeroOccupation.Minister or HeroOccupation.Archaeologist;
         private Vector3 CoverContactPoint()
         {
+            if (overheadDefense && heroOccupation is (HeroOccupation.FutureWarrior or HeroOccupation.ProdigalSon))
+                return hero.rectTransform.TransformPoint(Vector3.up * hero.rectTransform.rect.height*.30f);
+            if (overheadDefense && overheadProp != null && overheadProp.gameObject.activeSelf)
+                return overheadProp.rectTransform.position;
             var stage = (RectTransform)cards.transform;
             Vector2 pos = Rect.NormalizedToPoint(stage.rect,new Vector2(.329f,.505f));
             float size = hero.rectTransform.rect.height;
@@ -29,6 +38,8 @@ namespace InvisibleWars
         private void BeginDefensePose()
         {
             defensePoseActive = true;
+            bearerLayer = ally.transform.parent.GetSiblingIndex();
+            bearerSpriteHome = ally.rectTransform.anchoredPosition;
             defenderHome = hero.rectTransform.anchoredPosition;
             defenderScale = hero.rectTransform.localScale;
             bearerHome = ally.rectTransform.parent.GetComponent<RectTransform>().anchoredPosition;
@@ -52,6 +63,47 @@ namespace InvisibleWars
             float pose = lift*hold;
             float size = hero.rectTransform.rect.height;
 
+            if (overheadDefense && heroOccupation != HeroOccupation.BibleScholar)
+            {
+                bool hill = heroOccupation == HeroOccupation.Archaeologist;
+                bool aid = heroOccupation == HeroOccupation.ProdigalSon;
+                bool minister = heroOccupation == HeroOccupation.Minister;
+                int step = Mathf.Clamp(Mathf.CeilToInt(pose*3)-1,0,2);
+                if (heroOccupation == HeroOccupation.FutureWarrior)
+                {
+                    coverBraced = true;
+                    hero.texture = pose < .08f ? heroIdle : overheadKnight[step];
+                    return;
+                }
+                string texture = hill ? "OverheadHill" : "WardKite";
+                if (overheadProp == null) overheadProp = NewDefenseProp("Overhead cover", texture);
+                if (!overheadProp.gameObject.activeSelf) overheadProp.texture = PrototypeArt.ReadTexture(texture);
+                overheadProp.gameObject.SetActive(!aid);
+                var prop = overheadProp.rectTransform;
+                coverBraced = true;
+                if (aid)
+                {
+                    ally.transform.parent.SetSiblingIndex(Mathf.Max(0,heroFrame.GetSiblingIndex()-1));
+                    ally.gameObject.SetActive(true);
+                    ally.color = Color.white;
+                    ally.transform.position = hero.transform.position + hero.transform.TransformVector(Vector3.right*size*.06f);
+                    ally.texture = overheadBearer[step];
+                }
+                hero.texture = minister ? FrameAt(heroSwing,.13f+t*.32f) : FrameAt(heroShield,.22f);
+                hero.rectTransform.localScale = Vector3.Scale(defenderScale,new Vector3(hill && pose > .5f ? -1 : 1,1-(minister ? .02f : .20f)*pose,1));
+                hero.rectTransform.anchoredPosition = defenderHome + Vector2.down*size*(hill ? .18f : .09f)*pose;
+                prop.position = heroFrame.TransformPoint((Vector3)defenderHome + Vector3.up*size*(hill ? -.12f : .18f+.13f*pose));
+                prop.sizeDelta = new Vector2(hill ? .66f : .48f,hill ? .46f : .17f)*size;
+                prop.localRotation = Quaternion.Euler(0,0,hill ? 0 : 7);
+                prop.localScale = Vector3.one*Mathf.Lerp(.2f,1,pose);
+                overheadProp.color = hill || !minister ? Color.white : new Color(.65f,.89f,1,pose);
+                if (hill)
+                {
+                    prop.SetSiblingIndex(Mathf.Max(0,heroFrame.GetSiblingIndex()-1));
+                    hero.enabled = pose < .76f;
+                }
+                return;
+            }
             if (heroOccupation == HeroOccupation.FutureWarrior)
             {
                 hero.texture = heroShield.Length >= 7 ? KnightGuardPose(t,impact,impact+.10f) : FrameAt(heroShield,t);
@@ -178,7 +230,14 @@ namespace InvisibleWars
         private void ClearDefensePose()
         {
             if (!defensePoseActive) return;
-            defensePoseActive = coverBraced = false;
+            if (overheadProp != null) overheadProp.gameObject.SetActive(false);
+            if (overheadDefense)
+            {
+                ally.transform.parent.SetSiblingIndex(bearerLayer);
+                ally.rectTransform.anchoredPosition = bearerSpriteHome;
+            }
+            hero.enabled = true;
+            overheadDefense = defensePoseActive = coverBraced = false;
             hero.rectTransform.anchoredPosition = defenderHome;
             hero.rectTransform.localScale = defenderScale;
             ((RectTransform)ally.rectTransform.parent).anchoredPosition = bearerHome;

@@ -59,7 +59,7 @@ namespace InvisibleWars
             if (chapter is BoardChapter.Joseph or BoardChapter.Moses or BoardChapter.Wilderness)
             {
                 locationLabel.text = chapter == BoardChapter.Moses && run.SeaOpened
-                    ? $"{name} | {crossingCorrect} correct | {crossingAnswered}/24 answered" : name;
+                    ? $"{name} | {spiritsDefeated}/3 spirits defeated" : name;
                 locationLabel.gameObject.SetActive(true);
                 return;
             }
@@ -249,9 +249,11 @@ namespace InvisibleWars
                 "Mount Nebo farewell (piano medley)\n<b>Come, Ye Sinners, Poor and Needy</b>\n" +
                 "Restoration, from The Southern Harmony (1835)\n" +
                 "<b>Nearer, My God, to Thee</b>\nMusic by Lowell Mason\n\n" +
+                "Christmas board carols (instrumental arrangements)\nJoy to the World ? Away in a Manger\n" +
+                "O Come, All Ye Faithful ? Silent Night\nThe First Noel ? We Three Kings ? Deck the Halls\n\n" +
                 "Original game music\n<b>The First Gate</b>\nBoard Travel\nBattle Action\n" +
                 "Bearer’s Lament (idol procession)\nBoss Assault\nBattle Victory\nBattle Defeat\n\n\n" +
-                "Built with Unity\n\n\nThank you for playing!";
+                "Built with Unity\n\n\nThank you for playing!\n\n" + CopyrightNotice;
             creditsText = text.rectTransform;
             creditsText.pivot = new Vector2(0.5f, 1f);
             creditsReturn = AddButton("Return to title", panel, 0.38f, 0.62f, ReturnToTitle, 0.045f, 0.13f);

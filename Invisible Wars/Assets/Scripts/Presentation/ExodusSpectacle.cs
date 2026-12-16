@@ -22,6 +22,7 @@ namespace InvisibleWars
         private readonly List<Texture2D> textures = new();
         private Sprite water, sand, smoke;
         private Vector3 shore, far, normal;
+        private readonly SpriteRenderer[] spirits = new SpriteRenderer[3];
         private AudioSource effects, surf;
 
         internal void Setup(Transform[] points, Func<bool> menu, Func<bool> reduce)
@@ -39,6 +40,7 @@ namespace InvisibleWars
             spaces = points;
             paused = menu;
             reduced = reduce;
+            settledSpirits = 0;
             opening = 0;
             watersReturned = false;
             scenery = new GameObject("Red Sea and pillar").transform;
@@ -123,6 +125,8 @@ namespace InvisibleWars
             moses.flipX = true;
             rest = SpriteFor(Resources.Load<Texture2D>("Story/MosesRest"));
             lucifer = Figure("MosesLucifer",far + Vector3.up * 1.15f,1.25f);
+            lucifer.sprite = SpriteFor(PrototypeArt.ReadTexture("SeaAdversary"));
+            lucifer.transform.localScale *= 1.35f;
             lucifer.enabled = false;
             sphere = Shape("Gathering darkness",lucifer.transform.position + Vector3.left*.28f,Vector2.zero,new Color(.17f,.03f,.25f),10);
             SetWaves();
@@ -247,6 +251,44 @@ namespace InvisibleWars
             yield return Animate(reduced()? .55f:3.2f,t=>{opening=t;SetWaves();});
             lucifer.enabled = true;
         }
+        internal IEnumerator ReleaseSpirits()
+        {
+            Vector3 lip = lucifer.transform.position + new Vector3(-.22f,.22f,0);
+            Vector3 landing = Point(ExodusRoute.Finale[11]);
+            for (int i = 0; i < spirits.Length; i++)
+            {
+                Sound("SpiritCroak", lip, .55f);
+                var rest = lucifer.transform.localScale;
+                yield return Animate(reduced() ? .08f : .32f, t => lucifer.transform.localScale = rest * (1 + .12f * Mathf.Sin(t * Mathf.PI)));
+                var actor = Shape("Crossing spirit " + (i+1), lip, Vector2.one, Color.white, 12);
+                actor.sprite = SpriteFor(PrototypeArt.ReadTexture(BoardPrototypeController.SpiritArt[i]));
+                spirits[i] = actor;
+                yield return HopSpirit(actor, lip, landing);
+                int stop = 6 + 2*i;
+                yield return HopSpirit(actor, landing, Point(ExodusRoute.Finale[10]));
+                // Continue down the passage while the next spirit emerges behind it.
+                StartCoroutine(FinishSpiritHops(i, stop));
+            }
+            while (settledSpirits < spirits.Length) yield return null;
+        }
+
+        private int settledSpirits;
+        private IEnumerator FinishSpiritHops(int i, int stop)
+        {
+            for (int step=9; step>=stop; step--)
+                yield return HopSpirit(spirits[i], spirits[i].transform.position, Point(ExodusRoute.Finale[step]));
+            settledSpirits++;
+        }
+
+        private IEnumerator HopSpirit(SpriteRenderer actor, Vector3 from, Vector3 to)
+        {
+            yield return Animate(reduced() ? .13f : .46f, t => {
+                actor.transform.position = Vector3.Lerp(from,to,t) + Vector3.up*(reduced()?0:.65f*Mathf.Sin(t*Mathf.PI));
+            });
+        }
+
+        internal void DismissSpirit(int i) => spirits[i].enabled = false;
+
         internal IEnumerator Volley(List<BoardSpace> targets, Func<IEnumerator> cover)
         {
             ClearVolley();

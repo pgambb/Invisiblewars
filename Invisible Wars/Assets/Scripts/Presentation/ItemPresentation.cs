@@ -177,6 +177,72 @@ namespace InvisibleWars
             return texture;
         }
 
+        private RawImage hedgeShell;
+        private Texture2D hedgeGlow, hedgeGlass;
+        private float hedgeElapsed, trapHedgeTime;
+        private TriviaBattle visibleHedgeBattle;
+
+        private void UpdateHedgeVisual()
+        {
+            bool armed = battle?.HedgeReady == true && !battle.IsFinished;
+            bool trap = trapHedgeTime > 0f;
+            if (!armed && !trap)
+            {
+                if (hedgeShell != null) hedgeShell.enabled = false;
+                visibleHedgeBattle = null;
+                return;
+            }
+
+            if (hedgeShell == null)
+            {
+                hedgeShell = new GameObject("Hedge of Protection", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                hedgeShell.transform.SetParent(recoveryLayer.parent, false);
+                hedgeShell.transform.SetSiblingIndex(recoveryLayer.GetSiblingIndex());
+                hedgeShell.raycastTarget = false;
+                hedgeGlass = CreateHedgeShell(false);
+                hedgeGlow = CreateHedgeShell(true);
+            }
+            if (armed && visibleHedgeBattle != battle) hedgeElapsed = 0f;
+            visibleHedgeBattle = armed ? battle : null;
+            float delta = MenuIsOpen ? 0f : Time.unscaledDeltaTime;
+            hedgeElapsed += delta;
+            trapHedgeTime = Mathf.Max(0f, trapHedgeTime - delta);
+            bool staged = armed && onBattleStage;
+            Vector2 point = staged ? battleStage.HeroScreenPosition : (Vector2)boardCamera.WorldToScreenPoint(hero.position);
+            var parent = (RectTransform)hedgeShell.transform.parent;
+            var canvas = parent.GetComponentInParent<Canvas>();
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, point, canvas.worldCamera, out var center);
+            float height = staged ? 2f * Vector2.Distance(point, battleStage.DiscoveryPosition) / canvas.scaleFactor
+                : Mathf.Abs(boardCamera.WorldToScreenPoint(hero.position + Vector3.up).y - point.y) / canvas.scaleFactor;
+            float phase = reduceStoryMotion ? 1.2f : hedgeElapsed;
+            float close = Mathf.SmoothStep(.12f, 1f, phase / .48f);
+            float shine = Mathf.Clamp01(1f - Mathf.Abs(phase - .58f) / .17f);
+            float aura = Mathf.SmoothStep(0f, 1f, (phase - .72f) / .38f);
+            hedgeShell.texture = aura > .95f ? hedgeGlow : hedgeGlass;
+            hedgeShell.enabled = true;
+            hedgeShell.rectTransform.anchoredPosition = center;
+            hedgeShell.rectTransform.sizeDelta = new Vector2(height * .82f * close, height);
+            hedgeShell.color = Color.Lerp(new Color(.36f,.78f,1f, Mathf.Lerp(.82f,.29f,aura)), Color.white, shine * .85f);
+        }
+
+        private static Texture2D CreateHedgeShell(bool glow)
+        {
+            const int size = 128;
+            var image = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Hedge shield glow", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float radius = new Vector2(2f*x/(size-1)-1f, 2f*y/(size-1)-1f).magnitude;
+                float rim = Mathf.Exp(-Mathf.Pow((radius-.86f)/.065f,2f));
+                float glass = .23f * Mathf.Clamp01((.91f-radius)*12f);
+                pixels[y*size+x] = new Color(1f,1f,1f,glow ? Mathf.Exp(-Mathf.Pow((radius-.70f)/.21f,2f)) : Mathf.Clamp01(rim+glass));
+            }
+            image.SetPixels32(pixels);
+            image.Apply(false,true);
+            return image;
+        }
+
         private void PlayItemRecovery(int hp, int faith, bool inBattle = false)
         {
             if (hp <= 0 && faith <= 0)

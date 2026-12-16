@@ -278,7 +278,7 @@ namespace InvisibleWars
             {
                 warriorHealth = battle.WarriorHealth;
                 warriorFaith = battle.Faith;
-                boardPoison = battle.Poisoned;
+                boardPoison |= battle.Poisoned;
                 battlePanel.SetActive(false);
                 battleVitals.transform.parent.gameObject.SetActive(false);
                 CloseBattleView();

@@ -8,7 +8,9 @@ namespace InvisibleWars
     public sealed partial class BoardActors
     {
         private SpriteRenderer bossMarker, groveMarker, groveRam;
-        private Sprite restingBossSprite, flyingBossSprite;
+        private Sprite restingBossSprite;
+        private string bossArtName;
+        private Sprite[] bossFlightFrames;
         private void ResetGrove()
         {
             if (groveMarker) groveMarker.gameObject.SetActive(false);
@@ -29,12 +31,14 @@ namespace InvisibleWars
             groveMarker.transform.position = pad;
             groveMarker.gameObject.SetActive(true);
             bossMarker.gameObject.SetActive(true);
-            flyingBossSprite ??= CreateSprite(PrototypeArt.ReadTexture("BoardFallenAngel"),1.1f);
-            SetMarkerSprite(bossMarker,flyingBossSprite);
+            if (!reduced && bossFlightFrames == null)
+                bossFlightFrames = Array.ConvertAll(PrototypeArt.ReadFrames(bossArtName + "Flight", 8), texture => CreateSprite(texture, .91f));
+            SetMarkerSprite(bossMarker, restingBossSprite);
             if (groveRam) groveRam.gameObject.SetActive(false);
             float duration = reduced ? .6f : leaving ? 1.30f : 2.25f;
             for (float elapsed=0;elapsed<duration;elapsed+=paused()?0:Time.unscaledDeltaTime)
             {
+                if (!reduced) SetMarkerSprite(bossMarker, bossFlightFrames[(int)(elapsed * 12f) % bossFlightFrames.Length] ?? restingBossSprite);
                 float t=elapsed/duration;
                 float high=leaving?t:1-t;
                 float angle=t*2*Mathf.PI;

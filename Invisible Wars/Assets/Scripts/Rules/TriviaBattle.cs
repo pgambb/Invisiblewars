@@ -27,7 +27,9 @@ namespace InvisibleWars
         private int fearCapacity, fearQuestions, nextDirectQuestion;
         internal int ChargingQuestions { get; private set; }
         internal int LastChargeBlock { get; private set; }
-        internal bool NeedsEarlyFear => fearRank.HasValue && (FearSpecials.IsDirect(special) || special == FearSpecial.GatherDread);
+        internal bool NeedsEarlyFear => fearRank.HasValue;
+        private int idleFearRolls;
+        private readonly System.Collections.Generic.Dictionary<FearSpecial, int> lastReadiedAt = new();
         internal void ConfigureFearRank(FearRank rank, FearSpecial signature = FearSpecial.None, bool charges = false)
         {
             fearRank = rank;
@@ -76,7 +78,7 @@ namespace InvisibleWars
 
         internal bool TryReadyTwist(BoardRun run)
         {
-            if (IsPickpocket || !HasFearMove(FearSpecial.TwistedWords)) return false;
+            if (CurseTurns > 0 || WallFollowUpReady || IsPickpocket || !HasFearMove(FearSpecial.TwistedWords)) return false;
             if (Turn != BattleTurn.AttackQuestion || Journey != JourneyQuiz.None || IsAngelTrial ||
                 armed || ChargingQuestions > 0 || faithGiftActive && !IsBoss || QuestionEffect != FearSpecial.None || EnemyStunTurns > 0 ||
                 blockedMove == FearSpecial.TwistedWords || RebukeHeld || AvailableFear(run) < GiftFearCost(FearSpecial.TwistedWords)) return false;
@@ -127,7 +129,7 @@ namespace InvisibleWars
         public int MaxFaith => NormalFaithCapacity;
 #endif
         private int NormalFaithCapacity => HeroOccupations.MaxFaith(Occupation, heroLevel) + faithBlessing - (Believing ? 8 : 0) - MapFaithReservation - (piercingSpear ? 10 : 0)
-            - (scanActive ? ScanRequirement : 0) - (DoubleStrikeActive ? HeroOccupations.DoubleStrikeCost : 0)
+            - (scanActive && !ScholarScan ? ScanRequirement : 0) - (DoubleStrikeActive ? HeroOccupations.DoubleStrikeCost : 0)
             - (InterventionActive ? HeroOccupations.InterventionCost : 0)
             - (fieldcraftRank > 0 ? HeroOccupations.FieldcraftCost : 0)
             - (fieldcraftRank == 2 ? HeroOccupations.FieldcraftUpgradeCost : 0) - (miracleActive ? 12 : 0);
@@ -144,6 +146,7 @@ namespace InvisibleWars
         public int CurrentShieldChance => HeroOccupations.ShieldChance(incomingDifficulty);
         public int ShieldReduction(int damage) => heroLevel >= 3 ? damage - damage / 3 : Math.Max(1, damage / 2);
         internal int WeaponUpgrade { get; set; }
+        internal Func<int, ChestResistance, int> AbsorbArmor;
         internal int ArmorUpgrade { get; set; }
         public int LastWeaponBonus { get; private set; }
         public int LastArmorBlocked { get; private set; }
@@ -463,6 +466,9 @@ namespace InvisibleWars
             return budget > 0 ? $"Block {amount} + up to {budget} Faith" : $"Block {amount} HP";
         }
         internal bool LastDefended { get; private set; }
+        internal bool LastFireQuenched { get; private set; }
+        public int TruceRetaliationChance => Math.Min(75, 20 + 4 * (level - 1));
+        private bool RollEnemyCritical() => RandomIndex?.Invoke(100) < GuardCriticalChance;
         internal bool LastGuardCritical { get; private set; }
         internal int GuardCriticalChance => IsBoss ? 15 : 10;
         internal int LastDefendBlock { get; private set; }
@@ -544,18 +550,23 @@ namespace InvisibleWars
         public bool TryReadyFear(BoardRun run, int roll, int counterRoll = -1,
             Func<QuestionDifficulty, bool> hasTierAtLeast = null, Func<bool> hasExpandedQuestion = null, bool beforeCommit = false)
         {
-            if (IsPickpocket || (Turn != BattleTurn.AttackQuestion && !(Turn == BattleTurn.ChooseAction && NeedsEarlyFear)) ||
+            if (CurseTurns > 0 || WallFollowUpReady || IsPickpocket || (Turn != BattleTurn.AttackQuestion && !(Turn == BattleTurn.ChooseAction && NeedsEarlyFear)) ||
                 Journey != JourneyQuiz.None || armed || ChargingQuestions > 0 || EnemyStunTurns > 0 || IsAngelTrial ||
                 RebukeHeld)
                 return false;
 
-            if (fearRank.HasValue && roll >= ActivationChance(run)) return false;
+            bool openingWard = !FearSpecials.CanInterrupt(special) && special != FearSpecial.None && fearQuestions <= 2;
+            if (fearRank.HasValue && !openingWard && roll >= ActivationChance(run) + 15 * idleFearRolls)
+            {
+                idleFearRolls++;
+                return false;
+            }
             int available = AvailableFear(run);
             int counter = counterRoll < 0 ? roll : counterRoll;
             int counterChance = Math.Min(FearChanceCap(run), 20 + 3 * (level - 1) + run.FearBonus +
                 (run.Chapter == BoardChapter.Abraham ? 10 : 0) +
                 (5 + 3 * (level - 1)) * (CommittedFaith + immediateFaithSpent));
-            if (special is not (FearSpecial.PincerStrike or FearSpecial.CoveringGuard) && !NeedsEarlyFear && counter >= 0 && (fearRank.HasValue || counter < (IsBoss ? ActivationChance(run) : counterChance)))
+            if (!openingWard && special is not (FearSpecial.PincerStrike or FearSpecial.CoveringGuard) && !FearSpecials.IsDirect(special) && counter >= 0 && (fearRank.HasValue || counter < (IsBoss ? ActivationChance(run) : counterChance)))
             {
                 var candidate = scanActive && scanPrepaid > 0 && !sharedSpent.Contains(FearSpecial.BreakConcentration)
                     && roll % 2 == 0 ? FearSpecial.BreakConcentration
@@ -567,6 +578,7 @@ namespace InvisibleWars
                     (!FearSpecials.CanInterrupt(candidate) || hasTierAtLeast?.Invoke(FearCounterTier) != false))
                 {
                     armed = true;
+                    idleFearRolls = 0;
                     sharedCounter = candidate;
                     armedFaithTarget = null;
                     return true;
@@ -588,6 +600,33 @@ namespace InvisibleWars
                 return false;
             }
 
+            if (fearRank.HasValue && assignedFear != null)
+            {
+                // Ties follow encounter order. Recently telegraphed moves yield to other options.
+                var best = FearSpecial.None;
+                int bestPriority = int.MinValue;
+                foreach (var move in assignedFear)
+                {
+                    if (FearSpecials.IsDirect(move) && !beforeCommit ||
+                        !FitsFearRoll(move, false, available, hasTierAtLeast, hasExpandedQuestion)) continue;
+                    int priority = 0;
+                    if (fearQuestions == 0 && move == assignedFear[0]) priority = 10;
+                    else if (IsField(move)) priority = 8;
+                    else if (move is FearSpecial.FireCurse or FearSpecial.EarthRampart || FearSpecials.IsPitchWall(move) && !RangedAttack && !ReachAttack) priority = 6;
+                    else if (move == FearSpecial.Renewal && EnemyHealth * 2 <= EnemyMaxHealth) priority = 6;
+                    else if (FearSpecials.IsDirect(move)) priority = 3;
+                    if (lastReadiedAt.TryGetValue(move, out int when))
+                        priority -= Math.Max(0, 12 - (fearQuestions - when) * 2);
+                    if (priority <= bestPriority) continue;
+                    best = move;
+                    bestPriority = priority;
+                }
+                if (best == FearSpecial.None) return false;
+                while (special != best) AdvanceSpecial(reschedule: true);
+                idleFearRolls = 0;
+                lastReadiedAt[best] = fearQuestions;
+                return ArmFearMove(run, best);
+            }
             if (fearRank.HasValue) return PickMove(counterOnly: false);
             return (!IsBoss && counter >= 0 && counter < counterChance && PickMove(counterOnly: true)) ||
                 (roll >= 0 && roll < ActivationChance(run) && PickMove(counterOnly: false));
@@ -596,6 +635,13 @@ namespace InvisibleWars
         private bool ArmFearMove(BoardRun run, FearSpecial move, string forcedTarget = null)
         {
             armed = true;
+            if (FearSpecials.IsPitchWall(move) || move == FearSpecial.FireCurse)
+            {
+                if (!PayForSpecial(run)) { armed = false; return false; }
+                if (move == FearSpecial.FireCurse) { CurseTurns = 2; CursePrimed = false; }
+                else { ActivePitchWall = move; PitchWallTurns = FearSpecials.WallTurns(move); }
+                return true;
+            }
             if (FearSpecials.IsDirect(move))
             {
                 armedFaithTarget = move == FearSpecial.ChainSnare ? forcedTarget ?? ChainTarget() : null;
@@ -666,31 +712,30 @@ namespace InvisibleWars
             if (scanActive && scanPrepaid == 0 && Faith == 0)
                 StopScan();
             bool coldWasActive = EnvironmentMove == FearSpecial.DeepFreeze;
+            ThrowStickyPitch(run);
             bool pitchWasActive = PitchQuestions > 0;
             bool burningAtStart = Burning;
             bool shakenAtStart = ShakenQuestions > 0;
             bool upgradeTriggered = upgradeRoll >= 0 && upgradeRoll < UpgradeChance(heroLevel, Faith);
             var counterTier = rewardTier ?? difficulty;
             int faithAtAnswer = Faith;
+            bool ashOnAttack = AshCovered, netOnAttack = Netted;
+            ShockRank = ChillRate = pendingShock = 0;
+            AshCovered = Netted = false;
             LastDefended = Defending;
             LastDefendBlock = LastRampartBlock = LastChargeBlock = 0;
-            LastGuardCritical = LastScanDodge = false;
+            LastFireQuenched = LastGuardCritical = LastScanDodge = false;
             LastDefenseFaithEarned = LastDefenseFaithSpent = 0;
             bool throwOnly = correct && ReadiedThrow.HasValue && !followUp;
             var readied = ArmedSpecial;
             if (correct && !FearSpecials.IsDirect(readied) && CanInterruptArmedSpecial(counterTier))
                 ClearUnresolvedSpecial();
-            else if (readied == FearSpecial.EarthRampart || readied == FearSpecial.GatherDread || FearSpecials.IsPitchWall(readied))
+            else if (readied is FearSpecial.EarthRampart or FearSpecial.GatherDread)
             {
                 if (PayForSpecial(run))
                 {
                     if (readied == FearSpecial.EarthRampart) RampartHealth = LastFearCost;
-                    else if (readied == FearSpecial.GatherDread) ChargingQuestions = 2;
-                    else
-                    {
-                        ActivePitchWall = readied;
-                        PitchWallTurns = FearSpecials.WallTurns(readied);
-                    }
+                    else ChargingQuestions = 2;
                 }
                 else ClearUnresolvedSpecial();
             }
@@ -702,9 +747,10 @@ namespace InvisibleWars
                 bool direct = FearSpecials.IsDirect(incomingMove);
                 ResolveArmedSpecial(run, counterTier, true, lockRoll, faithAtAnswer);
                 int incoming = LastSpecialDamage > 0 ? LastSpecialDamage : QuestionDamage(difficulty);
-                if (direct) incoming = LastSpecialUsed == incomingMove ? FearSpecials.StrikeAmount(incomingMove) : 0;
-                LastGuardCritical = !direct && RandomIndex?.Invoke(100) < GuardCriticalChance;
+                if (direct) incoming = LastSpecialUsed == incomingMove ? LastSpecialDamage : 0;
+                LastGuardCritical = !direct && RollEnemyCritical();
                 if (LastGuardCritical) incoming++;
+                LastFireQuenched = CursePrimed;
                 LastScanDodge = Occupation == HeroOccupation.BibleScholar && scanActive;
                 bool covered = Occupation != HeroOccupation.Archaeologist ||
                     techniqueRoll is >= 0 and < HeroOccupations.FieldcraftChance + 20;
@@ -741,6 +787,7 @@ namespace InvisibleWars
                 }
                 int award = Math.Clamp(CaptureFaith(HitFaith(rewardTier ?? difficulty)), 0, Math.Max(0, MaxFaith - Faith));
                 int bonus = AdvancedAttackBonus(difficulty, skillRoll, run, ref award);
+                if (ashOnAttack) award = 0;
                 Faith += award;
                 LastWeaponBonus = upgradeTriggered ? WeaponUpgrade : 0;
                 LastTeamSize = CommittedTeamSize;
@@ -749,6 +796,13 @@ namespace InvisibleWars
                     - teamBonus) * LastAttackMultiplier + LastWeaponBonus + teamBonus + bonus + CaptureFlatDamage(difficulty);
                 hit += AttackTrainingBonus;
                 if (BlessedAttacks) hit++;
+                if (ScholarScan && scanActive)
+                {
+                    if (ArmedSpecial == FearSpecial.CoverWeakSpot && PayForSpecial(run))
+                        LastAdvancedEffect = "The enemy covered its scanned weak spot.";
+                    else
+                        hit += (hit + 1) / 2;
+                }
                 FirstStrikeBonus = 0;
                 if (LastImprovisedItem.HasValue)
                 {
@@ -757,6 +811,7 @@ namespace InvisibleWars
                     EnemyHealth -= LastThrowDamage;
                     ThrowDefeatedEnemy = EnemyHealth == 0;
                 }
+                if (netOnAttack && !ReachAttack && !RangedAttack) hit = 0;
                 if (throwOnly) hit = LastWeaponBonus = 0;
                 int guard = FearSpecials.GuardAmount(ArmedSpecial);
                 if (EnemyHealth > 0 && !BypassesGuard && !piercingSpear && guard > 0 && hit > 0 && PayForSpecial(run))
@@ -783,7 +838,15 @@ namespace InvisibleWars
                 QuestionEffect = FearSpecial.None;
                 if (EnemyHealth > 0)
                 {
-                    if (LastSpecialUsed == FearSpecial.FalseTruce && LastGuardBlocked > 0 && counterTier < FearCounterTier)
+                    if (CursePrimed)
+                    {
+                        LastSpecialUsed = FearSpecial.FireCurse;
+                        LastGuardCritical = RollEnemyCritical();
+                        LastSpecialDamage = QuestionDamage(difficulty) + 3 + (LastGuardCritical ? 1 : 0);
+                        ResolveIncomingHit(LastSpecialDamage, difficulty, upgradeTriggered, techniqueRoll);
+                    }
+                    else if (LastSpecialUsed == FearSpecial.FalseTruce && LastGuardBlocked > 0 &&
+                        (RandomIndex?.Invoke(100) ?? new Random().Next(100)) < TruceRetaliationChance)
                     {
                         LastSpecialDamage = 2;
                         ResolveIncomingHit(2, difficulty, upgradeTriggered, techniqueRoll);
@@ -806,6 +869,20 @@ namespace InvisibleWars
                     JourneyQuiz.Volley => QuestionDamage(difficulty) + 1,
                     _ => ResolveMiss(difficulty, run, lockRoll)
                 };
+                if (CurseTurns > 0)
+                {
+                    LastGuardCritical = CursePrimed && RollEnemyCritical();
+                    damage += 3 + (LastGuardCritical ? 1 : 0);
+                    LastSpecialUsed = FearSpecial.FireCurse;
+                }
+                if (WallFollowUpReady && TrySpendEnemyFear(run, FearSpecials.Cost(FearSpecial.Flamethrower)))
+                {
+                    LastSpecialUsed = FearSpecial.Flamethrower;
+                    LastFearCost = FearSpecials.Cost(LastSpecialUsed);
+                    damage = 3;
+                    LastSpecialDamage = damage;
+                    PitchWallTurns = 0;
+                }
                 if (aidCalled)
                 {
                     LastAllyBlock = Math.Min(damage, AllyShield + (aidOrder == AdvancedSkill.HoldTheLine ? 1 : 0));
@@ -828,6 +905,7 @@ namespace InvisibleWars
             QueueBurn(burningAtStart, correct, counterTier, burnRoll);
             bool landedContact = correct && LastEnemyHitDamage > LastThrowDamage && !ReachAttack && !RangedAttack;
             ResolveEmberMantle(landedContact, burningAtStart);
+            if (CurseTurns > 0) { CurseTurns--; CursePrimed = CurseTurns > 0 && correct; }
             ResolvePitchCrossing(correct && !LastDefended && !throwOnly && !ReachAttack && !RangedAttack, burningAtStart);
             if (PendingDamage == 0)
             {
@@ -869,7 +947,7 @@ namespace InvisibleWars
                 return;
             }
             incomingDifficulty = difficulty;
-            LastArmorBlocked = upgradeTriggered ? Math.Min(damage, ArmorUpgrade) : 0;
+            LastArmorBlocked = AbsorbArmor == null && upgradeTriggered ? Math.Min(damage, ArmorUpgrade) : 0;
             damage -= LastArmorBlocked;
             if (hedgeReady)
             {
@@ -947,8 +1025,9 @@ namespace InvisibleWars
 
         private static bool IsFire(FearSpecial move) => move is FearSpecial.FirebrandCharge or FearSpecial.CinderWave;
 
-        private static int PitchBonus(FearSpecial move, BoardRun run) =>
-            run?.PitchMarked == true && IsFire(move) ? 1 : 0;
+        internal bool PitchSuppressed;
+        private int PitchBonus(FearSpecial move, BoardRun run) =>
+            !PitchSuppressed && run?.PitchMarked == true && IsFire(move) ? 1 : 0;
 
         private bool CanProtect(int damage) => damage > 0 &&
             Occupation is (HeroOccupation.FutureWarrior or HeroOccupation.BibleScholar) &&
@@ -959,6 +1038,12 @@ namespace InvisibleWars
         {
             int before = WarriorHealth;
             ApplyDamageToHealth(damage, ongoing);
+            if (!ongoing && pendingShock > 0)
+            {
+                if (WarriorHealth < before && (RandomIndex?.Invoke(100) ?? new Random().Next(100)) < Math.Min(60,25+3*(level-1)))
+                    ShockRank = pendingShock;
+                pendingShock = 0;
+            }
             if (!ongoing && incomingIncludesPoison && damage > 0 && before - WarriorHealth == damage)
                 LastPoisonHurt = true;
             if (!ongoing)
@@ -978,6 +1063,14 @@ namespace InvisibleWars
                 LastMiracleDamage = Math.Min(EnemyHealth, damage);
                 EnemyHealth -= LastMiracleDamage;
                 return;
+            }
+            if (!ongoing && AbsorbArmor != null && damage > 0)
+            {
+                int poison = incomingIncludesPoison ? Math.Min(damage, PoisonDamage) : 0;
+                LastPoisonResisted = AbsorbArmor(poison, ChestResistance.Poison);
+                int blocked = LastPoisonResisted > 0 ? 0 : AbsorbArmor(damage - poison, ChestResistance.None);
+                LastArmorBlocked += blocked + LastPoisonResisted;
+                damage -= blocked + LastPoisonResisted;
             }
             if (damage >= WarriorHealth && InterventionActive)
             {
@@ -1188,7 +1281,7 @@ namespace InvisibleWars
                 Treasure.HedgeOfProtection => !hedgeReady,
                 Treasure.LampOil => !TimeTreasureReady,
                 Treasure.ScribesBookmark => !BookmarkReady && !HalvesChoices,
-                Treasure.TravelersCloak => Faith >= CloakFaithCost && HasCloakTarget(run),
+                Treasure.TravelersCloak => Faith >= CloakFaithCost && (PitchWallTurns > 0 || HasCloakTarget(run)),
                 _ => CanUseNewTreasure(item, run)
             });
 
@@ -1212,6 +1305,14 @@ namespace InvisibleWars
                 case Treasure.LampOil: lampReady = true; break;
                 case Treasure.ScribesBookmark: bookmarkReady = true; break;
                 case Treasure.TravelersCloak:
+                    if (PitchWallTurns > 0)
+                    {
+                        PitchWallTurns = 0;
+                        PayFaith(CloakFaithCost);
+                        immediateFaithSpent += CloakFaithCost;
+                        LastCloakStatus = "Pitch Wall";
+                        break;
+                    }
                     UseCloak(run, random ?? new System.Random());
                     break;
                 default: UseNewTreasure(item, run, random ?? new System.Random(), healingRoll); break;
@@ -1220,30 +1321,16 @@ namespace InvisibleWars
         }
 
         private bool HasCloakTarget(BoardRun run) =>
-            HasExposure || ShakenQuestions > 0 || Burning || Poisoned || run?.PitchMarked == true || QuestionEffect != FearSpecial.None || LockedFaithAbility != null;
+            HarmfulStatuses(run).Count > 0;
 
         private void UseCloak(BoardRun run, System.Random random)
         {
-            var eligible = new System.Collections.Generic.List<(string Label, Action Remove)>();
-            if (ShakenQuestions > 0)
-                eligible.Add(("Shaken", () => ShakenQuestions = 0));
-            if (Burning)
-                eligible.Add(("Burning", () => Burning = false));
-            if (Poisoned)
-                eligible.Add(("Poisoned", () => Poisoned = false));
-            if (run?.PitchMarked == true)
-                eligible.Add(("Pitch Mark", () => run.PitchMarked = false));
-            if (QuestionEffect != FearSpecial.None)
-                eligible.Add((FearSpecials.Name(QuestionEffect), () => QuestionEffect = FearSpecial.None));
-            if (LockedFaithAbility != null)
-                eligible.Add(($"{LockedFaithAbility} lock", () => LockedFaithAbility = null));
-
-            if (HasExposure) eligible.Add(("Environmental exposure", () => CleanseExposure(false)));
+            var eligible = HarmfulStatuses(run);
             var condition = eligible[random.Next(eligible.Count)];
             PayFaith(CloakFaithCost);
             immediateFaithSpent += CloakFaithCost;
-            LastCloakStatus = condition.Label;
-            condition.Remove();
+            LastCloakStatus = condition.Name;
+            condition.Clear();
             if (CommittedFaith == 0)
                 Turn = NextTurn();
         }

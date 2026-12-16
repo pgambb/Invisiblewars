@@ -31,10 +31,11 @@ namespace InvisibleWars
         internal static readonly BoardSpace[][] EdenRoads = BuildRoads(GenesisConnections);
         private static readonly BoardSpace[][] NoahRoads = BuildRoads(NoahConnections);
         private static readonly BoardSpace[][] AbrahamRoads = BuildRoads(AbrahamConnections);
+        private static readonly BoardSpace[][] JosephRoads = BuildRoads(JosephConnections);
         private static readonly BoardSpace[][] JacobRoads = BuildRoads(JacobConnections);
         private static readonly BoardSpace[][] EgyptRoads = BuildRoads(MosesConnections);
-        public static bool UsesExploration(BoardChapter chapter) => chapter is BoardChapter.Genesis or BoardChapter.Noah or BoardChapter.Abraham or BoardChapter.Jacob or BoardChapter.Moses;
-        internal static BoardSpace[][] Roads(BoardChapter chapter) => chapter switch { BoardChapter.Moses => EgyptRoads, BoardChapter.Noah => NoahRoads, BoardChapter.Abraham => AbrahamRoads, BoardChapter.Jacob => JacobRoads, _ => EdenRoads };
+        public static bool UsesExploration(BoardChapter chapter) => chapter is BoardChapter.Genesis or BoardChapter.Noah or BoardChapter.Abraham or BoardChapter.Jacob or BoardChapter.Joseph or BoardChapter.Moses;
+        internal static BoardSpace[][] Roads(BoardChapter chapter) => chapter switch { BoardChapter.Moses => EgyptRoads, BoardChapter.Noah => NoahRoads, BoardChapter.Abraham => AbrahamRoads, BoardChapter.Jacob => JacobRoads, BoardChapter.Joseph => JosephRoads, _ => EdenRoads };
         internal bool Explores => UsesExploration(Chapter) && !SeaOpened;
         private static BoardSpace[][] BuildRoads(BoardSpace[][] connections)
         {
@@ -94,9 +95,30 @@ namespace InvisibleWars
             RefreshEdenSight(false);
         }
         internal string BoardTime => UnnaturalNight ? $"{EdenHour:00}:{EdenMinutes%60:00} · Unnatural Night · {(unnaturalNightEnd-EdenMinutes+59)/60}h left" : Explores ? $"{EdenHour:00}:{EdenMinutes%60:00} {PhaseName}" : PhaseName;
+        internal const int InnStayHours = 8;
+        private int nextInnCheckIn;
+        private int innPhaseSteps;
+        internal int InnWaitMinutes => Math.Max(0, nextInnCheckIn - EdenMinutes);
+
+        internal bool TryCompleteInnStay()
+        {
+            if (Position != BoardSpace.Inn || InnWaitMinutes > 0) return false;
+            nextInnCheckIn = EdenMinutes + 24 * 60;
+            for (int hour = 0; hour < InnStayHours; hour++)
+                AdvanceEdenTime(60);
+            // The older boards divide each day into six four-hour movement phases.
+            if (!Explores) innPhaseSteps += InnStayHours / 4;
+            return true;
+        }
+
         internal void AdvanceEdenTime(int minutes)
         {
-            if (!Explores || Chapter == BoardChapter.Moses && Position == ExodusRoute.Shore) return;
+            if (Chapter == BoardChapter.Moses && (SeaOpened || Position == ExodusRoute.Shore)) return;
+            if (!Explores)
+            {
+                EdenMinutes += minutes;
+                return;
+            }
             int end = EdenMinutes + minutes;
             for (int hour = EdenMinutes / 60; hour < end / 60; hour++)
                 Fear += hour % 24 < 4 || hour % 24 >= 20 || (UnnaturalNight && (hour + 1) * 60 <= unnaturalNightEnd) ? 2 : 1;
@@ -146,8 +168,8 @@ namespace InvisibleWars
         public BoardSpace Position { get; private set; } = BoardSpace.Start;
         internal int CompletedMoves { get; private set; }
         internal int LightPhase => Chapter == BoardChapter.Moses && (SeaOpened || Position == ExodusRoute.Shore)
-            ? 2 : Explores ? (UnnaturalNight ? 2 : EdenPhase) : ExodusRoute.LightPhase(CompletedMoves);
-        internal int NightNumber => Explores ? (UnnaturalNight ? (unnaturalNightEnd / 60 % 24 >= 20 ? (unnaturalNightEnd + 240) / 1440 : -2) : (EdenMinutes + 240) / 1440) : CompletedMoves / 6;
+            ? 2 : Explores ? (UnnaturalNight ? 2 : EdenPhase) : ExodusRoute.LightPhase(CompletedMoves + innPhaseSteps);
+        internal int NightNumber => Explores ? (UnnaturalNight ? (unnaturalNightEnd / 60 % 24 >= 20 ? (unnaturalNightEnd + 240) / 1440 : -2) : (EdenMinutes + 240) / 1440) : (CompletedMoves + innPhaseSteps) / 6;
         internal bool AtNight => LightPhase == 2;
         internal string PhaseName => LightPhase switch { 1 => "Dusk", 2 => "Night", 3 => "Dawn", _ => "Day" };
         internal void CompleteBoardMove()
@@ -239,6 +261,7 @@ namespace InvisibleWars
                         && !(chapter == BoardChapter.Moses && ExodusRoute.Protected(space))
                         && !(chapter == BoardChapter.Abraham && space is (BoardSpace.FirstLie or BoardSpace.SecondLie or BoardSpace.BurntCart or BoardSpace.StreamCache))
                         && !(chapter == BoardChapter.Jacob && space is (BoardSpace.FirstLie or BoardSpace.SecondLie or BoardSpace.JabbokBank))
+                        && !(chapter == BoardChapter.Joseph && space is (BoardSpace.CampWatch or BoardSpace.WorkLane or BoardSpace.SawPit or BoardSpace.TravelersTent or BoardSpace.RidgePath))
                         && Encounters.At(space) == null && !Encounters.Traps.Contains(space)).ToArray();
                 var lootRandom = new Random(chestSeed ?? (encounterSeed ^ 0x31CE));
                 EdenChestSpace = candidates[lootRandom.Next(candidates.Length)];
@@ -255,7 +278,7 @@ namespace InvisibleWars
             BoardChapter.Jacob => 60,
             BoardChapter.Moses => 51,
             BoardChapter.Abraham => 51,
-            BoardChapter.Joseph => 48,
+            BoardChapter.Joseph => 60,
             BoardChapter.Noah or BoardChapter.Genesis => 36,
             _ => 24
         };
@@ -311,6 +334,19 @@ namespace InvisibleWars
                 Link(exits, BoardSpace.Rejoin, BoardSpace.SupportBeams, BoardSpace.RopeStacks, BoardSpace.TimberRuts,
                     BoardSpace.ToolShed, BoardSpace.LimestoneGate, BoardSpace.RidgePath, BoardSpace.FallenLintel,
                     BoardSpace.StandingStone, BoardSpace.BasinRim, BoardSpace.Boss);
+                exits[(int)BoardSpace.CreekBank] = new[] { BoardSpace.CreekBridge, BoardSpace.GiftDroves };
+                Link(exits, BoardSpace.GiftDroves, BoardSpace.CampLantern, BoardSpace.JabbokBank);
+                exits[(int)BoardSpace.CampLantern] = new[] { BoardSpace.JabbokBank, BoardSpace.WorkLane };
+                exits[(int)BoardSpace.WadiShelf] = new[] { BoardSpace.GoatTrack, BoardSpace.NightWatch };
+                Link(exits, BoardSpace.NightWatch, BoardSpace.MessengerPost);
+                exits[(int)BoardSpace.StoneCistern] = new[] { BoardSpace.Inn, BoardSpace.TorchRise };
+                exits[(int)BoardSpace.DeerTrail] = new[] { BoardSpace.MossRock, BoardSpace.SheepTrack };
+                Link(exits, BoardSpace.SheepTrack, BoardSpace.MoonPool, BoardSpace.RiverFord, BoardSpace.FoxTrail);
+                exits[(int)BoardSpace.StreamCache] = new[] { BoardSpace.BrokenCrossing, BoardSpace.RavineWatch };
+                Link(exits, BoardSpace.RavineWatch, BoardSpace.FordGuard, BoardSpace.TimberRuts);
+                exits[(int)BoardSpace.RavineWatch] = new[] { BoardSpace.FordGuard, BoardSpace.FalseStandard };
+                foreach (var deadEnd in new[] { BoardSpace.JabbokBank, BoardSpace.MessengerPost, BoardSpace.TorchRise, BoardSpace.FalseStandard })
+                    exits[(int)deadEnd] = Array.Empty<BoardSpace>();
             }
             else if (chapter == BoardChapter.Jacob)
             {

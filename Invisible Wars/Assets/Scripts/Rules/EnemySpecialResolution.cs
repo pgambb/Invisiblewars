@@ -98,7 +98,7 @@ namespace InvisibleWars
             }
         }
         private int poisonStrength = 1;
-        internal int PoisonDamage => Poisoned ? poisonStrength - (Resistance == ChestResistance.Poison ? 1 : 0) : 0;
+        internal int PoisonDamage => Poisoned ? poisonStrength - (AbsorbArmor == null && Resistance == ChestResistance.Poison ? 1 : 0) : 0;
         internal int LastBurnResisted { get; private set; }
         internal int LastPoisonResisted { get; private set; }
 
@@ -138,9 +138,12 @@ namespace InvisibleWars
         private bool FitsFearRoll(FearSpecial move, bool counterOnly, int available,
             Func<QuestionDifficulty, bool> hasTierAtLeast, Func<bool> hasExpandedQuestion)
         {
+            if (ShockRank > 0 && (move is FearSpecial.LightningStorm or FearSpecial.LightningStormII ||
+                FearSpecials.CanInterrupt(move) && !CanChooseAdvancedTier(FearCounterTier))) return false;
             if (FearSpecials.IsDirect(move) && (fearQuestions < nextDirectQuestion || action != 0 || Defending ||
                 committedAdvanced != AdvancedSkill.None || immediateFaithSpent != 0 || move == FearSpecial.ChainSnare && ChainTarget() == null)) return false;
             if (IsField(move) && !CanRaiseField(move) || move == FearSpecial.PitchToss && PitchQuestions > 0) return false;
+            if ((FearSpecials.IsPitchWall(move) && PitchWallTurns > 0) || (move == FearSpecial.FireCurse && CurseTurns > 0)) return false;
             if (move == FearSpecial.GatherDread && localFear > fearCapacity-3) return false;
             bool strike = FearSpecials.StrikeAmount(move) > 0;
             if (move == FearSpecial.EarthRampart && RampartHealth > 0 || move == blockedMove || faithGiftActive && !IsBoss && !IsGuard(move) ||
@@ -195,22 +198,40 @@ namespace InvisibleWars
             return true;
         }
 
+        internal int CurseTurns { get; private set; }
+        internal bool CursePrimed { get; private set; }
+        internal bool WallFollowUpReady => PitchWallTurns > 0 && PitchWallTurns == FearSpecials.WallTurns(ActivePitchWall) - 1;
+
+        internal bool ThrowStickyPitch(BoardRun run)
+        {
+            if (ArmedSpecial != FearSpecial.PitchToss || !PayForSpecial(run)) return false;
+            if (!RejectStatus) { Waterlogged = false; PitchQuestions = 2; }
+            return true;
+        }
+
         private bool PayForSpecial(BoardRun run)
         {
             if (run == null)
                 return false;
             var move = ArmedSpecial;
             int cost = GiftFearCost(move);
-            int worldContribution = Math.Min(cost, Math.Min(3, run.Fear / 10));
-            int local = Math.Min(cost - worldContribution, localFear);
-            if (!run.TrySpendFear(cost - local, cost))
-                return false;
-            localFear -= local;
+            if (!TrySpendEnemyFear(run, cost)) return false;
             LastSpecialUsed = move;
             LastFearCost = cost;
             if (sharedCounter != FearSpecial.None)
                 sharedSpent.Add(sharedCounter);
             AdvanceSpecial(reschedule: assignedFear != null || fearRank >= FearRank.Lieutenant || IsBoss || move is FearSpecial.PincerStrike or FearSpecial.CoveringGuard);
+            return true;
+        }
+
+        private bool TrySpendEnemyFear(BoardRun run, int cost)
+        {
+            if (run == null) return false;
+            int worldContribution = Math.Min(cost, Math.Min(3, run.Fear / 10));
+            int local = Math.Min(cost - worldContribution, localFear);
+            if (!run.TrySpendFear(cost - local, cost))
+                return false;
+            localFear -= local;
             return true;
         }
 
@@ -229,12 +250,21 @@ namespace InvisibleWars
             {
                 string skill = armedFaithTarget;
                 if (!PayForSpecial(run)) return false;
-                if (correct && Defending && difficulty >= FearCounterTier)
+                if (correct && Defending && (difficulty >= FearCounterTier || move is FearSpecial.ChillingRain or FearSpecial.ChillingRainII or FearSpecial.CargoNet or FearSpecial.AshShower))
                 {
                     LastSpecialAvoided = move;
                     return true;
                 }
                 LastSpecialDamage = FearSpecials.StrikeAmount(move);
+                if (!RejectStatus)
+                {
+                    if (move is FearSpecial.ChillingRain or FearSpecial.ChillingRainII) ChillRate = move == FearSpecial.ChillingRainII ? 30 : 20;
+                    if (move == FearSpecial.CargoNet) Netted = true;
+                    if (move == FearSpecial.AshShower) AshCovered = true;
+                    if (move is FearSpecial.LightningStorm or FearSpecial.LightningStormII)
+                        pendingShock = correct && Defending && Occupation != HeroOccupation.FutureWarrior ? 0 : move == FearSpecial.LightningStormII ? 2 : 1;
+                }
+                if (move == FearSpecial.Undertow && !RejectStatus) { Waterlogged = true; PitchQuestions = 1; }
                 if (move == FearSpecial.ChainSnare && !RejectStatus)
                 {
                     LastFaithLock = queuedFaithLock = skill;
@@ -244,7 +274,7 @@ namespace InvisibleWars
             }
             if (correct && move == FearSpecial.StormField && (RangedAttack || Defending)) return false;
             if (FearSpecials.GuardAmount(move) > 0 || move == FearSpecial.CoverWeakSpot) return false;
-            if (!FearSpecials.CanInterrupt(move) || correct && CanInterruptArmedSpecial(difficulty) ||
+            if (move == FearSpecial.None || correct && CanInterruptArmedSpecial(difficulty) ||
                 move == FearSpecial.BreakConcentration && !scanActive)
                 return false;
             int amount = correct ? RemainingArmedEffect(difficulty, run) : ArmedEffectAmount(run);
@@ -274,7 +304,8 @@ namespace InvisibleWars
                 case FearSpecial.DeepFreeze:
                     if (CanRaiseField(move)) EnvironmentMove = move;
                     break;
-                case FearSpecial.PitchToss: if (!RejectStatus) PitchQuestions = 2; break;
+                case FearSpecial.BrineMist: if (!RejectStatus) { Waterlogged = true; PitchQuestions = 2; } break;
+                case FearSpecial.PitchToss: if (!RejectStatus) { Waterlogged = false; PitchQuestions = 2; } break;
                 case FearSpecial.TwistedWords: PaidTwistedFear = LastFearCost; QuestionEffect = move; break;
                 case FearSpecial.Renewal: HealEnemy(amount); break;
                 case FearSpecial.FallenBlade: break;
@@ -312,7 +343,7 @@ namespace InvisibleWars
                         poisonStrength = move == FearSpecial.VenomThorns ? 2 : 1;
                     }
                     break;
-                case FearSpecial.PitchMark: if (!RejectStatus) run.PitchMarked = true; break;
+                case FearSpecial.PitchMark: if (!RejectStatus) { PitchSuppressed = false; run.PitchMarked = true; } break;
                 case FearSpecial.RallySaboteurs: run.RallySaboteurs(); break;
                 default: if (!RejectStatus) QuestionEffect = move; break;
             }
@@ -348,7 +379,7 @@ namespace InvisibleWars
             if (queuedBurnDamage && WarriorHealth > 0 && EnemyHealth > 0)
             {
                 int healthBeforeBurn = WarriorHealth;
-                LastBurnResisted = Resistance == ChestResistance.Burn ? 1 : 0;
+                LastBurnResisted = AbsorbArmor != null ? AbsorbArmor(activeBurnDamage, ChestResistance.Burn) : Resistance == ChestResistance.Burn ? 1 : 0;
                 TakeDamage(activeBurnDamage - LastBurnResisted, ongoing: true);
                 LastBurnDamage = healthBeforeBurn - WarriorHealth;
             }

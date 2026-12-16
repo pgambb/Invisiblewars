@@ -101,13 +101,13 @@ Compare item offers and accepts, the length of dry streaks by class and enemy le
 
 ## Board-clear rewards for avoiding combat
 
-After defeating the boss, award **40, 80, 140, or 200 score** for each untouched regular enemy at levels 1–4. Process the boss reward first, then eligible enemies in a stable board order. Add the usual combat voucher before each roll, reset to the class base each time an item is offered, and carry the final balance forward. Search vouchers are independent. A successful drop from a stronger regular enemy has better item rarity odds relative to that board. This applies to combat and board-clear offers. [Score and loot by enemy level](Enemy_Spawns.md#proposed-score-and-loot-by-enemy-level)
+Board clear rolls once for the boss. An untouched foe awards zero items, loot vouchers, silver and campaign score.
 
-Count each original NPC once, including those that become patrols. Passing a stationary enemy leaves it untouched. Exclude enemies already fought or defeated. Count every untouched regular enemy on the board, including those on unvisited branches. An enemy bypassed by Safe Passage, the Fishing Net, Running Shoes, or Cloaked Armor qualifies if never fought. Enemies removed by Moses’ Rod or David’s Sling are rewarded immediately and excluded from the board-clear payout. For the first pass, keep silver, gear rolls and level-based victory points for actual wins.
+The summary counts untouched foes across the board. This count is informational.
 
 Show a board-clear summary with total score and all item offers. Combine duplicate offers up to stack limits. If capacity is exceeded, show held and newly found items together so players can choose what to keep. Confirm the whole award once before entering the next board. Save the resulting points, inventory, and voucher progress at the next board-start checkpoint.
 
-An untouched enemy pays 80% of its victory bonus. Fights can also award trivia score, silver, and gear chances. Compare fast, mixed, and combat-heavy routes during playtesting.
+Compare fast, mixed and combat-heavy routes during playtesting.
 
 ## Separate treasure capacity
 

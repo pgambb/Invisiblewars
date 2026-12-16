@@ -149,6 +149,8 @@ Defer durability until after that comparison. Candidate test values are 12 resis
 
 ## Class milestones through level 15
 
+The [current specialty and level-choice proposal](Hero_Specialties_and_Level_Choices.md) expands all five classes and moves the first specialty refinement to level 7. The table below records the earlier single-path proposal for comparison.
+
 Design targets for the first balance pass. Levels 1-6 retain their playable skills. HP and Faith grow each level. Levels 9 and 13 apply the ordinary attack training bonus above. Level 8 replaces the listed skill in its existing slot. At 10 choose one branch for that skill. Levels 12 and 15 refine the chosen branch. Each activation pays the listed Faith cost once. Branch effects expire with the encounter. All costs and effects after level 6 are proposed.
 
 | Class and playable predecessor | Level 8 replacement | Level 10 choice | Level 12 improvement | Level 15 mastery | Encounter to test |
@@ -220,3 +222,8 @@ A Search that yields a Fieldstone and treasure plays one chime and names both fi
 ## Enemy Fear progression
 
 Enemy levels 1-5, 6-10 and 11-15 use ranks I, II and III. The minimum correct interruption answer advances from Medium to Hard to Very Hard. Add one Fear to the authored price per rank above I. Keep encounter frequency and reserves tied to minion, lieutenant, sub-boss or chapter boss. Use The Construct for combat checks and the campaign for board testing. See [Enemy Fear skills](Enemy_Fear_Skills.md).
+
+
+## Scholar Scan Weakness revision
+
+When the Scholar's Scan Weakness procs, the player can activate it at its existing Faith price. Spend current Faith once on activation and keep maximum Faith intact. A hit benefiting from Scan deals 1.5 times the total damage it would otherwise deal. For example, a 6-damage hit becomes 9. The scan covers four actions with no upkeep. Round half points up before enemy defenses. Other classes keep their gift-granted version.

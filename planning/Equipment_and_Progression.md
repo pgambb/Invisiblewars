@@ -182,3 +182,24 @@ The new statements and excerpt wording were checked against the KJV. [Numbers 10
 - [ ] Compare the level 1 Future Warrior and the opposing Level 3 Warrior side by side in combat. Their proportions and armor detailing look like different art styles. Bring them into the same visual style while keeping each fighter recognizable.
 - [ ] Review the Level 1 Bowman alongside both warriors at gameplay size. Match their proportions, shading, and level of armor detail while keeping the Bowman's hood and bow easy to recognize.
 
+
+
+## Market repairs and expanded inn vault (requested, pending implementation)
+
+Track current and maximum durability per armor piece through equipping, storing, and save/load. Show Armor HP next to Gear % and on the character screen. At zero, retain the piece and allow full repair. Starting proposal: wear costs one durability when the chest piece actually prevents damage, at most once per resolved attack or status tick. At zero its defensive bonuses switch off until repaired. Initialize existing armor at full durability when upgrading saves.
+
+Offer a repair service in the market and sell portable repair kits usable on the map. Proposed trial prices: 1 silver per 2 durability at the market (round the bill up), or 4 silver for a kit restoring up to 6 durability. Show the price and actual recovery before purchase and prevent wasting a kit on full armor.
+
+Expand the six-slot gear vault to 20 slots. Support reusable treasures and camping gear alongside equipment, retaining quantities, remaining uses and durability. Proposed capacity: a gear piece or a stack of identical reusable items occupies one slot; keep items with different charge counts distinct. Preserve existing vault contents through migration. Clarify whether the requested paid option is to view/access contents or to sell stored items. Current rent is 2 silver per board.
+
+
+### Armor damage order and vault clarification (design discussion)
+
+A chosen defense resolves first. Armor handles the remaining hit before HP is lost. The requested direction is for Normal armor to absorb damage from any attack and for typed armor to absorb matching status damage first. Damage absorbed by the armor wears it down. The amount it may absorb from one hit and how typed armor treats unmatched damage are still open. This supersedes the earlier one-durability-per-event suggestion.
+
+Suggested first playtest: treat durability as the pool and guard rating as a per-hit absorption limit. Spend one Armor HP per point actually prevented, limited by remaining durability. Normal has a small universal limit. Typed armor has a higher limit against its listed damage and a smaller allowance against ordinary physical hits. In a mixed hit, use one allowance, allocate it to matching damage first and do not count any point twice. An ailment with no HP damage consumes no Armor HP. Determine whether a status is applied separately using its own rule, such as Lightning Storm requiring actual HP loss.
+
+The player confirmed that the 20-slot vault should support viewing, depositing and withdrawing owned items and treasures, and selling them under ordinary market rules. Preserve gear, reusable charges and stack counts on transfers. Keep browse, transfer and sell as separate actions.
+
+
+December playtest settings: chest durability starts at 8 plus 4 per armor rank. Each point absorbed costs one Armor HP. Normal armor absorbs up to 1, and typed armor absorbs up to 2 matching damage or 1 physical. The merchant repairs 2 Armor HP for 1 silver and stocks map repair kits (6 HP for 4 silver). Inn vaults hold 20 pieces or supply stacks, including Camping Gear, with browsing free and transfers and sales under the existing 2-silver board rental.

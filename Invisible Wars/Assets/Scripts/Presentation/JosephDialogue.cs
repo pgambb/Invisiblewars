@@ -131,7 +131,7 @@ namespace InvisibleWars
             return ShowJosephPerson(npc, false, () =>
             {
                 if (run.Position == BoardSpace.Inn)
-                    StartInnStay();
+                    PromptEdenInn();
                 else
                     ResumeBoard("You return to the road.");
             });

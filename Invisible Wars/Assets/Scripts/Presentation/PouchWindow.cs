@@ -156,6 +156,8 @@ namespace InvisibleWars
             if (faith < PouchCost(item)) return $"Requires {PouchCost(item)} Faith; you have {faith}.";
             return item switch
             {
+                Treasure.RepairKit when gear.Storage.armorWear == 0 => "Armor is already fully repaired.",
+                Treasure.Remedy or Treasure.PilgrimsSalve => "No eligible harmful condition to remove.",
                 Treasure.HolyOil when battle?.BlessedAttacks == true => "Your attacks are already Blessed.",
                 Treasure.ElishaOil when battle?.BlessedAttacks == true => "Your attacks are Blessed and Faith is full.",
                 Treasure.Camouflage or Treasure.CampingGear => "Offered when resting.",

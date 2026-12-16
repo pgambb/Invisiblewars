@@ -12,12 +12,13 @@ namespace InvisibleWars
         private static readonly Color DisruptionCue = new Color32(184, 117, 244, 255);
         private static readonly Color ResourceCue = new Color32(247, 178, 73, 255);
         private readonly RawImage[] fearOrbs = new RawImage[2];
-        private readonly RawImage[] heroConditions = new RawImage[9];
+        private readonly RawImage[] heroConditions = new RawImage[15];
         private readonly RawImage[] confusionSparks = new RawImage[ConfusionSwirl.SparkCount];
         private Texture2D statusPip;
         private Texture2D confusionStar;
         private Material timeAuraMaterial;
         private bool heroBurning;
+        internal bool heroShocked, heroChilled;
         private bool heroPoisoned;
         private bool heroPitchMarked;
         private bool steadyStatusArt;
@@ -160,12 +161,21 @@ namespace InvisibleWars
             for (int i = 0; i < heroConditions.Length; i++)
             {
                 int type = i / 3;
-                bool active = hero.color.a > 0f && (type == 0 ? heroBurning : type == 1 ? heroPoisoned : heroPitchMarked);
+                bool active = hero.color.a > 0f && (type == 0 ? heroBurning : type == 1 ? heroPoisoned : type == 2 ? heroPitchMarked : type == 3 ? heroShocked : heroChilled);
                 var particle = heroConditions[i];
                 if (particle.gameObject.activeSelf != active)
                     particle.gameObject.SetActive(active);
                 if (!active)
                     continue;
+                if (type >= 3)
+                {
+                    float phaseAngle = time*(type == 3 ? 12 : 2) + i*2.1f;
+                    particle.rectTransform.anchoredPosition = Vector2.Scale(heroBounds,new Vector2(.20f*Mathf.Cos(phaseAngle),.22f*Mathf.Sin(phaseAngle)));
+                    particle.rectTransform.localRotation = Quaternion.Euler(0,0,Mathf.Sin(phaseAngle*2)*38);
+                    particle.rectTransform.sizeDelta = new Vector2(type == 3 ? 3 : 9,type == 3 ? 22 : 9);
+                    particle.color = type == 3 ? new Color(.74f,.84f,1) : new Color(.55f,.93f,1,.8f);
+                    continue;
+                }
                 float phase = Mathf.Repeat(time * (type == 0 ? 1.25f : 0.6f) + (i % 3) / 3f, 1f);
                 float side = (i % 3 - 1) * 0.075f;
                 float x = side + (type == 0 ? -0.18f : type == 1 ? 0.18f : 0.02f);

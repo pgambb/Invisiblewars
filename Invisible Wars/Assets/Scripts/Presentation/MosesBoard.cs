@@ -10,6 +10,9 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
+        internal static readonly string[] SpiritArt = { "TorrentToad", "RiptideToad", "AbyssToad" };
+        private static readonly string[] SpiritNames = { "Torrent Maw", "The Riptide Croaker", "Brine of the Deep" };
+        private int crossingSpirit = -1, spiritsDefeated;
         private ExodusSpectacle exodus;
         private Quiz mosesQuiz;
         private QuestionDeck crossingQuestions;
@@ -34,6 +37,8 @@ namespace InvisibleWars
         {
             if (chapter != BoardChapter.Moses) return;
             mosesQuiz = Quiz.None;
+            crossingSpirit = -1;
+            spiritsDefeated = 0;
             crossingAnswered = crossingCorrect = questionsHere = shoreCorrect = 0;
             seaSequence = mosesMovePending = guidedShoreReview = false;
             boardPath.SetSeaRoute(false);
@@ -144,7 +149,14 @@ namespace InvisibleWars
             if (ExodusRoute.TrialStop(destination))
             {
                 if (run.RemainingSteps == 0) FinishMosesMove();
-                BeginMosesQuiz(Quiz.Crossing);
+                int index = Array.IndexOf(ExodusRoute.Finale, destination) - 6;
+                if (index % 2 == 0 && index / 2 >= spiritsDefeated)
+                {
+                    crossingSpirit = index / 2;
+                    moving = false;
+                    StartBattle(new BoardEncounter(destination, BasicEnemy.RavineAmbusher, 6 + crossingSpirit, FearSpecial.WaterWave, false));
+                }
+                else StartCoroutine(ContinueSeaRoad());
                 return true;
             }
             if (destination == BoardSpace.Boss)
@@ -155,6 +167,13 @@ namespace InvisibleWars
                 return true;
             }
             return false;
+        }
+
+        private IEnumerator ContinueSeaRoad()
+        {
+            moving = true;
+            yield return null;
+            AdvanceCrossing();
         }
 
         private IEnumerator ReachMosesShore()
@@ -196,6 +215,7 @@ namespace InvisibleWars
             battle.FirstAdvancedSkill = firstAdvancedSkill;
             battle.ChosenGift = spiritGift;
             battle.MapFaithReservation = BoardFaithReservation;
+            battle.AbsorbArmor = AbsorbWithArmor;
             battle.ArmorUpgrade = gear.Armor;
             battle.Resistance = gear.Storage.chestResistance;
             battle.WeaponUpgrade = gear.Weapon;
@@ -355,10 +375,8 @@ namespace InvisibleWars
             var near = spaces[(int)ExodusRoute.LastCamp].position;
             var far = spaces[(int)BoardSpace.Boss].position;
             var center = (near + far) * .5f;
-            boardCamera.orthographicSize = Mathf.Max(4.5f, (Mathf.Abs(far.x - near.x) * .5f + 3f) / boardCamera.aspect);
-            float halfWidth = boardCamera.orthographicSize * boardCamera.aspect;
-            float limit = Mathf.Max(0, 27f - halfWidth);
-            boardCamera.transform.position = new Vector3(Mathf.Clamp(center.x, -limit, limit), center.y + .5f, edenCameraHome.z);
+            float size = Mathf.Max(4.5f, (Mathf.Abs(far.x - near.x) * .5f + 3f) / boardCamera.aspect);
+            FrameInsideMap(center + Vector3.up * .5f, size);
         }
 
         private IEnumerator OpenMosesSea()
@@ -368,12 +386,13 @@ namespace InvisibleWars
             frameExodus = true;
             FrameExodus();
             yield return exodus.PartSea();
+            yield return exodus.ReleaseSpirits();
             frameExodus = false;
             run.SeaOpened = true;
             foreach (var space in ExodusRoute.Finale) run.EdenSeen.Add(space);
             boardPath.SetSeaRoute(true);
             moving = false;
-            crossingQuestions = CreateCrossingDeck();
+            boardPanel.SetActive(true);
             AdvanceCrossing();
         }
 
@@ -401,7 +420,7 @@ namespace InvisibleWars
         private IEnumerator ResolveMosesFinale()
         {
             boardPanel.SetActive(false);
-            bool victory = ExodusRoute.Passed(crossingCorrect);
+            bool victory = spiritsDefeated == SpiritArt.Length;
             frameExodus = true;
             FrameExodus();
             yield return exodus.Ambush(victory, hero.position);

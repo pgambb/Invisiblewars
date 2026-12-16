@@ -202,6 +202,8 @@ namespace InvisibleWars
         {
             if (MenuIsOpen || !trapHedge.gameObject.activeSelf || !treasures.TryConsume(Treasure.HedgeOfProtection))
                 return;
+            trapHedgeTime = 1.25f;
+            hedgeElapsed = 0f;
             trapDamage--;
             ShowTrapProtection(takeHedge: false);
         }

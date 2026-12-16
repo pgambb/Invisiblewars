@@ -105,17 +105,20 @@ namespace InvisibleWars
             }
             var (bossArt, markerName) = chapter switch
             {
-                BoardChapter.Jacob => ("BoardCinderHerald", "Sower of Strife Marker"),
-                BoardChapter.Joseph => ("BoardFalseWitness", "Grief Bearer Marker"),
-                BoardChapter.Abraham => ("BoardFalseWitness", "False Witness Marker"),
-                BoardChapter.Noah => ("BoardCinderHerald", "Cinder Herald Marker"),
-                _ => ("BoardFallenAngel", "Fallen Angel Marker")
+                BoardChapter.Jacob => ("BriarSower", "Sower of Strife Marker"),
+                BoardChapter.Joseph => ("RimeBearer", "Grief Bearer Marker"),
+                BoardChapter.Abraham => ("DustWitness", "False Witness Marker"),
+                BoardChapter.Noah => ("FurnaceHerald", "Cinder Herald Marker"),
+                BoardChapter.Wilderness => ("StormAccuser", "Accuser Marker"),
+                _ => ("EarthSentinel", "Fallen Angel Marker")
             };
             var boss = CreateMarker(markerName,
                 CreateSprite(PrototypeArt.ReadTexture(bossArt), .91f));
             boss.transform.position = Position(BoardSpace.Boss);
             bossMarker = boss;
             restingBossSprite = boss.sprite;
+            bossArtName = bossArt;
+            bossFlightFrames = null;
             if (chapter == BoardChapter.Jacob)
             {
                 var angel = CreateMarker("Wrestle the Angel", CreateSprite(PrototypeArt.ReadTexture("BoardFallenAngel"), .77f));

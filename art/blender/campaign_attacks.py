@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 from bpy_extras.object_utils import world_to_camera_view
 
 HERE = Path(__file__).resolve().parent
@@ -18,6 +18,7 @@ from wilderness_runners import dress_runner
 
 # Prefix, editable model, kind of strike. Reused board identities load the same clips.
 CAST = (
+    ("BoardBowmanSky","Bowman","bow"), ("MosesArcherSky","MosesArcher","bow"),
     ("BoardWarrior","Warrior","cut"), ("BoardThug","FutureThug","jab"),
     ("BoardBowman","Bowman","bow"), ("BoardProphet","FalseProphet","staff"),
     ("BoardFirebrand","Firebrand","sweep"), ("BoardPitchBearer","PitchBearer","pot"),
@@ -41,7 +42,7 @@ def point_arm(arm, axis, direction):
     arm.rotation_mode = "QUATERNION"
     arm.rotation_quaternion = axis.normalized().rotation_difference(local.normalized())
 
-def pose(scene, kind, egypt, i):
+def pose(scene, kind, egypt, i, sky=False):
     objects = bpy.data.objects
     root = objects["Fighter root"]
     arm = objects["Weapon arm" if egypt else "Weapon shoulder"]
@@ -64,6 +65,8 @@ def pose(scene, kind, egypt, i):
     bpy.context.view_layer.update()
     if kind == "bow":
         # Carry the bow upright, draw the free hand toward the cheek, then release.
+        if sky:
+            left = (left + up).normalized()
         reach = (.16,.55,.88,.88,.55,.16)[i]
         point_arm(off,Vector((0,-.22,-.48)),left*(.96-reach)+front*.32+up*.09)
         point_arm(arm,Vector((0,-.25,-.48)),left*reach+front*.22+up*.13)
@@ -73,6 +76,9 @@ def pose(scene, kind, egypt, i):
         if grip:
             grip.rotation_mode="QUATERNION"
             grip.rotation_quaternion=arm.matrix_world.to_quaternion().inverted() @ root.matrix_world.to_quaternion()
+            if sky:
+                tilt = Quaternion(front, math.radians(-45))
+                grip.rotation_quaternion = arm.matrix_world.to_quaternion().inverted() @ tilt @ root.matrix_world.to_quaternion()
         arrow=objects.get("Nocked arrow")
         if arrow: arrow.hide_render=i>=2
         return
@@ -88,7 +94,7 @@ def pose(scene, kind, egypt, i):
         if "hip" in part.name.lower():
             part.rotation_euler.x+=math.radians(19 if part.location.x>0 else -19)*(1 if i==3 else .4)
 
-def bow_tackle(egypt):
+def bow_tackle(egypt, sky):
     """Drive the two string segments and the arrow from the same nock."""
     grip=bpy.data.objects["Bow grip"]
     old_strings=[o for o in grip.children if "string" in o.name.lower()]
@@ -105,6 +111,8 @@ def bow_tackle(egypt):
         ends=[grip.matrix_world @ Vector(tip) for tip in tips]
         center=(ends[0]+ends[1])*.5
         right=scene.camera.matrix_world.to_quaternion() @ Vector((1,0,0))
+        if sky and i in (1,2,3,4):
+            right=(right-scene.camera.matrix_world.to_quaternion() @ Vector((0,1,0))).normalized()
         tension=(.05,.36,.03,.02,.03,.05)[i]
         nock=center+right*tension
         for segment,tip in zip(strings,ends):
@@ -130,7 +138,8 @@ def render_cast(prefix, rig, kind):
             if part.name.startswith(("Carved wood","Bowstring")):
                 part.parent=grip
                 part.location-=grip.location
-    draw_bow = bow_tackle(egypt) if kind=="bow" else None
+    sky = prefix.endswith("Sky")
+    draw_bow = bow_tackle(egypt, sky) if kind=="bow" else None
     art.set_cast_quality(scene)
     scene.frame_set(1)
     # Preserve existing keyed hips, wings and guard movement. Reset each pose
@@ -144,7 +153,7 @@ def render_cast(prefix, rig, kind):
         # Evaluate the original keyed pose, then override the striking arm.
         scene.frame_set(i+1)
         bpy.context.view_layer.update()
-        pose(scene,kind,egypt,i)
+        pose(scene,kind,egypt,i,sky)
         bpy.context.view_layer.update()
         if draw_bow:
             draw_bow(scene,i)

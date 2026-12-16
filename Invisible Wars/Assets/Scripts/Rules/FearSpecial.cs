@@ -11,7 +11,7 @@ namespace InvisibleWars
         DarkGuard, DreadCry, FallenBlade, VeilOfDoubt,
         FirebrandCharge, SplinteringBlow, CutTheSeconds, PitchMark, FallingDebris, RallySaboteurs,
         CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony, Pressure, DreadBlade, Renewal, EmberBrand, AshMantle,
-        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken, VenomThorns, FrostGale, StormField, PitchWall, PitchWallII, EarthRampart, ChainSnare, WaterWave, GatherDread, FieryFurnace, DeepFreeze, PitchToss
+        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken, VenomThorns, FrostGale, StormField, PitchWall, PitchWallII, EarthRampart, ChainSnare, WaterWave, GatherDread, FieryFurnace, DeepFreeze, PitchToss, RainingArrows, TwinCut, Undertow, BrineMist, FireCurse, Flamethrower, LightningStorm, LightningStormII, ChillingRain, ChillingRainII, HailOfStones, CargoNet, AshShower
     }
 
     public static class FearSpecials
@@ -69,11 +69,16 @@ namespace InvisibleWars
             _ => FearSpecial.DirtyTricks
         };
 
-        public static bool IsDirect(FearSpecial move) => move is FearSpecial.ChainSnare or FearSpecial.WaterWave;
+        public static bool IsOverhead(FearSpecial move) => move is FearSpecial.RainingArrows or FearSpecial.FallingDebris or
+            FearSpecial.LightningStorm or FearSpecial.LightningStormII or FearSpecial.ChillingRain or FearSpecial.ChillingRainII or
+            FearSpecial.HailOfStones or FearSpecial.CargoNet or FearSpecial.AshShower;
+
+        public static bool IsDirect(FearSpecial move) => (IsOverhead(move) && move != FearSpecial.FallingDebris) ||
+            move is FearSpecial.DreadBlade or FearSpecial.ChainSnare or FearSpecial.WaterWave or FearSpecial.TwinCut or FearSpecial.Undertow;
 
         public static bool IsPitchWall(FearSpecial move) => move is FearSpecial.PitchWall or FearSpecial.PitchWallII;
         public static int WallTurns(FearSpecial move) => move == FearSpecial.PitchWallII ? 3 : 2;
-        public static int WallBurnChance(FearSpecial move) => move == FearSpecial.PitchWallII ? 40 : 25;
+        public static int WallBurnChance(FearSpecial move) => move == FearSpecial.PitchWallII ? 55 : 40;
 
         public static int GuardAmount(FearSpecial special) => special switch
         {
@@ -85,15 +90,16 @@ namespace InvisibleWars
         public static int StrikeAmount(FearSpecial special) => special switch
         {
             FearSpecial.ChainSnare or FearSpecial.PincerStrike => 2,
-            FearSpecial.WaterWave => 3,
+            FearSpecial.WaterWave or FearSpecial.RainingArrows or FearSpecial.TwinCut or FearSpecial.Undertow => 3,
             FearSpecial.CounterStrike or FearSpecial.RangingShot or FearSpecial.Ambush or
                 FearSpecial.FirebrandCharge or FearSpecial.CinderWave or FearSpecial.ReadTheRhythm or FearSpecial.FrostGale or FearSpecial.StormField => 3,
+            FearSpecial.LightningStorm or FearSpecial.LightningStormII or FearSpecial.HailOfStones => 3,
             FearSpecial.DreadBlade or FearSpecial.CriticalShot or FearSpecial.SplinteringBlow or
                 FearSpecial.FallingDebris or FearSpecial.AccusingVoice => 4,
             _ => 0
         };
 
-        public static bool CanInterrupt(FearSpecial special) => special != FearSpecial.None;
+        public static bool CanInterrupt(FearSpecial special) => special is not (FearSpecial.FalseTruce or FearSpecial.None or FearSpecial.FieryFurnace or FearSpecial.DeepFreeze or FearSpecial.EarthRampart or FearSpecial.PitchWall or FearSpecial.PitchWallII or FearSpecial.BrineMist or FearSpecial.FireCurse or FearSpecial.PitchToss);
 
         public const int RenewalAmount = 4;
         public const int ShakedownAmount = 2;
@@ -101,9 +107,13 @@ namespace InvisibleWars
         public static int Cost(FearSpecial special) => special switch
         {
             FearSpecial.FieryFurnace or FearSpecial.DeepFreeze => 5,
+            FearSpecial.LightningStormII => 7,
+            FearSpecial.LightningStorm or FearSpecial.ChillingRainII => 5,
+            FearSpecial.ChillingRain or FearSpecial.CargoNet or FearSpecial.HailOfStones or FearSpecial.AshShower => 3,
             FearSpecial.None => 0,
-            FearSpecial.ChainSnare or FearSpecial.WaterWave => 3,
+            FearSpecial.ChainSnare or FearSpecial.WaterWave or FearSpecial.Undertow or FearSpecial.RainingArrows or FearSpecial.TwinCut => 3,
             FearSpecial.PitchWall or FearSpecial.EarthRampart => 2,
+            FearSpecial.FireCurse or FearSpecial.Flamethrower => 3,
             FearSpecial.PitchWallII => 4,
             FearSpecial.FalseTestimony or FearSpecial.DreadBlade or FearSpecial.Renewal or
                 FearSpecial.CinderWave or FearSpecial.AccusingVoice or FearSpecial.FrostGale or FearSpecial.StormField => 4,
@@ -119,6 +129,10 @@ namespace InvisibleWars
 
         public static string Name(FearSpecial special) => special switch
         {
+            FearSpecial.LightningStormII => "Lightning Storm II",
+            FearSpecial.ChillingRainII => "Chilling Rain II",
+            FearSpecial.FireCurse => "Fire's Curse",
+            FearSpecial.PitchToss => "Sticky Pitch",
             FearSpecial.PitchWallII => "Pitch Wall II",
             FearSpecial.TwistedWords => "Twisted Words",
             FearSpecial.CutTheSeconds => "Cut the Seconds",

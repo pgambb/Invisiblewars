@@ -43,11 +43,16 @@ namespace InvisibleWars
         internal List<(string Name, Action Clear)> HarmfulStatuses(BoardRun run)
         {
             var statuses = new List<(string, Action)>();
+            if (ShockRank > 0) statuses.Add(("Shocked", () => ShockRank = 0));
+            if (ChillRate > 0) statuses.Add(("Chilled", () => ChillRate = 0));
+            if (Netted) statuses.Add(("Cargo net", () => Netted = false));
+            if (AshCovered) statuses.Add(("Ash", () => AshCovered = false));
+            if (WorldSlowed) statuses.Add(("Slowed", () => WorldSlowed = false));
             if (HasExposure) statuses.Add(("Environmental exposure", () => CleanseExposure(true)));
             if (ShakenQuestions > 0) statuses.Add(("Shaken", () => ShakenQuestions = 0));
             if (Burning) statuses.Add(("Burning", () => Burning = false));
             if (Poisoned) statuses.Add(("Poisoned", () => Poisoned = false));
-            if (run?.PitchMarked == true) statuses.Add(("Pitch Mark", () => run.PitchMarked = false));
+            if (!PitchSuppressed && run?.PitchMarked == true) statuses.Add(("Pitch Mark", () => PitchSuppressed = true));
             if (QuestionEffect != FearSpecial.None)
                 statuses.Add((FearSpecials.Name(QuestionEffect), () => QuestionEffect = FearSpecial.None));
             if (LockedFaithAbility != null)
@@ -93,7 +98,7 @@ namespace InvisibleWars
                     break;
                 case Treasure.BrassSerpent:
                     var serpentTargets = HarmfulStatuses(run);
-                    serpentTargets[HasExposure ? 0 : random.Next(serpentTargets.Count)].Clear();
+                    serpentTargets[HasExposure ? serpentTargets.FindIndex(s => s.Name == "Environmental exposure") : random.Next(serpentTargets.Count)].Clear();
                     SpendTreasureFaith(4);
                     break;
                 case Treasure.PaulHandkerchief:

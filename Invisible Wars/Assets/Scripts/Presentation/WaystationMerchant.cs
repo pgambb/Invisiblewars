@@ -25,7 +25,11 @@ namespace InvisibleWars
         private const int VaultRent = 2;
         private GameObject gearVault;
         private Button vaultDoor, vaultDeposit, vaultBack, retireParcel;
-        private bool confirmRetire;
+        private bool confirmRetire, pouchVaultTab;
+        private int vaultPage;
+        private Button vaultTab, vaultPrev, vaultNext;
+        private readonly List<Treasure> vaultPouch = new();
+        private int VaultIndex(int row) => vaultPage * vaultSlots.Length + row;
         private readonly Button[] vaultExchanges = new Button[6];
         private TMP_Text vaultInfo;
         private readonly Button[] vaultSlots = new Button[6];
@@ -42,9 +46,12 @@ namespace InvisibleWars
             {
                 int index = i;
                 float top = .74f - .081f * i;
-                vaultSlots[i] = AddButton("Equip stored piece", panel, .08f, .68f, () => EquipFromVault(index), top-.07f, top);
-                vaultExchanges[i] = AddButton("Swap parcel", panel, .70f, .94f, () => ExchangeParcel(index), top-.07f, top);
+                vaultSlots[i] = AddButton("Equip stored piece", panel, .08f, .68f, () => UseVaultRow(VaultIndex(index), false), top-.07f, top);
+                vaultExchanges[i] = AddButton("Swap parcel", panel, .70f, .94f, () => UseVaultRow(VaultIndex(index), true), top-.07f, top);
             }
+            vaultTab = AddButton("Pouch", panel, .43f,.65f, () => { pouchVaultTab = !pouchVaultTab; vaultPage = 0; RefreshVault(); },.207f,.274f);
+            vaultPrev = AddButton("Previous", panel,.66f,.80f, () => { vaultPage--; RefreshVault(); },.207f,.274f);
+            vaultNext = AddButton("Next", panel,.81f,.94f, () => { vaultPage++; RefreshVault(); },.207f,.274f);
             retireParcel = AddButton("Leave parcel", panel, .06f,.41f, () => {
                 var storage = gear.Storage;
                 if (MenuIsOpen || !gearVault.activeSelf || !storage.carrying) return;
@@ -66,6 +73,7 @@ namespace InvisibleWars
             if (MenuIsOpen || healingScroll || !innPanel.activeSelf) return;
             innPanel.SetActive(false);
             gearVault.SetActive(true);
+            pouchVaultTab = false; vaultPage = 0;
             confirmRetire = false;
             RefreshVault();
             EventSystem.current?.SetSelectedGameObject(vaultBack.gameObject);
@@ -77,19 +85,91 @@ namespace InvisibleWars
             int count = storage.vault?.Length ?? 0;
             retireParcel.gameObject.SetActive(storage.carrying);
             retireParcel.GetComponentInChildren<TMP_Text>().text = confirmRetire ? "Confirm discard" : "Discard parcel";
-            vaultInfo.text = $"Inn gear vault  {count}/{vaultSlots.Length}  |  {campaignLoot.Silver} silver\n" +
-                (storage.carrying ? "Parcel: " + storage.parcel.Label(occupation) : "Your parcel is empty.");
+            vaultPouch.Clear();
+            foreach (var item in TreasureInventory.Pool)
+                if (treasures.Count(item) > 0) vaultPouch.Add(item);
+            int rows = pouchVaultTab ? vaultPouch.Count : storage.Count;
+            vaultPage = Mathf.Clamp(vaultPage, 0, Mathf.Max(0,(rows - 1) / vaultSlots.Length));
+            vaultPrev.interactable = vaultPage > 0;
+            vaultNext.interactable = VaultIndex(vaultSlots.Length) < rows;
+            vaultTab.GetComponentInChildren<TMP_Text>().text = pouchVaultTab ? "View vault" : "View pouch";
+            vaultInfo.text = $"Inn vault  {storage.Count}/{GearStorage.Capacity}  |  {campaignLoot.Silver} silver\n" +
+                (pouchVaultTab ? "Deposit a stack from your pouch." : storage.carrying ? "Parcel: " + storage.parcel.Label(occupation) : "Stored gear and supplies");
             vaultDeposit.GetComponentInChildren<TMP_Text>().text = VaultRented ? "Deposit parcel" : $"Rent for this board ({VaultRent} silver)";
-            vaultDeposit.interactable = VaultRented ? storage.carrying && count < vaultSlots.Length : campaignLoot.Silver >= VaultRent;
+            vaultDeposit.interactable = VaultRented ? storage.carrying && storage.Count < GearStorage.Capacity : campaignLoot.Silver >= VaultRent;
             for (int i = 0; i < vaultSlots.Length; i++)
             {
+                int index = VaultIndex(i);
                 var button = vaultSlots[i];
-                button.gameObject.SetActive(i < count);
-                vaultExchanges[i].gameObject.SetActive(storage.carrying && i < count && VaultRented);
-                if (i >= count) continue;
-                button.GetComponentInChildren<TMP_Text>().text = "Equip " + storage.vault[i].Label(occupation);
+                var secondary = vaultExchanges[i];
+                button.gameObject.SetActive(index < rows);
+                secondary.gameObject.SetActive(false);
+                if (index >= rows) continue;
+                string label;
                 button.interactable = VaultRented;
+                if (pouchVaultTab)
+                {
+                    var item = vaultPouch[index];
+                    label = $"Deposit {TreasureInventory.Name(item)} x{treasures.Count(item)}";
+                    button.interactable &= storage.Count < GearStorage.Capacity;
+                }
+                else if (index < count)
+                {
+                    label = "Equip " + storage.vault[index].Label(occupation);
+                    secondary.gameObject.SetActive(storage.carrying && VaultRented);
+                    secondary.GetComponentInChildren<TMP_Text>().text = "Swap parcel";
+                }
+                else
+                {
+                    var supply = storage.supplies[index-count];
+                    label = $"Withdraw {TreasureInventory.Name(supply.item)} x{supply.count}";
+                    button.interactable &= treasures.Copy().AcceptStack(supply.item,supply.count);
+                    secondary.gameObject.SetActive(VaultRented && supply.item != Treasure.Fieldstone);
+                    secondary.GetComponentInChildren<TMP_Text>().text = $"Sell one (+{CampaignLoot.SellPrice(supply.item)})";
+                }
+                button.GetComponentInChildren<TMP_Text>().text = label;
             }
+        }
+
+        private void UseVaultRow(int index, bool secondary)
+        {
+            if (MenuIsOpen || !gearVault.activeSelf || !VaultRented || index < 0) return;
+            var storage = gear.Storage;
+            var supplies = new List<StoredSupply>(storage.supplies ?? System.Array.Empty<StoredSupply>());
+            int pieces = storage.vault?.Length ?? 0;
+            if (pouchVaultTab)
+            {
+                if (secondary || index >= vaultPouch.Count || storage.Count >= GearStorage.Capacity) return;
+                var item = vaultPouch[index];
+                int count = treasures.RemoveStack(item);
+                if (count == 0) return;
+                supplies.Add(new StoredSupply { item = item, count = count });
+            }
+            else if (index < pieces)
+            {
+                if (secondary) ExchangeParcel(index); else EquipFromVault(index);
+                return;
+            }
+            else
+            {
+                int slot = index - pieces;
+                if (slot >= supplies.Count) return;
+                var entry = supplies[slot];
+                if (secondary)
+                {
+                    if (entry.item == Treasure.Fieldstone) return;
+                    campaignLoot.ChangeSilver(CampaignLoot.SellPrice(entry.item));
+                    if (--entry.count == 0) supplies.RemoveAt(slot); else supplies[slot] = entry;
+                }
+                else
+                {
+                    if (!treasures.AcceptStack(entry.item,entry.count)) return;
+                    supplies.RemoveAt(slot);
+                }
+            }
+            storage.supplies = supplies.ToArray();
+            gear = gear.WithStorage(storage);
+            RefreshVault();
         }
 
         private void UseVault()
@@ -103,7 +183,7 @@ namespace InvisibleWars
             }
             else
             {
-                if (!storage.carrying || (storage.vault?.Length ?? 0) >= vaultSlots.Length) return;
+                if (!storage.carrying || storage.Count >= GearStorage.Capacity) return;
                 var pieces = new List<GearPiece>(storage.vault ?? System.Array.Empty<GearPiece>()) { storage.parcel };
                 storage.vault = pieces.ToArray();
                 storage.carrying = false;
@@ -152,7 +232,13 @@ namespace InvisibleWars
             var panel = AddPanel("Merchant Counter", overlay, new Vector2(0.14f, 0.12f), new Vector2(0.86f, 0.88f));
             RpgUi.Frame(panel, RpgUi.Gold);
 
-            MerchantText("Shop Title", panel, new Vector2(0.05f, 0.87f), new Vector2(0.66f, 0.98f), "Waystation Merchant", 32, RpgUi.Gold);
+            MerchantText("Shop Title", panel, new Vector2(0.05f, 0.87f), new Vector2(0.33f, 0.98f), "Waystation Merchant", 32, RpgUi.Gold);
+            AddButton("Repair 2 HP (1 silver)",panel,.34f,.64f, () =>
+            {
+                if (MenuIsOpen || !merchantPanel.activeSelf || gear.Storage.armorWear == 0 || !campaignLoot.TrySpendSilver(1)) return;
+                int hp = RepairArmor(2);
+                RefreshMerchant($"Restored {hp} Armor HP.");
+            },.895f,.967f);
             merchantBalance = MerchantText("Shop Balance", panel, new Vector2(0.67f, 0.87f), new Vector2(0.96f, 0.98f), "", 20, RpgUi.Ivory);
             MerchantText("Buy Heading", panel, new Vector2(0.05f, 0.82f), new Vector2(0.55f, 0.87f), "Buy", 21, RpgUi.Gold);
             MerchantText("Sell Heading", panel, new Vector2(0.61f, 0.82f), new Vector2(0.96f, 0.87f), "Sell one", 21, RpgUi.Gold);
@@ -247,7 +333,7 @@ namespace InvisibleWars
                     ? "You need more silver." : "There is no room for this item. Sell one first.");
                 return;
             }
-            merchantStock.RemoveAt(slot);
+            if (item is not (Treasure.RepairKit or Treasure.Remedy or Treasure.PilgrimsSalve)) merchantStock.RemoveAt(slot);
             RefreshMerchant($"Bought {TreasureInventory.Name(item)}.");
         }
 

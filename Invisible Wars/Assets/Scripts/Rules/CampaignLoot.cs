@@ -62,7 +62,6 @@ namespace InvisibleWars
         };
 
         public static int SilverAward(int level, bool boss) => boss ? 4 : level >= 3 ? 2 : 1;
-        public static int AvoidanceScore(int level) => VictoryPoints(level) * 4 / 5;
 
         public (bool Found, int Chance, int Voucher) RollVictory(int level, bool boss, int roll, bool awardSilver = true)
         {
@@ -132,6 +131,7 @@ namespace InvisibleWars
 
         public static int BuyPrice(Treasure item) => item switch
         {
+            Treasure.RepairKit => 4,
             Treasure.SafePassage => 9,
             Treasure.CampingGear or Treasure.TravelersCloak => 8,
             Treasure.OilAndWine or Treasure.HealingScroll or Treasure.CakeAndWater => 4,
@@ -148,9 +148,9 @@ namespace InvisibleWars
             foreach (var item in TreasureInventory.Pool.AsSpan(0, Weights.Length))
                 (IsMerchantTreasure(item) ? special : standard).Add(item);
 
-            var stock = new List<Treasure>();
+            var stock = new List<Treasure> { Treasure.RepairKit, Treasure.Remedy, Treasure.PilgrimsSalve };
             Pick(special, random.Next(1, 3));
-            Pick(standard, random.Next(4, 7));
+            Pick(standard, 3);
             return stock;
 
             void Pick(List<Treasure> pool, int count)

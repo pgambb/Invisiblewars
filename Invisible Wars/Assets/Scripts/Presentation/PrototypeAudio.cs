@@ -112,18 +112,9 @@ namespace InvisibleWars
                 introMusic.loop = true;
                 introCue = CreateSource("Intro Story Cues");
             }
-            var hymnName = chapter switch
-            {
-                BoardChapter.Genesis => "GenesisPowerInTheBlood",
-                BoardChapter.Noah => "NoahEternalFatherStrongToSave",
-                BoardChapter.Abraham => "AbrahamStandingOnThePromises",
-                BoardChapter.Jacob => "JacobNearerMyGodToThee",
-                BoardChapter.Joseph => "JosephGreatIsThyFaithfulness",
-                BoardChapter.Moses => "MosesTellItToJesus",
-                BoardChapter.Wilderness => "WildernessStormyBanks",
-                _ => null
-            };
-            var hymn = hymnName == null ? null : Load(hymnName);
+            musicChapter = chapter;
+            christmasMusic = IsChristmasMusicDate(System.DateTime.Now);
+            var hymn = LoadBoardHymn(christmasMusic);
             if (hymn != null)
             {
                 boardHymn = CreateSource("Board Hymn");
@@ -160,7 +151,64 @@ namespace InvisibleWars
             diceSettle = Load("DiceSettle");
         }
 
-        public void SetCombat(bool active, bool boss = false)
+        private BoardChapter musicChapter;
+        private bool christmasMusic;
+        private double nextCalendarCheck;
+
+        internal static bool IsChristmasMusicDate(System.DateTime localDate) =>
+            localDate.Month == 12 && localDate.Day >= 15;
+
+        private AudioClip LoadBoardHymn(bool christmas)
+        {
+            string regular = RegularBoardHymn(musicChapter);
+            if (regular == null) return null;
+            string carol = musicChapter switch
+            {
+                BoardChapter.Genesis => "ChristmasJoy",
+                BoardChapter.Noah => "ChristmasManger",
+                BoardChapter.Abraham => "ChristmasFaithful",
+                BoardChapter.Jacob => "ChristmasSilentNight",
+                BoardChapter.Joseph => "ChristmasNoel",
+                BoardChapter.Moses => "ChristmasKings",
+                BoardChapter.Wilderness => "ChristmasDeck",
+                _ => null
+            };
+            if (christmas && carol != null)
+            {
+                var clip = Load(carol);
+                if (clip != null) return clip;
+            }
+            return Load(regular);
+        }
+
+        private static string RegularBoardHymn(BoardChapter chapter)
+        {
+            return chapter switch
+            {
+                BoardChapter.Genesis => "GenesisPowerInTheBlood",
+                BoardChapter.Noah => "NoahEternalFatherStrongToSave",
+                BoardChapter.Abraham => "AbrahamStandingOnThePromises",
+                BoardChapter.Jacob => "JacobNearerMyGodToThee",
+                BoardChapter.Joseph => "JosephGreatIsThyFaithfulness",
+                BoardChapter.Moses => "MosesTellItToJesus",
+                BoardChapter.Wilderness => "WildernessStormyBanks",
+                _ => null
+            };
+        }
+
+        private void UpdateSeason(System.DateTime localDate)
+        {
+            bool christmas = IsChristmasMusicDate(localDate);
+            if (boardHymn == null || christmas == christmasMusic) return;
+            christmasMusic = christmas;
+            boardHymn.Stop();
+            boardHymn.clip = LoadBoardHymn(christmas);
+            hymnStarted = hymnPaused = false;
+            hymnLoops = previousHymnSample = 0;
+            hymnBreak = 0f;
+        }
+
+        public void SetCombat(bool active, bool boss = false, bool seaSpirit = false)
         {
             if (inCombat == active)
                 return;
@@ -170,7 +218,7 @@ namespace InvisibleWars
             {
                 outcome.Stop();
                 outcomePlayed = false;
-                var loop = boss && bossLoop != null ? bossLoop : battleLoop;
+                var loop = seaSpirit ? Resources.Load<AudioClip>("PrototypeAudio/ThreeWaters") : boss && bossLoop != null ? bossLoop : battleLoop;
                 if (combat.clip != loop)
                 {
                     combat.Stop();
@@ -317,6 +365,12 @@ namespace InvisibleWars
 
         private void Update()
         {
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (now >= nextCalendarCheck)
+            {
+                nextCalendarCheck = now + 1;
+                UpdateSeason(System.DateTime.Now);
+            }
             float target = idolActive ? 1f : 0f;
             if (idolMix != target)
             {
@@ -521,6 +575,20 @@ namespace InvisibleWars
         public void StopAttack() => attack.Stop();
 
         private readonly Dictionary<HeroOccupation, AudioClip> defenseClips = new();
+        internal void PlayOverhead(FearSpecial special)
+        {
+            string clip = special switch
+            {
+                FearSpecial.LightningStorm or FearSpecial.LightningStormII => "SkyThunder",
+                FearSpecial.ChillingRain or FearSpecial.ChillingRainII => "SkyRain",
+                FearSpecial.HailOfStones or FearSpecial.FallingDebris => "SkyStones",
+                FearSpecial.CargoNet => "SkyNet",
+                FearSpecial.AshShower => "SkyAsh",
+                _ => null
+            };
+            if (clip != null) Play(Load(clip), .55f);
+        }
+
         internal void PlayDefense(HeroOccupation occupation)
         {
             if (!defenseClips.TryGetValue(occupation, out var clip))

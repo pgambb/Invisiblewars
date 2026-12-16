@@ -47,7 +47,7 @@ namespace InvisibleWars
             AdvancedSkill.HoldTheLine => "After calling, spend 1 additional Faith for +1 shield on a miss.",
             AdvancedSkill.Riposte => "A shield block can store up to 2 damage for the next correct answer.",
             AdvancedSkill.DrivingStrike => "Commit to Hard or Very Hard. A hit can add 3 damage. A miss adds 1 incoming damage.",
-            AdvancedSkill.ScanWeakness => "Watch for a gold Ready button before choosing difficulty. Activate once per fight for bonus damage on hits. While scanning, maximum Faith is reduced by the activation cost.",
+            AdvancedSkill.ScanWeakness => "Watch for a gold Ready button before choosing difficulty. Activate once per fight for bonus damage on hits. The Scholar pays once for four actions. Scanned hits deal 1.5x total damage, rounded up.",
             AdvancedSkill.CrossReference => "A streak of three distinct correct difficulty tiers can add 2 damage.",
             AdvancedSkill.FaultLine => "3 Faith sets a hazard. Correctly answering a damaging Fear counter can add 2 damage.",
             AdvancedSkill.ImprovisedWeapon => "Spend a Fieldstone or normal consumable. A correct answer deals 3 Blessed damage, then choose a whip follow-up or stay back if the target survives. Eye for Stone can find ammunition on a Search.",
@@ -83,6 +83,7 @@ namespace InvisibleWars
         internal Func<Treasure, bool> ConsumeImprovisedItem { get; set; }
         internal AdvancedSkill ActivatedAdvancedSkill { get; private set; }
         public string LastAdvancedEffect { get; private set; }
+        public bool ScholarScan => Occupation == HeroOccupation.BibleScholar;
         public bool ScanActive => scanActive;
         public int ScanPrepaid => scanPrepaid;
         public bool ScanVisible => ScanMatchup != ScanMatchup.Immune &&
@@ -132,6 +133,7 @@ namespace InvisibleWars
             if (scanActive)
             {
                 StopScan();
+                if (ScholarScan) return "Scan Weakness ended.";
                 return $"Scan Weakness ended. Maximum Faith restored to {MaxFaith}.";
             }
             scanUsed = true;
@@ -139,6 +141,7 @@ namespace InvisibleWars
             SpendTreasureFaith(ScanRequirement);
             scanActive = true;
             scanPrepaid = 4;
+            if (ScholarScan) return "Weakness found. Hits deal 1.5x damage for four actions.";
             int bonus = Knows(AdvancedSkill.ScanWeakness) ? (heroLevel + 1) / 2 : heroLevel >= 8 ? 2 : 1;
             scanBonus = ScanMatchup == ScanMatchup.Weak ? bonus + 1
                 : ScanMatchup == ScanMatchup.Resistant ? Math.Max(1, bonus - 1) : bonus;
@@ -177,7 +180,8 @@ namespace InvisibleWars
         }
 
         public bool CanChooseAdvancedTier(QuestionDifficulty tier) =>
-            committedAdvanced != AdvancedSkill.DrivingStrike || tier >= QuestionDifficulty.Hard;
+            (ShockRank == 0 || tier < (ShockRank == 2 ? QuestionDifficulty.Hard : QuestionDifficulty.VeryHard)) &&
+            (committedAdvanced != AdvancedSkill.DrivingStrike || tier >= QuestionDifficulty.Hard);
         private int DrivingRisk => committedAdvanced == AdvancedSkill.DrivingStrike ? 1 : 0;
 
         private void StopScan()
@@ -192,9 +196,9 @@ namespace InvisibleWars
                 return;
             if (scanPrepaid > 0)
                 scanPrepaid--;
-            else if (Faith > 0)
+            else if (!ScholarScan && Faith > 0)
                 PayFaith(1);
-            if (scanPrepaid == 0 && Faith == 0)
+            if (scanPrepaid == 0 && (ScholarScan || Faith == 0))
                 StopScan();
         }
 
@@ -230,7 +234,7 @@ namespace InvisibleWars
                     return DescribeBonus(AdvancedSkill.Offering, offered);
                 }
             }
-            if (scanActive)
+            if (scanActive && !ScholarScan)
             {
                 if (ArmedSpecial == FearSpecial.CoverWeakSpot && PayForSpecial(run))
                 {

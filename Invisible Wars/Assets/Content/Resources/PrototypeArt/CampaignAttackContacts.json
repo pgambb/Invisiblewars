@@ -137,6 +137,18 @@
       "style": "cut",
       "x": 0.09163,
       "y": 0.59723
+    },
+    {
+      "clip": "BoardBowmanSkyAttack",
+      "style": "bow",
+      "x": 0.54514,
+      "y": 0.59079
+    },
+    {
+      "clip": "MosesArcherSkyAttack",
+      "style": "bow",
+      "x": 0.55869,
+      "y": 0.63156
     }
   ]
 }

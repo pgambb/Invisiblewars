@@ -37,7 +37,10 @@
         public int rank;
         public ChestResistance resistance;
 
-        public bool Valid => rank is >= 0 and <= 4 && System.Enum.IsDefined(typeof(ChestResistance), resistance)
+        public int wear;
+        public int MaxHP => weapon ? 0 : 8 + rank * 4;
+        public int HP => MaxHP - wear;
+        public bool Valid => wear >= 0 && wear <= MaxHP && rank is >= 0 and <= 4 && System.Enum.IsDefined(typeof(ChestResistance), resistance)
             && (!weapon || resistance == ChestResistance.None);
 
         public string Label(HeroOccupation hero)
@@ -48,7 +51,7 @@
                 ChestResistance.Poison => "Apothecary's coat",
                 _ => HeroOccupations.ArmorName(hero)
             };
-            return $"{name} +{rank}" + (resistance == ChestResistance.None ? "" : $" ({resistance} resistance +1)");
+            return $"{name} +{rank}" + (resistance == ChestResistance.None ? "" : $" ({resistance} resistance)");
         }
     }
 
@@ -59,10 +62,23 @@
         public bool carrying;
         public GearPiece parcel;
         public GearPiece[] vault;
+        public int armorWear;
+        public StoredSupply[] supplies;
+        public const int Capacity = 20;
+        public int Count => (vault?.Length ?? 0) + (supplies?.Length ?? 0);
         public int rentalChapter;
         public bool Valid => System.Enum.IsDefined(typeof(ChestResistance), chestResistance) &&
             (!carrying || parcel.Valid) && rentalChapter >= 0 &&
-            (vault == null || vault.Length <= 6 && System.Array.TrueForAll(vault, piece => piece.Valid));
+            Count <= Capacity && (supplies == null || System.Array.TrueForAll(supplies, x =>
+                System.Enum.IsDefined(typeof(Treasure),x.item) && x.count > 0 && x.count <= TreasureInventory.StackLimit(x.item))) &&
+            (vault == null || System.Array.TrueForAll(vault, piece => piece.Valid));
+    }
+
+    [System.Serializable]
+    internal struct StoredSupply
+    {
+        public Treasure item;
+        public int count;
     }
 
     internal readonly struct HeroGear
@@ -85,17 +101,21 @@
         public HeroGear WithLoadout(EquipmentLoadout loadout) => new HeroGear(Weapon, Armor, LastUpgradeLevel, loadout, Storage);
         public HeroGear WithStorage(GearStorage storage) => new HeroGear(Weapon, Armor, LastUpgradeLevel, Loadout, storage);
         public GearPiece Worn(bool weapon) => new GearPiece { weapon = weapon, rank = weapon ? Weapon : Armor,
-            resistance = weapon ? ChestResistance.None : Storage.chestResistance };
+            wear = weapon ? 0 : Storage.armorWear, resistance = weapon ? ChestResistance.None : Storage.chestResistance };
 
         public HeroGear Equip(GearPiece piece)
         {
             var storage = Storage;
-            if (!piece.weapon) storage.chestResistance = piece.resistance;
+            if (!piece.weapon)
+            {
+                storage.chestResistance = piece.resistance;
+                storage.armorWear = piece.wear;
+            }
             return new HeroGear(piece.weapon ? piece.rank : Weapon, piece.weapon ? Armor : piece.rank,
                 LastUpgradeLevel, Loadout, storage);
         }
 
         public bool IsValid(int level) => Weapon is >= 0 and <= 4 && Armor is >= 0 and <= 4 &&
-            LastUpgradeLevel >= 0 && LastUpgradeLevel <= level && Storage.Valid;
+            LastUpgradeLevel >= 0 && LastUpgradeLevel <= level && Storage.Valid && Worn(false).Valid;
     }
 }

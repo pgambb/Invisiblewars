@@ -63,13 +63,15 @@ namespace InvisibleWars
             var picker = AddPanel("Pick a harmful status", screen, new Vector2(.23f, .18f), new Vector2(.77f, .82f));
             RpgUi.Frame(picker, RpgUi.Gold);
             statusPicker = picker.gameObject;
-            AddText("Prayer Cloth", picker, new Vector2(.05f, .81f), new Vector2(.95f, .96f)).text = "Choose one status to remove · 4 Faith";
+            curePickerTitle = AddText("Cure target", picker, new Vector2(.05f, .81f), new Vector2(.95f,.96f));
             for (int i = 0; i < statusButtons.Length; i++)
             {
                 int selected = i;
                 float top = .79f - i * .116f;
-                statusButtons[i] = AddButton("Status", picker, .08f, .92f, () => SelectPrayerTarget(selected), top - .102f, top);
+                statusButtons[i] = AddButton("Status", picker, .08f, .92f, () => SelectPrayerTarget(selected + curePage*statusButtons.Length), top - .102f, top);
             }
+            curePrev = AddButton("Previous", picker,.04f,.25f, () => { curePage--; RefreshCureChoices(); },.04f,.14f);
+            cureNext = AddButton("Next", picker,.75f,.96f, () => { curePage++; RefreshCureChoices(); },.04f,.14f);
             AddButton("Cancel", picker, .27f, .73f, () => statusPicker.SetActive(false), .04f, .14f);
             statusPicker.SetActive(false);
 
@@ -240,7 +242,7 @@ namespace InvisibleWars
             {
                 if (boardEffects.Bane == BoardBane.PoisonCloud && !(chapter == BoardChapter.Moses && seaSequence))
                 {
-                    int poisonDamage = gear.Storage.chestResistance == ChestResistance.Poison ? 0 : 1;
+                    int poisonDamage = 1 - AbsorbWithArmor(1, ChestResistance.Poison);
                     if (poisonDamage > 0) ShowDamageCue(poisonDamage, onBoard: true);
                     warriorHealth = Mathf.Max(0, warriorHealth - poisonDamage);
                     if (!robeActive) boardPoison = true;
@@ -319,12 +321,34 @@ namespace InvisibleWars
             _ => BoardBoon.None
         };
 
+        private int RepairArmor(int hp)
+        {
+            var armor = gear.Worn(false);
+            int repaired = Mathf.Min(hp, armor.wear);
+            armor.wear -= repaired;
+            gear = gear.Equip(armor);
+            return repaired;
+        }
+
+        private int AbsorbWithArmor(int damage, ChestResistance type)
+        {
+            var armor = gear.Worn(false);
+            int limit = armor.resistance == ChestResistance.None || type == ChestResistance.None ? 1 :
+                type == armor.resistance ? 2 : 0;
+            int blocked = Mathf.Clamp(damage, 0, Mathf.Min(limit, armor.HP));
+            armor.wear += blocked;
+            gear = gear.Equip(armor);
+            return blocked;
+        }
+
         private bool CanUseBoardTreasure(Treasure item)
         {
             if (moving || !run.CanRoll)
                 return false;
             return item switch
             {
+                Treasure.RepairKit => gear.Storage.armorWear > 0,
+                Treasure.PilgrimsSalve => boardPoison || run.PitchMarked || boardEffects.Bane != BoardBane.None,
                 Treasure.GideonsTrumpet => warriorFaith >= 14 && run.Fear > 0,
                 Treasure.OliveLeaf => run.Fear > 0,
                 Treasure.GideonsFleece => warriorFaith >= 4 && !freezeNextPatrols,
@@ -334,8 +358,6 @@ namespace InvisibleWars
                 Treasure.ElijahWater or Treasure.CanaWaterpot => warriorFaith < BoardMaxFaith,
                 Treasure.FiveLoaves or Treasure.HemToken => warriorHealth < HeroMaxHealth || warriorFaith < BoardMaxFaith,
                 Treasure.AlabasterBox => boardEffects.Bane != BoardBane.None || boardPoison || run.PitchMarked,
-                Treasure.PrayerCloth or Treasure.BrassSerpent => warriorFaith >= 4 && (boardPoison || run.PitchMarked),
-                Treasure.PaulHandkerchief => warriorFaith >= 6 && (boardPoison || run.PitchMarked),
                 _ => CanUseArtifact(item) || ItemBoon(item) != BoardBoon.None &&
                     (ItemBoon(item) == boardEffects.Boon ? item == Treasure.BuddingRod :
                         warriorFaith >= (item == Treasure.BuddingRod ? 4 : 10))
@@ -379,6 +401,14 @@ namespace InvisibleWars
 
             switch (item)
             {
+                case Treasure.PilgrimsSalve:
+                    OpenPrayerPicker(item);
+                    break;
+                case Treasure.RepairKit:
+                    int repaired = RepairArmor(6);
+                    treasures.TryConsume(item);
+                    ReportBoardEffect($"Restored {repaired} Armor HP.");
+                    break;
                 case Treasure.GideonsTrumpet:
                 case Treasure.OliveLeaf:
                     if (item == Treasure.GideonsTrumpet) prototypeAudio.PlayTreasureTrumpet();
@@ -419,23 +449,6 @@ namespace InvisibleWars
                     treasures.TryConsume(item);
                     ReportBoardEffect("Your pouch now holds five normal item types.");
                     break;
-                case Treasure.PrayerCloth:
-                    OpenPrayerPicker();
-                    break;
-                case Treasure.BrassSerpent:
-                    var statuses = StatusTargets();
-                    statuses[Random.Range(0, statuses.Count)].Clear();
-                    PayBoardFaith(4);
-                    ReportBoardEffect($"{name} removed harmful conditions.");
-                    break;
-                case Treasure.PaulHandkerchief:
-                    RollItemDice(item, 6, 1, roll =>
-                    {
-                        foreach (var condition in StatusTargets()) condition.Clear();
-                        PayBoardFaith(6);
-                        RecoverOnBoard(roll, 0, $"{name} removed harmful conditions.");
-                    });
-                    break;
                 case Treasure.AlabasterBox:
                     int dice = StatusTargets().Count + (boardEffects.Bane == BoardBane.None ? 0 : 1);
                     RollItemDice(item, 6, dice, roll =>
@@ -462,49 +475,56 @@ namespace InvisibleWars
         }
 
         private bool CanUseBattleCure(Treasure item) =>
-            !battle.ItemsDisabled && !battle.IsAngelTrial && (item == Treasure.PrayerCloth && battle.Faith >= 4 && StatusTargets().Count > 0 ||
-                item == Treasure.AlabasterBox && (StatusTargets().Count > 0 || boardEffects.Bane != BoardBane.None));
+            !battle.ItemsDisabled && !battle.IsAngelTrial && (item == Treasure.Remedy || item == Treasure.PrayerCloth && battle.Faith >= 4) && StatusTargets().Count > 0;
 
         private bool TryUseBattleCure(Treasure item)
         {
             if (!CanUseBattleCure(item) || treasures.Count(item) == 0)
                 return false;
-            if (item == Treasure.PrayerCloth)
-            {
-                OpenPrayerPicker();
-                return true;
-            }
-            var statuses = StatusTargets();
-            int cleared = statuses.Count + (boardEffects.Bane == BoardBane.None ? 0 : 1);
-            RollItemDice(item, 6, cleared, roll =>
-            {
-                boardEffects.ClearBane();
-                foreach (var condition in statuses) condition.Clear();
-                if (statuses.Count > 0)
-                    battle.NoteStatusCured();
-                boardPoison = false;
-                int previous = battle.WarriorHealth;
-                battle.ReceiveTreasureHealing(roll);
-                treasures.TryConsume(item);
-                int healed = battle.WarriorHealth - previous;
-                UpdateBattleVitals();
-                RefreshUsedPouch($"Alabaster Box cleared {cleared} harmful effects. +{healed} HP.");
-                PlayItemRecovery(healed, 0, inBattle: true);
-            });
+            OpenPrayerPicker(item);
             return true;
         }
 
-        private void OpenPrayerPicker()
+        private bool deliverancePicker;
+        private void OpenDeliverancePicker()
         {
+            if (battle == null || !battle.CanCleanseExposure) return;
+            OpenPrayerPicker();
+            deliverancePicker = true;
+        }
+        private TMP_Text curePickerTitle;
+        private Button curePrev, cureNext;
+        private int curePage;
+        private Treasure pickerItem;
+        private void OpenPrayerPicker(Treasure item = Treasure.PrayerCloth)
+        {
+            deliverancePicker = false;
+            pickerItem = item;
+            curePickerTitle.text = item == Treasure.Remedy ? "Healing Herbs - choose a condition" : "Choose a condition - 4 Faith";
             selectableStatuses = StatusTargets();
+            if (item == Treasure.PilgrimsSalve)
+            {
+                curePickerTitle.text = "Pilgrim's Salve - choose a map condition";
+                if (boardEffects.Bane != BoardBane.None) selectableStatuses.Add((boardEffects.Bane.ToString(), () => boardEffects.ClearBane()));
+            }
+            curePage = 0;
+            statusPicker.SetActive(true);
+            RefreshCureChoices();
+            EventSystem.current?.SetSelectedGameObject(statusButtons[0].gameObject);
+        }
+        private void RefreshCureChoices()
+        {
+            int pages = Mathf.Max(1, Mathf.CeilToInt((float)selectableStatuses.Count/statusButtons.Length));
+            curePage = Mathf.Clamp(curePage,0,pages-1);
+            curePrev.gameObject.SetActive(curePage > 0);
+            cureNext.gameObject.SetActive(curePage+1 < pages);
             for (int i = 0; i < statusButtons.Length; i++)
             {
-                statusButtons[i].gameObject.SetActive(i < selectableStatuses.Count);
-                if (i < selectableStatuses.Count)
-                    statusButtons[i].GetComponentInChildren<TMP_Text>().text = selectableStatuses[i].Name;
+                int slot = curePage*statusButtons.Length+i;
+                statusButtons[i].gameObject.SetActive(slot < selectableStatuses.Count);
+                if (slot < selectableStatuses.Count)
+                    statusButtons[i].GetComponentInChildren<TMP_Text>().text = selectableStatuses[slot].Name;
             }
-            statusPicker.SetActive(true);
-            EventSystem.current?.SetSelectedGameObject(statusButtons[0].gameObject);
         }
 
         private void SelectPrayerTarget(int index)
@@ -513,13 +533,31 @@ namespace InvisibleWars
                 return;
             var condition = selectableStatuses[index];
             statusPicker.SetActive(false);
+            if (pickerItem == Treasure.PilgrimsSalve)
+            {
+                if (battle != null || !treasures.TryConsume(pickerItem)) return;
+                condition.Clear();
+                ReportBoardEffect($"Removed {condition.Name}.");
+                return;
+            }
+            if (pickerItem == Treasure.Remedy && (battle == null || !treasures.TryConsume(pickerItem))) return;
+            if (deliverancePicker && battle != null)
+            {
+                if (!battle.CanCleanseExposure) return;
+                if (condition.Name == "Environmental exposure") { FinishCombatSkill(battle.DeliverFromExposure()); return; }
+                condition.Clear();
+                battle.SpendTreasureFaith(4);
+                battle.NoteStatusCured();
+                FinishCombatSkill($"Deliverance removed {condition.Name}.");
+                return;
+            }
             condition.Clear();
             if (battle != null)
             {
                 battle.NoteStatusCured();
-                battle.SpendTreasureFaith(4);
+                if (pickerItem != Treasure.Remedy) battle.SpendTreasureFaith(4);
                 UpdateBattleVitals();
-                RefreshUsedPouch($"Prayer Cloth removed {condition.Name}.");
+                RefreshUsedPouch($"{TreasureInventory.Name(pickerItem)} removed {condition.Name}.");
             }
             else
             {

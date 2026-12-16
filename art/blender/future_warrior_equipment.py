@@ -148,6 +148,26 @@ scene.render.resolution_percentage=100
 scene.display.render_aa="8"
 scene.camera.data.ortho_scale=4.15
 scene.camera.location += scene.camera.rotation_euler.to_matrix() @ Vector((-.25,0,0))
+# Raise the equipped shield from the guard frame and fold the rear leg under the body.
+sky_frames = [first + i for i in range(3)]
+for i, frame in enumerate(sky_frames):
+    t = (i + 1) / len(sky_frames)
+    pose(frame,(.46,1.36,195,-.42+.33*t,1.20+1.35*t,-8,4,5+31*t))
+    shield_hand.rotation_euler.x = rad(-8-77*t)
+    key(shield_hand,frame)
+    body.location.z -= .26*t
+    key(body,frame)
+    for leg,angle in ((objects["Hip"],-63),(objects["Hip.001"],32)):
+        leg.rotation_euler.x = rad(angle*t)
+        key(leg,frame)
+for mask in range(8):
+    improved, armored, round_guard = (bool(mask & bit) for bit in (1,2,4))
+    prefix = ("KnightTempered" if improved else "KnightBlade") + ("Bronze" if armored else "") + ("Round" if round_guard else "")
+    equip(improved,armored,round_guard)
+    for i,frame in enumerate(sky_frames):
+        art.render(scene,f"{prefix}Overhead_{i:02}",frame)
+if "--overhead-only" in sys.argv:
+    sys.exit(0)
 for marker in list(scene.timeline_markers): scene.timeline_markers.remove(marker)
 for name,frame in (("Step in",2),("Wind-up",4),("Blade contact",6),("Brace",14),("Shield recoil",15),("Fall",21)):
     scene.timeline_markers.new(name,frame=frame)

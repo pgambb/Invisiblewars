@@ -11,6 +11,7 @@ namespace InvisibleWars
         private SpriteRenderer[] edenTiles;
         private SpriteRenderer edenPainting;
         private Vector3 edenCameraHome;
+        private Bounds edenMapBounds;
         private bool followingEden;
         private int edenZoom = EdenZoomLevels.Length - 1;
         private bool edenChestOffer;
@@ -18,7 +19,9 @@ namespace InvisibleWars
         private EdenRoadFog edenFog;
 
         private const int EdenInnPrice = 4;
-        private bool edenPaidStay;
+        private bool edenPaidStay, edenTimeOnlyStay;
+
+        private string InnWaitMessage => $"This inn can welcome you again in {run.InnWaitMinutes / 60}h {run.InnWaitMinutes % 60:00}m.";
         private BoardSpace[] edenPausedRoute;
 
         private void PassEdenStop(string result)
@@ -33,8 +36,23 @@ namespace InvisibleWars
 
         private void PromptEdenInn()
         {
+            if (run.InnWaitMinutes > 0)
+            {
+                PassEdenStop(InnWaitMessage);
+                return;
+            }
+            bool wounded = warriorHealth < HeroMaxHealth;
+            bool offerQuiz = wounded && HasInnQuestions();
+            if (wounded && !offerQuiz && treasures.Count(Treasure.FishCoin) == 0)
+            {
+                PassEdenStop("No unused inn questions remain. You keep your silver.");
+                return;
+            }
+            string offer = offerQuiz ? "Answer four questions to recover up to 4 HP."
+                : wounded ? "No full quiz remains. Use a Fish Coin inside to recover, or leave for a refund."
+                : "Your HP is full. This is a time-only stay.";
             boardPanel.SetActive(false);
-            OpenBoardConfirmation($"Stay at the inn for {EdenInnPrice} silver and end your turn? You have {campaignLoot.Silver} silver.",
+            OpenBoardConfirmation($"{offer} Stay camouflaged for 8 hours for {EdenInnPrice} silver and end your turn? This inn allows one stay per 24 hours. You have {campaignLoot.Silver} silver.",
                 () =>
                 {
                     if (!campaignLoot.TrySpendSilver(EdenInnPrice))
@@ -42,22 +60,18 @@ namespace InvisibleWars
                         PassEdenStop("A stay costs 4 silver.");
                         return;
                     }
-                    if (warriorHealth < HeroMaxHealth && !HasInnQuestions() && treasures.Count(Treasure.FishCoin) == 0)
-                    {
-                        campaignLoot.ChangeSilver(EdenInnPrice);
-                        PassEdenStop("No unused inn questions remain.");
-                        return;
-                    }
                     edenPausedRoute = null;
                     edenPaidStay = true;
+                    edenTimeOnlyStay = !wounded;
+
                     run.FinishMovement();
-                    OpenRestStop(warriorHealth < HeroMaxHealth && HasInnQuestions());
+                    OpenRestStop(offerQuiz);
                 }, () => PassEdenStop("Passed the inn."), "Stay · 4 silver", "Pass");
         }
         private bool HasInnQuestions()
         {
             for (int i = 0; i < InnStay.QuestionCount; i++)
-                if (BoardQuestionCountAt((QuestionDifficulty)i) == 0) return false;
+                if (BoardQuestionCountAt((QuestionDifficulty)i) == 0 && itemQuestionDeck.CountAt((QuestionDifficulty)i) == 0) return false;
             return true;
         }
 
@@ -231,6 +245,8 @@ namespace InvisibleWars
                     tile.sharedMaterial = edenPainting.sharedMaterial;
                     edenTiles[row*3+col] = tile;
                 }
+            edenMapBounds = edenTiles[0].bounds;
+            foreach (var tile in edenTiles) edenMapBounds.Encapsulate(tile.bounds);
             edenPainting.enabled = false;
             edenFog = new GameObject("Unexplored Eden roads").AddComponent<EdenRoadFog>();
             edenFog.transform.SetParent(transform, false);
@@ -313,7 +329,8 @@ namespace InvisibleWars
                 followingEden = false;
                 return;
             }
-            bool onMap = boardPanel.activeInHierarchy && !storyRunning && !onBattleStage;
+            bool mapPouchOpen = battle == null && pouchPanel && pouchPanel.activeInHierarchy;
+            bool onMap = (boardPanel.activeInHierarchy || mapPouchOpen) && !storyRunning && !onBattleStage;
             edenFog.Show(onMap && !run.SeaOpened, run);
             if (!onMap)
             {
@@ -326,21 +343,40 @@ namespace InvisibleWars
                 rollButton.gameObject.activeInHierarchy && !pouchPanel.activeSelf && (occupationBackdrop == null || !occupationBackdrop.activeSelf) &&
                 !boardEffectPrompt.activeSelf && !betweenBoards && trivia == null && !ItemRollInProgress)
                 StartCoroutine(PrepareEdenRoll());
-            if (Mouse.current != null && EventSystem.current?.IsPointerOverGameObject() != true)
+            if (!mapPouchOpen && Mouse.current != null && EventSystem.current?.IsPointerOverGameObject() != true)
             {
                 float wheel = Mouse.current.scroll.ReadValue().y;
                 if (wheel != 0) ZoomEden(wheel > 0 ? -1 : 1);
             }
-            boardCamera.orthographicSize = Mathf.Max(5f,8.15f/boardCamera.aspect)*EdenZoomLevels[edenZoom];
+            float aspect = boardCamera.aspect;
+            var target = hero.position;
+            float requestedSize = Mathf.Max(5f, 8.15f / aspect) * EdenZoomLevels[edenZoom];
+            // Near the southern edge leave the token above the bottom action dock.
+            const float dockClearance = .18f;
+            float dockSafeSize = Mathf.Max(1f, (target.y - edenMapBounds.min.y) / (2f * dockClearance));
+            FrameInsideMap(target, Mathf.Min(requestedSize, dockSafeSize));
             boardPath.RevealEdenPaths(run.EdenSeen);
             boardActors.RevealEdenActors(run);
             foreach(var landmark in edenLandmarks)
                 foreach(var part in landmark.Value)
                     if(part != null) part.forceRenderingOff = !run.EdenSeen.Contains(landmark.Key);
             prototypeArt.RefreshExplorationChests(run);
-            var center = hero.position;
-            boardCamera.transform.position = new Vector3(center.x, center.y, edenCameraHome.z);
             followingEden = true;
+        }
+
+        private void FrameInsideMap(Vector3 target, float requestedSize)
+        {
+            // Keep a narrow strip of painted terrain beyond every viewport edge.
+            var interior = edenMapBounds;
+            interior.Expand(new Vector3(-.24f, -.24f, 0f));
+            float aspect = boardCamera.aspect;
+            float halfHeight = Mathf.Min(requestedSize, Mathf.Min(interior.extents.y, interior.extents.x / aspect));
+            float halfWidth = halfHeight * aspect;
+            boardCamera.orthographicSize = halfHeight;
+            boardCamera.transform.position = new Vector3(
+                Mathf.Clamp(target.x, interior.min.x + halfWidth, interior.max.x - halfWidth),
+                Mathf.Clamp(target.y, interior.min.y + halfHeight, interior.max.y - halfHeight),
+                edenCameraHome.z);
         }
     }
 }

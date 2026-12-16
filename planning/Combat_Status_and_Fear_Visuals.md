@@ -67,3 +67,50 @@ Implemented and checked in Unity Play Mode:
 - A backed status panel names newly applied effects. Timed locks show their remaining questions. Clearing the last effect hides the panel.
 
 For a future playtest, ask the player to identify their active status and predict how much Faith a skill will leave before selecting it.
+
+
+## Overhead defense animations (planned)
+
+Choose the defense pose by the incoming move's direction. Raining Arrows (Bowman) and Falling Debris (Scaffold Wrecker and the Genesis boss pool) already descend onto the hero in BattleStage.AnimateHazard. Use the poses when a defense plays against either move. Keep the existing damage, interruption and dodge rules. Ordinary bow shots travel toward the hero and use the forward defense. Egypt's arrow volley is a separate board encounter that can reuse this staging. Rock Rain is a future candidate if implemented as falling projectiles.
+
+| Hero | Pose and impact |
+| --- | --- |
+| Future Knight | Drop to one knee and raise the shield horizontally over the helmet. The first arrow or rock should strike its upper face. |
+| Scholar | Keep the current dodge. Let the projectiles land where the Scholar was standing. |
+| Minister | Pray with visible mouth movement. Form the existing light kite shield overhead, face up, with space between the shield and the Minister. |
+| Archaeologist | Raise a low hill on a canvas layer behind the hero at the same screen position. Start with the hero visible in front. Turn toward the hill, dive into cover, then mask the hero behind the crest. Draw impacts in front of the hill and reveal the hero when the barrage ends. |
+| Prodigal Son | Bring the shield ally in behind the Son. The ally stands tall and holds his shield face up. Draw the Son in front as he ducks beneath it. Land impacts on the shield above both heads. |
+
+Time the pose to reach cover before the first impact and hold it through the final projectile.
+
+
+### Overhead Fear proposals for playtesting
+
+These numbers are proposals. Reserve supernatural weather for thematically appropriate fallen angels. Show the incoming attack before the player commits to Attack or Defend.
+
+**Lightning Storm.** Suggested cost 5 Fear. Several bolts strike the ground around the hero, resolving as one 3-damage attack with one stun roll. Resolve defenses, armor and temporary HP first. Roll only if this attack removed actual HP. Start at 25% at enemy level 1, add 3 percentage points per level, cap at 60%. A successful Prodigal Son shield assist, Scholar dodge, Minister light shield or Archaeologist dive into cover prevents stun even with damage spillover. The Future Knight can still roll for stun if damage penetrates his overhead block. Show blue-white arcs on the hero and the exact unavailable tier until cleansed or the next question resolves, including a timeout. Suggested lower rank locks Very Hard only. An elite version could lock Hard and Very Hard together. Preserve Easy and Medium, suppress immediate reapplication, and avoid queuing a Fear with an impossible difficulty counter while the lock is active.
+
+**Chilling Rain.** Suggested cost 3 Fear. Deal zero damage. Apply a frosty aura and run the next question timer at 1.20 times normal speed. A successful Defend prevents application. A targeted cleanse before question selection restores normal speed. Apply the strongest timer-speed modifier only for the first test.
+
+**Cleanse review.** The Prayer Cloth already opens a target picker for 4 Faith, and the Alabaster Box clears listed harmful statuses. The Brass Serpent prioritizes exposure, and Paul's Handkerchief clears up to two statuses. The Minister's direct Deliverance action currently targets environmental exposure. Proposed change for review: offer Shocked and Chilled as named choices for Deliverance and the Prayer Cloth before difficulty selection. Clear the visual and mechanical restriction together. Verify item eligibility as well as the status list when either new effect is the sole ailment.
+
+**Other candidates.** Hail of Stones could chip away at temporary HP first and gives the Genesis angel an earth-themed attack. A falling Cargo Net at Noah's yard could prevent the hero's next close-range rush while leaving ranged actions and Defend available. An Ash Shower could suppress Faith earned on the next attack question, giving the Cinder Herald a reason to pressure a hero who stays at range. Successful overhead defense prevents each proposed secondary effect.
+
+
+### Approved direction for overhead Fear and cures (pending implementation)
+
+Build the five overhead attacks and class defense poses above. Add higher ranks where they change the player's response and charge extra Fear. Suggested first upgrades: Lightning Storm II at 7 Fear can lock both upper tiers; Chilling Rain II at 5 Fear accelerates the next timer by 30%. Keep Cargo Net and Ash Shower single-rank for the first tuning pass.
+
+Give each cure an explicit Map or Encounter use context. Active world ailments should affect the hero on entering combat: Slowed accelerates the question timer and active poison carries into the fight. Distinguish the board source from its effect on the combatant. Proposed rule for approval: an encounter cleanse suppresses the carried effect through this fight; a map cleanse removes the world source. Do not double-apply the same ailment on battle entry or restore suppressed effects mid-fight. Audit cure availability, prices, drop rates, carrying capacity, and access before difficulty selection. If ordinary players cannot reliably carry a cure, stock affordable stackable single-target cures in the market, one for each context. Keep rare multi-status treasures valuable.
+
+
+Returning to the map after a combat-only poison cure restores the hero's poisoned state immediately if the world poison source is still active. Resume the normal damage cadence; returning to the board should not itself cause an extra poison tick. A world cure used on the map removes the source.
+
+### Enemy overhead attack cues
+
+At difficulty selection, Raining Arrows shows the Bowman draw and release one arrow skyward at 45 degrees toward the hero, then resume idle. The later descending barrage resolves with the question. Both Bowman rigs have a dedicated Blender clip. Falling Debris uses the caster?s wind-up before the existing falling impact. Future overhead moves need a distinct caster cue when announced.
+
+
+The December playtest includes Raining Arrows warning shots, overhead class defenses, Lightning Storm I/II, Chilling Rain I/II, Hail of Stones, Cargo Net and Ash Shower. Healing Herbs target one encounter condition for zero Faith. The Alabaster Box treats map conditions. World Slowed and Poison Cloud carry into fights. A battle cure leaves their map source active.
+
+Pilgrim's Salve removes one map condition. The market stocks it and Healing Herbs for 3 silver each.

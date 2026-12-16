@@ -158,7 +158,7 @@ namespace InvisibleWars
             if (battle.FaithSkillsDisabled) Add("Faith skills stunned", QuestionsLeft(battle.FaithLockTurns));
             if (battle.ItemsDisabled) Add("Items stunned", QuestionsLeft(battle.ItemLockTurns));
             if (battle.BlessedAttacks) Add("Blessed attacks", "+1 damage · pierces spirit resistance");
-            if (battle.ScanActive) Add("Scan active", $"{battle.ScanPrepaid} prepaid · −{battle.ScanRequirement} max Faith");
+            if (battle.ScanActive) Add("Scan active", battle.ScholarScan ? $"1.5x damage for {battle.ScanPrepaid} more actions" : $"{battle.ScanPrepaid} prepaid · −{battle.ScanRequirement} max Faith");
             if (battle.QuestionEffect != FearSpecial.None)
                 Add(FearSpecials.Name(battle.QuestionEffect), battle.TimerPenalty > 0
                     ? $"-{battle.TimerPenalty}s, 1 question" : "1 question");
