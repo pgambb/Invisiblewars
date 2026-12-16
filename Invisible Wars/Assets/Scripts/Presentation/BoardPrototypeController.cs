@@ -1517,7 +1517,11 @@ namespace InvisibleWars
             resolvedEffect = effect.Trim();
             if (onBattleStage)
             {
-                var action = battle.Tabletop ? battleStage.Strike(!battle.LastTableDefense, battle.LastTableAvoided, battle.IsFinished, UpdateBattleVitals,
+                var action = battle.Tabletop ? battleStage.Strike(!battle.LastTableDefense, battle.LastTableAvoided, battle.IsFinished, () =>
+                    {
+                        UpdateBattleVitals();
+                        if (battle.LastTableCritical) FloatCombatText("Critical Hit", 1, RpgUi.Gold);
+                    },
                     special: battle.LastTableMove, technique: battle.LastTableDefense ? (occupation switch {
                         HeroOccupation.Minister => CombatTechnique.ShieldOfFaith,
                         HeroOccupation.Archaeologist => CombatTechnique.Fieldcraft,
@@ -2362,8 +2366,10 @@ namespace InvisibleWars
                 button.interactable = TierAvailable(tier);
                 interruptGlows[i].gameObject.SetActive(false);
                 int defense = i + 1 + (battle.TableDodge ? battle.DodgeBonus : battle.ParryBonus);
+                string hitLabel = battle.PredictTableCritical(tier)
+                    ? (battle.TableDoubleStrikePrimed ? "Crit unless Double Strike" : "Critical Hit") : "Hit";
                 string preview = reaction ? (defense >= battle.EnemyStrike ? "Full stop" : $"Lose {battle.PreviewTableLoss(i + 1, battle.TableDodge)} HP")
-                    : i + 1 >= minimum ? $"Hit | +{(battle.EarnCombatFaith ? i : 0)} Faith" : "Stopped by guard";
+                    : i + 1 >= minimum ? $"{hitLabel} | +{(battle.EarnCombatFaith ? i : 0)} Faith" : "Stopped by guard";
                 button.GetComponentInChildren<TMP_Text>().text = DifficultyName(tier) + "\n" + preview;
             }
         }

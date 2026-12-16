@@ -29,6 +29,13 @@ namespace InvisibleWars
         internal int TableGuard => Math.Min(4, 1 + (int)(fearRank ?? FearRank.Minion) + (level >= 8 ? 1 : 0));
         internal int EnemySoak => (IsBoss || level >= 8) ? 1 : 0;
         internal int TableStrikeBonus => AttackTrainingBonus;
+        internal int HeroCriticalMultiplier { get; set; } = 2;
+        internal bool LastTableCritical { get; private set; }
+        private int secondStrikeBaseDamage;
+        internal bool TableDoubleStrikePrimed => DoubleStrikeActive || interpretation == 3;
+        internal bool PredictTableCritical(QuestionDifficulty tier) => Tabletop && !EnemyAction &&
+            action == 0 && committedAdvanced == AdvancedSkill.None && capturedMove == FearSpecial.None &&
+            riposte == 0 && (int)tier + 1 + TableStrikeBonus >= 2 * TableGuard;
         internal int ParryBonus => Occupation == HeroOccupation.FutureWarrior ? 1 : 0;
         internal int DodgeBonus => Occupation == HeroOccupation.BibleScholar ? 1 : 0;
         internal bool CanTableBlock => !FearSpecials.IsOverhead(TableMove) ||
@@ -99,6 +106,7 @@ namespace InvisibleWars
             LastTableMove = TableMove;
             LastTableDodged = EnemyAction && TableDodge;
             LastTableAvoided = false;
+            LastTableCritical = false;
             string message;
             if (EnemyAction)
             {
@@ -139,8 +147,9 @@ namespace InvisibleWars
             else
             {
                 int before = EnemyHealth, previousFaith = Faith;
+                LastTableCritical = PredictTableCritical(tier);
                 TryResolveQuestion(true, tier, run, RollDie(100)-1, RollDie(100)-1, RollDie(100)-1, RollDie(4), RollDie(100)-1);
-                message = $"Strike hits for {before - EnemyHealth} HP. Faith {Faith - previousFaith:+0;-0;0}.";
+                message = $"{(LastTableCritical ? "Critical Hit" : "Strike hits")} for {before - EnemyHealth} HP. Faith {Faith - previousFaith:+0;-0;0}.";
             }
             if (EnemyHealth <= 0 || WarriorHealth <= 0) Turn = NextTurn();
             else if (--actionsLeft == 0) BeginTableRound(run);

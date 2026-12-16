@@ -829,10 +829,17 @@ namespace InvisibleWars
                     combined -= SpiritResisted;
                     LastAllyDamage = Math.Min(LastAllyDamage, combined);
                 }
-                int dealt = Math.Min(EnemyHealth, ThroughRampart(Math.Max(0, combined - (Tabletop ? EnemySoak : 0))));
+                // The ally's contribution and a later paid second strike retain ordinary damage.
+                LastTableCritical &= LastAttackTechnique == CombatTechnique.None && LastAttackMultiplier == 1;
+                int criticalExtra = LastTableCritical
+                    ? Math.Max(0, combined - LastAllyDamage) * (Math.Max(1, HeroCriticalMultiplier) - 1) : 0;
+                int afterSoak = Math.Max(0, combined + criticalExtra - (Tabletop ? EnemySoak : 0));
+                int dealt = Math.Min(EnemyHealth, ThroughRampart(afterSoak));
                 LastEnemyHitDamage = dealt + LastThrowDamage;
                 EnemyHealth -= dealt;
                 SecondStrikePending = strikeReady && dealt > 0 && EnemyHealth > 0;
+                if (Tabletop && SecondStrikePending)
+                    secondStrikeBaseDamage = Math.Max(0, LastEnemyHitDamage - criticalExtra);
                 ResolveGiftHit(run, difficulty, dealt);
                 if (committedHealing > 0)
                     WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + committedHealing);
@@ -1239,7 +1246,7 @@ namespace InvisibleWars
             SecondStrikePending = false;
             if (!accept || Faith < 8 || WarriorHealth == 0 || EnemyHealth == 0 || FaithSkillsDisabled) return false;
             PayFaith(8);
-            EnemyHealth = Math.Max(0, EnemyHealth - ThroughRampart(LastEnemyHitDamage));
+            EnemyHealth = Math.Max(0, EnemyHealth - ThroughRampart(Tabletop ? secondStrikeBaseDamage : LastEnemyHitDamage));
             Turn = NextTurn();
             EndSustainedOnFinish();
             return true;
