@@ -787,12 +787,13 @@ namespace InvisibleWars
                 }
                 int award = Math.Clamp(CaptureFaith(HitFaith(rewardTier ?? difficulty)), 0, Math.Max(0, MaxFaith - Faith));
                 int bonus = AdvancedAttackBonus(difficulty, skillRoll, run, ref award);
+                if (Tabletop) award = EarnCombatFaith ? Math.Min((int)difficulty, Math.Max(0, MaxFaith - Faith)) : 0;
                 if (ashOnAttack) award = 0;
                 Faith += award;
                 LastWeaponBonus = upgradeTriggered ? WeaponUpgrade : 0;
                 LastTeamSize = CommittedTeamSize;
                 int teamBonus = LastTeamSize > 0 ? committedDamageBonus : 0;
-                int hit = (RawDamage(difficulty) - QuestionDamage(difficulty) + CaptureBaseDamage(difficulty, skillRoll)
+                int hit = (RawDamage(difficulty) - QuestionDamage(difficulty) + (Tabletop ? 2 : CaptureBaseDamage(difficulty, skillRoll))
                     - teamBonus) * LastAttackMultiplier + LastWeaponBonus + teamBonus + bonus + CaptureFlatDamage(difficulty);
                 hit += AttackTrainingBonus;
                 if (BlessedAttacks) hit++;
@@ -828,7 +829,7 @@ namespace InvisibleWars
                     combined -= SpiritResisted;
                     LastAllyDamage = Math.Min(LastAllyDamage, combined);
                 }
-                int dealt = Math.Min(EnemyHealth, ThroughRampart(combined));
+                int dealt = Math.Min(EnemyHealth, ThroughRampart(Math.Max(0, combined - (Tabletop ? EnemySoak : 0))));
                 LastEnemyHitDamage = dealt + LastThrowDamage;
                 EnemyHealth -= dealt;
                 SecondStrikePending = strikeReady && dealt > 0 && EnemyHealth > 0;
@@ -836,7 +837,7 @@ namespace InvisibleWars
                 if (committedHealing > 0)
                     WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + committedHealing);
                 QuestionEffect = FearSpecial.None;
-                if (EnemyHealth > 0)
+                if (EnemyHealth > 0 && !Tabletop)
                 {
                     if (CursePrimed)
                     {
@@ -854,11 +855,11 @@ namespace InvisibleWars
                     else if (armed && (!throwOnly || ArmedSpecial != FearSpecial.StormField) && ResolveArmedSpecial(run, counterTier, correct: true, lockRoll, faithAtAnswer) && LastSpecialDamage > 0)
                         ResolveIncomingHit(LastSpecialDamage, difficulty, upgradeTriggered, techniqueRoll);
                 }
-                else
+                else if (EnemyHealth <= 0)
                     TemporaryHealth = 0;
                 ClearUnresolvedSpecial();
             }
-            else
+            else if (!Tabletop)
             {
                 crossTiers = scanStreak = 0;
                 defensePinned = QuestionEffect == FearSpecial.ShieldPin && Occupation == HeroOccupation.FutureWarrior;
@@ -912,7 +913,7 @@ namespace InvisibleWars
                 FinishQuestionEffects();
                 ResolveTreasureQuestion();
             }
-            EnemyStunTurns = Math.Max(0, EnemyStunTurns - 1);
+            if (!Tabletop) EnemyStunTurns = Math.Max(0, EnemyStunTurns - 1);
             if (LastAttackTechnique == CombatTechnique.CallFireDown && EnemyHealth > 0 && WarriorHealth > 0)
             {
                 LastEnemyStunRoll = Math.Clamp(stunRoll, 1, 4);
@@ -1064,7 +1065,7 @@ namespace InvisibleWars
                 EnemyHealth -= LastMiracleDamage;
                 return;
             }
-            if (!ongoing && AbsorbArmor != null && damage > 0)
+            if (!Tabletop && !ongoing && AbsorbArmor != null && damage > 0)
             {
                 int poison = incomingIncludesPoison ? Math.Min(damage, PoisonDamage) : 0;
                 LastPoisonResisted = AbsorbArmor(poison, ChestResistance.Poison);

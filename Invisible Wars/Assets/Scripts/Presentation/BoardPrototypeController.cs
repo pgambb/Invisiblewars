@@ -1512,13 +1512,22 @@ namespace InvisibleWars
             resolvedDetails = result + "\n" + questionPrompt.text;
             if (activeQuestion.Format != QuestionFormat.CompleteVerse)
                 resolvedDetails += "\nCorrect answer: " + activeQuestion.Choices.First(c => c.Id == activeQuestion.CorrectAnswerId).Text;
-            if (battle?.IsPickpocket == true)
+            if (battle?.IsPickpocket == true && !battle.Tabletop)
                 effect += ResolvePickpocket(attempt.IsCorrect);
             resolvedEffect = effect.Trim();
             if (onBattleStage)
             {
-                var action = battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt, followUp);
-                StartCoroutine(PlayThenReview(battle.IsPickpocket ? PresentThiefRound(action) : action));
+                var action = battle.Tabletop ? battleStage.Strike(!battle.LastTableDefense, battle.LastTableAvoided, battle.IsFinished, UpdateBattleVitals,
+                    special: battle.LastTableMove, technique: battle.LastTableDefense ? (occupation switch {
+                        HeroOccupation.Minister => CombatTechnique.ShieldOfFaith,
+                        HeroOccupation.Archaeologist => CombatTechnique.Fieldcraft,
+                        _ => CombatTechnique.None }) : battle.LastTableAvoided ? CombatTechnique.None : battle.LastAttackTechnique,
+                    multiplier: battle.LastTableDefense || battle.LastTableAvoided ? 1 : battle.LastAttackMultiplier,
+                    teamSize: battle.LastTableDefense || battle.LastTableAvoided ? 0 : battle.LastTeamSize,
+                    reduced: reduceStoryMotion, stance: battle.LastTableDefense && !battle.LastTableDodged,
+                    stanceBlocked: battle.LastTableDefense && battle.LastTableAvoided, scanDodge: battle.LastTableDodged && battle.LastTableAvoided)
+                    : battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt, followUp);
+                StartCoroutine(PlayThenReview(battle.IsPickpocket && !battle.Tabletop ? PresentThiefRound(action) : action));
             }
             else StartCoroutine(ReviewBoardAnswer(attempt));
         }
@@ -2173,6 +2182,7 @@ namespace InvisibleWars
             battle.AbsorbArmor = AbsorbWithArmor;
             battle.ArmorUpgrade = gear.Armor;
             battle.Resistance = gear.Storage.chestResistance;
+            if (constructFighting && constructRules != 0) battle.StartTabletop(constructRules == 1, run);
             UpdateBattleVitals();
             boardPanel.SetActive(false);
             prototypeAudio.PlayEncounter(isBoss || spirit);
@@ -2321,8 +2331,54 @@ namespace InvisibleWars
             finally { throwingPitch = false; }
         }
 
+        private Button tabletopReaction;
+        private void ShowTabletopOptions()
+        {
+            bool reaction = battle.EnemyAction;
+            string first = battle.HeroInitiative > battle.EnemyInitiative ? "hero first" : "enemy first";
+            string header = $"Round {battle.RoundNumber} | Initiative {battle.HeroInitiative} vs {battle.EnemyInitiative} ({first})";
+            int minimum = Mathf.Max(1, battle.TableGuard - battle.TableStrikeBonus);
+            var allowed = System.Linq.Enumerable.Range(0,4).Where(i => TierAvailable((QuestionDifficulty)i)).ToArray();
+            string threshold = allowed.Any(i => i + 1 >= minimum) ? $"Hit on {DifficultyName((QuestionDifficulty)(minimum - 1))}+" : "No available tier can hit";
+            battlePrompt.text = header + "\n" + (reaction ?
+                $"{(battle.TableMove == FearSpecial.None ? "Weapon strike" : FearSpecials.Name(battle.TableMove))} {battle.EnemyStrike} | Incoming {battle.IncomingWeapon} HP | Block +{battle.ParryBonus}, Dodge +{battle.DodgeBonus}"
+                : $"Strike +{battle.TableStrikeBonus} vs Guard {battle.TableGuard} | {threshold} | Enemy soak {battle.EnemySoak}");
+            saveFaithButton.gameObject.SetActive(false);
+            commandReminder.gameObject.SetActive(false);
+            if (reaction) combatBar.gameObject.SetActive(false);
+            if (tabletopReaction == null)
+                tabletopReaction = AddButton("Reaction", (RectTransform)battlePanel.transform, .06f, .44f, () => {
+                    battle.TableDodge = !battle.TableDodge;
+                    ShowTabletopOptions();
+                }, .04f, .34f);
+            tabletopReaction.gameObject.SetActive(reaction);
+            tabletopReaction.interactable = battle.CanTableBlock;
+            tabletopReaction.GetComponentInChildren<TMP_Text>().text = battle.TableDodge ? "Reaction: Dodge" : "Reaction: Parry / Block";
+            for (int i = 0; i < difficultyButtons.Length; i++)
+            {
+                var tier = (QuestionDifficulty)i;
+                var button = difficultyButtons[i];
+                button.gameObject.SetActive(true);
+                button.interactable = TierAvailable(tier);
+                interruptGlows[i].gameObject.SetActive(false);
+                int defense = i + 1 + (battle.TableDodge ? battle.DodgeBonus : battle.ParryBonus);
+                string preview = reaction ? (defense >= battle.EnemyStrike ? "Full stop" : $"Lose {battle.PreviewTableLoss(i + 1, battle.TableDodge)} HP")
+                    : i + 1 >= minimum ? $"Hit | +{(battle.EarnCombatFaith ? i : 0)} Faith" : "Stopped by guard";
+                button.GetComponentInChildren<TMP_Text>().text = DifficultyName(tier) + "\n" + preview;
+            }
+        }
+
         private void ChooseAttackDifficulty(QuestionDifficulty difficulty)
         {
+            if (battle?.Tabletop == true)
+            {
+                if (MenuIsOpen || trivia != null || battle.IsFinished || !TierAvailable(difficulty)) return;
+                if (battle.Turn == BattleTurn.ChooseAction && !battle.TryCommitFaith(0)) return;
+                battlePanel.SetActive(false);
+                OpenQuestion(SimulatedQuestion(difficulty));
+                questionHeading.text = $"{(battle.EnemyAction ? (battle.TableDodge ? "Dodge" : "Parry / Block") : "Strike")} | {DifficultyName(difficulty)}";
+                return;
+            }
             if (throwingPitch) return;
             if (InMosesQuiz)
             {
@@ -2377,6 +2433,7 @@ namespace InvisibleWars
 
         private string ResolveBattleQuestion(bool correct, bool? followUp)
         {
+            if (battle.Tabletop) return battle.ResolveTabletop(correct, wisdomOriginalTier ?? activeQuestion.Difficulty, run);
             if (battle.IsFinished && battle.WarriorHealth == 0 && battle.FieldResult != null) return battle.FieldResult;
             int previousFaith = battle.Faith;
             if (battle.IsAngelTrial)
@@ -2587,8 +2644,8 @@ namespace InvisibleWars
             bool choosingDifficulty = !outOfQuestions && battle.Turn == BattleTurn.AttackQuestion;
             bool choosingAction = !outOfQuestions && battle.Turn == BattleTurn.ChooseAction;
             LayoutCombatDock(choosingDifficulty || choosingAction);
-            if (choosingDifficulty || choosingAction) battle.PrepareReadiness();
-            if ((choosingDifficulty || choosingAction && battle.NeedsEarlyFear) && !InMosesQuiz)
+            if ((choosingDifficulty || choosingAction) && !(battle.Tabletop && battle.EnemyAction)) battle.PrepareReadiness();
+            if (!battle.Tabletop && (choosingDifficulty || choosingAction && battle.NeedsEarlyFear) && !InMosesQuiz)
                 PrepareEnemySpecial();
             battleStage.SetDreadGuard(battle.ChargingQuestions > 0 && !battle.IsFinished, reduceStoryMotion);
             battleStage.SetRampart(battle.RampartHealth, reduceStoryMotion);
@@ -2733,6 +2790,7 @@ namespace InvisibleWars
             pouchButton.GetComponentInChildren<TMP_Text>(true).text = PouchLabel;
             pouchButton.gameObject.SetActive((choosingAction || choosingDifficulty) && !battle.ItemsDisabled);
             battlePanel.SetActive(true);
+            if (battle.Tabletop && !battle.IsFinished) ShowTabletopOptions();
             var selectedButton = choosingDifficulty ? System.Array.Find(difficultyButtons, button => button.interactable)
                 : choosingAction ? saveFaithButton
                 : choosingDefense ? shieldButton

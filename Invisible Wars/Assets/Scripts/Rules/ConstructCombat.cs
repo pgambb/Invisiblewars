@@ -57,6 +57,7 @@ namespace InvisibleWars
         internal bool ForceConstructFear(BoardRun run, FearSpecial move, out string message)
         {
             message = "Choose a combat turn first.";
+            if (Tabletop) return QueueTableWeapon(move, out message);
             if (IsAngelTrial || Turn is not (BattleTurn.AttackQuestion or BattleTurn.ChooseAction) || move == FearSpecial.None)
                 return false;
             if (IsField(move) && !CanRaiseField(move)) { message = "Environment already active or dispelled."; return false; }

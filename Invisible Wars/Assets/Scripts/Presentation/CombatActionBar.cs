@@ -151,7 +151,7 @@ namespace InvisibleWars
                 }
             }
 
-            if (battle.Journey == TriviaBattle.JourneyQuiz.None && !battle.IsAngelTrial)
+            if (!battle.Tabletop && battle.Journey == TriviaBattle.JourneyQuiz.None && !battle.IsAngelTrial)
                 PutCombatAbility(new HeroAbility(battle.DefenseName, 0, $"{DefenseHelp()} Correct answers earn Faith after protection resolves. Enemy critical chance: {battle.GuardCriticalChance}% for +1 incoming damage. A miss takes the attack."),
                     "ward", battle.CanDefendQuestion, () => { if (battle.TryDefendQuestion()) ShowBattleTurn(); },
                     1, battle.Defending ? "Defending" : null, occupation == HeroOccupation.Minister && battle.Faith == 0 && !FearSpecials.IsDirect(battle.ArmedSpecial) ? "Requires 1 available Faith." : null, canDismiss: true);
