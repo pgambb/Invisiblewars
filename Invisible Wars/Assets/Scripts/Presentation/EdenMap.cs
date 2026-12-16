@@ -338,14 +338,8 @@ namespace InvisibleWars
                 foreach(var part in landmark.Value)
                     if(part != null) part.forceRenderingOff = !run.EdenSeen.Contains(landmark.Key);
             prototypeArt.RefreshExplorationChests(run);
-            float halfY = boardCamera.orthographicSize;
-            float travelX = Mathf.Max(0,27f-halfY*boardCamera.aspect);
-            float travelY = Mathf.Max(0,15.1875f-halfY);
             var center = hero.position;
-            var target = new Vector3(Mathf.Clamp(center.x,-travelX,travelX),
-                Mathf.Clamp(center.y,-travelY,travelY),edenCameraHome.z);
-            boardCamera.transform.position = followingEden && !reduceStoryMotion
-                ? Vector3.Lerp(boardCamera.transform.position,target,1-Mathf.Exp(-8f*Time.unscaledDeltaTime)) : target;
+            boardCamera.transform.position = new Vector3(center.x, center.y, edenCameraHome.z);
             followingEden = true;
         }
     }
