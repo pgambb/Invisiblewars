@@ -160,7 +160,10 @@ namespace InvisibleWars
         private IEnumerator ReachMosesShore()
         {
             message.text = "The pillar moves behind the camp. Pharaoh's chariots gather in the dark.";
+            frameExodus = true;
+            FrameExodus();
             yield return exodus.Shore();
+            frameExodus = false;
             boardPanel.SetActive(false);
             StartStory(false, new[] { new StoryPage { heading = "The night watch", scene = "MosesExodus",
                 narration = "The pillar moves behind the camp. Fire gives light to Israel while cloud hides the road from the gathering chariots. At the water, Moses waits." } },
@@ -346,12 +349,28 @@ namespace InvisibleWars
             mosesQuiz = Quiz.None;
         }
 
+        private bool frameExodus;
+        private void FrameExodus()
+        {
+            var near = spaces[(int)ExodusRoute.LastCamp].position;
+            var far = spaces[(int)BoardSpace.Boss].position;
+            var center = (near + far) * .5f;
+            boardCamera.orthographicSize = Mathf.Max(4.5f, (Mathf.Abs(far.x - near.x) * .5f + 3f) / boardCamera.aspect);
+            float halfWidth = boardCamera.orthographicSize * boardCamera.aspect;
+            float limit = Mathf.Max(0, 27f - halfWidth);
+            boardCamera.transform.position = new Vector3(Mathf.Clamp(center.x, -limit, limit), center.y + .5f, edenCameraHome.z);
+        }
+
         private IEnumerator OpenMosesSea()
         {
             EndMosesQuiz();
             moving = true;
+            frameExodus = true;
+            FrameExodus();
             yield return exodus.PartSea();
+            frameExodus = false;
             run.SeaOpened = true;
+            foreach (var space in ExodusRoute.Finale) run.EdenSeen.Add(space);
             boardPath.SetSeaRoute(true);
             moving = false;
             crossingQuestions = CreateCrossingDeck();
@@ -370,7 +389,10 @@ namespace InvisibleWars
             moving = true;
             RestoreBoardRenderers();
             boardPath.SetSeaRoute(false);
+            frameExodus = true;
+            FrameExodus();
             yield return exodus.ReturnWaters();
+            frameExodus = false;
             moving = false;
             HideBoardRenderers();
             StartWaystation();
@@ -380,7 +402,10 @@ namespace InvisibleWars
         {
             boardPanel.SetActive(false);
             bool victory = ExodusRoute.Passed(crossingCorrect);
+            frameExodus = true;
+            FrameExodus();
             yield return exodus.Ambush(victory, hero.position);
+            frameExodus = false;
             moving = false;
             if (!victory)
             {

@@ -2,19 +2,33 @@
 
 Active design for the second campaign board. Eden is the playtested reference for travel. Noah’s Ark construction yard is the visual reference for this chapter.
 
-## The first playable route
+## Scripture and setting
 
-Keep the original NoahValley painting as the center of a continuous landscape. The ark, hut, scaffolds, and stream should be recognizable from the opening view. Lay out a three-by-three illustration as in Eden, with the original board scale available in each region. Review the center and two adjoining regions in the game camera before finishing the outer six. Match the stream banks, ground height, lighting and road endpoints across their seams.
+Genesis describes a world filled with violence and an ark built of wood, sealed with pitch inside and out. Its proportions are long and narrow, with three decks and a door in the side. Those details should guide the northeast artwork. Genesis also places city building, tent dwelling, livestock keeping and metalworking before the flood. These give the settlement a visual vocabulary. The valley, its roads and its crossings are invented geography for this chapter. [Genesis 6:11�22](https://www.biblegateway.com/passage/?search=Genesis%206%3A11-22&version=KJV) � [Genesis 4:17�22](https://www.biblegateway.com/passage/?search=Genesis%204%3A17-22&version=KJV)
 
-| Route | What the player finds |
-|---|---|
-| Valley Approach → Timber Yard → Worksite Fork | Introduce the fork early enough to offer a genuine choice before the first compulsory fight. The ark gives the player a bearing. |
-| Worksite Fork → Pitch Store → Scaffold Walk | A shorter, exposed approach. Place existing pitch and fire encounters here so the risk is readable from the setting. |
-| Worksite Fork → Willow Bend → Stream Bank → Timber Crossing | A longer approach with a return loop to the worksite. A side road to Supply Shelter offers the inn. |
-| Scaffold Walk → Ark Forecourt | Rejoin the routes for the Cinder Herald. Keep the chapter victory, story and onward travel wired to the existing boss. |
-| Woodland and reed-bank spurs | Give each a visible landmark or discovery. Include a dead end where turning back is worthwhile. Treasure can also appear elsewhere. |
+## How the valley plays
 
-These connections are proposed. The current scene generator already names the landmarks. The first layout test should count actual traversable edges from Valley Approach to the boss. Starting at 13:00, a seven-edge trip reaches sunset’s end at 20:00. Aim for at least eight edges on the shortest legal route and twelve on the stream route. Check this with every shortcut open.
+The southwest entrance and northeast destination belong to Noah�s story specifically. Shape this chapter around a river bend. At Timber Crossing the player finds the near end of a timber span torn away. Through the gap in the reeds they see pole marks and wood chips on the opposite bank. Someone has been hauling timber there. Draw the break clearly and end the road hexes at the bank.
+
+From here the upland road doubles back through the market and quarry to a narrow crossing on bedrock. It reaches the cutting yard, where deep drag marks lead east. The low road follows the water downstream to a shallow ford near Supply Shelter and comes back up the far bank through Willow Bend. Let a player who explored the ford earlier recognize that second approach. Both routes reach the family�s land. A bend in the ridge screens the ark until the approach opens onto the yard.
+
+Give the detours different payoffs. The deserted quarry can hold treasure, with a hidden trap possible on a chest. A high bank above the ford offers a view of the crossing and the patrol on it when within sight. A player who doubles back from that overlook has learned something valuable even without loot. At playtest, ask the player to point out where they think the crossing is and what in the landscape gave them that idea.
+
+## The nine-region journey
+
+The hero enters at the southwest town gate. The first fork offers a crowded market street or a drainage lane leading out toward the reeds. Let the player see what wickedness has done here through a robbed supply cart, shuttered homes and armed men watching a crossing. Human settlements give way to open pasture, timber roads and finally the isolated construction site in the northeast. Only Noah and his family work there. The Cinder Herald waits at the Ark Forecourt, discovered through exploration.
+
+Proposed region layout, with north at the top. The locations outside the existing worksite are game settings.
+
+| | West | Center | East |
+|---|---|---|---|
+| North | **Quarry village.** A patrol guards the cart road. A spent quarry ends in an optional cache site. | **Timber country.** Logging tracks rejoin at the sawpit. A fork leads east along the scaffold supply road. | **Noah’s farm and ark.** Family hut, work yard, scaffold and Ark Forecourt. A second approach enters from the south. |
+| Middle | **Market town.** Shuttered stalls and a guarded gate. Take the quarry road north or follow the carts east. | **Timber Crossing.** The broken span overlooks the far-bank timber trail. Approach that bank from the quarry crossing or the downstream ford. | **Willow Bend.** The country lane climbs to the farm. A reed-bank spur ends at a possible treasure site. |
+| South | **Valley Approach.** Start at the town gate. Streets run north to market and east to the drainage lane. | **Kilns and Pitch Store.** Rope Cutters and Pitch Bearers patrol the yards. A track leads north to the ruined span at Timber Crossing. | **Stream Bank.** A longer waterside road reaches Supply Shelter and loops north toward Willow Bend. |
+
+Paint nine distinct adjoining regions, each covering roughly one original board at comparable detail. Use the current Noah painting as a scale and style reference. Place or repaint the ark in the northeast at its original apparent size when viewed at the same zoom. Widen the landscape by authoring more terrain. Keep buildings, carts, trees and people at a consistent scale across tile boundaries. Lay out the road exits and stream crossings on a single contact sheet before producing the full-resolution panels.
+
+The horizon, fog and landmarks should let the player discover the way out of town. Keep the ark, boss marker and final road concealed from the starting view at maximum zoom out. Give forks local clues: timber carts head toward the sawpit, and cut logs collect upstream of the crossing. Players can follow those clues, take a detour or retrace their steps.
 
 ## Travel and encounters
 
@@ -28,9 +42,14 @@ These connections are proposed. The current scene generator already names the la
 
 ## Implementation order and acceptance
 
-1. Build the reversible road graph from the existing Noah space IDs and the proposed additions. Share Eden’s path planning, sight and hourly travel where the behavior matches. Keep chapter landmarks, art placement and encounters in Noah’s own data. Check connectivity, reciprocal roads, boss distance, chest candidates and reachability of the hut area, inn and both approaches.
-2. Generate NoahValley.unity and walk both routes using the campaign entrance from Eden. Inspect road seams and HUD at both zoom limits. Compare the central yard against the original scene at the same zoom. Test a fork, reversal and fog boundary before adding outer scenery.
-3. Exercise a complete night including dusk during movement, midnight during camp, a stolen-item chase and dawn during recovery. Verify hidden traps, an opened chest on revisit, a stationary enemy passed with movement left, and an interception during rest.
-4. Verify board restart and an existing campaign save entering Noah. Defeat the Cinder Herald, check rewards and onward travel, then rebuild the Windows campaign. Run one Eden regression trip before handing off the build.
+1. Block out all nine regions and their connected roads. Trace two complete southwest-to-northeast routes that enter the farm from different sides. Include loops, optional dead ends, multiple chest sites, trapped-chest candidates and distinct patrol circuits. Record shortest-route hours and compare encounter density in town and country. Reserve room in the country for exploration between fights.
+2. Review the nine-panel art contact sheet and a same-zoom comparison of the original ark and the proposed northeast ark. Check road and water seams and verify that the southwest opening view gives away neither the boss nor his route.
+3. Build the Noah road graph and scene using Eden’s travel controls and visibility rules. Keep chapter-specific art, landmarks and encounters in Noah’s data. Stage patrols on town streets and trade roads. Playtest crossing a patrol circuit, backing out of a dead end, opening a chest and triggering a trapped chest independently of landing on a hidden bear trap.
+4. Enter from Eden and walk both routes in the campaign. Test dusk during travel, midnight during camp, a stolen-item chase, dawn during recovery, the family routine and the beam event. Check that cleared fog persists on retracing a road and that planning or zooming cannot expose a hidden encounter.
+5. Verify board restart and entry from an existing save, the Cinder Herald fight, rewards and onward travel. Compare the time and forced encounters on a direct run and a treasure-hunting run. Check Eden travel again before releasing the Windows build.
 
-Record the shortest-route arrival time, detour arrival time, number of forced fights and any point where the ark disappears as a useful landmark during the first playtest.
+## Implemented campaign board and playtest status
+
+Noah Valley has nine distinct painted regions, 36 road spaces and 38 connections. The shortest route from the southwest gate to the northeast boss takes 13 steps before encounters or other actions. Four patrols use the road network. Three separate empty spaces receive chests, including one trapped chest. The ark approach stays under cloud until discovered.
+
+Unity play-mode checks covered arrival through Eden, connected roads and region alignment, planning and committing a partial roll, reversing direction, ending a turn, searching a trapped chest, night and dawn, board reset, the Cinder Herald victory reward and travel to Abraham. The victory check staged the hero at the boss. An uninterrupted playthrough of each route, the nighttime thief chase, the beam event and a return from an older save still need player verification.

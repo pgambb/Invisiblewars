@@ -110,11 +110,11 @@ namespace InvisibleWars
                 ? $"Continue altar · {run.AltarStages * 25}% · 1 Faith" : "Build altar · stone + 4 Faith over 4 days";
             int recovery = useCampingGear ? 2 : 1;
             fieldActionDetails.text =
-                (chapter == BoardChapter.Genesis && run.RemainingSteps > 0 ? $"Moves left: {run.RemainingSteps}. Taking an action ends this turn.\n" : "") +
+                (BoardRun.UsesExploration(chapter) && run.RemainingSteps > 0 ? $"Moves left: {run.RemainingSteps}. Taking an action ends this turn.\n" : "") +
                 $"Search: {(run.CanSearch ? $"{campaignLoot.SearchChance}% + 1d{(boardEffects.Bane == BoardBane.TangledTrails ? 4 : 8)} · {BoardRun.SearchFaithCost} Faith" : "Already searched here")}\n" +
                 $"Rest: up to {recovery} HP and {recovery} Faith · {run.RestsLeft}/{BoardRun.RestLimit} rests left\n" +
                 (useCamouflage ? "Camouflage keeps patrols in place." : "A patrol can interrupt a rest before you recover.") +
-                (chapter == BoardChapter.Genesis ? "\nSearch, prayer or fast: 1 hour. Rest: 4 hours. Tent: 8 hours. Fear per hour: 1, or 2 at night." : "\nEach action adds 1 World Fear. Camping Gear improves ordinary rest.");
+                (BoardRun.UsesExploration(chapter) ? "\nSearch, prayer or fast: 1 hour. Rest: 4 hours. Tent: 8 hours. Fear per hour: 1, or 2 at night." : "\nEach action adds 1 World Fear. Camping Gear improves ordinary rest.");
         }
 
         private bool CanOfferAltar => run.CanBuildAltar && (run.AltarStages > 0 || treasures.Count(Treasure.SmoothStone) > 0);
@@ -143,7 +143,7 @@ namespace InvisibleWars
 
         private void CommitAltarDay(bool first)
         {
-            if (chapter == BoardChapter.Genesis && TryLandOnTrap(endingTurn: true)) return;
+            if (BoardRun.UsesExploration(chapter) && TryLandOnTrap(endingTurn: true)) return;
             var question = DrawBoardQuestion((QuestionDifficulty)run.AltarStages);
             if (question == null) { CloseFieldActions(); ResumeBoard("No unused question remains for this altar stage."); return; }
             if (first && !treasures.TryConsume(Treasure.SmoothStone)) return;
@@ -236,11 +236,11 @@ namespace InvisibleWars
         {
             if (MenuIsOpen || !fieldActionPanel.activeSelf || warriorFaith < BoardRun.SearchFaithCost || !run.CanSearch)
                 return;
-            if (chapter == BoardChapter.Genesis && TryLandOnTrap(endingTurn: true)) return;
+            if (BoardRun.UsesExploration(chapter) && TryLandOnTrap(endingTurn: true)) return;
             if (!run.TrySearch()) return;
             PayBoardFaith(BoardRun.SearchFaithCost);
             fieldActionPanel.SetActive(false);
-            if (chapter == BoardChapter.Genesis)
+            if (BoardRun.UsesExploration(chapter))
             {
                 StartCoroutine(FinishEdenSearch());
                 return;
@@ -285,7 +285,7 @@ namespace InvisibleWars
             if (moving || MenuIsOpen || !fieldActionPanel.activeSelf || !run.CanRest || !CanBenefitFromRest)
                 return;
             if (action != RecoveryAction.Rest && (warriorFaith >= BoardMaxFaith || action == RecoveryAction.Fast && warriorHealth <= 1)) return;
-            if (chapter == BoardChapter.Genesis && TryLandOnTrap(endingTurn: true)) return;
+            if (BoardRun.UsesExploration(chapter) && TryLandOnTrap(endingTurn: true)) return;
             bool hasGear = action == RecoveryAction.Rest && useCampingGear && CanUseCampingGear;
             bool camouflaged = useCamouflage && treasures.TryConsume(Treasure.Camouflage);
             fieldActionPanel.SetActive(false);
@@ -319,7 +319,7 @@ namespace InvisibleWars
             bool started;
             int hours = action == RecoveryAction.Rest ? (hasGear ? 8 : 4) : 1;
             int elapsedHours = 0;
-            if (chapter == BoardChapter.Genesis)
+            if (BoardRun.UsesExploration(chapter))
             {
                 started = run.CanRest;
                 if (started)
@@ -358,7 +358,7 @@ namespace InvisibleWars
             moving = false;
             if (interruption != null)
             {
-                if (chapter == BoardChapter.Genesis)
+                if (BoardRun.UsesExploration(chapter))
                 {
                     int hp = 0, recoveredFaith = 0;
                     if (action == RecoveryAction.Rest)
@@ -397,7 +397,7 @@ namespace InvisibleWars
                 PlayItemRecovery(0, amount);
                 yield break;
             }
-            if (hasGear && chapter != BoardChapter.Genesis)
+            if (hasGear && !BoardRun.UsesExploration(chapter))
                 run.UseCampingGear();
             int recovery = hasGear ? 2 : 1;
             int healed = Mathf.Min(recovery, HeroMaxHealth - warriorHealth);

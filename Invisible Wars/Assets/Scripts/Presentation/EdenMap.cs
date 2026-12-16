@@ -84,9 +84,22 @@ namespace InvisibleWars
             if (!run.TryOpenEdenChest()) { ResumeBoard("The chest is empty."); return; }
             run.FinishMovement();
             mosesArmed = hornMoving = jawboneArmed = false;
-            prototypeArt.OpenTreasure();
+            prototypeArt.OpenExplorationChest(run.Position);
+            if (run.TrappedChest == run.Position)
+            {
+                chestTrapReward = true;
+                prototypeAudio.PlayTrapClank();
+                ResolveLandedTrap();
+                return;
+            }
+            AwardExplorationChest("Opened the chest.");
+        }
+
+        private bool chestTrapReward;
+        private void AwardExplorationChest(string result)
+        {
             ShowVictoryRewards(CampaignLoot.Draw(LootSource.Cache, Random.Range(0, 100), Random.Range(0, 100)),
-                "Opened the chest.", CacheUpgradeChance, ResumeBoard);
+                result, CacheUpgradeChance, ResumeBoard);
         }
         private static readonly float[] EdenZoomLevels = { 1f, 1.5f, 2f, 3f };
         private readonly Dictionary<BoardSpace,List<Renderer>> edenLandmarks = new();
@@ -108,7 +121,7 @@ namespace InvisibleWars
         {
             var tip = PlanTip;
             bool extend = choosing && edenPlan.Count < run.RemainingSteps && tip != BoardSpace.Boss;
-            var neighbors = BoardRun.EdenRoads[(int)tip];
+            var neighbors = BoardRun.Roads(chapter)[(int)tip];
             var pointer = Pointer.current;
             if (extend && pointer != null && pointer.press.wasPressedThisFrame &&
                 EventSystem.current?.IsPointerOverGameObject() != true)
@@ -127,7 +140,7 @@ namespace InvisibleWars
         private void AppendEdenHex(BoardSpace space)
         {
             if (!PlanningTravel || !run.EdenSeen.Contains(space) || edenPlan.Count >= run.RemainingSteps || PlanTip == BoardSpace.Boss ||
-                System.Array.IndexOf(BoardRun.EdenRoads[(int)PlanTip], space) < 0) return;
+                System.Array.IndexOf(BoardRun.Roads(chapter)[(int)PlanTip], space) < 0) return;
             edenPlan.Add(space);
             RefreshEdenPlanText();
         }
@@ -172,8 +185,15 @@ namespace InvisibleWars
             edenPlan.Clear();
             run.FinishMovement();
             mosesArmed = hornMoving = jawboneArmed = false;
+            if (chapter == BoardChapter.Moses && run.VolleyHexes.Contains(run.Position))
+            {
+                BeginMosesQuiz(TriviaBattle.JourneyQuiz.Volley);
+                return;
+            }
+            FinishMosesMove();
             var enemy = run.Encounters.At(run.Position);
             if (enemy != null) StartBattle(enemy);
+            else if (run.TryResolveDeception(endedTurn: true)) StartCoroutine(ResolveDeception());
             else if (!TryLandOnTrap(endingTurn: true)) ResumeBoard("Turn ended. Roll to continue.");
         }
 
@@ -196,8 +216,17 @@ namespace InvisibleWars
                     var tile = new GameObject($"Eden {col+1}, {row+1}").AddComponent<SpriteRenderer>();
                     tile.transform.SetParent(edenPainting.transform,false);
                     tile.transform.localPosition = new Vector3((x+w*.5f-art.pivot.x)/ppu,(y+h*.5f-art.pivot.y)/ppu,0);
+                    if (chapter != BoardChapter.Genesis && BoardRun.UsesExploration(chapter))
+                    {
+                        var texture = Resources.Load<Texture2D>($"{chapter}Regions/Region{row*3+col}");
+                        tile.sprite = Sprite.Create(texture, new Rect(0,0,texture.width,texture.height), Vector2.one*.5f, texture.width*ppu/w, 0, SpriteMeshType.FullRect);
+                        tile.transform.localScale = new Vector3(1, h*(float)texture.width/(w*texture.height),1);
+                    }
+                    else
+                    {
                     tile.sprite = Sprite.Create(art.texture,new Rect(rect.x+x,rect.y+y,w,h),
                         Vector2.one*.5f,ppu,0,SpriteMeshType.FullRect);
+                    }
                     tile.sortingOrder = edenPainting.sortingOrder;
                     tile.sharedMaterial = edenPainting.sharedMaterial;
                     edenTiles[row*3+col] = tile;
@@ -205,7 +234,7 @@ namespace InvisibleWars
             edenPainting.enabled = false;
             edenFog = new GameObject("Unexplored Eden roads").AddComponent<EdenRoadFog>();
             edenFog.transform.SetParent(transform, false);
-            edenFog.Initialize(spaces);
+            edenFog.Initialize(spaces, chapter);
             var dock = (RectTransform)boardPanel.transform;
             edenProceed = AddButton("Proceed", dock, .325f, .525f, ProceedEdenRoute, DockButtonBottom, DockButtonTop);
             edenEnd = AddButton("End turn", dock, .539f, .743f, EndEdenTurn, DockButtonBottom, DockButtonTop);
@@ -227,7 +256,7 @@ namespace InvisibleWars
 
         private int edenPreparedRoll = -1;
         private bool firstEdenTravelHour;
-        private bool EdenPatrolReady => chapter != BoardChapter.Genesis || edenPreparedRoll == run.RollNumber;
+        private bool EdenPatrolReady => !BoardRun.UsesExploration(chapter) || edenPreparedRoll == run.RollNumber;
 
         private System.Collections.IEnumerator PrepareEdenRoll()
         {
@@ -263,7 +292,7 @@ namespace InvisibleWars
             run.CastUnnaturalNight();
             UpdateNightLight();
             prototypeAudio.PlayNightHorn();
-            message.text = "Unnatural Night falls over Eden. 12 World Fear spent.";
+            message.text = "Unnatural Night falls over the land. 12 World Fear spent.";
             RefreshBoardEffects();
             for (float t = 0; t < 2; t += MenuIsOpen ? 0 : Time.unscaledDeltaTime)
             {
@@ -277,17 +306,24 @@ namespace InvisibleWars
         private void UpdateEdenMap()
         {
             foreach (var tile in edenTiles) tile.color = edenPainting.color;
-            bool onMap = boardPanel.activeInHierarchy && !storyRunning && !onBattleStage;
-            edenFog.Show(onMap, run);
-            if (!onMap)
+            if (frameExodus)
             {
-                boardPath?.ShowEdenPlan(false, run.Position, edenPlan, false);
-                if (followingEden) boardCamera.transform.position = edenCameraHome;
+                edenFog.Show(false, run);
+                FrameExodus();
                 followingEden = false;
                 return;
             }
-            if (!EdenPatrolReady && run.CanRoll && !moving && !MenuIsOpen && !AdvancementOpen && !edenChestOffer &&
-                rollButton.gameObject.activeInHierarchy && !pouchPanel.activeSelf && !occupationBackdrop.activeSelf &&
+            bool onMap = boardPanel.activeInHierarchy && !storyRunning && !onBattleStage;
+            edenFog.Show(onMap && !run.SeaOpened, run);
+            if (!onMap)
+            {
+                boardPath?.ShowEdenPlan(false, run.Position, edenPlan, false);
+                if (followingEden && !InMosesQuiz) boardCamera.transform.position = edenCameraHome;
+                followingEden = false;
+                return;
+            }
+            if (run.Explores && !(chapter == BoardChapter.Moses && seaSequence) && !EdenPatrolReady && run.CanRoll && !moving && !MenuIsOpen && !AdvancementOpen && !edenChestOffer &&
+                rollButton.gameObject.activeInHierarchy && !pouchPanel.activeSelf && (occupationBackdrop == null || !occupationBackdrop.activeSelf) &&
                 !boardEffectPrompt.activeSelf && !betweenBoards && trivia == null && !ItemRollInProgress)
                 StartCoroutine(PrepareEdenRoll());
             if (Mouse.current != null && EventSystem.current?.IsPointerOverGameObject() != true)
@@ -301,7 +337,7 @@ namespace InvisibleWars
             foreach(var landmark in edenLandmarks)
                 foreach(var part in landmark.Value)
                     if(part != null) part.forceRenderingOff = !run.EdenSeen.Contains(landmark.Key);
-            prototypeArt.SetTreasureDiscovered(run.EdenSeen.Contains(run.EdenChestSpace));
+            prototypeArt.RefreshExplorationChests(run);
             float halfY = boardCamera.orthographicSize;
             float travelX = Mathf.Max(0,27f-halfY*boardCamera.aspect);
             float travelY = Mathf.Max(0,15.1875f-halfY);

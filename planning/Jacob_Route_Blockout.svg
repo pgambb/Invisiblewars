@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 588" role="img"><title>Jacob route blockout, north at top</title><rect width="960" height="588" fill="#242a24"/>
+<rect x="1" y="15" width="318" height="178" fill="none" stroke="#535949" stroke-dasharray="4 6"/><text x="12" y="36" fill="#e7d8b6" font-family="serif" font-size="18">Ravine watch</text>
+<rect x="321" y="15" width="318" height="178" fill="none" stroke="#535949" stroke-dasharray="4 6"/><text x="332" y="36" fill="#e7d8b6" font-family="serif" font-size="18">Messenger ridge</text>
+<rect x="641" y="15" width="318" height="178" fill="none" stroke="#535949" stroke-dasharray="4 6"/><text x="652" y="36" fill="#e7d8b6" font-family="serif" font-size="18">Drovers' heights</text>
+<rect x="1" y="195" width="318" height="178" fill="none" stroke="#535949" stroke-dasharray="4 6"/><text x="12" y="216" fill="#e7d8b6" font-family="serif" font-size="18">River bluffs</text>
+<rect x="321" y="195" width="318" height="178" fill="none" stroke="#535949" stroke-dasharray="4 6"/><text x="332" y="216" fill="#e7d8b6" font-family="serif" font-size="18">Traveling camp</text>
+<rect x="641" y="195" width="318" height="178" fill="none" stroke="#535949" stroke-dasharray="4 6"/><text x="652" y="216" fill="#e7d8b6" font-family="serif" font-size="18">Gift herds</text>
+<rect x="1" y="375" width="318" height="178" fill="none" stroke="#535949" stroke-dasharray="4 6"/><text x="12" y="396" fill="#e7d8b6" font-family="serif" font-size="18">Chalk descent</text>
+<rect x="321" y="375" width="318" height="178" fill="none" stroke="#535949" stroke-dasharray="4 6"/><text x="332" y="396" fill="#e7d8b6" font-family="serif" font-size="18">Wadi shelf</text>
+<rect x="641" y="375" width="318" height="178" fill="none" stroke="#535949" stroke-dasharray="4 6"/><text x="652" y="396" fill="#e7d8b6" font-family="serif" font-size="18">Two fords</text>
+<path d="M448,288 L512,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M512,288 L576,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M576,288 L640,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M640,288 L704,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M704,288 L768,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M768,288 L832,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M832,288 L896,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M896,288 L896,228" stroke="#bc9862" stroke-width="4"/>
+<path d="M896,228 L896,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M896,168 L832,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M832,168 L768,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M768,168 L704,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M704,168 L640,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M640,168 L576,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M576,168 L512,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M512,168 L448,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M448,168 L384,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M384,168 L384,108" stroke="#bc9862" stroke-width="4"/>
+<path d="M384,108 L320,108" stroke="#bc9862" stroke-width="4"/>
+<path d="M320,108 L256,108" stroke="#bc9862" stroke-width="4"/>
+<path d="M256,108 L192,108" stroke="#bc9862" stroke-width="4"/>
+<path d="M192,108 L128,108" stroke="#bc9862" stroke-width="4"/>
+<path d="M128,108 L64,108" stroke="#bc9862" stroke-width="4"/>
+<path d="M64,108 L64,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M64,168 L128,168" stroke="#bc9862" stroke-width="4"/>
+<path d="M128,168 L128,228" stroke="#bc9862" stroke-width="4"/>
+<path d="M128,228 L128,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M384,168 L384,228" stroke="#bc9862" stroke-width="4"/>
+<path d="M384,228 L384,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M384,288 L384,348" stroke="#bc9862" stroke-width="4"/>
+<path d="M384,348 L448,348" stroke="#bc9862" stroke-width="4"/>
+<path d="M448,348 L512,348" stroke="#bc9862" stroke-width="4"/>
+<path d="M512,348 L576,408" stroke="#bc9862" stroke-width="4"/>
+<path d="M576,408 L640,408" stroke="#bc9862" stroke-width="4"/>
+<path d="M640,408 L704,408" stroke="#bc9862" stroke-width="4"/>
+<path d="M704,408 L768,408" stroke="#bc9862" stroke-width="4"/>
+<path d="M768,408 L832,468" stroke="#bc9862" stroke-width="4"/>
+<path d="M640,408 L576,468" stroke="#bc9862" stroke-width="4"/>
+<path d="M576,468 L448,468" stroke="#bc9862" stroke-width="4"/>
+<path d="M448,468 L320,468" stroke="#bc9862" stroke-width="4"/>
+<path d="M320,468 L256,408" stroke="#bc9862" stroke-width="4"/>
+<path d="M256,408 L192,348" stroke="#bc9862" stroke-width="4"/>
+<path d="M192,348 L128,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M128,288 L64,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M64,288 L64,348" stroke="#bc9862" stroke-width="4"/>
+<path d="M64,348 L64,408" stroke="#bc9862" stroke-width="4"/>
+<path d="M64,408 L64,468" stroke="#bc9862" stroke-width="4"/>
+<path d="M64,468 L128,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M128,528 L192,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M192,528 L256,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M256,528 L320,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M320,528 L384,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M384,528 L448,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M448,528 L512,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M512,528 L576,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M576,528 L640,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M640,528 L704,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M704,528 L768,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M768,528 L832,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M832,528 L896,528" stroke="#bc9862" stroke-width="4"/>
+<path d="M576,168 L640,288" stroke="#bc9862" stroke-width="4"/>
+<path d="M64,348 L192,348" stroke="#bc9862" stroke-width="4"/>
+<path d="M704,168 L768,288" stroke="#bc9862" stroke-width="4"/>
+<circle id="Start" cx="448" cy="288" r="7" fill="#90dba5"><title>Start</title></circle>
+<circle id="CampWatch" cx="512" cy="288" r="4" fill="#c5ad80"><title>CampWatch</title></circle>
+<circle id="CampLantern" cx="576" cy="288" r="4" fill="#c5ad80"><title>CampLantern</title></circle>
+<circle id="TetherLines" cx="640" cy="288" r="4" fill="#c5ad80"><title>TetherLines</title></circle>
+<circle id="GiftDroves" cx="704" cy="288" r="4" fill="#c5ad80"><title>GiftDroves</title></circle>
+<circle id="WorkLane" cx="768" cy="288" r="4" fill="#c5ad80"><title>WorkLane</title></circle>
+<circle id="NightWatch" cx="832" cy="288" r="4" fill="#c5ad80"><title>NightWatch</title></circle>
+<circle id="RopeStacks" cx="896" cy="288" r="4" fill="#c5ad80"><title>RopeStacks</title></circle>
+<circle id="TravelersTent" cx="896" cy="228" r="4" fill="#c5ad80"><title>TravelersTent</title></circle>
+<circle id="TimberRuts" cx="896" cy="168" r="4" fill="#c5ad80"><title>TimberRuts</title></circle>
+<circle id="MessengerPost" cx="832" cy="168" r="4" fill="#c5ad80"><title>MessengerPost</title></circle>
+<circle id="Warrior" cx="768" cy="168" r="4" fill="#c5ad80"><title>Warrior</title></circle>
+<circle id="BurntCart" cx="704" cy="168" r="4" fill="#c5ad80"><title>BurntCart</title></circle>
+<circle id="SplitStone" cx="640" cy="168" r="4" fill="#c5ad80"><title>SplitStone</title></circle>
+<circle id="FirstLie" cx="576" cy="168" r="4" fill="#c5ad80"><title>FirstLie</title></circle>
+<circle id="SawPit" cx="512" cy="168" r="4" fill="#c5ad80"><title>SawPit</title></circle>
+<circle id="TorchRise" cx="448" cy="168" r="4" fill="#c5ad80"><title>TorchRise</title></circle>
+<circle id="Fork" cx="384" cy="168" r="4" fill="#c5ad80"><title>Fork</title></circle>
+<circle id="LowerRoute" cx="384" cy="108" r="4" fill="#c5ad80"><title>LowerRoute</title></circle>
+<circle id="DryCreek" cx="320" cy="108" r="4" fill="#c5ad80"><title>DryCreek</title></circle>
+<circle id="BramblePass" cx="256" cy="108" r="4" fill="#c5ad80"><title>BramblePass</title></circle>
+<circle id="Ravine" cx="192" cy="108" r="4" fill="#c5ad80"><title>Ravine</title></circle>
+<circle id="RavineWatch" cx="128" cy="108" r="4" fill="#c5ad80"><title>RavineWatch</title></circle>
+<circle id="SecondLie" cx="64" cy="108" r="4" fill="#c5ad80"><title>SecondLie</title></circle>
+<circle id="HollowLog" cx="64" cy="168" r="4" fill="#c5ad80"><title>HollowLog</title></circle>
+<circle id="FoxTrail" cx="128" cy="168" r="4" fill="#c5ad80"><title>FoxTrail</title></circle>
+<circle id="RavineEnd" cx="128" cy="228" r="4" fill="#c5ad80"><title>RavineEnd</title></circle>
+<circle id="Rejoin" cx="128" cy="288" r="4" fill="#c5ad80"><title>Rejoin</title></circle>
+<circle id="UpperRoute" cx="384" cy="228" r="4" fill="#c5ad80"><title>UpperRoute</title></circle>
+<circle id="FernBend" cx="384" cy="288" r="4" fill="#c5ad80"><title>FernBend</title></circle>
+<circle id="SheepTrack" cx="384" cy="348" r="4" fill="#c5ad80"><title>SheepTrack</title></circle>
+<circle id="CreekBank" cx="448" cy="348" r="4" fill="#c5ad80"><title>CreekBank</title></circle>
+<circle id="Inn" cx="512" cy="348" r="7" fill="#ebc369"><title>Inn</title></circle>
+<circle id="PineGrove" cx="576" cy="408" r="4" fill="#c5ad80"><title>PineGrove</title></circle>
+<circle id="Reeds" cx="640" cy="408" r="4" fill="#c5ad80"><title>Reeds</title></circle>
+<circle id="CreekBridge" cx="704" cy="408" r="4" fill="#c5ad80"><title>CreekBridge</title></circle>
+<circle id="MoonPool" cx="768" cy="408" r="4" fill="#c5ad80"><title>MoonPool</title></circle>
+<circle id="JabbokBank" cx="832" cy="468" r="7" fill="#8ddbed"><title>JabbokBank</title></circle>
+<circle id="Shallows" cx="576" cy="468" r="4" fill="#c5ad80"><title>Shallows</title></circle>
+<circle id="StreamCache" cx="448" cy="468" r="4" fill="#c5ad80"><title>StreamCache</title></circle>
+<circle id="StoneCistern" cx="320" cy="468" r="4" fill="#c5ad80"><title>StoneCistern</title></circle>
+<circle id="BrokenCrossing" cx="256" cy="408" r="4" fill="#c5ad80"><title>BrokenCrossing</title></circle>
+<circle id="RiverFord" cx="192" cy="348" r="4" fill="#c5ad80"><title>RiverFord</title></circle>
+<circle id="DeerTrail" cx="64" cy="288" r="4" fill="#c5ad80"><title>DeerTrail</title></circle>
+<circle id="GoatTrack" cx="64" cy="348" r="4" fill="#c5ad80"><title>GoatTrack</title></circle>
+<circle id="HighTrail" cx="64" cy="408" r="4" fill="#c5ad80"><title>HighTrail</title></circle>
+<circle id="MossRock" cx="64" cy="468" r="4" fill="#c5ad80"><title>MossRock</title></circle>
+<circle id="SupportBeams" cx="128" cy="528" r="4" fill="#c5ad80"><title>SupportBeams</title></circle>
+<circle id="LimestoneGate" cx="192" cy="528" r="4" fill="#c5ad80"><title>LimestoneGate</title></circle>
+<circle id="WadiShelf" cx="256" cy="528" r="4" fill="#c5ad80"><title>WadiShelf</title></circle>
+<circle id="RidgePath" cx="320" cy="528" r="4" fill="#c5ad80"><title>RidgePath</title></circle>
+<circle id="StandingStone" cx="384" cy="528" r="4" fill="#c5ad80"><title>StandingStone</title></circle>
+<circle id="FallenLintel" cx="448" cy="528" r="4" fill="#c5ad80"><title>FallenLintel</title></circle>
+<circle id="FalseStandard" cx="512" cy="528" r="4" fill="#c5ad80"><title>FalseStandard</title></circle>
+<circle id="BasinRim" cx="576" cy="528" r="4" fill="#c5ad80"><title>BasinRim</title></circle>
+<circle id="PitchCover" cx="640" cy="528" r="4" fill="#c5ad80"><title>PitchCover</title></circle>
+<circle id="ToolShed" cx="704" cy="528" r="4" fill="#c5ad80"><title>ToolShed</title></circle>
+<circle id="Treasure" cx="768" cy="528" r="4" fill="#c5ad80"><title>Treasure</title></circle>
+<circle id="FordGuard" cx="832" cy="528" r="4" fill="#c5ad80"><title>FordGuard</title></circle>
+<circle id="Boss" cx="896" cy="528" r="7" fill="#ed8276"><title>Boss</title></circle>
+<text x="448" y="277" text-anchor="middle" font-family="sans-serif" font-size="14" fill="white">Start</text>
+<text x="896" y="517" text-anchor="middle" font-family="sans-serif" font-size="14" fill="white">Ambush ford</text>
+<text x="832" y="457" text-anchor="middle" font-family="sans-serif" font-size="14" fill="white">Jabbok</text>
+<text x="512" y="337" text-anchor="middle" font-family="sans-serif" font-size="14" fill="white">Night camp</text>
+</svg>

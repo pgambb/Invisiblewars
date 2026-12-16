@@ -243,6 +243,7 @@ namespace InvisibleWars
                 })
                     encounters.Add(Make(space, enemy));
 
+                AddPatrol(BoardSpace.FernBend, BoardSpace.BramblePass);
                 AddPatrol(BoardSpace.WorkLane, BoardSpace.RopeStacks);
                 AddPatrol(BoardSpace.Shallows, BoardSpace.Reeds);
                 AddPatrol(BoardSpace.FoxTrail, BoardSpace.RavineEnd);
@@ -294,7 +295,7 @@ namespace InvisibleWars
             return roll < low ? 1 : roll < middle ? 2 : roll < high ? 3 : 4;
         }
 
-        private IReadOnlyList<BoardSpace> NightRoads(BoardSpace space) => chapter == BoardChapter.Genesis ? BoardRun.EdenRoads[(int)space] : BoardRun.Exits(space, chapter);
+        private IReadOnlyList<BoardSpace> NightRoads(BoardSpace space) => BoardRun.UsesExploration(chapter) ? BoardRun.Roads(chapter)[(int)space] : BoardRun.Exits(space, chapter);
 
         internal BoardEncounter NightThief { get; private set; }
         internal BoardEncounter NightShadow { get; private set; }
@@ -304,7 +305,7 @@ namespace InvisibleWars
             if (nightWatch == night) return;
             nightWatch = night;
             NightThief = NightShadow = null;
-            if (!night || chapter is not (BoardChapter.Genesis or BoardChapter.Noah)) return;
+            if (!night || !BoardRun.UsesExploration(chapter)) return;
             var ahead = new Dictionary<BoardSpace,int> { [hero] = 0 };
             var frontier = new Queue<BoardSpace>();
             frontier.Enqueue(hero);
@@ -326,7 +327,7 @@ namespace InvisibleWars
 
         internal readonly Dictionary<BoardEncounter,List<BoardSpace>> EdenMoves = new();
 
-        internal void WanderEden(BoardSpace hero, BoardSpace chest, BoardSpace? altar, bool night)
+        internal void WanderEden(BoardSpace hero, IReadOnlyList<BoardSpace> chests, BoardSpace? altar, bool night)
         {
             var eligible = encounters.Where(e => !e.Defeated && !e.IsPatrol && e.Space != hero &&
                 e.Origin != BoardSpace.Warrior && e != NightShadow && e != NightThief && e != IdolBearer)
@@ -337,7 +338,7 @@ namespace InvisibleWars
                 int distance = random.Next(1,5);
                 for (int step = 0; step < distance; step++)
                 {
-                    var choices = BoardRun.EdenRoads[(int)enemy.Space].Where(n => n != hero && n != chest && n != altar &&
+                    var choices = BoardRun.Roads(chapter)[(int)enemy.Space].Where(n => n != hero && !chests.Contains(n) && n != altar &&
                         n is not (BoardSpace.Boss or BoardSpace.Start or BoardSpace.Inn) && !traps.Contains(n) && At(n) == null).ToList();
                     if (choices.Count == 0) break;
                     if (choices.Count > 1 && previous.HasValue) choices.Remove(previous.Value);
@@ -392,8 +393,8 @@ namespace InvisibleWars
             }
             // One search roll per patrol phase keeps large patrol groups from multiplying the bonus.
             bool seekAltar = altar.HasValue && available.Contains(altar.Value) && random.Next(100) < AltarSearchChance;
-            var heroDistances = chapter == BoardChapter.Genesis ? BoardRun.EdenDistances(hero) : null;
-            var altarDistances = heroDistances != null && seekAltar ? BoardRun.EdenDistances(altar.Value) : null;
+            var heroDistances = BoardRun.UsesExploration(chapter) ? BoardRun.EdenDistances(hero, chapter) : null;
+            var altarDistances = heroDistances != null && seekAltar ? BoardRun.EdenDistances(altar.Value, chapter) : null;
             foreach (var encounter in encounters)
             {
                 if (!encounter.IsPatrol || encounter.Defeated || encounter == IdolBearer)
@@ -404,8 +405,8 @@ namespace InvisibleWars
                 BoardSpace target;
                 if (heroDistances != null)
                 {
-                    var roads = BoardRun.EdenRoads[(int)encounter.Space].Where(n => available.Contains(n) ||
-                        (At(n) != null && n != hero && BoardRun.EdenRoads[(int)n].Any(available.Contains))).ToList();
+                    var roads = BoardRun.Roads(chapter)[(int)encounter.Space].Where(n => available.Contains(n) ||
+                        (At(n) != null && n != hero && BoardRun.Roads(chapter)[(int)n].Any(available.Contains))).ToList();
                     if (roads.Count == 0) continue;
                     var distances = heroDistances[(int)encounter.Space] <= 3 ? heroDistances : seekAltar ? altarDistances : null;
                     if (distances != null)
@@ -420,7 +421,7 @@ namespace InvisibleWars
                     var path = new List<BoardSpace> { target };
                     if (!available.Contains(target))
                     {
-                        var exits = BoardRun.EdenRoads[(int)target].Where(available.Contains).ToArray();
+                        var exits = BoardRun.Roads(chapter)[(int)target].Where(available.Contains).ToArray();
                         target = exits[random.Next(exits.Length)];
                         path.Add(target);
                     }

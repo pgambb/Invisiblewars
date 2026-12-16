@@ -12,15 +12,18 @@ namespace InvisibleWars
         private readonly byte[] clear = new byte[Width * Height];
         private readonly Color32[] pixels = new Color32[Width * Height];
         private readonly Color32[] clouds = new Color32[Width * Height];
+        private byte[] worksite;
         private Transform[] stops;
+        private BoardSpace[][] roads;
         private Texture2D texture;
         private Sprite sprite;
         private SpriteRenderer layer;
         private BoardRun lastRun;
         private int seenCount = -1;
 
-        internal void Initialize(Transform[] spaces)
+        internal void Initialize(Transform[] spaces, BoardChapter chapter)
         {
+            roads = BoardRun.Roads(chapter);
             stops = spaces;
             layer = gameObject.AddComponent<SpriteRenderer>();
             layer.sortingOrder = 20;
@@ -29,9 +32,16 @@ namespace InvisibleWars
             sprite = Sprite.Create(texture, new Rect(0, 0, Width, Height), Vector2.one * .5f,
                 PixelsPerUnit, 0, SpriteMeshType.FullRect);
             layer.sprite = sprite;
+            if (chapter == BoardChapter.Noah) worksite = new byte[Width * Height];
             for (int y = 0; y < Height; y++)
                 for (int x = 0; x < Width; x++)
                 {
+                    if (worksite != null)
+                    {
+                        float east = Mathf.InverseLerp(8f, 13f, (x - Width * .5f) / PixelsPerUnit);
+                        float north = Mathf.InverseLerp(5f, 9f, (y - Height * .5f) / PixelsPerUnit);
+                        worksite[y * Width + x] = (byte)Mathf.RoundToInt(255 * Mathf.SmoothStep(0, 1, east * north));
+                    }
                     float noise = .55f * Mathf.PerlinNoise(x * .019f + 9, y * .019f)
                         + .31f * Mathf.PerlinNoise(x * .064f, y * .064f + 4)
                         + .14f * Mathf.PerlinNoise(x * .16f, y * .16f);
@@ -39,8 +49,10 @@ namespace InvisibleWars
                     clouds[y * Width + x] = Color.Lerp(new Color(.31f,.37f,.46f,.54f),
                         new Color(.92f,.94f,.95f,.94f), light);
                 }
-            for (int i = 0; i < BoardRun.EdenRoads.Length; i++)
-                foreach (var next in BoardRun.EdenRoads[i])
+            if (chapter == BoardChapter.Noah)
+                Stroke(road, (int)BoardSpace.Boss, (int)BoardSpace.StandingStone, 12f);
+            for (int i = 0; i < roads.Length; i++)
+                foreach (var next in roads[i])
                     if ((int)next > i) Stroke(road, i, (int)next, 3.7f);
         }
 
@@ -53,15 +65,17 @@ namespace InvisibleWars
             System.Array.Clear(clear, 0, clear.Length);
             foreach (var stop in run.EdenSeen)
             {
-                Stroke(clear, (int)stop, (int)stop, 3.9f);
-                foreach (var next in BoardRun.EdenRoads[(int)stop])
+                Stroke(clear, (int)stop, (int)stop, run.Chapter == BoardChapter.Noah && stop == BoardSpace.Boss ? 14f : 3.9f);
+                foreach (var next in roads[(int)stop])
                     if ((int)next > (int)stop && run.EdenSeen.Contains(next))
                         Stroke(clear, (int)stop, (int)next, 3.9f);
             }
+            bool hideWorksite = worksite != null && !run.EdenSeen.Contains(BoardSpace.Boss);
             for (int i = 0; i < pixels.Length; i++)
             {
                 pixels[i] = clouds[i];
                 pixels[i].a = (byte)(clouds[i].a * road[i] * (255 - clear[i]) / 65025);
+                if (hideWorksite && worksite[i] > pixels[i].a) pixels[i].a = worksite[i];
             }
             texture.SetPixels32(pixels);
             texture.Apply(false);

@@ -35,7 +35,7 @@ namespace InvisibleWars
         private void UpdateNightLight()
         {
             int phase = run.LightPhase;
-            if (chapter == BoardChapter.Genesis && phase != displayedPhase)
+            if (BoardRun.UsesExploration(chapter) && phase != displayedPhase)
             {
                 run.Encounters.SetNightWatch(run.AtNight, run.Position);
                 boardActors.ShowNightWatch(run.Encounters);
@@ -47,8 +47,8 @@ namespace InvisibleWars
                     3 => new Color(.96f,.85f,.79f), _ => Color.white };
                 nightTerrain.color = reduceStoryMotion ? tint : Color.Lerp(nightTerrain.color, tint, 1f - Mathf.Exp(-3f * Time.deltaTime));
             }
-            livingBoard?.SetDay(run.CompletedMoves);
-            if ((phase != displayedPhase || chapter == BoardChapter.Genesis) && boardFear != null)
+            livingBoard?.SetDay(chapter == BoardChapter.Noah ? run.EdenMinutes / 60 % 24 : run.CompletedMoves);
+            if ((phase != displayedPhase || BoardRun.UsesExploration(chapter)) && boardFear != null)
             {
                 displayedPhase = phase;
                 boardFear.text = $"{run.BoardTime}  |  World Fear {run.Fear}";
@@ -57,7 +57,7 @@ namespace InvisibleWars
 
         private bool BeginNightTheft(BoardSpace space)
         {
-            if (chapter is not (BoardChapter.Genesis or BoardChapter.Noah) || !run.AtNight || stolenItem.HasValue ||
+            if (!BoardRun.UsesExploration(chapter) || !run.AtNight || stolenItem.HasValue ||
                 theftNight == run.NightNumber || space == BoardSpace.Boss) return false;
             var thief = run.Encounters.NightThief;
             if (thief == null || thief.Defeated || thief != run.Encounters.At(space) || thief == run.Idol?.Bearer) return false;
@@ -180,11 +180,11 @@ namespace InvisibleWars
             for (int step=0; run.AtNight && step<roll && recoverySpace!=BoardSpace.Boss; step++)
             {
                 var exits = BoardRun.Exits(recoverySpace, chapter);
-                if (chapter != BoardChapter.Genesis && exits.Count == 0) break;
-                if (chapter == BoardChapter.Genesis)
+                if (!BoardRun.UsesExploration(chapter) && exits.Count == 0) break;
+                if (BoardRun.UsesExploration(chapter))
                 {
-                    var distance = BoardRun.EdenDistances(BoardSpace.Boss);
-                    recoverySpace = BoardRun.EdenRoads[(int)recoverySpace].OrderBy(next => distance[(int)next]).First();
+                    var distance = BoardRun.EdenDistances(BoardSpace.Boss, chapter);
+                    recoverySpace = BoardRun.Roads(chapter)[(int)recoverySpace].OrderBy(next => distance[(int)next]).First();
                 }
                 else recoverySpace = exits[Random.Range(0,exits.Count)];
                 yield return boardActors.RunThiefTo(body, spaces[(int)recoverySpace].position, false, reduceStoryMotion);

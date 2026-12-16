@@ -271,7 +271,7 @@ namespace InvisibleWars
                 foreach(var part in art) if(part != null) part.forceRenderingOff = !visible;
             }
             bool bossHidden = !run.EdenSeen.Contains(BoardSpace.Boss);
-            bossMarker.forceRenderingOff = bossHidden;
+            if (bossMarker) bossMarker.forceRenderingOff = bossHidden;
             if (groveMarker) groveMarker.forceRenderingOff = bossHidden;
             if (idolDestination && run.Idol?.NextSpace is BoardSpace next)
                 idolDestination.forceRenderingOff = !run.EdenInSight.Contains(next);

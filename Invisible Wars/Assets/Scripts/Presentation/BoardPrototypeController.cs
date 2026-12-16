@@ -230,7 +230,7 @@ namespace InvisibleWars
             if (chapter == BoardChapter.Noah) occupation = trialHero;
 #endif
             CreateControls();
-            if (chapter == BoardChapter.Genesis) InitializeEdenMap();
+            if (BoardRun.UsesExploration(chapter)) InitializeEdenMap();
             boardPath = GetComponent<BoardPathTiles>() ?? gameObject.AddComponent<BoardPathTiles>();
             boardPath.Initialize(spaces, chapter);
             boardActors = gameObject.AddComponent<BoardActors>();
@@ -350,7 +350,7 @@ namespace InvisibleWars
                 note += $"With +{bonus}, move {result} spaces. ";
             yield return prototypeArt.RollDice(first, second, reduceStoryMotion, () => message.text = note.TrimEnd(),
                 heldSeconds);
-            if (chapter != BoardChapter.Genesis) yield return PresentPatrolMove();
+            if (!BoardRun.UsesExploration(chapter)) yield return PresentPatrolMove();
             if (run.BearerAtHero)
             {
                 run.FinishMovement();
@@ -358,7 +358,7 @@ namespace InvisibleWars
                 StartBattle(run.Idol.Bearer);
                 yield break;
             }
-            if (chapter == BoardChapter.Genesis && run.Encounters.At(run.Position) is BoardEncounter interceptor)
+            if (BoardRun.UsesExploration(chapter) && run.Encounters.At(run.Position) is BoardEncounter interceptor)
             {
                 run.FinishMovement();
                 moving = false;
@@ -403,7 +403,7 @@ namespace InvisibleWars
             if (boardPath == null || moving || run == null || edenChestOffer)
                 return;
             bool choosing = run.NeedsRoute && boardPanel.activeInHierarchy && !MenuIsOpen && !AdvancementOpen;
-            if (chapter == BoardChapter.Genesis)
+            if (BoardRun.UsesExploration(chapter))
             {
                 UpdateEdenPlanner(choosing && !storyRunning && !onBattleStage && !pouchPanel.activeSelf && trivia == null);
                 return;
@@ -455,22 +455,23 @@ namespace InvisibleWars
                     routeIndex++;
                 }
                 bool passing = route != null && routeIndex < route.Length;
-                if (!run.TryStep(out BoardSpace destination, mosesArmed, chapter == BoardChapter.Genesis)) break;
+                if (!run.TryStep(out BoardSpace destination, mosesArmed, run.Explores)) break;
                 declinedEdenChest = false;
                 SyncAltar();
                 yield return boardActors.MoveHero(spaces[(int)destination].position);
-                if (chapter == BoardChapter.Genesis)
+                if (run.Explores)
                 {
                     run.AdvanceEdenTime(60);
                     run.RevealEdenArrival();
                     var occupant = run.Encounters.At(destination);
-                    if (occupant?.IsPatrol != true && destination != BoardSpace.Boss)
+                    if (occupant?.IsPatrol != true && destination != BoardSpace.Boss && !(chapter == BoardChapter.Moses && ExodusRoute.Protected(destination)))
                     {
                         if (firstEdenTravelHour)
                         {
                             run.Encounters.EdenMoves.Clear();
+                            run.Encounters.ChariotMoves.Clear();
                             if (run.EdenMinutes / 60 % 2 == 0)
-                                run.Encounters.WanderEden(destination, run.EdenChestSpace, run.AltarStages > 0 ? run.AltarSpace : (BoardSpace?)null, run.AtNight);
+                                run.Encounters.WanderEden(destination, run.ChestSpaces, run.AltarStages > 0 ? run.AltarSpace : (BoardSpace?)null, run.AtNight);
                         }
                         else run.MoveEdenHour(false);
                         yield return PresentPatrolMove();
@@ -514,7 +515,7 @@ namespace InvisibleWars
                         run.FinishMovement();
                     }
                 }
-                bool ambushed = chapter != BoardChapter.Genesis && boardEffects.Bane == BoardBane.Fear && encounter != null &&
+                bool ambushed = !BoardRun.UsesExploration(chapter) && boardEffects.Bane == BoardBane.Fear && encounter != null &&
                     run.RemainingSteps > 0 && Random.Range(0, 100) < 20;
                 if (ambushed)
                 {
@@ -535,7 +536,7 @@ namespace InvisibleWars
                     StartBattle(encounter);
                     yield break;
                 }
-                if (chapter == BoardChapter.Genesis && destination == BoardSpace.Inn && encounter == null)
+                if (BoardRun.UsesExploration(chapter) && destination == BoardSpace.Inn && encounter == null)
                 {
                     moving = false;
                     edenPausedRoute = passing ? route.Skip(routeIndex).ToArray() : null;
@@ -557,7 +558,7 @@ namespace InvisibleWars
                 mosesArmed = hornMoving = jawboneArmed = false;
                 FinishMosesMove();
             }
-            if (chapter == BoardChapter.Genesis && run.NeedsRoute)
+            if (BoardRun.UsesExploration(chapter) && run.NeedsRoute)
             {
                 message.text = $"{rollMessage}Plan a route, then press Proceed. Moves left: {run.RemainingSteps}.";
                 UpdateControls();
@@ -571,7 +572,7 @@ namespace InvisibleWars
             }
             else
             {
-                message.text = rollMessage + (run.IsJunction && chapter != BoardChapter.Genesis ? "At a fork. Roll again to choose a route." : "Roll the die to continue.");
+                message.text = rollMessage + (run.IsJunction && !BoardRun.UsesExploration(chapter) ? "At a fork. Roll again to choose a route." : "Roll the die to continue.");
             }
 
             UpdateControls();
@@ -593,7 +594,7 @@ namespace InvisibleWars
                 StartCoroutine(ResolveDeception());
                 return true;
             }
-            if (chapter == BoardChapter.Genesis && run.Position == BoardSpace.Inn)
+            if (BoardRun.UsesExploration(chapter) && run.Position == BoardSpace.Inn)
             {
                 PromptEdenInn();
                 return true;
@@ -608,7 +609,7 @@ namespace InvisibleWars
                 PromptEdenChest();
                 return true;
             }
-            if (chapter != BoardChapter.Genesis && run.TryClaimCache())
+            if (!BoardRun.UsesExploration(chapter) && run.TryClaimCache())
             {
                 bool streamCache = run.Position == BoardSpace.StreamCache;
                 if (!streamCache)
@@ -644,10 +645,10 @@ namespace InvisibleWars
             edenPreparedRoll = -1;
             edenPausedRoute = null;
             declinedEdenChest = false;
-            edenChestOffer = false;
+            edenChestOffer = chestTrapReward = false;
             edenZoom = EdenZoomLevels.Length-1;
             run = new BoardRun(encounterSeed, chapter, chapterEntry?.Score ?? 0,
-                chapter == BoardChapter.Genesis ? (int?)Random.Range(0, int.MaxValue) : null);
+                BoardRun.UsesExploration(chapter) ? (int?)Random.Range(0, int.MaxValue) : null);
             prayer ??= chapterEntry?.Prayer ?? new PrayerProgress();
             attemptFaith = 0;
             RestoreJosephDialogue();
@@ -688,7 +689,7 @@ namespace InvisibleWars
             if (chapter == BoardChapter.Noah) PrepareEquipmentTrial();
 #endif
             prototypeArt.ResetBoard();
-            if (chapter == BoardChapter.Genesis) prototypeArt.PlaceTreasure(spaces[(int)run.EdenChestSpace]);
+            if (BoardRun.UsesExploration(chapter)) prototypeArt.PlaceExplorationChests(run,spaces);
             edenPaidStay = false;
             hero.position = spaces[(int)BoardSpace.Start].position;
             boardActors.Reset(run.Encounters);
@@ -736,7 +737,7 @@ namespace InvisibleWars
                 boardPouchButton.gameObject.SetActive(!moving && run.CanRoll);
             rollButton.gameObject.SetActive(!run.NeedsRoute);
             rollButton.interactable = !moving && run.CanRoll && EdenPatrolReady;
-            bool showDirections = chapter != BoardChapter.Genesis && !moving && run.NeedsRoute;
+            bool showDirections = !BoardRun.UsesExploration(chapter) && !moving && run.NeedsRoute;
             upperButton.gameObject.SetActive(showDirections);
             lowerButton.gameObject.SetActive(showDirections);
             if (run.NeedsRoute && chapter == BoardChapter.Noah)
@@ -1788,6 +1789,12 @@ namespace InvisibleWars
 
         private void ResumeBoard(string result)
         {
+            if (chestTrapReward)
+            {
+                chestTrapReward = false;
+                AwardExplorationChest(result);
+                return;
+            }
             boardPanel.SetActive(true);
             if (run.RemainingSteps > 0)
             {
@@ -2006,7 +2013,7 @@ namespace InvisibleWars
 
         private void StartBattle(BoardEncounter encounter)
         {
-            if (chapter == BoardChapter.Genesis && encounter != null && encounter == run.Encounters.NightThief && pendingThief == null && BeginNightTheft(run.Position)) return;
+            if (BoardRun.UsesExploration(chapter) && encounter != null && encounter == run.Encounters.NightThief && pendingThief == null && BeginNightTheft(run.Position)) return;
             bool foundDuringRest = restInterception;
             restInterception = false;
             if (questions.Length == 0 && archiveDeck.Count + boardFallbackDeck.Count == 0)

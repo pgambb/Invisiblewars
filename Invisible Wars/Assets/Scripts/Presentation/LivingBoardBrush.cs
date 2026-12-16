@@ -51,7 +51,10 @@ namespace InvisibleWars
                 {
                     float angle = (i * 2.4f + k * .524f);
                     var spot = origin + new Vector2(Mathf.Cos(angle),Mathf.Sin(angle)) * 1.17f;
-                    if (Mathf.Abs(spot.x)>7.8f || spot.y < -3.2f || spot.y > (chapter == BoardChapter.Jacob ? .12f : .48f) ||
+                    bool outside = BoardRun.UsesExploration(chapter)
+                        ? Mathf.Abs(spot.x) > 26f || Mathf.Abs(spot.y) > 14f
+                        : Mathf.Abs(spot.x) > 7.8f || spot.y < -3.2f || spot.y > .48f;
+                    if (outside ||
                         bushes.Exists(p => Vector2.Distance(p,spot)<1.82f) || RouteClearance(spot)<.88f) continue;
                     bushes.Add(spot);
                     var leaves = Add("Wayside bush " + bushes.Count,25,spot,.71f + .045f*(i%4));

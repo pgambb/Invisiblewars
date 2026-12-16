@@ -137,7 +137,7 @@ namespace InvisibleWars
                     from = next;
                 }
                 if (canExtend && from != BoardSpace.Boss)
-                    foreach (var next in BoardRun.EdenRoads[(int)from])
+                    foreach (var next in BoardRun.Roads(chapter)[(int)from])
                         if (seen != null && seen.Contains(next)) DrawPlanLeg(from, next, false);
             }
             for (int i = usedPlanMarkers; i < planMarkers.Count; i++)
@@ -193,7 +193,7 @@ namespace InvisibleWars
                 BoardSpace from = position, to = branches[i];
                 if (to != BoardSpace.Boss)
                     tiles[(int)to].sprite = styles[focused ? 3 : 2];
-                if (chapter == BoardChapter.Genesis)
+                if (BoardRun.UsesExploration(chapter))
                 {
                     if (trails.TryGetValue((from,to),out var forward)) forward.color = focused ? Color.yellow : stone;
                     if (trails.TryGetValue((to,from),out var reverse)) reverse.color = focused ? Color.yellow : stone;
@@ -248,7 +248,7 @@ namespace InvisibleWars
         private SpriteRenderer AddTrail(string label, Vector2 start, Vector2 end, float width, Color color, int order)
         {
             var sprite = AddSprite(label, strip, (start + end) * .5f, order);
-            if (chapter == BoardChapter.Genesis && label.StartsWith("Ford ", System.StringComparison.Ordinal))
+            if (BoardRun.UsesExploration(chapter) && label.StartsWith("Ford ", System.StringComparison.Ordinal))
                 edenFord.Add(sprite);
             Vector2 delta = end - start;
             sprite.transform.localScale = new Vector3(delta.magnitude, width, 1f);

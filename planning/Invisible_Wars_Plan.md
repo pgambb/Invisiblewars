@@ -190,6 +190,14 @@ Not included in the initial release:
 
 ## 5. Board exploration
 
+### Campaign map expansion standard
+
+Expand each campaign board in turn into a 3×3 grid of nine connected, illustrated regions. Each region carries roughly an original board’s worth of landscape at the established scale. Preserve each chapter’s landmark proportions and paint adjoining terrain with aligned roads and waterways. Give players multiple traversable routes, patrol circuits, treasure sites, trapped chests and optional dead ends. Cloud fog reveals roads and encounters through committed travel. The player discovers the route to the boss.
+
+Choose the entrance and destination individually for each chapter. The nine regions define the extent of the artwork. Travel follows roads, fords, passes and other connections that the player can see in that artwork. Two neighboring regions can be hours apart by road. A hero could start in the center, see a destination one region west across a gorge, and circle the valley to reach the only crossing. A descent into a crater could follow a spiral. Sketch the terrain and trace the playable route before assigning hexes. Use the chapter�s Scripture to choose the setting, and identify invented geography in its design notes.
+
+Noah is the next conversion. Start in the southwest settlements and lead outward through towns and countryside to the family’s ark in the northeast. The active layout and acceptance tests are in the [Noah Valley exploration plan](Noah_Valley_Exploration.md).
+
 ### Established rules
 
 - Each board represents a biblical period or event.

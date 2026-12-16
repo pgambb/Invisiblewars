@@ -67,14 +67,20 @@ namespace InvisibleWars
             }
             if (water == null)
             {
-                water = LandscapeBrush(0);
-                sand = LandscapeBrush(1);
+                var wallArt = Resources.Load<Texture2D>("MosesRegions/SeaWall");
+                water = Sprite.Create(wallArt, new Rect(0, 0, wallArt.width, wallArt.height),
+                    Vector2.one * .5f, wallArt.width, 0, SpriteMeshType.FullRect);
+                owned.Add(water);
+                var bedArt = Resources.Load<Texture2D>("MosesRegions/SeaFloor");
+                sand = Sprite.Create(bedArt, new Rect(0, 0, bedArt.width, bedArt.height),
+                    Vector2.one * .5f, bedArt.width, 0, SpriteMeshType.FullRect);
+                owned.Add(sand);
                 smoke = LandscapeBrush(2);
             }
             float angle = Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg;
             Vector3 middle = (far + shore) / 2;
             float length = Vector3.Distance(shore, far);
-            bed = Shape("Seabed", middle, new Vector2(length * 1.08f, 1), new Color(.66f,.54f,.37f), -3);
+            bed = Shape("Seabed", middle, new Vector2(length * 1.08f, 1), new Color(.84f,.77f,.65f), -3);
             bed.sprite = sand;
             bed.transform.localScale += Vector3.up*3;
             bed.transform.rotation = Quaternion.Euler(0,0,angle);
@@ -83,7 +89,7 @@ namespace InvisibleWars
                 var wave = Shape("Sea swell", middle, new Vector2(length * 1.04f, 3.4f),
                     Color.white,-2);
                 wave.sprite = water;
-                wave.flipY = i == 1;
+                wave.flipX = i == 1;
                 wave.transform.rotation = bed.transform.rotation;
                 waves.Add(wave);
             }
@@ -211,15 +217,20 @@ namespace InvisibleWars
         private void SetWaves()
         {
             bed.enabled = opening > .001f;
-            bed.transform.localScale = new Vector3(bed.transform.localScale.x, 6.1f*opening, 1);
+            float reach = Mathf.SmoothStep(0f, 1f, opening);
+            float length = Vector3.Distance(shore, far) * reach;
+            var center = Vector3.Lerp(shore, far, reach * .5f);
+            bed.transform.position = center;
+            bed.transform.localScale = new Vector3(length * 1.045f, 4.5f * Mathf.Sqrt(reach) / sand.bounds.size.y, 1);
             for (int i=0;i<waves.Count;i++)
             {
                 waves[i].enabled = opening > .001f;
-                var tint = Color.white;
+                var tint = i == 0 ? new Color(.54f,.72f,.84f) : new Color(.37f,.54f,.70f);
                 tint.a = Mathf.SmoothStep(0,1,opening*3);
                 waves[i].color = tint;
                 float drift = reduced() ? 0 : .026f*Mathf.Sin(Time.time*1.4f+i);
-                waves[i].transform.position = bed.transform.position + normal*((i%2==0?1:-1)*(.1f+opening*.59f)+drift);
+                waves[i].transform.localScale = new Vector3(length, (2.3f * Mathf.Sqrt(reach)) / water.bounds.size.y, 1);
+                waves[i].transform.position = center + normal*((i%2==0?1:-1)*(.1f+Mathf.Sqrt(reach)*2.05f)+drift);
             }
         }
         internal IEnumerator Shore()

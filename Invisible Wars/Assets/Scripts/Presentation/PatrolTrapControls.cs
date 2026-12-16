@@ -121,7 +121,7 @@ namespace InvisibleWars
             }
             boardPanel.SetActive(false);
             trapPanel.gameObject.SetActive(true);
-            trapNotice.text = (detected ? "You spotted the trap and weakened it." : "You stepped on a trap.") +
+            trapNotice.text = (chestTrapReward ? "A trap springs inside the chest!" : detected ? "You spotted the trap and weakened it." : "You stepped on a trap.") +
                 $"\nAnswer a {DifficultyName(trapQuestion.Difficulty)} question in {TrapQuestionSeconds} seconds to escape.";
             trapContinue.gameObject.SetActive(true);
             trapProtect.gameObject.SetActive(false);

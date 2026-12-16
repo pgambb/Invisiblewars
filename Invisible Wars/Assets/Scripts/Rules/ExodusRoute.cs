@@ -16,6 +16,11 @@ namespace InvisibleWars
         internal static readonly BoardSpace[] Loop = new[] { BoardSpace.Fork }.Concat(Ridge)
             .Append(BoardSpace.Rejoin).Concat(Reeds.Reverse()).ToArray();
 
+        internal static readonly (BoardSpace Junction, BoardSpace Spur)[] Spurs = {
+            (BoardSpace.FernBend, BoardSpace.JabbokBank), (BoardSpace.FoxTrail, BoardSpace.CampLantern),
+            (BoardSpace.TravelersTent, BoardSpace.GiftDroves)
+        };
+
         internal static bool TrialStop(BoardSpace space) => Array.IndexOf(Finale, space) is >= 6 and < 12;
         internal static bool BeyondShore(BoardSpace space) => BoardSpace.Boss == space || TrialStop(space);
         internal static bool Protected(BoardSpace space) => space == LastCamp || space == Shore || BeyondShore(space);
@@ -38,6 +43,11 @@ namespace InvisibleWars
 
         internal static IEnumerable<BoardSpace> RoadNeighbors(BoardSpace space)
         {
+            foreach (var (junction, spur) in Spurs)
+            {
+                if (space == junction) yield return spur;
+                if (space == spur) yield return junction;
+            }
             foreach (var road in Roads)
                 for (int i = 0; i < road.Length; i++)
                     if (road[i] == space)

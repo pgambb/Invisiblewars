@@ -195,6 +195,36 @@ namespace InvisibleWars
             chest.transform.position = space.position + Vector3.back * .02f;
         }
 
+        private readonly System.Collections.Generic.Dictionary<BoardSpace, MeshRenderer> extraChests = new();
+
+        internal void PlaceExplorationChests(BoardRun run, Transform[] spaces)
+        {
+            foreach (var old in extraChests.Values) Destroy(old.gameObject);
+            extraChests.Clear();
+            PlaceTreasure(spaces[(int)run.EdenChestSpace]);
+            foreach (var site in run.ChestSpaces)
+            {
+                if (site == run.EdenChestSpace) continue;
+                var marker = Instantiate(chest, spaces[(int)site]);
+                marker.transform.localPosition = chest.transform.localPosition;
+                SetTileTexture(marker, chestFrames[0]);
+                extraChests.Add(site, marker);
+            }
+        }
+
+        internal void RefreshExplorationChests(BoardRun run)
+        {
+            SetTreasureDiscovered(run.EdenSeen.Contains(run.EdenChestSpace));
+            foreach (var entry in extraChests)
+                entry.Value.forceRenderingOff = !run.EdenSeen.Contains(entry.Key);
+        }
+
+        internal void OpenExplorationChest(BoardSpace site)
+        {
+            if (extraChests.TryGetValue(site,out var marker)) SetTileTexture(marker,chestFrames[chestFrames.Length-1]);
+            else OpenTreasure();
+        }
+
         public void SetTreasureDiscovered(bool discovered)
         {
             if (chest != null) chest.forceRenderingOff = !discovered;
