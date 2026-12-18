@@ -247,6 +247,7 @@ namespace InvisibleWars
                 "Moses\n<b>Tell It to Jesus Alone</b>\nMusic by Edmund S. Lorenz\n\n" +
                 "Wilderness Pursuit\n<b>On Jordan's Stormy Banks I Stand</b>\n" +
                 "Promised Land tune, McIntosh setting\n\n" +
+                "The Answering Bell · The Answering Bell / The Borrowed Key · Room at the Table — original instrumental scores\n" +
                 "What the Earth Could Not Keep · Abide with Me (EVENTIDE) — William H. Monk, words by Henry Francis Lyte, instrumental arrangement\n" +
                 "The Long Road to Beginnings · Be Thou My Vision (SLANE) — traditional Irish melody, instrumental arrangement\n\n" +
                 "Bread for the Road · God of Our Fathers (NATIONAL HYMN) — George W. Warren, instrumental arrangement\n\n" +

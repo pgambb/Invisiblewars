@@ -10,8 +10,7 @@ namespace InvisibleWars
         private const float CombatVolume = 0.28f;
         private const float CrossfadeSeconds = 0.6f;
         private const float OutcomeVolume = 0.44f;
-        private const int HymnPlayLimit = 3;
-        private const float HymnBreakSeconds = 60f;
+        private const float HymnBreakSeconds = 1.5f;
         private const string VolumeKey = "MusicVolume";
         private const string MuteKey = "MusicMuted";
 
@@ -82,8 +81,6 @@ namespace InvisibleWars
         private bool boardMap;
         private bool hymnStarted;
         private bool hymnPaused;
-        private int hymnLoops;
-        private int previousHymnSample;
         private float hymnBreak;
         private bool introActive;
         private bool introArrived;
@@ -112,7 +109,7 @@ namespace InvisibleWars
                 introMusic.loop = true;
                 introCue = CreateSource("Intro Story Cues");
             }
-            musicChapter = chapter;
+
             christmasMusic = IsChristmasMusicDate(System.DateTime.Now);
             var hymn = LoadBoardHymn(christmasMusic);
             if (hymn != null)
@@ -151,60 +148,57 @@ namespace InvisibleWars
             diceSettle = Load("DiceSettle");
         }
 
-        private BoardChapter musicChapter;
+
         private bool christmasMusic;
         private double nextCalendarCheck;
 
         internal static bool IsChristmasMusicDate(System.DateTime localDate) =>
             localDate.Month == 12 && localDate.Day >= 15;
 
+        private static readonly string[] BoardSongs =
+        {
+            "GenesisPowerInTheBlood", "NoahEternalFatherStrongToSave", "AbrahamStandingOnThePromises",
+            "JacobNearerMyGodToThee", "JosephGreatIsThyFaithfulness", "MosesTellItToJesus",
+            "WildernessStormyBanks", "WildernessNeboRefrain", "GodOfOurFathers", "BeThouMyVision",
+            "AbideWithMe", "AnsweringBell", "RoomAtTheTable"
+        };
+        private static readonly string[] ChristmasSongs =
+        {
+            "ChristmasJoy", "ChristmasManger", "ChristmasFaithful", "ChristmasSilentNight",
+            "ChristmasNoel", "ChristmasKings", "ChristmasDeck"
+        };
+        private readonly System.Random soundtrackRandom = new System.Random();
+        private readonly List<string> remainingSongs = new List<string>();
+        private string lastSong;
+
         private AudioClip LoadBoardHymn(bool christmas)
         {
-            string regular = RegularBoardHymn(musicChapter);
-            if (regular == null) return null;
-            string carol = musicChapter switch
+            if (remainingSongs.Count == 0)
+                remainingSongs.AddRange(christmas ? ChristmasSongs : BoardSongs);
+            while (remainingSongs.Count > 0)
             {
-                BoardChapter.Genesis => "ChristmasJoy",
-                BoardChapter.Noah => "ChristmasManger",
-                BoardChapter.Abraham => "ChristmasFaithful",
-                BoardChapter.Jacob => "ChristmasSilentNight",
-                BoardChapter.Joseph => "ChristmasNoel",
-                BoardChapter.Moses => "ChristmasKings",
-                BoardChapter.Wilderness => "ChristmasDeck",
-                _ => null
-            };
-            if (christmas && carol != null)
-            {
-                var clip = Load(carol);
-                if (clip != null) return clip;
+                int index = soundtrackRandom.Next(remainingSongs.Count);
+                if (remainingSongs.Count > 1 && remainingSongs[index] == lastSong)
+                    index = (index + 1) % remainingSongs.Count;
+                string song = remainingSongs[index];
+                remainingSongs.RemoveAt(index);
+                var clip = Load(song);
+                if (clip == null) continue;
+                lastSong = song;
+                return clip;
             }
-            return Load(regular);
-        }
-
-        private static string RegularBoardHymn(BoardChapter chapter)
-        {
-            return chapter switch
-            {
-                BoardChapter.Genesis => "GenesisPowerInTheBlood",
-                BoardChapter.Noah => "NoahEternalFatherStrongToSave",
-                BoardChapter.Abraham => "AbrahamStandingOnThePromises",
-                BoardChapter.Jacob => "JacobNearerMyGodToThee",
-                BoardChapter.Joseph => "JosephGreatIsThyFaithfulness",
-                BoardChapter.Moses => "MosesTellItToJesus",
-                BoardChapter.Wilderness => "WildernessStormyBanks",
-                _ => null
-            };
+            return null;
         }
 
         private void UpdateSeason(System.DateTime localDate)
         {
             bool christmas = IsChristmasMusicDate(localDate);
             if (boardHymn == null || christmas == christmasMusic) return;
+            remainingSongs.Clear();
             christmasMusic = christmas;
             boardHymn.Stop();
             boardHymn.clip = LoadBoardHymn(christmas);
             hymnStarted = hymnPaused = false;
-            hymnLoops = previousHymnSample = 0;
             hymnBreak = 0f;
         }
 
@@ -425,9 +419,7 @@ namespace InvisibleWars
             if (!hymnStarted)
             {
                 hymnStarted = true;
-                hymnLoops = 0;
-                previousHymnSample = 0;
-                boardHymn.loop = true;
+                boardHymn.loop = false;
                 boardHymn.Play();
                 return;
             }
@@ -435,18 +427,12 @@ namespace InvisibleWars
             if (!boardHymn.isPlaying)
             {
                 hymnStarted = false;
+                boardHymn.clip = LoadBoardHymn(christmasMusic);
                 hymnBreak = HymnBreakSeconds;
                 return;
             }
 
-            int currentSample = boardHymn.timeSamples;
-            if (boardHymn.loop && currentSample < previousHymnSample)
-            {
-                hymnLoops++;
-                if (hymnLoops == HymnPlayLimit - 1)
-                    boardHymn.loop = false;
-            }
-            previousHymnSample = currentSample;
+
         }
 
         public void PlayOutcome(bool won)

@@ -253,6 +253,8 @@ namespace InvisibleWars
                 HeroOccupation.FutureWarrior => "BreadForTheRoad",
                 HeroOccupation.BibleScholar => "TheLongRoadToBeginnings",
                 HeroOccupation.Archaeologist => "WhatTheEarthCouldNotKeep",
+                HeroOccupation.Minister => "TheAnsweringBell",
+                HeroOccupation.ProdigalSon => "TheBorrowedKey",
                 _ => null
             };
             if (chapter == BoardChapter.Genesis && flashback != null)
