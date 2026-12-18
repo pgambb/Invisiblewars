@@ -14,7 +14,11 @@ namespace InvisibleWars
         private int bearerLayer;
         private Vector2 bearerSpriteHome;
         private bool raisedImprovedSlab;
-        private bool UsesCoverProp => heroOccupation is HeroOccupation.Minister or HeroOccupation.Archaeologist;
+        private bool UsesCoverProp => heroOccupation is HeroOccupation.Minister or HeroOccupation.Archaeologist or HeroOccupation.ProdigalSon;
+        private const float BearerAdvance = .145f;
+        private static readonly Vector2 LightShieldAnchor = new Vector2(.329f,.505f);
+        private static readonly Vector2 LightShieldSize = new Vector2(.25f,.38f);
+        private const float LightShieldTilt = -8f;
         private Vector3 CoverContactPoint()
         {
             if (overheadDefense && heroOccupation is (HeroOccupation.FutureWarrior or HeroOccupation.ProdigalSon))
@@ -22,15 +26,24 @@ namespace InvisibleWars
             if (overheadDefense && overheadProp != null && overheadProp.gameObject.activeSelf)
                 return overheadProp.rectTransform.position;
             var stage = (RectTransform)cards.transform;
-            Vector2 pos = Rect.NormalizedToPoint(stage.rect,new Vector2(.329f,.505f));
+            Vector2 pos = Rect.NormalizedToPoint(stage.rect,LightShieldAnchor);
             float size = hero.rectTransform.rect.height;
+            if (heroOccupation == HeroOccupation.ProdigalSon)
+            {
+                var frame = (RectTransform)ally.transform.parent;
+                Vector3 home = ally.rectTransform.position;
+                Vector2 offset = bearerHome - frame.anchoredPosition + Vector2.right * stage.rect.width * BearerAdvance;
+                return home + stage.TransformVector(offset) + ally.transform.TransformVector(Vector3.right * ally.rectTransform.rect.width * .15f);
+            }
             if (heroOccupation == HeroOccupation.Archaeologist)
             {
                 pos = Rect.NormalizedToPoint(stage.rect,new Vector2(.318f,.484f));
                 Vector3 face = Quaternion.Euler(0,0,-8) * new Vector3(.09f,.19f,0);
                 return stage.TransformPoint((Vector3)pos + face * size * (raisedImprovedSlab ? 1.32f : 1f));
             }
-            return stage.TransformPoint(pos + new Vector2(.11f,.21f)*size);
+            // The ward pivots at its base. Meet its enemy-facing edge at mid-height.
+            Vector3 rim = Quaternion.Euler(0,0,LightShieldTilt) * (LightShieldSize * (.5f * size));
+            return stage.TransformPoint((Vector3)pos + rim);
         }
         private Vector2 defenderHome, bearerHome;
         private Vector3 defenderScale, bearerScale;
@@ -114,10 +127,11 @@ namespace InvisibleWars
                 ally.gameObject.SetActive(true);
                 ally.color = Color.white;
                 var frame = (RectTransform)ally.rectTransform.parent;
-                frame.anchoredPosition = bearerHome + Vector2.right*((RectTransform)cards.transform).rect.width*(.025f+.12f*pose);
+                coverBraced = caught;
+                frame.anchoredPosition = bearerHome + Vector2.right*((RectTransform)cards.transform).rect.width*Mathf.Lerp(.025f,BearerAdvance,pose);
                 ally.texture = allyBlocks[Mathf.Clamp(Mathf.RoundToInt(4*pose),0,allyBlocks.Length-1)];
                 hero.texture = FrameAt(heroShield,.22f);
-                hero.rectTransform.anchoredPosition = defenderHome + Vector2.down * (size*.035f*pose);
+                hero.rectTransform.anchoredPosition = defenderHome + new Vector2(-.12f,-.035f) * (size*pose);
                 return;
             }
             if (heroOccupation == HeroOccupation.BibleScholar)
@@ -149,11 +163,11 @@ namespace InvisibleWars
                 defenseProp.texture = PrototypeArt.ReadTexture(stone ? "FieldSlab" : "WardKite");
             defenseProp.gameObject.SetActive(true);
             var rect = defenseProp.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(stone ? .318f : .329f,stone ? .484f : .505f);
+            rect.anchorMin = rect.anchorMax = stone ? new Vector2(.318f,.484f) : LightShieldAnchor;
             rect.anchoredPosition = Vector2.zero;
             rect.pivot = new Vector2(.5f,0);
-            rect.sizeDelta = new Vector2(stone ? .22f : .25f,stone ? .25f : .38f)*size*(stone && improved ? 1.32f : 1);
-            rect.localRotation = Quaternion.Euler(0,0,stone ? Mathf.Lerp(-80,-8,pose) : -8);
+            rect.sizeDelta = (stone ? new Vector2(.22f,.25f) : LightShieldSize)*size*(stone && improved ? 1.32f : 1);
+            rect.localRotation = Quaternion.Euler(0,0,stone ? Mathf.Lerp(-80,-8,pose) : LightShieldTilt);
             rect.localScale = Vector3.one*(stone ? 1 : .55f+.45f*pose);
             float pulse = !reduced && !stone ? Mathf.Exp(-after*14)*Mathf.Sin(after*42) : 0;
             defenseProp.color = new Color(1,1,1,stone ? 1 : Mathf.Clamp01(pose+.18f*pulse));

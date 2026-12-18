@@ -155,7 +155,7 @@ namespace InvisibleWars
 
         private void RefreshStoryLayout(bool force = false)
         {
-            bool shore = FarShoreDialogue;
+            bool shore = FarShoreDialogue || breadPlaying;
             float panelWidth = shore ? Mathf.Min(1050f, storyRoot.rect.width * .92f)
                 : Mathf.Min(880f, storyRoot.rect.width * .86f);
             float textWidth = Mathf.Max(100f, panelWidth - 2 * StoryPadding);
@@ -241,8 +241,8 @@ namespace InvisibleWars
         {
             var slice = compiledStory[storyIndex];
             var page = storyPages[slice.Scene];
-            storyHeading.text = page.heading;
-            float titleWidth = storyHeading.GetPreferredValues(page.heading).x + 32f;
+            storyHeading.text = breadPlaying ? page.heading + "  ·  " + page.speaker : page.heading;
+            float titleWidth = storyHeading.GetPreferredValues(storyHeading.text).x + 32f;
             storyTitlePlate.sizeDelta = new Vector2(Mathf.Min(titleWidth, storyRoot.rect.width * 0.68f),
                 Mathf.Max(42f, storyHeading.fontSizeMax + 14f));
             if (displayedArt != page.scene)
@@ -254,7 +254,8 @@ namespace InvisibleWars
                 prototypeAudio?.PlayIntroSceneCue(page.scene);
             }
 
-            if (FarShoreDialogue)
+            if (breadPlaying) PlayBreadPassage(slice.Scene, page.scene);
+            if (FarShoreDialogue || breadPlaying)
                 ShowFarShorePassage(slice.Text, page.scene);
             else
             {
@@ -270,6 +271,7 @@ namespace InvisibleWars
 
             bool final = storyIndex == compiledStory.Count - 1;
             storyContinue.GetComponentInChildren<TMP_Text>(true).text = !final ? "Continue"
+                : breadPlaying ? NextChapterLabel
                 : afterStory != null ? "Continue to the shore"
                 : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the Waystation" : chapter == BoardChapter.Joseph ? "Hear from the household" : "View credits")
                 : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" :

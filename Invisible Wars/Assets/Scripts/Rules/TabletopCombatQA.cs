@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
 using System;
+using System.Linq;
+using System.Collections.Generic;
 namespace InvisibleWars
 {
     public static class TabletopCombatQA
@@ -7,6 +9,77 @@ namespace InvisibleWars
         public static void Run()
         {
             void Check(bool ok, string label) { if (!ok) throw new Exception(label); }
+            foreach (BoardChapter chapter in Enum.GetValues(typeof(BoardChapter)))
+            {
+                int basis = TravelingIdol.BaseChance(chapter);
+                if (chapter == BoardChapter.Wilderness)
+                {
+                    Check(new BoardRun(1, chapter).Idol == null && TravelingIdol.Chance(chapter, 100) == 0, "no wilderness idol");
+                    continue;
+                }
+                Check(TravelingIdol.Chance(chapter, 3) == 0 && TravelingIdol.Chance(chapter, 100) == basis + 25, "idol bounds");
+                int seed = Enumerable.Range(0, 5000).First(n => new Random(n ^ 0x194FA).Next(100) == basis);
+                var idolBoard = new BoardRun(seed, chapter);
+                while (idolBoard.Fear < 4) idolBoard.GainIdolFear();
+                idolBoard.Idol.BuildDay(idolBoard);
+                idolBoard.Idol.BuildDay(idolBoard);
+                Check(idolBoard.Idol.Bearer == null, "no repeated idol roll");
+                idolBoard.GainIdolFear();
+                idolBoard.GainIdolFear();
+                for (int phase = 0; phase < 4; phase++) idolBoard.MovePatrols(false, false);
+                Check(idolBoard.Idol.Standing && idolBoard.Fear == 2, chapter + " raises idol in four paid phases");
+                var next = idolBoard.Idol.NextSpace;
+                Check(next.HasValue && BoardRun.Roads(chapter)[(int)idolBoard.Idol.Bearer.Space].Contains(next.Value), chapter + " idol follows roads");
+                idolBoard.MovePatrols(false, false);
+                Check(idolBoard.Idol.Bearer.Space == next.Value, chapter + " idol advances one space");
+            }
+            foreach (BoardChapter chapter in Enum.GetValues(typeof(BoardChapter)))
+            {
+                if (!BoardRun.UsesExploration(chapter)) continue;
+                var distance = BoardRun.EdenDistances(BoardSpace.Start, chapter);
+                for (int seed = 0; seed < 100; seed++)
+                {
+                    var board = new BoardEncounters(seed, chapter);
+                    var replay = new BoardEncounters(seed, chapter);
+                    Check(board.All.Select(e => e.Space).Distinct().Count() == board.All.Count, "unique spawn hexes");
+                    Check(board.All.All(e => !e.HasProfile && distance[(int)e.Space] > 0 &&
+                        (!e.IsPatrol || distance[(int)e.Space] >= (chapter == BoardChapter.Moses ? 6 : 3))), "safe hidden spawn");
+                    foreach (var pair in board.All.Zip(replay.All, (first, second) => (first, second)))
+                    {
+                        pair.first.RevealProfile();
+                        pair.second.RevealProfile();
+                        Check(pair.first.Space == pair.second.Space && pair.first.Level == pair.second.Level &&
+                            pair.first.Special == pair.second.Special && pair.first.Level > 0, "reproducible reveal");
+                    }
+                    if (chapter == BoardChapter.Moses) board.MoveChariots(BoardSpace.Start);
+                    else board.AdvancePatrols(BoardSpace.Start, Array.Empty<BoardSpace>(), true);
+                    Check(board.At(BoardSpace.Start) == null, "safe first patrol phase");
+                }
+            }
+            Check(TriviaBattle.SkillOdds(30, 0, 0, 2, 95) == 30, "authored proc base");
+            Check(TriviaBattle.SkillOdds(30, 4, -2, 2, 95) == 32, "mastery and stronger opponent");
+            Check(TriviaBattle.SkillOdds(30, 4, 2, 2, 95) == 44, "weaker opponent");
+            Check(TriviaBattle.SkillOdds(90, 14, 5, 2, 95, 10) == 85, "resistance survives cap");
+            Check(TriviaBattle.SkillOdds(30, 0, -14, 2, 95, 100) == 0, "explicit immunity");
+            var eden = UnityEngine.Resources.Load<BibleQuestionBank>(BibleQuestionBank.PrototypeResourceName).GetReviewedQuestions();
+            var noah = UnityEngine.Resources.Load<BibleQuestionBank>("Noah Questions").GetReviewedQuestions();
+            var used = new HashSet<string>();
+            var pool = new StoryQuestionPool(eden, Array.Empty<BibleQuestion>(), used, new Random(33));
+            int veryHard = pool.Count(QuestionDifficulty.VeryHard, QuestionFormat.MultipleChoice);
+            Check(veryHard >= 50, "Eden Very Hard capacity");
+            for (int i = 0; i < veryHard; i++)
+            {
+                var card = pool.Draw(QuestionDifficulty.VeryHard, QuestionFormat.MultipleChoice);
+                Check(eden.Contains(card) && used.Count == i + 1, "fresh Eden enemy subject");
+            }
+            Check(eden.Contains(pool.Draw(QuestionDifficulty.VeryHard, QuestionFormat.MultipleChoice)), "in-story exhaustion");
+            var oldIds = new HashSet<string>(noah.Select(q => q.Id));
+            var nextBoard = new StoryQuestionPool(noah, eden, oldIds, new Random(33));
+            Check(eden.Contains(nextBoard.Draw(QuestionDifficulty.VeryHard, QuestionFormat.MultipleChoice)), "earlier story review");
+            var scored = new BoardRun(4, startingScore: 14500);
+            Check(scored.AddAnswerScore(QuestionDifficulty.VeryHard, 10) == 338 && scored.Score == 14838, "reduced new points on existing score");
+            scored.AddVictoryScore(2);
+            Check(scored.Score == 14913 && scored.AddAnswerScore(QuestionDifficulty.Easy, 0) == 0, "victory scaled once and timeout zero");
             var run = new BoardRun(4);
             TriviaBattle Make(bool enemyFirst, int hp = 12, bool earn = true)
             {
@@ -22,6 +95,20 @@ namespace InvisibleWars
                 Check(b.TryCommitFaith(0),"free attack");
                 b.ResolveTabletop(true,tier,run);
                 Check(b.EnemyHealth == (tier == QuestionDifficulty.Easy ? 10 : 8) && b.Faith == (int)tier && b.EnemyAction,"margin and reward");
+            }
+            foreach (var tier in new[] { QuestionDifficulty.Easy, QuestionDifficulty.VeryHard })
+            {
+                var son = new TriviaBattle(false, 20, 12, 1, HeroOccupation.ProdigalSon, 1);
+                int roll = 0;
+                son.RandomIndex = sides => sides == 6 ? (roll++ % 2 == 0 ? 5 : 0) : sides - 1;
+                son.IntroductoryCall = true;
+                son.StartTabletop(true, run, true);
+                son.PrepareReadiness();
+                Check(son.TryCallAid() && son.Faith == 0 && son.Turn == BattleTurn.AttackQuestion, "ready ally and ordinary punch");
+                int forecast = son.TableBaseDamage(tier) + son.CalledAllyBonus;
+                son.ResolveTabletop(true, tier, run);
+                Check(son.LastAllyDamage == 1 && son.AllyFollowedUp && forecast == 20 - son.EnemyHealth &&
+                    forecast == (tier == QuestionDifficulty.Easy ? 3 : 5), "ordinary or critical punch plus one ally");
             }
             Check(!TriviaBattle.TableHits(2,1,4) && TriviaBattle.TableHits(3,1,4),"guard threshold");
             Check(TriviaBattle.DefenseLoss(4,6,4,true,false,1)==0 && TriviaBattle.DefenseLoss(4,6,3,true,false,1)==2 &&
@@ -51,8 +138,240 @@ namespace InvisibleWars
             crossing.TryResolveQuestion(false, QuestionDifficulty.Hard, run);
             Check(!crossing.Tabletop && crossing.WarriorHealth == 12, "crossing miss preserves HP");
             CheckCriticals(run, Check);
+            CheckClassReactions(run, Check);
+            CheckCounterattack(Check);
+            var testRun = new BoardRun(100);
+            TriviaBattle Boss(BoardChapter chapter, int heroLevel, int percentile)
+            {
+                var b = new TriviaBattle(true, 50, 25, 8, HeroOccupation.BibleScholar, 5 + (int)chapter);
+                b.ConfigureHero(heroLevel, 0, false, 0);
+                b.ConfigureFearRank(TriviaBattle.FearRank.ChapterBoss);
+                b.AssignFearMoves(BasicEnemy.Warrior, chapter, 17);
+                int initiative = 0;
+                b.RandomIndex = sides => sides == 6 ? (initiative++ % 2 == 0 ? 5 : 0) :
+                    sides == 100 ? percentile : 0;
+                b.StartTabletop(true, testRun, true);
+                return b;
+            }
+            for (int hero = 1; hero <= 3; hero++)
+            {
+                var cinder = Boss(BoardChapter.Noah, hero, 0);
+                int neutral = cinder.RebukeChance;
+                int ignition = cinder.WallIgnitionChance;
+                cinder.SkillResistances = new[] { new TriviaBattle.SkillResistance { skill = "ScripturalRebuke", points = 5 } };
+                Check(cinder.RebukeChance == (hero == 1 ? 35 : hero == 2 ? 38 : 40) && neutral - cinder.RebukeChance == 5,
+                    "chapter-relative Scholar matchup and targeted resistance");
+                Check(cinder.WallIgnitionChance == ignition, "Rebuke resistance cannot affect enemy ignition");
+            }
+            for (int level = 1; level <= 4; level++)
+                Check(Boss(BoardChapter.Genesis, level, 0).TableGuard == Math.Max(2, 5-level), "Genesis challenge Guard");
+            foreach (var move in new[]{ FearSpecial.VeilOfConfusion, FearSpecial.CinderWave, FearSpecial.FirebrandCharge })
+            {
+                var b = Boss(BoardChapter.Noah, 2, 0);
+                Check(b.TableGuard == 3 && b.QueueTableWeapon(move, out _), "Cinder setup");
+                b.TryCommitFaith(0);
+                b.ResolveTabletop(true, QuestionDifficulty.VeryHard, testRun);
+                Check(b.EnemyAction && b.TableMove == move, "announced before difficulty");
+                if (move == FearSpecial.VeilOfConfusion)
+                {
+                    Check(b.VeiledDefense && b.GiftFearCost(move) == 4 && !b.QueueTableWeapon(move, out _), "Veil scope, cost and cooldown");
+                    Check(b.TryTableClassReaction() && !b.VeiledDefense, "successful Rebuke restores story scope");
+                }
+                else Check(b.EnemyStrike == (move == FearSpecial.CinderWave ? 4 : 3), "Cinder attack threshold");
+            }
+            var resisted = Boss(BoardChapter.Genesis, 1, 99);
+            resisted.QueueTableWeapon(FearSpecial.VeilOfConfusion, out _);
+            resisted.TryCommitFaith(0);
+            resisted.ResolveTabletop(true, QuestionDifficulty.VeryHard, testRun);
+            Check(resisted.TryTableClassReaction() && resisted.VeiledDefense, "resisted Rebuke preserves curtain");
+            resisted.ResolveTabletop(false, QuestionDifficulty.Easy, testRun);
+            Check(!resisted.VeiledDefense, "Veil expires on wrong answer");
+            var reader = Boss(BoardChapter.Genesis, 1, 0);
+            reader.TryCommitFaith(0);
+            reader.ResolveTabletop(true, QuestionDifficulty.VeryHard, testRun);
+            int faith = reader.Faith;
+            Check(reader.TryReadDefense() && !reader.TryReadDefense() && reader.Faith == faith - 3 &&
+                reader.WrongChoicesToRemove >= 1, "defensive Discernment spends once");
+            foreach (BoardChapter chapter in Enum.GetValues(typeof(BoardChapter)))
+            {
+                int intended = 1 + (int)chapter;
+                int enemyLevel = 5 + (int)chapter;
+                int baseChance = 30 + 5 * (int)chapter;
+                Check(TriviaBattle.VeilCastChance(enemyLevel, intended, intended) == baseChance, "matched Veil chance " + chapter);
+                Check(TriviaBattle.VeilCastChance(enemyLevel, intended, intended + 1) == baseChance - 5, "outlevel boss " + chapter);
+                Check(TriviaBattle.VeilCastChance(enemyLevel, intended, 1) == Math.Min(95,baseChance + (int)chapter * 45), "rushed boss " + chapter);
+                int guard = chapter == BoardChapter.Noah ? 3 : 4;
+                Check(Boss(chapter, intended, 0).TableGuard == guard && Boss(chapter, intended + 2, 0).TableGuard == guard - 2,
+                    "chapter Guard " + chapter);
+                var mob = new TriviaBattle(false, 20, 20, 4, HeroOccupation.BibleScholar, 8);
+                mob.ConfigureFearRank(TriviaBattle.FearRank.Minion);
+                mob.AssignFearMoves(BasicEnemy.Warrior, chapter, 21);
+                int initiative = 0;
+                mob.RandomIndex = sides => sides == 6 ? (initiative++ % 2 == 0 ? 5 : 0) : 0;
+                mob.StartTabletop(true, testRun, true);
+                mob.TryCommitFaith(0);
+                mob.ResolveTabletop(true, QuestionDifficulty.VeryHard, testRun);
+                Check(mob.LastTableCritical && mob.EnemyHealth == 17, "ordinary critical then one Soak " + chapter);
+                Check(mob.EnemySoak == 1 && mob.TableGuard == 2 && !mob.QueueTableWeapon(FearSpecial.VeilOfConfusion, out _),
+                    "ordinary armored enemy " + chapter);
+            }
             UnityEngine.Debug.Log("Tabletop combat examples passed");
         }
+        private static void CheckCounterattack(Action<bool, string> check)
+        {
+            var run = new BoardRun(34);
+            TriviaBattle Incoming(int hp, int armor)
+            {
+                var b = new TriviaBattle(false, 16, hp, 0);
+                int roll = 0;
+                b.RandomIndex = sides => sides == 6 ? (roll++ % 2 == 0 ? 0 : 5) : sides - 1;
+                b.ArmorUpgrade = armor;
+                b.StartTabletop(true, run, true);
+                return b;
+            }
+            var lethal = Incoming(1, 0);
+            check(lethal.TakeStrikeToCounter(out _) && lethal.Turn == BattleTurn.Defeat, "enemy lands first");
+            lethal.ResolveTabletop(true, QuestionDifficulty.VeryHard, run);
+            check(lethal.EnemyHealth == 16 && lethal.Faith == 0, "no posthumous counter");
+            foreach (bool correct in new[] { true, false })
+            {
+                var fight = Incoming(12, 0);
+                int loss = fight.UnopposedLoss;
+                check(fight.TakeStrikeToCounter(out _) && !fight.TakeStrikeToCounter(out _) &&
+                    fight.WarriorHealth == 12 - loss && fight.EnemyHealth == 16, "single incoming hit before counter");
+                fight.ResolveTabletop(correct, QuestionDifficulty.VeryHard, run);
+                check(fight.WarriorHealth == 12 - loss && fight.EnemyHealth == (correct ? 12 : 16) &&
+                    fight.Faith == (correct ? 3 : 0) && !fight.EnemyAction, "single counter and normal initiative");
+            }
+            foreach (bool dodge in new[] { false, true })
+            {
+                var storm = Incoming(12, 0);
+                storm.TableMove = FearSpecial.LightningStormII;
+                storm.TableDodge = dodge;
+                storm.RandomIndex = sides => sides == 100 ? 0 : sides - 1;
+                storm.ResolveTabletop(true, QuestionDifficulty.VeryHard, run);
+                check(storm.WarriorHealth == 12 && storm.ShockRank == (dodge ? 0 : 2),
+                    "charged block risks shock while successful dodge avoids it");
+            }
+            var soaked = Incoming(12, 8);
+            check(soaked.HarmlessStrike && soaked.TakeStrikeToCounter(out _) && soaked.WarriorHealth == 12,
+                "harmless attack skips enemy playback");
+            var poison = Incoming(12, 8);
+            poison.TableMove = FearSpecial.VenomArrow;
+            check(!poison.HarmlessStrike && poison.TakeStrikeToCounter(out _) && poison.Poisoned,
+                "armor does not skip a harmful rider");
+
+            // Matched Genesis boss fixture, basic weapons, clean Very Hard answers.
+            foreach (bool trade in new[] { false, true })
+            {
+                var route = new BoardRun(34);
+                var boss = new TriviaBattle(true, 24, 14, 3, HeroOccupation.BibleScholar, 5,
+                    FearSpecial.EarthRampart, FearSpecial.DreadBlade, FearSpecial.DarkGuard, FearSpecial.Renewal, FearSpecial.DreadCry);
+                var random = new Random(34);
+                boss.RandomIndex = random.Next;
+                boss.ConfigureHero(3, 0, false, 0);
+                boss.ConfigureFearRank(TriviaBattle.FearRank.ChapterBoss, FearSpecial.None, charges:true);
+                boss.AssignFearMoves(BasicEnemy.Warrior, BoardChapter.Genesis, 34);
+                boss.WeaponUpgrade = boss.ArmorUpgrade = 1;
+                boss.StartTabletop(true, route, true);
+                int questions = 0, counters = 0, defenses = 0;
+                while (!boss.IsFinished && questions < 100)
+                {
+                    if (boss.EnemyAction)
+                    {
+                        if (trade && boss.WarriorHealth > boss.UnopposedLoss + 3)
+                        {
+                            check(boss.TakeStrikeToCounter(out _), "live counter offered");
+                            counters++;
+                        }
+                        else defenses++;
+                    }
+                    else if (boss.Turn == BattleTurn.ChooseAction) boss.TryCommitFaith(0);
+                    boss.ResolveTabletop(true, QuestionDifficulty.VeryHard, route);
+                    questions++;
+                }
+                check(boss.IsFinished, "Genesis comparison finished");
+                UnityEngine.Debug.Log($"Genesis exchange trial: trade={trade}, {boss.Turn}, questions={questions}, defenses={defenses}, counters={counters}, HP={boss.WarriorHealth}");
+            }
+        }
+
+        private static void CheckClassReactions(BoardRun run, Action<bool,string> check)
+        {
+            TriviaBattle Incoming(HeroOccupation hero, int faith = 8, bool playtest = true,
+                bool ready = true, bool resist = false, FearSpecial move = FearSpecial.None)
+            {
+                var b = new TriviaBattle(false, 40, 24, faith, hero, 4);
+                b.ConfigureHero(4, 0, false, 0);
+                b.IntroductoryCall = ready;
+                int initiative = 0;
+                b.RandomIndex = sides => sides == 6 ? (initiative++ % 2 == 0 ? 0 : 5)
+                    : sides == 100 ? (resist || !ready ? 99 : 0) : sides - 1;
+                if (move != FearSpecial.None) check(b.QueueTableWeapon(move, out _), "queue test move");
+                b.StartTabletop(true, run, playtest);
+                return b;
+            }
+
+            foreach (var hero in new[]{HeroOccupation.Minister, HeroOccupation.ProdigalSon, HeroOccupation.BibleScholar})
+                check(!Incoming(hero, playtest:false, move:FearSpecial.ChainSnare).CanTableClassReaction, "baseline isolation");
+            foreach (var hero in new[] { HeroOccupation.FutureWarrior, HeroOccupation.Archaeologist })
+            {
+                var opener = new TriviaBattle(false, 16, 12, 0, hero, 1);
+                int die = 0;
+                opener.RandomIndex = sides => sides == 6 ? (die++ % 2 == 0 ? 5 : 0) : 0;
+                opener.StartTabletop(true, run, true);
+                check(!opener.EnemyAction && opener.ClassReactionOffer == string.Empty &&
+                    opener.TryCommitFaith(0), "opening attack without a class reaction: " + hero);
+                opener.ResolveTabletop(true, QuestionDifficulty.Hard, run);
+                check(opener.EnemyHealth < 16 && opener.EnemyAction && !opener.CanTableClassReaction &&
+                    opener.ClassReactionOffer == string.Empty, "attack reaches first defense: " + hero);
+            }
+            var twin = Incoming(HeroOccupation.FutureWarrior, move: FearSpecial.TwinCut);
+            twin.EnemyStrike = 3;
+            twin.IncomingWeapon = 6;
+            for (int tier = 1; tier <= 4; tier++)
+                check(twin.PreviewTableLoss(tier, false) == (tier == 1 ? 3 : 0), "Twin Cut block preview at tier " + tier);
+            check(twin.CounterHpAtRisk == 6, "Twin Cut counter preview");
+            var shield = Incoming(HeroOccupation.Minister);
+            int paid = 0, faith = shield.Faith, hp = shield.WarriorHealth, strike = shield.EnemyStrike;
+            shield.FaithPaid = n => paid += n;
+            check(shield.LightShieldOffer.Contains("at impact") && shield.LightShieldPayment(1) == 2 && !shield.ClassReactionCommitted && paid == 0, "shield preview has no side effects");
+            check(shield.TryTableClassReaction() && !shield.TryTableClassReaction() && paid == 0, "shield selects once");
+            int predicted = shield.PreviewTableLoss(1,false);
+            shield.ResolveTabletop(true,QuestionDifficulty.Easy,run);
+            check(paid == 2 && shield.Faith == faith-2 && shield.WarriorHealth == hp-predicted && !shield.EnemyAction, "shield spends absorbed overflow once");
+            shield = Incoming(HeroOccupation.Minister);
+            shield.TryTableClassReaction();
+            shield.ResolveTabletop(false,QuestionDifficulty.Easy,run);
+            check(shield.Faith == 8 && shield.LastHeroHitDamage > 0, "wrong shield answer pays nothing");
+            shield = Incoming(HeroOccupation.Minister);
+            shield.TryTableClassReaction();
+            shield.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
+            check(shield.Faith == 8 && shield.LastHeroHitDamage == 0, "full parry pays nothing");
+            check(!Incoming(HeroOccupation.Minister,0).CanTableClassReaction, "shield affordability");
+
+            var son = Incoming(HeroOccupation.ProdigalSon,1);
+            int gross = son.IncomingWeapon; hp = son.WarriorHealth;
+            check(son.TryTableClassReaction() && !son.TryTableClassReaction() && son.Faith == 0 && !son.AidCalled, "bearer consumes one ready call");
+            son.ResolveTabletop(false,QuestionDifficulty.Easy,run);
+            check(son.LastTableBearer && son.WarriorHealth == hp-gross+son.AllyShield && !son.EnemyAction && son.Faith == 0, "bearer absorbs once even on miss");
+            check(!Incoming(HeroOccupation.ProdigalSon,0).CanTableClassReaction && !Incoming(HeroOccupation.ProdigalSon,ready:false).CanTableClassReaction, "bearer readiness and affordability");
+
+            foreach (bool resist in new[]{false,true})
+            {
+                var b = Incoming(HeroOccupation.BibleScholar,resist:resist,move:FearSpecial.ChainSnare);
+                strike = b.EnemyStrike; gross = b.IncomingWeapon; paid = 0;
+                b.FaithPaid = n => paid += n;
+                int cost = HeroOccupations.Action(HeroOccupation.BibleScholar,2,4).Cost;
+                check(b.TryTableClassReaction() && !b.TryTableClassReaction() && paid == cost && b.EnemyStrike == strike, "Rebuke single payment and original roll");
+                check(b.IncomingWeapon == gross-(resist?0:FearSpecials.StrikeAmount(FearSpecial.ChainSnare)), "canceled Fear damage");
+                b.ResolveTabletop(false,QuestionDifficulty.Easy,run);
+                check((b.LastTableMove == FearSpecial.ChainSnare) == resist && (b.LockedFaithAbility != null) == resist &&
+                    !b.EnemyAction && paid == cost, "only resisted Fear applies its rider");
+            }
+            check(!Incoming(HeroOccupation.BibleScholar).CanTableClassReaction &&
+                !Incoming(HeroOccupation.BibleScholar,0,move:FearSpecial.ChainSnare).CanTableClassReaction, "Rebuke needs announced Fear and Faith");
+        }
+
         private static void CheckCriticals(BoardRun run, Action<bool,string> check)
         {
             TriviaBattle Setup(int heroLevel = 1, int enemyLevel = 1, bool earn = true,
@@ -113,11 +432,39 @@ namespace InvisibleWars
             sustained.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
             check(!sustained.LastTableCritical && sustained.LastAttackMultiplier == 2 && sustained.EnemyHealth == 46,
                 "Double Strike and margin do not stack");
+            foreach (int enemyLevel in new[] { 1, 8 })
+            foreach (bool correct in new[] { false, true })
+            foreach (var tier in new[] { QuestionDifficulty.Medium, QuestionDifficulty.VeryHard })
+            {
+                var minister = Setup(enemyLevel: enemyLevel, hero: HeroOccupation.Minister);
+                int faith = minister.Faith;
+                check(minister.TryCommitFaith(2) && minister.Faith == faith - 3, "Minister pays once for Rebuke Darkness");
+                bool crit = (int)tier + 1 >= 2 * minister.TableGuard;
+                int expected = (crit ? 4 : 2) + 2 - minister.EnemySoak;
+                check(minister.PredictTableCritical(tier) == crit &&
+                    minister.RebukeBaseDamagePreview(tier).Contains($"{expected} base damage"), "Rebuke forecast");
+                minister.ResolveTabletop(correct, tier, run);
+                check(minister.LastTableCritical == (correct && crit) &&
+                    50 - minister.EnemyHealth == (correct ? expected : 0), "weapon crit then flat Rebuke then soak");
+            }
             var sword = Setup();
             check(sword.TryCommitFaith(1),"commit Sword of Truth");
             check(!sword.PredictTableCritical(QuestionDifficulty.VeryHard),"paid preview");
             sword.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
             check(!sword.LastTableCritical && sword.LastEnemyHitDamage == 2 + HeroOccupations.ActionDamageBonus(HeroOccupation.FutureWarrior,1,1), "paid strike");
+            foreach (int scholarLevel in new[] { 1, 4 })
+            foreach (bool correct in new[] { false, true })
+            {
+                var staff = Setup(scholarLevel, enemyLevel:8, hero:HeroOccupation.BibleScholar);
+                staff.RandomIndex = _ => throw new Exception("Offensive Rebuke rolled without a Fear target");
+                check(staff.TryCommitFaith(2), "commit staff Rebuke");
+                int damage = 4 + (scholarLevel >= 4 ? 3 : 2) - staff.EnemySoak;
+                check(staff.RebukeBaseDamagePreview(QuestionDifficulty.VeryHard).Contains($"{damage} base damage"), "staff forecast");
+                staff.RandomIndex = sides => sides - 1;
+                staff.ResolveTabletop(correct, QuestionDifficulty.VeryHard, run);
+                check(staff.LastTableCritical == correct && staff.LastEnemyHitDamage == (correct ? damage : 0),
+                    "only the staff portion crits and soak applies once");
+            }
             var scholar = Setup(4, hero:HeroOccupation.BibleScholar);
             check(scholar.TryCommitFaith(3),"commit Call Fire Down");
             scholar.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);

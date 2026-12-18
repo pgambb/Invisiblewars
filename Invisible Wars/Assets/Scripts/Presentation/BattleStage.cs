@@ -122,6 +122,7 @@ namespace InvisibleWars
         private RawImage fingertipGlow, beamHalo, beamCore;
         private CampaignAttackContact[] fingerPositions;
         private Image[] hazardPieces;
+        private TMPro.TextMeshProUGUI volleyCaption;
         private Texture2D[] heroSwing;
         private Texture2D[] heroHit;
         private Texture2D[] enemyHit;
@@ -239,6 +240,18 @@ namespace InvisibleWars
                 hazardPieces[i].transform.SetParent(hazards, false);
                 hazardPieces[i].raycastTarget = false;
             }
+            volleyCaption = new GameObject("Volley caption", typeof(RectTransform)).AddComponent<TMPro.TextMeshProUGUI>();
+            volleyCaption.transform.SetParent(hazards, false);
+            volleyCaption.rectTransform.sizeDelta = new Vector2(350f, 56f);
+            volleyCaption.alignment = TMPro.TextAlignmentOptions.Center;
+            volleyCaption.fontSize = 32f;
+            volleyCaption.fontStyle = TMPro.FontStyles.Bold;
+            volleyCaption.color = new Color32(255, 211, 143, 255);
+            volleyCaption.outlineColor = Color.black;
+            volleyCaption.outlineWidth = .22f;
+            volleyCaption.raycastTarget = false;
+            volleyCaption.text = "Raining Arrows";
+            volleyCaption.gameObject.SetActive(false);
             attackJuice = gameObject.AddComponent<ArcadeAttackJuice>();
             attackJuice.SetCanvas(screen);
             Hide();
@@ -458,6 +471,7 @@ namespace InvisibleWars
 
         public void Hide()
         {
+            EndVeil();
             SetChainSnare(false, false);
             SetDreadGuard(false,false);
             ClearRebuke();
@@ -526,6 +540,33 @@ namespace InvisibleWars
             return aura;
         }
 
+        private RawImage veilCurtain;
+        private Material veilMaterial;
+        private float veilTime;
+
+        private void ShowVeil()
+        {
+            if (veilCurtain == null)
+            {
+                veilCurtain = new GameObject("Veil of Confusion", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                veilCurtain.rectTransform.SetParent(hero.transform, false);
+                veilCurtain.rectTransform.anchorMin = new Vector2(.12f, -.04f);
+                veilCurtain.rectTransform.anchorMax = new Vector2(.88f, 1.04f);
+                veilCurtain.rectTransform.offsetMin = veilCurtain.rectTransform.offsetMax = Vector2.zero;
+                veilCurtain.raycastTarget = false;
+                veilMaterial = new Material(Resources.Load<Shader>("PrototypeArt/VeilRain"));
+                veilCurtain.material = veilMaterial;
+            }
+            veilTime = reducedElements ? 2.4f : 0f;
+            veilMaterial.SetFloat("_Phase", veilTime);
+            veilCurtain.gameObject.SetActive(true);
+        }
+
+        public void EndVeil()
+        {
+            if (veilCurtain != null) veilCurtain.gameObject.SetActive(false);
+        }
+
         public void ReadyFear(FearSpecial move, bool reduced = false)
         {
             CancelOverheadCue();
@@ -538,9 +579,10 @@ namespace InvisibleWars
             fearAuraTint = FearColor(move);
             enemyAura.material = fearAuraTint == TimerCue && timeAuraMaterial != null ? timeAuraMaterial : auraMaterial;
             reducedElements = reduced;
+            if (move == FearSpecial.VeilOfConfusion) ShowVeil();
             int element = move switch
             {
-                FearSpecial.AshShower or FearSpecial.EmberBrand or FearSpecial.CinderWave => 0,
+                FearSpecial.FirebrandCharge or FearSpecial.AshShower or FearSpecial.EmberBrand or FearSpecial.CinderWave => 0,
                 FearSpecial.ChillingRain or FearSpecial.ChillingRainII or FearSpecial.FrostGale => 1,
                 FearSpecial.LightningStorm or FearSpecial.LightningStormII or FearSpecial.StormField => 2,
                 FearSpecial.VenomThorns => 3,
@@ -573,7 +615,7 @@ namespace InvisibleWars
             if (overheadElapsed < 0f) return;
             overheadElapsed = -1f;
             enemy.texture = enemyIdle;
-            if (overheadStones) enemyAura.texture = enemyIdle;
+            enemyAura.texture = enemyIdle;
             if (skyArrow != null) skyArrow.gameObject.SetActive(false);
         }
 
@@ -606,6 +648,7 @@ namespace InvisibleWars
             int pose = overheadElapsed < .09f ? 0 : overheadElapsed < release ? 1 :
                 overheadElapsed < .42f ? 2 : overheadElapsed < .51f ? 3 : 4;
             enemy.texture = overheadElapsed < settle ? frames[Mathf.Min(pose, frames.Length-1)] : enemyIdle;
+            enemyAura.texture = enemy.texture;
             if (!overheadBow || overheadElapsed < release) return;
             if (skyArrow == null)
             {
@@ -813,6 +856,11 @@ namespace InvisibleWars
             UpdateIdlePose();
             DrawDreadGuard();
             UpdateOverheadCue();
+            if (veilCurtain != null && veilCurtain.isActiveAndEnabled && !reducedElements && menuIsOpen?.Invoke() != true)
+            {
+                veilTime += Time.unscaledDeltaTime;
+                veilMaterial.SetFloat("_Phase", veilTime);
+            }
             UpdateSnareOrbit();
             if (pitchWall != null && pitchWall.isActiveAndEnabled && !reducedElements && !(menuIsOpen?.Invoke() ?? false))
             {
@@ -847,6 +895,7 @@ namespace InvisibleWars
 
         private void OnDestroy()
         {
+            if (veilMaterial != null) Destroy(veilMaterial);
             if (weatherMaterial != null) Destroy(weatherMaterial);
             if (wardMaterial != null) Destroy(wardMaterial);
             if (auraMaterial != null)
@@ -1017,8 +1066,9 @@ namespace InvisibleWars
         {
             if (!playerAttacks && FearSpecials.IsOverhead(special)) sound.PlayOverhead(special);
             bool fieldBlock = !playerAttacks && technique is (CombatTechnique.Fieldcraft or CombatTechnique.ImprovedFieldcraft);
-            bool showDefense = !playerAttacks && (stance || fieldBlock || blocked && (technique == CombatTechnique.SteadyMind || technique == CombatTechnique.ShieldOfFaith));
-            bool caught = stance ? stanceBlocked || fieldBlock : fieldBlock || blocked;
+            bool bearerDeployed = !playerAttacks && heroOccupation == HeroOccupation.ProdigalSon && allyResponds;
+            bool showDefense = !playerAttacks && (bearerDeployed || stance || fieldBlock || blocked && (technique == CombatTechnique.SteadyMind || technique == CombatTechnique.ShieldOfFaith));
+            bool caught = bearerDeployed || (stance ? stanceBlocked || fieldBlock : fieldBlock || blocked);
             if (showDefense)
             {
                 raisedImprovedSlab = improvedCover || technique == CombatTechnique.ImprovedFieldcraft;
@@ -1031,7 +1081,8 @@ namespace InvisibleWars
                     impact();
                 };
             }
-            CancelOverheadCue();
+            if (!playerAttacks) ClearFear();
+            else CancelOverheadCue();
             striking = true;
             ResetIdlePose();
             guardStarted=-1f;
@@ -1047,7 +1098,7 @@ namespace InvisibleWars
                 if (showDefense && caught && UsesCoverProp) heroCenter = Mathf.InverseLerp(((RectTransform)cards.transform).rect.xMin, ((RectTransform)cards.transform).rect.xMax, cards.transform.InverseTransformPoint(CoverContactPoint()).x);
                 Vector2 reach=Vector2.right*(heroCenter+.050f-pairCenter);
                 ClearFear();
-                if(allyResponds)yield return ShieldAid(reduced);
+                if(allyResponds && !bearerDeployed)yield return ShieldAid(reduced);
                 for(float t=0;t<duration;t+=Time.unscaledDeltaTime)
                 {
                     while(menuIsOpen?.Invoke()==true)yield return null;
@@ -1127,7 +1178,7 @@ namespace InvisibleWars
             AttackFrameTiming timing = playerAttacks ? (heroContactAttack || throwing ? EquipmentSwing : AttackFrameTiming.ForHero(heroOccupation))
                 : equippedStrike ?? attackContact?.Timing ?? AttackFrameTiming.ForEnemy(opponent, activeChapter);
             float impactDelay = fire ? Mathf.Max(0f, 0.65f - timing.Impact)
-                : hasHazard ? Mathf.Max(0f, 0.29f - timing.Impact) : 0f;
+                : hasHazard ? Mathf.Max(0f, (special == FearSpecial.RainingArrows ? .85f : .29f) - timing.Impact) : 0f;
             float repeatAt = doubleStrike ? timing.Impact + 0.085f : 0f;
             float impactTime = timing.Impact + impactDelay + repeatAt;
             float recovery = Mathf.Max(timing.Duration - timing.Impact, fire ? 0.54f : 0.15f);
@@ -1139,8 +1190,11 @@ namespace InvisibleWars
             var movingFrame = attacker.transform.parent;
             Canvas.ForceUpdateCanvases();
             attackJuice.Begin(movingFrame, defender.transform, cards.transform, uiTarget: defender);
-            bool contactAttack = heroContactAttack || (!playerAttacks && !ranged && !FearSpecials.IsOverhead(special) && (equippedStrike.HasValue || attackContact != null && !hasHazard));
-            bool wardContact = showDefense && caught && UsesCoverProp;
+            bool warriorSwing = opponent == BasicEnemy.Warrior && (!hasHazard || special == FearSpecial.TwinCut);
+            bool contactAttack = heroContactAttack || (!playerAttacks && !ranged && !FearSpecials.IsOverhead(special) &&
+                (equippedStrike.HasValue || warriorSwing || attackContact != null && !hasHazard));
+            bool groundLightShield = showDefense && heroOccupation == HeroOccupation.Minister && !overheadDefense;
+            bool wardContact = groundLightShield || showDefense && caught && UsesCoverProp;
             bool knightBlock = !overheadDefense && !wardContact && !playerAttacks && blocked && shieldFace != null;
             Vector3 aim = wardContact ? CoverContactPoint() : knightBlock ? shieldFace.WorldPoint(hero.rectTransform,true)
                 : defender.rectTransform.TransformPoint(Vector3.up * (defender.rectTransform.rect.height * .045f));
@@ -1305,7 +1359,7 @@ namespace InvisibleWars
                         if (allyResponds && playerAttacks) yield return StaffDash(reduced, onImpact);
                         else
                         {
-                            if (allyResponds) yield return ShieldAid(reduced);
+                            if (allyResponds && !bearerDeployed) yield return ShieldAid(reduced);
                             onImpact();
                         }
                         Color tint = ImpactTint(technique, blocked, casting, special);
@@ -1343,7 +1397,7 @@ namespace InvisibleWars
                 if (allyResponds && playerAttacks) yield return StaffDash(reduced, onImpact);
                 else
                 {
-                    if (allyResponds) yield return ShieldAid(reduced);
+                    if (allyResponds && !bearerDeployed) yield return ShieldAid(reduced);
                     onImpact();
                 }
                 yield return attackJuice.Impact(ImpactTint(technique, blocked, casting, special), 4f, 6f, flash: !blocked);
@@ -1402,6 +1456,13 @@ namespace InvisibleWars
             Vector3 start = debris ? end + Vector3.up * 195f : root.InverseTransformPoint(attacker.position);
             float travel = Mathf.InverseLerp(0.11f, impactTime, elapsed);
             float scatter = Mathf.InverseLerp(impactTime, impactTime + 0.24f, elapsed);
+            volleyCaption.gameObject.SetActive(special == FearSpecial.RainingArrows);
+            if (special == FearSpecial.RainingArrows)
+            {
+                volleyCaption.rectTransform.localPosition = end + Vector3.up * 146f;
+                float pulse = reduced ? 1f : .75f + .25f * Mathf.Cos(elapsed * Mathf.PI * 3f);
+                volleyCaption.alpha = pulse * (1f - scatter);
+            }
             float charge = Mathf.InverseLerp(0f, 0.11f, elapsed);
             for (int i = 0; i < hazardPieces.Length; i++)
             {

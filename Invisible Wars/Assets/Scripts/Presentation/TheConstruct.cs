@@ -11,6 +11,11 @@ namespace InvisibleWars
     {
         private static bool constructFighting;
         private static int constructRules;
+        private const int PlaytestRules = 3;
+        private static bool playtestQuestions;
+        private static int fixtureSeedIndex;
+        private static bool UseFixtureSeed => constructFighting && constructRules != 0 && fixtureSeedIndex != 0;
+        private bool RealConstructQuestions => constructFighting && battle?.Playtest == true && playtestQuestions;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetConstructSession() => constructFighting = false;
@@ -67,8 +72,24 @@ namespace InvisibleWars
             Row(1, 4, "Gift", () => SpiritGifts.Name((SpiritGift)giftIndex), d => giftIndex = Cycle(giftIndex, d, Enum.GetValues(typeof(SpiritGift)).Length));
             Row(0, 5, "Pouch item", () => packItem == 0 ? "None" : TreasureInventory.Name(TreasureInventory.Pool[packItem - 1]), d => packItem = Cycle(packItem, d, TreasureInventory.Pool.Length + 1));
             Row(1, 5, "Shield style", () => constructHero == HeroOccupation.FutureWarrior ? (shieldStyle == 0 ? "Kite" : "Round") : "Class defense", d => shieldStyle = Cycle(shieldStyle, d, 2));
-            var rules = AddButton("Rules", constructMenu, .33f, .61f, () => { constructRules = Cycle(constructRules, 1, 3); foreach (var refresh in constructRefresh) refresh(); }, .035f, .13f);
-            constructRefresh.Add(() => rules.GetComponentInChildren<TMPro.TMP_Text>().text = new[] { "Rules: Legacy", "Rules: Tabletop", "Tabletop: board-only Faith" }[constructRules]);
+            var rules = AddButton("Rules", constructMenu, .33f, .61f, () => { constructRules = Cycle(constructRules, 1, 4); foreach (var refresh in constructRefresh) refresh(); }, .035f, .13f);
+            constructRefresh.Add(() => rules.GetComponentInChildren<TMPro.TMP_Text>().text = new[] { "Rules: Legacy", "Rules: Tabletop", "Tabletop: board-only Faith", "Tabletop Playtest" }[constructRules]);
+            var seed = AddButton("Fixture seed", constructMenu, .03f, .28f, () => {
+                fixtureSeedIndex = Cycle(fixtureSeedIndex, 1, 4);
+                foreach (var refresh in constructRefresh) refresh();
+            }, .885f, .97f);
+            constructRefresh.Add(() => {
+                seed.gameObject.SetActive(constructRules != 0);
+                seed.GetComponentInChildren<TMPro.TMP_Text>().text = fixtureSeedIndex == 0 ? "Seed: Random" : $"Seed: {33 + fixtureSeedIndex}";
+            });
+            var questions = AddButton("Questions", constructMenu, .69f, .97f, () => {
+                playtestQuestions = !playtestQuestions;
+                foreach (var refresh in constructRefresh) refresh();
+            }, .885f, .97f);
+            constructRefresh.Add(() => {
+                questions.gameObject.SetActive(constructRules == PlaytestRules);
+                questions.GetComponentInChildren<TMPro.TMP_Text>().text = playtestQuestions ? "Questions: Real" : "Questions: Simulated";
+            });
             AddButton("Exit", constructMenu, .08f, .32f, QuitGame, .035f, .13f);
             constructStart = AddButton("Start mock battle", constructMenu, .62f, .92f, LaunchConstruct, .035f, .13f);
             constructMenu.gameObject.SetActive(false);

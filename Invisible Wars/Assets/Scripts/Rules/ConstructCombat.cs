@@ -58,6 +58,7 @@ namespace InvisibleWars
         {
             message = "Choose a combat turn first.";
             if (Tabletop) return QueueTableWeapon(move, out message);
+            if (move == FearSpecial.VeilOfConfusion) { message = "Requires a chapter boss in Tabletop Playtest."; return false; }
             if (IsAngelTrial || Turn is not (BattleTurn.AttackQuestion or BattleTurn.ChooseAction) || move == FearSpecial.None)
                 return false;
             if (IsField(move) && !CanRaiseField(move)) { message = "Environment already active or dispelled."; return false; }

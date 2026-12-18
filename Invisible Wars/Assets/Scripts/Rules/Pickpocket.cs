@@ -9,8 +9,10 @@ namespace InvisibleWars
         internal bool IsPickpocket { get; private set; }
         internal bool Rushed { get; private set; }
         internal bool HasStolenItem { get; private set; }
-        internal int StealChance { get; private set; } = 30;
-        internal int EscapeChance { get; private set; } = 35;
+        private int stealBonus;
+        internal int StealChance => EnemyChance(30 + stealBonus, 75);
+        private int escapeBonus;
+        internal int EscapeChance => EnemyChance(35 + escapeBonus, 80);
         internal ThiefMove ThiefAction { get; private set; }
         internal void MakePickpocket() => IsPickpocket = true;
 
@@ -27,7 +29,7 @@ namespace InvisibleWars
                 if (!LastRebukeHeld && EnemyStunTurns == 0 && PayThiefFear(run))
                 {
                     ThiefAction = roll < EscapeChance ? ThiefMove.Fled : ThiefMove.Stumbled;
-                    if (ThiefAction == ThiefMove.Stumbled) EscapeChance = Math.Min(80, EscapeChance + 15);
+                    if (ThiefAction == ThiefMove.Stumbled) escapeBonus += 15;
                 }
                 return;
             }
@@ -35,7 +37,7 @@ namespace InvisibleWars
             {
                 HasStolenItem = roll < StealChance && steal();
                 ThiefAction = HasStolenItem ? ThiefMove.Grab : ThiefMove.MissedGrab;
-                if (!HasStolenItem) StealChance = Math.Min(75, StealChance + 15);
+                if (!HasStolenItem) stealBonus += 15;
             }
             if (!HasStolenItem && !coolingDown && !LastRebukeHeld && EnemyStunTurns == 0)
                 Rushed = PayThiefFear(run);

@@ -14,6 +14,7 @@ namespace InvisibleWars
         private sealed class StoryPage
         {
             public string heading;
+            public string speaker;
             public string scene;
             public string narration;
         }
@@ -117,7 +118,7 @@ namespace InvisibleWars
             displayedArt = null;
             prototypeAudio?.SetIntroStory(chapter == BoardChapter.Genesis && !epilogue);
             storyPanel.SetActive(true);
-            storySkip.gameObject.SetActive(!epilogue);
+            storySkip.gameObject.SetActive(!epilogue || breadPlaying);
             storySpace.Enable();
             BlockStoryInputForFrame();
             Canvas.ForceUpdateCanvases();
@@ -127,7 +128,7 @@ namespace InvisibleWars
         }
 
         private bool CanAcceptStoryInput() =>
-            storyRunning && !MenuIsOpen && Time.frameCount != storyInputBlockedFrame;
+            storyRunning && !breadTransition && !MenuIsOpen && Time.frameCount != storyInputBlockedFrame;
 
         private void BlockStoryInputForFrame()
         {
@@ -140,6 +141,7 @@ namespace InvisibleWars
             if (!CanAcceptStoryInput())
                 return;
             BlockStoryInputForFrame();
+            if (breadPlaying && BeginBreadTransition()) return;
             if (++storyIndex >= compiledStory.Count)
                 FinishStory();
             else
@@ -151,7 +153,7 @@ namespace InvisibleWars
 
         private void SkipStory()
         {
-            if (!storyIsEpilogue && CanAcceptStoryInput())
+            if ((!storyIsEpilogue || breadPlaying) && CanAcceptStoryInput())
                 FinishStory();
         }
 
@@ -160,6 +162,7 @@ namespace InvisibleWars
             if (!storyRunning)
                 return;
             storyRunning = false;
+            if (breadPlaying) EndBreadPlayback();
             if(chapter==BoardChapter.Wilderness && storyIsEpilogue)prototypeAudio.SetNeboFarewell(false);
             prototypeAudio?.SetIntroStory(false);
             storySpace.Disable();
@@ -200,7 +203,7 @@ namespace InvisibleWars
             }
             betweenBoards = true;
 
-            var illustration = Resources.Load<Texture2D>("Encounters/FutureWaystation");
+            var illustration = Resources.Load<Texture2D>("Story/FutureChurch");
             if (illustration != null)
                 SetStoryImage(innBackdrop.GetComponent<RawImage>(), illustration);
 
@@ -244,6 +247,30 @@ namespace InvisibleWars
         };
 
         private void TravelToNextChapter()
+        {
+            string flashback = occupation switch
+            {
+                HeroOccupation.FutureWarrior => "BreadForTheRoad",
+                HeroOccupation.BibleScholar => "TheLongRoadToBeginnings",
+                HeroOccupation.Archaeologist => "WhatTheEarthCouldNotKeep",
+                _ => null
+            };
+            if (chapter == BoardChapter.Genesis && flashback != null)
+            {
+                var asset = Resources.Load<TextAsset>("Story/" + flashback);
+                var pages = asset ? JsonUtility.FromJson<ChapterStory>(asset.text)?.epilogue : null;
+                if (pages != null && pages.Length > 0)
+                {
+                    breadPlaying = true;
+                    breadLine = -1;
+                    StartStory(true, pages, EnterNextChapter);
+                    return;
+                }
+            }
+            EnterNextChapter();
+        }
+
+        private void EnterNextChapter()
         {
             if (NextChapter is not BoardChapter next)
                 return;
@@ -289,6 +316,7 @@ namespace InvisibleWars
                 return;
             }
             bossRewardResolved = true;
+            LogGenesis("boss-defeated", "");
             if (activeBoonItem == Treasure.BoardManna) FinishBoardBoon();
             battlePanel.SetActive(false);
             battleVitals.transform.parent.gameObject.SetActive(false);

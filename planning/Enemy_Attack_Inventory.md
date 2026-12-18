@@ -22,6 +22,10 @@ The sources are [campaign_attacks.py](../art/blender/campaign_attacks.py), [wild
 
 Campaign enemies, freed villagers and angels use 384-pixel Blender renders with eight-sample antialiasing for board and combat sprites. The Grove Spirit retains its 512-pixel frames with 32 lighting samples. The December cast pass checked 737 updated frames for visible silhouettes and framing, verified the campaign weapon-contact coordinates, and loaded every refreshed texture through Unity Resources before building the Windows player.
 
+## Pending melee animation
+
+- [ ] **Spirit of the Grove.** Move the spirit within arm's reach of the hero. On the backswing, lengthen its sharp nails into a demonic black claw, then rake the claw across the hero.
+
 ## Windows verification
 
 The standalone combat-stage checks exercised 38 board and opponent combinations at 1280 × 720 and 2560 × 1080. Each strike had to load its frames, deliver one impact callback and return the attacker to its starting position. For the new melee clips, the check compared the rendered weapon contact coordinate with the hero at impact. Each board also ran a blocked attack with reduced motion. These checks cover ordinary strikes; individual Fear move combinations were outside this pass.

@@ -8,10 +8,14 @@ namespace InvisibleWars
     public sealed partial class TriviaBattle
     {
         private FearSpecial[] assignedFear;
+        internal IReadOnlyList<FearSpecial> AssignedMoves => assignedFear;
         private bool HasFearMove(FearSpecial move) => assignedFear == null || Array.IndexOf(assignedFear, move) >= 0;
 
         internal void AssignFearMoves(BasicEnemy type, BoardChapter chapter, int seed)
         {
+            enemyChapter = chapter;
+            HardenedResolve = !IsBoss && fearRank == FearRank.Minion && type == BasicEnemy.FalseProphet &&
+                new Random(seed ^ 0x5AD817).Next(4) == 0;
             var random = new Random(seed);
             int count = fearRank switch {
                 FearRank.ChapterBoss => 9 + random.Next(4), FearRank.SubBoss => 7 + random.Next(2),

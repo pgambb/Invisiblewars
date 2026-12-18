@@ -141,6 +141,7 @@ namespace InvisibleWars
         private void ShowItemReward(Treasure item, string source, Action<string> next = null)
         {
             next ??= ResumeBoard;
+            LogGenesis("item-offered", $"{item} | {run.Position}");
             acknowledgeReward = () => OfferLoot(item, source, next, announced: true);
             ShowReward("Item found", TreasureInventory.Name(item) + "\n" + source, false);
         }
@@ -246,6 +247,9 @@ namespace InvisibleWars
                 "Moses\n<b>Tell It to Jesus Alone</b>\nMusic by Edmund S. Lorenz\n\n" +
                 "Wilderness Pursuit\n<b>On Jordan's Stormy Banks I Stand</b>\n" +
                 "Promised Land tune, McIntosh setting\n\n" +
+                "What the Earth Could Not Keep · Abide with Me (EVENTIDE) — William H. Monk, words by Henry Francis Lyte, instrumental arrangement\n" +
+                "The Long Road to Beginnings · Be Thou My Vision (SLANE) — traditional Irish melody, instrumental arrangement\n\n" +
+                "Bread for the Road · God of Our Fathers (NATIONAL HYMN) — George W. Warren, instrumental arrangement\n\n" +
                 "Mount Nebo farewell (piano medley)\n<b>Come, Ye Sinners, Poor and Needy</b>\n" +
                 "Restoration, from The Southern Harmony (1835)\n" +
                 "<b>Nearer, My God, to Thee</b>\nMusic by Lowell Mason\n\n" +

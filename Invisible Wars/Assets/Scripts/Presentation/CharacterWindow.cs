@@ -250,7 +250,7 @@ namespace InvisibleWars
             double timer = trivia != null && !trivia.IsFinished ? questionTime :
                 baseTime - (battle?.TimerPenalty ?? 0) + (battle?.BonusTreasureSeconds ?? 0) -
                 (battle != null && !InMosesQuiz && !battle.IsAngelTrial && firstBattleQuestion && boardEffects.Bane == BoardBane.Ashfall ? 2 : 0);
-            string clock = trivia != null && !trivia.IsFinished ? $" · {trivia.SecondsRemaining(TriviaClock):0.0}s remaining" : "";
+            string clock = trivia != null && !trivia.IsFinished ? $" · {trivia.SecondsRemaining(AnswerClock):0.0}s remaining" : "";
             CharacterRow(text, "Question timer", $"Base {baseTime:0}s · Effective {timer:0.#}s{clock}");
             if (gear.Weapon + gear.Armor > 0)
                 CharacterRow(text, "Gear activation", $"{TriviaBattle.UpgradeChance(level, InspectedFaith)}% at current Faith. " +
@@ -289,17 +289,17 @@ namespace InvisibleWars
                 var defense = HeroOccupations.Defense(occupation, level);
                 AddAbility(text, defense, "Reaction", battle?.CanDefend == true ? "Available" : InspectedFaith < defense.Cost
                     ? $"Requires {defense.Cost} Faith" : "Offered when a hit can be blocked",
-                    occupation == HeroOccupation.FutureWarrior ? "Easy 100% · Medium 70% · Hard 55% · Very Hard 35%" : null);
+                    occupation == HeroOccupation.FutureWarrior ? "Base chances: Easy 100% · Medium 70% · Hard 55% · Very Hard 35%" : null);
             }
             switch (occupation)
             {
                 case HeroOccupation.FutureWarrior:
-                    if (level >= 6) CharacterRow(text, "Double Strike", "35% readiness per question. After a hit, spend 8 Faith to strike again.");
+                    if (level >= 6) CharacterRow(text, "Double Strike", "35% base readiness per question. After a hit, spend 8 Faith to strike again.");
                     else AddSustained(CombatTechnique.DoubleStrike, level >= 2, battle?.DoubleStrikeActive == true,
                         "Reserves 8 maximum Faith until the strike triggers or combat ends. Unlocks at level 2.");
                     break;
                 case HeroOccupation.Archaeologist:
-                    if (level >= 6) CharacterRow(text, "Expose Weakness II", "35% readiness. Spend 5 Faith for +4 damage through guard.");
+                    if (level >= 6) CharacterRow(text, "Expose Weakness II", "35% base readiness. Spend 5 Faith for +4 damage through guard.");
                     AddSustained(CombatTechnique.Fieldcraft, true, battle?.FieldcraftActive == true,
                         "Reserves 3 maximum Faith. Can be switched off.");
                     AddSustained(CombatTechnique.ImprovedFieldcraft, level >= 4, battle?.FieldcraftImproved == true,

@@ -1,6 +1,7 @@
 {
   "displayName": "The Cinder Herald",
   "health": 26,
+  "skillResistances": [{ "skill": "ScripturalRebuke", "points": 5 }],
   "portrait": "Encounters/CinderHeraldPortrait",
   "taunts": [
     "No vessel, no refuge! When the pitch catches, that door will be a mouth full of fire.",

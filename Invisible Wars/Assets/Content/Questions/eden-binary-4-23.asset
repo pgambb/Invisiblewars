@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-binary-4-23
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden-binary-4-23
+  prompt: "Lamech addressed his speech about his wound to his sons Jabal and Jubal."
+  difficulty: 3
+  choices:
+  - id: "true"
+    text: "True"
+  - id: "false"
+    text: "False"
+  correctAnswerId: "false"
+  scriptureReference: "Genesis 4:23"
+  translation: KJV
+  explanation: "He spoke to his wives Adah and Zillah."
+  review: 1
+  format: 1

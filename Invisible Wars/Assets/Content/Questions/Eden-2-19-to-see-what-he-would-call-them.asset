@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-2-19-to-see-what-he-would-call-them
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'eden.2.19.to-see-what-he-would-call-them'
+  prompt: 'Why were the living creatures brought before Adam in the naming scene?'
+  difficulty: 3
+  choices:
+  - id: option-1
+    text: 'To see what he would call them'
+  - id: option-2
+    text: 'To choose two of every kind'
+  - id: option-3
+    text: 'To assign each a river'
+  - id: option-4
+    text: 'To offer the first sacrifice'
+  correctAnswerId: option-1
+  scriptureReference: 'Genesis 2:19'
+  translation: KJV
+  explanation: 'To see what he would call them.'
+  review: 1

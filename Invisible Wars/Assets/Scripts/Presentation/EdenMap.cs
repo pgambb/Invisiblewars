@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
@@ -68,16 +69,13 @@ namespace InvisibleWars
                     OpenRestStop(offerQuiz);
                 }, () => PassEdenStop("Passed the inn."), "Stay · 4 silver", "Pass");
         }
-        private bool HasInnQuestions()
-        {
-            for (int i = 0; i < InnStay.QuestionCount; i++)
-                if (BoardQuestionCountAt((QuestionDifficulty)i) == 0 && itemQuestionDeck.CountAt((QuestionDifficulty)i) == 0) return false;
-            return true;
-        }
+        private bool HasInnQuestions() => HasRestQuestions(itemQuestionDeck);
 
         private void PromptEdenChest()
         {
             edenChestOffer = true;
+            boardPanel.SetActive(true);
+            LogGenesis("chest-choice", run.Position.ToString());
             message.text = $"A treasure chest lies beside the road. Moves left: {run.RemainingSteps}.";
             UpdateControls();
             EventSystem.current?.SetSelectedGameObject(upperButton.gameObject);
@@ -166,10 +164,13 @@ namespace InvisibleWars
             RefreshEdenPlanButtons();
         }
 
+        private UnityEngine.UI.Button scoutButton;
+
         private void RefreshEdenPlanButtons()
         {
             if (edenProceed == null) return;
             bool show = PlanningTravel;
+            scoutButton.gameObject.SetActive(occupation == HeroOccupation.BibleScholar && !moving && run.Explores && EdenPatrolReady && run.Encounters.All.Any(ScoutEligible));
             if (moving || run.RemainingSteps == 0) edenPlan.Clear();
             edenProceed.gameObject.SetActive(show);
             edenUndo.gameObject.SetActive(show);
@@ -252,11 +253,13 @@ namespace InvisibleWars
             edenFog.transform.SetParent(transform, false);
             edenFog.Initialize(spaces, chapter);
             var dock = (RectTransform)boardPanel.transform;
-            edenProceed = AddButton("Proceed", dock, .325f, .525f, ProceedEdenRoute, DockButtonBottom, DockButtonTop);
-            edenEnd = AddButton("End turn", dock, .539f, .743f, EndEdenTurn, DockButtonBottom, DockButtonTop);
+            edenProceed = AddButton("Proceed", dock, .325f, .476f, ProceedEdenRoute, DockButtonBottom, DockButtonTop);
+            edenEnd = AddButton("End turn", dock, .635f, .743f, EndEdenTurn, DockButtonBottom, DockButtonTop);
             edenUndo = AddButton("Undo step", dock, .34f, .49f, UndoEdenHex, 1.12f, 1.55f);
-            AddButton("Zoom in", dock,.68f,.81f,()=>ZoomEden(-1),1.12f,1.55f);
-            AddButton("Zoom out",dock,.82f,.97f,()=>ZoomEden(1),1.12f,1.55f);
+            scoutButton = AddButton("Discernment", dock, .19f, .32f, () => ShowSlingTargets(true), 1.12f, 1.55f);
+            RegisterMapAction(scoutButton);
+            AddButton("+", dock,.944f,.978f,()=>ZoomEden(-1),1.12f,1.55f);
+            AddButton("\u2212",dock,.900f,.934f,()=>ZoomEden(1),1.12f,1.55f);
             for(int i=0;i<spaces.Length;i++)
             {
                 var parts = new List<Renderer>(spaces[i].GetComponentsInChildren<Renderer>(true));

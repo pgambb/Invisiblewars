@@ -78,12 +78,18 @@ namespace InvisibleWars
         private int unnaturalNightEnd;
         private int nightRollChecked = -1;
         internal bool UnnaturalNight => WorldEffects.Bane == BoardBane.UnnaturalNight && EdenMinutes < unnaturalNightEnd;
+        internal int WorldChance(int basis, int cap = 95) =>
+            TriviaBattle.SkillOdds(basis, (int)Chapter, 1 + (int)Chapter - HeroLevel, 2, cap);
+
+        internal int TrapDefenseChance(int basis, int learned = 1, int growth = 2, int cap = 95) =>
+            TriviaBattle.SkillOdds(basis, HeroLevel - learned, HeroLevel - (1 + (int)Chapter), growth, cap);
+
         internal bool RollUnnaturalNight(int roll)
         {
             if (Chapter != BoardChapter.Genesis || nightRollChecked == RollNumber) return false;
             nightRollChecked = RollNumber;
             return unnaturalNightEnd == 0 && EdenPhase == 0 && !AltarStanding && !WorldEffects.AltarProtection &&
-                Fear >= 20 && roll >= 0 && roll < Math.Min(20, Fear - 10);
+                Fear >= 20 && roll >= 0 && roll < WorldChance(Fear - 10, 20);
         }
 
         internal void CastUnnaturalNight()
@@ -249,9 +255,8 @@ namespace InvisibleWars
         {
             Chapter = chapter;
             RevealEdenArrival();
-            int idolChance = chapter switch { BoardChapter.Genesis => 5, BoardChapter.Abraham => 15, _ => 0 };
-            if (idolChance > 0 && new Random(encounterSeed ^ 0x194FA).Next(100) < idolChance)
-                Idol = new TravelingIdol();
+            if (TravelingIdol.BaseChance(chapter) > 0)
+                Idol = new TravelingIdol(new Random(encounterSeed ^ 0x194FA).Next(100));
             Score = startingScore;
             Encounters = new BoardEncounters(encounterSeed, chapter);
             if (Explores)
@@ -571,18 +576,16 @@ namespace InvisibleWars
         {
             Encounters.EdenMoves.Clear();
             BoardSpace? target = AltarStanding && Position != AltarSpace ? AltarSpace : null;
-            if (Chapter == BoardChapter.Moses)
+            if (Chapter == BoardChapter.Moses) Encounters.ChariotMoves.Clear();
+            if (!frozen)
             {
-                Encounters.ChariotMoves.Clear();
-                if (!frozen) Encounters.MoveChariotsOnLoop(Position, target);
-            }
-            else if (!frozen)
-            {
-                bool traveling = Idol?.Standing == true;
-                Idol?.BuildDay(this);
-                Encounters.IdolBearer = Idol?.Broken == true ? null : Idol?.Bearer;
-                Encounters.AdvancePatrols(Position, trail, allowInterception, target);
-                Idol?.Travel(this, traveling);
+                var idol = Chapter == BoardChapter.Moses && (LastCampCleared || ExodusRoute.Protected(Position)) ? null : Idol;
+                bool traveling = idol?.Standing == true;
+                idol?.BuildDay(this);
+                Encounters.IdolBearer = idol?.Broken == true ? null : idol?.Bearer;
+                if (Chapter == BoardChapter.Moses) Encounters.MoveChariotsOnLoop(Position, target);
+                else Encounters.AdvancePatrols(Position, trail, allowInterception, target);
+                idol?.Travel(this, traveling);
             }
             CheckAltarAfterPatrols();
         }
@@ -719,6 +722,9 @@ namespace InvisibleWars
             return removed;
         }
 
+        // Round each earned award to the nearest whole point, with halves rounded up.
+        internal static int ProgressionAward(int raw) => (int)((3L * raw + 2) / 4);
+
         internal void AddScore(int points) => Score += points;
 
         internal void AddVictoryScore(int enemyLevel) => Score += CampaignLoot.VictoryPoints(enemyLevel);
@@ -731,6 +737,6 @@ namespace InvisibleWars
         }
 
         public static int PotentialAnswerScore(QuestionDifficulty difficulty, double secondsRemaining) =>
-            secondsRemaining > 0d ? 100 * ((int)difficulty + 1) + (int)Math.Clamp(secondsRemaining * 5, 0d, 99d) : 0;
+            secondsRemaining > 0d ? ProgressionAward(100 * ((int)difficulty + 1) + (int)Math.Clamp(secondsRemaining * 5, 0d, 99d)) : 0;
     }
 }

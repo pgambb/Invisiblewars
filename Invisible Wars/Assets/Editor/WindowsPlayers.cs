@@ -39,26 +39,35 @@ namespace InvisibleWars.Editor
         [MenuItem("Invisible Wars/Build Windows/Campaign")]
         public static void BuildCampaign() => Build(false);
 
-        private static void Build(bool construct)
+        [MenuItem("Invisible Wars/Build Windows/Genesis Tabletop Playtest")]
+        public static void BuildGenesisPlaytest()
+        {
+            TabletopCombatQA.Run();
+            Build(false, true);
+        }
+
+        public static void BuildMainCampaign() => Build(false, main: true);
+
+        private static void Build(bool construct, bool genesis = false, bool main = false)
         {
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.FirstOrDefault() != EntryScene)
                 throw new InvalidOperationException("The Genesis title scene must be first in Build Settings.");
 
             string root = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Builds");
-            string folder = construct ? "The Construct" : "WildernessPursuit";
-            string executable = construct ? "The Construct.exe" : "Invisible Wars.exe";
+            string folder = main ? "Main Campaign" : genesis ? "Genesis Tabletop Playtest" : construct ? "The Construct" : "WildernessPursuit";
+            string executable = genesis ? "Genesis Tabletop Playtest.exe" : construct ? "The Construct.exe" : "Invisible Wars.exe";
             string previousName = PlayerSettings.productName;
             try
             {
                 // The shipped campaign uses this Unity product identity for saves and preferences.
-                PlayerSettings.productName = construct ? "The Construct" : "Invisible Wars Noah Weapons Trial";
+                PlayerSettings.productName = main ? "Invisible Wars" : genesis ? "Genesis Tabletop Playtest" : construct ? "The Construct" : "Invisible Wars Noah Weapons Trial";
                 var options = new BuildPlayerOptions
                 {
                     scenes = scenes,
                     target = BuildTarget.StandaloneWindows64,
                     locationPathName = Path.Combine(root, folder, executable),
-                    extraScriptingDefines = construct ? new[] { "INVISIBLE_WARS_CONSTRUCT" } : Array.Empty<string>()
+                    extraScriptingDefines = genesis ? new[] { "GENESIS_TABLETOP_PLAYTEST" } : construct ? new[] { "INVISIBLE_WARS_CONSTRUCT" } : Array.Empty<string>()
                 };
                 var summary = BuildPipeline.BuildPlayer(options).summary;
                 if (summary.result != BuildResult.Succeeded)

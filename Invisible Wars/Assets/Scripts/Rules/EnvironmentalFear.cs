@@ -14,8 +14,8 @@ namespace InvisibleWars
         public bool AltarProtection { get; set; }
         public BoardBane Bane => AltarProtection ? BoardBane.None : storedBane;
         public BoardBoon Boon { get; private set; }
-        public int Chance(int fear) => Bane != BoardBane.None ? 0 :
-            Math.Min(100, (activated ? 5 : 25) + 2 * Math.Max(0, fear - 14));
+        public int Chance(int fear, int chapterLevel = 1, int heroLevel = 1) => Bane != BoardBane.None ? 0 :
+            TriviaBattle.SkillOdds((activated ? 5 : 25) + 2 * Math.Max(0, fear - 14), chapterLevel - 1, chapterLevel - heroLevel, 2, 100);
 
         public static int Cost(BoardBane bane) => bane switch
         {

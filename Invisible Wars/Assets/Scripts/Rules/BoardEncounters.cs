@@ -13,8 +13,38 @@ namespace InvisibleWars
         public BoardSpace Origin { get; }
         public BasicEnemy Enemy { get; }
         public int Level { get; private set; }
-        internal void PromoteIdolBearer() => Level = Math.Max(3, Level + 1);
-        public FearSpecial Special { get; }
+        private BoardChapter? pendingChapter;
+        private int profileSeed, minimumLevel;
+        private bool promoted;
+        internal bool HasProfile => !pendingChapter.HasValue;
+        internal int? ScoutedAtLevel;
+        internal bool Scouted;
+        internal void PromoteIdolBearer()
+        {
+            promoted = true;
+            if (HasProfile) Level = Math.Max(3, Level + 1);
+        }
+
+        public FearSpecial Special { get; private set; }
+        internal BoardEncounter(BoardSpace space, BasicEnemy enemy, bool patrol, BoardChapter chapter, int seed, int floor)
+            : this(space, enemy, 0, FearSpecial.None, patrol)
+        {
+            pendingChapter = chapter;
+            profileSeed = seed;
+            minimumLevel = floor;
+        }
+
+        internal void RevealProfile()
+        {
+            if (!pendingChapter.HasValue) return;
+            var chapter = pendingChapter.Value;
+            var roll = new Random(profileSeed);
+            Level = Math.Max(minimumLevel, BoardEncounters.LevelForRoll(chapter, roll.Next(100)));
+            if (promoted) Level = Math.Max(3, Level + 1);
+            Special = FearSpecials.Draw(Enemy, roll);
+            if (chapter == BoardChapter.Genesis && Special == FearSpecial.VenomArrow) Special = FearSpecial.CriticalShot;
+            pendingChapter = null;
+        }
         public bool IsPatrol { get; private set; }
         public bool Defeated { get; private set; }
         public bool Fought { get; internal set; }
@@ -83,19 +113,19 @@ namespace InvisibleWars
             FillPatrolVacancies(hero, Array.Empty<BoardSpace>());
             var loop = ExodusRoute.Loop;
             var distances = ExodusRoute.DistancesFrom(hero);
-            if (!altar.HasValue || altarHunter?.Defeated == true) altarHunter = null;
+            if (!altar.HasValue || altarHunter?.Defeated == true || altarHunter == IdolBearer) altarHunter = null;
             if (altar.HasValue && !ExodusRoute.Protected(altar.Value) && altarHunter == null && random.Next(100) < AltarSearchChance)
             {
                 var toAltar = ExodusRoute.DistancesFrom(altar.Value);
                 foreach (var patrol in encounters)
-                    if (!patrol.Defeated && patrol.IsPatrol &&
+                    if (patrol != IdolBearer && !patrol.Defeated && patrol.IsPatrol &&
                         (altarHunter == null || toAltar[(int)patrol.Space] < toAltar[(int)altarHunter.Space]))
                         altarHunter = patrol;
                 chariotSpottedAltar = altarHunter != null;
             }
             foreach (var patrol in encounters)
             {
-                if (patrol.Defeated || !patrol.IsPatrol || patrol.Space == hero) continue;
+                if (patrol == IdolBearer || patrol.Defeated || !patrol.IsPatrol || patrol.Space == hero) continue;
                 int at = Array.IndexOf(loop, patrol.Space);
                 int steps = random.Next(2, 6);
                 List<BoardSpace> route;
@@ -166,15 +196,17 @@ namespace InvisibleWars
             random = new Random(seed);
             spaceCount = BoardRun.SpaceCount(chapter);
             if (chapter == BoardChapter.Wilderness) return;
+            Populate();
+            PlaceStartingEncounters(new Random(seed ^ 0x513AF));
+        }
+
+        private void Populate()
+        {
             var roster = RosterFor(chapter);
             BasicEnemy Draw() => roster[random.Next(roster.Count)];
             BoardEncounter Make(BoardSpace space, BasicEnemy enemy, bool isPatrol = false, int minimumLevel = 1)
             {
-                int roll = random.Next(100);
-                int level = LevelForRoll(chapter, roll);
-                var move = FearSpecials.Draw(enemy, random);
-                if (chapter == BoardChapter.Genesis && move == FearSpecial.VenomArrow) move = FearSpecial.CriticalShot;
-                return new BoardEncounter(space, enemy, Math.Max(minimumLevel, level), move, isPatrol);
+                return new BoardEncounter(space, enemy, isPatrol, chapter, random.Next(), minimumLevel);
             }
 
             if (chapter == BoardChapter.Moses)
@@ -273,6 +305,29 @@ namespace InvisibleWars
                 var start = random.Next(2) == 0 ? first : second;
                 encounters.Add(Make(start, Draw(), isPatrol: true));
                 startingPatrolCount++;
+            }
+        }
+
+        private void PlaceStartingEncounters(Random placement)
+        {
+            var distances = BoardRun.EdenDistances(BoardSpace.Start, chapter);
+            var mobile = encounters.Where(e => !IsJosephWitness(e.Origin)).ToArray();
+            var reserved = encounters.Except(mobile).Select(e => e.Space).ToHashSet();
+            var sites = mobile.Select(e => e.Space).Concat(Camps).Distinct()
+                .Where(s => (int)s < distances.Length && distances[(int)s] > 0 && distances[(int)s] < int.MaxValue &&
+                    !reserved.Contains(s) && !traps.Contains(s) &&
+                    !(chapter == BoardChapter.Moses && ExodusRoute.Protected(s)) &&
+                    !(chapter == BoardChapter.Joseph && s == BoardSpace.RidgePath))
+                .OrderBy(_ => placement.Next()).ToList();
+            // Chariots can travel five roads. Other patrols can pass an occupied hex for a second step.
+            foreach (var enemy in mobile.OrderByDescending(e => e.IsPatrol))
+            {
+                int index = sites.FindIndex(s => !enemy.IsPatrol || (chapter == BoardChapter.Moses
+                    ? distances[(int)s] >= 6 && Array.IndexOf(ExodusRoute.Loop, s) >= 0
+                    : distances[(int)s] >= 3));
+                if (index < 0) throw new InvalidOperationException($"No eligible starting space in {chapter}.");
+                enemy.MoveTo(sites[index]);
+                sites.RemoveAt(index);
             }
         }
 
@@ -437,7 +492,7 @@ namespace InvisibleWars
                 }
                 else target = seekAltar ? altar.Value : available[random.Next(available.Count)];
                 seekAltar = false;
-                if (target != altar && target != hero && CanSetTrap(encounter.Enemy, target) && random.Next(100) < TrapChance(encounter.Level))
+                if (target != altar && target != hero && CanSetTrap(encounter.Enemy, target) && random.Next(100) < TrapChance(TypicalLevel(chapter)))
                 {
                     traps.Add(target);
                     encounter.Defeat();

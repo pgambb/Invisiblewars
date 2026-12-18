@@ -84,7 +84,7 @@ namespace InvisibleWars
             if (move == FearSpecial.None) return 0;
             int baseCost = !IsBoss && move is (FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems)
                 ? 3 : FearSpecials.Cost(move);
-            int cost = baseCost + FearAbilityRank - 1;
+            int cost = move == FearSpecial.VeilOfConfusion ? baseCost : baseCost + FearAbilityRank - 1;
             if (move == FearSpecial.TwistedWords && Occupation == HeroOccupation.BibleScholar && action is 1 or 4)
                 cost += CommittedFaith;
             return cost * (faithGiftActive && IsBoss ? 2 : 1);
@@ -188,7 +188,7 @@ namespace InvisibleWars
         {
             int damage = QuestionDamage(tier);
             return capturedMove == FearSpecial.Pressure ? damage * 2
-                : capturedMove == FearSpecial.ShieldPin && roll < 50 ? (damage * 3 + 1) / 2 : damage;
+                : capturedMove == FearSpecial.ShieldPin && roll < HeroChance("CapturedShieldPin", 50) ? (damage * 3 + 1) / 2 : damage;
         }
 
         private int CaptureFlatDamage(QuestionDifficulty tier) => capturedMove switch

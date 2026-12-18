@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-1-29-seed-bearing-herbs-and-fruit-from-seed-bea
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'eden.1.29.seed-bearing-herbs-and-fruit-from-seed-bea'
+  prompt: 'Which food does God specifically assign to humans in the first chapter?'
+  difficulty: 3
+  choices:
+  - id: option-1
+    text: 'Seed-bearing herbs and fruit from seed-bearing trees'
+  - id: option-2
+    text: 'Only green leaves without fruit'
+  - id: option-3
+    text: 'Fish and all creeping things'
+  - id: option-4
+    text: 'Milk and honey'
+  correctAnswerId: option-1
+  scriptureReference: 'Genesis 1:29'
+  translation: KJV
+  explanation: 'Seed-bearing herbs and fruit from seed-bearing trees.'
+  review: 1

@@ -55,7 +55,7 @@ namespace InvisibleWars
             message.fontSizeMin = 10f;
             message.overflowMode = TextOverflowModes.Ellipsis;
             message.alignment = TextAlignmentOptions.Midline;
-            var holdButton = (HoldRollButton)AddButton("Roll Die", dock, 0.337f, 0.52f, RollDie,
+            var holdButton = (HoldRollButton)AddButton("Roll Die", dock, 0.326f, 0.476f, RollDie,
                 DockButtonBottom, DockButtonTop, typeof(HoldRollButton));
             holdButton.BeginHold = BeginHeldRoll;
             holdButton.ReleaseHold = CommitHeldRoll;

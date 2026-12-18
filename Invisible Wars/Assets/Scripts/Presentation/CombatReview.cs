@@ -100,7 +100,7 @@ namespace InvisibleWars
             {
                 battleStage.SetEmberMantle(battle.MantleHot, reduceStoryMotion);
                 reviewEffect.text += battle.MantleHot
-                    ? (battle.ReachAttack ? "\nMantle hot. Your whip stays outside the flames." : "\nMantle hot. Next attack: 25% burn risk on melee contact.")
+                    ? (battle.ReachAttack ? "\nMantle hot. Your whip stays outside the flames." : $"\nMantle hot. Next attack: {battle.EnemyChance(25)}% burn risk on melee contact.")
                     : "\nMantle cool. Next attack: melee contact is safe.";
             }
             reviewReading.text = resolvedReference + "\n" + resolvedExplanation;

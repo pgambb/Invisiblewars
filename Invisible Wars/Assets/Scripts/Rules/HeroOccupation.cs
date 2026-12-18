@@ -152,7 +152,7 @@ namespace InvisibleWars
             (HeroOccupation.BibleScholar, 2) => new HeroAbility("Scriptural Rebuke", 3,
                 $"+{ActionDamageBonus(hero, slot, level)} staff damage on a hit if Rebuke holds. Cast early or interrupt a readied Fear move before choosing difficulty. One attempt per question."),
             (HeroOccupation.BibleScholar, 3) when level >= 4 => new HeroAbility("Call Fire Down", 8,
-                "Double damage on a hit, with a 25% chance to triple it. Stun the enemy for 1d4 turns, blocking Fear."),
+                "Double damage on a hit, with a 25% base chance to triple it. Stun the enemy for 1d4 turns, blocking Fear."),
             (HeroOccupation.Archaeologist, 1) => new HeroAbility("Guided Survey", 2, "Offer a question one tier easier when available"),
             (HeroOccupation.Archaeologist, 2) => new HeroAbility("Expose Weakness", 3, "+2 damage on a hit. Ignores enemy guard. Earth Rampart absorbs damage first."),
             (HeroOccupation.Minister, 1) => new HeroAbility("Healing Prayer", level >= 3 ? 6 : 4,
@@ -166,7 +166,7 @@ namespace InvisibleWars
         {
             HeroOccupation.BibleScholar => new HeroAbility("Steady Mind", level >= 2 ? 3 : 2,
                 $"Block {(level >= 2 ? 2 : 1)} HP"),
-            HeroOccupation.Archaeologist => new HeroAbility("Fieldcraft", FieldcraftCost, "45% chance to block 2 HP each hit"),
+            HeroOccupation.Archaeologist => new HeroAbility("Fieldcraft", FieldcraftCost, "45% base chance to block 2 HP each hit"),
             HeroOccupation.Minister => new HeroAbility("Divine Intervention", InterventionCost, "Survive one lethal hit at 1 HP"),
             _ => new HeroAbility("Shield of Faith", level >= 3 ? 3 : 2,
                 level >= 3 ? "Leave one-third of incoming damage, rounded down" : "Block half the damage, rounded down, at least 1 HP")
@@ -174,9 +174,9 @@ namespace InvisibleWars
 
         public static HeroAbility SustainedAbility(CombatTechnique technique) => technique switch
         {
-            CombatTechnique.DoubleStrike => new HeroAbility("Double Strike", DoubleStrikeCost, "35% chance on a hit to deal double damage"),
+            CombatTechnique.DoubleStrike => new HeroAbility("Double Strike", DoubleStrikeCost, "35% base chance on a hit to deal double damage"),
             CombatTechnique.Fieldcraft => Defense(HeroOccupation.Archaeologist),
-            CombatTechnique.ImprovedFieldcraft => new HeroAbility("Upgrade Fieldcraft", FieldcraftUpgradeCost, "45% chance to block 3 HP each hit"),
+            CombatTechnique.ImprovedFieldcraft => new HeroAbility("Upgrade Fieldcraft", FieldcraftUpgradeCost, "45% base chance to block 3 HP each hit"),
             CombatTechnique.DivineIntervention => Defense(HeroOccupation.Minister),
             _ => throw new System.ArgumentOutOfRangeException(nameof(technique))
         };

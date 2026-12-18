@@ -1,6 +1,7 @@
 {
   "displayName": "False Prophet",
   "health": 8,
+  "skillResistances": [{"skill":"MapDiscernment","points":8}],
   "portrait": "Encounters/FalseProphetPortrait",
   "taunts": [
     "I told Adam a voice on the ridge knew why his son died. Grief makes people listen.",

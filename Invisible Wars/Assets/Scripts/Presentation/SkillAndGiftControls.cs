@@ -281,7 +281,7 @@ namespace InvisibleWars
             if (MenuIsOpen || trivia == null || trivia.IsFinished || battle?.WisdomAvailable != true ||
                 activeQuestion.Difficulty == QuestionDifficulty.Easy)
                 return;
-            double seconds = trivia.SecondsRemaining(TriviaClock);
+            double seconds = trivia.SecondsRemaining(AnswerClock);
             if (seconds <= 0) return;
             var lowerTier = (QuestionDifficulty)((int)activeQuestion.Difficulty - 1);
             if (WisdomCount(lowerTier) == 0) return;

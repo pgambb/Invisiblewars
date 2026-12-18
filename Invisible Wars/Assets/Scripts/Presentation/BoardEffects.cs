@@ -106,10 +106,10 @@ namespace InvisibleWars
         private string ActiveBoardEffect => boardEffects.Bane switch
         {
             BoardBane.UnnaturalNight => "Unnatural Night · night encounters and double hourly Fear",
-            BoardBane.Fear => "Fear · 20% chance a passed enemy stops you",
+            BoardBane.Fear => $"Fear · {run.WorldChance(20)}% chance a passed enemy stops you",
             BoardBane.PoisonCloud => "Poison Cloud · lose 1 HP and become poisoned every 6 spaces",
             BoardBane.Doubt => "Doubt · lose 1 Faith every 6 spaces",
-            BoardBane.Slowed => "Slowed · 30% chance to take the lower of two dice",
+            BoardBane.Slowed => $"Slowed · {run.WorldChance(30)}% chance to take the lower of two dice",
             BoardBane.Ashfall => "Ashfall · first battle question loses 2 seconds",
             BoardBane.TangledTrails => "Tangled Trails · searches add a d4 voucher",
             _ => boardEffects.Boon switch
@@ -180,7 +180,7 @@ namespace InvisibleWars
         private IEnumerator CheckBoardFear()
         {
             if (run.AltarStanding || chapter == BoardChapter.Moses && seaSequence) yield break;
-            int chance = boardEffects.Chance(run.Fear);
+            int chance = boardEffects.Chance(run.Fear, 1 + (int)chapter, run.HeroLevel);
             if (run.Fear < 10 || chance == 0 || Random.Range(0, 100) >= chance)
                 yield break;
             var candidates = boardEffects.Candidates(chapter, run.Fear);

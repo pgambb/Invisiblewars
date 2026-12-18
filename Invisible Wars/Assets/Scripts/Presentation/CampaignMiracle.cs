@@ -53,6 +53,7 @@ namespace InvisibleWars
 
         private void RecordFaithPaid(int cost)
         {
+            LogGenesis("faith-spent", cost.ToString());
             if (prayer != null && prayer.Credit(cost, ref attemptFaith)) SavePrayer();
         }
 

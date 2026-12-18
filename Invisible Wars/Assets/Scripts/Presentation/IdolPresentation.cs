@@ -63,9 +63,8 @@ namespace InvisibleWars
 
         private void PrepareIdolLandscape(SpriteRenderer ground)
         {
-            if (chapter is not (BoardChapter.Genesis or BoardChapter.Abraham)) return;
             if (idolMist == null) idolMist = new Material(Resources.Load<Shader>("PrototypeArt/IdolMist"));
-            ground.sharedMaterial = idolMist;
+            if (ground) ground.sharedMaterial = idolMist;
             if (edenTiles != null) foreach (var tile in edenTiles) tile.sharedMaterial = idolMist;
             idolMist.SetFloat("_Strength",0f);
             idolMist.SetFloat("_NightSweep",0f);
@@ -89,7 +88,7 @@ namespace InvisibleWars
             boardPanel.SetActive(false);
             prototypeAudio.TollIdolBell();
             yield return boardActors.RecallIdol(run.Idol, reduceStoryMotion, () => MenuIsOpen);
-            groveOpponent = new BoardEncounter(BoardSpace.Boss, BasicEnemy.FalseGuide, 3, FearSpecial.DarkGuard,false);
+            groveOpponent = new BoardEncounter(run.Position, BasicEnemy.FalseGuide, 3, FearSpecial.DarkGuard,false);
             moving = false;
             StartBattle(groveOpponent);
         }
@@ -116,7 +115,7 @@ namespace InvisibleWars
             run.Idol.Shatter();
             boardActors.ShowIdol(null);
             boardPanel.SetActive(true);
-            message.text = startBoss ? result : "The idol falls. The fallen angel returns.";
+            message.text = startBoss ? result : chapter == BoardChapter.Moses ? "The idol falls. The commander returns to the Last Camp." : "The idol falls. The fallen angel returns.";
             UpdateControls();
             yield return boardActors.GroveFlight(false,reduceStoryMotion,()=>MenuIsOpen);
             moving = false;

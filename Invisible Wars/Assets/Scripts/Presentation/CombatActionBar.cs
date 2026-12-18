@@ -20,12 +20,15 @@ namespace InvisibleWars
             public Action Use;
             public string Details;
             public bool Glowing;
+            public string Title;
+            public bool Learned;
         }
 
         private readonly List<CombatSlot> combatSlots = new();
         private RectTransform combatBar, combatTooltip;
         private TMP_Text combatTooltipText;
         private int combatSlotCount;
+        private readonly Dictionary<Button,string> tabletopHelp = new();
         private bool pointerTooltips;
         private Button combatPickerSource;
 
@@ -34,23 +37,6 @@ namespace InvisibleWars
             combatBar = new GameObject("Combat abilities", typeof(RectTransform)).GetComponent<RectTransform>();
             combatBar.SetParent(panel, false);
             RpgUi.Place(combatBar, .025f, .035f, .765f, .35f);
-            for (int i = 0; i < 12; i++)
-            {
-                var slot = new CombatSlot();
-                slot.Button = AddButton("Ability", combatBar, 0f, 1f, () =>
-                {
-                    if (!MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf && trivia == null &&
-                        slot.Button.gameObject.activeInHierarchy && slot.Use != null)
-                    {
-                        combatPickerSource = slot.Button;
-                        slot.Use();
-                    }
-                });
-                slot.Label = slot.Button.GetComponentInChildren<TMP_Text>(true);
-                slot.Chains = DifficultyLockArt.CreateOverlay(slot.Button.transform);
-                slot.Chains.SetActive(false);
-                combatSlots.Add(slot);
-            }
             combatTooltip = AddPanel("Ability tooltip", panel, new Vector2(.023f,.672f), new Vector2(.978f,.985f));
             combatTooltip.GetComponent<Image>().raycastTarget = false;
             combatTooltip.GetComponent<Image>().color = RpgUi.Deep;
@@ -59,10 +45,28 @@ namespace InvisibleWars
             combatTooltip.gameObject.SetActive(false);
         }
 
+        private void AddCombatSlot()
+        {
+            var slot = new CombatSlot();
+            slot.Button = AddButton("Ability", combatBar, 0f, 1f, () =>
+            {
+                if (!MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf && trivia == null &&
+                    slot.Button.gameObject.activeInHierarchy && skillsOpen)
+                {
+                    InspectCombatSlot(slot);
+                }
+            });
+            slot.Label = slot.Button.GetComponentInChildren<TMP_Text>(true);
+            slot.Chains = DifficultyLockArt.CreateOverlay(slot.Button.transform);
+            slot.Chains.SetActive(false);
+            combatSlots.Add(slot);
+        }
+
         private void RefreshCombatBar(bool choosingAction, bool choosingDifficulty)
         {
             combatSlotCount = 0;
             combatTooltip.gameObject.SetActive(false);
+            tabletopHelp.Clear();
             bool show = choosingAction || choosingDifficulty;
             combatBar.gameObject.SetActive(show);
             if (!show)
@@ -167,20 +171,6 @@ namespace InvisibleWars
                     "ward", battle.CanWeatherDefense, () => FinishCombatSkill(battle.UseWeatherDefense()), 8,
                     battle.Believing ? "Active" : null, null, canDismiss:true);
 
-            int columns = Mathf.Max(4, combatSlotCount);
-            for (int i = 0; i < combatSlots.Count; i++)
-            {
-                var slot = combatSlots[i];
-                slot.Button.gameObject.SetActive(i < combatSlotCount);
-                if (i >= combatSlotCount)
-                    continue;
-                int col = i % columns;
-                const float y = .035f;
-                const float height = .93f;
-                RpgUi.Place((RectTransform)slot.Button.transform, col / (float)columns, y,
-                    (col + .95f) / columns, y + height);
-            }
-
             void PutSustained(CombatTechnique technique, string icon, int unlock, string active, bool canDeactivate = false,
                 string unavailable = null)
             {
@@ -211,7 +201,7 @@ namespace InvisibleWars
                 {
                     if (firstAdvancedSkill != AdvancedSkill.None)
                         PutCombatAbility(new HeroAbility(AdvancedSkills.Name(skill), 0, AdvancedSkills.Description(skill)),
-                            "advanced-" + (int)skill, false, null, 4, null, null);
+                            "advanced-" + (int)skill, false, null, 4, null, null, learned: false);
                     return;
                 }
                 if (skill == AdvancedSkill.ScanWeakness)
@@ -252,14 +242,15 @@ namespace InvisibleWars
         {
             HeroOccupation.Minister => "Requires 1 Faith. Block half the question damage, rounded up. Remaining damage can spend 25% of starting Faith, rounded up, up to 3.",
             HeroOccupation.BibleScholar => "Avoid half the question damage, rounded up. Scan adds 2. Spend up to 2 Faith on the remainder.",
-            HeroOccupation.Archaeologist => "Take cover: 65% chance to block 2 HP, or 3 with Improved Fieldcraft.",
+            HeroOccupation.Archaeologist => $"Take cover: {battle.HeroChance("Fieldcraft", HeroOccupations.FieldcraftChance + 20)}% chance to block 2 HP, or 3 with Improved Fieldcraft.",
             HeroOccupation.ProdigalSon => "Your shield bearer blocks 1 / 2 / 2 / 3 damage by question difficulty.",
             _ => "Brace your shield and block damage equal to the question tier."
         };
 
         private void PutCombatAbility(HeroAbility ability, string icon, bool ready, Action action,
-            int unlock, string state, string note, bool hardLock = false, bool canDismiss = false)
+            int unlock, string state, string note, bool hardLock = false, bool canDismiss = false, bool learned = true)
         {
+            if (combatSlotCount == combatSlots.Count) AddCombatSlot();
             var slot = combatSlots[combatSlotCount++];
             bool levelLocked = run.HeroLevel < unlock;
             bool fearLocked = !canDismiss && battle.IsFaithAbilityLocked(ability.Name);
@@ -273,7 +264,8 @@ namespace InvisibleWars
             slot.Label.fontSizeMin = 12f;
             slot.Label.fontSizeMax = 16f;
             string cost = ability.Name == battle.DefenseName ? (occupation == HeroOccupation.Minister ? (FearSpecials.IsDirect(battle.ArmedSpecial) ? "Free brace" : "1 Faith to ready") : occupation == HeroOccupation.BibleScholar ? "0-2 Faith" : "0 Faith") : canDismiss ? "Free to end" : ability.Cost > 0 ? $"{ability.Cost} Faith" : "";
-            if (occupation == HeroOccupation.BibleScholar && ability.Name == "Scriptural Rebuke") cost += $" / {battle.RebukeChance}%";
+            if (occupation == HeroOccupation.BibleScholar && ability.Name == "Scriptural Rebuke")
+                cost += battle.Tabletop ? $" / {battle.RebukeChance}% interrupt" : $" / {battle.RebukeChance}%";
             string sublabel = state == "Ready" && cost.Length > 0 ? $"Ready - {cost}" : state ?? cost;
             slot.Label.text = ability.Name + (locked ? "" : $"\n{sublabel}");
             RpgUi.Icon(slot.Button, icon);
@@ -295,16 +287,20 @@ namespace InvisibleWars
                 hardLock ? "This target is immune." : slot.Use == null && state == null && battle.Faith < ability.Cost ?
                 $"Needs {ability.Cost} Faith. You have {battle.Faith}." :
                 slot.Use == null && string.IsNullOrEmpty(note) && state == null ? "Unavailable at this point in the turn." : "";
+            slot.Learned = !levelLocked && learned;
+            slot.Title = ability.Name + "  \u00b7  " + (ability.Cost == 0 ? "0 Faith" : $"{ability.Cost} Faith");
             slot.Details = $"<b>{ability.Name}</b>{(cost.Length > 0 ? $" · {cost} (you have {battle.Faith})" : "")}   {state}\n{ability.Description}" +
                 (string.IsNullOrEmpty(note) ? "" : $" {note}") + (reason.Length == 0 ? "" : $" {reason}");
         }
 
         private void UpdateCombatTooltip()
         {
+            if (skillsOpen) return;
             if (combatTooltip == null)
                 return;
             string details = null;
-            if (combatBar.gameObject.activeInHierarchy && !MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf && trivia == null)
+            bool table = battle?.Tabletop == true && !battle.IsFinished && battlePanel.activeInHierarchy && combatView == CombatView.Commands;
+            if ((combatBar.gameObject.activeInHierarchy || table) && !MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf && trivia == null)
             {
                 var selected = EventSystem.current?.currentSelectedGameObject;
                 var mouse = Mouse.current;
@@ -314,20 +310,19 @@ namespace InvisibleWars
                     Gamepad.current?.wasUpdatedThisFrame == true && Gamepad.current.leftStick.ReadValue().sqrMagnitude > .1f ||
                     Gamepad.current?.dpad.ReadValue().sqrMagnitude > .1f)
                     pointerTooltips = false;
-                for (int i = 0; i < combatSlotCount; i++)
-                {
-                    var slot = combatSlots[i];
-                    if (slot.Glowing)
-                        slot.Button.image.color = Color.Lerp(new Color(.43f,.30f,.13f), new Color(.83f,.57f,.16f),
-                            reduceStoryMotion ? .7f : Mathf.PingPong(Time.unscaledTime, 1f));
-                    if (pointerTooltips && mouse != null && RectTransformUtility.RectangleContainsScreenPoint(
-                        (RectTransform)slot.Button.transform, mouse.position.ReadValue()))
-                    {
-                        details = slot.Details;
-                    }
-                    if (!pointerTooltips && slot.Button.gameObject == selected)
-                        details = slot.Details;
-                }
+                if (table && !skillsOpen)
+                    foreach (var pair in tabletopHelp)
+                        if (pair.Key.gameObject.activeInHierarchy && (pointerTooltips
+                            ? mouse != null && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)pair.Key.transform,mouse.position.ReadValue())
+                            : pair.Key.gameObject == selected))
+                            details = pair.Value;
+            }
+            if (details != null)
+            {
+                // Keep the incoming Fear announcement visible while reading the helper.
+                float left = ((RectTransform)difficultyButtons[0].transform).anchorMin.x;
+                RpgUi.Place(combatTooltip,left,.65f,.98f,.805f);
+                combatTooltip.SetAsLastSibling();
             }
             combatTooltip.gameObject.SetActive(details != null);
             if (details != null)

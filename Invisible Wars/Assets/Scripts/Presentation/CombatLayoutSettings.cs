@@ -124,6 +124,7 @@ namespace InvisibleWars
 
         private void RefreshBattleFrames()
         {
+            if (layoutScreen && vaultWindow && gearVault.activeSelf) PlaceCombatFrame(vaultWindow, LayoutPart.Pouch);
             if (layoutScreen && pouchWindow) PlaceCombatFrame(pouchWindow, LayoutPart.Pouch);
             if (!layoutScreen || !questionPanel || !reviewDock) return;
             PlaceCombatFrame((RectTransform)questionPanel.transform, LayoutPart.Question);
@@ -245,7 +246,7 @@ namespace InvisibleWars
             {
                 Label("Pouch",.04f,.80f,.35f,.96f,25);
                 Label("Items 3/3    Treasures 1/2",.38f,.80f,.95f,.96f,17);
-                Label("Lamp Oil      Ã—2      Use",.03f,.46f,.54f,.72f,18,true);
+                Label("Lamp Oil      ×2      Use",.03f,.46f,.54f,.72f,18,true);
                 Label("Lamp Oil\nAdd 3 seconds",.56f,.22f,.97f,.75f,19,true);
             }
             else if(part==LayoutPart.Question)
@@ -257,9 +258,11 @@ namespace InvisibleWars
             }
             else if(part==LayoutPart.Commands)
             {
-                Label("Prepare your next attack",.035f,.73f,.96f,.96f,22);
-                string[] names={"Easy","Medium","Hard","Very Hard","Sword of Truth","Lay on Hands","Double Strike","Items"};
-                for(int i=0;i<8;i++){float x=.03f+i%4*.236f,y=.38f-i/4*.31f; Label(names[i],x,y,x+.229f,y+.27f,18,true);}
+                Label("Round 1   |   Your turn",.025f,.72f,.98f,.97f,18);
+                string[] commands={"Attack","Skills","Pouch"};
+                for(int i=0;i<commands.Length;i++){float top=.70f-.23f*i;Label(commands[i],.02f,top-.21f,.19f,top,16,true);}
+                string[] tiers={"Easy","Medium","Hard","Very Hard"};
+                for(int i=0;i<tiers.Length;i++){float x=.207f+.195f*i;Label(tiers[i],x,.13f,x+.185f,.64f,18,true);}
             }
             else if(part==LayoutPart.Result)
             {

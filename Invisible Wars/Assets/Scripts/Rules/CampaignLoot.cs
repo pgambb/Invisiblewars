@@ -54,12 +54,12 @@ namespace InvisibleWars
             _ => 5
         };
 
-        public static int VictoryPoints(int level) => level switch
+        public static int VictoryPoints(int level) => BoardRun.ProgressionAward(level switch
         {
             1 => 50, 2 => 100, 3 => 175, 4 => 250,
             >= 5 and <= 15 => 250 + (level - 4) * 75,
             _ => throw new ArgumentOutOfRangeException(nameof(level))
-        };
+        });
 
         public static int SilverAward(int level, bool boss) => boss ? 4 : level >= 3 ? 2 : 1;
 

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-4-14-he-would-be-hidden-from-god-s-face
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'eden.4.14.he-would-be-hidden-from-god-s-face'
+  prompt: 'Besides losing his place on the land, what did Cain fear about his relation to God?'
+  difficulty: 3
+  choices:
+  - id: option-1
+    text: 'He would be hidden from God''s face'
+  - id: option-2
+    text: 'He would never hear his parents'' voices'
+  - id: option-3
+    text: 'He would have to bring a flock'
+  - id: option-4
+    text: 'He would have to guard Eden'
+  correctAnswerId: option-1
+  scriptureReference: 'Genesis 4:14'
+  translation: KJV
+  explanation: 'He would be hidden from God''s face.'
+  review: 1

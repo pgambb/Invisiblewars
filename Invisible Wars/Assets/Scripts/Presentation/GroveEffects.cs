@@ -8,6 +8,8 @@ namespace InvisibleWars
     public sealed partial class BoardActors
     {
         private SpriteRenderer bossMarker, groveMarker, groveRam;
+        private SpriteRenderer GroveOpponentMarker => campCommander ? campCommander : bossMarker;
+        private BoardSpace GrovePad => campCommander ? ExodusRoute.LastCamp : BoardSpace.Boss;
         private Sprite restingBossSprite;
         private string bossArtName;
         private Sprite[] bossFlightFrames;
@@ -15,38 +17,40 @@ namespace InvisibleWars
         {
             if (groveMarker) groveMarker.gameObject.SetActive(false);
             if (groveRam) groveRam.gameObject.SetActive(false);
-            if (!bossMarker) return;
-            bossMarker.gameObject.SetActive(true);
-            bossMarker.transform.position = Position(BoardSpace.Boss);
-            bossMarker.color = Color.white;
-            SetMarkerSprite(bossMarker,restingBossSprite);
+            var marker = GroveOpponentMarker;
+            if (!marker) return;
+            marker.gameObject.SetActive(true);
+            marker.transform.position = Position(GrovePad);
+            marker.color = Color.white;
+            if (!campCommander) SetMarkerSprite(marker,restingBossSprite);
         }
 
         internal IEnumerator GroveFlight(bool leaving,bool reduced,Func<bool> paused)
         {
-            if (!bossMarker) yield break;
+            var marker = GroveOpponentMarker;
+            if (!marker) yield break;
             if (!groveMarker)
                 groveMarker = CreateMarker("Idol grove",CreateSprite(PrototypeArt.ReadTexture("AbrahamGrove"),1.38f));
-            Vector3 pad = Position(BoardSpace.Boss);
+            Vector3 pad = Position(GrovePad);
             groveMarker.transform.position = pad;
             groveMarker.gameObject.SetActive(true);
-            bossMarker.gameObject.SetActive(true);
-            if (!reduced && bossFlightFrames == null)
+            marker.gameObject.SetActive(true);
+            if (!campCommander && !reduced && bossFlightFrames == null)
                 bossFlightFrames = Array.ConvertAll(PrototypeArt.ReadFrames(bossArtName + "Flight", 8), texture => CreateSprite(texture, .91f));
-            SetMarkerSprite(bossMarker, restingBossSprite);
+            if (!campCommander) SetMarkerSprite(marker, restingBossSprite);
             if (groveRam) groveRam.gameObject.SetActive(false);
             float duration = reduced ? .6f : leaving ? 1.30f : 2.25f;
             for (float elapsed=0;elapsed<duration;elapsed+=paused()?0:Time.unscaledDeltaTime)
             {
-                if (!reduced) SetMarkerSprite(bossMarker, bossFlightFrames[(int)(elapsed * 12f) % bossFlightFrames.Length] ?? restingBossSprite);
+                if (!campCommander && !reduced) SetMarkerSprite(marker, bossFlightFrames[(int)(elapsed * 12f) % bossFlightFrames.Length] ?? restingBossSprite);
                 float t=elapsed/duration;
                 float high=leaving?t:1-t;
                 float angle=t*2*Mathf.PI;
                 Vector3 offset = leaving ? new Vector3(.35f*t,2.1f*t*t,0) :
                     new Vector3(.85f*Mathf.Sin(angle)*Mathf.Sin(Mathf.PI*t),
                         2.1f*high+.28f*Mathf.Sin(angle*2)*Mathf.Sin(Mathf.PI*t),0);
-                bossMarker.transform.position=pad+(reduced?Vector3.zero:offset);
-                bossMarker.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,high));
+                marker.transform.position=pad+(reduced || campCommander ?Vector3.zero:offset);
+                marker.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,high));
                 float growth=Mathf.SmoothStep(0,1,high);
                 groveMarker.transform.localScale=Vector3.one*(reduced?1:Mathf.Max(.01f,growth));
                 groveMarker.color=new Color(1,1,1,growth);
@@ -54,7 +58,7 @@ namespace InvisibleWars
             }
             if (leaving)
             {
-                bossMarker.gameObject.SetActive(false);
+                marker.gameObject.SetActive(false);
                 groveMarker.transform.localScale=Vector3.one;
                 groveMarker.color=Color.white;
             }
@@ -64,7 +68,7 @@ namespace InvisibleWars
         internal IEnumerator RecallIdol(TravelingIdol idol,bool reduced,Func<bool> paused)
         {
             Vector3 start=idolBadge ? idolBadge.transform.position : Position(idol.Bearer.Space);
-            Vector3 finish=Position(BoardSpace.Boss)+Vector3.up*.22f;
+            Vector3 finish=Position(GrovePad)+Vector3.up*.22f;
             Vector3 sky=(start+finish)*.5f+Vector3.up*3;
             var line=new GameObject("Idol lightning").AddComponent<LineRenderer>();
             line.transform.SetParent(transform,false);

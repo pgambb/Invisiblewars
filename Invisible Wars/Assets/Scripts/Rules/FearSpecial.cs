@@ -11,7 +11,7 @@ namespace InvisibleWars
         DarkGuard, DreadCry, FallenBlade, VeilOfDoubt,
         FirebrandCharge, SplinteringBlow, CutTheSeconds, PitchMark, FallingDebris, RallySaboteurs,
         CinderHaste, CinderWave, Confusion, Urgency, AccusingVoice, BorrowedFace, FalseTestimony, Pressure, DreadBlade, Renewal, EmberBrand, AshMantle,
-        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken, VenomThorns, FrostGale, StormField, PitchWall, PitchWallII, EarthRampart, ChainSnare, WaterWave, GatherDread, FieryFurnace, DeepFreeze, PitchToss, RainingArrows, TwinCut, Undertow, BrineMist, FireCurse, Flamethrower, LightningStorm, LightningStormII, ChillingRain, ChillingRainII, HailOfStones, CargoNet, AshShower
+        ReadTheRhythm, CoverWeakSpot, BreakConcentration, PlayerStunFaith, PlayerStunItems, TwistedWords, PincerStrike, CoveringGuard, Shaken, VenomThorns, FrostGale, StormField, PitchWall, PitchWallII, EarthRampart, ChainSnare, WaterWave, GatherDread, FieryFurnace, DeepFreeze, PitchToss, RainingArrows, TwinCut, Undertow, BrineMist, FireCurse, Flamethrower, LightningStorm, LightningStormII, ChillingRain, ChillingRainII, HailOfStones, CargoNet, AshShower, VeilOfConfusion
     }
 
     public static class FearSpecials
@@ -110,6 +110,7 @@ namespace InvisibleWars
             FearSpecial.LightningStormII => 7,
             FearSpecial.LightningStorm or FearSpecial.ChillingRainII => 5,
             FearSpecial.ChillingRain or FearSpecial.CargoNet or FearSpecial.HailOfStones or FearSpecial.AshShower => 3,
+            FearSpecial.VeilOfConfusion => 4,
             FearSpecial.None => 0,
             FearSpecial.ChainSnare or FearSpecial.WaterWave or FearSpecial.Undertow or FearSpecial.RainingArrows or FearSpecial.TwinCut => 3,
             FearSpecial.PitchWall or FearSpecial.EarthRampart => 2,

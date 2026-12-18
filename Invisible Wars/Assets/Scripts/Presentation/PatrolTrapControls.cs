@@ -99,8 +99,8 @@ namespace InvisibleWars
             var tier = tiers[Random.Range(0, tiers.Length)];
             int detection = occupation switch
             {
-                HeroOccupation.Archaeologist => 20 + 4 * (run.HeroLevel - 1),
-                HeroOccupation.BibleScholar => 15 + 4 * (run.HeroLevel - 1),
+                HeroOccupation.Archaeologist => run.TrapDefenseChance(20, growth: 4),
+                HeroOccupation.BibleScholar => run.TrapDefenseChance(15, growth: 4),
                 _ => 0
             };
             bool detected = Random.Range(0, 100) < detection;
@@ -160,7 +160,7 @@ namespace InvisibleWars
             StartCoroutine(ShowItemDice("Trap damage", 4, 1, roll =>
             {
                 trapDamage = TriviaBattle.QuestionDamage(trapQuestion.Difficulty) + roll;
-                if (occupation == HeroOccupation.BibleScholar && run.HeroLevel >= 6 && Random.Range(0,100) < 23 + 4 * (run.HeroLevel - 6))
+                if (occupation == HeroOccupation.BibleScholar && run.HeroLevel >= 6 && Random.Range(0,100) < run.TrapDefenseChance(23, 6, 4))
                 {
                     trapQuestion = null;
                     StartCoroutine(ShowTrapSurvival("Dodge", "You dodged the trap."));
@@ -229,10 +229,10 @@ namespace InvisibleWars
                 int roll = Random.Range(0, 100);
                 damage = occupation switch
                 {
-                    HeroOccupation.FutureWarrior when roll < HeroOccupations.ShieldChance(trapQuestion.Difficulty) =>
+                    HeroOccupation.FutureWarrior when (trapQuestion.Difficulty == QuestionDifficulty.Easy || roll < run.TrapDefenseChance(HeroOccupations.ShieldChance(trapQuestion.Difficulty))) =>
                         run.HeroLevel >= 3 ? damage / 3 : damage - Mathf.Max(1, damage / 2),
                     HeroOccupation.BibleScholar => damage - (run.HeroLevel >= 2 ? 2 : 1),
-                    HeroOccupation.Archaeologist when roll < HeroOccupations.FieldcraftChance => damage - 2,
+                    HeroOccupation.Archaeologist when roll < run.TrapDefenseChance(HeroOccupations.FieldcraftChance) => damage - 2,
                     HeroOccupation.Minister when damage >= warriorHealth => warriorHealth - 1,
                     _ => damage
                 };
@@ -246,7 +246,7 @@ namespace InvisibleWars
             if (warriorHealth == 0)
             {
                 if (occupation == HeroOccupation.Minister && run.HeroLevel >= 6 &&
-                    Random.Range(0,100) < treasures.ResurrectionChance(spiritGift))
+                    Random.Range(0,100) < run.TrapDefenseChance(treasures.ResurrectionChance(spiritGift), 6, cap: 100))
                 {
                     treasures.LoseInventory();
                     warriorHealth = HeroMaxHealth;

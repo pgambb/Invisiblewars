@@ -276,6 +276,13 @@ namespace InvisibleWars
 
         private bool seaAmbience;
 
+        private bool breadActive;
+        internal void SetBreadMix(bool active)
+        {
+            breadActive = active;
+            ApplyMusicVolume();
+        }
+
         private bool neboFarewell;
 
         internal void SetNeboFarewell(bool active)
@@ -346,7 +353,7 @@ namespace InvisibleWars
 
         private void ApplyMusicVolume()
         {
-            float master = MusicMuted ? 0f : MusicVolume;
+            float master = MusicMuted || breadActive ? 0f : MusicVolume;
             float travelLevel = travelMix * master * (1f - introMix);
             if (idolMusic != null) idolMusic.volume = boardMap && !inCombat ? travelLevel * idolMix : 0f;
             if (idolBell != null) idolBell.volume = master * .53f;

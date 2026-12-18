@@ -45,6 +45,14 @@ namespace InvisibleWars
             menuOptions = panel.gameObject;
             var title = AddText("Exit Title", panel, new Vector2(0.07f, 0.84f), new Vector2(0.93f, 0.97f));
             title.text = "Game menu";
+            if (GenesisPlaytest)
+            {
+                title.gameObject.SetActive(false);
+                var logging = AddButton("Combat log", panel, .12f, .88f, () => {}, .85f, .97f);
+                var label = logging.GetComponentInChildren<TMP_Text>();
+                label.text = GenesisLoggingLabel;
+                logging.onClick.AddListener(() => { ToggleGenesisLogging(); label.text = GenesisLoggingLabel; });
+            }
             title.fontStyle = FontStyles.Bold;
             title.fontSizeMax = 26f;
             exitMessage = AddText("Exit Message", panel, new Vector2(0.07f, 0.74f), new Vector2(0.93f, 0.84f));
@@ -76,8 +84,10 @@ namespace InvisibleWars
             exitMenu.SetActive(false);
 
             exitShortcut = new InputAction("Exit menu", InputActionType.Button, "<Keyboard>/escape");
-            exitShortcut.performed += _ =>
+            exitShortcut.AddBinding("<Gamepad>/buttonEast");
+            exitShortcut.performed += context =>
             {
+                if (context.control.device is Gamepad && !skillsOpen && !(mapDrawer && mapDrawer.gameObject.activeInHierarchy)) return;
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
                 if (constructConsole != null && constructConsole.gameObject.activeSelf)
                 {
@@ -106,6 +116,7 @@ namespace InvisibleWars
                     CloseMerchant();
                 else if (fieldActionPanel != null && fieldActionPanel.activeSelf)
                     CloseFieldActions();
+                else if (CloseCommandDrawer()) return;
                 else
                     OpenExitMenu();
             };

@@ -67,7 +67,7 @@ namespace InvisibleWars
             if (targets.Length == 0) return false;
             var target = targets[Random.Range(0,targets.Length)];
             int rarity = CampaignLoot.DropRarity(target);
-            trapQuestion = DrawBoardQuestion((QuestionDifficulty)rarity);
+            trapQuestion = storyPool.Draw((QuestionDifficulty)rarity, QuestionFormat.MultipleChoice);
             if (trapQuestion == null) return false;
             pendingThief = thief;
             threatenedItem = target;

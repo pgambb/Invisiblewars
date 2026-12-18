@@ -94,7 +94,7 @@ namespace InvisibleWars
         public int AdvancedChance(AdvancedSkill skill)
         {
             int learned = AdvancedSkills.LearnedAt(Occupation, FirstAdvancedSkill, skill, heroLevel);
-            return learned == 0 ? 0 : Math.Min(55, AdvancedSkills.BaseChance(skill) + 2 * (heroLevel - learned));
+            return learned == 0 ? 0 : HeroChance(skill.ToString(), AdvancedSkills.BaseChance(skill), 2, learned, 55);
         }
 
         public int ScanChance
@@ -109,8 +109,8 @@ namespace InvisibleWars
                 int basis = learned == 0 ? 25 + Math.Max(0, heroLevel - 5)
                     : 20 + 4 * (heroLevel - learned) + (ChosenGift == SpiritGift.DiscerningSpirits ? 12 : 0);
                 int matchup = ScanMatchup == ScanMatchup.Weak ? 8 : ScanMatchup == ScanMatchup.Resistant ? -8 : 0;
-                int enemy = IsBoss ? 1 : 10 - 2 * level;
-                return ScanVisible ? Math.Clamp(basis + matchup + enemy + scanStreak, 0, cap) : 0;
+                
+                return ScanVisible ? HeroChance("ScanWeakness", basis + matchup + scanStreak, 0, cap: cap) : 0;
             }
         }
 

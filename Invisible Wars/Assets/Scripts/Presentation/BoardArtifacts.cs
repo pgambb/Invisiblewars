@@ -14,6 +14,47 @@ namespace InvisibleWars
     {
         private bool mosesArmed, jawboneArmed, hornMoving, jawboneHit, enemyWeakened;
         private RectTransform slingTargets;
+        private TMP_Text targetHint;
+        private bool scouting;
+        private bool ScoutEligible(BoardEncounter e) => run.Explores && !e.Defeated && run.EdenInSight.Contains(e.Space) &&
+            e != run.Encounters.NightThief && e != run.Idol?.Bearer;
+        private int EnemyLoadoutSeed(BoardEncounter e, int bossLevel) =>
+            encounterSeed ^ (e?.Level ?? bossLevel) ^ ((int)(e?.Origin ?? default) * 397) ^ (int)(e?.Enemy ?? default);
+        private int OrdinaryHealth(EnemyIntro intro, BoardEncounter e, bool playtest, bool ordinary) =>
+            playtest && ordinary && chapter == BoardChapter.Genesis && e.Level == 1 && e.Enemy == BasicEnemy.Warrior
+                ? 16 : (intro?.health ?? 12) + 2 * (e.Level - 1);
+
+        private void InspectEnemy(BoardEncounter e)
+        {
+            if (!scouting || !ScoutEligible(e) || MenuIsOpen) return;
+            var id = chapter != BoardChapter.Moses ? e.Enemy.ToString() :
+                e.IsPatrol ? "MosesChariot" : e.Enemy == BasicEnemy.Bowman ? "MosesArcher" : "MosesGuard";
+            var asset = Resources.Load<TextAsset>("Encounters/" + id);
+            var intro = asset ? JsonUtility.FromJson<EnemyIntro>(asset.text) : null;
+            if (!e.Scouted)
+            {
+                int cost = HeroOccupations.Action(occupation, 1).Cost;
+                if (e.ScoutedAtLevel == run.HeroLevel) { targetHint.text = "Resisted Discernment. Try again after leveling up."; return; }
+                if (warriorFaith < cost) { targetHint.text = $"Discernment requires {cost} Faith."; return; }
+                PayBoardFaith(cost);
+                e.ScoutedAtLevel = run.HeroLevel;
+                int resistance = intro?.skillResistances?.Where(r => string.Equals(r.skill, "MapDiscernment", StringComparison.OrdinalIgnoreCase))
+                    .Select(r => r.points).DefaultIfEmpty(0).Max() ?? 0;
+                int chance = TriviaBattle.SkillOdds(65, run.HeroLevel - 1, run.HeroLevel - BoardEncounters.TypicalLevel(chapter), 2, 95, resistance);
+                if (new System.Random(encounterSeed ^ ((int)e.Origin * 397) ^ run.HeroLevel ^ 0x72DEA).Next(100) >= chance)
+                { targetHint.text = "Resisted Discernment. Try again after leveling up."; return; }
+                e.Scouted = true;
+            }
+            e.RevealProfile();
+            boardActors.RevealScoutedLevel(e);
+            int hp = OrdinaryHealth(intro, e, true, true);
+            var profile = new TriviaBattle(false, hp, warriorHealth, warriorFaith, occupation, e.Level, e.Special,
+                FearSpecials.Followups(e.Enemy, e.Special, e.Level));
+            profile.ConfigureFearRank(TriviaBattle.FearRank.Minion);
+            profile.AssignFearMoves(e.Enemy, chapter, EnemyLoadoutSeed(e, 0));
+            targetHint.text = $"{intro?.displayName ?? id} | Lv {e.Level} | {hp} HP | {profile.AvailableFear(run) - run.Fear} Fear\n" +
+                string.Join(", ", profile.AssignedMoves.Select(FearSpecials.Name)) + (profile.HardenedResolve ? " | Hardened Resolve" : "");
+        }
         private Button aaronIntroButton, netIntroButton, shoesIntroButton;
         private bool shoesUsed, axeUsed;
         private readonly Dictionary<BoardEncounter, Button> slingButtons = new Dictionary<BoardEncounter, Button>();
@@ -22,8 +63,9 @@ namespace InvisibleWars
         {
             slingTargets = AddPanel("Sling targets", screen, Vector2.zero, Vector2.one);
             slingTargets.GetComponent<Image>().color = new Color32(15, 11, 10, 72);
-            AddText("Sling targeting", slingTargets, new Vector2(.2f, .87f), new Vector2(.8f, .96f)).text =
-                "David’s Sling · select a regular enemy";
+            var hintPanel = AddPanel("Target information", slingTargets, new Vector2(.17f, .84f), new Vector2(.83f, .97f));
+            RpgUi.Frame(hintPanel, RpgUi.Gold);
+            targetHint = AddText("Target details", hintPanel, new Vector2(.025f, .03f), new Vector2(.975f, .97f));
             AddButton("Cancel", slingTargets, .4f, .6f, HideSlingTargets, .05f, .14f);
             slingTargets.gameObject.SetActive(false);
         }
@@ -85,23 +127,25 @@ namespace InvisibleWars
             return true;
         }
 
-        private void ShowSlingTargets()
+        private void ShowSlingTargets(bool inspect = false)
         {
+            scouting = inspect;
+            targetHint.text = inspect ? "Discernment | Choose a visible enemy | 3 Faith" : "David's Sling | Select a regular enemy";
             foreach (var old in slingButtons.Values) Destroy(old.gameObject);
             slingButtons.Clear();
             slingTargets.gameObject.SetActive(true);
-            foreach (var enemy in run.Encounters.All.Where(SlingEligible))
+            foreach (var enemy in run.Encounters.All.Where(e => inspect ? ScoutEligible(e) : SlingEligible(e)))
             {
                 var target = enemy;
-                var button = AddButton($"Target {enemy.Enemy}", slingTargets, 0, 0, () => ShootSling(target));
-                button.GetComponentInChildren<TMP_Text>(true).text = $"Lv {enemy.Level}";
+                var button = AddButton($"Target {enemy.Enemy}", slingTargets, 0, 0, () => { if (inspect) InspectEnemy(target); else ShootSling(target); });
+                button.GetComponentInChildren<TMP_Text>(true).text = enemy.Scouted ? $"Lv {enemy.Level}" : inspect ? "Read" : "Target";
                 var rect = (RectTransform)button.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
                 rect.sizeDelta = new Vector2(68, 35);
                 slingButtons.Add(enemy, button);
             }
             PositionSlingTargets();
-            EventSystem.current?.SetSelectedGameObject(slingButtons.Values.First().gameObject);
+            if (slingButtons.Count > 0) EventSystem.current?.SetSelectedGameObject(slingButtons.Values.First().gameObject);
         }
 
         private void PositionSlingTargets()
@@ -145,8 +189,10 @@ namespace InvisibleWars
 
         private void ShowArtifactResult(BoardEncounter enemy, int score, string source, Action<string> next)
         {
+            enemy.RevealProfile();
             enemy.Rewarded = true;
             int previous = run.HeroLevel;
+            score = BoardRun.ProgressionAward(score);
             run.AddScore(score);
             string result = $"{source} cleared a level {enemy.Level} foe." +
                 (score > 0 ? $" +{score} score." : "") + ApplyPromotion(previous);

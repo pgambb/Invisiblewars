@@ -27,7 +27,7 @@ namespace InvisibleWars
             heldVisualSeconds = 0f;
             SampleHeldRoll(rollHoldStart);
             if (boardEffects.Bane == BoardBane.Slowed)
-                slowedPreview ??= Random.Range(0, 100) < 30;
+                slowedPreview ??= Random.Range(0, 100) < run.WorldChance(30);
             prototypeArt.ShakeDice(0f, boardEffects.Bane == BoardBane.Slowed && slowedPreview == true, reduceStoryMotion);
             return true;
         }

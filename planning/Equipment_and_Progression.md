@@ -22,6 +22,10 @@ Peter proposed extending weapon and armor ranks through +4. This is open for dis
 
 ## Individual equipment drops and the inn vault
 
+### Inn vault inspection and equipment changes
+
+The vault uses the pouch layout settings. Select a stored or carried stack to inspect its effect, use context, quantity and Faith cost. A separate button deposits, withdraws or sells it. The Equipped view shows the worn weapon and chest piece. Swapping a stored piece returns the previous upgrade to the vault. Unequip to vault returns the hero to starter gear. Poison and burn armor retain their own wear when swapped.
+
 Peter wants loot to award a particular weapon or piece of armor with its own rank and properties. A +2 sword replaces the equipped sword only if the player chooses it. Retire the reward that lets the player add +1 to either slot. Keep the existing character's earned weapon and armor bonuses on equivalent equipped pieces when converting a save.
 
 The inn offers a silver-rented vault for spare gear and items. The player can return to the vault to change their loadout, or equip a fresh drop in the field. Fire-resistant and poison-resistant armor are examples of pieces worth keeping across chapters.

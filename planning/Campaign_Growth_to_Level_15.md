@@ -226,4 +226,6 @@ Enemy levels 1-5, 6-10 and 11-15 use ranks I, II and III. The minimum correct in
 
 ## Scholar Scan Weakness revision
 
+**Pending balance review.** Target a 65% chance for Scan Weakness to become ready at Scholar level 15. During tuning, decide how the chance grows at earlier levels and whether the 65% target applies before enemy resistance or against an equal-level enemy.
+
 When the Scholar's Scan Weakness procs, the player can activate it at its existing Faith price. Spend current Faith once on activation and keep maximum Faith intact. A hit benefiting from Scan deals 1.5 times the total damage it would otherwise deal. For example, a 6-damage hit becomes 9. The scan covers four actions with no upkeep. Round half points up before enemy defenses. Other classes keep their gift-granted version.

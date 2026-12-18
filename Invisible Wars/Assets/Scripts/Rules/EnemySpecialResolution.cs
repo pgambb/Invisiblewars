@@ -35,6 +35,7 @@ namespace InvisibleWars
         internal bool HasEmberMantle { get; set; }
         private int mantleQuestions;
         private bool mantleCool;
+        internal int WallIgnitionChance => EnemyChance(FearSpecials.WallBurnChance(ActivePitchWall));
         internal bool MantleHot => HasEmberMantle && !mantleCool;
         internal bool LastMantleIgnited { get; private set; }
 
@@ -43,7 +44,7 @@ namespace InvisibleWars
             LastMantleIgnited = false;
             if (!HasEmberMantle) return;
             if (MantleHot && contact && EnemyHealth > 0 && WarriorHealth > 0 && !alreadyBurning &&
-                !Burning && !RejectStatus && RandomIndex?.Invoke(100) < 25)
+                !Burning && !RejectStatus && RandomIndex?.Invoke(100) < EnemyChance(25))
             {
                 Burning = LastMantleIgnited = true;
                 BurningTier = QuestionDifficulty.Hard;
@@ -90,7 +91,7 @@ namespace InvisibleWars
             if (PitchWallTurns <= 0) return;
             PitchWallTurns--;
             if (crossed && EnemyHealth > 0 && WarriorHealth > 0 && !alreadyBurning && !Burning &&
-                !RejectStatus && RandomIndex?.Invoke(100) < FearSpecials.WallBurnChance(ActivePitchWall))
+                !RejectStatus && RandomIndex?.Invoke(100) < WallIgnitionChance)
             {
                 Burning = LastPitchIgnited = true;
                 BurningTier = QuestionDifficulty.Hard;
@@ -365,7 +366,7 @@ namespace InvisibleWars
             }
             if (!burningAtStart)
                 return;
-            bool extinguished = (correct && difficulty >= BurningTier) || burnRoll is >= 0 and < 25;
+            bool extinguished = (correct && difficulty >= BurningTier) || burnRoll >= 0 && burnRoll < HeroChance("Extinguish", 25);
             if (correct && difficulty >= BurningTier)
                 NoteStatusCured();
             LastBurnExtinguished = extinguished;

@@ -21,6 +21,8 @@ namespace InvisibleWars
         private void ResetFormatDecks(HashSet<string> excluded)
         {
             var rng = new System.Random(Random.Range(0, int.MaxValue));
+            veilPool = new StoryQuestionPool(itemQuestions.Where(q => q.Choices.Count == TriviaAttempt.ChoiceCount).ToArray(), Array.Empty<BibleQuestion>(), usedQuestions, rng);
+            storyPool = new StoryQuestionPool(chapterCards, reviewCards, usedQuestions, rng);
             var covered = new HashSet<string>(excluded);
             covered.UnionWith(boardFallbackQuestions.Select(q => q.Id));
             archiveDeck = new QuestionDeck(archiveQuestions.Where(q => !covered.Contains(q.Id)), rng, usedQuestions);
@@ -30,7 +32,24 @@ namespace InvisibleWars
                 generalFormats.Where(q => q.Format == QuestionFormat.TrueFalse));
         }
 
-        private int WisdomCount(QuestionDifficulty tier) => activeQuestion.Format switch
+        private bool StoryEnemy => battle != null && !battle.IsAngelTrial && !InMosesQuiz &&
+            innStay == null && !altarQuestion && trapQuestion == null && !terrainProvision.HasValue;
+        private BibleQuestion[] chapterCards, reviewCards;
+        private StoryQuestionPool storyPool, veilPool;
+        private StoryQuestionPool EnemyQuestions => battle?.VeiledDefense == true ? veilPool : storyPool;
+
+        private void InitializeStoryPool(BibleQuestionBank[] banks)
+        {
+            var prior = new HashSet<string>();
+            for (int i = 0; i < (int)chapter; i++)
+                prior.Add(ChapterQuestionBank((BoardChapter)i));
+            chapterCards = banks.Where(b => b.name == ChapterQuestionBank(chapter))
+                .SelectMany(b => b.GetReviewedQuestions()).ToArray();
+            reviewCards = banks.Where(b => prior.Contains(b.name)).SelectMany(b => b.GetReviewedQuestions()).ToArray();
+        }
+
+        private int WisdomCount(QuestionDifficulty tier) => StoryEnemy
+            ? EnemyQuestions.Count(tier, activeQuestion.Format) : activeQuestion.Format switch
         {
             QuestionFormat.TrueFalse => binaryDeck.CountAt(tier),
             QuestionFormat.CompleteVerse => chapterVerse.CountAt(tier) + generalVerse.CountAt(tier),
@@ -40,31 +59,34 @@ namespace InvisibleWars
                 : BoardQuestionCountAt(tier)
         };
 
-        private BibleQuestion DrawWisdom(QuestionDifficulty tier) => activeQuestion.Format switch
+        private BibleQuestion DrawWisdom(QuestionDifficulty tier) => StoryEnemy
+            ? EnemyQuestions.Draw(tier, activeQuestion.Format) : activeQuestion.Format switch
         {
             QuestionFormat.TrueFalse => binaryDeck.Draw(tier),
             QuestionFormat.CompleteVerse => chapterVerse.Draw(tier) ?? generalVerse.Draw(tier),
             _ => mosesQuiz == TriviaBattle.JourneyQuiz.Crossing ? crossingQuestions.Draw(tier) : DrawBoardQuestion(tier, battle.ExpandsChoices)
         };
 
-        private int CombatCountAt(QuestionDifficulty tier) => BoardQuestionCountAt(tier) +
-            (battle?.IsAngelTrial == true ? 0 : chapterVerse.CountAt(tier) + generalVerse.CountAt(tier));
+        private int CombatCountAt(QuestionDifficulty tier) => battle?.IsAngelTrial == true ? BoardQuestionCountAt(tier)
+            : EnemyQuestions.Count(tier, QuestionFormat.MultipleChoice) + EnemyQuestions.Count(tier, QuestionFormat.CompleteVerse);
 
         private BibleQuestion DrawCombatQuestion(QuestionDifficulty tier)
         {
+            if (battle.VeiledDefense) return veilPool.Draw(tier, QuestionFormat.MultipleChoice);
             if (battle.IsAngelTrial) return DrawBoardQuestion(tier);
-            if (binaryDeck.CountAt(tier) > 0 && battle.ApplyTwistedQuestion())
+            if (storyPool.Count(tier, QuestionFormat.TrueFalse) > 0 && battle.ApplyTwistedQuestion())
             {
                 prototypeAudio.PlayFearCharge();
-                return binaryDeck.Draw(tier);
+                return storyPool.Draw(tier, QuestionFormat.TrueFalse);
             }
-            int local = questionDeck.CountAt(tier);
-            var words = chapterVerse.CountAt(tier) > 0 ? chapterVerse : generalVerse;
-            if (words.CountAt(tier) > 0 &&
-                (BoardQuestionCountAt(tier) == 0 || !battle.ExpandsChoices && !battle.HalvesChoices &&
-                (local == 0 && words == chapterVerse || Random.Range(0, 100) < 20)))
-                return words.Draw(tier);
-            return DrawBoardQuestion(tier, battle.ExpandsChoices) ?? chapterVerse.Draw(tier) ?? generalVerse.Draw(tier);
+            bool freshChoice = storyPool.HasFresh(tier, QuestionFormat.MultipleChoice);
+            bool freshVerse = storyPool.HasFresh(tier, QuestionFormat.CompleteVerse);
+            bool tryVerse = freshVerse && !freshChoice || (freshVerse || !freshChoice) && Random.Range(0, 100) < 20;
+            if (!battle.ExpandsChoices && !battle.HalvesChoices && battle.WrongChoicesToRemove == 0 && tryVerse &&
+                storyPool.Count(tier, QuestionFormat.CompleteVerse) > 0)
+                return storyPool.Draw(tier, QuestionFormat.CompleteVerse);
+            return storyPool.Draw(tier, QuestionFormat.MultipleChoice, expanded: battle.ExpandsChoices)
+                ?? storyPool.Draw(tier, QuestionFormat.MultipleChoice) ?? storyPool.Draw(tier, QuestionFormat.CompleteVerse);
         }
 
         private void CreateVerseControls(RectTransform parent)
@@ -219,7 +241,7 @@ namespace InvisibleWars
         private void SubmitVerse()
         {
             if (!CanArrangeVerse || !verseSubmit.interactable) return;
-            if (trivia.TrySubmitWords(filledWords.Select(i => displayedChoices[i].Id).ToArray(), TriviaClock) || trivia.HasTimedOut)
+            if (trivia.TrySubmitWords(filledWords.Select(i => displayedChoices[i].Id).ToArray(), AnswerClock) || trivia.HasTimedOut)
             {
                 UpdateQuestionClock(trivia.SecondsAtAnswer);
                 ShowQuestionResult(trivia);

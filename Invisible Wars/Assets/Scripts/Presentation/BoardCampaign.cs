@@ -35,7 +35,7 @@ namespace InvisibleWars
 
         private int HeroMaxHealth => HeroOccupations.MaxHealth(occupation, run?.HeroLevel ?? 1) - (hipInjury ? 2 : 0);
 
-        private string ChapterQuestionBank => chapter switch
+        private static string ChapterQuestionBank(BoardChapter board) => board switch
         {
             BoardChapter.Noah => "Noah Questions",
             BoardChapter.Abraham => "Abraham Questions",
@@ -52,7 +52,6 @@ namespace InvisibleWars
             abrahamReviewQuestions = (genesisBank?.GetReviewedQuestions() ?? System.Array.Empty<BibleQuestion>())
                 .Concat(noahBank?.GetReviewedQuestions() ?? System.Array.Empty<BibleQuestion>())
                 .Where(GenesisReferenceInScope).ToArray();
-            itemQuestions = itemQuestions.Concat(abrahamReviewQuestions).ToArray();
         }
 
         private static bool GenesisReferenceInScope(BibleQuestion question)

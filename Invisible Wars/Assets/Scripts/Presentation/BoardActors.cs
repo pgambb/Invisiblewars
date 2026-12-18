@@ -273,7 +273,8 @@ namespace InvisibleWars
                 bool visible = run.EdenInSight.Contains(edenAnimating.TryGetValue(marker.Key, out var current) ? current : marker.Key.Space);
                 foreach(var part in art) if(part != null) part.forceRenderingOff = !visible;
             }
-            bool bossHidden = !run.EdenSeen.Contains(BoardSpace.Boss);
+            bool bossHidden = !run.EdenSeen.Contains(GrovePad);
+            if (campCommander) campCommander.forceRenderingOff = bossHidden;
             if (bossMarker) bossMarker.forceRenderingOff = bossHidden;
             if (groveMarker) groveMarker.forceRenderingOff = bossHidden;
             if (idolDestination && run.Idol?.NextSpace is BoardSpace next)
@@ -344,6 +345,13 @@ namespace InvisibleWars
             idolPulse.gameObject.SetActive(false);
         }
 
+        internal void RevealScoutedLevel(BoardEncounter enemy)
+        {
+            if (!markers.TryGetValue(enemy, out var marker)) return;
+            var badge = marker.transform.Find("Enemy Level").GetComponent<TextMeshPro>();
+            badge.text = enemy.IsPatrol ? $"> L{enemy.Level}" : $"L{enemy.Level}";
+        }
+
         private void AddLevelBadge(Transform marker, int level, bool patrol)
         {
             var backing = new GameObject("Level badge backing").AddComponent<SpriteRenderer>();
@@ -362,7 +370,7 @@ namespace InvisibleWars
             badge.alignment = TextAlignmentOptions.Center;
             badge.color = new Color32(255, 235, 170, 255);
             badge.outlineWidth = 0.25f;
-            badge.text = patrol ? $"> L{level}" : $"L{level}";
+            badge.text = level == 0 ? (patrol ? ">" : "?") : patrol ? $"> L{level}" : $"L{level}";
             badge.sortingOrder = 8;
         }
 
@@ -495,7 +503,7 @@ namespace InvisibleWars
                 if (encounter.IsPatrol && !encounter.Defeated && !marker.name.StartsWith("Patrol:"))
                 {
                     marker.name = $"Patrol: {encounter.Enemy}";
-                    marker.transform.Find("Enemy Level").GetComponent<TextMeshPro>().text = $"> L{encounter.Level}";
+                    marker.transform.Find("Enemy Level").GetComponent<TextMeshPro>().text = encounter.HasProfile ? $"> L{encounter.Level}" : ">";
                     marker.transform.Find("Encounter ground marker").GetComponent<SpriteRenderer>().color = new Color32(255, 186, 117, 255);
                 }
 
