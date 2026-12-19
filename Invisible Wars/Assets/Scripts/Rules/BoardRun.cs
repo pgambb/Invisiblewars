@@ -729,6 +729,9 @@ namespace InvisibleWars
 
         internal void AddVictoryScore(int enemyLevel) => Score += CampaignLoot.VictoryPoints(enemyLevel);
 
+        public int AddResolvedAnswerScore(bool correct, QuestionDifficulty difficulty, double secondsRemaining) =>
+            correct ? AddAnswerScore(difficulty, secondsRemaining) : 0;
+
         public int AddAnswerScore(QuestionDifficulty difficulty, double secondsRemaining)
         {
             int points = PotentialAnswerScore(difficulty, secondsRemaining);

@@ -6,6 +6,33 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
+        private static string triviaCoverageFile;
+        private string triviaRun = Guid.NewGuid().ToString("N");
+        private void LogTriviaCoverage(string eventName, BibleQuestion card, string detail = "", QuestionDifficulty? tier = null, QuestionFormat? format = null)
+        {
+            if (constructFighting) return;
+            try
+            {
+                if (triviaCoverageFile == null)
+                {
+                    string directory = Path.Combine(Application.persistentDataPath, "PlaytestLogs");
+                    Directory.CreateDirectory(directory);
+                    triviaCoverageFile = Path.Combine(directory, $"TriviaCoverage-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.tsv");
+                    File.WriteAllText(triviaCoverageFile, "utc\trun\tsave\tboard\tclass\tevent\ttier\tformat\tid\tsource\tcontext\tdetail\tprompt\tcontentKey\n");
+                }
+                string key = card == null ? "" : QuestionHistory.Key(card);
+                bool Contains(BibleQuestion[] cards) => cards != null && System.Array.Exists(cards, q => QuestionHistory.Key(q) == key);
+                string source = card == null ? "pool" : Contains(chapterCards) ? "current-board" : Contains(reviewCards) ? "earlier-board" : "outside-topic";
+                string context = innStay != null ? (healingScroll ? "healing-scroll-exception" : "inn-exception") :
+                    battle?.VeiledDefense == true ? "veil-exception" : InMosesQuiz ? "Moses-quiz" : StoryEnemy ? "enemy" : "board-event";
+                string Clean(string value) => (value ?? "").Replace('\t',' ').Replace('\r',' ').Replace('\n',' ');
+                File.AppendAllText(triviaCoverageFile, string.Join("\t", DateTime.UtcNow.ToString("O"), triviaRun,
+                    saveId, chapter, occupation, eventName, card?.Difficulty ?? tier, card?.Format ?? format, Clean(card?.Id), source, context, Clean(detail), Clean(card?.Prompt), Clean(key)) + "\n");
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            { Debug.LogWarning("Could not write trivia coverage: " + ex.Message); }
+        }
+
         private bool GenesisPlaytest =>
 #if GENESIS_TABLETOP_PLAYTEST
             !constructFighting && chapter == BoardChapter.Genesis;

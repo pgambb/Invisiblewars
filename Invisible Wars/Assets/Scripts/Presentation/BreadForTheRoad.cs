@@ -16,8 +16,8 @@ namespace InvisibleWars
         {
             HeroOccupation.BibleScholar => ("BeThouMyVision", "MairiVoice"),
             HeroOccupation.Archaeologist => ("AbideWithMe", "MateoVoice"),
-            HeroOccupation.Minister => ("AnsweringBell", "MinisterVoice"),
-            HeroOccupation.ProdigalSon => ("RoomAtTheTable", "ProdigalVoice"),
+            HeroOccupation.Minister => ("WhereHeLeadsMe", "MinisterVoice"),
+            HeroOccupation.ProdigalSon => ("JustAsIAm", "ProdigalVoice"),
             _ => ("GodOfOurFathers", "BreadVoice")
         };
 

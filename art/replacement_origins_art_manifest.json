@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-18",
+  "tool": "imagegen",
+  "style": "Individual cinematic anime 16:9 stills; established character identity and Church of Beginnings architecture; painterly backgrounds, mature expressive faces; lower fifth quiet; no lettering, UI, or panels.",
+  "assets": [
+    {
+      "hero": "Minister",
+      "scene": 1,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\MinisterOrigin1.png",
+      "generation": "exec-711fcb4b-7dbe-40ec-b6a4-abbb59b36a74",
+      "sha256": "6553f9e84586f897af26cbd1a98c81ce6b12d4dd5de9318671bc4d2e4fbd5f48"
+    },
+    {
+      "hero": "Minister",
+      "scene": 2,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\MinisterOrigin2.png",
+      "generation": "exec-6e61ad46-7e00-4116-b2a4-7400896eb060",
+      "sha256": "683fe63d6a96f3bc2933f274b9324dc70f8845511355869c472c7e5f1fa49cfa"
+    },
+    {
+      "hero": "Minister",
+      "scene": 3,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\MinisterOrigin3.png",
+      "generation": "exec-85af7e7a-df9a-4c3c-a1cb-5f2af4e39249",
+      "sha256": "23616b1ac0d5fb7a52a1a990b9cb141147fc5f3acb63d1f0d62fe4d84aeb8ce2"
+    },
+    {
+      "hero": "Minister",
+      "scene": 4,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\MinisterOrigin4.png",
+      "generation": "exec-dfe94b83-711e-49d0-9a8e-49fc32792717",
+      "sha256": "eb52ff3558ab3c3b99bdde910e66407735732515b1e5e35b1af23a1aae58b2b2"
+    },
+    {
+      "hero": "Minister",
+      "scene": 5,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\MinisterOrigin5.png",
+      "generation": "exec-200ca6c1-61a7-4df1-a255-4820a7d43c47",
+      "sha256": "7e1c9205845b1ae00c2f85cfba951425d676cd79e858f6f1f0b0706622fad32f"
+    },
+    {
+      "hero": "ProdigalSon",
+      "scene": 1,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\ProdigalSonOrigin1.png",
+      "generation": "exec-3d08d3cb-597d-4e56-b31a-1500af859c99",
+      "sha256": "0b79aac942bdb4b165249b5bad0e4f758e3f34ea998e3c8df48052e02270b1d2"
+    },
+    {
+      "hero": "ProdigalSon",
+      "scene": 2,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\ProdigalSonOrigin2.png",
+      "generation": "exec-39dc3d84-08e6-40b9-bbff-f2fe1b6ad416",
+      "sha256": "53d2fe1caa4036ddcdf8bc969d442246a41fbe33ec2249505ed52b554aaff593"
+    },
+    {
+      "hero": "ProdigalSon",
+      "scene": 3,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\ProdigalSonOrigin3.png",
+      "generation": "exec-f2e5745d-965d-4907-bb9c-547a1524a170",
+      "sha256": "847a6b6728a877055d5aeed7494c3bf49521fe5586210e2fe86792b4db9e1c5b"
+    },
+    {
+      "hero": "ProdigalSon",
+      "scene": 4,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\ProdigalSonOrigin4.png",
+      "generation": "exec-35a7a6ad-2e3e-419f-9cac-6222ac00249e",
+      "sha256": "00fc93ac7d7fdb2a0e054e4447305708e46084563a4a23d2dee2bcc04e73cef4"
+    },
+    {
+      "hero": "ProdigalSon",
+      "scene": 5,
+      "file": "Invisible Wars\\Assets\\Content\\Resources\\Story\\ProdigalSonOrigin5.png",
+      "generation": "exec-07868fa7-2912-4fb9-9394-58fdff50eb60",
+      "sha256": "77fd5b816a0e034e002bf51e2a34b668e34de52a29e9c38b57d01dbf163a83c5"
+    }
+  ]
+}

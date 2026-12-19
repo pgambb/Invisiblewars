@@ -194,6 +194,8 @@ Not included in the initial release:
 
 Expand each campaign board in turn into a 3×3 grid of nine connected, illustrated regions. Each region carries roughly an original board’s worth of landscape at the established scale. Preserve each chapter’s landmark proportions and paint adjoining terrain with aligned roads and waterways. Give players multiple traversable routes, patrol circuits, treasure sites, trapped chests and optional dead ends. Cloud fog reveals roads and encounters through committed travel. The player discovers the route to the boss.
 
+**Proposed rolling fog of war.** Keep the existing soft cloud banks. Let broad swells drift slowly in one direction, with finer wisps moving slightly faster so the clouds seem to roll even when the hero stands still. Anchor the motion to the map through pans and zooms. Keep exploration clearings and concealment fixed to the board, including Noah's hidden worksite. Use the current still appearance for reduced motion. During a playtest, watch an unexplored fork from a stationary hero and check that cloud drift never discloses a route early.
+
 Choose the entrance and destination individually for each chapter. The nine regions define the extent of the artwork. Travel follows roads, fords, passes and other connections that the player can see in that artwork. Two neighboring regions can be hours apart by road. A hero could start in the center, see a destination one region west across a gorge, and circle the valley to reach the only crossing. A descent into a crater could follow a spiral. Sketch the terrain and trace the playable route before assigning hexes. Use the chapter�s Scripture to choose the setting, and identify invented geography in its design notes.
 
 Noah is the next conversion. Start in the southwest settlements and lead outward through towns and countryside to the family’s ark in the northeast. The active layout and acceptance tests are in the [Noah Valley exploration plan](Noah_Valley_Exploration.md).
@@ -1157,3 +1159,15 @@ Implemented in Eden for campaign playtesting. Sunrise runs 04:00–06:00, daylig
 Implemented Eden playtest values. Every two elapsed board hours, randomly select one eligible ordinary enemy. At night, give a second eligible enemy a 25% chance to move in the same interval. Each selected enemy rolls its own 1d4 and follows connected roads, up to the rolled distance. Use the board clock across travel, prayer, searches, and rest. Rolling, planning, and cancelling a route do not trigger movement.
 
 Resolve patrols and contact first. Ordinary enemies wander without pursuing or intercepting the hero. An ordinary enemy sharing the hero's space stays there until the hero leaves or ends the turn. Other wanderers stop before the hero, occupied spaces, and protected landmarks. Leave bosses, scripted guards, and encounter objectives in place. Show visible movement as a short walk along the road; hidden movement reveals nothing through fog. Ordinary movement adds no extra World Fear. During rest or camping, stop simulating later hours as soon as a patrol interrupts.
+
+
+### Pending: visible release versions and ZIP naming
+
+Requested December 18, 2026 as a future update; not implemented yet.
+
+- Replace Peter Gamble with Tinmandesign in the start-page copyright: Copyright ? 2026 Tinmandesign. The shared copyright notice also appears at the end of the credits; keep that notice consistent. This request does not remove personal creator/design credits.
+- Display only v followed by the release number (for example v0.1.1) in the lower-right corner of the intro/start page, on the same bottom line as the copyright at the left. Do not include a Game Version label.
+- Use one authoritative release version for the displayed label, Unity player version, and ZIP filename. Current Unity bundleVersion is 1.0; adopt an explicit beta release/build sequence before the next packaged release so successive test builds are distinguishable.
+- Include the version in every distributed ZIP, for example Invisible Wars - 0.1.1-beta.zip (illustrative, not an assigned release).
+- Increment the release/build identifier whenever a changed playable build is distributed; record its date, commit when available, and brief changes. Verify the packaged executable displays the same version as its archive filename.
+- Implementation entry points: Assets/Scripts/Presentation/BoardSaves.cs (CopyrightNotice and start-page footer), ProjectSettings/ProjectSettings.asset (bundleVersion), and the build/ZIP packaging workflow.

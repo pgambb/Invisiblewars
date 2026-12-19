@@ -160,7 +160,7 @@ namespace InvisibleWars
             "GenesisPowerInTheBlood", "NoahEternalFatherStrongToSave", "AbrahamStandingOnThePromises",
             "JacobNearerMyGodToThee", "JosephGreatIsThyFaithfulness", "MosesTellItToJesus",
             "WildernessStormyBanks", "WildernessNeboRefrain", "GodOfOurFathers", "BeThouMyVision",
-            "AbideWithMe", "AnsweringBell", "RoomAtTheTable"
+            "AbideWithMe", "WhereHeLeadsMe", "JustAsIAm"
         };
         private static readonly string[] ChristmasSongs =
         {

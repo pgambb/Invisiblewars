@@ -40,3 +40,7 @@ Peter defeated a patrol occupying the Genesis inn, accepted the 4-silver stay, r
 Source inspection found a path consistent with the report. In EdenMap.PromptEdenInn, the paid prompt appears before quiz eligibility is checked. Full HP bypasses the quiz. A wounded hero also bypasses it if any difficulty has no unused question and the hero owns a Fish Coin. Owning the coin allows entry even if the player never uses it. In BoardPrototypeController.FinishRestStop, a missing quiz contributes zero healing but falls through to TryCompleteInnStay, which records the eight-hour stay and cooldown. The player's post-battle HP, inventory and question pool were not captured, so the exact trigger is unconfirmed.
 
 Implemented in the map inn flow. Evaluate the recovery options using post-combat HP before offering the paid stay. Present a quiz, an explicit Fish Coin choice, or a clearly labeled time-only stay if wanted at full HP. A greeting or unavailable quiz alone must never commit payment, time or cooldown. Verify a wounded hero after a patrol victory with a full quiz pool, an exhausted tier with and without a coin, declining the coin, and a full-health visit. Check HP, silver, clock and cooldown together. Keep the between-board Future Inn separate.
+
+## Deferred improvement requests
+
+- [Battle UI layout, menu readiness and Blender asset utility](Battle_UI_And_Asset_Improvements.md) - captured December 19, 2026; reevaluate before implementation.

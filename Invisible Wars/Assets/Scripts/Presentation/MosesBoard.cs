@@ -65,14 +65,14 @@ namespace InvisibleWars
             string Answer(BibleQuestion q) => Key(q.Choices.First(c => c.Id == q.CorrectAnswerId).Text);
             string Fact(BibleQuestion q) => Chapter(q) + "/" + Answer(q);
 
-            foreach (var q in cards.Where(q => usedQuestions.Contains(q.Id)))
+            foreach (var q in cards.Where(q => QuestionHistory.Seen(usedQuestions, q)))
             {
                 prompts.Add(Key(q.Prompt));
                 facts.Add(Fact(q));
             }
 
             var pool = new List<BibleQuestion>();
-            foreach (var q in cards.Where(q => !usedQuestions.Contains(q.Id)).OrderBy(q => random.Next()))
+            foreach (var q in cards.Where(q => !QuestionHistory.Seen(usedQuestions, q)).OrderBy(q => random.Next()))
             {
                 string prompt = Key(q.Prompt), chapter = Chapter(q), answer = Answer(q);
                 if (facts.Contains(chapter + "/" + answer) || prompts.Contains(prompt) ||
@@ -236,13 +236,8 @@ namespace InvisibleWars
             {
                 var tier = (QuestionDifficulty)shoreCorrect;
                 guidedShoreReview = false;
-                var fresh = DrawBoardQuestion(tier);
-                if (fresh != null) return fresh;
-                var review = questions.Where(q => q.Difficulty == tier).ToArray();
-                if (review.Length == 0) return null;
-                var question = review[Random.Range(0, review.Length)];
-                guidedShoreReview = true;
-                return question;
+                // Shore challenges share campaign history; never recycle an answered card.
+                return DrawBoardQuestion(tier);
             }
             int[] counts = Enumerable.Range(0, 4).Select(i => mosesQuiz == Quiz.Crossing
                 ? crossingQuestions.CountAt((QuestionDifficulty)i) : BoardQuestionCountAt((QuestionDifficulty)i)).ToArray();
@@ -269,7 +264,7 @@ namespace InvisibleWars
             {
                 if (mosesQuiz == Quiz.Shore)
                 {
-                    battlePrompt.text = "The shore question bank could not be loaded.";
+                    battlePrompt.text = "No unused shore questions remain at this difficulty.";
                     battleResetButton.gameObject.SetActive(true);
                     return;
                 }

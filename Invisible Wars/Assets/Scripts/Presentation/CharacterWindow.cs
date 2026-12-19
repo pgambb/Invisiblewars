@@ -315,7 +315,7 @@ namespace InvisibleWars
                 CharacterRow(text, "Dodge and backpack", "23% dodge. When defense is unavailable, sacrifice a random backpack item to avoid the hit.");
             if (occupation == HeroOccupation.ProdigalSon)
             {
-                CharacterRow(text, "Call for Aid | 1 Faith", $"Call chance {battle?.CallChance ?? 25 + 3*(level-1)}%. An ally strikes on a hit or shields on a miss.");
+                CharacterRow(text, "Call for Aid | 1 Faith", $"Call chance {battle?.CallChance ?? TriviaBattle.BaseCallChance(level)}%. After a landed attack or failed Dodge, an offer costs 1 Faith: ally strike or up to 2 Soak. Selected Shield costs 1 Faith on question commitment and requires a correct answer. These do not stack.");
                 CharacterRow(text, "Steadfast | Level 6", "Correct Medium, Hard and Very Hard answers add 2, 4 and 6 percentage points for this encounter, up to 55%.");
                 return text.ToString();
             }

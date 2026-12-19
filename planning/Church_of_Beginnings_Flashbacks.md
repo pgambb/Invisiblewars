@@ -7,31 +7,22 @@ At the end of Genesis, departure from the Future Church recalls how the selected
 | Future Warrior, Elias Vale | Bread for the Road | Grief for his family, a white-cross shield, and strength to stand again | God of Our Fathers |
 | Bible Scholar, Màiri Fraser | The Long Road to Beginnings | Her late husband's register page, her staff, and the knowledge of Genesis she has taught for forty years | Be Thou My Vision |
 | Archaeologist, Mateo Quispe | What the Earth Could Not Keep | His survey rod, the memory of Elena, and an eye for tracks at the riverbank | Abide with Me |
-| Minister, Jonah Bell | The Answering Bell | A signalman's ear for the quietest reply, and the Bible he meant to preach from on Sunday | The Answering Bell, original |
-| Prodigal Son, Daniel Ríos | The Borrowed Key | Wrapped hands, an unpaid debt he means to make good, and the courage to call for help | Room at the Table, original |
+| Minister, Jonah Bell | When the Shepherd Must Leave | His rescued congregation and worn green Bible | Where He Leads Me |
+| Prodigal Son, Daniel Rios | The One He Came Looking For | Confession, wrapped hands, and courage to ask for help | Just As I Am |
 
-The Minister and Prodigal flashbacks share the Church of Beginnings with the other three. Jonah's childhood caller recognizes him by his breathing. Daniel's mother counts his repayment and keeps a place for him at the table. Preserve those details when adapting narration.
+## Approved replacement scripts
 
-## Scene art directions
+- [Minister](Minister_When_the_Shepherd_Must_Leave.md)
+- [Prodigal Son](Prodigal_The_One_He_Came_Looking_For.md)
 
-One widescreen cinematic anime still per beat, based on the corresponding Unity hero portrait. Painterly backgrounds, expressive faces, restrained lighting and a quiet lower fifth for captions.
+These user-authored scripts replace The Answering Bell and The Borrowed Key. Preserve spoken prose verbatim. Stage directions are production instructions, not narration. Both remain after-Genesis flashbacks and continue to Noah rather than restarting Genesis.
 
-### Minister
+Jonah is 52, an Appalachian minister and former railway signalman: broad shoulders, weathered face, short brown hair graying at temples, trimmed gray beard, hazel eyes, cream armor, gold stole, navy underlayers, green Bible. His five stills depict the secret railway congregation, flood and telephone, rescued congregation in the Church of Beginnings, ancient valley vision, and departure through Michael's arch.
 
-Jonah Bell, middle-aged Black minister, close dark curls, graying beard, cream shoulder armor, ivory coat with two gold stole bands, gold diamond, teal underlayer, burgundy Bible.
+Daniel is 24, from southern Texas: muscular Latino brawler, dark hair, orange mantle, cream sleeveless tunic and hand wraps, teal trousers. His five stills depict the officer's payment, mother's embrace, lifting the shutter, confession beside silver on the pew, and departure with two guardian helpers. He has been away from his mother for eight years; avoid the superseded pantry-key story in biographies.
 
-1. In a blacked-out future train signal booth listening at a battered emergency telephone beside a brass bell.
-2. Beneath a railway platform wrapping an injured young signalman's hand in a strip of gold stole under a red lamp.
-3. Pulling a brass bell rope with the bandaged signalman at a flooded tunnel entrance as distant lanterns answer.
-4. Counting rescued strangers with lanterns arriving at a battered church, beside a woman in an orange work coat.
-5. At the ruined stone church rear arch opening onto green riverbank at dawn, carrying Bible, brass bell on pew.
+## Implementation
 
-### ProdigalSon
+Five individual cinematic anime stills per hero, no embedded lettering. Existing image GUIDs retained. Lower portions reserved for separate caption and speaker UI. Narration regenerated using Windows synthetic voices, 43 Minister pages and 57 Prodigal pages; automatic audio-based advancement, manual Continue, still fades and final black transition preserved.
 
-Daniel Rios, muscular stocky young Latino brawler, swept-back brown hair with sideburns, clay-orange diagonal mantle across beige sleeveless tunic, cream wrapped fists, teal trousers, belt pouch.
-
-1. Slipping a brass pantry key into his pocket in a shuttered flood shelter kitchen, his older mother behind him.
-2. At shelter door in rain returning stolen key and last tin of food to his mother who holds out a dry towel.
-3. Lifting a buckled steel shutter on his shoulders so strangers can crawl through as someone reaches back to help.
-4. Inside a battered stone church vestibule two rescued strangers bind his scraped knuckles, one carries a wooden shield and the other an ash staff.
-5. Stepping into dawn river valley through a battered church's stone arch, his mother behind him holding the brass pantry key.
+Editable scripts compile through `tools/compile_replacement_origins.py`; voice rendering through `tools/render_replacement_origins.ps1`. Text and audio manifests are in `art/`. Music is quiet original piano rendering of public-domain NORRIS and WOODWORTH, produced by `art/generate_replacement_origin_hymns.py`. Melody references: https://www.hymnsite.com/lyrics/umh338.sht and https://www.hymnsite.com/lyrics/umh357.sht. No downloaded recording is shipped.

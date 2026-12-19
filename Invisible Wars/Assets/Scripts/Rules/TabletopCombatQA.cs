@@ -70,14 +70,32 @@ namespace InvisibleWars
             for (int i = 0; i < veryHard; i++)
             {
                 var card = pool.Draw(QuestionDifficulty.VeryHard, QuestionFormat.MultipleChoice);
-                Check(eden.Contains(card) && used.Count == i + 1, "fresh Eden enemy subject");
+                Check(eden.Contains(card) && used.Contains(card.Id), "fresh Eden enemy subject");
             }
-            Check(eden.Contains(pool.Draw(QuestionDifficulty.VeryHard, QuestionFormat.MultipleChoice)), "in-story exhaustion");
+            Check(pool.Draw(QuestionDifficulty.VeryHard, QuestionFormat.MultipleChoice) == null, "exhaustion never repeats");
             var oldIds = new HashSet<string>(noah.Select(q => q.Id));
             var nextBoard = new StoryQuestionPool(noah, eden, oldIds, new Random(33));
             Check(eden.Contains(nextBoard.Draw(QuestionDifficulty.VeryHard, QuestionFormat.MultipleChoice)), "earlier story review");
+            var original = eden.First(q => q.Format == QuestionFormat.MultipleChoice);
+            var duplicate = UnityEngine.Object.Instantiate(original);
+            var serialized = new UnityEditor.SerializedObject(duplicate);
+            serialized.FindProperty("id").stringValue = "qa-duplicate-id";
+            serialized.FindProperty("prompt").stringValue = "  " + original.Prompt.ToUpperInvariant() + "  ";
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var oldHistory = new HashSet<string> { original.Id };
+            var duplicatePool = new StoryQuestionPool(new[] { original, duplicate }, Array.Empty<BibleQuestion>(), oldHistory, new Random(1));
+            Check(duplicatePool.Draw(original.Difficulty, original.Format) == null, "old ID history blocks duplicate content");
+            var deckHistory = new HashSet<string>();
+            var duplicateDeck = new QuestionDeck(new[] { original, duplicate }, new Random(1), deckHistory);
+            Check(duplicateDeck.Draw(original.Difficulty) != null && duplicateDeck.Draw(original.Difficulty) == null, "general deck blocks duplicate IDs");
+            var clock = new TriviaAttempt(original);
+            Check(!clock.TryExpire(10000), "no timeout before question timer starts");
+            clock.StartTimer(0);
+            Check(clock.SecondsRemaining(0) == TriviaAttempt.TimeLimitSeconds && !clock.TryExpire(0), "question starts at full duration");
+            UnityEngine.Object.DestroyImmediate(duplicate);
             var scored = new BoardRun(4, startingScore: 14500);
             Check(scored.AddAnswerScore(QuestionDifficulty.VeryHard, 10) == 338 && scored.Score == 14838, "reduced new points on existing score");
+            Check(scored.AddResolvedAnswerScore(false, QuestionDifficulty.VeryHard, 15) == 0 && scored.Score == 14838, "fast wrong answer gives no score");
             scored.AddVictoryScore(2);
             Check(scored.Score == 14913 && scored.AddAnswerScore(QuestionDifficulty.Easy, 0) == 0, "victory scaled once and timeout zero");
             var run = new BoardRun(4);
@@ -101,14 +119,15 @@ namespace InvisibleWars
                 var son = new TriviaBattle(false, 20, 12, 1, HeroOccupation.ProdigalSon, 1);
                 int roll = 0;
                 son.RandomIndex = sides => sides == 6 ? (roll++ % 2 == 0 ? 5 : 0) : sides - 1;
-                son.IntroductoryCall = true;
+                son.RandomIndex = sides => sides == 6 ? (roll++ % 2 == 0 ? 5 : 0) : 0;
                 son.StartTabletop(true, run, true);
-                son.PrepareReadiness();
-                Check(son.TryCallAid() && son.Faith == 0 && son.Turn == BattleTurn.AttackQuestion, "ready ally and ordinary punch");
-                int forecast = son.TableBaseDamage(tier) + son.CalledAllyBonus;
+                son.TryCommitFaith(0);
                 son.ResolveTabletop(true, tier, run);
-                Check(son.LastAllyDamage == 1 && son.AllyFollowedUp && forecast == 20 - son.EnemyHealth &&
-                    forecast == (tier == QuestionDifficulty.Easy ? 3 : 5), "ordinary or critical punch plus one ally");
+                Check(son.AttackAidPending && son.Faith == Math.Min(son.MaxFaith, 1 + (int)tier), "passive offer does not spend");
+                son.ResolveAttackAid(true);
+                Check(son.LastAllyDamage == 1 && son.AllyFollowedUp && son.Faith == Math.Min(son.MaxFaith, 1 + (int)tier) - 1 &&
+                    20 - son.EnemyHealth == (tier == QuestionDifficulty.Easy ? 3 : 5), "ordinary or critical punch plus one ally");
+                Check(son.ResolveAttackAid(true) == "", "aid resolves once");
             }
             Check(!TriviaBattle.TableHits(2,1,4) && TriviaBattle.TableHits(3,1,4),"guard threshold");
             Check(TriviaBattle.DefenseLoss(4,6,4,true,false,1)==0 && TriviaBattle.DefenseLoss(4,6,3,true,false,1)==2 &&
@@ -351,10 +370,18 @@ namespace InvisibleWars
 
             var son = Incoming(HeroOccupation.ProdigalSon,1);
             int gross = son.IncomingWeapon; hp = son.WarriorHealth;
-            check(son.TryTableClassReaction() && !son.TryTableClassReaction() && son.Faith == 0 && !son.AidCalled, "bearer consumes one ready call");
+            son.TableDodge = false;
+            check(son.CommitTableDefense() && !son.CommitTableDefense() && son.Faith == 0, "shield costs once at commitment");
+            check(!son.OfferAidRescue(false), "paid shield has no passive rescue");
             son.ResolveTabletop(false,QuestionDifficulty.Easy,run);
-            check(son.LastTableBearer && son.WarriorHealth == hp-gross+son.AllyShield && !son.EnemyAction && son.Faith == 0, "bearer absorbs once even on miss");
-            check(!Incoming(HeroOccupation.ProdigalSon,0).CanTableClassReaction && !Incoming(HeroOccupation.ProdigalSon,ready:false).CanTableClassReaction, "bearer readiness and affordability");
+            check(!son.LastTableBearer && son.WarriorHealth == hp-gross && son.Faith == 0, "wrong shield answer has no shield protection");
+            son = Incoming(HeroOccupation.ProdigalSon,1);
+            hp = son.WarriorHealth;
+            check(son.OfferAidRescue(false) && son.Faith == 1 && son.AcceptAidRescue() && !son.AcceptAidRescue(), "failed dodge offers optional paid rescue once");
+            son.ResolveTabletop(false,QuestionDifficulty.Easy,run);
+            check(son.LastTableBearer && son.WarriorHealth == hp-son.IncomingWeapon+2 && son.Faith == 0, "rescue adds two soak");
+            check(!Incoming(HeroOccupation.ProdigalSon,0).CanChooseBearer && Incoming(HeroOccupation.ProdigalSon,ready:false).CanChooseBearer, "chosen shield needs faith but no proc");
+            check(TriviaBattle.BaseCallChance(1) == 15 && TriviaBattle.BaseCallChance(15) == 35, "aid growth endpoints");
 
             foreach (bool resist in new[]{false,true})
             {
@@ -446,6 +473,24 @@ namespace InvisibleWars
                 minister.ResolveTabletop(correct, tier, run);
                 check(minister.LastTableCritical == (correct && crit) &&
                     50 - minister.EnemyHealth == (correct ? expected : 0), "weapon crit then flat Rebuke then soak");
+            }
+            foreach (bool earn in new[] { false, true })
+            foreach (int enemyLevel in new[] { 1, 8 })
+            foreach (int slot in new[] { 1, 2 })
+            foreach (bool correct in new[] { false, true })
+            foreach (var tier in new[] { QuestionDifficulty.Easy, QuestionDifficulty.VeryHard })
+            {
+                var team = Setup(4, enemyLevel: enemyLevel, earn: earn, hero: HeroOccupation.ProdigalSon);
+                int before = team.Faith;
+                int cost = HeroOccupations.Action(HeroOccupation.ProdigalSon, slot, 4).Cost;
+                check(team.TryCommitFaith(slot), "commit team attack");
+                bool crit = team.PredictTableCritical(tier);
+                bool lands = correct && TriviaBattle.TableHits((int)tier + 1, team.TableStrikeBonus, team.TableGuard);
+                int expected = (crit ? 4 : 2) + HeroOccupations.ActionDamageBonus(HeroOccupation.ProdigalSon, slot, 4) - team.EnemySoak;
+                check(team.TableBaseDamage(tier) == expected, "team forecast: weapon crit plus flat ally bonus then soak");
+                team.ResolveTabletop(correct, tier, run);
+                check(team.LastTableCritical == (correct && crit) && team.LastEnemyHitDamage == (lands ? expected : 0), $"team damage slot={slot} enemy={enemyLevel} correct={correct} tier={tier} crit={team.LastTableCritical}/{crit} damage={team.LastEnemyHitDamage}/{expected}");
+                check(team.Faith == before - cost + (lands && earn ? (int)tier : 0), "team cost once and existing Faith reward");
             }
             var sword = Setup();
             check(sword.TryCommitFaith(1),"commit Sword of Truth");

@@ -94,9 +94,9 @@ namespace InvisibleWars
             if (occupation == HeroOccupation.ProdigalSon && battle.LeadershipCombat)
             {
                 var call = new HeroAbility("Call for Aid", 1,
-                    $"{battle.CallChance}% chance per question. Shield up to {battle.AllyShield} on a miss. " +
+                    $"Passive: {battle.CallChance}% chance after a landed ordinary attack or failed Dodge. Ask to spend 1 Faith. Shield up to {battle.AllyShield} on a failed Dodge. " +
                     $"On a standard hit, the ally adds {battle.AllyDamage} damage.");
-                PutCombatAbility(call, "ward", battle.CanCallAid, () =>
+                PutCombatAbility(call, "ward", !battle.Tabletop && battle.CanCallAid, () =>
                 {
                     if (!battle.TryCallAid()) return;
                     ShowBattleTurn("A man of valour answers your call.");

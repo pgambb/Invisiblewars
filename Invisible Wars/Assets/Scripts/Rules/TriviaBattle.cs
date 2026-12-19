@@ -879,7 +879,7 @@ namespace InvisibleWars
                 // The ally's contribution and a later paid second strike retain ordinary damage.
                 LastTableCritical &= LastAttackTechnique is (CombatTechnique.None or CombatTechnique.ScripturalRebuke) && LastAttackMultiplier == 1;
                 int criticalExtra = LastTableCritical
-                    ? Math.Max(0, combined - LastAllyDamage) * (Math.Max(1, HeroCriticalMultiplier) - 1) : 0;
+                    ? Math.Max(0, combined - LastAllyDamage - (SpiritResists ? teamBonus - teamBonus / 2 : teamBonus)) * (Math.Max(1, HeroCriticalMultiplier) - 1) : 0;
                 int afterSoak = Math.Max(0, combined + criticalExtra + (throwOnly || (netOnAttack && !ReachAttack && !RangedAttack) ? 0 : rebukeAfterCrit) - (Tabletop ? EnemySoak : 0));
                 int dealt = Math.Min(EnemyHealth, ThroughRampart(afterSoak));
                 LastEnemyHitDamage = dealt + LastThrowDamage;
@@ -1233,11 +1233,12 @@ namespace InvisibleWars
         private int steadfast;
         internal bool IntroductoryCall { get; set; }
         internal bool LeadershipCombat => Occupation == HeroOccupation.ProdigalSon && !IsAngelTrial && Journey == JourneyQuiz.None;
-        internal int CallChance => HeroChance("CallToAid", 25 + steadfast, 3);
+        internal static int BaseCallChance(int level) => 15 + 20 * (Math.Clamp(level, 1, 15) - 1) / 14;
+        internal int CallChance => Math.Min(35, BaseCallChance(heroLevel) + steadfast);
         internal int AllyDamage => heroLevel >= 6 ? 3 : heroLevel >= 3 ? 2 : 1;
         internal int CalledAllyBonus => aidCalled && CommittedTeamSize == 0
             ? AllyDamage + (aidOrder == AdvancedSkill.PressTheAttack ? 1 : 0) : 0;
-        internal int AllyShield => heroLevel >= 4 ? 2 : 1;
+        internal int AllyShield => 2;
         private int CommittedTeamSize => Occupation == HeroOccupation.ProdigalSon && action is 1 or 2 ? action + 1 : 0;
         internal int LastTeamSize { get; private set; }
         internal bool AllyFollowedUp { get; private set; }
@@ -1276,6 +1277,7 @@ namespace InvisibleWars
             PrepareScanReadiness();
             if (LeadershipCombat)
             {
+                if (Tabletop) return; // Passive offers roll at the resolved outcome, not before a question.
                 if (!readinessRolled)
                 {
                     readinessRolled = true;

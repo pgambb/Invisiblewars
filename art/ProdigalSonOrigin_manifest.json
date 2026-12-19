@@ -1,0 +1,30 @@
+{
+  "source": "planning/Prodigal_The_One_He_Came_Looking_For.md",
+  "resource": "TheOneHeCameLookingFor",
+  "hero": "ProdigalSon",
+  "pages": 57,
+  "spokenWords": 1154,
+  "productionCues": [
+    {
+      "scene": 1,
+      "afterPage": 3,
+      "direction": "The officer slides a pouch of silver across the table."
+    },
+    {
+      "scene": 4,
+      "afterPage": 23,
+      "direction": "His voice breaks."
+    },
+    {
+      "scene": 5,
+      "afterPage": 46,
+      "direction": "Daniel looks down."
+    },
+    {
+      "scene": 5,
+      "afterPage": 56,
+      "direction": "Fade to black."
+    }
+  ],
+  "textSha256": "7178472d6742d94023809b3d485515f542b2a14ccf7d813ae0bc3cf02f4d7223"
+}

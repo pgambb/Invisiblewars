@@ -23,6 +23,8 @@ namespace InvisibleWars
             var rng = new System.Random(Random.Range(0, int.MaxValue));
             veilPool = new StoryQuestionPool(itemQuestions.Where(q => q.Choices.Count == TriviaAttempt.ChoiceCount).ToArray(), Array.Empty<BibleQuestion>(), usedQuestions, rng);
             storyPool = new StoryQuestionPool(chapterCards, reviewCards, usedQuestions, rng);
+            storyPool.Audit = (kind, tier, format, detail) => LogTriviaCoverage(kind, null, "story pool | " + detail, tier, format);
+            veilPool.Audit = (kind, tier, format, detail) => LogTriviaCoverage(kind, null, "veil exception | " + detail, tier, format);
             var covered = new HashSet<string>(excluded);
             covered.UnionWith(boardFallbackQuestions.Select(q => q.Id));
             archiveDeck = new QuestionDeck(archiveQuestions.Where(q => !covered.Contains(q.Id)), rng, usedQuestions);

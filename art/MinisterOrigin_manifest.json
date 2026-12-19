@@ -1,0 +1,30 @@
+{
+  "source": "planning/Minister_When_the_Shepherd_Must_Leave.md",
+  "resource": "WhenTheShepherdMustLeave",
+  "hero": "Minister",
+  "pages": 43,
+  "spokenWords": 992,
+  "productionCues": [
+    {
+      "scene": 1,
+      "afterPage": 3,
+      "direction": "The distant sound of machinery echoes through the tunnels."
+    },
+    {
+      "scene": 3,
+      "afterPage": 21,
+      "direction": "The angel remains silent."
+    },
+    {
+      "scene": 5,
+      "afterPage": 42,
+      "direction": "Jonah steps through the portal."
+    },
+    {
+      "scene": 5,
+      "afterPage": 42,
+      "direction": "Fade to black."
+    }
+  ],
+  "textSha256": "91833c68af32acf8aa4c64956c0502f6fd6dadf8cc2ab1489fa8a11185931230"
+}

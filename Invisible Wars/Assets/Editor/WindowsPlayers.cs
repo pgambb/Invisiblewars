@@ -72,7 +72,7 @@ namespace InvisibleWars.Editor
                 var summary = BuildPipeline.BuildPlayer(options).summary;
                 if (summary.result != BuildResult.Succeeded)
                     throw new InvalidOperationException(executable + " build failed: " + summary.result);
-                Debug.Log(executable + " built successfully.");
+                Debug.Log(executable + " built successfully. v" + PlayerSettings.bundleVersion);
             }
             finally
             {

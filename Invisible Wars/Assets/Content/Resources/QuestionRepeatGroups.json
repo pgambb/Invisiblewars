@@ -1,0 +1,88 @@
+{
+  "groups": [
+    {
+      "identity": "abraham.abram-age-haran",
+      "questionIds": [
+        "abraham.abram-age-haran",
+        "genesis.12.4.5.abram-departure"
+      ]
+    },
+    {
+      "identity": "proverbs.6.6.8.consider-ant",
+      "questionIds": [
+        "proverbs.6.6.8.consider-ant",
+        "seapassage-proverbs-6-6"
+      ]
+    },
+    {
+      "identity": "genesis.22.12.14.isaacs-ram",
+      "questionIds": [
+        "genesis.22.12.14.isaacs-ram",
+        "jacob-002"
+      ]
+    },
+    {
+      "identity": "exodus-set1-matthew-5-9-verse",
+      "questionIds": [
+        "exodus-set1-matthew-5-9-verse",
+        "kjv-backfill-matthew-5-9-verse"
+      ]
+    },
+    {
+      "identity": "acts.9.10.12.paul-street",
+      "questionIds": [
+        "acts.9.10.12.paul-street",
+        "crossingreserve-acts-9-11"
+      ]
+    },
+    {
+      "identity": "crossingreserve-2-kings-5-14",
+      "questionIds": [
+        "crossingreserve-2-kings-5-14",
+        "fallback.2-kings-5-10-14"
+      ]
+    },
+    {
+      "identity": "crossingreserve-genesis-8-7",
+      "questionIds": [
+        "crossingreserve-genesis-8-7",
+        "genesis.8.6.8.noah-first-bird"
+      ]
+    },
+    {
+      "identity": "crossingreserve-john-2-6",
+      "questionIds": [
+        "crossingreserve-john-2-6",
+        "john.2.6.cana-vessels"
+      ]
+    },
+    {
+      "identity": "exodus-set1-job-42-14-choice",
+      "questionIds": [
+        "exodus-set1-job-42-14-choice",
+        "seapassage-job-42-14"
+      ]
+    },
+    {
+      "identity": "fallback.2-kings-6-5-7",
+      "questionIds": [
+        "fallback.2-kings-6-5-7",
+        "seapassage-2-kings-6-6"
+      ]
+    },
+    {
+      "identity": "genesis.28.11.15.jacobs-dream",
+      "questionIds": [
+        "genesis.28.11.15.jacobs-dream",
+        "jacob-008"
+      ]
+    },
+    {
+      "identity": "genesis.28.18.19.bethel-name",
+      "questionIds": [
+        "genesis.28.18.19.bethel-name",
+        "jacob-025"
+      ]
+    }
+  ]
+}

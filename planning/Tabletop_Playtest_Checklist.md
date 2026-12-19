@@ -68,3 +68,11 @@ Genesis playtest session `ca4a8a81ae22408d9a5e8aea4a671f37`, December 17, 2026. 
 The player saw “Time expired” and a correct answer highlighted. The review reveals the correct choice even on timeout. The trace confirms an early timeout but does not record when either label became visible. In `BeginTableCounter`, the hit and its animation precede tier selection. `OpenQuestion` creates a new attempt, and `RunQuestionCountdown` normally starts its timer after a render frame. The trace lacks the effective time limit, start clock and deadline needed to distinguish a bad duration from a clock or review transition error.
 
 The incoming hit still resolves first. Counter now gates input during playback, clears the previous review, and starts a fresh clock for the visible question. The playtest log records the effective question budget at input readiness. Test choosing a tier immediately and after waiting 45 seconds, with and without pausing. Verify a timely correct answer resolves one counter, a genuine timeout resolves one miss, and the next scheduled hero attack remains available.
+
+
+## Pending shield impact audio
+
+Reuse the Future Warrior shield clang when the Prodigal Son's shield bearer protects him. Synchronize the sound with the enemy striking the bearer's shield. Requested as a planning note only.
+
+## Team Up critical damage
+Team Up and Triple Team Up now allow the ordinary punch to qualify for the existing margin critical. The flat +2/+4 team bonus is not multiplied; enemy Soak applies once. Costs remain 4/6 Faith. Updated previews and Unity TabletopCombatQA coverage passed for both Faith modes, misses, Guard, and Soak. Manual animation playtest pending.

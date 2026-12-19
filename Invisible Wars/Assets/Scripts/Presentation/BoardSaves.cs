@@ -12,9 +12,17 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
+#if UNITY_EDITOR
+        // Test harnesses set this before scene Awake; player builds always use their own data folder.
+        internal static string QuestionHistoryTestDirectory;
+#endif
         private CampaignSaveStore saveStore;
         private CampaignSaveStore SaveStore => saveStore ??=
-            new CampaignSaveStore(Path.Combine(Application.persistentDataPath, "CampaignSaves"));
+            new CampaignSaveStore(
+#if UNITY_EDITOR
+                QuestionHistoryTestDirectory ??
+#endif
+                Path.Combine(Application.persistentDataPath, "CampaignSaves"));
         private static bool resumeCheckpoint;
         private string saveId;
         private string saveName;
@@ -24,7 +32,7 @@ namespace InvisibleWars
         private TMP_Text saveNameStatus;
         private Button loadGameButton;
         private Button newGameButton;
-        private const string CopyrightNotice = "Copyright \u00A9 2026 Peter Gamble.";
+        private const string CopyrightNotice = "Copyright \u00A9 2026 Tinmandesign.";
         private GameObject mainTitleMenu;
         private GameObject nameMenu;
         private TMP_Text namedRunLabel;
@@ -63,6 +71,13 @@ namespace InvisibleWars
             var copyright = AddText("Copyright", startPage, new Vector2(.025f, .015f), new Vector2(.60f, .08f));
             copyright.text = CopyrightNotice;
             copyright.alignment = TextAlignmentOptions.MidlineLeft;
+            copyright.raycastTarget = false;
+            var version = AddText("Release version", startPage, new Vector2(.76f, .015f), new Vector2(.975f, .08f));
+            version.text = GameVersion.Current;
+            version.alignment = TextAlignmentOptions.MidlineRight;
+            version.fontSizeMax = 24f;
+            version.raycastTarget = false;
+
 
             var main = AddPanel("Title menu", startPage, new Vector2(0.32f, 0.23f), new Vector2(0.68f, 0.67f));
             newGameButton = AddButton("New game", main, 0.12f, 0.88f, OpenNameMenu, .55f, .87f);
@@ -174,6 +189,7 @@ namespace InvisibleWars
             nameMenu.SetActive(false);
             classMenu.SetActive(true);
             namedRunLabel.text = saveName;
+            classPreview = ClassPreview.Actions;
             PreviewOccupation(previewOccupation);
             EventSystem.current?.SetSelectedGameObject(occupationChoices[(int)previewOccupation].gameObject);
         }
@@ -340,6 +356,7 @@ namespace InvisibleWars
                 LootProgress = save.lootProgress,
                 Inventory = inventory,
                 UsedQuestions = new HashSet<string>(save.usedQuestions, StringComparer.Ordinal),
+                QuestionHistory = save.questionHistory,
                 Prayer = save.prayer,
                 SaveId = save.id,
                 SaveName = save.name,
@@ -384,7 +401,8 @@ namespace InvisibleWars
                 lootProgress = campaignLoot.Progress,
                 encounterSeed = encounterSeed,
                 savedUtcTicks = DateTime.UtcNow.Ticks,
-                usedQuestions = usedQuestions.ToArray(),
+                usedQuestions = chapterEntry?.UsedQuestions?.ToArray() ?? System.Array.Empty<string>(),
+                questionHistory = questionHistory.ToArray(),
                 knightLoadout = gear.Loadout,
                 gearStorage = gear.Storage,
                 weaponUpgrade = gear.Weapon,

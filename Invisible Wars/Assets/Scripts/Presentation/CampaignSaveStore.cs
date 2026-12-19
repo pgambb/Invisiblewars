@@ -8,7 +8,7 @@ namespace InvisibleWars
     [Serializable]
     internal sealed class CampaignCheckpoint
     {
-        public const int CurrentVersion = 9;
+        public const int CurrentVersion = 10;
         public PrayerProgress prayer;
         public int version;
         public string id;
@@ -26,7 +26,9 @@ namespace InvisibleWars
         public LootProgress lootProgress;
         public int encounterSeed;
         public long savedUtcTicks;
+        // Legacy/completed-board history; current-board records live in questionHistory.
         public string[] usedQuestions;
+        public QuestionHistoryRecord[] questionHistory;
         public ItemStack[] inventory;
         public EquipmentLoadout knightLoadout;
         public GearStorage gearStorage;
@@ -63,7 +65,10 @@ namespace InvisibleWars
                 faith > HeroOccupations.MaxFaith(hero, heroLevel) + faithBlessing + (leadershipVictories?.Length ?? 0) ||
                 !new HeroGear(weaponUpgrade, armorUpgrade, lastUpgradeLevel, knightLoadout, gearStorage).IsValid(heroLevel) || !lootProgress.IsValid ||
                 inventory == null || inventory.Length > 12 || usedQuestions == null ||
-                Array.Exists(usedQuestions, string.IsNullOrWhiteSpace))
+                Array.Exists(usedQuestions, string.IsNullOrWhiteSpace) ||
+                (questionHistory != null && Array.Exists(questionHistory, row => row == null ||
+                    !TryNamedValue<BoardChapter>(row.board, out _) || string.IsNullOrWhiteSpace(row.questionId) ||
+                    string.IsNullOrWhiteSpace(row.contentKey))))
                 return false;
 
             var skills = AdvancedSkills.For(hero);
@@ -150,6 +155,21 @@ namespace InvisibleWars
             {
                 File.Delete(temporary);
             }
+        }
+
+        internal void UpdateQuestionHistory(string id, BoardChapter chapter, HeroOccupation hero, QuestionHistoryRecord[] records)
+        {
+            if (!Guid.TryParseExact(id, "N", out _))
+                throw new ArgumentException("Invalid campaign save ID.", nameof(id));
+            string path = Path.Combine(directory, id + ".json");
+            if (!File.Exists(path)) throw new IOException("Campaign checkpoint is missing.");
+            var checkpoint = JsonUtility.FromJson<CampaignCheckpoint>(File.ReadAllText(path));
+            if (checkpoint == null || checkpoint.id != id || checkpoint.chapter != chapter.ToString() ||
+                checkpoint.occupation != hero.ToString())
+                throw new IOException("Question history does not match the campaign checkpoint.");
+            checkpoint.questionHistory = records;
+            checkpoint.version = CampaignCheckpoint.CurrentVersion;
+            Write(checkpoint);
         }
 
         internal void UpdateEquipmentLoadout(string id, BoardChapter chapter, EquipmentLoadout loadout)

@@ -242,12 +242,12 @@ namespace InvisibleWars
 
         private IEnumerator WildTerrainQuestion(bool spring)
         {
-            var available=boardFallbackQuestions.Where(q=>q.Format != QuestionFormat.CompleteVerse && q.Difficulty==QuestionDifficulty.Easy && !usedQuestions.Contains(q.Id)
+            var available=boardFallbackQuestions.Where(q=>q.Format != QuestionFormat.CompleteVerse && q.Difficulty==QuestionDifficulty.Easy && !QuestionHistory.Seen(usedQuestions, q)
                 && q.Choices.Count>=2).ToArray();
-            if(available.Length==0)available=archiveQuestions.Where(q=>q.Format != QuestionFormat.CompleteVerse && !usedQuestions.Contains(q.Id)&&q.Choices.Count>=2).ToArray();
+            if(available.Length==0)available=archiveQuestions.Where(q=>q.Format != QuestionFormat.CompleteVerse && !QuestionHistory.Seen(usedQuestions, q)&&q.Choices.Count>=2).ToArray();
             if(available.Length==0)yield break;
             var q=available[Random.Range(0,available.Length)];
-            usedQuestions.Add(q.Id);
+            QuestionHistory.Record(usedQuestions, q);
             terrainProvision = spring;
             nextQuestionSeconds = 12;
             OpenQuestion(q);

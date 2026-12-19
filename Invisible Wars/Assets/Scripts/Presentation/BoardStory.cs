@@ -49,6 +49,7 @@ namespace InvisibleWars
             public LootProgress LootProgress;
             public TreasureInventory Inventory;
             public HashSet<string> UsedQuestions;
+            public QuestionHistoryRecord[] QuestionHistory;
             public string SaveId;
             public string SaveName;
             public int? EncounterSeed;
@@ -253,8 +254,8 @@ namespace InvisibleWars
                 HeroOccupation.FutureWarrior => "BreadForTheRoad",
                 HeroOccupation.BibleScholar => "TheLongRoadToBeginnings",
                 HeroOccupation.Archaeologist => "WhatTheEarthCouldNotKeep",
-                HeroOccupation.Minister => "TheAnsweringBell",
-                HeroOccupation.ProdigalSon => "TheBorrowedKey",
+                HeroOccupation.Minister => "WhenTheShepherdMustLeave",
+                HeroOccupation.ProdigalSon => "TheOneHeCameLookingFor",
                 _ => null
             };
             if (chapter == BoardChapter.Genesis && flashback != null)
@@ -289,6 +290,7 @@ namespace InvisibleWars
                 Prayer = prayer.NextChapter(),
                 Inventory = treasures.Copy(),
                 UsedQuestions = new HashSet<string>(usedQuestions, System.StringComparer.Ordinal),
+                QuestionHistory = questionHistory.ToArray(),
                 SaveId = saveId,
                 SaveName = saveName,
                 Gear = gear,

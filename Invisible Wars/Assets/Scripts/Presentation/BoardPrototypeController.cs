@@ -142,9 +142,10 @@ namespace InvisibleWars
         private Button[] occupationChoices;
         private TMP_Text occupationSummary;
         private TMP_Text occupationSkills;
-        private Button classActionsTab, classPassivesTab;
+        private Button classActionsTab, classPassivesTab, classBioTab;
         private ScrollRect classSkillScroll;
-        private bool previewPassives;
+        private enum ClassPreview { Actions, Passives, Bio }
+        private ClassPreview classPreview;
         private RawImage occupationPortrait;
         private Button pouchButton;
         private GameObject pouchPanel;
@@ -161,7 +162,7 @@ namespace InvisibleWars
         private double questionTime;
         private bool timedCounter;
         private double counterElapsed;
-        private double AnswerClock => constructFighting ? 0 : timedCounter ? counterElapsed : TriviaClock;
+        private double AnswerClock => constructFighting ? 0 : counterElapsed;
         private int litTimerDots;
 
         public void Configure(Transform heroMarker, Transform[] boardSpaces, TMP_FontAsset boardFont,
@@ -615,6 +616,7 @@ namespace InvisibleWars
         {
             if (moving || ItemRollInProgress || trivia != null || innStay != null || (battle != null && !battle.IsFinished && !NeedsQuestions))
                 return;
+            if (run != null && !TryRestartQuestionHistory()) return;
             StopItemRecovery();
             CancelHeldRoll();
             slowedPreview = null;
@@ -646,6 +648,7 @@ namespace InvisibleWars
             usedQuestions = new HashSet<string>(System.StringComparer.Ordinal);
             if (chapterEntry != null)
                 usedQuestions.UnionWith(chapterEntry.UsedQuestions);
+            RestoreQuestionHistory();
             questionDeck = new QuestionDeck(questions, new System.Random(Random.Range(0, int.MaxValue)), usedQuestions);
             ResetAbrahamReview();
             var themedIds = new HashSet<string>(questions.Concat(abrahamReviewQuestions ?? System.Array.Empty<BibleQuestion>())
@@ -851,13 +854,14 @@ namespace InvisibleWars
             RpgUi.Frame(details, new Color32(166, 122, 72, 155));
             occupationSummary = AddText("Class summary", details, new Vector2(0.05f, 0.81f), new Vector2(0.75f, 0.98f));
             occupationSummary.alignment = TextAlignmentOptions.MidlineLeft;
-            classActionsTab = AddButton("Actions", details, .05f, .25f, () => SetClassPreview(false), .68f, .80f);
-            classPassivesTab = AddButton("Passives & Growth", details, .27f, .66f, () => SetClassPreview(true), .68f, .80f);
+            classActionsTab = AddButton("Actions", details, .05f, .25f, () => SetClassPreview(ClassPreview.Actions), .68f, .80f);
+            classPassivesTab = AddButton("Passives & Growth", details, .27f, .66f, () => SetClassPreview(ClassPreview.Passives), .68f, .80f);
+            classBioTab = AddButton("Bio", details, .72f, .95f, () => SetClassPreview(ClassPreview.Bio), .68f, .80f);
             CreateClassSkillScroll(details);
             var portraitFrame = new GameObject("Class sprite frame", typeof(RectTransform)).GetComponent<RectTransform>();
             portraitFrame.SetParent(details, false);
             portraitFrame.anchorMin = new Vector2(0.67f, 0.16f);
-            portraitFrame.anchorMax = new Vector2(0.99f, 0.95f);
+            portraitFrame.anchorMax = new Vector2(0.99f, 0.65f);
             portraitFrame.offsetMin = portraitFrame.offsetMax = Vector2.zero;
             occupationPortrait = new GameObject("Class sprite", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter))
                 .GetComponent<RawImage>();
@@ -878,19 +882,21 @@ namespace InvisibleWars
             string portraitName = heroClass == HeroOccupation.FutureWarrior
                 ? "FutureWarriorPortrait" : PrototypeArt.HeroPrefix(heroClass).Substring("Board".Length) + "Portrait";
             occupationPortrait.texture = Resources.Load<Texture2D>("PrototypeArt/" + portraitName);
-            SetClassPreview(previewPassives);
+            SetClassPreview(classPreview);
             for (int i = 0; i < occupationChoices.Length; i++)
                 occupationChoices[i].GetComponent<Image>().color = i == (int)heroClass
                     ? new Color32(97, 69, 43, 255) : new Color32(65, 51, 40, 255);
         }
 
-        private void SetClassPreview(bool passives)
+        private void SetClassPreview(ClassPreview view)
         {
-            previewPassives = passives;
+            classPreview = view;
             var activeTabColor = new Color32(114, 76, 40, 255);
-            classActionsTab.GetComponent<Image>().color = passives ? RpgUi.Deep : activeTabColor;
-            classPassivesTab.GetComponent<Image>().color = passives ? activeTabColor : RpgUi.Deep;
-            occupationSkills.text = passives ? ClassPassives(previewOccupation) : ClassActions(previewOccupation);
+            classActionsTab.GetComponent<Image>().color = view == ClassPreview.Actions ? activeTabColor : RpgUi.Deep;
+            classPassivesTab.GetComponent<Image>().color = view == ClassPreview.Passives ? activeTabColor : RpgUi.Deep;
+            classBioTab.GetComponent<Image>().color = view == ClassPreview.Bio ? activeTabColor : RpgUi.Deep;
+            occupationSkills.text = view == ClassPreview.Bio ? HeroBiographies.For(previewOccupation) :
+                view == ClassPreview.Passives ? ClassPassives(previewOccupation) : ClassActions(previewOccupation);
             Canvas.ForceUpdateCanvases();
             var content = classSkillScroll.content;
             float height = occupationSkills.GetPreferredValues(occupationSkills.text, content.rect.width, 0f).y;
@@ -934,7 +940,8 @@ namespace InvisibleWars
             scrollbar.targetGraphic = handle.GetComponent<Image>();
             classSkillScroll.verticalScrollbar = scrollbar;
             SetExitNavigation(classActionsTab, null, scrollbar, null, classPassivesTab);
-            SetExitNavigation(classPassivesTab, null, scrollbar, classActionsTab, null);
+            SetExitNavigation(classPassivesTab, null, scrollbar, classActionsTab, classBioTab);
+            SetExitNavigation(classBioTab, null, scrollbar, classPassivesTab, null);
             SetExitNavigation(scrollbar, classPassivesTab, null, null, null);
         }
 
@@ -1124,6 +1131,8 @@ namespace InvisibleWars
             if (constructFighting && !RealConstructQuestions) selectedQuestion = SimulatedQuestion(selectedQuestion.Difficulty);
             if (battle?.Tabletop == true && GenesisPlaytest)
                 LogGenesis("question", $"{battle.RoundNumber} | {(battle.CounterCommitted ? "counterattack" : battle.EnemyAction ? "defense" : "attack")} | {battle.TableMove} | {selectedQuestion.Difficulty} | {selectedQuestion.Id}");
+            RecordPresentedQuestion(selectedQuestion);
+            LogTriviaCoverage("shown", selectedQuestion);
             activeQuestion = selectedQuestion;
             timedCounter = !constructFighting && battle?.CounterCommitted == true;
             counterElapsed = 0;
@@ -1238,7 +1247,7 @@ namespace InvisibleWars
                     yield return null;
                 if (trivia != attempt || attempt.IsFinished) yield break;
             }
-            while (trivia == attempt && (MenuIsOpen || !questionPanel.activeInHierarchy))
+            while (trivia == attempt && (MenuIsOpen || combatView != CombatView.Question || !questionPanel.activeInHierarchy))
                 yield return null;
             if (trivia != attempt || attempt.IsFinished) yield break;
             double started = AnswerClock;
@@ -1261,10 +1270,10 @@ namespace InvisibleWars
             while (trivia == attempt && !attempt.IsFinished)
             {
                 double frame = TriviaClock;
-                if (timedCounter && !MenuIsOpen && questionPanel.activeInHierarchy)
+                if (!MenuIsOpen && combatView == CombatView.Question && questionPanel.activeInHierarchy)
                     counterElapsed += System.Math.Clamp(frame - previousFrame, 0d, Time.maximumDeltaTime);
                 previousFrame = frame;
-                if (MenuIsOpen)
+                if (MenuIsOpen || combatView != CombatView.Question || !questionPanel.activeInHierarchy)
                 {
                     yield return null;
                     continue;
@@ -1441,7 +1450,7 @@ namespace InvisibleWars
             }
         }
 
-        private void ShowQuestionResult(TriviaAttempt attempt, bool apronResolved = false, bool? followUp = null)
+        private void ShowQuestionResult(TriviaAttempt attempt, bool apronResolved = false, bool? followUp = null, bool aidChecked = false)
         {
             if (attempt != trivia || !attempt.IsFinished || (combatView != CombatView.Question && !apronResolved)) return;
             FinishFieldClock(attempt);
@@ -1471,6 +1480,14 @@ namespace InvisibleWars
                 }
             }
 
+            if (!aidChecked && battle?.Tabletop == true && battle.OfferAidRescue(attempt.IsCorrect))
+            {
+                OpenBoardConfirmation("Call for Aid? Spend 1 Faith for up to 2 additional Soak on this failed Dodge.",
+                    () => { battle.AcceptAidRescue(); ShowQuestionResult(attempt, true, followUp, true); },
+                    () => ShowQuestionResult(attempt, true, followUp, true));
+                return;
+            }
+
             if (onBattleStage && attempt.IsCorrect && !followUp.HasValue && battle.ReadiedThrow is Treasure item && battle.EnemyHealth > Mathf.Max(0, 3 - battle.RampartHealth))
             {
                 StartCoroutine(OfferWhipFollowUp(attempt, item));
@@ -1481,7 +1498,7 @@ namespace InvisibleWars
             if (!constructFighting && attempt.IsCorrect && !terrainProvision.HasValue)
             {
                 int previousLevel = run.HeroLevel;
-                int awarded = run.AddAnswerScore(activeQuestion.Difficulty,
+                int awarded = run.AddResolvedAnswerScore(attempt.IsCorrect, activeQuestion.Difficulty,
                     System.Math.Max(.001, attempt.SecondsAtAnswer - wisdomAddedSeconds));
                 questionPoints.text = $"<b>+{awarded:N0}</b> pts";
                 result += $" · +{awarded:N0} score";
@@ -1489,6 +1506,7 @@ namespace InvisibleWars
             }
             else
                 questionPoints.text = "<b>0</b> pts";
+            LogTriviaCoverage("resolved", activeQuestion, $"{(attempt.HasTimedOut ? "timeout" : attempt.IsCorrect ? "correct" : "wrong")} | {questionPoints.text}");
             trapCorrect = trapQuestion != null && attempt.IsCorrect;
             int priorHeroHp = battle?.WarriorHealth ?? 0;
             int priorEnemyHp = battle?.EnemyHealth ?? 0;
@@ -1518,6 +1536,8 @@ namespace InvisibleWars
                 resolvedDetails += "\nCorrect answer: " + activeQuestion.Choices.First(c => c.Id == activeQuestion.CorrectAnswerId).Text;
             if (battle?.IsPickpocket == true && (!constructFighting || !battle.Tabletop))
                 effect += ResolvePickpocket(attempt.IsCorrect);
+            void PresentResolved()
+            {
             resolvedEffect = effect.Trim();
             if (onBattleStage)
             {
@@ -1544,6 +1564,14 @@ namespace InvisibleWars
                 StartCoroutine(PlayThenReview(battle.IsPickpocket && (!constructFighting || !battle.Tabletop) ? PresentThiefRound(action) : action));
             }
             else StartCoroutine(ReviewBoardAnswer(attempt));
+            }
+            if (battle?.AttackAidPending == true)
+            {
+                OpenBoardConfirmation($"Call for Aid? Spend 1 Faith for an ally follow-up (up to {battle.AttackAidDamage} HP).",
+                    () => { effect += battle.ResolveAttackAid(true); LogGenesis("aid", effect); PresentResolved(); },
+                    () => { battle.ResolveAttackAid(false); PresentResolved(); });
+            }
+            else PresentResolved();
         }
 
         private static IEnumerator NoCombatAnimation() { yield break; }
@@ -2463,7 +2491,9 @@ namespace InvisibleWars
                     tabletopCounter.GetComponentInChildren<TMP_Text>().text = $"Counter\n<size=75%>Take {battle.CounterHpAtRisk} HP to counter</size>";
                 tabletopHelp[tabletopCounter] = $"The enemy strikes first. Up to {battle.CounterHpAtRisk} HP is at risk after protection. If you survive, choose your attack question.";
             }
-            tabletopReaction.interactable = battle.CanTableBlock && !battle.ClassReactionCommitted;
+            tabletopReaction.interactable = battle.CanTableBlock && !battle.ClassReactionCommitted &&
+                (occupation != HeroOccupation.ProdigalSon || battle.CanChooseBearer);
+            tabletopReaction.GetComponentInChildren<TMP_Text>().text = occupation == HeroOccupation.ProdigalSon ? "Shield\n<size=72%>1 Faith</size>" : "Block / Parry";
             if (tabletopClassReaction == null)
                 tabletopClassReaction = AddButton("Class reaction", (RectTransform)battlePanel.transform, .46f, .82f, () => {
                     string announced = battle.TableMove.ToString();
@@ -2561,11 +2591,13 @@ namespace InvisibleWars
             if (battle?.Tabletop == true)
             {
                 if (MenuIsOpen || combatView == CombatView.Playback || trivia != null || battle.IsFinished || !TierAvailable(difficulty)) return;
+                if (battle.EnemyAction && !battle.CounterCommitted && occupation == HeroOccupation.ProdigalSon && !battle.TableDodge && !battle.CanChooseBearer) return;
                 if (battle.Turn == BattleTurn.ChooseAction && !battle.TryCommitFaith(0)) return;
                 battlePanel.SetActive(false);
                 var tableQuestion = constructFighting && !RealConstructQuestions
                     ? SimulatedQuestion(difficulty) : DrawCombatQuestion(difficulty);
                 if (tableQuestion == null) { ShowBattleTurn(); return; }
+                if (!battle.CommitTableDefense()) { ShowBattleTurn("Shield Bearer requires 1 Faith. Choose Dodge or Counter."); return; }
                 OpenQuestion(tableQuestion);
                 string label = battle.CounterCommitted ? "Counterattack" : battle.ClassReactionCommitted ? battle.ReactionName :
                     battle.EnemyAction ? (battle.TableDodge ? "Dodge" : "Parry / Block") : "Strike";

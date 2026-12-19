@@ -12,7 +12,7 @@ namespace InvisibleWars
         {
             if (battle == null || !battle.HasExposure || battle.Journey != TriviaBattle.JourneyQuiz.None) return;
             fieldAttempt = attempt;
-            fieldAt = TriviaClock;
+            fieldAt = AnswerClock;
             StartCoroutine(TrackField(attempt, questionHeading.text));
         }
         private IEnumerator TrackField(TriviaAttempt attempt, string heading)
@@ -32,7 +32,7 @@ namespace InvisibleWars
         }
         private void SampleField()
         {
-            double now = TriviaClock;
+            double now = AnswerClock;
             int hp = battle.WarriorHealth;
             if ((cheapShotCover == null || !cheapShotCover.gameObject.activeSelf) && battle.CountExposure(now - fieldAt))
             {

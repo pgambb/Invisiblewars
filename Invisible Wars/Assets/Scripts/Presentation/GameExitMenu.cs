@@ -270,6 +270,7 @@ namespace InvisibleWars
             CloseExitMenu();
             if (chapter == BoardChapter.Wilderness)
             {
+                if (!TryRestartQuestionHistory()) return;
                 // A fresh scene also cancels any pending fork, battle, or terrain question.
                 nextChapterEntry = chapterEntry;
                 if (nextChapterEntry != null)

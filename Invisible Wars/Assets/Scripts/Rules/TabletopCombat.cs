@@ -70,7 +70,7 @@ namespace InvisibleWars
         private bool TableRebukeStrike => MinisterRebuke || CommittedTechnique == CombatTechnique.ScripturalRebuke;
         internal string RebukeBaseDamagePreview(QuestionDifficulty tier)
         {
-            if ((action != 0 && !TableRebukeStrike) ||
+            if ((action != 0 && !TableRebukeStrike && CommittedTeamSize == 0) ||
                 committedAdvanced != AdvancedSkill.None || capturedMove != FearSpecial.None) return "";
             return $"\n{TableBaseDamage(tier)} base damage after soak";
         }
@@ -85,7 +85,7 @@ namespace InvisibleWars
             return Math.Max(0, weapon * critical + flat - EnemySoak);
         }
         internal bool PredictTableCritical(QuestionDifficulty tier) => Tabletop && (!EnemyAction || CounterCommitted) &&
-            (action == 0 || TableRebukeStrike) && committedAdvanced == AdvancedSkill.None && capturedMove == FearSpecial.None &&
+            (action == 0 || TableRebukeStrike || CommittedTeamSize > 0) && committedAdvanced == AdvancedSkill.None && capturedMove == FearSpecial.None &&
             riposte == 0 && (int)tier + 1 + TableStrikeBonus >= 2 * TableGuard;
         internal int ParryBonus => Occupation == HeroOccupation.FutureWarrior ? 1 : 0;
         internal int DodgeBonus => Occupation == HeroOccupation.BibleScholar ? 1 : 0;
@@ -171,7 +171,8 @@ namespace InvisibleWars
                 }
             }
             if (Playtest && LeadershipCombat) PrepareReadiness();
-            TableDodge = !CanTableBlock || Occupation == HeroOccupation.BibleScholar;
+            TableDodge = !CanTableBlock || Occupation is HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon;
+            bearerCommitted = rescueAccepted = rescueChecked = false;
         }
         private bool classReaction, resistedRebuke;
         private FearSpecial rebukedMove;
@@ -185,7 +186,7 @@ namespace InvisibleWars
         internal bool CanTableClassReaction => Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion && !classReaction && !CounterCommitted && !defenseDiscernment &&
             (Occupation switch {
                 HeroOccupation.Minister => Faith >= 1 && !IsFaithAbilityLocked("Light Shield"),
-                HeroOccupation.ProdigalSon => CanCallAid,
+                HeroOccupation.ProdigalSon => false,
                 HeroOccupation.BibleScholar => FearSpecials.CanInterrupt(TableMove) && !RebukeAttempted && CanAffordAction(2),
                 _ => false
             });
@@ -234,7 +235,7 @@ namespace InvisibleWars
                 paid = Math.Min(damage - protectedHp, Math.Min(Faith, previewLightShield && !classReaction ? DefenseBudget(Faith) : shieldBudget));
                 protectedHp += paid;
             }
-            if (classReaction && Occupation == HeroOccupation.ProdigalSon)
+            if (Occupation == HeroOccupation.ProdigalSon && ((correct && !dodge && !CounterCommitted) || rescueAccepted))
                 protectedHp = Math.Min(damage, AllyShield);
             return Math.Max(0, damage - protectedHp - ArmorUpgrade);
         }
@@ -260,6 +261,57 @@ namespace InvisibleWars
         {
             int loss = TableLoss(tier, true, TableDodge, out int paid, out int protection);
             return $"{loss} HP loss · {protection} shield · {paid} Faith at impact";
+        }
+
+        private bool bearerCommitted, rescueAccepted, rescueOffered, rescueChecked, attackAidPending;
+        private BoardRun aidRun;
+        internal bool CanChooseBearer => LeadershipCombat && Faith >= 1 && !IsFaithAbilityLocked("Call for Aid");
+        internal bool CommitTableDefense()
+        {
+            if (!EnemyAction || CounterCommitted || Occupation != HeroOccupation.ProdigalSon || TableDodge) return true;
+            if (bearerCommitted) return false;
+            if (!CanChooseBearer) return false;
+            PayFaith(1);
+            bearerCommitted = true;
+            return true;
+        }
+        internal bool OfferAidRescue(bool correct)
+        {
+            if (rescueChecked) return false;
+            rescueChecked = true;
+            rescueOffered = false;
+            if (!Tabletop || !LeadershipCombat || !EnemyAction || CounterCommitted || !TableDodge ||
+                correct || bearerCommitted || !CanChooseBearer || CounterHpAtRisk == 0) return false;
+            rescueOffered = RollDie(100) <= CallChance;
+            return rescueOffered;
+        }
+        internal bool AcceptAidRescue()
+        {
+            if (!rescueOffered || !CanChooseBearer) return false;
+            rescueOffered = false;
+            PayFaith(1);
+            rescueAccepted = true;
+            return true;
+        }
+        internal bool AttackAidPending => attackAidPending;
+        internal int AttackAidDamage => Math.Min(EnemyHealth, SpiritResists ? (AllyDamage + 1) / 2 : AllyDamage);
+        internal string ResolveAttackAid(bool accept)
+        {
+            if (!attackAidPending) return "";
+            attackAidPending = false;
+            string result = "";
+            if (accept && Faith >= 1 && EnemyHealth > 0)
+            {
+                PayFaith(1);
+                LastAllyDamage = Math.Min(EnemyHealth, ThroughRampart(AttackAidDamage));
+                EnemyHealth -= LastAllyDamage;
+                LastEnemyHitDamage += LastAllyDamage;
+                AllyFollowedUp = true;
+                result = $" Call for Aid: {LastAllyDamage} HP; spent 1 Faith.";
+            }
+            AdvanceTableAction(aidRun);
+            aidRun = null;
+            return result;
         }
 
         internal bool CounterCommitted { get; private set; }
@@ -301,6 +353,7 @@ namespace InvisibleWars
             LastHeroHitDamage = 0;
             if (!LastTableAvoided && !RejectStatus && TableMove is (FearSpecial.LightningStorm or FearSpecial.LightningStormII))
                 pendingShock = TableMove == FearSpecial.LightningStormII ? 2 : 1;
+            if (LastTableBearer) LastAllyBlock = protection;
             TakeDamage(loss - absorbed);
             // Contact with a charged weapon can shock through an ordinary block.
             // Hits that cost HP already rolled inside TakeDamage.
@@ -325,6 +378,7 @@ namespace InvisibleWars
             if (classReaction)
                 message = ReactionStatus + ". " + message + (Occupation == HeroOccupation.BibleScholar ? "" :
                     $" Absorbed {protection} HP; spent {(LastTableBearer ? 1 : paid)} Faith.");
+            if (bearerCommitted || rescueAccepted) message += $" Shield Bearer absorbed {protection} HP; spent 1 Faith.";
             return message;
         }
 
@@ -332,13 +386,15 @@ namespace InvisibleWars
         {
             if (IsFinished) return "Encounter finished.";
             int value = (int)tier + 1;
-            LastTableBearer = EnemyAction && classReaction && Occupation == HeroOccupation.ProdigalSon;
+            LastTableBearer = EnemyAction && !CounterCommitted && Occupation == HeroOccupation.ProdigalSon && ((bearerCommitted && correct) || rescueAccepted);
             LastTableDefense = EnemyAction && !CounterCommitted;
             LastTableMove = CounterCommitted ? FearSpecial.None : TableMove;
             LastTableDodged = LastTableDefense && TableDodge;
             LastTableAvoided = false;
             LastTableCritical = false;
             if (Playtest) ShockRank = 0; // The restriction applied to the question just answered.
+            LastAllyBlock = 0;
+            attackAidPending = false;
             string message;
             if (LastTableDefense)
             {
@@ -359,10 +415,18 @@ namespace InvisibleWars
                 TryResolveQuestion(true, tier, run, RollDie(100)-1, RollDie(100)-1, RollDie(100)-1, RollDie(4), RollDie(100)-1);
                 message = $"{(LastTableCritical ? "Critical Hit" : "Strike hits")} for {before - EnemyHealth} HP. Faith {Faith - previousFaith:+0;-0;0}.";
             }
+            attackAidPending = LeadershipCombat && !LastTableDefense && correct && !LastTableAvoided &&
+                !CounterCommitted && LastTeamSize == 0 && LastEnemyHitDamage > 0 && EnemyHealth > 0 && WarriorHealth > 0 &&
+                Faith >= 1 && !IsFaithAbilityLocked("Call for Aid") && RollDie(100) <= CallChance;
+            if (attackAidPending) aidRun = run;
+            else AdvanceTableAction(run);
+            return message;
+        }
+        private void AdvanceTableAction(BoardRun run)
+        {
             if (EnemyHealth <= 0 || WarriorHealth <= 0) Turn = NextTurn();
             else if (--actionsLeft == 0) BeginTableRound(run);
             else { EnemyAction = !EnemyAction; PrepareTableAction(run); }
-            return message;
         }
     }
 }
