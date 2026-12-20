@@ -2935,7 +2935,11 @@ namespace InvisibleWars
             if (battle.GroveSpirit && battle.Turn == BattleTurn.Victory) { ContinueAfterVictory(); return; }
             if (HandleCombatSurvival(() => ShowBattleTurn(defenseResult))) return;
             if (constructFighting && battle.IsFinished) { FinishConstructBattle(); return; }
-            if (battle.Turn == BattleTurn.Defeat && TryCampaignMiracle("battle-" + battleEnemyName)) return;
+            if (battle.Turn == BattleTurn.Defeat)
+            {
+                if (TryCampaignMiracle("battle-" + battleEnemyName)) return;
+                EndFailedBoardAttempt();
+            }
             if (battle.SecondStrikePending)
             {
                 if (battle.Faith >= 8 && battle.WarriorHealth > 0 && battle.EnemyHealth > 0 && !battle.IsFaithAbilityLocked("Double Strike"))

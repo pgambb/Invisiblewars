@@ -284,7 +284,11 @@ namespace InvisibleWars
                 run.FinishMovement();
                 moving = false;
                 boardPanel.SetActive(false);
-                if (!TryCampaignMiracle("poison")) boardDefeatPanel.SetActive(true);
+                if (!TryCampaignMiracle("poison"))
+                {
+                    EndFailedBoardAttempt();
+                    boardDefeatPanel.SetActive(true);
+                }
                 return false;
             }
             UpdateControls();

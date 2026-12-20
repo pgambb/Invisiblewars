@@ -254,7 +254,11 @@ namespace InvisibleWars
                     StartCoroutine(ShowTrapSurvival("Resurrection", "Resurrection restored your health. Your Faith and carried items are gone."));
                     return;
                 }
-                if (!TryCampaignMiracle("trap")) boardDefeatPanel.SetActive(true);
+                if (!TryCampaignMiracle("trap"))
+                {
+                    EndFailedBoardAttempt();
+                    boardDefeatPanel.SetActive(true);
+                }
                 return;
             }
             ResumeBoard($"Trap resolved. Lost {damage} HP.");

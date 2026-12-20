@@ -345,7 +345,12 @@ namespace InvisibleWars
             if (!save.TryRead(out BoardChapter board, out HeroOccupation hero, out TreasureInventory inventory))
                 return;
 
-            if (save.SupplyLegacyStart(board,hero,inventory)) SaveStore.Write(save);
+            string logs = System.IO.Path.Combine(Application.persistentDataPath, "PlaytestLogs");
+#if UNITY_EDITOR
+            if (QuestionHistoryTestDirectory != null) logs = QuestionHistoryTestDirectory;
+#endif
+            int recovered = LegacyDefeatHistory.Recover(save, logs);
+            if (save.SupplyLegacyStart(board,hero,inventory) || recovered > 0) SaveStore.Write(save);
             nextChapterEntry = new ChapterEntry
             {
                 FirstAdvancedSkill = (AdvancedSkill)save.firstAdvancedSkill,
@@ -387,6 +392,7 @@ namespace InvisibleWars
             {
                 version = CampaignCheckpoint.CurrentVersion,
                 genesisSupplied = true,
+                defeatHistoryTracked = true,
                 prayer = prayer,
                 id = saveId,
                 name = saveName,

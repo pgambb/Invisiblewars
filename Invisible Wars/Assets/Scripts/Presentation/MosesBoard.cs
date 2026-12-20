@@ -393,6 +393,7 @@ namespace InvisibleWars
 
         private void ShowMosesDefeat(string reason)
         {
+            EndFailedBoardAttempt();
             boardPanel.SetActive(false);
             boardDefeatPanel.GetComponentInChildren<TMPro.TMP_Text>(true).text = reason;
             boardDefeatPanel.SetActive(true);

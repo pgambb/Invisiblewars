@@ -11,7 +11,7 @@ namespace InvisibleWars
         public const int CurrentVersion = 10;
         public PrayerProgress prayer;
         public int version;
-        public bool genesisSupplied;
+        public bool genesisSupplied, defeatHistoryTracked;
         internal bool SupplyLegacyStart(BoardChapter board, HeroOccupation hero, TreasureInventory items)
         {
             // Earlier chapter checkpoints used the same schema as .32. Only match
@@ -232,6 +232,7 @@ namespace InvisibleWars
                 checkpoint.occupation != hero.ToString())
                 throw new IOException("Question history does not match the campaign checkpoint.");
             checkpoint.questionHistory = records;
+            checkpoint.defeatHistoryTracked = true;
             checkpoint.version = CampaignCheckpoint.CurrentVersion;
             Write(checkpoint);
         }
