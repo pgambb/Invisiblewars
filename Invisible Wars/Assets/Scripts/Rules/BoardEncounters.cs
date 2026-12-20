@@ -460,7 +460,7 @@ namespace InvisibleWars
                     var roads = BoardRun.Roads(chapter)[(int)encounter.Space].Where(n => available.Contains(n) ||
                         (At(n) != null && n != hero && BoardRun.Roads(chapter)[(int)n].Any(available.Contains))).ToList();
                     if (roads.Count == 0) continue;
-                    var distances = heroDistances[(int)encounter.Space] <= 3 ? heroDistances : seekAltar ? altarDistances : null;
+                    var distances = heroDistances[(int)encounter.Space] <= 3 ? heroDistances : seekAltar && altarDistances[(int)encounter.Space] <= 3 ? altarDistances : null;
                     if (distances != null)
                     {
                         int closest = roads.Min(next => distances[(int)next]);

@@ -18,7 +18,7 @@ namespace InvisibleWars.Editor
         const BindingFlags F=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
         static readonly string Folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../work/balance-v2/visual-review"));
         static readonly string[] Cases={"knight-melee","scholar-projectile","archaeologist-block","minister-shield",
-            "minister-power","archaeologist-power","prodigal-power","prodigal-block","prodigal-attack","prodigal-skills","aid-attack","aid-rescue","question","question-expanded","question-verse"};
+            "minister-power","archaeologist-power","prodigal-power","prodigal-block","prodigal-attack","prodigal-skills","aid-attack","aid-rescue","question","question-expanded","altar-siege","altar-charge","question-verse"};
         static int index;
         static double started, ready;
         static bool prepared;
@@ -266,11 +266,32 @@ namespace InvisibleWars.Editor
             Set(c,"constructHero",hero);Set(c,"constructLevel",name.EndsWith("-power")?10:4);Set(c,"constructEnemyLevel",4);
             Set(c,"constructRules",3);Set(c,"skillChoice",1);Set(c,"constructFighting",true);
             var roster=(string[])Call(c,"ConstructRoster");
-            Set(c,"opponentIndex",Array.IndexOf(roster,name=="scholar-projectile"?"Bowman":"Warrior"));
+            Set(c,"opponentIndex",Array.IndexOf(roster,name.StartsWith("altar-")?"Altar Siege":name=="scholar-projectile"?"Bowman":"Warrior"));
             Call(c,"StartConstructBattle");
             Set(c,"constructFighting",false);
             Hide(Get(c,"constructConsole"));Hide(Get(c,"consoleOpener"));
             var battle=(TriviaBattle)Get(c,"battle");
+            if(name.StartsWith("altar-"))
+            {
+                if(name=="altar-charge")
+                {
+                    Set(battle,"EnemyAction",true);
+                    Set(battle,"Turn",BattleTurn.AttackQuestion);
+                    var frogs=(Array)Get(battle,"Frogs");
+                    for(int i=0;i<3;i++)
+                    {
+                        Set(frogs.GetValue(i),"Fear",3);
+                        Set(frogs.GetValue(i),"Altar",i==1);
+                    }
+                    Call(battle,"PrepareChorus");
+                    Call(battle,"FrogAttack");
+                    Call(Get(c,"run"),"HurtAltar",8);
+                }
+                Call(c,"ShowBattleTurn",new object[]{null});
+                Call(c,"RefreshSiege");
+                if(name=="altar-charge") Set(c,"chargeStart",Time.time-1f);
+                return;
+            }
             if(name=="prodigal-power" && (battle.Faith!=12 || battle.MaxFaith!=12))
                 throw new Exception("Previous fixture carried into Prodigal's Faith");
             bool attack=name is "prodigal-attack" or "prodigal-skills" or "aid-attack";

@@ -64,8 +64,8 @@ namespace InvisibleWars
             _ => rangedWeapon ? TableAttackKind.Projectile : TableAttackKind.Melee
         };
         internal TableAttackKind IncomingAttackKind => AttackKindFor(TableMove, EnemyUsesRangedWeapon);
-        internal bool CanTableDodge => IncomingAttackKind != TableAttackKind.Projectile;
-        internal bool CanTableParry => Occupation != HeroOccupation.Minister && TableMove != FearSpecial.VeilOfConfusion && IncomingAttackKind == TableAttackKind.Melee &&
+        internal bool CanTableDodge => !Gathering && IncomingAttackKind != TableAttackKind.Projectile;
+        internal bool CanTableParry => !Gathering && Occupation != HeroOccupation.Minister && TableMove != FearSpecial.VeilOfConfusion && IncomingAttackKind == TableAttackKind.Melee &&
             (!Disarming || FearSpecials.StrikeAmount(TableMove) > 0);
         internal string TableReactionName => TableParry ? ParryLabel : TableDodge ? "Dodge" : BasicBlockName;
 
@@ -124,7 +124,7 @@ namespace InvisibleWars
             int absorbed = Math.Min(damage, RampartHealth);
             RampartHealth -= absorbed;
             LastRampartBlock = absorbed;
-            LastParryCounterDamage = Math.Min(EnemyHealth, damage - absorbed);
+            LastParryCounterDamage = Math.Min(Frogs == null ? EnemyHealth : Frogs[Target].Hp, damage - absorbed);
             EnemyHealth -= LastParryCounterDamage;
             LastEnemyHitDamage = LastParryCounterDamage;
             return result + $" Parry counter deals {LastParryCounterDamage} HP" + (absorbed > 0 ? $"; rampart absorbs {absorbed}" : "") + ".";

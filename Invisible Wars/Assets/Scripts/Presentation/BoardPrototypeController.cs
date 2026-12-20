@@ -255,6 +255,7 @@ namespace InvisibleWars
             MaintainExitMenuFocus();
             MaintainAdvancementFocus();
             AnnouncePendingAdvancement();
+            RefreshSiege();
             UpdateHeldRoll();
             RefreshMapActions();
             UpdateCombatTooltip();
@@ -516,6 +517,12 @@ namespace InvisibleWars
                     PlayItemRecovery(1, 0);
                 }
 
+                if (run.SiegeReady && encounter == null && destination != BoardSpace.Boss)
+                {
+                    moving = false;
+                    OpenSiege();
+                    yield break;
+                }
                 if (destination == BoardSpace.Boss || (encounter != null && run.RemainingSteps == 0))
                 {
                     moving = false;
@@ -1183,7 +1190,7 @@ namespace InvisibleWars
             questionHeading.text = innStay != null
                 ? $"{(healingScroll ? "Healing scroll" : betweenBoards ? "Waystation" : chapter == BoardChapter.Noah ? "Supply shelter" : "Inn")} {innStay.Answered + 1}/{InnStay.QuestionCount}  ·  {difficulty}"
                 : $"{(battle?.Defending == true ? "Defend question" : "Attack question")}  ·  {difficulty}";
-            if (altarQuestion) questionHeading.text = $"Building the altar · Day {run.AltarStages + 1}/4 · {difficulty}";
+            if (altarQuestion) questionHeading.text = run.AltarStanding ? $"Repair altar · {difficulty}" : $"Building the altar · Day {run.AltarStages + 1}/4 · {difficulty}";
             if (InMosesQuiz)
                 questionHeading.text = MosesQuestionTitle + "  |  " + difficulty;
             if (terrainProvision.HasValue)
@@ -1435,7 +1442,7 @@ namespace InvisibleWars
             questionClock.text = $"{Mathf.CeilToInt((float)secondsRemaining)}s";
             int points = BoardRun.PotentialAnswerScore(activeQuestion.Difficulty,
                 secondsRemaining > 0 ? System.Math.Max(.001, secondsRemaining - wisdomAddedSeconds) : 0);
-            questionPoints.text = $"<b>{points:N0}</b> pts";
+            questionPoints.text = battle?.Frogs != null ? "Altar siege" : $"<b>{points:N0}</b> pts";
             int lit = Mathf.CeilToInt((float)secondsRemaining);
             if (playTick && lit < litTimerDots)
                 prototypeAudio.PlayTimerTick();
@@ -1512,7 +1519,7 @@ namespace InvisibleWars
             }
 
             string result = attempt.HasTimedOut ? "Time’s up" : attempt.IsCorrect ? "Correct" : "Incorrect";
-            if (!constructFighting && attempt.IsCorrect && !terrainProvision.HasValue)
+            if (battle?.Frogs == null && !constructFighting && attempt.IsCorrect && !terrainProvision.HasValue)
             {
                 int previousLevel = run.HeroLevel;
                 int awarded = run.AddResolvedAnswerScore(attempt.IsCorrect, activeQuestion.Difficulty,
@@ -1579,6 +1586,8 @@ namespace InvisibleWars
                     reduced: reduceStoryMotion, stance: battle.LastTableDefense && !battle.LastTableDodged && !battle.LastTableParryAttempt,
                     stanceBlocked: battle.LastTableDefense && battle.LastTableBlockAbsorbed > 0, scanDodge: battle.LastTableDodged && battle.LastTableAvoided)
                     : battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt, followUp);
+                if (battle.Frogs != null && battle.LastTableDefense) action = SwarmVolley();
+                if (battle.LastGather) action = DrawDread();
                 if (battle.Tabletop) action = PresentParryCounter(action);
                 StartCoroutine(PlayThenReview(battle.IsPickpocket && (!constructFighting || !battle.Tabletop) ? PresentThiefRound(action) : action));
             }
@@ -1803,6 +1812,14 @@ namespace InvisibleWars
         {
             if (battle == null || battle.IsBoss || battle.Turn != BattleTurn.Victory)
                 return;
+            if (battle.Frogs != null)
+            {
+                run.Swarm = null;
+                LeaveRegularEncounter();
+                SyncAltar();
+                ResumeBoard(run.AltarStanding ? $"Spirits scattered. Altar {run.AltarHp}/12 HP." : "The altar fell.");
+                return;
+            }
             if (battle.IsAngelTrial)
             {
                 StartCoroutine(FinishAngelTrial());
@@ -1874,7 +1891,7 @@ namespace InvisibleWars
             warriorFaith = battle.Faith;
             // Encounter cures leave the map source intact.
             CloseBattleView();
-            if (race == null)
+            if (race == null && battle.Frogs == null)
             {
                 boardActors.Remove(activeEncounter);
                 activeEncounter?.Defeat();
@@ -1956,11 +1973,20 @@ namespace InvisibleWars
                 yield return null;
         }
 
+        private bool churchPrayerReceived;
         private IEnumerator RevealInnkeeper()
         {
             yield return WaitWhilePlaying(0.35f);
             innkeeperPortrait.SetActive(false);
             string keeper = betweenBoards ? "Pastor Silas Ward" : "Keeper of the refuge";
+            if (betweenBoards && !churchPrayerReceived)
+            {
+                churchPrayerReceived = true;
+                int gift = Mathf.Clamp(BoardMaxFaith - warriorFaith, 0, 4);
+                warriorFaith += gift;
+                run.RemoveWorldFear(gift);
+                keeper += $" · Church prayer +{gift} Faith";
+            }
             if (innStay == null)
             {
                 string greetingLine = warriorHealth >= HeroMaxHealth
@@ -2165,7 +2191,9 @@ namespace InvisibleWars
             if (displayName.StartsWith("Level 1 "))
                 displayName = displayName.Substring("Level 1 ".Length);
             battleEnemyName = race != null ? (isBoss ? "The Accuser of Nebo" : WildName(wildEnemy) + (wildEnemy == 1 && level == 5 ? " (Lieutenant)" : "")) : isBoss ? displayName : $"Level {level} {displayName}";
-            int enemyHealth = isBoss ? (intro?.health > 0 ? intro.health : TriviaBattle.BossStartingHealth)
+            bool siege = encounter != null && encounter == swarmOpponent;
+            if (siege) battleEnemyName = "Unclean Spirits";
+            int enemyHealth = siege ? 12 : isBoss ? (intro?.health > 0 ? intro.health : TriviaBattle.BossStartingHealth)
                 : OrdinaryHealth(intro, encounter, !constructFighting || constructRules == PlaytestRules, !spirit && !lieutenant && encounter != pendingThief && race == null && crossingSpirit < 0);
             if (isBoss && chapter is not (BoardChapter.Genesis or BoardChapter.Moses))
                 enemyHealth += new System.Random(encounterSeed).Next(1, 7);
@@ -2261,13 +2289,15 @@ namespace InvisibleWars
             battle.PreviewArmor = damage => gear.Worn(false).Protection(damage, ChestResistance.None);
             battle.ArmorUpgrade = gear.Armor;
             battle.Resistance = gear.Storage.chestResistance;
-            if (!constructFighting || constructRules != 0)
+            if (siege) battle.StartSiege();
+            if (isBoss && run.Waves > 0) battle.DeductSummons(run.Waves);
+            if (siege || !constructFighting || constructRules != 0)
                 battle.StartTabletop(!constructFighting || constructRules != 2, run, playtest, playtest && griefBearer && isBoss && bossLevel == 9);
             LogGenesis(isBoss ? "boss-contact" : "encounter-start", encounterId);
             UpdateBattleVitals();
             boardPanel.SetActive(false);
             prototypeAudio.PlayEncounter(isBoss || spirit);
-            if (thiefFight || constructFighting || intro == null)
+            if (siege || thiefFight || constructFighting || intro == null)
             {
                 OpenBattleView();
                 return;
@@ -2462,7 +2492,7 @@ namespace InvisibleWars
             int minimum = Mathf.Max(1, battle.TableGuard - battle.HitBonus);
             var allowed = System.Linq.Enumerable.Range(0,4).Where(i => TierAvailable((QuestionDifficulty)i)).ToArray();
             string threshold = allowed.Any(i => i + 1 >= minimum) ? $"Hit on {DifficultyName((QuestionDifficulty)(minimum - 1))}+" : "No available tier can hit";
-            string attackName = battle.TableMove == FearSpecial.None ? "Weapon strike" : FearSpecials.Name(battle.TableMove);
+            string attackName = battle.Frogs != null ? (battle.Protecting ? "Protect altar" : "Defend self") : battle.TableMove == FearSpecial.None ? "Weapon strike" : FearSpecials.Name(battle.TableMove);
             battlePrompt.text = reaction ? $"Incoming \u00b7 {attackName} \u00b7 {battle.IncomingWeapon} HP"
                 : $"Your turn \u00b7 Round {battle.RoundNumber}";
             string breakdown = $"{header} | Hero Strike +{battle.HitBonus} vs Guard {battle.TableGuard} | Enemy Soak {battle.EnemySoak}";
@@ -2488,16 +2518,17 @@ namespace InvisibleWars
             tabletopDiscernment.interactable = battle.CanReadDefense;
             tabletopDiscernment.GetComponentInChildren<TMP_Text>().text = "Discernment  \u00b7  3 Faith";
             RpgUi.Place(battlePrompt.rectTransform,.025f,.81f,.85f,.98f);
-            if (reaction) battlePrompt.text += $" | {battle.IncomingAttackKind}";
+            if (battle.Gathering) battlePrompt.text = "Gather Dread · Resist the draw · No incoming hit";
+            else if (reaction) battlePrompt.text += $" | {battle.IncomingAttackKind}";
             string moveName = FearSpecials.Name(battle.TableMove);
-            if (reaction && battle.TableMove != FearSpecial.None &&
+            if (reaction && !battle.Gathering && battle.TableMove != FearSpecial.None &&
                 (warnedEncounter != battle || warnedRound != battle.RoundNumber))
             {
                 warnedEncounter = battle;
                 warnedRound = battle.RoundNumber;
                 battleStage.ReadyFear(battle.TableMove, reduceStoryMotion);
             }
-            if (reaction)
+            if (reaction && battle.Frogs == null && !battle.Gathering)
                 battleStage.WarnIncoming(battle.TableMove, battle.IncomingAttackKind, battle.IncomingWeapon, reduceStoryMotion);
             else battleStage.EndWarning();
             tabletopHelp.Clear();
@@ -2511,11 +2542,11 @@ namespace InvisibleWars
             if (!tabletopDodge)
                 tabletopDodge = AddButton("Dodge", (RectTransform)battlePanel.transform, 0,.2f, () => SelectTableDefense(true));
             tabletopReaction.gameObject.SetActive(reaction && battle.CanTableBlock);
-            tabletopDodge.gameObject.SetActive(reaction);
+            tabletopDodge.gameObject.SetActive(reaction && !battle.Gathering);
             tabletopDodge.interactable = battle.CanTableDodge && !battle.ClassReactionCommitted;
             if (!tabletopParry)
                 tabletopParry = AddButton("Parry", (RectTransform)battlePanel.transform, 0, 1, SelectParry);
-            tabletopParry.gameObject.SetActive(reaction && occupation != HeroOccupation.Minister &&
+            tabletopParry.gameObject.SetActive(reaction && !battle.Gathering && occupation != HeroOccupation.Minister &&
                 (!battle.Disarming || battle.CanTableParry));
             tabletopParry.interactable = battle.CanTableParry && !battle.ClassReactionCommitted;
             tabletopDodge.GetComponentInChildren<TMP_Text>().text = battle.CanTableDodge ? "Dodge" : "Dodge\nNo projectiles";
@@ -2547,7 +2578,7 @@ namespace InvisibleWars
                 tabletopHelp[tabletopCounter] = $"The enemy strikes first. Up to {battle.CounterHpAtRisk} HP is at risk after protection. If you survive, choose your attack question.";
             }
             tabletopReaction.interactable = battle.CanTableBlock && !battle.ClassReactionCommitted;
-            tabletopReaction.GetComponentInChildren<TMP_Text>().text = battle.BasicBlockName + "\n0 Faith";
+            tabletopReaction.GetComponentInChildren<TMP_Text>().text = battle.Gathering ? "Resist" : battle.BasicBlockName + "\n0 Faith";
             if (tabletopClassReaction == null)
                 tabletopClassReaction = AddButton("Class reaction", (RectTransform)battlePanel.transform, .46f, .82f, () => {
                     string announced = battle.TableMove.ToString();
@@ -2571,7 +2602,7 @@ namespace InvisibleWars
                 occupation == HeroOccupation.BibleScholar
                 ? $"{battle.ClassReactionOffer}. Success cancels {moveName}. On resistance the move continues. The remaining attack still follows its melee/projectile reaction rules."
                 : battle.ClassReactionOffer;
-            tabletopHelp[tabletopReaction] = occupation == HeroOccupation.Minister ? "Take the strike with ordinary armor only." : $"{battle.BasicBlockName}: free. Correct answers absorb 1 to {battle.BasicBlockCapacity} damage according to your tier and enemy Strike. Armor applies afterward. Paid class protection is separate.";
+            tabletopHelp[tabletopReaction] = battle.Gathering ? "Correct answers limit the draw to 4, 2, 1 or 0 World Fear from Easy through Very Hard." : occupation == HeroOccupation.Minister ? "Take the strike with ordinary armor only." : $"{battle.BasicBlockName}: free. Correct answers absorb 1 to {battle.BasicBlockCapacity} damage according to your tier and enemy Strike. Armor applies afterward. Paid class protection is separate.";
             tabletopHelp[tabletopDodge] = battle.CanTableDodge ? $"Dodge +{battle.DodgeBonus}. Meet Strike to avoid all damage."
                 : "Projectiles cannot be dodged. Block, use class protection, or accept the hit to Counterattack.";
             if (reaction && tabletopClassReaction.gameObject.activeSelf && occupation == HeroOccupation.Minister)
@@ -3159,7 +3190,7 @@ namespace InvisibleWars
             RefreshCombatFaith();
             fighterFear.text = battle.EnemyStunTurns > 0
                 ? $"Stunned · {battle.EnemyStunTurns} left"
-                : race!=null && wildEnemy==0 ? $"Shared Fear  {battle.AvailableFear(run)}" : $"Fear {battle.AvailableFear(run)}  /  World {run.Fear}";
+                : battle.Frogs != null ? $"World Fear {run.Fear}" : race!=null && wildEnemy==0 ? $"Shared Fear  {battle.AvailableFear(run)}" : $"Fear {battle.AvailableFear(run)}  /  World {run.Fear}";
             battleVitals.text = $"Score  {run.Score:N0}" +
                 $"   |   Gear {TriviaBattle.UpgradeChance(run.HeroLevel, battle.Faith)}%   |   Armor {gear.Worn(false).HP}/{gear.Worn(false).MaxHP}" +
                 (battle.DoubleStrikeActive ? "   |   Double Strike ready" : "") +

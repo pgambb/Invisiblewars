@@ -536,6 +536,7 @@ namespace InvisibleWars
             Play(weatherCues[kind],.55f);
         }
 
+        internal void PlayChorus() => Play(Resources.Load<AudioClip>("Siege/Chorus"), .62f);
         public void PlayFearCharge() => Play(fearCharge, 0.38f);
 
         public void PlayEncounter(bool boss) => Play(boss ? bossEncounterCue : encounterCue, boss ? .56f : .48f);

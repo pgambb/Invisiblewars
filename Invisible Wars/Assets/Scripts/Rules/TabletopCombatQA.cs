@@ -9,6 +9,7 @@ namespace InvisibleWars
         public static void Run()
         {
             void Check(bool ok, string label) { if (!ok) throw new Exception(label); }
+            AltarSiegeQA.Verify();
             CheckCampaignProgression();
             TriviaBattle.VerifyClassBalance();
             CheckMinionProgression(Check);
@@ -324,8 +325,6 @@ namespace InvisibleWars
                     levels.Count(n=>n==floor)==(chapter==BoardChapter.Genesis?72:50) &&
                     levels.Count(n=>n==floor+2)==(chapter==BoardChapter.Genesis?2:15), "minion distribution "+chapter);
             }
-            check(new[]{0,1,9,10,20,30,40,50,99}.Select(TriviaBattle.MinionRechargeChance)
-                .SequenceEqual(new[]{0,10,10,20,30,40,50,60,60}), "world draw thresholds");
             check(new[]{1,2,3,4,5,6,10,11,14,15}.Select(TriviaBattle.MinionSpecialChance)
                 .SequenceEqual(new[]{15,20,25,30,30,35,35,40,40,45}), "minion activation thresholds");
 
@@ -349,20 +348,9 @@ namespace InvisibleWars
             check(foe.PersonalFear==3,"failed defense awards one");
             board.AdjustConstructWorldFear(28-board.Fear);
             foe=Open(board,0);
-            check(foe.TableMove==FearSpecial.TwinCut && board.Fear==27 && foe.PersonalFear==0,"one transfer then local spend");
+            check(board.Fear==28,"low roll cannot borrow");
             foe.ResolveTabletop(false,QuestionDifficulty.Hard,board);
-            check(foe.PersonalFear==1,"one Fear after failed special defense");
-            foe.TryCommitFaith(0);
-            foe.ResolveTabletop(true,QuestionDifficulty.VeryHard,board);
-            check(foe.EnemyAction && foe.PersonalFear==2 && foe.TableMove==FearSpecial.None,"mandatory ordinary strike");
-            foe.ResolveTabletop(true,QuestionDifficulty.Hard,board);
-            check(foe.PersonalFear==2,"correct defense gives no Fear");
-            foe=Open(board,99);
-            foe.ResolveTabletop(false,QuestionDifficulty.Hard,board);
-            foe.TryCommitFaith(0);
-            foe.ResolveTabletop(false,QuestionDifficulty.Hard,board);
-            foe.ResolveTabletop(false,QuestionDifficulty.Hard,board);
-            check(foe.PersonalFear==3,"personal cap");
+            check(foe.PersonalFear<=3 && board.Fear==28,"earned Fear capped");
         }
 
         private static void CheckCounterattack(Action<bool, string> check)

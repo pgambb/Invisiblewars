@@ -47,7 +47,7 @@ namespace InvisibleWars
 
         private void RecoverEnemyFear()
         {
-            if (!fearRank.HasValue || EnemyHealth <= 0) return;
+            if (Tabletop || !fearRank.HasValue || EnemyHealth <= 0) return;
             fearQuestions++;
             int interval = fearRank switch { FearRank.ChapterBoss => 1, FearRank.SubBoss => 2, FearRank.Lieutenant => 3, _ => 0 };
             if (Journey != JourneyQuiz.None || IsAngelTrial) return;
@@ -57,7 +57,7 @@ namespace InvisibleWars
         }
         internal int PersonalFear => localFear;
         private bool TableMinion => Tabletop && fearRank == FearRank.Minion;
-        internal int AvailableFear(BoardRun run) => TableMinion ? localFear : localFear + run.Fear;
+        internal int AvailableFear(BoardRun run) => Tabletop ? localFear : localFear + run.Fear;
         private bool armed;
         private int action;
         private int committedHealing;
@@ -170,10 +170,11 @@ namespace InvisibleWars
         public int EnemyHealth
         {
             get => UnlimitedEnemyHp ? EnemyMaxHealth : enemyHealthBalance;
-            private set { if (!UnlimitedEnemyHp) enemyHealthBalance = value; }
+            private set { if (!UnlimitedEnemyHp) enemyHealthBalance = FocusDamage(enemyHealthBalance, value); }
         }
 #else
-        public int EnemyHealth { get; private set; }
+        private int hpBalance;
+        public int EnemyHealth { get => hpBalance; private set => hpBalance = FocusDamage(hpBalance, value); }
 #endif
         public int EnemyMaxHealth { get; }
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
@@ -239,7 +240,7 @@ namespace InvisibleWars
         public bool NarrowsChoices => WrongChoicesToRemove > 0;
         public bool HalvesChoices => Occupation == HeroOccupation.BibleScholar && action == 4 || GiftHalvesChoices;
         public bool ExpandsChoices => QuestionEffect == FearSpecial.FalseTestimony;
-        public bool ScramblesAnswers => QuestionEffect is FearSpecial.FalseCounsel or FearSpecial.VeilOfDoubt or FearSpecial.Confusion;
+        public bool ScramblesAnswers => (EnemyAction && Frogs != null && Frogs[2].Charged) || QuestionEffect is FearSpecial.FalseCounsel or FearSpecial.VeilOfDoubt or FearSpecial.Confusion;
         public int TimerPenalty => (QuestionEffect switch
         {
             FearSpecial.PinningShot or FearSpecial.Intimidation or FearSpecial.Ambush or FearSpecial.CutTheSeconds => 2,
@@ -1342,6 +1343,7 @@ namespace InvisibleWars
             if (--actionsLeft == 0)
             {
                 RoundNumber++;
+                FrogRound();
                 actionsLeft = 2;
                 HeroInitiative = RollDie(5);
                 EnemyInitiative = HeroInitiative + RollDie(6 - HeroInitiative);

@@ -55,7 +55,7 @@ namespace InvisibleWars
             return Math.Clamp(baseChance + gap * (gap > 0 ? 45 : 5), 15, 95);
         }
 
-        internal int TableGuard => ChapterTrial && enemyChapter.HasValue
+        internal int TableGuard => Frogs != null ? 1 : ChapterTrial && enemyChapter.HasValue
             ? (enemyChapter == BoardChapter.Noah ? 3 : 4) - Math.Clamp(heroLevel - IntendedHeroLevel, 0, 2)
             : Math.Min(4, 1 + (int)(fearRank ?? FearRank.Minion) + (ArmoredTier ? 1 : 0) + VeteranGuard);
         // Match the hero's training milestones. Keep early minions and boss scripts unchanged.
@@ -147,15 +147,10 @@ namespace InvisibleWars
         {
             1 => 15, 2 => 20, 3 => 25, <= 5 => 30, <= 10 => 35, <= 14 => 40, _ => 45
         };
-        internal static int MinionRechargeChance(int world) => world <= 0 ? 0 : Math.Min(6, 1 + world / 10) * 10;
-
         private void BeginTableRound(BoardRun run)
         {
             RoundNumber++;
-            // A draw transfers one point, even on the opening round. No direct borrowing.
-            if (TableMinion && localFear < fearCapacity && run.Fear > 0 &&
-                RollDie(100) <= MinionRechargeChance(run.Fear) && run.TrySpendFear(1, 1))
-                localFear++;
+            FrogRound();
             do { HeroInitiative = RollDie(6) + initiativeReward; EnemyInitiative = RollDie(6); } while (HeroInitiative == EnemyInitiative);
             initiativeReward = 0;
             actionsLeft = 2;
@@ -182,6 +177,8 @@ namespace InvisibleWars
                 else { EnemyAction = false; PrepareTableAction(run); }
                 return;
             }
+            if (Frogs != null) { FrogAttack(); return; }
+            if (BeginGather(run)) return;
             EnemyStrike = RollDie(4) + Math.Min(2, level / 6) + VeteranAim;
             IncomingWeapon = 2 + level / 4 + (RollEnemyCritical() ? 1 : 0);
             if (ChapterTrial && enemyChapter is BoardChapter.Genesis or BoardChapter.Noah)
@@ -238,7 +235,7 @@ namespace InvisibleWars
             Occupation == HeroOccupation.Minister ? "Shield of Faith" :
             Occupation == HeroOccupation.BibleScholar ? "Scriptural Rebuke" : DefenseName;
         private int RebukeCost => HeroOccupations.Action(Occupation, 2, heroLevel).Cost;
-        internal bool CanTableClassReaction => Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion && !classReaction && !CounterCommitted && !defenseDiscernment &&
+        internal bool CanTableClassReaction => (!Gathering || Occupation == HeroOccupation.BibleScholar) && Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion && !classReaction && !CounterCommitted && !defenseDiscernment &&
             (Occupation switch {
                 HeroOccupation.Minister => Faith >= 1 && !IsFaithAbilityLocked(DefenseName),
                 HeroOccupation.ProdigalSon => CanChooseBearer,
@@ -269,7 +266,7 @@ namespace InvisibleWars
                 if (!resistedRebuke)
                 {
                     rebukedMove = TableMove;
-                    IncomingWeapon -= FearSpecials.StrikeAmount(TableMove);
+                    if (!Gathering) IncomingWeapon -= FearSpecials.StrikeAmount(TableMove);
                     EnemyStrike = ordinaryEnemyStrike;
                     TableMove = FearSpecial.None;
                 }
@@ -322,7 +319,7 @@ namespace InvisibleWars
 
         internal bool OfferAidRescue(bool correct, QuestionDifficulty tier)
         {
-            if (!Tabletop || !LeadershipCombat || !EnemyAction || CounterCommitted || IsFinished || rescueChecked) return false;
+            if (Gathering || !Tabletop || !LeadershipCombat || !EnemyAction || CounterCommitted || IsFinished || rescueChecked) return false;
             rescueChecked = true;
             if (bearerCommitted || TableParry || !CanChooseBearer) return false;
             if (TableDodge)
@@ -377,7 +374,7 @@ namespace InvisibleWars
         }
 
         internal bool CounterCommitted { get; private set; }
-        internal bool CanCounter => Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion &&
+        internal bool CanCounter => !Gathering && Frogs == null && Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion &&
             !classReaction && !defenseDiscernment && !CounterCommitted && !IsFinished;
         internal int UnopposedLoss => PhysicalLoss(IncomingWeapon);
         internal int CounterHpAtRisk => josephWard || miracleActive ? 0 :
@@ -479,11 +476,17 @@ namespace InvisibleWars
             LastAllyBlock = 0;
             attackAidPending = false;
             string message;
-            if (LastTableDefense)
+            LastGather = Gathering;
+            if (Gathering)
+            {
+                message = ResolveGather(run, correct, tier);
+                Gathering = false;
+            }
+            else if (LastTableDefense)
             {
                 // Timeouts arrive as wrong answers. A deliberate counter skips this branch.
-                if (TableMinion && !correct && localFear < fearCapacity) localFear++;
-                message = ResolveTableImpact(value, correct);
+                if (Frogs == null && fearRank.HasValue && !correct && localFear < fearCapacity) localFear++;
+                message = Frogs == null ? ResolveTableImpact(value, correct) : ResolveSwarm(value, correct, run);
             }
             else if (!correct || !TableHits(value, HitBonus, TableGuard))
             {
@@ -502,12 +505,13 @@ namespace InvisibleWars
             }
             if (disruptingBlow && LastEnemyHitDamage > 0)
             {
-                int drained = Math.Min(2, localFear);
-                localFear -= drained;
+                int drained = Math.Min(2, Frogs == null ? localFear : Frogs[Target].Fear);
+                if (Frogs == null) localFear -= drained;
+                else Frogs[Target].Fear -= drained;
                 message += $" Drained {drained} Fear.";
             }
             attackAidPending = LeadershipCombat && !LastTableDefense && correct && !LastTableAvoided &&
-                !CounterCommitted && LastTeamSize == 0 && LastEnemyHitDamage > 0 && EnemyHealth > 0 && WarriorHealth > 0 &&
+                !CounterCommitted && (Frogs == null || Frogs[Target].Hp > 0) && LastTeamSize == 0 && LastEnemyHitDamage > 0 && EnemyHealth > 0 && WarriorHealth > 0 &&
                 Faith >= 1 && !IsFaithAbilityLocked("Call for Aid") && RollDie(100) <= CallChance;
             if (attackAidPending) aidRun = run;
             else AdvanceTableAction(run);
@@ -515,6 +519,11 @@ namespace InvisibleWars
         }
         private void AdvanceTableAction(BoardRun run)
         {
+            if (Frogs != null && EnemyHealth > 0)
+            {
+                if (Frogs[Target].Hp == 0) Target = Array.FindIndex(Frogs, f => f.Hp > 0);
+                PrepareChorus();
+            }
             if (EnemyHealth <= 0 || WarriorHealth <= 0) Turn = NextTurn();
             else if (--actionsLeft == 0) BeginTableRound(run);
             else { EnemyAction = !EnemyAction; PrepareTableAction(run); }

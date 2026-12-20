@@ -345,6 +345,7 @@ namespace InvisibleWars
             if (!save.TryRead(out BoardChapter board, out HeroOccupation hero, out TreasureInventory inventory))
                 return;
 
+            if (save.SupplyLegacyStart(board,hero,inventory)) SaveStore.Write(save);
             nextChapterEntry = new ChapterEntry
             {
                 FirstAdvancedSkill = (AdvancedSkill)save.firstAdvancedSkill,
@@ -385,6 +386,7 @@ namespace InvisibleWars
             var save = new CampaignCheckpoint
             {
                 version = CampaignCheckpoint.CurrentVersion,
+                genesisSupplied = true,
                 prayer = prayer,
                 id = saveId,
                 name = saveName,

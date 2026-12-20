@@ -228,7 +228,7 @@ namespace InvisibleWars
         private bool TrySpendEnemyFear(BoardRun run, int cost)
         {
             if (run == null) return false;
-            if (TableMinion)
+            if (Tabletop)
             {
                 if (cost < 0 || cost > localFear) return false;
                 localFear -= cost;

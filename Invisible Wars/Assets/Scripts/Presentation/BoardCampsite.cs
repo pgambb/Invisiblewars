@@ -74,6 +74,7 @@ namespace InvisibleWars
                 altar.SetParent(transform, false);
                 altar.position = builder.position + new Vector3(.48f, -.12f, 0);
             }
+            if (stage==4 && altar.childCount>=4) yield break;
             var stone = new GameObject("Altar stone " + stage).AddComponent<SpriteRenderer>();
             stone.sprite = StoneSprite();
             stone.sortingOrder = 10 + stage;
@@ -95,6 +96,12 @@ namespace InvisibleWars
                 }
             builder.position = origin;
             stone.transform.localPosition = end;
+            if (stage==4)
+            {
+                for (int i=0;i<3;i++) altar.GetChild(i).gameObject.SetActive(false);
+                stone.sprite=BoardPrototypeController.SiegeFrame(3,0);
+                stone.transform.localScale=Vector3.one*1.12f;
+            }
         }
 
         public void PlaceBeside(Vector3 hero, Camera camera)

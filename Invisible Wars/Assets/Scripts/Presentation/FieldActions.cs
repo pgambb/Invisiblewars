@@ -103,11 +103,11 @@ namespace InvisibleWars
                 $"Camouflage: {(useCamouflage ? "On" : "Off")} ({treasures.Count(Treasure.Camouflage)})";
             fieldSearchButton.interactable = run.CanSearch && warriorFaith >= BoardRun.SearchFaithCost;
             fieldRestButton.interactable = run.CanRest && CanBenefitFromRest;
-            prayerButton.interactable = run.CanRest && warriorFaith < BoardMaxFaith;
-            fastingButton.interactable = prayerButton.interactable && warriorHealth > 1;
+            prayerButton.interactable = run.CanRest;
+            fastingButton.interactable = prayerButton.interactable && warriorFaith < BoardMaxFaith && warriorHealth > 1;
             altarButton.interactable = CanOfferAltar && warriorFaith >= (run.AltarStages == 0 ? 4 : 1)
                 && AltarQuestionsAvailable();
-            altarButton.GetComponentInChildren<TMP_Text>().text = run.AltarStanding ? "Altar standing" : run.AltarStages > 0
+            altarButton.GetComponentInChildren<TMP_Text>().text = run.AltarStanding ? $"Repair altar · {run.AltarHp}/12 HP · 1 Faith" : run.AltarStages > 0
                 ? $"Continue altar · {run.AltarStages * 25}% · 1 Faith" : "Build altar · stone + 4 Faith over 4 days";
             int recovery = useCampingGear ? 2 : 1;
             fieldActionDetails.text =
@@ -115,14 +115,14 @@ namespace InvisibleWars
                 $"Search: {(run.CanSearch ? $"{campaignLoot.SearchChance}% + 1d{(boardEffects.Bane == BoardBane.TangledTrails ? 4 : 8)} · {BoardRun.SearchFaithCost} Faith" : "Already searched here")}\n" +
                 $"Rest: up to {recovery} HP and {recovery} Faith · {run.RestsLeft}/{BoardRun.RestLimit} rests left\n" +
                 (useCamouflage ? "Camouflage keeps patrols in place." : "A patrol can interrupt a rest before you recover.") +
-                (BoardRun.UsesExploration(chapter) ? "\nSearch, prayer or fast: 1 hour. Rest: 4 hours. Tent: 8 hours. Fear per hour: 1, or 2 at night." : "\nEach action adds 1 World Fear. Camping Gear improves ordinary rest.");
+                (BoardRun.UsesExploration(chapter) ? "\nSearch, prayer or fast: 1 hour. Rest: 4 hours. Tent: 8 hours. Fear per hour: 1, or 2 at night. Prayer prevents this and removes Fear equal to Faith restored." : "\nEach action adds 1 World Fear. Camping Gear improves ordinary rest.");
         }
 
         private bool CanOfferAltar => run.CanBuildAltar && (run.AltarStages > 0 || treasures.Count(Treasure.SmoothStone) > 0);
 
         private bool AltarQuestionsAvailable()
         {
-            for (int day = run.AltarStages; day < 4; day++)
+            for (int day = Mathf.Min(3, run.AltarStages); day < 4; day++)
                 if (BoardQuestionCountAt((QuestionDifficulty)day) == 0) return false;
             return true;
         }
@@ -145,7 +145,7 @@ namespace InvisibleWars
         private void CommitAltarDay(bool first)
         {
             if (BoardRun.UsesExploration(chapter) && TryLandOnTrap(endingTurn: true)) return;
-            var question = DrawBoardQuestion((QuestionDifficulty)run.AltarStages);
+            var question = DrawBoardQuestion((QuestionDifficulty)Mathf.Min(3, run.AltarStages));
             if (question == null) { CloseFieldActions(); ResumeBoard("No unused question remains for this altar stage."); return; }
             if (first && !treasures.TryConsume(Treasure.SmoothStone)) return;
             PayBoardFaith(1);
@@ -157,7 +157,9 @@ namespace InvisibleWars
 
         private string RecordAltarAnswer(bool correct)
         {
+            bool repair = run.AltarStanding;
             run.FinishAltarQuestion(correct);
+            if (repair) return $"Altar {run.AltarHp}/12 HP.";
             return correct ? $"Altar construction {run.AltarStages * 25}%." : "The altar fell. The stone and spent Faith are lost.";
         }
 
@@ -183,7 +185,7 @@ namespace InvisibleWars
                 StartBattle(interruption);
                 yield break;
             }
-            ResumeBoard(run.AltarStanding ? "Altar complete. +4 Faith per square while it stands."
+            ResumeBoard(run.AltarStanding ? $"Altar {run.AltarHp}/12 HP. Converts up to {run.AltarDrain} World Fear per turn."
                 : run.AltarStages > 0 ? $"Altar {run.AltarStages * 25}% complete. Choose Search / Rest to continue."
                 : "The altar collapsed.");
         }
@@ -288,7 +290,7 @@ namespace InvisibleWars
 
         private void StartRecovery(RecoveryAction action)
         {
-            if (moving || MenuIsOpen || !fieldActionPanel.activeSelf || !run.CanRest || !CanBenefitFromRest)
+            if (moving || MenuIsOpen || !fieldActionPanel.activeSelf || !run.CanRest || (action != RecoveryAction.Prayer && !CanBenefitFromRest))
                 return;
             if (action != RecoveryAction.Rest && (warriorFaith >= BoardMaxFaith || action == RecoveryAction.Fast && warriorHealth <= 1)) return;
             if (BoardRun.UsesExploration(chapter) && TryLandOnTrap(endingTurn: true)) return;
@@ -330,6 +332,7 @@ namespace InvisibleWars
                 started = run.CanRest;
                 if (started)
                 {
+                    run.Praying = action == RecoveryAction.Prayer;
                     run.BeginHourlyRest();
                     if (hasGear) run.UseCampingGear();
                     while (elapsedHours < hours && interruption == null)
@@ -375,7 +378,7 @@ namespace InvisibleWars
                         warriorHealth += hp;
                         warriorFaith += recoveredFaith;
                     }
-                    else if (elapsedHours == hours)
+                    else if (action != RecoveryAction.Prayer && elapsedHours == hours)
                     {
                         recoveredFaith = ApplyPrayerOrFast(action);
                     }
@@ -424,6 +427,7 @@ namespace InvisibleWars
             int amount = action == RecoveryAction.Prayer ? 2 : Mathf.Min(Random.Range(1, 5), warriorHealth - 1);
             amount = Mathf.Min(amount, BoardMaxFaith - warriorFaith);
             if (action == RecoveryAction.Fast) warriorHealth -= amount;
+            else run.RemoveWorldFear(amount);
             warriorFaith += amount;
             return amount;
         }

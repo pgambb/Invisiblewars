@@ -11,6 +11,32 @@ namespace InvisibleWars
         public const int CurrentVersion = 10;
         public PrayerProgress prayer;
         public int version;
+        public bool genesisSupplied;
+        internal bool SupplyLegacyStart(BoardChapter board, HeroOccupation hero, TreasureInventory items)
+        {
+            // Earlier chapter checkpoints used the same schema as .32. Only match
+            // untouched opening stats. An empty pouch alone never qualifies.
+            if (genesisSupplied || board != BoardChapter.Genesis || score != 0 ||
+                health != (hero == HeroOccupation.BibleScholar ? 10 : hero == HeroOccupation.Minister ? 11 : 12) ||
+                faith != (hero == HeroOccupation.ProdigalSon ? 1 : 0)) return false;
+            var supplies = new[] { Treasure.HearthCake, Treasure.ElijahWater };
+            int missing = 0;
+            foreach (var t in supplies) if (items.Count(t)==0) missing++;
+            if (items.ItemCount + missing > items.ItemCapacity) return false;
+            var stacks = new List<ItemStack>(inventory);
+            foreach (var t in supplies)
+            {
+                int shortfall = 3 - items.Count(t);
+                if (shortfall <= 0) continue;
+                if (!items.AcceptStack(t,shortfall)) return false;
+                var stack = stacks.Find(s=>s.item==t.ToString());
+                if (stack==null) stacks.Add(new ItemStack { item=t.ToString(), count=3, backpack=items.InBackpack(t) });
+                else stack.count=3;
+            }
+            inventory=stacks.ToArray();
+            genesisSupplied=true;
+            return true;
+        }
         public string id;
         public string name;
         public string chapter;

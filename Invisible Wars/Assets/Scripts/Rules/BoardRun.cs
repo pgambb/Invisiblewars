@@ -18,7 +18,7 @@ namespace InvisibleWars
         JabbokBank, CampLantern, GiftDroves, NightWatch, MessengerPost, TorchRise, SheepTrack, MoonPool, RiverFord, RavineWatch, FalseStandard, FordGuard
     }
 
-    public sealed class BoardRun
+    public sealed partial class BoardRun
     {
         private static readonly BoardSpace[][] GenesisConnections = BuildConnections(BoardChapter.Genesis);
         private static readonly BoardSpace[][] NoahConnections = BuildConnections(BoardChapter.Noah);
@@ -127,7 +127,8 @@ namespace InvisibleWars
             }
             int end = EdenMinutes + minutes;
             for (int hour = EdenMinutes / 60; hour < end / 60; hour++)
-                Fear += hour % 24 < 4 || hour % 24 >= 20 || (UnnaturalNight && (hour + 1) * 60 <= unnaturalNightEnd) ? 2 : 1;
+                if (!Praying) Fear += hour % 24 < 4 || hour % 24 >= 20 || (UnnaturalNight && (hour + 1) * 60 <= unnaturalNightEnd) ? 2 : 1;
+            Praying = false;
             EdenMinutes = end;
             if (unnaturalNightEnd > 0 && end >= unnaturalNightEnd)
                 WorldEffects.ExpireUnnaturalNight();
@@ -182,6 +183,7 @@ namespace InvisibleWars
         {
             if (CompletedMoves == RollNumber) return;
             CompletedMoves = RollNumber;
+            if (Explores) SiegeTurn();
             
         }
 
@@ -212,17 +214,19 @@ namespace InvisibleWars
         public int AltarStages { get; private set; }
         public BoardSpace AltarSpace { get; private set; }
         public bool AltarStanding => AltarStages == 4;
-        public bool CanBuildAltar => IsFieldLanding && !AltarStanding;
+        public bool CanBuildAltar => IsFieldLanding && (!AltarStanding || Position == AltarSpace && AltarHp < 12);
         internal void FinishAltarQuestion(bool correct)
         {
+            if (AltarStanding) { if (correct) AltarHp = Math.Min(12, AltarHp + 3); return; }
             if (AltarStages == 0) AltarSpace = Position;
             AltarStages = correct ? AltarStages + 1 : 0;
+            if (AltarStanding) RaiseAltar();
         }
 
         private void CheckAltarAfterPatrols()
         {
             if (AltarStanding && Position != AltarSpace && Encounters.At(AltarSpace)?.IsPatrol == true)
-                AltarStages = 0;
+                HurtAltar(12);
         }
 
         private void LeaveAltarSpace()
@@ -518,6 +522,7 @@ namespace InvisibleWars
                 return false;
             if (Explores) FinishMovement();
             searchedSpaces.Add(Position);
+            if (Explores) SiegeTurn();
             if (Explores) AdvanceEdenTime(60);
             else Fear += AtNight ? 2 : 1;
             return true;
@@ -548,6 +553,7 @@ namespace InvisibleWars
         {
             FinishMovement();
             RestsLeft = Math.Max(0, RestsLeft - 1);
+            SiegeTurn();
         }
 
         internal void MoveEdenHour(bool frozen, bool sheltered = false)
@@ -559,6 +565,7 @@ namespace InvisibleWars
 
         internal void SpendFieldDay()
         {
+            if (Explores && AltarStanding) SiegeTurn();
             SkipFieldPatrol = Explores && RemainingSteps > 0;
             if (Explores) FinishMovement();
             RestsLeft = Math.Max(0, RestsLeft - 1);
@@ -588,6 +595,7 @@ namespace InvisibleWars
                 idol?.Travel(this, traveling);
             }
             CheckAltarAfterPatrols();
+            if (!Explores) SiegeTurn();
         }
 
         internal void UseCampingGear()

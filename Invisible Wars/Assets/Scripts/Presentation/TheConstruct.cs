@@ -49,7 +49,7 @@ namespace InvisibleWars
                 _ => BoardEncounters.RosterFor(constructChapter).Select(e => e.ToString()).ToArray()
             };
             if (constructChapter == BoardChapter.Noah) normal = normal.Concat(new[] { "Night Pickpocket" }).ToArray();
-            return normal.Concat(new[] { ConstructBosses[(int)constructChapter], "Spirit of the Grove", "Idol Bearer" })
+            return normal.Concat(new[] { ConstructBosses[(int)constructChapter], "Spirit of the Grove", "Idol Bearer", "Altar Siege" })
                 .Concat(constructChapter == BoardChapter.Jacob ? new[] { "Jabbok Angel" } : Array.Empty<string>()).ToArray();
         }
         private static string constructOpponent => ConstructRoster()[opponentIndex];
@@ -148,6 +148,7 @@ namespace InvisibleWars
             warriorHealth = HeroMaxHealth;
             warriorFaith = BaseBoardFaith;
             string name = constructOpponent;
+            if (name == "Altar Siege") { run.RaiseAltar(); OpenSiege(); return; }
             if (name == ConstructBosses[(int)chapter]) { StartBattle(null); return; }
             if (name == "Jabbok Angel")
             {

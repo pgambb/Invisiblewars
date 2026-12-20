@@ -228,7 +228,8 @@ namespace InvisibleWars
 
         private int RecoverAltarFaith()
         {
-            int amount = run.AltarStanding ? Mathf.Clamp(BoardMaxFaith - warriorFaith, 0, 4) : 0;
+            int amount = Mathf.Clamp(BoardMaxFaith - warriorFaith, 0, run.Transfer);
+            run.Transfer = 0;
             warriorFaith += amount;
             return amount;
         }
