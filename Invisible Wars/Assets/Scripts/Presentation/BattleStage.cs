@@ -148,7 +148,6 @@ namespace InvisibleWars
         private Func<bool> menuIsOpen;
         private RectTransform heroFrame;
         private RectTransform enemyFrame;
-        private float idleElapsed;
         private bool striking;
 
         public void Initialize(Transform screen, PrototypeAudio audio, Func<bool> menuIsOpen = null)
@@ -745,6 +744,7 @@ namespace InvisibleWars
                 spark.gameObject.SetActive(false);
         }
 
+        private float idleElapsed;
         private void ResetIdlePose()
         {
             idleElapsed = 0f;
@@ -841,19 +841,10 @@ namespace InvisibleWars
 
             if(captorGuard!=null && guardStarted>=0)
                 enemy.texture=captorGuard[Mathf.Min(7,(int)((Time.unscaledTime-guardStarted)*16))];
+            boxerLoop?.Tick(hero,heroIdle,Time.unscaledDeltaTime,reducedElements);
             idleElapsed += Time.unscaledDeltaTime;
-            float weight = Mathf.Clamp01(idleElapsed / 0.16f);
-            float beat = idleElapsed * 7.5f;
-            if (hero.gameObject.activeSelf && hero.texture != null && (hero.texture == heroIdle || (knightRest != null && Array.IndexOf<Texture>(knightRest,hero.texture) >= 0)) && hero.color.a > 0f)
-                heroFrame.anchoredPosition = FighterSway(beat, weight);
-            if (enemy.gameObject.activeSelf && enemy.texture != null && enemy.texture == enemyIdle && enemy.color.a > 0f)
-                enemyFrame.anchoredPosition = FighterSway(beat + 2.1f, weight);
-        }
-
-        private static Vector2 FighterSway(float beat, float weight)
-        {
-            float step = Mathf.Sin(beat);
-            return new Vector2(3.5f * step, 5f * step * step) * weight;
+            if(!warningActive && !smashPose)
+                warriorLoop?.Tick(enemy,enemyIdle,Time.unscaledDeltaTime,reducedElements);
         }
 
         private void LateUpdate()
@@ -1287,6 +1278,11 @@ namespace InvisibleWars
                 Texture2D idle = playerAttacks ? heroIdle : enemyIdle;
                 attacker.texture = artTime < timing.Duration && attacks is { Length: > 0 }
                     ? attacks[Mathf.Min(timing.Frame(artTime), attacks.Length - 1)] ?? idle : idle;
+                if(!heldPose && !reduced && artTime>=0 && artTime<.084f && timing.Frame(artTime)==0 && elapsed<impactTime)
+                {
+                    var loop=playerAttacks?boxerLoop:warriorLoop;
+                    if(loop!=null)attacker.texture=loop.WindUp(artTime,attacker.texture);
+                }
                 if (fire && rebukePoses?.Length == 3)
                 {
                     float lift = Mathf.Min(elapsed/.28f,(FireRainSeconds-elapsed)/.30f);

@@ -12,7 +12,7 @@ namespace InvisibleWars.Editor
 {
     // Renders the live campaign UI with synthetic battles; never loads a player save.
     [InitializeOnLoad]
-    public static class CombatVisualReview
+    public static partial class CombatVisualReview
     {
         const string Key="InvisibleWars.VisualReview";
         const BindingFlags F=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
@@ -65,6 +65,7 @@ namespace InvisibleWars.Editor
                 var c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
                 if(c==null||Get(c,"boardActors")==null)return;
                 AudioListener.pause=true;
+                if(SessionState.GetBool(GuardKey,false)){RecordGuard(c);return;}
                 if(index>=Cases.Length)
                 {
                     CheckWarnings(c);
@@ -116,7 +117,7 @@ namespace InvisibleWars.Editor
                 }
                 index++;prepared=false;
             }
-            catch(Exception ex){Debug.LogException(ex);SessionState.EraseBool(Key);EditorApplication.Exit(1);}
+            catch(Exception ex){Debug.LogException(ex);SessionState.EraseBool(GuardKey);SessionState.EraseBool(Key);EditorApplication.Exit(1);}
         }
         static System.Collections.IEnumerator CheckKnightSlash(BoardPrototypeController c)
         {
