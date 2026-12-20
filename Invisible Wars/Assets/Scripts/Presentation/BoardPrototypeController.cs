@@ -2740,6 +2740,7 @@ namespace InvisibleWars
                 int round = battle.RoundNumber;
                 battleStage.EndVeil();
                 int hpBefore = battle.WarriorHealth;
+                HoldSiegeVisuals();
                 string result = battle.ResolveTabletop(correct, tier, run);
                 if (!constructFighting) run.RecordWarriorDamage(hpBefore - battle.WarriorHealth);
                 LogGenesis("answer", $"{round} | {action} | {tier} | {activeQuestion.Id} | {(trivia.HasTimedOut ? "timeout" : correct ? "correct" : "wrong")} | {result} | {battle.Turn} | HP lost {hpBefore-battle.WarriorHealth} | bearer {battle.LastTableBearer}");

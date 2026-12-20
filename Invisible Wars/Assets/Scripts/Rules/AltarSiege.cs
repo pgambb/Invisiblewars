@@ -37,7 +37,10 @@ namespace InvisibleWars
             if (grace > 0) { grace--; return; }
             if (!Swarm.HasValue)
             {
-                if (Waves >= 3 || cooldown > 0) return;
+                // Patrols and night walkers are drawn from the same regular roster.
+                // The chapter boss is separate. A standing grove is still a threat.
+                if (Waves >= 3 || cooldown > 0 || Idol?.Standing == true ||
+                    Encounters.All.Any(enemy => !enemy.Defeated)) return;
                 Waves++;
                 Swarm = BoardSpace.Boss;
                 cooldown = 3;

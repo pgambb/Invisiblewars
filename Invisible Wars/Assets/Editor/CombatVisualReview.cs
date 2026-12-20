@@ -22,7 +22,7 @@ namespace InvisibleWars.Editor
         static int index;
         static double started, ready;
         static bool prepared;
-        static System.Collections.IEnumerator mouseCheck;
+        static System.Collections.IEnumerator mouseCheck, siegeCheck;
         static CombatVisualReview()
         {
             if(SessionState.GetBool(Key,false)) Isolate();
@@ -76,6 +76,12 @@ namespace InvisibleWars.Editor
                     Prepare(c,Cases[index]); prepared=true; ready=EditorApplication.timeSinceStartup+1.5;return;
                 }
                 if(EditorApplication.timeSinceStartup<ready)return;
+                if (siegeCheck != null)
+                {
+                    if (siegeCheck.MoveNext()) return;
+                    siegeCheck=null;
+                    index++; prepared=false; return;
+                }
                 if (Cases[index]=="knight-melee")
                 {
                     mouseCheck ??= CheckMouseReactions(c);
@@ -98,10 +104,52 @@ namespace InvisibleWars.Editor
                     Call(c,"RefreshBattleFrames");
                 }
                 Debug.Log("Captured "+Cases[index]);
+                if (Cases[index]=="altar-siege")
+                {
+                    siegeCheck=CheckSiegePlayback(c);
+                    return;
+                }
                 index++;prepared=false;
             }
             catch(Exception ex){Debug.LogException(ex);SessionState.EraseBool(Key);EditorApplication.Exit(1);}
         }
+        static System.Collections.IEnumerator CheckSiegePlayback(BoardPrototypeController c)
+        {
+            var b=(TriviaBattle)Get(c,"battle");
+            var stage=(BattleStage)Get(c,"battleStage");
+            var bodies=(RectTransform[])Get(c,"bodies");
+            for (int i=0;i<3;i++)
+            {
+                Set(b,"Target",i);
+                Call(c,"HoldSiegeVisuals");
+                Set(b,"EnemyHealth",b.EnemyHealth-4);
+                bool impact=false, finished=false;
+                System.Collections.IEnumerator Swing()
+                {
+                    yield return stage.Strike(true,false,i==2,()=>impact=true);
+                    finished=true;
+                    yield return null;
+                }
+                var playback=(System.Collections.IEnumerator)Call(c,"PlayThenReview",Swing(),false);
+                try
+                {
+                    while (!finished && playback.MoveNext())
+                    {
+                        Call(c,"RefreshSiege");
+                        if (!bodies[i].gameObject.activeInHierarchy)
+                            throw new Exception("Spirit disappeared during strike "+i);
+                        yield return null;
+                    }
+                }
+                finally { (playback as IDisposable)?.Dispose(); }
+                if (!impact || !finished) throw new Exception("Missing siege strike or impact");
+                Call(c,"RefreshSiege");
+                if (bodies[i].gameObject.activeSelf) throw new Exception("Defeated spirit persisted after playback");
+            }
+            Hide(Get(c,"playbackInputShield"));
+            Debug.Log("PASS three spirit kills visible through impact and follow-through, including last spirit");
+        }
+
         static System.Collections.IEnumerator CheckMouseReactions(BoardPrototypeController c)
         {
             var original=Get(c,"layout");

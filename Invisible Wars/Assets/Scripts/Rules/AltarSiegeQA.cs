@@ -61,8 +61,21 @@ namespace InvisibleWars
             board.RaiseAltar();
             board.SiegeTurn(); board.SiegeTurn();
             Assert(board.Swarm==null,"grace");
+            var remaining=board.Encounters.All.Where(e=>!e.Defeated).ToArray();
+            Assert(remaining.Length>0,"populated board");
+            foreach (var foe in remaining)
+            {
+                board.SiegeTurn();
+                Assert(!board.Swarm.HasValue && board.Waves==0,"no summon while a regular enemy survives");
+                foe.Defeat();
+            }
             board.SiegeTurn();
-            Assert(board.Swarm==BoardSpace.Boss,"summon");
+            Assert(board.Swarm==BoardSpace.Boss && board.Waves==1,"summon after final enemy");
+            board.Swarm=null;
+            board.SiegeTurn(); board.SiegeTurn();
+            Assert(board.Swarm==null,"wave cooldown");
+            board.SiegeTurn();
+            Assert(board.Swarm==BoardSpace.Boss && board.Waves==2,"second wave");
             board.HurtAltar(4);
             Assert(board.AltarDrain==3,"integrity");
             board.FinishAltarQuestion(true);

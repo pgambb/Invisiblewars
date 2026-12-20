@@ -19,6 +19,17 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
         private BoardEncounter swarmOpponent;
+        // Rules resolve before the answer review, assist prompt and strike animation.
+        // Keep the rendered participants, targets and altar intact until playback ends.
+        private TriviaBattle siegePlayback;
+        private void HoldSiegeVisuals()
+        {
+            if (battle?.Frogs != null && onBattleStage) siegePlayback = battle;
+        }
+        private void ReleaseSiegeVisuals(TriviaBattle encounter)
+        {
+            if (siegePlayback == encounter) siegePlayback = null;
+        }
         private RectTransform siegeHud, darkStream;
         private System.Collections.IEnumerator SwarmVolley()
         {
@@ -206,11 +217,17 @@ namespace InvisibleWars
             if (!siege)
             {
                 if (siegeHud) siegeHud.gameObject.SetActive(false);
+                siegePlayback=null;
                 shownFight=null;
                 return;
             }
             if (!siegeHud) MakeSiegeHud();
             siegeHud.gameObject.SetActive(true);
+            if (siegePlayback == battle)
+            {
+                redirect.gameObject.SetActive(false);
+                return;
+            }
             bool choose=battlePanel.activeInHierarchy && !MenuIsOpen && !battle.IsFinished;
             var keys=Keyboard.current;
             if (choose && !battle.EnemyAction && keys!=null &&

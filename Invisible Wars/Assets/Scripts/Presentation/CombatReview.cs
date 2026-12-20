@@ -146,6 +146,7 @@ namespace InvisibleWars
             }
             finally
             {
+                ReleaseSiegeVisuals(encounter);
                 bool interrupted = stack.Count > 0;
                 while (stack.Count > 0) (stack.Pop() as IDisposable)?.Dispose();
                 if (interrupted && battleStage && battle == encounter && onBattleStage)
