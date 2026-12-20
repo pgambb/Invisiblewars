@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-peter-world-water
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.peter-world-water'
-  prompt: 'What does Second Peter contrast with the water that destroyed the former world?'
+  id: noah.peter-world-water
+  prompt: What does 2 Peter contrast with the water that destroyed the world in Noah's
+    day?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Fire kept for judgment'
+    text: Fire kept for judgment
   - id: distractor-1
-    text: 'A new stone temple'
+    text: A new stone temple
   - id: distractor-2
-    text: 'A drought in the wilderness'
+    text: A drought in the wilderness
   - id: distractor-3
-    text: 'The dispersion of the nations'
+    text: The dispersion of the nations
   correctAnswerId: correct
-  scriptureReference: '2 Peter 3:5-7'
+  scriptureReference: 2 Peter 3:5-7
   translation: KJV
-  explanation: 'The passage contrasts the former destruction by water with fire reserved for judgment.'
+  explanation: Peter contrasts the former flood with the fire reserved for judgment.
   review: 1
+  format: 0
+  wordOrder: []

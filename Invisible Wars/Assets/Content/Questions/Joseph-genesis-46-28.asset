@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Joseph-genesis-46-28
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'joseph.genesis-46-28'
-  prompt: 'Whom did Jacob send ahead to Joseph to direct him to Goshen?'
-  difficulty: 3
+  id: joseph.genesis-46-28
+  prompt: Whom did Jacob send ahead to Joseph to show the way to Goshen?
+  difficulty: 2
   choices:
-  - id: 'judah'
-    text: 'Judah'
-  - id: 'naphtali'
-    text: 'Naphtali'
-  - id: 'issachar'
-    text: 'Issachar'
-  - id: 'zebulun'
-    text: 'Zebulun'
-  correctAnswerId: 'judah'
-  scriptureReference: 'Genesis 46:28'
+  - id: judah
+    text: Judah
+  - id: naphtali
+    text: Naphtali
+  - id: issachar
+    text: Issachar
+  - id: zebulun
+    text: Zebulun
+  correctAnswerId: judah
+  scriptureReference: Genesis 46:28
   translation: KJV
-  explanation: 'Judah went ahead of his father to Joseph.'
+  explanation: Judah went ahead of his father to Joseph.
   review: 1
+  format: 0
+  wordOrder: []

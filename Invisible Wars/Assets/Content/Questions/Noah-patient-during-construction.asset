@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-patient-during-construction
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.patient-during-construction'
-  prompt: 'When does First Peter say God''s patience waited in Noah''s day?'
-  difficulty: 1
+  id: noah.patient-during-construction
+  prompt: When did the longsuffering of God wait in the days of Noah, according to
+    1 Peter?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'While the ark was being prepared'
+    text: While the ark was being prepared
   - id: distractor-1
-    text: 'While the dove was away'
+    text: While the dove was away
   - id: distractor-2
-    text: 'While the family planted a vineyard'
+    text: While the family planted a vineyard
   - id: distractor-3
-    text: 'While Babel''s tower was being built'
+    text: While Babel's tower was being built
   correctAnswerId: correct
-  scriptureReference: '1 Peter 3:20'
+  scriptureReference: 1 Peter 3:20
   translation: KJV
-  explanation: 'Peter places God''s waiting during the preparation of the ark.'
+  explanation: Peter places God's waiting during the preparation of the ark.
   review: 1
+  format: 0
+  wordOrder: []

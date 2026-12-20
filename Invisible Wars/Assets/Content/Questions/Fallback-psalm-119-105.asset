@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-psalm-119-105
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.psalm-119-105'
-  prompt: 'What does the psalmist compare God''s word to for his feet?'
+  id: fallback.psalm-119-105
+  prompt: In Psalm 119, what does the psalmist compare God's word to for his feet?
   difficulty: 0
   choices:
-  - id: 'a-lamp'
-    text: 'A lamp'
-  - id: 'a-shield'
-    text: 'A shield'
-  - id: 'a-trumpet'
-    text: 'A trumpet'
-  - id: 'a-rain-cloud'
-    text: 'A rain cloud'
-  correctAnswerId: 'a-lamp'
-  scriptureReference: 'Psalm 119:105'
+  - id: a-lamp
+    text: A lamp
+  - id: a-shield
+    text: A shield
+  - id: a-trumpet
+    text: A trumpet
+  - id: a-rain-cloud
+    text: A rain cloud
+  correctAnswerId: a-lamp
+  scriptureReference: Psalm 119:105
   translation: KJV
-  explanation: 'The psalmist says the word lights his steps and his path.'
+  explanation: The psalmist says the word lights his steps and his path.
   review: 1
+  format: 0
+  wordOrder: []

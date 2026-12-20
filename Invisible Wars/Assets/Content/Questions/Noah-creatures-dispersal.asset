@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-creatures-dispersal
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.creatures-dispersal'
-  prompt: 'Why were the animals told to come out once the earth was dry?'
+  id: noah.creatures-dispersal
+  prompt: Why did God tell Noah to bring the animals out of the ark?
   difficulty: 1
   choices:
   - id: correct
-    text: 'So they could multiply on the earth'
+    text: So they could multiply on the earth
   - id: distractor-1
-    text: 'So they could rebuild the ark'
+    text: So they could rebuild the ark
   - id: distractor-2
-    text: 'So they could remain at Ararat'
+    text: So they could remain at Ararat
   - id: distractor-3
-    text: 'So none would leave Noah''s family'
+    text: So none would leave Noah's family
   correctAnswerId: correct
-  scriptureReference: 'Genesis 8:16-19'
+  scriptureReference: Genesis 8:16-19
   translation: KJV
-  explanation: 'God told Noah to bring the creatures out so they could increase and fill the earth.'
+  explanation: God told Noah to bring the creatures out so they could increase and
+    fill the earth.
   review: 1
+  format: 0
+  wordOrder: []

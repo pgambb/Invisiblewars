@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-hagar-fountain
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.hagar-fountain'
-  prompt: 'On the way to which place did the angel find Hagar by a fountain?'
+  id: abraham.hagar-fountain
+  prompt: On the way to what place did the angel find Hagar by a fountain?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Shur'
+    text: Shur
   - id: distractor-1
-    text: 'Gerar'
+    text: Gerar
   - id: distractor-2
-    text: 'Zoar'
+    text: Zoar
   - id: distractor-3
-    text: 'Bethel'
+    text: Bethel
   - id: distractor-4
-    text: 'Salem'
+    text: Salem
   - id: distractor-5
-    text: 'Haran'
+    text: Haran
   correctAnswerId: correct
-  scriptureReference: 'Genesis 16:7'
+  scriptureReference: Genesis 16:7
   translation: KJV
-  explanation: 'The fountain was in the wilderness on the way to Shur.'
+  explanation: The fountain was in the wilderness on the way to Shur.
   review: 1
+  format: 0
+  wordOrder: []

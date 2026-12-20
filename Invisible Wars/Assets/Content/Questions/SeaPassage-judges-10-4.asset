@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: SeaPassage-judges-10-4
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: seapassage-judges-10-4
-  prompt: "What did Jair's thirty sons ride?"
+  prompt: What did Jair's thirty sons ride?
   difficulty: 3
   choices:
   - id: answer0
-    text: "Donkey colts"
+    text: Ass colts
   - id: answer1
-    text: "Mules"
+    text: Mules
   - id: answer2
-    text: "Camels"
+    text: Camels
   - id: answer3
-    text: "Chariots"
+    text: Chariots
   correctAnswerId: answer0
-  scriptureReference: "Judges 10:4"
+  scriptureReference: Judges 10:4
   translation: KJV
-  explanation: "And he had thirty sons that rode on thirty ass colts, and they had thirty cities, which are called Havoth-jair unto this day, which are in the land of Gilead."
+  explanation: The thirty sons of Jair rode on thirty ass colts.
   review: 1
+  format: 0
+  wordOrder: []

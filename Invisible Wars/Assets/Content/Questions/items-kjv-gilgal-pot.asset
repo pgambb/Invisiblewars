@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: items-kjv-gilgal-pot
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: items.kjv.gilgal-pot
+  prompt: Where did Elisha tell his servant to make pottage for the sons of the prophets
+    during a famine?
+  difficulty: 3
+  choices:
+  - id: jericho
+    text: Jericho
+  - id: gilgal
+    text: Gilgal
+  - id: dothan
+    text: Dothan
+  - id: bethel
+    text: Bethel
+  correctAnswerId: gilgal
+  scriptureReference: 2 Kings 4:38-40
+  translation: KJV
+  explanation: Elisha had returned to Gilgal when he told his servant to set on the
+    great pot.
+  review: 1
+  format: 0
+  wordOrder: []

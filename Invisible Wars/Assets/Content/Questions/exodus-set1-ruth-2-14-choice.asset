@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-ruth-2-14-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-ruth-2-14-choice
-  prompt: "At mealtime, what did Boaz tell Ruth to dip her morsel into?"
-  difficulty: 1
+  prompt: At mealtime, what did Boaz tell Ruth to dip her morsel into?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Vinegar"
-  - id: "b"
-    text: "Honey"
-  - id: "c"
-    text: "Oil"
-  - id: "d"
-    text: "Milk"
-  correctAnswerId: "a"
-  scriptureReference: "Ruth 2:14"
+  - id: a
+    text: Vinegar
+  - id: b
+    text: Honey
+  - id: c
+    text: Oil
+  - id: d
+    text: Milk
+  correctAnswerId: a
+  scriptureReference: Ruth 2:14
   translation: KJV
-  explanation: "Vinegar. And Boaz said unto her, At mealtime come thou hither, and eat of the bread, and dip thy morsel in the vinegar. And she sat beside the reapers: and he reached her parched corn, and she did eat, and was sufficed, and left."
+  explanation: 'Vinegar. And Boaz said unto her, At mealtime come thou hither, and
+    eat of the bread, and dip thy morsel in the vinegar. And she sat beside the reapers:
+    and he reached her parched corn, and she did eat, and was sufficed, and left.'
   review: 1
   format: 0
+  wordOrder: []

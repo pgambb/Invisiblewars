@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: items-kjv-hiram-brass
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: items.kjv.hiram-brass
+  prompt: What material did Hiram use for the pots, shovels and basons in Solomon's
+    temple?
+  difficulty: 3
+  choices:
+  - id: pure-gold
+    text: Pure gold
+  - id: polished-iron
+    text: Polished iron
+  - id: bright-brass
+    text: Bright brass
+  - id: beaten-silver
+    text: Beaten silver
+  correctAnswerId: bright-brass
+  scriptureReference: 1 Kings 7:45
+  translation: KJV
+  explanation: The account lists these vessels together and says they were of bright
+    brass.
+  review: 1
+  format: 0
+  wordOrder: []

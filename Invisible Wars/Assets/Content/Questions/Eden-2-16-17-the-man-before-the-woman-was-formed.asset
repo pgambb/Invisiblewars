@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-2-16-17-the-man-before-the-woman-was-formed
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.2.16-17.the-man-before-the-woman-was-formed'
-  prompt: 'To whom was the prohibition about the tree first addressed in the narrative?'
-  difficulty: 3
+  id: eden.2.16-17.the-man-before-the-woman-was-formed
+  prompt: Who first received God's command about the tree of the knowledge of good
+    and evil?
+  difficulty: 2
   choices:
   - id: option-1
-    text: 'The man, before the woman was formed'
+    text: The man, before the woman was formed
   - id: option-2
-    text: 'The woman, before she met the serpent'
+    text: The woman, before she met the serpent
   - id: option-3
-    text: 'Both together after naming the animals'
+    text: Both together after naming the animals
   - id: option-4
-    text: 'Cain before his offering'
+    text: Cain before his offering
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 2:16-17'
+  scriptureReference: Genesis 2:16-22
   translation: KJV
-  explanation: 'The man, before the woman was formed.'
+  explanation: God gave the command to the man before he made the woman.
   review: 1
+  format: 0
+  wordOrder: []

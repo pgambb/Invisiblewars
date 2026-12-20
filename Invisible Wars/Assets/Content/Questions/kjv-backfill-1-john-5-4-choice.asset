@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-1-john-5-4-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-1-john-5-4-choice
-  prompt: "What does John identify as the victory that overcomes the world?"
-  difficulty: 0
+  prompt: What does 1 John say is the victory that overcomes the world?
+  difficulty: 1
   choices:
-  - id: "a"
-    text: "Our faith"
-  - id: "d"
-    text: "Our learning"
-  - id: "b"
-    text: "Our strength"
-  - id: "c"
-    text: "Our wealth"
-  correctAnswerId: "a"
-  scriptureReference: "1 John 5:4"
+  - id: a
+    text: Our faith
+  - id: d
+    text: Our learning
+  - id: b
+    text: Our strength
+  - id: c
+    text: Our wealth
+  correctAnswerId: a
+  scriptureReference: 1 John 5:4
   translation: KJV
-  explanation: "For whatsoever is born of God overcometh the world: and this is the victory that overcometh the world, even our faith."
+  explanation: 'For whatsoever is born of God overcometh the world: and this is the
+    victory that overcometh the world, even our faith.'
   review: 1
   format: 0
   wordOrder: []

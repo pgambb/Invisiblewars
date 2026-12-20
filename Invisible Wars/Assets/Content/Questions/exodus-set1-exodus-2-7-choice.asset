@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-2-7-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-2-7-choice
-  prompt: "What kind of helper did the baby's sister offer to find for Pharaoh's daughter?"
+  prompt: What kind of helper did Moses' sister offer to find for Pharaoh's daughter?
   difficulty: 1
   choices:
-  - id: "a"
-    text: "A nurse"
-  - id: "b"
-    text: "A guard"
-  - id: "c"
-    text: "A boatman"
-  - id: "d"
-    text: "A scribe"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 2:7"
+  - id: a
+    text: A nurse
+  - id: b
+    text: A guard
+  - id: c
+    text: A boatman
+  - id: d
+    text: A scribe
+  correctAnswerId: a
+  scriptureReference: Exodus 2:5-10
   translation: KJV
-  explanation: "A nurse. Then said his sister to Pharaoh's daughter, Shall I go and call to thee a nurse of the Hebrew women, that she may nurse the child for thee?"
+  explanation: A nurse. Then said his sister to Pharaoh's daughter, Shall I go and
+    call to thee a nurse of the Hebrew women, that she may nurse the child for thee?
   review: 1
   format: 0
+  wordOrder: []

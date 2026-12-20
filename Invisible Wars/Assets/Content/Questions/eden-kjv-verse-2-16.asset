@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-verse-2-16
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.verse-2-16
+  prompt: 'And the LORD God [1] the man, saying, Of every tree of the garden thou
+    [2] [3] eat:'
+  difficulty: 3
+  choices:
+  - id: commanded
+    text: commanded
+  - id: mayest
+    text: mayest
+  - id: freely
+    text: freely
+  - id: called
+    text: called
+  - id: surely
+    text: surely
+  - id: shalt
+    text: shalt
+  correctAnswerId: 
+  scriptureReference: Genesis 2:16
+  translation: KJV
+  explanation: 'And the LORD God commanded the man, saying, Of every tree of the
+    garden thou mayest freely eat:'
+  review: 1
+  format: 2
+  wordOrder:
+  - commanded
+  - mayest
+  - freely

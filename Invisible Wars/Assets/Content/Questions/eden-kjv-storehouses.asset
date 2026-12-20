@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-storehouses
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.storehouses
+  prompt: In Psalm 33, where does the LORD lay up the depth?
+  difficulty: 3
+  choices:
+  - id: in-the-valleys
+    text: In the valleys
+  - id: in-the-clouds
+    text: In the clouds
+  - id: in-fountains
+    text: In fountains
+  - id: in-storehouses
+    text: In storehouses
+  correctAnswerId: in-storehouses
+  scriptureReference: Psalms 33:6-9
+  translation: KJV
+  explanation: The psalm says the LORD gathers the sea in a heap and lays up the
+    depth in storehouses.
+  review: 1
+  format: 0
+  wordOrder: []

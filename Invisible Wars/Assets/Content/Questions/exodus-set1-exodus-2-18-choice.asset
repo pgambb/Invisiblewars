@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-2-18-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-2-18-choice
-  prompt: "By what name does this verse call the father of the daughters Moses helped at the well?"
+  prompt: In Exodus 2, what is the name of the father of the seven daughters Moses
+    helped at the well?
   difficulty: 3
   choices:
-  - id: "a"
-    text: "Reuel"
-  - id: "b"
-    text: "Hobab"
-  - id: "c"
-    text: "Amram"
-  - id: "d"
-    text: "Hur"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 2:18"
+  - id: a
+    text: Reuel
+  - id: b
+    text: Hobab
+  - id: c
+    text: Amram
+  - id: d
+    text: Hur
+  correctAnswerId: a
+  scriptureReference: Exodus 2:16-18
   translation: KJV
-  explanation: "Reuel. And when they came to Reuel their father, he said, How is it that ye are come so soon to day?"
+  explanation: Reuel. And when they came to Reuel their father, he said, How is it
+    that ye are come so soon to day?
   review: 1
   format: 0
+  wordOrder: []

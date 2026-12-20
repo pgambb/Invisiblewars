@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-mountains
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.mountains
+  prompt: Which two mountains rejoice in God's name in Psalm 89?
+  difficulty: 3
+  choices:
+  - id: tabor-and-hermon
+    text: Tabor and Hermon
+  - id: ebal-and-gerizim
+    text: Ebal and Gerizim
+  - id: sinai-and-horeb
+    text: Sinai and Horeb
+  - id: carmel-and-zion
+    text: Carmel and Zion
+  correctAnswerId: tabor-and-hermon
+  scriptureReference: Psalms 89:11-12
+  translation: KJV
+  explanation: Psalm 89 names Tabor and Hermon after speaking of the north and south.
+  review: 1
+  format: 0
+  wordOrder: []

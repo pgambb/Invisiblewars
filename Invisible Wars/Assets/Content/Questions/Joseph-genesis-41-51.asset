@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Joseph-genesis-41-51
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'joseph.genesis-41-51'
-  prompt: 'Which name recalled that God had made Joseph forget his toil?'
+  id: joseph.genesis-41-51
+  prompt: Which son did Joseph name because God had made him forget his toil?
   difficulty: 2
   choices:
-  - id: 'manasseh'
-    text: 'Manasseh'
-  - id: 'ephraim'
-    text: 'Ephraim'
-  - id: 'benjamin'
-    text: 'Benjamin'
-  - id: 'asher'
-    text: 'Asher'
-  correctAnswerId: 'manasseh'
-  scriptureReference: 'Genesis 41:51'
+  - id: manasseh
+    text: Manasseh
+  - id: ephraim
+    text: Ephraim
+  - id: benjamin
+    text: Benjamin
+  - id: asher
+    text: Asher
+  correctAnswerId: manasseh
+  scriptureReference: Genesis 41:51
   translation: KJV
-  explanation: 'Joseph named his firstborn Manasseh in memory of God''s relief.'
+  explanation: Joseph named his firstborn Manasseh in memory of God's relief.
   review: 1
+  format: 0
+  wordOrder: []

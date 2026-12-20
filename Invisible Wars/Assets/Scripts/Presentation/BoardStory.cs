@@ -188,10 +188,7 @@ namespace InvisibleWars
                     ShowCredits();
                 return;
             }
-            RestoreBoardRenderers();
-            boardPanel.SetActive(true);
-            SaveBoardStart();
-            EventSystem.current?.SetSelectedGameObject(rollButton.gameObject);
+            BeginStoryBoard();
         }
 
         private void StartWaystation()
@@ -247,31 +244,7 @@ namespace InvisibleWars
             _ => "Travel to Jacob’s camp"
         };
 
-        private void TravelToNextChapter()
-        {
-            string flashback = occupation switch
-            {
-                HeroOccupation.FutureWarrior => "BreadForTheRoad",
-                HeroOccupation.BibleScholar => "TheLongRoadToBeginnings",
-                HeroOccupation.Archaeologist => "WhatTheEarthCouldNotKeep",
-                HeroOccupation.Minister => "WhenTheShepherdMustLeave",
-                HeroOccupation.ProdigalSon => "TheOneHeCameLookingFor",
-                _ => null
-            };
-            if (chapter == BoardChapter.Genesis && flashback != null)
-            {
-                var asset = Resources.Load<TextAsset>("Story/" + flashback);
-                var pages = asset ? JsonUtility.FromJson<ChapterStory>(asset.text)?.epilogue : null;
-                if (pages != null && pages.Length > 0)
-                {
-                    breadPlaying = true;
-                    breadLine = -1;
-                    StartStory(true, pages, EnterNextChapter);
-                    return;
-                }
-            }
-            EnterNextChapter();
-        }
+        private void TravelToNextChapter() => EnterNextChapter();
 
         private void EnterNextChapter()
         {

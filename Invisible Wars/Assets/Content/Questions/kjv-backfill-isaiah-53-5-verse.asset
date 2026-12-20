@@ -13,23 +13,26 @@ MonoBehaviour:
   m_Name: kjv-backfill-isaiah-53-5-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-isaiah-53-5-verse
-  prompt: "But he was wounded for our [1], he was bruised for our iniquities: the chastisement of our peace was upon him; and with his [2] we are healed."
-  difficulty: 3
+  prompt: 'But he was wounded for our [1], he was bruised for our iniquities: the
+    chastisement of our peace was upon him; and with his [2] we are healed.'
+  difficulty: 2
   choices:
-  - id: "d2"
-    text: "bruises"
-  - id: "w2"
-    text: "stripes"
-  - id: "w1"
-    text: "transgressions"
-  - id: "d1"
-    text: "sorrows"
-  correctAnswerId: ""
-  scriptureReference: "Isaiah 53:5"
+  - id: d2
+    text: bruises
+  - id: w2
+    text: stripes
+  - id: w1
+    text: transgressions
+  - id: d1
+    text: sorrows
+  correctAnswerId: 
+  scriptureReference: Isaiah 53:5
   translation: KJV
-  explanation: "But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed."
+  explanation: 'But he was wounded for our transgressions, he was bruised for our
+    iniquities: the chastisement of our peace was upon him; and with his stripes
+    we are healed.'
   review: 1
   format: 2
   wordOrder:
-  - "w1"
-  - "w2"
+  - w1
+  - w2

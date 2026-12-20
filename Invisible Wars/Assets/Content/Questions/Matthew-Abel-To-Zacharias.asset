@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Matthew-Abel-To-Zacharias
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'matthew.23.35.abel-to-zacharias'
-  prompt: 'In Matthew, whose death does Jesus name as the later endpoint of a span beginning with Abel?'
+  id: matthew.23.35.abel-to-zacharias
+  prompt: Whose blood did Jesus mention after the blood of righteous Abel in Matthew
+    23?
   difficulty: 3
   choices:
-  - id: 'zacharias-son-of-barachias'
-    text: 'Zacharias son of Barachias'
-  - id: 'john-son-of-zacharias'
-    text: 'John son of Zacharias'
-  - id: 'james-son-of-zebedee'
-    text: 'James son of Zebedee'
-  - id: 'zacharias-father-of-john'
-    text: 'Zacharias father of John'
-  correctAnswerId: 'zacharias-son-of-barachias'
-  scriptureReference: 'Matthew 23:35'
+  - id: zacharias-son-of-barachias
+    text: Zacharias son of Barachias
+  - id: john-son-of-zacharias
+    text: John son of Zacharias
+  - id: james-son-of-zebedee
+    text: James son of Zebedee
+  - id: zacharias-father-of-john
+    text: Zacharias father of John
+  correctAnswerId: zacharias-son-of-barachias
+  scriptureReference: Matthew 23:35
   translation: KJV
-  explanation: 'Jesus pairs righteous Abel with Zacharias son of Barachias in this warning.'
+  explanation: Jesus pairs righteous Abel with Zacharias son of Barachias in this
+    warning.
   review: 1
+  format: 0
+  wordOrder: []

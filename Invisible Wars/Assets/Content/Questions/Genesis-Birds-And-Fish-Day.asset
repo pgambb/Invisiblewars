@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Genesis-Birds-And-Fish-Day
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.1.20.23.birds-and-fish-day'
-  prompt: 'On which day were water creatures and flying birds created?'
-  difficulty: 2
+  id: genesis.1.20.23.birds-and-fish-day
+  prompt: On which day were water creatures and flying birds created?
+  difficulty: 1
   choices:
-  - id: 'fifth'
-    text: 'Fifth'
-  - id: 'third'
-    text: 'Third'
-  - id: 'fourth'
-    text: 'Fourth'
-  - id: 'sixth'
-    text: 'Sixth'
-  correctAnswerId: 'fifth'
-  scriptureReference: 'Genesis 1:20-23'
+  - id: fifth
+    text: Fifth
+  - id: third
+    text: Third
+  - id: fourth
+    text: Fourth
+  - id: sixth
+    text: Sixth
+  correctAnswerId: fifth
+  scriptureReference: Genesis 1:20-23
   translation: KJV
-  explanation: 'Genesis places water creatures and birds together on the fifth day.'
+  explanation: Genesis places water creatures and birds together on the fifth day.
   review: 1
+  format: 0
+  wordOrder: []

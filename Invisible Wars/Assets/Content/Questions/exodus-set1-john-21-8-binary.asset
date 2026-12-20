@@ -13,16 +13,19 @@ MonoBehaviour:
   m_Name: exodus-set1-john-21-8-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-john-21-8-binary
-  prompt: "The disciples in the little ship dragged the net of fishes behind them."
+  prompt: After Jesus appeared by the sea of Tiberias, the disciples in the little
+    ship dragged the net of fishes.
   difficulty: 2
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "true"
-  scriptureReference: "John 21:8"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: true
+  scriptureReference: John 21:1-8
   translation: KJV
-  explanation: "And the other disciples came in a little ship; (for they were not far from land, but as it were two hundred cubits,) dragging the net with fishes."
+  explanation: And the other disciples came in a little ship; (for they were not
+    far from land, but as it were two hundred cubits,) dragging the net with fishes.
   review: 1
   format: 1
+  wordOrder: []

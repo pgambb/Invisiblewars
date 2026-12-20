@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-baptism-comparison
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.baptism-comparison'
-  prompt: 'What does First Peter link by analogy to the people saved through the water in Noah''s day?'
+  id: noah.baptism-comparison
+  prompt: What does Peter compare to the saving of Noah's family through water?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Baptism'
+    text: Baptism
   - id: distractor-1
-    text: 'The Passover meal'
+    text: The Passover meal
   - id: distractor-2
-    text: 'Temple incense'
+    text: Temple incense
   - id: distractor-3
-    text: 'The feast of trumpets'
+    text: The feast of trumpets
   correctAnswerId: correct
-  scriptureReference: '1 Peter 3:20-21'
+  scriptureReference: 1 Peter 3:20-21
   translation: KJV
-  explanation: 'Peter connects the rescue through water with baptism in the next verse.'
+  explanation: Peter connects the rescue through water with baptism in the next verse.
   review: 1
+  format: 0
+  wordOrder: []

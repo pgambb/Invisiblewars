@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-preacher
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.preacher'
-  prompt: 'How does 2 Peter describe Noah''s role?'
-  difficulty: 3
+  id: noah.preacher
+  prompt: What kind of preacher does 2 Peter call Noah?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'A preacher of righteousness'
+    text: A preacher of righteousness
   - id: distractor-1
-    text: 'A judge over Israel'
+    text: A judge over Israel
   - id: distractor-2
-    text: 'A prophet sent to Nineveh'
+    text: A prophet sent to Nineveh
   - id: distractor-3
-    text: 'A priest in Jerusalem'
+    text: A priest in Jerusalem
   correctAnswerId: correct
-  scriptureReference: '2 Peter 2:5'
+  scriptureReference: 2 Peter 2:5
   translation: KJV
-  explanation: 'Second Peter describes Noah as a preacher of righteousness.'
+  explanation: Second Peter describes Noah as a preacher of righteousness.
   review: 1
+  format: 0
+  wordOrder: []

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-verse-3-17
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.verse-3-17
+  prompt: cursed is the ground for thy [1]; in [2] shalt thou eat of it all the [3]
+    of thy [4];
+  difficulty: 3
+  choices:
+  - id: life
+    text: life
+  - id: sorrow
+    text: sorrow
+  - id: years
+    text: years
+  - id: sin
+    text: sin
+  - id: labour
+    text: labour
+  - id: sake
+    text: sake
+  - id: days
+    text: days
+  correctAnswerId: 
+  scriptureReference: Genesis 3:17
+  translation: KJV
+  explanation: cursed is the ground for thy sake; in sorrow shalt thou eat of it
+    all the days of thy life;
+  review: 1
+  format: 2
+  wordOrder:
+  - sake
+  - sorrow
+  - days
+  - life

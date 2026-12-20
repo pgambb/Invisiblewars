@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-abram-hebron
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.abram-hebron'
-  prompt: 'Where did Abram build an altar after moving his tent following his separation from Lot?'
+  id: abraham.abram-hebron
+  prompt: Where did Abram build an altar after he and Lot parted?
   difficulty: 2
   choices:
   - id: correct
-    text: 'At the plain of Mamre in Hebron'
+    text: At the plain of Mamre in Hebron
   - id: distractor-1
-    text: 'At the gate of Sodom'
+    text: At the gate of Sodom
   - id: distractor-2
-    text: 'At the plain of Jordan near Zoar'
+    text: At the plain of Jordan near Zoar
   - id: distractor-3
-    text: 'At Shinar near Babel'
+    text: At Shinar near Babel
   - id: distractor-4
-    text: 'At the valley of Shaveh'
+    text: At the valley of Shaveh
   - id: distractor-5
-    text: 'At the well of Beersheba'
+    text: At the well of Beersheba
   correctAnswerId: correct
-  scriptureReference: 'Genesis 13:18'
+  scriptureReference: Genesis 13:18
   translation: KJV
-  explanation: 'Abram lived at the plain of Mamre in Hebron and built an altar there.'
+  explanation: Abram lived at the plain of Mamre in Hebron and built an altar there.
   review: 1
+  format: 0
+  wordOrder: []

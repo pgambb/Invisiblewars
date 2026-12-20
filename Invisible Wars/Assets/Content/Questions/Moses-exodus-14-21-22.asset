@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: Moses-exodus-14-21-22
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-14-21-22
-  prompt: 'What kind of wind drove back the sea?'
-  difficulty: 1
+  prompt: What kind of wind did the LORD use to drive back the Red Sea?
+  difficulty: 2
   choices:
   - id: answer0
-    text: 'An east wind'
+    text: An east wind
   - id: answer1
-    text: 'A west wind'
+    text: A west wind
   - id: answer2
-    text: 'A south wind'
+    text: A south wind
   - id: answer3
-    text: 'A north wind'
+    text: A north wind
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 14:21-22'
+  scriptureReference: Exodus 14:21-22
   translation: KJV
-  explanation: 'An east wind is the answer given in Exodus 14:21-22.'
+  explanation: The LORD drove the sea back with a strong east wind all night.
   review: 1
+  format: 0
+  wordOrder: []

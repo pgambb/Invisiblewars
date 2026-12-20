@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-wise-men-gifts
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'matthew.2.11.wise-men-gifts'
-  prompt: 'Which gift accompanied gold and frankincense when the wise men visited Jesus?'
-  difficulty: 2
+  id: matthew.2.11.wise-men-gifts
+  prompt: What did the wise men give Jesus besides gold and frankincense?
+  difficulty: 0
   choices:
-  - id: 'myrrh'
-    text: 'Myrrh'
-  - id: 'silver'
-    text: 'Silver'
-  - id: 'spikenard'
-    text: 'Spikenard'
-  - id: 'cinnamon'
-    text: 'Cinnamon'
-  correctAnswerId: 'myrrh'
-  scriptureReference: 'Matthew 2:11'
+  - id: myrrh
+    text: Myrrh
+  - id: silver
+    text: Silver
+  - id: spikenard
+    text: Spikenard
+  - id: cinnamon
+    text: Cinnamon
+  correctAnswerId: myrrh
+  scriptureReference: Matthew 2:11
   translation: KJV
-  explanation: 'They offered gold, frankincense, and myrrh.'
+  explanation: They offered gold, frankincense, and myrrh.
   review: 1
+  format: 0
+  wordOrder: []

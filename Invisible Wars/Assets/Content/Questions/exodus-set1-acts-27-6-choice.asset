@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-acts-27-6-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-acts-27-6-choice
-  prompt: "At Myra, the centurion found a ship from which city sailing for Italy?"
+  prompt: Where was the ship from that the centurion found at Myra for the voyage
+    to Italy?
   difficulty: 3
   choices:
-  - id: "a"
-    text: "Alexandria"
-  - id: "b"
-    text: "Sidon"
-  - id: "c"
-    text: "Athens"
-  - id: "d"
-    text: "Caesarea"
-  correctAnswerId: "a"
-  scriptureReference: "Acts 27:6"
+  - id: a
+    text: Alexandria
+  - id: b
+    text: Sidon
+  - id: c
+    text: Athens
+  - id: d
+    text: Caesarea
+  correctAnswerId: a
+  scriptureReference: Acts 27:5-6
   translation: KJV
-  explanation: "Alexandria. And there the centurion found a ship of Alexandria sailing into Italy; and he put us therein."
+  explanation: Alexandria. And there the centurion found a ship of Alexandria sailing
+    into Italy; and he put us therein.
   review: 1
   format: 0
+  wordOrder: []

@@ -13,19 +13,24 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-20-8
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.05
-  prompt: "What did God tell Moses to do to the rock in front of the assembly?"
-  difficulty: 0
+  prompt: At Meribah in Numbers 20, what did God tell Moses to do to the rock?
+  difficulty: 1
   choices:
   - id: option-0
-    text: "Roll it aside"
+    text: Roll it aside
   - id: option-1
-    text: "Speak to it"
+    text: Speak to it
   - id: option-2
-    text: "Anoint it"
+    text: Anoint it
   - id: option-3
-    text: "Build an altar on it"
+    text: Build an altar on it
   correctAnswerId: option-1
-  scriptureReference: "Numbers 20:8"
+  scriptureReference: Numbers 20:8-13
   translation: KJV
-  explanation: "Take the rod, and gather thou the assembly together, thou, and Aaron thy brother, and speak ye unto the rock before their eyes; and it shall give forth his water, and thou shalt bring forth to them water out of the rock: so thou shalt give the congregation and their beasts drink."
+  explanation: 'Take the rod, and gather thou the assembly together, thou, and Aaron
+    thy brother, and speak ye unto the rock before their eyes; and it shall give
+    forth his water, and thou shalt bring forth to them water out of the rock: so
+    thou shalt give the congregation and their beasts drink.'
   review: 1
+  format: 0
+  wordOrder: []

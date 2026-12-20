@@ -33,6 +33,7 @@ namespace InvisibleWars
         private const float PouchRowHeight = 46;
         private string PouchLabel => $"Items {treasures.ItemCount}/{treasures.ItemCapacity}  ·  Treasures {treasures.TreasureCount}/{treasures.TreasureCapacity}";
 
+        private Button equipmentTab, statsTab;
         private void CreatePouch(Transform screen)
         {
             var overlay = AddPanel("Pouch backdrop", screen, Vector2.zero, Vector2.one);
@@ -40,9 +41,12 @@ namespace InvisibleWars
             pouchPanel = overlay.gameObject;
             pouchWindow = AddPanel("Pouch", overlay, Vector2.zero, Vector2.one);
             RpgUi.Frame(pouchWindow, RpgUi.Gold);
-            DockText("Pouch", pouchWindow,.025f,.85f,.21f,.98f,27,RpgUi.Ivory).text = "Pouch";
-            pouchHeading = DockText("Capacity",pouchWindow,.22f,.85f,.62f,.98f,16,RpgUi.Gold);
-            pouchContext = DockText("Context",pouchWindow,.63f,.85f,.86f,.98f,15,RpgUi.Ivory);
+            statsTab = AddButton("Character",pouchWindow,.018f,.18f,()=>InspectItemsTab(0),.865f,.973f);
+            var activeTab = AddButton("Pouch",pouchWindow,.19f,.295f,()=>ShowPouch(),.865f,.973f);
+            RpgUi.StyleButton(activeTab, primary:true);
+            equipmentTab = AddButton("Equipment",pouchWindow,.305f,.48f,()=>InspectItemsTab(2),.865f,.973f);
+            pouchHeading = DockText("Capacity",pouchWindow,.49f,.85f,.69f,.98f,16,RpgUi.Gold);
+            pouchContext = DockText("Context",pouchWindow,.695f,.85f,.87f,.98f,15,RpgUi.Ivory);
             pouchBackButton = AddButton("Close",pouchWindow,.875f,.98f,()=> { if (!PouchCovered) ClosePouch(); },.87f,.965f);
             var list = AddPanel("Items",pouchWindow,new Vector2(.018f,.16f),new Vector2(.55f,.835f));
             list.gameObject.AddComponent<RectMask2D>();
@@ -143,6 +147,8 @@ namespace InvisibleWars
         {
             if (treasures.Count(item) <= 0) return "No copies remaining.";
             if (item == Treasure.Fieldstone) return "Choose Improvised Weapon in an encounter to throw this stone.";
+            if (battle != null && !battle.CanSpendItemAction(item) && PouchContext(item) != "Map")
+                return "Use before choosing an attack. This spends your attack.";
             bool usable = battle != null ? battle.CanUseTreasure(item,run) || CanUseBattleCure(item) :
                 CanUseBoardTreasure(item) || item == Treasure.HealingScroll && CanUseHealingScroll() ||
                 item == Treasure.CakeAndWater && CanUseCake() ||
@@ -237,7 +243,7 @@ namespace InvisibleWars
             inspectedItem = item;
             string kind = TreasureInventory.IsTreasure(item) ? "Treasure" : "Item";
             string storage = TreasureInventory.StartingCharges(item) > 1 ? "Charges" :
-                item == Treasure.Fieldstone ? "Fieldstones (max 3)" : treasures.InBackpack(item) ? "In backpack" : "In pouch";
+                item == Treasure.Fieldstone ? "Fieldstones (max 5)" : treasures.InBackpack(item) ? "In backpack" : "In pouch";
             pouchItemName.text = TreasureInventory.Name(item);
             pouchIcon.texture = pouchRows[(int)item].GetComponentInChildren<RawImage>().texture;
             pouchIcon.enabled = true;
@@ -245,6 +251,8 @@ namespace InvisibleWars
             if (occupation == HeroOccupation.Minister && conversions.ContainsKey(item))
                 pouchDetails.text += "\nMake Holy Water · " + (battle == null ? "4 Faith and one board round" : "8 Faith") +
                     ". " + OilConversionBlock(item);
+            if (battle?.Tabletop == true && PouchContext(item) != "Map" && UseBlocked(item) == "")
+                pouchDetails.text += battle.CostsAttack(item) ? "Uses attack. Defend next." : "Free question aid.";
             string connection = PouchScripture(item);
             if (connection.Length > 0) pouchDetails.text += "\n<color=#DBC195>" + connection + "</color>";
             if (changed) { detailScroll.StopMovement(); pouchDetails.rectTransform.anchoredPosition = Vector2.zero; }
@@ -295,7 +303,7 @@ namespace InvisibleWars
                 rect.sizeDelta=new Vector2(0,PouchRowHeight-3);
                 rect.anchoredPosition=new Vector2(0,-slot*PouchRowHeight);
                 row.GetComponentInChildren<TMP_Text>().text=TreasureInventory.Name(item)+(treasures.InBackpack(item)?"  [Pack]":"");
-                rect.Find("Quantity").GetComponent<TMP_Text>().text="×"+treasures.Count(item);
+                rect.Find("Quantity").GetComponent<TMP_Text>().text=TreasureInventory.Quantity(item,treasures.Count(item));
                 var use=treasureButtons[i];
                 if (conversions.TryGetValue(item,out var convert))
                 {
@@ -340,8 +348,15 @@ namespace InvisibleWars
                     selectOnUp=up,selectOnDown=down,selectOnLeft=left,selectOnRight=right};
             }
             int last = ownedItems.Length - 1;
-            Link(pouchBackButton, end, last >= 0 ? Row(0) : end, end, end);
-            if (last < 0) { Link(end,pouchBackButton,pouchBackButton,pouchBackButton,pouchBackButton); return; }
+            statsTab.interactable = equipmentTab.interactable = !arranging;
+            Link(statsTab, end, last >= 0 ? Row(0) : pouchBackButton, pouchBackButton, equipmentTab);
+            Link(equipmentTab, end, last >= 0 ? Row(0) : pouchBackButton, statsTab, pouchBackButton);
+            Link(pouchBackButton, end, last >= 0 ? Row(0) : end, arranging ? end : equipmentTab, end);
+            if (last < 0)
+            {
+                if (end != pouchBackButton) Link(end,pouchBackButton,pouchBackButton,pouchBackButton,pouchBackButton);
+                return;
+            }
             for (int i=0;i<=last;i++)
             {
                 Button up = i==0 ? pouchBackButton : Row(i-1);
@@ -370,6 +385,7 @@ namespace InvisibleWars
             if (battle == null ? moving || !run.CanRoll : battle.ItemsDisabled || battle.FaithSkillsDisabled ||
                 battle.IsAngelTrial || battle.Journey != TriviaBattle.JourneyQuiz.None || trivia != null ||
                 battle.Turn is not (BattleTurn.ChooseAction or BattleTurn.AttackQuestion)) return "Unavailable this turn.";
+            if (battle != null && !battle.CanSpendItemAction(item)) return "Requires your attack.";
             if (item == activeBoonItem) return "This ingredient is sustaining a board effect.";
             if ((battle?.Faith ?? warriorFaith) < (battle == null ? 4 : 8)) return "Insufficient Faith.";
             return treasures.CanMakeOil(item) ? null : "A free normal item slot or an existing Holy Oil stack is required.";
@@ -383,6 +399,8 @@ namespace InvisibleWars
             if (battle != null)
             {
                 battle.SpendTreasureFaith(8);
+                battle.FinishItemAction(item,run);
+                if (battle.CostsAttack(item)) { ClosePouch(); return; }
                 UpdateBattleVitals();
                 RefreshUsedPouch("Made one Holy Oil. Select Use to bless your attacks.");
                 return;

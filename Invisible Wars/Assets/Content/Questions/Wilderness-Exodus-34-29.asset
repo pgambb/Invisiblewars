@@ -13,19 +13,24 @@ MonoBehaviour:
   m_Name: Wilderness-Exodus-34-29
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.27
-  prompt: "What change in his appearance did Moses initially fail to notice when he descended with the tablets?"
+  prompt: What did Moses fail to notice about his face when he came down from Sinai
+    with the tablets?
   difficulty: 2
   choices:
   - id: option-0
-    text: "His hair had turned white"
+    text: His hair had turned white
   - id: option-1
-    text: "His robe had turned blue"
+    text: His robe had turned blue
   - id: option-2
-    text: "His face shone"
+    text: His face shone
   - id: option-3
-    text: "His hands were stained"
+    text: His hands were stained
   correctAnswerId: option-2
-  scriptureReference: "Exodus 34:29"
+  scriptureReference: Exodus 34:29
   translation: KJV
-  explanation: "And it came to pass, when Moses came down from mount Sinai with the two tables of testimony in Moses\u2019 hand, when he came down from the mount, that Moses wist not that the skin of his face shone while he talked with him."
+  explanation: "And it came to pass, when Moses came down from mount Sinai with the
+    two tables of testimony in Moses\u2019 hand, when he came down from the mount,
+    that Moses wist not that the skin of his face shone while he talked with him."
   review: 1
+  format: 0
+  wordOrder: []

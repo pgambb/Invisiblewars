@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-flood-covered
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.flood-covered'
-  prompt: 'What does Genesis say the floodwaters covered when they rose exceedingly high?'
+  id: noah.flood-covered
+  prompt: What did the floodwaters cover when they rose high above the earth?
   difficulty: 1
   choices:
   - id: correct
-    text: 'All the high hills'
+    text: All the high hills
   - id: distractor-1
-    text: 'Only the cultivated fields'
+    text: Only the cultivated fields
   - id: distractor-2
-    text: 'Only the roads and valleys'
+    text: Only the roads and valleys
   - id: distractor-3
-    text: 'Only the ground around the ark'
+    text: Only the ground around the ark
   correctAnswerId: correct
-  scriptureReference: 'Genesis 7:19'
+  scriptureReference: Genesis 7:19
   translation: KJV
-  explanation: 'The account says that even the high hills were covered.'
+  explanation: The account says that even the high hills were covered.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-2-21-closed-up-the-flesh
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.2.21.closed-up-the-flesh'
-  prompt: 'After taking a rib, what did God do at the place from which it came?'
-  difficulty: 3
+  id: eden.2.21.closed-up-the-flesh
+  prompt: What did the LORD God do where he had taken Adam's rib?
+  difficulty: 2
   choices:
   - id: option-1
-    text: 'Closed up the flesh'
+    text: Closed up the flesh
   - id: option-2
-    text: 'Covered it with leaves'
+    text: Covered it with leaves
   - id: option-3
-    text: 'Marked it with oil'
+    text: Marked it with oil
   - id: option-4
-    text: 'Washed it in the river'
+    text: Washed it in the river
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 2:21'
+  scriptureReference: Genesis 2:21
   translation: KJV
-  explanation: 'Closed up the flesh.'
+  explanation: Closed up the flesh.
   review: 1
+  format: 0
+  wordOrder: []

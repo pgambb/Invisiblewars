@@ -90,9 +90,10 @@ namespace InvisibleWars
 
             int untouched = run.Encounters.All.Count(enemy => enemy.Untouched);
             var boss = campaignLoot.RollVictory(0, true, Random.Range(0, 100));
+            string bonus = "";
             if (boss.Found)
                 AddClearOffer(CampaignLoot.Draw(LootSource.Enemy, Random.Range(0, 100), Random.Range(0, 100)));
-            clearSummary = $"Board cleared | {untouched} foes avoided ? +4 silver";
+            clearSummary = $"Board cleared | {untouched} foes avoided | +4 silver {bonus}";
             clearItems = TreasureInventory.Pool.Where(item => clearAvailable[(int)item] > 0).ToArray();
             foreach (var item in clearItems.OrderByDescending(item => treasures.Count(item) > 0))
                 clearKeeping.TryRestoreStack(item, clearAvailable[(int)item], treasures.Count(item) > 0 ? treasures.InBackpack(item) : (bool?)null);
@@ -105,6 +106,7 @@ namespace InvisibleWars
 
             void AddClearOffer(Treasure item)
             {
+                if (ConvertDuplicate(item, out bonus)) return;
                 clearOffers[(int)item]++;
                 clearAvailable[(int)item] = Math.Min(TreasureInventory.StackLimit(item), clearAvailable[(int)item] + TreasureInventory.StartingCharges(item));
             }

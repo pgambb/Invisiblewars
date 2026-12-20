@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-13-16
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.28
-  prompt: "What name did Moses give Hoshea son of Nun?"
+  prompt: What name did Moses give Oshea the son of Nun?
   difficulty: 2
   choices:
   - id: option-0
-    text: "Joshua"
+    text: Jehoshua
   - id: option-1
-    text: "Jethro"
+    text: Jethro
   - id: option-2
-    text: "Othniel"
+    text: Othniel
   - id: option-3
-    text: "Hur"
+    text: Hur
   correctAnswerId: option-0
-  scriptureReference: "Numbers 13:16"
+  scriptureReference: Numbers 13:16
   translation: KJV
-  explanation: "These are the names of the men which Moses sent to spy out the land. And Moses called Oshea the son of Nun Jehoshua."
+  explanation: The KJV says that Moses called Oshea the son of Nun Jehoshua.
   review: 1
+  format: 0
+  wordOrder: []

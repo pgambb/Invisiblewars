@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-3-24-east
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.3.24.east'
-  prompt: 'On which side of Eden were the cherubim stationed?'
-  difficulty: 3
+  id: eden.3.24.east
+  prompt: On which side of Eden did God place the cherubim?
+  difficulty: 2
   choices:
   - id: option-1
-    text: 'East'
+    text: East
   - id: option-2
-    text: 'North'
+    text: North
   - id: option-3
-    text: 'West'
+    text: West
   - id: option-4
-    text: 'South'
+    text: South
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 3:24'
+  scriptureReference: Genesis 3:24
   translation: KJV
-  explanation: 'East.'
+  explanation: East.
   review: 1
+  format: 0
+  wordOrder: []

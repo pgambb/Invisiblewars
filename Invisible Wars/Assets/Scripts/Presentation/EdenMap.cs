@@ -35,21 +35,21 @@ namespace InvisibleWars
         }
 
 
-        private void PromptEdenInn()
+        private void OfferSanctuaryRest()
         {
             if (run.InnWaitMinutes > 0)
             {
                 PassEdenStop(InnWaitMessage);
                 return;
             }
-            bool wounded = warriorHealth < HeroMaxHealth;
+            bool wounded = CanBenefitFromRest;
             bool offerQuiz = wounded && HasInnQuestions();
             if (wounded && !offerQuiz && treasures.Count(Treasure.FishCoin) == 0)
             {
                 PassEdenStop("No unused inn questions remain. You keep your silver.");
                 return;
             }
-            string offer = offerQuiz ? "Answer four questions to recover up to 4 HP."
+            string offer = offerQuiz ? "Each of four correct answers restores 25% of maximum HP and Faith."
                 : wounded ? "No full quiz remains. Use a Fish Coin inside to recover, or leave for a refund."
                 : "Your HP is full. This is a time-only stay.";
             boardPanel.SetActive(false);
@@ -160,7 +160,7 @@ namespace InvisibleWars
         private void RefreshEdenPlanText()
         {
             message.text = $"Route: {edenPlan.Count} of {run.RemainingSteps} moves. " +
-                (edenPlan.Count == 0 ? "Click a connected hex." : "Press Proceed to walk.");
+                (edenPlan.Count == 0 ? "Click a connected hex." : "Proceed to walk, or End Turn to walk and finish.");
             RefreshEdenPlanButtons();
         }
 
@@ -179,10 +179,13 @@ namespace InvisibleWars
             if (!show) boardPath?.ShowEdenPlan(false, run.Position, edenPlan, false);
         }
 
-        private void ProceedEdenRoute()
+        private void ProceedEdenRoute() => CommitEdenRoute(false);
+
+        private void CommitEdenRoute(bool endTurn)
         {
             if (!PlanningTravel || edenPlan.Count == 0) return;
             var committed = edenPlan.ToArray();
+            if (endTurn) run.EndTurnAfterRoute(committed.Length);
             edenPlan.Clear();
             StartCoroutine(Walk("", committed));
         }
@@ -197,7 +200,11 @@ namespace InvisibleWars
         private void EndEdenTurn()
         {
             if (!PlanningTravel) return;
-            edenPlan.Clear();
+            if (edenPlan.Count > 0)
+            {
+                CommitEdenRoute(true);
+                return;
+            }
             run.FinishMovement();
             mosesArmed = hornMoving = jawboneArmed = false;
             if (chapter == BoardChapter.Moses && run.VolleyHexes.Contains(run.Position))

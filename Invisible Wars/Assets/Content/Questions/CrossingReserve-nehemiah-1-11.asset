@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-nehemiah-1-11
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-nehemiah-1-11
-  prompt: 'What position did Nehemiah hold for the king?'
+  prompt: What position did Nehemiah hold for the king?
   difficulty: 1
   choices:
   - id: answer0
-    text: 'Cupbearer'
+    text: Cupbearer
   - id: answer1
-    text: 'Scribe'
+    text: Scribe
   - id: answer2
-    text: 'Armourbearer'
+    text: Armourbearer
   - id: answer3
-    text: 'Doorkeeper'
+    text: Doorkeeper
   correctAnswerId: answer0
-  scriptureReference: 'Nehemiah 1:11'
+  scriptureReference: Nehemiah 1:11
   translation: KJV
-  explanation: 'Cupbearer is the answer given in Nehemiah 1:11.'
+  explanation: Nehemiah served as the king's cupbearer.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-bethel-name
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.28.18.19.bethel-name'
-  prompt: 'What was the former name of the city Jacob called Bethel?'
-  difficulty: 3
+  id: genesis.28.18.19.bethel-name
+  prompt: What was the former name of the city Jacob called Bethel?
+  difficulty: 2
   choices:
-  - id: 'luz'
-    text: 'Luz'
-  - id: 'ai'
-    text: 'Ai'
-  - id: 'shiloh'
-    text: 'Shiloh'
-  - id: 'hebron'
-    text: 'Hebron'
-  correctAnswerId: 'luz'
-  scriptureReference: 'Genesis 28:18-19'
+  - id: luz
+    text: Luz
+  - id: ai
+    text: Ai
+  - id: shiloh
+    text: Shiloh
+  - id: hebron
+    text: Hebron
+  correctAnswerId: luz
+  scriptureReference: Genesis 28:18-19
   translation: KJV
-  explanation: 'Genesis says the city was previously called Luz.'
+  explanation: Genesis says the city was previously called Luz.
   review: 1
+  format: 0
+  wordOrder: []

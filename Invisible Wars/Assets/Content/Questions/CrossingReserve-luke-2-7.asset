@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-luke-2-7
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-luke-2-7
-  prompt: 'Where did Mary lay her newborn son?'
-  difficulty: 1
+  prompt: Where did Mary lay her newborn son?
+  difficulty: 0
   choices:
   - id: answer0
-    text: 'In a manger'
+    text: In a manger
   - id: answer1
-    text: 'In a basket'
+    text: In a basket
   - id: answer2
-    text: 'In a boat'
+    text: In a boat
   - id: answer3
-    text: 'On a bench'
+    text: On a bench
   correctAnswerId: answer0
-  scriptureReference: 'Luke 2:7'
+  scriptureReference: Luke 2:7
   translation: KJV
-  explanation: 'In a manger is the answer given in Luke 2:7.'
+  explanation: Mary laid her son in a manger because there was no room in the inn.
   review: 1
+  format: 0
+  wordOrder: []

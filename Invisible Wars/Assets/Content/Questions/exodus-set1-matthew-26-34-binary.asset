@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: exodus-set1-matthew-26-34-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-matthew-26-34-binary
-  prompt: "Jesus told Peter he would deny him twice before the cock crowed."
+  prompt: Jesus told Peter he would deny him twice before the cock crowed.
   difficulty: 1
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Matthew 26:34"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Matthew 26:34
   translation: KJV
-  explanation: "Jesus said unto him, Verily I say unto thee, That this night, before the cock crow, thou shalt deny me thrice."
+  explanation: Jesus told Peter he would deny him three times before the cock crowed.
   review: 1
   format: 1
+  wordOrder: []

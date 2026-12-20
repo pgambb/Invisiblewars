@@ -13,26 +13,26 @@ MonoBehaviour:
   m_Name: exodus-set1-1-peter-5-7-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-1-peter-5-7-verse
-  prompt: "Casting all your [1] upon him; for he [2] for [3]."
-  difficulty: 3
+  prompt: Casting all your [1] upon him; for he [2] for [3].
+  difficulty: 1
   choices:
-  - id: "care"
-    text: "care"
-  - id: "careth"
-    text: "careth"
-  - id: "you"
-    text: "you"
-  - id: "laying"
-    text: "laying"
-  - id: "burden"
-    text: "burden"
-  correctAnswerId: ""
-  scriptureReference: "1 Peter 5:7"
+  - id: care
+    text: care
+  - id: careth
+    text: careth
+  - id: you
+    text: you
+  - id: laying
+    text: laying
+  - id: burden
+    text: burden
+  correctAnswerId: 
+  scriptureReference: 1 Peter 5:7
   translation: KJV
-  explanation: "Casting all your care upon him; for he careth for you."
+  explanation: Casting all your care upon him; for he careth for you.
   review: 1
   format: 2
   wordOrder:
-  - "care"
-  - "careth"
-  - "you"
+  - care
+  - careth
+  - you

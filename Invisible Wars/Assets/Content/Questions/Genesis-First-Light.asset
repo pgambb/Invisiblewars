@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Genesis-First-Light
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.1.3.5.first-light'
-  prompt: 'What did God first call into being by speaking in the creation account?'
+  id: genesis.1.3.5.first-light
+  prompt: What did God first command to appear in Genesis 1?
   difficulty: 0
   choices:
-  - id: 'light'
-    text: 'Light'
-  - id: 'dry-land'
-    text: 'Dry land'
-  - id: 'the-stars'
-    text: 'The stars'
-  - id: 'fruit-trees'
-    text: 'Fruit trees'
-  correctAnswerId: 'light'
-  scriptureReference: 'Genesis 1:3-5'
+  - id: light
+    text: Light
+  - id: dry-land
+    text: Dry land
+  - id: the-stars
+    text: The stars
+  - id: fruit-trees
+    text: Fruit trees
+  correctAnswerId: light
+  scriptureReference: Genesis 1:3-5
   translation: KJV
-  explanation: 'God called for light, then separated it from darkness.'
+  explanation: God called for light, then separated it from darkness.
   review: 1
+  format: 0
+  wordOrder: []

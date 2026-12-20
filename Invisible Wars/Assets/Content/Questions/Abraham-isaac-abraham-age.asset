@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-isaac-abraham-age
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.isaac-abraham-age'
-  prompt: 'How old was Abraham when Isaac was born to him?'
-  difficulty: 2
+  id: abraham.isaac-abraham-age
+  prompt: How old was Abraham when Isaac was born?
+  difficulty: 1
   choices:
   - id: correct
-    text: '100'
+    text: 100
   - id: distractor-1
-    text: '75'
+    text: 75
   - id: distractor-2
-    text: '90'
+    text: 90
   - id: distractor-3
-    text: '95'
+    text: 95
   - id: distractor-4
-    text: '105'
+    text: 105
   - id: distractor-5
-    text: '120'
+    text: 120
   correctAnswerId: correct
-  scriptureReference: 'Genesis 21:5'
+  scriptureReference: Genesis 21:5
   translation: KJV
-  explanation: 'Genesis says Abraham was 100 at Isaac''s birth.'
+  explanation: Genesis says Abraham was 100 at Isaac's birth.
   review: 1
+  format: 0
+  wordOrder: []

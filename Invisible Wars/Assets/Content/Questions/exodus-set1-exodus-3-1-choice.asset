@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-3-1-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-3-1-choice
-  prompt: "Whose flock was Moses keeping when he came to Horeb?"
-  difficulty: 3
+  prompt: Whose flock was Moses keeping when he came to Horeb?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Jethro's"
-  - id: "b"
-    text: "Laban's"
-  - id: "c"
-    text: "Aaron's"
-  - id: "d"
-    text: "Reuben's"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 3:1"
+  - id: a
+    text: Jethro's
+  - id: b
+    text: Laban's
+  - id: c
+    text: Aaron's
+  - id: d
+    text: Reuben's
+  correctAnswerId: a
+  scriptureReference: Exodus 3:1
   translation: KJV
-  explanation: "Jethro's. Now Moses kept the flock of Jethro his father in law, the priest of Midian: and he led the flock to the backside of the desert, and came to the mountain of God, even to Horeb."
+  explanation: 'Jethro''s. Now Moses kept the flock of Jethro his father in law,
+    the priest of Midian: and he led the flock to the backside of the desert, and
+    came to the mountain of God, even to Horeb.'
   review: 1
   format: 0
+  wordOrder: []

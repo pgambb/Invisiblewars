@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: Moses-exodus-2-3
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-2-3
-  prompt: 'Where did Moses'' mother place his little ark?'
+  prompt: Where did Moses' mother place his little ark?
   difficulty: 0
   choices:
   - id: answer0
-    text: 'Among the flags by the river'
+    text: Among the flags by the river
   - id: answer1
-    text: 'In a cave'
+    text: In a cave
   - id: answer2
-    text: 'Under an oak'
+    text: Under an oak
   - id: answer3
-    text: 'Inside a storehouse'
+    text: Inside a storehouse
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 2:3'
+  scriptureReference: Exodus 2:3
   translation: KJV
-  explanation: 'Among the flags by the river is the answer given in Exodus 2:3.'
+  explanation: His mother laid the little ark among the flags by the river's brink.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-2-19-to-see-what-he-would-call-them
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.2.19.to-see-what-he-would-call-them'
-  prompt: 'Why were the living creatures brought before Adam in the naming scene?'
-  difficulty: 3
+  id: eden.2.19.to-see-what-he-would-call-them
+  prompt: Why did God bring the beasts and birds to Adam?
+  difficulty: 1
   choices:
   - id: option-1
-    text: 'To see what he would call them'
+    text: To see what he would call them
   - id: option-2
-    text: 'To choose two of every kind'
+    text: To choose two of every kind
   - id: option-3
-    text: 'To assign each a river'
+    text: To assign each a river
   - id: option-4
-    text: 'To offer the first sacrifice'
+    text: To offer the first sacrifice
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 2:19'
+  scriptureReference: Genesis 2:19
   translation: KJV
-  explanation: 'To see what he would call them.'
+  explanation: To see what he would call them.
   review: 1
+  format: 0
+  wordOrder: []

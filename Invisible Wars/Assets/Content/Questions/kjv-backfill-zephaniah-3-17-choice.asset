@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-zephaniah-3-17-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-zephaniah-3-17-choice
-  prompt: "How does Zephaniah describe the LORD rejoicing over his people at the end of the verse?"
+  prompt: How does Zephaniah say the LORD will rejoice over his people?
   difficulty: 2
   choices:
-  - id: "c"
-    text: "With dancing"
-  - id: "b"
-    text: "With a trumpet blast"
-  - id: "a"
-    text: "With singing"
-  - id: "d"
-    text: "With a shout from the gate"
-  correctAnswerId: "a"
-  scriptureReference: "Zephaniah 3:17"
+  - id: c
+    text: With dancing
+  - id: b
+    text: With a trumpet blast
+  - id: a
+    text: With singing
+  - id: d
+    text: With a shout from the gate
+  correctAnswerId: a
+  scriptureReference: Zephaniah 3:17
   translation: KJV
-  explanation: "The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing."
+  explanation: The LORD thy God in the midst of thee is mighty; he will save, he
+    will rejoice over thee with joy; he will rest in his love, he will joy over thee
+    with singing.
   review: 1
   format: 0
   wordOrder: []

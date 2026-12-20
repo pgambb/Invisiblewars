@@ -12,24 +12,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-abram-country-promise
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.abram-country-promise'
-  prompt: 'What did God say would happen through Abram to all families of the earth?'
-  difficulty: 3
+  id: abraham.abram-country-promise
+  prompt: What did God say would happen to all families of the earth through Abram?
+  difficulty: 1
   choices:
   - id: correct
-    text: 'They would be blessed'
+    text: They would be blessed
   - id: distractor-1
-    text: 'They would settle in Egypt'
+    text: They would settle in Egypt
   - id: distractor-2
-    text: 'They would speak one language'
+    text: They would speak one language
   - id: distractor-3
-    text: 'They would all inherit his flocks'
+    text: They would all inherit his flocks
   - id: distractor-4
-    text: 'They would become kings in Canaan'
+    text: They would become kings in Canaan
   - id: distractor-5
-    text: 'They would each build a tower'
+    text: They would each build a tower
   correctAnswerId: correct
-  scriptureReference: 'Genesis 12:1-3'
+  scriptureReference: Genesis 12:1-3
   translation: KJV
-  explanation: 'The calling connects Abram with blessing for all the families of the earth.'
+  explanation: The calling connects Abram with blessing for all the families of the
+    earth.
   review: 1
+  format: 0
+  wordOrder: []

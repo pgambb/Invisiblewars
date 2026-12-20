@@ -43,8 +43,8 @@ namespace InvisibleWars
 
         public static string Description(AdvancedSkill skill) => skill switch
         {
-            AdvancedSkill.PressTheAttack => "After calling, spend 1 additional Faith for +1 ally damage on a hit.",
-            AdvancedSkill.HoldTheLine => "After calling, spend 1 additional Faith for +1 shield on a miss.",
+            AdvancedSkill.PressTheAttack => "When Call for Aid offers a follow-up strike, spend 2 Faith total to call the ally with +1 damage. Pick first for Disrupting Blow at level 5 and Breaking Strike at 8. Redirect follows at 10.",
+            AdvancedSkill.HoldTheLine => "When Call for Aid offers rescue after a partial Block or failed Dodge, spend 2 Faith total for +1 shield. Pick first for Redirect at level 5. Attack powers follow at 10.",
             AdvancedSkill.Riposte => "A shield block can store up to 2 damage for the next correct answer.",
             AdvancedSkill.DrivingStrike => "Commit to Hard or Very Hard. A hit can add 3 damage. A miss adds 1 incoming damage.",
             AdvancedSkill.ScanWeakness => "Watch for a gold Ready button before choosing difficulty. Activate once per fight for bonus damage on hits. The Scholar pays once for four actions. Scanned hits deal 1.5x total damage, rounded up.",

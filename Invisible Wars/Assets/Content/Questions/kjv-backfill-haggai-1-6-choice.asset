@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-haggai-1-6-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-haggai-1-6-choice
-  prompt: "Haggai compared the people’s wages to money put into what?"
+  prompt: According to Haggai, where does a man put his wages when his labour brings
+    little reward?
   difficulty: 2
   choices:
-  - id: "d"
-    text: "A borrowed purse"
-  - id: "a"
-    text: "A bag with holes"
-  - id: "b"
-    text: "A sealed jar"
-  - id: "c"
-    text: "A locked chest"
-  correctAnswerId: "a"
-  scriptureReference: "Haggai 1:6"
+  - id: d
+    text: A borrowed purse
+  - id: a
+    text: A bag with holes
+  - id: b
+    text: A sealed jar
+  - id: c
+    text: A locked chest
+  correctAnswerId: a
+  scriptureReference: Haggai 1:6
   translation: KJV
-  explanation: "Ye have sown much, and bring in little; ye eat, but ye have not enough; ye drink, but ye are not filled with drink; ye clothe you, but there is none warm; and he that earneth wages earneth wages to put it into a bag with holes."
+  explanation: Haggai compares earning wages to putting money into a bag with holes.
   review: 1
   format: 0
   wordOrder: []

@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-no-more-earth-flood
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.no-more-earth-flood'
-  prompt: 'What did God promise about the kind of flood Noah had survived?'
+  id: noah.no-more-earth-flood
+  prompt: What did God promise Noah about future floods?
   difficulty: 1
   choices:
   - id: correct
-    text: 'It would never again destroy the earth'
+    text: It would never again destroy the earth
   - id: distractor-1
-    text: 'It would come again after a century'
+    text: It would come again after a century
   - id: distractor-2
-    text: 'It would return every generation'
+    text: It would return every generation
   - id: distractor-3
-    text: 'It would end only when a city was built'
+    text: It would end only when a city was built
   correctAnswerId: correct
-  scriptureReference: 'Genesis 9:11'
+  scriptureReference: Genesis 9:11
   translation: KJV
-  explanation: 'The covenant promises that a flood would never again destroy the earth.'
+  explanation: The covenant promises that a flood would never again destroy the earth.
   review: 1
+  format: 0
+  wordOrder: []

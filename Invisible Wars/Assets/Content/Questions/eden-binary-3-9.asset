@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: eden-binary-3-9
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: eden-binary-3-9
-  prompt: "After the pair hid, the first person the Lord called to was Adam."
-  difficulty: 2
+  prompt: After Adam and his wife hid in the garden, the LORD called to Adam first.
+  difficulty: 1
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "true"
-  scriptureReference: "Genesis 3:9"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: true
+  scriptureReference: Genesis 3:8-9
   translation: KJV
-  explanation: "God called to Adam and asked where he was."
+  explanation: God called to Adam and asked where he was.
   review: 1
   format: 1
+  wordOrder: []

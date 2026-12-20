@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Hebrews-Better-Speaking-Blood
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'hebrews.12.24.better-speaking-blood'
-  prompt: 'What does Hebrews say speaks better things than that of Abel?'
+  id: hebrews.12.24.better-speaking-blood
+  prompt: What does Hebrews say speaks better things than Abel's blood?
   difficulty: 3
   choices:
-  - id: 'the-blood-of-sprinkling'
-    text: 'The blood of sprinkling'
-  - id: 'the-voice-of-a-prophet'
-    text: 'The voice of a prophet'
-  - id: 'the-smoke-of-an-offering'
-    text: 'The smoke of an offering'
-  - id: 'the-writing-on-the-tablets'
-    text: 'The writing on the tablets'
-  correctAnswerId: 'the-blood-of-sprinkling'
-  scriptureReference: 'Hebrews 12:24'
+  - id: the-blood-of-sprinkling
+    text: The blood of sprinkling
+  - id: the-voice-of-a-prophet
+    text: The voice of a prophet
+  - id: the-smoke-of-an-offering
+    text: The smoke of an offering
+  - id: the-writing-on-the-tablets
+    text: The writing on the tablets
+  correctAnswerId: the-blood-of-sprinkling
+  scriptureReference: Hebrews 12:24
   translation: KJV
-  explanation: 'Hebrews puts the blood of sprinkling alongside Jesus, the mediator of the new covenant, and contrasts it with Abel.'
+  explanation: Hebrews puts the blood of sprinkling alongside Jesus, the mediator
+    of the new covenant, and contrasts it with Abel.
   review: 1
+  format: 0
+  wordOrder: []

@@ -57,8 +57,15 @@ namespace InvisibleWars
 
         internal int TableGuard => ChapterTrial && enemyChapter.HasValue
             ? (enemyChapter == BoardChapter.Noah ? 3 : 4) - Math.Clamp(heroLevel - IntendedHeroLevel, 0, 2)
-            : Math.Min(4, 1 + (int)(fearRank ?? FearRank.Minion) + (level >= 8 ? 1 : 0));
-        internal int EnemySoak => !unarmoredFixture && (IsBoss || level >= 8) ? 1 : 0;
+            : Math.Min(4, 1 + (int)(fearRank ?? FearRank.Minion) + (ArmoredTier ? 1 : 0) + VeteranGuard);
+        // Match the hero's training milestones. Keep early minions and boss scripts unchanged.
+        private bool Veteran => Playtest && TableMinion && level >= 9 && opponentType.HasValue;
+        private int VeteranGuard => Veteran && level >= 13 && ResistanceToParry(opponentType) >= 10 ? 1 : 0;
+        private int VeteranAim => Veteran && ResistanceToParry(opponentType) is >= 0 and < 10 ? 1 : 0;
+        private int VeteranSpecial => Veteran && ResistanceToParry(opponentType) < 0 ? 5 : 0;
+        // Stagger the level-eight damage increase and armor. Hero attack training starts at nine.
+        private bool ArmoredTier => level >= (TableMinion ? 9 : 8);
+        internal int EnemySoak => !unarmoredFixture && (IsBoss || ArmoredTier) ? 1 : 0;
         private bool unarmoredFixture;
         internal bool Playtest { get; private set; }
         internal int TableStrikeBonus => AttackTrainingBonus;
@@ -82,15 +89,41 @@ namespace InvisibleWars
             int weapon = (2 + RawDamage(tier) - QuestionDamage(tier) - flat) * techniqueMultiplier
                 + AttackTrainingBonus + (BlessedAttacks ? 1 : 0);
             int critical = PredictTableCritical(tier) ? HeroCriticalMultiplier : 1;
-            return Math.Max(0, weapon * critical + flat - EnemySoak);
+            return Math.Max(0, weapon * critical + flat + StrikePower(tier) - StrikeSoak);
         }
         internal bool PredictTableCritical(QuestionDifficulty tier) => Tabletop && (!EnemyAction || CounterCommitted) &&
             (action == 0 || TableRebukeStrike || CommittedTeamSize > 0) && committedAdvanced == AdvancedSkill.None && capturedMove == FearSpecial.None &&
             riposte == 0 && (int)tier + 1 + TableStrikeBonus >= 2 * TableGuard;
-        internal int ParryBonus => Occupation == HeroOccupation.FutureWarrior ? 1 : 0;
+        internal int BlockBonus => Occupation == HeroOccupation.FutureWarrior ? 1 : 0;
         internal int DodgeBonus => Occupation == HeroOccupation.BibleScholar ? 1 : 0;
-        internal bool CanTableBlock => !FearSpecials.IsOverhead(TableMove) ||
-            Occupation == HeroOccupation.FutureWarrior || Occupation == HeroOccupation.ProdigalSon;
+        internal bool CanTableBlock => true;
+        // Provisional equipment capacities, separate from armor and paid class protection.
+        internal int BasicBlockCapacity => Occupation switch {
+            HeroOccupation.FutureWarrior => 4,
+            HeroOccupation.Archaeologist => 2,
+            HeroOccupation.Minister => 0,
+            _ => 1
+        };
+        internal string BasicBlockName => Occupation switch {
+            HeroOccupation.FutureWarrior => "Shield Block",
+            HeroOccupation.BibleScholar => "Staff Block",
+            HeroOccupation.Archaeologist => "Cover Block",
+            HeroOccupation.Minister => "Take hit",
+            _ => "Braced Block"
+        };
+        internal int LastTableBlockAbsorbed { get; private set; }
+        private int BasicBlockLoss(int tier, bool correct, bool dodge)
+        {
+            if (dodge && !CanTableDodge) dodge = false;
+            if (TableParry && !dodge && !CounterCommitted)
+                return !correct || Disarming ? IncomingWeapon : Math.Max(Math.Min(1, IncomingWeapon), IncomingWeapon - ParryProtection);
+            if (!dodge && Occupation == HeroOccupation.Minister) return IncomingWeapon;
+            int damage = DefenseLoss(EnemyStrike, IncomingWeapon, tier + (dodge ? DodgeBonus : BlockBonus), correct, dodge, 0);
+            if (dodge || !correct) return damage;
+            // A correct basic Block always catches at least one point of a damaging strike.
+            int caught = Math.Min(IncomingWeapon, Math.Min(BasicBlockCapacity, Math.Max(1, IncomingWeapon - damage)));
+            return IncomingWeapon - caught;
+        }
         internal static bool TableHits(int value, int bonus, int guard) => value + bonus >= guard;
         internal static int DefenseLoss(int strike, int damage, int defense, bool correct, bool dodge, int soak, int partialDivisor = 2)
         {
@@ -109,10 +142,22 @@ namespace InvisibleWars
             EarnCombatFaith = earnFaith;
             BeginTableRound(run);
         }
+        private bool minionRecovering;
+        internal static int MinionSpecialChance(int enemyLevel) => enemyLevel switch
+        {
+            1 => 15, 2 => 20, 3 => 25, <= 5 => 30, <= 10 => 35, <= 14 => 40, _ => 45
+        };
+        internal static int MinionRechargeChance(int world) => world <= 0 ? 0 : Math.Min(6, 1 + world / 10) * 10;
+
         private void BeginTableRound(BoardRun run)
         {
             RoundNumber++;
-            do { HeroInitiative = RollDie(6); EnemyInitiative = RollDie(6); } while (HeroInitiative == EnemyInitiative);
+            // A draw transfers one point, even on the opening round. No direct borrowing.
+            if (TableMinion && localFear < fearCapacity && run.Fear > 0 &&
+                RollDie(100) <= MinionRechargeChance(run.Fear) && run.TrySpendFear(1, 1))
+                localFear++;
+            do { HeroInitiative = RollDie(6) + initiativeReward; EnemyInitiative = RollDie(6); } while (HeroInitiative == EnemyInitiative);
+            initiativeReward = 0;
             actionsLeft = 2;
             EnemyAction = EnemyInitiative > HeroInitiative;
             PrepareTableAction(run);
@@ -121,6 +166,9 @@ namespace InvisibleWars
         {
             Turn = EnemyAction ? BattleTurn.AttackQuestion : BattleTurn.ChooseAction;
             TableMove = FearSpecial.None;
+            TableParry = false;
+            tableAidOrder = AdvancedSkill.None;
+            poweredDefense = poweredAttack = disruptingBlow = false;
             classReaction = false;
             defenseDiscernment = false;
             CounterCommitted = false;
@@ -134,7 +182,7 @@ namespace InvisibleWars
                 else { EnemyAction = false; PrepareTableAction(run); }
                 return;
             }
-            EnemyStrike = RollDie(4) + Math.Min(2, level / 6);
+            EnemyStrike = RollDie(4) + Math.Min(2, level / 6) + VeteranAim;
             IncomingWeapon = 2 + level / 4 + (RollEnemyCritical() ? 1 : 0);
             if (ChapterTrial && enemyChapter is BoardChapter.Genesis or BoardChapter.Noah)
                 EnemyStrike = Math.Min(3, EnemyStrike);
@@ -147,6 +195,10 @@ namespace InvisibleWars
                 GiftFearCost(FearSpecial.VeilOfConfusion) <= AvailableFear(run) &&
                 RollDie(100) <= VeilCastChance(level, IntendedHeroLevel, heroLevel))
                 eligible = new[] { FearSpecial.VeilOfConfusion };
+            // Construct test moves below can override the roll and recovery.
+            if (TableMinion && eligible != null && eligible.Length > 0 &&
+                (minionRecovering || RollDie(100) > MinionSpecialChance(level) + VeteranSpecial))
+                eligible = null;
             if (nextTableMove != FearSpecial.None)
             {
                 eligible = new[] { nextTableMove };
@@ -170,43 +222,45 @@ namespace InvisibleWars
                     IncomingWeapon += FearSpecials.StrikeAmount(move);
                 }
             }
+            if (TableMinion) minionRecovering = TableMove != FearSpecial.None;
             if (Playtest && LeadershipCombat) PrepareReadiness();
-            TableDodge = !CanTableBlock || Occupation is HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon;
-            bearerCommitted = rescueAccepted = rescueChecked = false;
+            TableDodge = CanTableDodge && Occupation is (HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon or HeroOccupation.Minister);
+            bearerCommitted = rescueAccepted = rescueChecked = rescueOffered = false;
         }
         private bool classReaction, resistedRebuke;
         private FearSpecial rebukedMove;
-        private int shieldBudget;
         internal bool OrdinaryStormBlock => Playtest && !classReaction && !TableDodge && !CounterCommitted &&
             !RejectStatus && TableMove is (FearSpecial.LightningStorm or FearSpecial.LightningStormII);
         internal bool ClassReactionCommitted => classReaction;
         internal bool LastTableBearer { get; private set; }
-        internal string ReactionName => Occupation == HeroOccupation.BibleScholar ? "Scriptural Rebuke" : DefenseName;
+        internal bool LastShieldCast { get; private set; }
+        internal string ReactionName => poweredDefense ? PowerDefense.Name :
+            Occupation == HeroOccupation.Minister ? "Shield of Faith" :
+            Occupation == HeroOccupation.BibleScholar ? "Scriptural Rebuke" : DefenseName;
         private int RebukeCost => HeroOccupations.Action(Occupation, 2, heroLevel).Cost;
         internal bool CanTableClassReaction => Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion && !classReaction && !CounterCommitted && !defenseDiscernment &&
             (Occupation switch {
-                HeroOccupation.Minister => Faith >= 1 && !IsFaithAbilityLocked("Light Shield"),
-                HeroOccupation.ProdigalSon => false,
+                HeroOccupation.Minister => Faith >= 1 && !IsFaithAbilityLocked(DefenseName),
+                HeroOccupation.ProdigalSon => CanChooseBearer,
                 HeroOccupation.BibleScholar => FearSpecials.CanInterrupt(TableMove) && !RebukeAttempted && CanAffordAction(2),
                 _ => false
             });
         internal string ClassReactionOffer => Occupation switch {
-            HeroOccupation.Minister => $"Light Shield · on correct: half tier (round up) + up to {DefenseBudget(Faith)} Faith",
+            HeroOccupation.Minister => LightShieldOffer,
             HeroOccupation.ProdigalSon => $"Shield Bearer · 1 Faith now · absorb up to {AllyShield} HP",
             HeroOccupation.BibleScholar => $"Scriptural Rebuke · {RebukeCost} Faith now · {RebukeChance}% interrupt",
             _ => string.Empty
         };
-        internal string ReactionStatus => !classReaction ? "" : resistedRebuke ? "Rebuke resisted · dodge" :
-            rebukedMove != FearSpecial.None ? $"{FearSpecials.Name(rebukedMove)} interrupted · dodge basic strike" : ReactionName;
+        internal string ReactionStatus => !classReaction ? "" : resistedRebuke ? "Rebuke resisted - " + (CanTableDodge ? "Dodge" : "Block") :
+            rebukedMove != FearSpecial.None ? $"{FearSpecials.Name(rebukedMove)} interrupted - {(CanTableDodge ? "Dodge" : "Block")} remaining strike" : ReactionName;
         internal bool TryTableClassReaction()
         {
             if (!CanTableClassReaction) return false;
-            if (Occupation == HeroOccupation.Minister) shieldBudget = DefenseBudget(Faith);
+            if (Occupation == HeroOccupation.Minister) PayFaith(1);
             else if (Occupation == HeroOccupation.ProdigalSon)
             {
-                if (!TryCallAid()) return false;
-                Turn = BattleTurn.AttackQuestion;
-                Readied = aidCalled = false; // This call is spent on the announced strike.
+                PayFaith(1);
+                bearerCommitted = true; // Paid guardian is an explicit choice, never charged for basic Block.
             }
             else
             {
@@ -221,93 +275,101 @@ namespace InvisibleWars
                 }
             }
             classReaction = true;
-            TableDodge = Occupation == HeroOccupation.BibleScholar;
+            TableParry = false;
+            TableDodge = Occupation == HeroOccupation.BibleScholar && CanTableDodge;
             return true;
         }
+        internal Func<int,int> PreviewArmor;
+        private int PhysicalLoss(int damage) => Math.Max(0, damage - (PreviewArmor?.Invoke(damage) ?? ArmorUpgrade));
+        private bool RiskyParry => TableParry && !Disarming && !CounterCommitted;
+
         private int TableLoss(int tier, bool correct, bool dodge, out int paid, out int protectedHp, bool previewLightShield = false)
         {
-            int defense = tier + (dodge ? DodgeBonus : ParryBonus);
-            int damage = DefenseLoss(EnemyStrike, IncomingWeapon, defense, correct, dodge, 0);
+            int damage = BasicBlockLoss(tier, correct, dodge);
             paid = protectedHp = 0;
-            if ((classReaction || previewLightShield) && Occupation == HeroOccupation.Minister && correct)
-            {
-                protectedHp = Math.Min(damage, DefenseBase(tier));
-                paid = Math.Min(damage - protectedHp, Math.Min(Faith, previewLightShield && !classReaction ? DefenseBudget(Faith) : shieldBudget));
-                protectedHp += paid;
-            }
-            if (Occupation == HeroOccupation.ProdigalSon && ((correct && !dodge && !CounterCommitted) || rescueAccepted))
-                protectedHp = Math.Min(damage, AllyShield);
-            return Math.Max(0, damage - protectedHp - ArmorUpgrade);
+            if (poweredDefense && correct && (!TableParry || Disarming))
+                protectedHp = Math.Min(damage, PowerProtection(tier));
+            else if ((classReaction || previewLightShield) && Occupation == HeroOccupation.Minister && correct)
+                protectedHp = Math.Min(damage, 2 + DefenseBase(tier) + AttackTrainingBonus);
+            if (Occupation == HeroOccupation.ProdigalSon && ((bearerCommitted && correct && !dodge && !CounterCommitted) || rescueAccepted))
+                protectedHp = Math.Min(damage, rescueAccepted ? RescueShield : AllyShield);
+            int loss = PhysicalLoss(damage - protectedHp);
+            return RiskyParry && correct && IncomingWeapon > 0 ? Math.Max(1, loss) : loss;
         }
         internal int PreviewTableLoss(int tier, bool dodge) => TableLoss(tier, true, dodge, out _, out _);
-        internal string LightShieldOffer
-        {
-            get
-            {
-                var losses = new int[4];
-                for (int i = 0; i < losses.Length; i++)
-                    losses[i] = TableLoss(i + 1, true, false, out _, out _, true);
-                return $"Easy through Very Hard: {string.Join(" / ", losses)} HP on correct. Faith pays for extra protection at impact only.";
-            }
-        }
+        internal string LightShieldOffer =>
+            "Shield of Faith costs 1 Faith on activation. Answer correctly to absorb damage.";
 
-        internal int LightShieldPayment(int tier)
-        {
-            TableLoss(tier, true, false, out int paid, out _, true);
-            return paid;
-        }
-
-        internal string ClassDefensePreview(int tier)
-        {
-            int loss = TableLoss(tier, true, TableDodge, out int paid, out int protection);
-            return $"{loss} HP loss · {protection} shield · {paid} Faith at impact";
-        }
 
         private bool bearerCommitted, rescueAccepted, rescueOffered, rescueChecked, attackAidPending;
         private BoardRun aidRun;
         internal bool CanChooseBearer => LeadershipCombat && Faith >= 1 && !IsFaithAbilityLocked("Call for Aid");
         internal bool CommitTableDefense()
         {
-            if (!EnemyAction || CounterCommitted || Occupation != HeroOccupation.ProdigalSon || TableDodge) return true;
-            if (bearerCommitted) return false;
-            if (!CanChooseBearer) return false;
-            PayFaith(1);
-            bearerCommitted = true;
-            return true;
+            // Opening a question never charges for the baseline defense. Paid reactions
+            // commit once in TryTableClassReaction, before question selection.
+            NormalizeTableReaction();
+            return !IsFinished && (!EnemyAction || CounterCommitted || TableDodge || TableParry || CanTableBlock);
         }
-        internal bool OfferAidRescue(bool correct)
+        internal int BlockAidChance(QuestionDifficulty tier) => CallChance + (tier switch
         {
-            if (rescueChecked) return false;
+            QuestionDifficulty.Easy => 5,
+            QuestionDifficulty.Medium => 10,
+            QuestionDifficulty.Hard => 20,
+            QuestionDifficulty.VeryHard => 30,
+            _ => throw new ArgumentOutOfRangeException(nameof(tier))
+        });
+
+        internal bool OfferAidRescue(bool correct, QuestionDifficulty tier)
+        {
+            if (!Tabletop || !LeadershipCombat || !EnemyAction || CounterCommitted || IsFinished || rescueChecked) return false;
             rescueChecked = true;
-            rescueOffered = false;
-            if (!Tabletop || !LeadershipCombat || !EnemyAction || CounterCommitted || !TableDodge ||
-                correct || bearerCommitted || !CanChooseBearer || CounterHpAtRisk == 0) return false;
-            rescueOffered = RollDie(100) <= CallChance;
+            if (bearerCommitted || TableParry || !CanChooseBearer) return false;
+            if (TableDodge)
+            {
+                if (correct || !CanTableDodge || CounterHpAtRisk == 0) return false;
+                rescueOffered = RollDie(100) <= CallChance;
+            }
+            else
+            {
+                // A successful free Block can still leak damage, particularly against arrows.
+                if (!correct || josephWard || miracleActive || (InterventionActive && WarriorHealth <= 1)) return false;
+                int loss = PreviewTableLoss((int)tier + 1, false);
+                if (loss <= TemporaryHealth + (hedgeReady ? 1 : 0)) return false;
+                rescueOffered = RollDie(100) <= BlockAidChance(tier);
+            }
             return rescueOffered;
         }
-        internal bool AcceptAidRescue()
+        internal bool AcceptAidRescue(AdvancedSkill order = AdvancedSkill.None)
         {
-            if (!rescueOffered || !CanChooseBearer) return false;
+            if (!rescueOffered || !CanChooseBearer || order != AdvancedSkill.None && !CanAddAidOrder(order, false)) return false;
             rescueOffered = false;
-            PayFaith(1);
+            LastAidFaithSpent = order == AdvancedSkill.None ? 1 : 2;
+            LastAidOrder = tableAidOrder = order;
+            PayFaith(LastAidFaithSpent);
             rescueAccepted = true;
             return true;
         }
         internal bool AttackAidPending => attackAidPending;
-        internal int AttackAidDamage => Math.Min(EnemyHealth, SpiritResists ? (AllyDamage + 1) / 2 : AllyDamage);
-        internal string ResolveAttackAid(bool accept)
+        internal int AttackAidDamage => AttackAidDamageFor(AdvancedSkill.None);
+        internal string ResolveAttackAid(bool accept, AdvancedSkill order = AdvancedSkill.None)
         {
             if (!attackAidPending) return "";
+            if (accept && (!CanChooseBearer || order != AdvancedSkill.None && !CanAddAidOrder(order, true))) return "";
             attackAidPending = false;
+            LastAidFaithSpent = 0;
+            LastAidOrder = AdvancedSkill.None;
             string result = "";
             if (accept && Faith >= 1 && EnemyHealth > 0)
             {
-                PayFaith(1);
-                LastAllyDamage = Math.Min(EnemyHealth, ThroughRampart(AttackAidDamage));
+                LastAidFaithSpent = order == AdvancedSkill.None ? 1 : 2;
+                LastAidOrder = order;
+                PayFaith(LastAidFaithSpent);
+                LastAllyDamage = Math.Min(EnemyHealth, ThroughRampart(AttackAidDamageFor(order)));
                 EnemyHealth -= LastAllyDamage;
                 LastEnemyHitDamage += LastAllyDamage;
                 AllyFollowedUp = true;
-                result = $" Call for Aid: {LastAllyDamage} HP; spent 1 Faith.";
+                result = $" Call for Aid: {LastAllyDamage} HP; spent {LastAidFaithSpent} Faith." + (order == AdvancedSkill.None ? "" : $" {AdvancedSkills.Name(order)}.");
             }
             AdvanceTableAction(aidRun);
             aidRun = null;
@@ -317,13 +379,14 @@ namespace InvisibleWars
         internal bool CounterCommitted { get; private set; }
         internal bool CanCounter => Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion &&
             !classReaction && !defenseDiscernment && !CounterCommitted && !IsFinished;
-        internal int UnopposedLoss => Math.Max(0, IncomingWeapon - ArmorUpgrade);
+        internal int UnopposedLoss => PhysicalLoss(IncomingWeapon);
         internal int CounterHpAtRisk => josephWard || miracleActive ? 0 :
             Math.Clamp(UnopposedLoss - TemporaryHealth - (hedgeReady ? 1 : 0), 0,
                 Math.Max(0, WarriorHealth - (InterventionActive ? 1 : 0)));
         internal string ClassReactionCaption => Occupation switch {
-            HeroOccupation.BibleScholar => $"Scriptural Rebuke\n<size=72%>{RebukeCost} Faith \u00b7 {RebukeChance}%</size>",
-            HeroOccupation.ProdigalSon => "Shield Bearer\n<size=72%>1 Faith</size>",
+            HeroOccupation.BibleScholar => $"Scriptural Rebuke\n{RebukeCost} Faith \u00b7 {RebukeChance}%",
+            HeroOccupation.ProdigalSon => "Shield Bearer\n1 Faith",
+            HeroOccupation.Minister => "Shield of Faith\n1 Faith",
             _ => ReactionName
         };
         internal bool HarmlessStrike => UnopposedLoss == 0 && !VeiledDefense && (RejectStatus || TableMove is not
@@ -342,9 +405,22 @@ namespace InvisibleWars
         private string ResolveTableImpact(int value, bool correct)
         {
             LastDefended = true;
-            int defense = value + (TableDodge ? DodgeBonus : ParryBonus);
-            LastTableAvoided = correct && defense >= EnemyStrike;
+            ResolveDisarm(correct);
             int loss = TableLoss(value, correct, TableDodge, out int paid, out int protection);
+            int afterBlock = BasicBlockLoss(value, correct, TableDodge);
+            LastArmorBlocked = 0;
+            if (PreviewArmor != null && AbsorbArmor != null)
+            {
+                int raw = Math.Max(0, afterBlock - protection);
+                int protectable = raw - (RiskyParry && correct ? 1 : 0);
+                if (!josephWard && !miracleActive && protectable > 0)
+                    LastArmorBlocked = AbsorbArmor(protectable, ChestResistance.None);
+                loss = raw - LastArmorBlocked;
+            }
+            LastTableBlockAbsorbed = !TableDodge && !TableParry && correct && !CounterCommitted
+                ? IncomingWeapon - afterBlock + protection : rescueAccepted ? protection : 0;
+            LastTableAvoided = correct && afterBlock - protection <= 0;
+            LastTableParried = LastTableParryAttempt && correct && !Disarming;
             if (paid > 0) PayFaith(paid);
             int before = WarriorHealth;
             int absorbed = Math.Min(loss, TemporaryHealth);
@@ -372,25 +448,32 @@ namespace InvisibleWars
                         break;
                 }
             }
-            string message = $"{(LastTableAvoided ? (TableDodge ? "Dodged" : "Blocked") : correct && !TableDodge ? "Partial parry" : "Hit")}. Lost {before - WarriorHealth} HP.";
+            string message = $"{(LastTableParried ? "Parried" : LastTableAvoided ? (TableParry ? "Parried" : TableDodge ? "Dodged" : "Blocked") : correct && !TableDodge && !TableParry ? "Partial block" : "Hit")}. Lost {before - WarriorHealth} HP.";
             if (ShockRank > 0 && TableMove is (FearSpecial.LightningStorm or FearSpecial.LightningStormII))
                 message += " " + SkyCondition + ".";
             if (classReaction)
-                message = ReactionStatus + ". " + message + (Occupation == HeroOccupation.BibleScholar ? "" :
-                    $" Absorbed {protection} HP; spent {(LastTableBearer ? 1 : paid)} Faith.");
-            if (bearerCommitted || rescueAccepted) message += $" Shield Bearer absorbed {protection} HP; spent 1 Faith.";
-            return message;
+                message = ReactionStatus + ". " + message + (Occupation == HeroOccupation.BibleScholar && !poweredDefense ? "" :
+                    $" Absorbed {protection} HP; spent {(poweredDefense ? PowerDefense.Cost : bearerCommitted || Occupation == HeroOccupation.Minister ? 1 : paid)} Faith.");
+            if (!classReaction && (bearerCommitted || rescueAccepted)) message += $" Shield Bearer absorbed {protection} HP; spent {(rescueAccepted ? LastAidFaithSpent : 1)} Faith.";
+            if (rescueAccepted && tableAidOrder != AdvancedSkill.None) message += $" {AdvancedSkills.Name(tableAidOrder)}.";
+            return message + ResolveParryCounter(value);
         }
 
         internal string ResolveTabletop(bool correct, QuestionDifficulty tier, BoardRun run)
         {
             if (IsFinished) return "Encounter finished.";
+            NormalizeTableReaction();
+            ResetParryResult();
+            braceDelay = poweredDefense && Occupation == HeroOccupation.FutureWarrior ? 5 : 0;
+            LastTableParryAttempt = EnemyAction && !CounterCommitted && TableParry;
             int value = (int)tier + 1;
             LastTableBearer = EnemyAction && !CounterCommitted && Occupation == HeroOccupation.ProdigalSon && ((bearerCommitted && correct) || rescueAccepted);
             LastTableDefense = EnemyAction && !CounterCommitted;
+            LastShieldCast = classReaction && Occupation == HeroOccupation.Minister;
             LastTableMove = CounterCommitted ? FearSpecial.None : TableMove;
             LastTableDodged = LastTableDefense && TableDodge;
             LastTableAvoided = false;
+            LastTableBlockAbsorbed = 0;
             LastTableCritical = false;
             if (Playtest) ShockRank = 0; // The restriction applied to the question just answered.
             LastAllyBlock = 0;
@@ -398,9 +481,11 @@ namespace InvisibleWars
             string message;
             if (LastTableDefense)
             {
+                // Timeouts arrive as wrong answers. A deliberate counter skips this branch.
+                if (TableMinion && !correct && localFear < fearCapacity) localFear++;
                 message = ResolveTableImpact(value, correct);
             }
-            else if (!correct || !TableHits(value, TableStrikeBonus, TableGuard))
+            else if (!correct || !TableHits(value, HitBonus, TableGuard))
             {
                 LastDefended = false;
                 LastEnemyHitDamage = 0;
@@ -415,6 +500,12 @@ namespace InvisibleWars
                 TryResolveQuestion(true, tier, run, RollDie(100)-1, RollDie(100)-1, RollDie(100)-1, RollDie(4), RollDie(100)-1);
                 message = $"{(LastTableCritical ? "Critical Hit" : "Strike hits")} for {before - EnemyHealth} HP. Faith {Faith - previousFaith:+0;-0;0}.";
             }
+            if (disruptingBlow && LastEnemyHitDamage > 0)
+            {
+                int drained = Math.Min(2, localFear);
+                localFear -= drained;
+                message += $" Drained {drained} Fear.";
+            }
             attackAidPending = LeadershipCombat && !LastTableDefense && correct && !LastTableAvoided &&
                 !CounterCommitted && LastTeamSize == 0 && LastEnemyHitDamage > 0 && EnemyHealth > 0 && WarriorHealth > 0 &&
                 Faith >= 1 && !IsFaithAbilityLocked("Call for Aid") && RollDie(100) <= CallChance;
@@ -427,6 +518,7 @@ namespace InvisibleWars
             if (EnemyHealth <= 0 || WarriorHealth <= 0) Turn = NextTurn();
             else if (--actionsLeft == 0) BeginTableRound(run);
             else { EnemyAction = !EnemyAction; PrepareTableAction(run); }
+            EndSustainedOnFinish();
         }
     }
 }

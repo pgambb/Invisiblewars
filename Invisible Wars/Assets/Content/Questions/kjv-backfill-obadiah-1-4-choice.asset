@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-obadiah-1-4-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-obadiah-1-4-choice
-  prompt: "In Obadiah’s warning, where might the proud set their nest and still be brought down?"
+  prompt: Where does Obadiah say the proud could build their nest and still be brought
+    down?
   difficulty: 3
   choices:
-  - id: "c"
-    text: "Beside the sea"
-  - id: "b"
-    text: "Among the reeds"
-  - id: "a"
-    text: "Among the stars"
-  - id: "d"
-    text: "Under the cedars"
-  correctAnswerId: "a"
-  scriptureReference: "Obadiah 1:4"
+  - id: c
+    text: Beside the sea
+  - id: b
+    text: Among the reeds
+  - id: a
+    text: Among the stars
+  - id: d
+    text: Under the cedars
+  correctAnswerId: a
+  scriptureReference: Obadiah 1:4
   translation: KJV
-  explanation: "Though thou exalt thyself as the eagle, and though thou set thy nest among the stars, thence will I bring thee down, saith the LORD."
+  explanation: Though thou exalt thyself as the eagle, and though thou set thy nest
+    among the stars, thence will I bring thee down, saith the LORD.
   review: 1
   format: 0
   wordOrder: []

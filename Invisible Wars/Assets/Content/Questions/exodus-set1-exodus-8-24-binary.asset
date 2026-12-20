@@ -13,16 +13,18 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-8-24-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-8-24-binary
-  prompt: "The plague described in Pharaoh's house in this verse was a swarm of locusts."
+  prompt: After the plague of lice, God sent a swarm of locusts into Pharaoh's house.
   difficulty: 2
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Exodus 8:24"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Exodus 8:17-24
   translation: KJV
-  explanation: "And the LORD did so; and there came a grievous swarm of flies into the house of Pharaoh, and into his servants' houses, and into all the land of Egypt: the land was corrupted by reason of the swarm of flies."
+  explanation: After the plague of lice, the LORD sent a grievous swarm of flies
+    into Pharaoh's house.
   review: 1
   format: 1
+  wordOrder: []

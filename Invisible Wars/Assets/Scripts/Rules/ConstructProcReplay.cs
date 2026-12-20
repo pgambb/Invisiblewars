@@ -14,11 +14,17 @@ namespace InvisibleWars
         private static void RunRequestedReplay()
         {
             var args = Environment.GetCommandLineArgs();
-            int i = Array.IndexOf(args, "-procReplay");
+            bool archer = Array.IndexOf(args, "-archerReplay") >= 0;
+            int balance = Array.IndexOf(args, "-balanceReplay");
+            int minions = Array.IndexOf(args, "-minionReplay");
+            int i = balance >= 0 ? balance : minions >= 0 ? minions : Array.IndexOf(args, archer ? "-archerReplay" : "-procReplay");
             if (i < 0) return;
             try
             {
-                ReplayProcTrials(args[i + 1], args[i + 2]);
+                if (balance >= 0) ReplayBalance(args[i+1], args[i+2], Array.IndexOf(args, "-wounded") >= 0);
+                else if (minions >= 0) ReplayMinions(args[i + 1], args[i + 2]);
+                else if (archer) ReplayArcherTrials(args[i + 1], args[i + 2]);
+                else ReplayProcTrials(args[i + 1], args[i + 2]);
                 Application.Quit(0);
             }
             catch (Exception e)
@@ -30,6 +36,263 @@ namespace InvisibleWars
 
         [Serializable] private sealed class ReplayEnemy { public SkillResistance[] skillResistances; }
         private struct Reply { public QuestionDifficulty Tier; public bool Correct; }
+
+        // Invoked in batch mode. No scene load, campaign file access, or PlayerPrefs changes.
+        public static void ReplaySanctuary()
+        {
+            void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
+            var legacy = new CampaignCheckpoint {
+                version=10,id=Guid.NewGuid().ToString("N"),name="Legacy",chapter="Genesis",occupation="Minister",
+                health=11,usedQuestions=Array.Empty<string>(),
+                inventory=new[]{new CampaignCheckpoint.ItemStack{item="OilAndWine",count=8},
+                    new CampaignCheckpoint.ItemStack{item="BuddingRod",count=1}},
+                gearStorage=new GearStorage{supplies=new[]{new StoredSupply{item=Treasure.BuddingRod,count=1}}}
+            };
+            Require(legacy.TryRead(out _,out _,out var oldBag) && oldBag.Count(Treasure.OilAndWine)==5 &&
+                oldBag.Count(Treasure.BuddingRod)==1 && legacy.gearStorage.Count==0 && legacy.lootProgress.silver==7,
+                "legacy overflow and duplicates");
+            Require(legacy.TryRead(out _,out _,out _) && legacy.lootProgress.silver==7,"load twice");
+            var inventory = new TreasureInventory();
+            for (int i=0;i<5;i++) Require(inventory.TryAdd(Treasure.OilAndWine),"five oils");
+            Require(!inventory.TryAdd(Treasure.OilAndWine),"sixth oil");
+            Require(inventory.TryAdd(Treasure.DavidSling) && inventory.TryConsume(Treasure.DavidSling) &&
+                !inventory.TryAdd(Treasure.DavidSling) && inventory.Count(Treasure.DavidSling)==4,"one sling");
+            var storage = new GearStorage { carrying=true, parcel = new GearPiece { rank=2, wear=4 },
+                supplies = new[] {new StoredSupply {item=Treasure.BuddingRod,count=1}} };
+            Require(inventory.OwnsArtifact(Treasure.BuddingRod,storage),"vault ownership");
+            var swapped = new HeroGear(0,0,0,default,storage).SwapParcel();
+            Require(swapped.Armor==2 && swapped.Worn(false).wear==4 && swapped.SwapParcel().Storage.parcel.wear==4,"gear swap");
+            const HeroOccupation hero = HeroOccupation.ProdigalSon;
+            var fixture=new BoardRun(88);
+            var test=new TriviaBattle(false,10,12,1,hero,1,FearSpecial.None);
+            test.RandomIndex=new System.Random(57).Next;
+            test.StartTabletop(true,fixture,true);
+            if(test.EnemyAction)
+            {
+                test.TrySelectTableReaction(TableReaction.Block);
+                test.ResolveTabletop(true,QuestionDifficulty.Hard,fixture);
+            }
+            test.WarriorHealth=test.HeroMaxHealth;
+            Require(!inventory.TryUse(Treasure.OilAndWine,test,fixture) && !test.EnemyAction &&
+                inventory.Count(Treasure.OilAndWine)==5,"no wasted attack or supply");
+            test.WarriorHealth-=4;
+            Require(inventory.TryUse(Treasure.OilAndWine,test,fixture) && test.EnemyAction &&
+                test.WarriorHealth==test.HeroMaxHealth-1 && inventory.Count(Treasure.OilAndWine)==4,"heal and defend");
+            Require(inventory.TryAdd(Treasure.LampOil) && test.TryUseLiveTimeTreasure(Treasure.LampOil,inventory,fixture)
+                && test.EnemyAction && test.Turn==BattleTurn.AttackQuestion && test.TimeTreasureReady,"live timer");
+            string dir = Path.GetFullPath(Path.Combine(Application.dataPath,"../../planning"));
+            var profile = File.ReadLines(Path.Combine(dir,"Construct_Answer_Profile.tsv")).Skip(1)
+                .Select(x=>x.Split('\t')).GroupBy(x=>x[0]).ToDictionary(g=>g.Key,g=>g.Select(x=>new Reply {
+                    Tier=(QuestionDifficulty)Enum.Parse(typeof(QuestionDifficulty),x[1]),Correct=x[2]=="correct" }).ToArray());
+            var output = new List<string>{"answers\tlevel\tstart\toils\tfights\twins\tuses\tarmorBlocked"};
+            int used=0;
+            foreach(bool perfect in new[]{true,false})
+            foreach(int lvl in new[]{3,4})
+            foreach(bool prepared in new[]{false,true})
+            foreach(int oils in new[]{0,3})
+            {
+                int wins=0, uses=0, blocked=0;
+                for (int seed=1;seed<=1000;seed++)
+                {
+                    var run=new BoardRun(seed,BoardChapter.Genesis){SimulationLevel=lvl};
+                    run.AdjustConstructWorldFear(3-run.Fear);
+                    int max=HeroOccupations.MaxHealth(hero,lvl);
+                    var b=new TriviaBattle(true,BossStartingHealth,prepared?max:max/2,
+                        prepared?HeroOccupations.MaxFaith(hero,lvl):1,hero,5,FearSpecial.EarthRampart,
+                        FearSpecial.DreadBlade,FearSpecial.DarkGuard,FearSpecial.Renewal,FearSpecial.DreadCry);
+                    b.ConfigureHero(lvl,0,false,0);
+                    b.FirstAdvancedSkill=AdvancedSkill.HoldTheLine;
+                    b.ConfigureFearRank(FearRank.ChapterBoss,charges:true);
+                    b.AssignFearMoves(BasicEnemy.Warrior,BoardChapter.Genesis,seed^5);
+                    var dice=new System.Random(seed);
+                    b.RandomIndex=dice.Next;
+                    var answers=new System.Random(seed+30000);
+                    var chest=new GearPiece{wear=prepared?0:8};
+                    b.PreviewArmor=d=>chest.Protection(d,ChestResistance.None);
+                    b.AbsorbArmor=(d,t)=> {int n=chest.Protection(d,t); chest.wear+=n; blocked+=n; return n;};
+                    var bag=new TreasureInventory();
+                    b.Inventory=bag;
+                    var shop=new CampaignLoot(hero,new LootProgress{silver=12});
+                    for(int i=0;i<oils;i++) Require(shop.TryBuy(Treasure.OilAndWine,bag),"purchase");
+                    b.StartTabletop(true,run,true);
+                    for(int step=0;!b.IsFinished;step++)
+                    {
+                        Require(step<250,"fight stalled");
+                        bool defend=b.EnemyAction;
+                        if(!defend && b.WarriorHealth<=max/2 && bag.TryUse(Treasure.OilAndWine,b,run))
+                        {
+                            Require(b.EnemyAction && !b.CanUseTreasure(Treasure.OilAndWine,run),"defend after healing");
+                            uses++; used++; continue;
+                        }
+                        if(defend)
+                        {
+                            Require(b.TrySelectTableReaction(TableReaction.Block),"block");
+                            b.TryTableClassReaction();
+                        }
+                        else Require(b.TryCommitFaith(0),"attack");
+                        var pool=profile[defend?"defense":"attack"];
+                        var reply=perfect?new Reply{Tier=QuestionDifficulty.Hard,Correct=true}:pool[answers.Next(pool.Length)];
+                        if(!b.CanChooseAdvancedTier(reply.Tier) || b.LocksTier(reply.Tier,QuestionDifficulty.VeryHard))
+                            reply.Tier=Enum.GetValues(typeof(QuestionDifficulty)).Cast<QuestionDifficulty>()
+                                .Last(t=>b.CanChooseAdvancedTier(t)&&!b.LocksTier(t,QuestionDifficulty.VeryHard));
+                        b.ResolveTabletop(reply.Correct,reply.Tier,run);
+                        if(b.AttackAidPending) b.ResolveAttackAid(true);
+                    }
+                    if(b.Turn==BattleTurn.Victory) wins++;
+                }
+                output.Add(string.Join("\t",perfect?"Hard-correct":"profile",lvl,prepared?"prepared":"depleted",oils,1000,wins,uses,blocked));
+            }
+            Require(used>0,"no healing tested");
+            File.WriteAllLines(Path.Combine(dir,"Construct_Sanctuary.tsv"),output);
+            Debug.Log("PASS Sanctuary trials");
+        }
+
+        // -minionReplay profile.tsv output.tsv. Reuse combat resolution without loading a player save.
+        internal static void ReplayMinions(string input, string output)
+        {
+            var answers = File.ReadLines(input).Skip(1).Select(row => row.Split('\t')).ToArray();
+            Reply[] Pool(string side) => answers.Where(a => a[1] == side).Select(a =>
+                new Reply {Tier = (QuestionDifficulty)Enum.Parse(typeof(QuestionDifficulty), a[0]), Correct = a[2] == "correct"}).ToArray();
+            var attack = Pool("attack");
+            var defense = Pool("defense");
+            using var writer = new StreamWriter(output);
+            writer.WriteLine("hero\tlevel\tworld\tstart\tfights\twins\tattacks\tspecials\tchains\thpLost");
+            foreach (HeroOccupation hero in Enum.GetValues(typeof(HeroOccupation)))
+            foreach (int lvl in new[] {1,2,3,4,5,6,7,8,9,11,15})
+            foreach (int world in new[] {2,28})
+            foreach (int start in new[] {1,2,3}) // 3 denotes full capacity
+            {
+                int wins=0, attacks=0, specials=0, chains=0, lost=0;
+                const int trials=120;
+                for (int seed=1; seed<=trials; seed++)
+                {
+                    var chapter = (BoardChapter)Math.Min(6, lvl-1);
+                    var run = new BoardRun(seed, chapter) { SimulationLevel = lvl };
+                    run.AdjustConstructWorldFear(world-run.Fear);
+                    var enemy = seed%2==0 ? BasicEnemy.Bowman : BasicEnemy.Warrior;
+                    var special = FearSpecials.Draw(enemy,new System.Random(seed));
+                    if (chapter==BoardChapter.Genesis && special==FearSpecial.VenomArrow) special=FearSpecial.CriticalShot;
+                    int hp=HeroOccupations.MaxHealth(hero,lvl);
+                    int enemyHp=Math.Min(lvl>=13?28:lvl>=8?22:99,(enemy==BasicEnemy.Bowman?10:lvl==1?16:12)+2*(lvl-1));
+                    var b=new TriviaBattle(false,enemyHp,hp,HeroOccupations.MaxFaith(hero,lvl),hero,lvl,special,
+                        FearSpecials.Followups(enemy,special,lvl));
+                    b.ConfigureHero(lvl,0,false,0);
+                    b.ConfigureFearRank(FearRank.Minion);
+                    if (start==3) b.localFear=b.fearCapacity;
+                    else if (start==1) b.localFear=1; // 2 uses the live starting value.
+                    b.AssignFearMoves(enemy,chapter,seed);
+                    b.ArmorUpgrade=1;
+                    b.RandomIndex=new System.Random(3000+seed).Next;
+                    var replies=new System.Random(5000+seed);
+                    b.StartTabletop(true,run,true);
+                    bool previous=false;
+                    for (int q=0; !b.IsFinished; q++)
+                    {
+                        if (q>=250) throw new Exception("Minion replay stalled "+hero+" "+lvl);
+                        bool defend=b.EnemyAction;
+                        if (defend)
+                        {
+                            attacks++;
+                            bool heavy=b.TableMove!=FearSpecial.None;
+                            if (heavy) specials++;
+                            if (heavy && previous) chains++;
+                            previous=heavy;
+                            if (!b.TryTableClassReaction()) b.TrySelectTableReaction(TableReaction.Block);
+                        }
+                        else if (!b.TryCommitFaith(0)) throw new Exception("Cannot attack");
+                        var pool=defend?defense:attack;
+                        Reply pick;
+                        int tries=0;
+                        do {
+                            if (++tries>1000) throw new Exception("No legal answer in profile");
+                            pick=pool[replies.Next(pool.Length)];
+                        } while (!b.CanChooseAdvancedTier(pick.Tier) || b.LocksTier(pick.Tier,QuestionDifficulty.VeryHard));
+                        b.ResolveTabletop(pick.Correct,pick.Tier,run);
+                        if (b.AttackAidPending) b.ResolveAttackAid(true);
+                    }
+                    if (b.EnemyHealth==0) wins++;
+                    lost+=hp-b.WarriorHealth;
+                }
+                writer.WriteLine(string.Join("\t",hero,lvl,world,start,trials,wins,attacks,specials,chains,lost));
+            }
+        }
+
+        // Input is a de-identified distribution of campaign answers, not a scripted combat policy.
+        private static void ReplayArcherTrials(string input, string output)
+        {
+            var pool = File.ReadLines(input).Skip(1).Select(line =>
+            {
+                var fields = line.Split('\t');
+                return new Reply { Tier = (QuestionDifficulty)Enum.Parse(typeof(QuestionDifficulty), fields[0]),
+                    Correct = fields[2] == "correct" };
+            }).ToArray();
+            if (pool.Length == 0) throw new Exception("No recorded answers");
+            using var writer = new StreamWriter(output);
+            writer.WriteLine("hero\tbowman\tstartHP\tpolicy\tseed\twin\tendHP\tquestions\tblocks\toffers\tshieldHP\tshieldFaith\tattackAid");
+            const HeroOccupation hero = HeroOccupation.ProdigalSon;
+            foreach (var (lvl, enemy, hurt) in new[] { (1,2,false), (1,2,true), (1,4,false), (4,4,false), (4,6,false) })
+            foreach (string policy in new[] {"before","rescue","prepay"})
+            for (int seed=1;seed<=1000;seed++)
+            {
+                var run = new BoardRun(seed, BoardChapter.Genesis) { SimulationLevel = lvl };
+                run.AdjustConstructWorldFear(2 - run.Fear);
+                int hp = HeroOccupations.MaxHealth(hero,lvl) / (hurt ? 2 : 1);
+                var special = FearSpecials.Draw(BasicEnemy.Bowman,new System.Random(seed));
+                if (special == FearSpecial.VenomArrow) special = FearSpecial.CriticalShot;
+                var b = new TriviaBattle(false,10+2*(enemy-1),hp,HeroOccupations.MaxFaith(hero,lvl),hero,enemy,
+                    special,FearSpecials.Followups(BasicEnemy.Bowman,special,enemy));
+                b.ConfigureHero(lvl,0,false,0);
+                b.ConfigureFearRank(FearRank.Minion);
+                b.AssignFearMoves(BasicEnemy.Bowman,BoardChapter.Genesis,seed);
+                var dice = new System.Random(seed);
+                var aid = new System.Random(60000+seed);
+                var attack = new System.Random(20000+seed);
+                var defense = new System.Random(40000+seed);
+                b.RandomIndex = dice.Next;
+                b.StartTabletop(true,run,true);
+                int questions=0, blocks=0, offers=0, shield=0, paid=0, attacks=0;
+                while (!b.IsFinished)
+                {
+                    if (++questions>250) throw new Exception("Unfinished archer fight "+seed);
+                    bool defend = b.EnemyAction;
+                    bool prepaid=false;
+                    if (defend)
+                    {
+                        blocks++;
+                        if (!b.TrySelectTableReaction(TableReaction.Block)) throw new Exception("Cannot Block");
+                        prepaid = policy=="prepay" && b.TryTableClassReaction();
+                        if (prepaid) paid++;
+                    }
+                    else if (!b.TryCommitFaith(0)) throw new Exception("Cannot attack");
+                    var rng = defend ? defense : attack;
+                    Reply pick;
+                    int attempts=0;
+                    do
+                    {
+                        if (++attempts>1000) throw new Exception("No legal answer");
+                        pick=pool[rng.Next(pool.Length)];
+                    } while (!b.CanChooseAdvancedTier(pick.Tier) || b.LocksTier(pick.Tier,QuestionDifficulty.VeryHard));
+                    if (defend && policy=="rescue")
+                    {
+                        // The extra roll must not shift the matched enemy and attack rolls.
+                        b.RandomIndex=aid.Next;
+                        if (b.OfferAidRescue(pick.Correct,pick.Tier))
+                        {
+                            offers++;
+                            if (!b.AcceptAidRescue()) throw new Exception("Cannot accept rescue");
+                            paid++;
+                        }
+                        b.RandomIndex=dice.Next;
+                    }
+                    b.ResolveTabletop(pick.Correct,pick.Tier,run);
+                    if (defend) shield+=b.LastAllyBlock;
+                    if (b.AttackAidPending) { b.ResolveAttackAid(true); attacks++; }
+                }
+                writer.WriteLine(string.Join("\t",lvl,enemy,hp,policy,seed,b.EnemyHealth==0?1:0,
+                    b.WarriorHealth,questions,blocks,offers,shield,paid,attacks));
+            }
+            Debug.Log("PASS Construct archer replay: 15000 fights from "+pool.Length+" answers");
+        }
 
         private static void ReplayProcTrials(string input, string output)
         {

@@ -84,7 +84,8 @@ namespace InvisibleWars
             if (move == FearSpecial.None) return 0;
             int baseCost = !IsBoss && move is (FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems)
                 ? 3 : FearSpecials.Cost(move);
-            int cost = move == FearSpecial.VeilOfConfusion ? baseCost : baseCost + FearAbilityRank - 1;
+            // Authored Fear prices are final; level still controls eligibility and interruption.
+            int cost = baseCost;
             if (move == FearSpecial.TwistedWords && Occupation == HeroOccupation.BibleScholar && action is 1 or 4)
                 cost += CommittedFaith;
             return cost * (faithGiftActive && IsBoss ? 2 : 1);

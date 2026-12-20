@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-eden-trees
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.eden-trees
+  prompt: In Ezekiel 31, which trees does the prophet compare with the branches of
+    the great cedar?
+  difficulty: 3
+  choices:
+  - id: olive-trees
+    text: Olive trees
+  - id: fig-trees
+    text: Fig trees
+  - id: chesnut-trees
+    text: Chesnut trees
+  - id: palm-trees
+    text: Palm trees
+  correctAnswerId: chesnut-trees
+  scriptureReference: Ezekiel 31:3-9
+  translation: KJV
+  explanation: Ezekiel compares the fir trees with the boughs and the chesnut trees
+    with the branches.
+  review: 1
+  format: 0
+  wordOrder: []

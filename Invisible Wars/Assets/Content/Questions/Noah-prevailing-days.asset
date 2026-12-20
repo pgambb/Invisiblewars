@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-prevailing-days
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.prevailing-days'
-  prompt: 'How long does Genesis say the waters prevailed?'
+  id: noah.prevailing-days
+  prompt: How many days did the floodwaters prevail upon the earth in Noah's time?
   difficulty: 2
   choices:
   - id: correct
-    text: '150 days'
+    text: 150 days
   - id: distractor-1
-    text: '40 days'
+    text: 40 days
   - id: distractor-2
-    text: '70 days'
+    text: 70 days
   - id: distractor-3
-    text: '120 days'
+    text: 120 days
   correctAnswerId: correct
-  scriptureReference: 'Genesis 7:24'
+  scriptureReference: Genesis 7:24
   translation: KJV
-  explanation: 'The account gives 150 days for the waters to prevail.'
+  explanation: The account gives 150 days for the waters to prevail.
   review: 1
+  format: 0
+  wordOrder: []

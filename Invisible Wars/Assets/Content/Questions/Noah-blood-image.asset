@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-blood-image
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.blood-image'
-  prompt: 'What reason does Genesis give in its statement about shedding human blood?'
-  difficulty: 3
+  id: noah.blood-image
+  prompt: What reason did God give Noah for the penalty for shedding man's blood?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'Humans are made in God''s image'
+    text: Humans are made in God's image
   - id: distractor-1
-    text: 'All humans share Noah''s occupation'
+    text: All humans share Noah's occupation
   - id: distractor-2
-    text: 'Humans were forbidden to eat anything'
+    text: Humans were forbidden to eat anything
   - id: distractor-3
-    text: 'Noah had built an altar'
+    text: Noah had built an altar
   correctAnswerId: correct
-  scriptureReference: 'Genesis 9:6'
+  scriptureReference: Genesis 9:6
   translation: KJV
-  explanation: 'The verse grounds the seriousness of taking human life in the image of God.'
+  explanation: The verse grounds the seriousness of taking human life in the image
+    of God.
   review: 1
+  format: 0
+  wordOrder: []

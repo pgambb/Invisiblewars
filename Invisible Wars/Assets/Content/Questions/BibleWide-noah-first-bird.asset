@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-noah-first-bird
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.8.6.8.noah-first-bird'
-  prompt: 'Which bird did Noah send out before he sent the dove?'
-  difficulty: 2
+  id: genesis.8.6.8.noah-first-bird
+  prompt: Which bird did Noah send out before he sent the dove?
+  difficulty: 0
   choices:
-  - id: 'a-raven'
-    text: 'A raven'
-  - id: 'an-eagle'
-    text: 'An eagle'
-  - id: 'a-sparrow'
-    text: 'A sparrow'
-  - id: 'a-quail'
-    text: 'A quail'
-  correctAnswerId: 'a-raven'
-  scriptureReference: 'Genesis 8:6-8'
+  - id: a-raven
+    text: A raven
+  - id: an-eagle
+    text: An eagle
+  - id: a-sparrow
+    text: A sparrow
+  - id: a-quail
+    text: A quail
+  correctAnswerId: a-raven
+  scriptureReference: Genesis 8:6-8
   translation: KJV
-  explanation: 'Noah first sent out a raven, then he sent out a dove.'
+  explanation: Noah first sent out a raven, then he sent out a dove.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-luke-15-4-7
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.luke-15-4-7'
-  prompt: 'How many sheep did the shepherd leave while searching for the one that was lost?'
-  difficulty: 1
+  id: fallback.luke-15-4-7
+  prompt: How many sheep did the shepherd leave while searching for the one that
+    was lost?
+  difficulty: 0
   choices:
-  - id: 'ninety-nine'
-    text: 'Ninety-nine'
-  - id: 'ninety'
-    text: 'Ninety'
-  - id: 'forty-nine'
-    text: 'Forty-nine'
-  - id: 'eleven'
-    text: 'Eleven'
-  correctAnswerId: 'ninety-nine'
-  scriptureReference: 'Luke 15:4-7'
+  - id: ninety-nine
+    text: Ninety-nine
+  - id: ninety
+    text: Ninety
+  - id: forty-nine
+    text: Forty-nine
+  - id: eleven
+    text: Eleven
+  correctAnswerId: ninety-nine
+  scriptureReference: Luke 15:4-7
   translation: KJV
-  explanation: 'The shepherd had a hundred sheep and left ninety-nine to seek the missing one.'
+  explanation: The shepherd had a hundred sheep and left ninety-nine to seek the
+    missing one.
   review: 1
+  format: 0
+  wordOrder: []

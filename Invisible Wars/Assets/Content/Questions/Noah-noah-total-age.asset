@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-noah-total-age
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.noah-total-age'
-  prompt: 'How many years does Genesis give for Noah''s entire life?'
-  difficulty: 1
+  id: noah.noah-total-age
+  prompt: How many years did Noah live?
+  difficulty: 2
   choices:
   - id: correct
-    text: '950 years'
+    text: 950 years
   - id: distractor-1
-    text: '969 years'
+    text: 969 years
   - id: distractor-2
-    text: '777 years'
+    text: 777 years
   - id: distractor-3
-    text: '600 years'
+    text: 600 years
   correctAnswerId: correct
-  scriptureReference: 'Genesis 9:29'
+  scriptureReference: Genesis 9:29
   translation: KJV
-  explanation: 'Noah''s total lifespan is given as 950 years.'
+  explanation: Noah's total lifespan is given as 950 years.
   review: 1
+  format: 0
+  wordOrder: []

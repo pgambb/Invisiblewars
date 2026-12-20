@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-enoch-before-noah
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.enoch-before-noah'
-  prompt: 'Which of Noah''s ancestors was taken by God in the Genesis genealogy?'
+  id: noah.enoch-before-noah
+  prompt: Which ancestor of Noah walked with God and was taken by him?
   difficulty: 1
   choices:
   - id: correct
-    text: 'Enoch'
+    text: Enoch
   - id: distractor-1
-    text: 'Lamech'
+    text: Lamech
   - id: distractor-2
-    text: 'Jared'
+    text: Jared
   - id: distractor-3
-    text: 'Cainan'
+    text: Cainan
   correctAnswerId: correct
-  scriptureReference: 'Genesis 5:24-29'
+  scriptureReference: Genesis 5:24-29
   translation: KJV
-  explanation: 'Genesis records that God took Enoch, an ancestor of Noah.'
+  explanation: Genesis records that God took Enoch, an ancestor of Noah.
   review: 1
+  format: 0
+  wordOrder: []

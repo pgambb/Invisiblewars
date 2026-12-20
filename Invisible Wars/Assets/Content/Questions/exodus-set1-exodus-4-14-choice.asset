@@ -13,20 +13,24 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-4-14-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-4-14-choice
-  prompt: "Which tribal title does the Lord use when naming Aaron as Moses' spokesman?"
-  difficulty: 3
+  prompt: What tribal name did the LORD use for Aaron when Moses asked for help speaking?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "The Levite"
-  - id: "b"
-    text: "The Danite"
-  - id: "c"
-    text: "The Judahite"
-  - id: "d"
-    text: "The Benjamite"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 4:14"
+  - id: a
+    text: The Levite
+  - id: b
+    text: The Danite
+  - id: c
+    text: The Judahite
+  - id: d
+    text: The Benjamite
+  correctAnswerId: a
+  scriptureReference: Exodus 4:14
   translation: KJV
-  explanation: "The Levite. And the anger of the LORD was kindled against Moses, and he said, Is not Aaron the Levite thy brother? I know that he can speak well. And also, behold, he cometh forth to meet thee: and when he seeth thee, he will be glad in his heart."
+  explanation: 'The Levite. And the anger of the LORD was kindled against Moses,
+    and he said, Is not Aaron the Levite thy brother? I know that he can speak well.
+    And also, behold, he cometh forth to meet thee: and when he seeth thee, he will
+    be glad in his heart.'
   review: 1
   format: 0
+  wordOrder: []

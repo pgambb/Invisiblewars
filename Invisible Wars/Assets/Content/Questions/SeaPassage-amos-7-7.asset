@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: SeaPassage-amos-7-7
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: seapassage-amos-7-7
-  prompt: "What measuring tool did Amos see in the Lord's hand?"
+  prompt: What measuring tool did Amos see in the Lord's hand?
   difficulty: 2
   choices:
   - id: answer0
-    text: "A plumb line"
+    text: A plumbline
   - id: answer1
-    text: "A weighing balance"
+    text: A weighing balance
   - id: answer2
-    text: "A measuring cup"
+    text: A measuring cup
   - id: answer3
-    text: "A surveyor's chain"
+    text: A surveyor's chain
   correctAnswerId: answer0
-  scriptureReference: "Amos 7:7"
+  scriptureReference: Amos 7:7
   translation: KJV
-  explanation: "Thus he shewed me: and, behold, the Lord stood upon a wall made by a plumbline, with a plumbline in his hand."
+  explanation: 'Thus he shewed me: and, behold, the Lord stood upon a wall made by
+    a plumbline, with a plumbline in his hand.'
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,20 +13,21 @@ MonoBehaviour:
   m_Name: exodus-set1-acts-9-36-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-acts-9-36-choice
-  prompt: "Which Greek name corresponds to Tabitha in the account at Joppa?"
-  difficulty: 3
+  prompt: What other name was Tabitha known by in Joppa?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Dorcas"
-  - id: "b"
-    text: "Damaris"
-  - id: "c"
-    text: "Drusilla"
-  - id: "d"
-    text: "Rhoda"
-  correctAnswerId: "a"
-  scriptureReference: "Acts 9:36"
+  - id: a
+    text: Dorcas
+  - id: b
+    text: Damaris
+  - id: c
+    text: Drusilla
+  - id: d
+    text: Rhoda
+  correctAnswerId: a
+  scriptureReference: Acts 9:36
   translation: KJV
-  explanation: "Dorcas. Now there was at Joppa a certain disciple named Tabitha, which by interpretation is called Dorcas: this woman was full of good works and almsdeeds which she did."
+  explanation: Acts gives Dorcas as the interpretation of Tabitha.
   review: 1
   format: 0
+  wordOrder: []

@@ -129,6 +129,8 @@ namespace InvisibleWars
             breadReading = null;
             breadVoice.Stop();
             breadMusic.Stop();
+            // The Eden briefing reuses this story panel immediately after the final fade.
+            breadCurtain.color = Color.clear;
             prototypeAudio.SetBreadMix(false);
             breadPlaying = breadTransition = false;
         }

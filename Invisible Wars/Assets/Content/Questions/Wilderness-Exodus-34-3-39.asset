@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: Wilderness-Exodus-34-3-39
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.39
-  prompt: "What restriction applied even to flocks and herds when Moses returned with the new tablets?"
+  prompt: What did God say about grazing animals when Moses went back up Mount Sinai?
   difficulty: 3
   choices:
   - id: option-0
-    text: "They had to be counted at its base"
+    text: They had to be counted at the foot of the mount
   - id: option-1
-    text: "They could not graze before the mountain"
+    text: They could not graze before the mount
   - id: option-2
-    text: "Only firstborn animals could approach"
+    text: Only the firstborn could approach the mount
   - id: option-3
-    text: "They had to cross the brook"
+    text: They had to cross the brook
   correctAnswerId: option-1
-  scriptureReference: "Exodus 34:3"
+  scriptureReference: Exodus 34:1-3
   translation: KJV
-  explanation: "And no man shall come up with thee, neither let any man be seen throughout all the mount; neither let the flocks nor herds feed before that mount."
+  explanation: And no man shall come up with thee, neither let any man be seen throughout
+    all the mount; neither let the flocks nor herds feed before that mount.
   review: 1
+  format: 0
+  wordOrder: []

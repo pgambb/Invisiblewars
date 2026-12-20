@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-ark-dimensions
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.6.15.ark-dimensions'
-  prompt: 'What length was specified for Noah''s ark?'
+  id: genesis.6.15.ark-dimensions
+  prompt: How many cubits long was Noah's ark?
   difficulty: 3
   choices:
-  - id: '300-cubits'
-    text: '300 cubits'
-  - id: '150-cubits'
-    text: '150 cubits'
-  - id: '100-cubits'
-    text: '100 cubits'
-  - id: '450-cubits'
-    text: '450 cubits'
-  correctAnswerId: '300-cubits'
-  scriptureReference: 'Genesis 6:15'
+  - id: 300-cubits
+    text: 300 cubits
+  - id: 150-cubits
+    text: 150 cubits
+  - id: 100-cubits
+    text: 100 cubits
+  - id: 450-cubits
+    text: 450 cubits
+  correctAnswerId: 300-cubits
+  scriptureReference: Genesis 6:15
   translation: KJV
-  explanation: 'The ark was specified as 300 cubits long, 50 wide, and 30 high.'
+  explanation: The ark was specified as 300 cubits long, 50 wide, and 30 high.
   review: 1
+  format: 0
+  wordOrder: []

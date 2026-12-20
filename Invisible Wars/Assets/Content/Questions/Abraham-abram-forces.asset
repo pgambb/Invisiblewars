@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-abram-forces
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.abram-forces'
-  prompt: 'How many trained men did Abram muster in pursuit of Lot''s captors?'
+  id: abraham.abram-forces
+  prompt: How many trained men did Abram take to rescue Lot?
   difficulty: 2
   choices:
   - id: correct
-    text: '318'
+    text: 318
   - id: distractor-1
-    text: '300'
+    text: 300
   - id: distractor-2
-    text: '400'
+    text: 400
   - id: distractor-3
-    text: '180'
+    text: 180
   - id: distractor-4
-    text: '360'
+    text: 360
   - id: distractor-5
-    text: '390'
+    text: 390
   correctAnswerId: correct
-  scriptureReference: 'Genesis 14:14'
+  scriptureReference: Genesis 14:14
   translation: KJV
-  explanation: 'The account counts 318 trained men from Abram''s household.'
+  explanation: The account counts 318 trained men from Abram's household.
   review: 1
+  format: 0
+  wordOrder: []

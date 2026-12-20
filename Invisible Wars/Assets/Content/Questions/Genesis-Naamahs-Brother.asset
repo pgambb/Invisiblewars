@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Genesis-Naamahs-Brother
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.4.22.naamahs-brother'
-  prompt: 'Whose sister is Naamah explicitly called in Genesis 4?'
+  id: genesis.4.22.naamahs-brother
+  prompt: Who is named as Naamah's brother in Genesis 4:22?
   difficulty: 3
   choices:
-  - id: 'tubal-cain-s'
-    text: 'Tubal-cain''s'
-  - id: 'jubal-s'
-    text: 'Jubal''s'
-  - id: 'irad-s'
-    text: 'Irad''s'
-  - id: 'enoch-s'
-    text: 'Enoch''s'
-  correctAnswerId: 'tubal-cain-s'
-  scriptureReference: 'Genesis 4:22'
+  - id: tubal-cain-s
+    text: Tubal-cain's
+  - id: jubal-s
+    text: Jubal's
+  - id: irad-s
+    text: Irad's
+  - id: enoch-s
+    text: Enoch's
+  correctAnswerId: tubal-cain-s
+  scriptureReference: Genesis 4:22
   translation: KJV
-  explanation: 'Genesis identifies Naamah specifically as Tubal-cain''s sister.'
+  explanation: Genesis identifies Naamah specifically as Tubal-cain's sister.
   review: 1
+  format: 0
+  wordOrder: []

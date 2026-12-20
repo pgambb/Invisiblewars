@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-2-3-he-rested-from-his-work-of-creation
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.2.3.he-rested-from-his-work-of-creation'
-  prompt: 'What reason accompanies God''s blessing and sanctifying the seventh day?'
-  difficulty: 3
+  id: eden.2.3.he-rested-from-his-work-of-creation
+  prompt: Why did God bless the seventh day?
+  difficulty: 0
   choices:
   - id: option-1
-    text: 'He rested from his work of creation'
+    text: He rested from his work of creation
   - id: option-2
-    text: 'He planted the garden on that day'
+    text: He planted the garden on that day
   - id: option-3
-    text: 'He first named the seas then'
+    text: He first named the seas then
   - id: option-4
-    text: 'He made the two great lights then'
+    text: He made the two great lights then
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 2:3'
+  scriptureReference: Genesis 2:3
   translation: KJV
-  explanation: 'He rested from his work of creation.'
+  explanation: He rested from his work of creation.
   review: 1
+  format: 0
+  wordOrder: []

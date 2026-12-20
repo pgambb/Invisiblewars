@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-ark-wood
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.6.14.ark-wood'
-  prompt: 'What kind of wood does the KJV say Noah was told to use for the ark?'
+  id: genesis.6.14.ark-wood
+  prompt: What kind of wood did God tell Noah to use for the ark?
   difficulty: 2
   choices:
-  - id: 'gopher-wood'
-    text: 'Gopher wood'
-  - id: 'cedar-wood'
-    text: 'Cedar wood'
-  - id: 'acacia-wood'
-    text: 'Acacia wood'
-  - id: 'olive-wood'
-    text: 'Olive wood'
-  correctAnswerId: 'gopher-wood'
-  scriptureReference: 'Genesis 6:14'
+  - id: gopher-wood
+    text: Gopher wood
+  - id: cedar-wood
+    text: Cedar wood
+  - id: acacia-wood
+    text: Acacia wood
+  - id: olive-wood
+    text: Olive wood
+  correctAnswerId: gopher-wood
+  scriptureReference: Genesis 6:14
   translation: KJV
-  explanation: 'The KJV specifies gopher wood and says the ark was to be coated with pitch.'
+  explanation: The KJV specifies gopher wood and says the ark was to be coated with
+    pitch.
   review: 1
+  format: 0
+  wordOrder: []

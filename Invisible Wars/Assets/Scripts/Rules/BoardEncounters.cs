@@ -331,26 +331,16 @@ namespace InvisibleWars
             }
         }
 
-        internal static int TypicalLevel(BoardChapter chapter) => chapter switch
-        {
-            BoardChapter.Genesis => 1,
-            BoardChapter.Noah => 2,
-            _ => 3
-        };
+        // The board seed, never the hero's level, determines ordinary opposition.
+        internal static int TypicalLevel(BoardChapter chapter) => (int)chapter + 1;
 
         internal static int LevelForRoll(BoardChapter chapter, int roll)
         {
-            var (low, middle, high) = chapter switch
-            {
-                BoardChapter.Genesis => (72, 98, 100),
-                BoardChapter.Noah => (10, 73, 98),
-                BoardChapter.Abraham => (5, 40, 90),
-                BoardChapter.Jacob => (3, 25, 80),
-                BoardChapter.Joseph => (0, 15, 65),
-                BoardChapter.Moses => (0, 12, 62),
-                _ => throw new ArgumentOutOfRangeException(nameof(chapter))
-            };
-            return roll < low ? 1 : roll < middle ? 2 : roll < high ? 3 : 4;
+            if ((uint)chapter > (uint)BoardChapter.Wilderness || (uint)roll >= 100)
+                throw new ArgumentOutOfRangeException();
+            int offset = chapter == BoardChapter.Genesis ? (roll < 72 ? 0 : roll < 98 ? 1 : 2)
+                : roll < 50 ? 0 : roll < 85 ? 1 : 2;
+            return TypicalLevel(chapter) + offset;
         }
 
         private IReadOnlyList<BoardSpace> NightRoads(BoardSpace space) => BoardRun.UsesExploration(chapter) ? BoardRun.Roads(chapter)[(int)space] : BoardRun.Exits(space, chapter);
@@ -492,7 +482,7 @@ namespace InvisibleWars
                 }
                 else target = seekAltar ? altar.Value : available[random.Next(available.Count)];
                 seekAltar = false;
-                if (target != altar && target != hero && CanSetTrap(encounter.Enemy, target) && random.Next(100) < TrapChance(TypicalLevel(chapter)))
+                if (target != altar && target != hero && CanSetTrap(encounter.Enemy, target) && random.Next(100) < TrapChance(Math.Min(3, TypicalLevel(chapter))))
                 {
                     traps.Add(target);
                     encounter.Defeat();

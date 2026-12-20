@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-1-timothy-5-23-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-1-timothy-5-23-choice
-  prompt: "In advising Timothy about his frequent infirmities, which part of the body does Paul specifically mention?"
+  prompt: Which part of Timothy's body did Paul mention when advising him to use
+    a little wine?
   difficulty: 1
   choices:
-  - id: "a"
-    text: "The stomach"
-  - id: "d"
-    text: "The throat"
-  - id: "c"
-    text: "The knees"
-  - id: "b"
-    text: "The eyes"
-  correctAnswerId: "a"
-  scriptureReference: "1 Timothy 5:23"
+  - id: a
+    text: The stomach
+  - id: d
+    text: The throat
+  - id: c
+    text: The knees
+  - id: b
+    text: The eyes
+  correctAnswerId: a
+  scriptureReference: 1 Timothy 5:23
   translation: KJV
-  explanation: "Drink no longer water, but use a little wine for thy stomach's sake and thine often infirmities."
+  explanation: Drink no longer water, but use a little wine for thy stomach's sake
+    and thine often infirmities.
   review: 1
   format: 0
   wordOrder: []

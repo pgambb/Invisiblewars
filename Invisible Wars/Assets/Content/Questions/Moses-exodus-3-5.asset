@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: Moses-exodus-3-5
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-3-5
-  prompt: 'What did God tell Moses to remove at the burning bush?'
+  prompt: What did God tell Moses to remove at the burning bush?
   difficulty: 1
   choices:
   - id: answer0
-    text: 'His shoes'
+    text: His shoes
   - id: answer1
-    text: 'His cloak'
+    text: His cloak
   - id: answer2
-    text: 'His ring'
+    text: His ring
   - id: answer3
-    text: 'His belt'
+    text: His belt
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 3:5'
+  scriptureReference: Exodus 3:5
   translation: KJV
-  explanation: 'His shoes is the answer given in Exodus 3:5.'
+  explanation: God told Moses to put off his shoes because he stood on holy ground.
   review: 1
+  format: 0
+  wordOrder: []

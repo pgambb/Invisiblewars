@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-acts-8-29-35
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.acts-8-29-35'
-  prompt: 'Which prophet''s writings was the Ethiopian official reading when Philip approached?'
+  id: fallback.acts-8-29-35
+  prompt: Which prophet was the Ethiopian reading when Philip approached his chariot?
   difficulty: 1
   choices:
-  - id: 'isaiah'
-    text: 'Isaiah'
-  - id: 'jeremiah'
-    text: 'Jeremiah'
-  - id: 'ezekiel'
-    text: 'Ezekiel'
-  - id: 'daniel'
-    text: 'Daniel'
-  correctAnswerId: 'isaiah'
-  scriptureReference: 'Acts 8:29-35'
+  - id: isaiah
+    text: Esaias
+  - id: jeremiah
+    text: Jeremiah
+  - id: ezekiel
+    text: Ezekiel
+  - id: daniel
+    text: Daniel
+  correctAnswerId: isaiah
+  scriptureReference: Acts 8:29-35
   translation: KJV
-  explanation: 'Acts identifies the prophet as Esaias, the New Testament form of Isaiah.'
+  explanation: Acts identifies the prophet as Esaias, the New Testament form of Isaiah.
   review: 1
+  format: 0
+  wordOrder: []

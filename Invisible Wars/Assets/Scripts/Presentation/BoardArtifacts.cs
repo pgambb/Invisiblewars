@@ -52,7 +52,7 @@ namespace InvisibleWars
                 FearSpecials.Followups(e.Enemy, e.Special, e.Level));
             profile.ConfigureFearRank(TriviaBattle.FearRank.Minion);
             profile.AssignFearMoves(e.Enemy, chapter, EnemyLoadoutSeed(e, 0));
-            targetHint.text = $"{intro?.displayName ?? id} | Lv {e.Level} | {hp} HP | {profile.AvailableFear(run) - run.Fear} Fear\n" +
+            targetHint.text = $"{intro?.displayName ?? id} | Lv {e.Level} | {hp} HP | {profile.PersonalFear} starting Fear\n" +
                 string.Join(", ", profile.AssignedMoves.Select(FearSpecials.Name)) + (profile.HardenedResolve ? " | Hardened Resolve" : "");
         }
         private Button aaronIntroButton, netIntroButton, shoesIntroButton;
@@ -84,7 +84,7 @@ namespace InvisibleWars
             Treasure.MosesRod or Treasure.SamsonJawbone => warriorFaith >= 8 && !mosesArmed && !jawboneArmed,
             Treasure.DavidSling => warriorFaith >= 14 && run.Encounters.All.Any(SlingEligible),
             Treasure.JerichoHorn => warriorFaith >= 10,
-            Treasure.FloatingAxe => warriorFaith >= 8 && !axeUsed && treasures.LastConsumed.HasValue && treasures.Count(treasures.LastConsumed.Value) == 0,
+            Treasure.FloatingAxe => warriorFaith >= 8 && !axeUsed && treasures.LastConsumed.HasValue && !treasures.OwnsArtifact(treasures.LastConsumed.Value, gear.Storage),
             _ => false
         };
 

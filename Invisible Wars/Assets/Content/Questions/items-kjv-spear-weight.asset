@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: items-kjv-spear-weight
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: items.kjv.spear-weight
+  prompt: How much did the iron head of Goliath's spear weigh?
+  difficulty: 3
+  choices:
+  - id: 600-shekels
+    text: 600 shekels
+  - id: 300-shekels
+    text: 300 shekels
+  - id: 500-shekels
+    text: 500 shekels
+  - id: 800-shekels
+    text: 800 shekels
+  correctAnswerId: 600-shekels
+  scriptureReference: 1 Samuel 17:4-7
+  translation: KJV
+  explanation: The spear's head weighed six hundred shekels of iron.
+  review: 1
+  format: 0
+  wordOrder: []

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: items-kjv-robe-bells
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: items.kjv.robe-bells
+  prompt: What hung between the pomegranates on the hem of Aaron's robe?
+  difficulty: 3
+  choices:
+  - id: bells-of-gold
+    text: Bells of gold
+  - id: chains-of-gold
+    text: Chains of gold
+  - id: plates-of-gold
+    text: Plates of gold
+  - id: rings-of-gold
+    text: Rings of gold
+  correctAnswerId: bells-of-gold
+  scriptureReference: Exodus 28:31-35
+  translation: KJV
+  explanation: A golden bell alternated with a pomegranate around the hem.
+  review: 1
+  format: 0
+  wordOrder: []

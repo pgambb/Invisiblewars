@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Genesis-Pison-Havilah
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.2.11.12.pison-havilah'
-  prompt: 'Which river is associated with Havilah, the land described as having gold?'
+  id: genesis.2.11.12.pison-havilah
+  prompt: Which river flowed around Havilah, the land of gold?
   difficulty: 3
   choices:
-  - id: 'pison'
-    text: 'Pison'
-  - id: 'gihon'
-    text: 'Gihon'
-  - id: 'hiddekel'
-    text: 'Hiddekel'
-  - id: 'euphrates'
-    text: 'Euphrates'
-  correctAnswerId: 'pison'
-  scriptureReference: 'Genesis 2:11-12'
+  - id: pison
+    text: Pison
+  - id: gihon
+    text: Gihon
+  - id: hiddekel
+    text: Hiddekel
+  - id: euphrates
+    text: Euphrates
+  correctAnswerId: pison
+  scriptureReference: Genesis 2:11-12
   translation: KJV
-  explanation: 'The first river, Pison, is said to wind around Havilah, where there was gold.'
+  explanation: The first river, Pison, is said to wind around Havilah, where there
+    was gold.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-warning-delay
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.warning-delay'
-  prompt: 'How much time did God say remained before the rain would begin?'
+  id: noah.warning-delay
+  prompt: How many days before the rain began did God tell Noah to enter the ark?
   difficulty: 1
   choices:
   - id: correct
-    text: 'Seven days'
+    text: Seven days
   - id: distractor-1
-    text: 'Three days'
+    text: Three days
   - id: distractor-2
-    text: 'One month'
+    text: One month
   - id: distractor-3
-    text: 'Forty days'
+    text: Forty days
   correctAnswerId: correct
-  scriptureReference: 'Genesis 7:4'
+  scriptureReference: Genesis 7:4
   translation: KJV
-  explanation: 'God told Noah in Genesis 7:4 that the rain would begin after seven days.'
+  explanation: God told Noah in Genesis 7:4 that the rain would begin after seven
+    days.
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-hebrews-12-1-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-hebrews-12-1-choice
-  prompt: "How does Hebrews say we should run the race set before us?"
-  difficulty: 0
+  prompt: How does Hebrews say we should run the race set before us?
+  difficulty: 1
   choices:
-  - id: "b"
-    text: "In secret"
-  - id: "a"
-    text: "With patience"
-  - id: "d"
-    text: "In pairs"
-  - id: "c"
-    text: "With haste"
-  correctAnswerId: "a"
-  scriptureReference: "Hebrews 12:1"
+  - id: b
+    text: In secret
+  - id: a
+    text: With patience
+  - id: d
+    text: In pairs
+  - id: c
+    text: With haste
+  correctAnswerId: a
+  scriptureReference: Hebrews 12:1
   translation: KJV
-  explanation: "Wherefore seeing we also are compassed about with so great a cloud of witnesses, let us lay aside every weight, and the sin which doth so easily beset us, and let us run with patience the race that is set before us,"
+  explanation: Wherefore seeing we also are compassed about with so great a cloud
+    of witnesses, let us lay aside every weight, and the sin which doth so easily
+    beset us, and let us run with patience the race that is set before us,
   review: 1
   format: 0
   wordOrder: []

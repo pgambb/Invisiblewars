@@ -43,7 +43,7 @@ namespace InvisibleWars
             }
             var cards = AssetDatabase.FindAssets("t:BibleQuestion", new[] { "Assets" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<BibleQuestion>(AssetDatabase.GUIDToAssetPath(guid)))
-                .Where(q => q != null).Concat(membership.Keys).Distinct().ToArray();
+                .Where(q => q != null && q.Review == QuestionReview.Reviewed).Concat(membership.Keys).Distinct().ToArray();
             foreach (var q in cards)
             {
                 Check(!string.IsNullOrWhiteSpace(q.Id) && !string.IsNullOrWhiteSpace(q.Prompt), "Blank ID/prompt: " + q.name);
@@ -98,6 +98,67 @@ namespace InvisibleWars
                 Check(group.All(q => QuestionHistory.Seen(history, q)), "Unblocked duplicate content");
             }
             Debug.Log($"PASS QUESTION AUDIT: {cards.Length} assets, {duplicates.Length} duplicate groups blocked; {suspects.Length} paraphrase candidate groups. Export: work/question-inventory.json");
+        }
+
+        public static void CheckBattleReserve()
+        {
+            var banks = Resources.LoadAll<BibleQuestionBank>(string.Empty);
+            var genesis = banks.Single(b=>b.name==BibleQuestionBank.PrototypeResourceName).GetReviewedQuestions();
+            var fallback = banks.Single(b=>b.name=="Bible-wide Fallback Questions").GetReviewedQuestions();
+            var noah = banks.Single(b=>b.name=="Noah Questions").GetReviewedQuestions();
+            var added = genesis.Where(q=>q.Id.StartsWith("eden.reserve.")).ToArray();
+            Check(added.Length==48 && added.All(q=>q.Choices.Count==4 &&
+                q.Choices.Select(a=>a.Id).Distinct().Count()==4 && q.Choices.Any(a=>a.Id==q.CorrectAnswerId)),
+                "New Genesis answers");
+            var go=new GameObject("Isolated combat reserve"); go.SetActive(false);
+            var c=go.AddComponent<BoardPrototypeController>();
+            var type=c.GetType();
+            void Set(string name,object value)=>type.GetField(name,Flags).SetValue(c,value);
+            object Call(string name,params object[] args)=>type.GetMethod(name,Flags).Invoke(c,args);
+            var mode=type.GetField("constructFighting",BindingFlags.Static|BindingFlags.NonPublic);
+            var previousMode=mode.GetValue(null);
+            try
+            {
+                mode.SetValue(null,true); // suppress campaign logging
+                Set("battle",new TriviaBattle(false,10,11,6,HeroOccupation.Minister));
+                foreach(var key in new[]{"itemQuestions","boardFallbackQuestions","archiveQuestions","chapterFormats","generalFormats"})
+                    Set(key,Array.Empty<BibleQuestion>());
+                var ids=genesis.Where(q=>!added.Contains(q)&&q.Format!=QuestionFormat.TrueFalse &&
+                    q.Difficulty>=QuestionDifficulty.Hard).Select(q=>q.Id).ToArray();
+                string path=Path.GetFullPath(Path.Combine(Application.dataPath,"../../work/sanctuary-tier-ids.txt"));
+                if(File.Exists(path)) ids=File.ReadAllLines(path);
+                foreach(var chapter in new[]{BoardChapter.Genesis,BoardChapter.Noah})
+                foreach(var tier in new[]{QuestionDifficulty.Hard,QuestionDifficulty.VeryHard})
+                {
+                    var used=new HashSet<string>(ids);
+                    Set("chapter",chapter);
+                    Set("usedQuestions",used);
+                    Call("InitializeStoryPool",(object)banks);
+                    Call("ResetFormatDecks",new HashSet<string>());
+                    var stages=chapter==BoardChapter.Genesis ? new[]{genesis,fallback} : new[]{noah,genesis,fallback};
+                    int draws=0;
+                    foreach(var stage in stages)
+                    {
+                        var eligible=stage.Where(q=>q.Difficulty==tier && q.Format!=QuestionFormat.TrueFalse &&
+                            !QuestionHistory.Seen(used,q)).Select(QuestionHistory.Key).ToHashSet();
+                        Check(eligible.Count>0,"no reserve for "+tier);
+                        int count=eligible.Count;
+                        while(eligible.Count>0)
+                        {
+                            Check((int)Call("CombatCountAt",tier)>0,"tier lost too soon");
+                            var q=(BibleQuestion)Call("DrawCombatQuestion",tier);
+                            Check(q!=null && stage.Contains(q) && eligible.Remove(QuestionHistory.Key(q)) &&
+                                q.Difficulty==tier && !ids.Contains(q.Id),"priority, tier and no repeats");
+                            Check((bool)Call("IsCombatFallback",q)==(stage==fallback),"fallback marker");
+                            if(++draws%10==0) Call("ResetFormatDecks",new HashSet<string>());
+                        }
+                        Debug.Log($"PASS reserve {chapter} {tier} {stage[0].name} {count} fresh questions");
+                    }
+                    Check((int)Call("CombatCountAt",tier)==0,"no recycling at exhaustion");
+                }
+            }
+            finally { mode.SetValue(null,previousMode); UnityEngine.Object.DestroyImmediate(go); }
+            Run();
         }
 
         [MenuItem("Invisible Wars/QA/Question history persistence")]

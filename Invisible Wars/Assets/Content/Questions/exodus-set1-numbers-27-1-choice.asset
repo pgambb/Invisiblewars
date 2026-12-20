@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-numbers-27-1-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-numbers-27-1-choice
-  prompt: "To which tribe did the daughters of Zelophehad belong through Manasseh's father?"
-  difficulty: 3
+  prompt: Who was Manasseh's father in the family line of Zelophehad's daughters?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Joseph"
-  - id: "b"
-    text: "Judah"
-  - id: "c"
-    text: "Levi"
-  - id: "d"
-    text: "Benjamin"
-  correctAnswerId: "a"
-  scriptureReference: "Numbers 27:1"
+  - id: a
+    text: Joseph
+  - id: b
+    text: Judah
+  - id: c
+    text: Levi
+  - id: d
+    text: Benjamin
+  correctAnswerId: a
+  scriptureReference: Numbers 27:1
   translation: KJV
-  explanation: "Joseph. Then came the daughters of Zelophehad, the son of Hepher, the son of Gilead, the son of Machir, the son of Manasseh, of the families of Manasseh the son of Joseph: and these are the names of his daughters; Mahlah, Noah, and Hoglah, and Milcah, and Tirzah."
+  explanation: Numbers traces the family of Zelophehad through Manasseh, the son
+    of Joseph.
   review: 1
   format: 0
+  wordOrder: []

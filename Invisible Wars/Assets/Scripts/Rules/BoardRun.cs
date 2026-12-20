@@ -711,6 +711,15 @@ namespace InvisibleWars
             LandedExactly = stoppedByPatrol = landedOnEmptyGround = false;
         }
 
+        // Commit only the selected steps. TryStep then recognizes the endpoint as
+        // a landing, including after passing an inn or chest midway through the walk.
+        internal void EndTurnAfterRoute(int steps)
+        {
+            if (!Explores || !NeedsRoute || steps < 1 || steps > RemainingSteps)
+                throw new System.InvalidOperationException("End Turn requires a valid queued exploration route.");
+            RemainingSteps = steps;
+        }
+
         internal void FinishMovement() => RemainingSteps = 0;
 
         public void DefeatEncounter() => Encounters.Defeat(Position);

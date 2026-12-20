@@ -13,19 +13,23 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-9-17
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.12
-  prompt: "What sign told Israel it was time to leave a campsite?"
-  difficulty: 0
+  prompt: What sign told the Israelites to leave their camp in the wilderness?
+  difficulty: 1
   choices:
   - id: option-0
-    text: "The wells ran dry"
+    text: The wells ran dry
   - id: option-1
-    text: "The priests lit a second lamp"
+    text: The priests lit a second lamp
   - id: option-2
-    text: "The cloud lifted from the tabernacle"
+    text: The cloud lifted from the tabernacle
   - id: option-3
-    text: "The first star appeared"
+    text: The first star appeared
   correctAnswerId: option-2
-  scriptureReference: "Numbers 9:17"
+  scriptureReference: Numbers 9:17
   translation: KJV
-  explanation: "And when the cloud was taken up from the tabernacle, then after that the children of Israel journeyed: and in the place where the cloud abode, there the children of Israel pitched their tents."
+  explanation: 'And when the cloud was taken up from the tabernacle, then after that
+    the children of Israel journeyed: and in the place where the cloud abode, there
+    the children of Israel pitched their tents.'
   review: 1
+  format: 0
+  wordOrder: []

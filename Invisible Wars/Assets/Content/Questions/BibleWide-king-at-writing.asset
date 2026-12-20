@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-king-at-writing
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'daniel.5.1.6.king-at-writing'
-  prompt: 'Which ruler was holding the feast when the handwriting appeared?'
-  difficulty: 3
+  id: daniel.5.1.6.king-at-writing
+  prompt: Which king held the feast where a hand wrote on the wall?
+  difficulty: 1
   choices:
-  - id: 'belshazzar'
-    text: 'Belshazzar'
-  - id: 'nebuchadnezzar'
-    text: 'Nebuchadnezzar'
-  - id: 'darius'
-    text: 'Darius'
-  - id: 'cyrus'
-    text: 'Cyrus'
-  correctAnswerId: 'belshazzar'
-  scriptureReference: 'Daniel 5:1-6'
+  - id: belshazzar
+    text: Belshazzar
+  - id: nebuchadnezzar
+    text: Nebuchadnezzar
+  - id: darius
+    text: Darius
+  - id: cyrus
+    text: Cyrus
+  correctAnswerId: belshazzar
+  scriptureReference: Daniel 5:1-6
   translation: KJV
-  explanation: 'The hand appeared during the feast Belshazzar held for his lords.'
+  explanation: The hand appeared during the feast Belshazzar held for his lords.
   review: 1
+  format: 0
+  wordOrder: []

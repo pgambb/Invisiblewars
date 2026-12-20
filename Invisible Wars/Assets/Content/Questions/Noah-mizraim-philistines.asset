@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-mizraim-philistines
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.mizraim-philistines'
-  prompt: 'Under whose descendants does Genesis mention the people from whom the Philistines came?'
-  difficulty: 2
+  id: noah.mizraim-philistines
+  prompt: Whose descendants included the Casluhim, from whom the Philistines came?
+  difficulty: 3
   choices:
   - id: correct
-    text: 'Mizraim''s'
+    text: Mizraim's
   - id: distractor-1
-    text: 'Javan''s'
+    text: Javan's
   - id: distractor-2
-    text: 'Aram''s'
+    text: Aram's
   - id: distractor-3
-    text: 'Peleg''s'
+    text: Peleg's
   correctAnswerId: correct
-  scriptureReference: 'Genesis 10:13-14'
+  scriptureReference: Genesis 10:13-14
   translation: KJV
-  explanation: 'The reference to the Philistines appears within the list of Mizraim''s descendants.'
+  explanation: The reference to the Philistines appears within the list of Mizraim's
+    descendants.
   review: 1
+  format: 0
+  wordOrder: []

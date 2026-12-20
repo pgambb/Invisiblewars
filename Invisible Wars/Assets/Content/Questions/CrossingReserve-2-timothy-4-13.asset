@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-2-timothy-4-13
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-2-timothy-4-13
-  prompt: 'With whom had Paul left his cloak at Troas?'
+  prompt: With whom had Paul left his cloak at Troas?
   difficulty: 3
   choices:
   - id: answer0
-    text: 'Carpus'
+    text: Carpus
   - id: answer1
-    text: 'Tychicus'
+    text: Tychicus
   - id: answer2
-    text: 'Demas'
+    text: Demas
   - id: answer3
-    text: 'Crescens'
+    text: Crescens
   correctAnswerId: answer0
-  scriptureReference: '2 Timothy 4:13'
+  scriptureReference: 2 Timothy 4:13
   translation: KJV
-  explanation: 'Carpus is the answer given in 2 Timothy 4:13.'
+  explanation: Paul asked Timothy to bring the cloke he left with Carpus at Troas.
   review: 1
+  format: 0
+  wordOrder: []

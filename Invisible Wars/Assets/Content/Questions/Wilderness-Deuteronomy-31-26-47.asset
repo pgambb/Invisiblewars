@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: Wilderness-Deuteronomy-31-26-47
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.47
-  prompt: "Where were the Levites told to place the book of the law as a witness?"
+  prompt: Where did Moses tell the Levites to put the book of the law as a witness?
   difficulty: 3
   choices:
   - id: option-0
-    text: "At the eastern gate"
+    text: At the eastern gate
   - id: option-1
-    text: "Inside the bronze laver"
+    text: Inside the bronze laver
   - id: option-2
-    text: "Under the incense altar"
+    text: Under the incense altar
   - id: option-3
-    text: "Beside the ark of the covenant"
+    text: In the side of the ark of the covenant
   correctAnswerId: option-3
-  scriptureReference: "Deuteronomy 31:26"
+  scriptureReference: Deuteronomy 31:25-26
   translation: KJV
-  explanation: "Take this book of the law, and put it in the side of the ark of the covenant of the LORD your God, that it may be there for a witness against thee."
+  explanation: Moses told the Levites to put the book in the side of the ark of the
+    covenant.
   review: 1
+  format: 0
+  wordOrder: []

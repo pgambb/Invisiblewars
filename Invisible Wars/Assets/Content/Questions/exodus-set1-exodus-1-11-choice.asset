@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-1-11-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-1-11-choice
-  prompt: "Which treasure city is named alongside Raamses?"
+  prompt: What other treasure city did the Israelites build for Pharaoh besides Raamses?
   difficulty: 3
   choices:
-  - id: "a"
-    text: "Pithom"
-  - id: "b"
-    text: "Etham"
-  - id: "c"
-    text: "Succoth"
-  - id: "d"
-    text: "Migdol"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 1:11"
+  - id: a
+    text: Pithom
+  - id: b
+    text: Etham
+  - id: c
+    text: Succoth
+  - id: d
+    text: Migdol
+  correctAnswerId: a
+  scriptureReference: Exodus 1:11
   translation: KJV
-  explanation: "Pithom. Therefore they did set over them taskmasters to afflict them with their burdens. And they built for Pharaoh treasure cities, Pithom and Raamses."
+  explanation: Pithom. Therefore they did set over them taskmasters to afflict them
+    with their burdens. And they built for Pharaoh treasure cities, Pithom and Raamses.
   review: 1
   format: 0
+  wordOrder: []

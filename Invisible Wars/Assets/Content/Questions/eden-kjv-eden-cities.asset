@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-eden-cities
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.eden-cities
+  prompt: When the land becomes like Eden in Ezekiel 36, how do passersby describe
+    the ruined cities?
+  difficulty: 3
+  choices:
+  - id: enlarged-and-fortified
+    text: Enlarged and fortified
+  - id: filled-with-flocks
+    text: Filled with flocks
+  - id: built-of-hewn-stone
+    text: Built of hewn stone
+  - id: fenced-and-inhabited
+    text: Fenced and inhabited
+  correctAnswerId: fenced-and-inhabited
+  scriptureReference: Ezekiel 36:34-35
+  translation: KJV
+  explanation: The people say that the formerly ruined cities are fenced and inhabited.
+  review: 1
+  format: 0
+  wordOrder: []

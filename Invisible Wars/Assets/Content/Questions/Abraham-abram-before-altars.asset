@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-abram-before-altars
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.abram-before-altars'
-  prompt: 'Where did God appear to Abram in the land before he built the altar described in Genesis 12:7?'
-  difficulty: 2
+  id: abraham.abram-before-altars
+  prompt: Where did Abram build an altar when the LORD first appeared to him in Canaan?
+  difficulty: 3
   choices:
   - id: correct
-    text: 'At Sichem by the plain of Moreh'
+    text: At Sichem by the plain of Moreh
   - id: distractor-1
-    text: 'At the well of Beersheba'
+    text: At the well of Beersheba
   - id: distractor-2
-    text: 'At the gate of Sodom'
+    text: At the gate of Sodom
   - id: distractor-3
-    text: 'At the valley of Shaveh'
+    text: At the valley of Shaveh
   - id: distractor-4
-    text: 'In the fields near Gerar'
+    text: In the fields near Gerar
   - id: distractor-5
-    text: 'At the entrance to the cave of Machpelah'
+    text: At the entrance to the cave of Machpelah
   correctAnswerId: correct
-  scriptureReference: 'Genesis 12:6-7'
+  scriptureReference: Genesis 12:6-7
   translation: KJV
-  explanation: 'Sichem and the plain of Moreh are named immediately before this appearance.'
+  explanation: Sichem and the plain of Moreh are named immediately before this appearance.
   review: 1
+  format: 0
+  wordOrder: []

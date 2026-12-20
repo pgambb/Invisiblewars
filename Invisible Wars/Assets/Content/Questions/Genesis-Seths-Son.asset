@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Genesis-Seths-Son
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.4.26.seths-son'
-  prompt: 'What name did Seth give his son in the KJV?'
-  difficulty: 3
+  id: genesis.4.26.seths-son
+  prompt: What name did Seth give his son in the KJV?
+  difficulty: 2
   choices:
-  - id: 'enos'
-    text: 'Enos'
-  - id: 'enoch'
-    text: 'Enoch'
-  - id: 'irad'
-    text: 'Irad'
-  - id: 'cainan'
-    text: 'Cainan'
-  correctAnswerId: 'enos'
-  scriptureReference: 'Genesis 4:26'
+  - id: enos
+    text: Enos
+  - id: enoch
+    text: Enoch
+  - id: irad
+    text: Irad
+  - id: cainan
+    text: Cainan
+  correctAnswerId: enos
+  scriptureReference: Genesis 4:26
   translation: KJV
-  explanation: 'Seth named his son Enos. The verse also records that people began to call on the Lord''s name.'
+  explanation: Seth named his son Enos. The verse also records that people began
+    to call on the Lord's name.
   review: 1
+  format: 0
+  wordOrder: []

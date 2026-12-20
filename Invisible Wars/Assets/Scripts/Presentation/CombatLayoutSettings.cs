@@ -27,7 +27,7 @@ namespace InvisibleWars
         {
             public int size;
             public bool locked = true, linked = true;
-            public Vector2[] positions = { new(.5f,0), new(.5f,0), new(.5f,0), new(0,1), new(1,1), new(.5f,.5f) };
+            public Vector2[] positions = { new(1,0), new(1,0), new(1,0), new(0,0), new(.5f,1), new(.5f,.5f) };
         }
 
         private LayoutSettings layout = new();
@@ -36,10 +36,10 @@ namespace InvisibleWars
         private Button arrangeButton, sizeButton, lockButton, linkButton, partButton, previewButton;
         private Button[] placementButtons;
         private TMP_Text layoutHint;
-        private LayoutPart editingPart;
+        private LayoutPart editingPart = LayoutPart.Commands;
         private Vector2 lastLayoutSize;
         private float lastCanvasScale;
-        private bool readingExpanded, largeCommandDock;
+        private bool readingExpanded;
         private float previewStarted = -1;
         private RawImage previewHero, previewEnemy;
         private Texture heroIdlePreview, enemyIdlePreview;
@@ -47,7 +47,8 @@ namespace InvisibleWars
         private bool Arranging => layoutEditor != null && layoutEditor.gameObject.activeSelf;
         private Canvas layoutCanvas;
         private bool UsesCombatFrames => onBattleStage || InMosesQuiz;
-        private float LayoutScale => (layout.size == 2 ? 1.4f : layout.size == 1 ? 1.2f : layout.size == 3 ? .85f : 1f)
+        private const float SmallFrameScale = .75f;
+        private float LayoutScale => (layout.size == 2 ? 1.4f : layout.size == 1 ? 1.2f : layout.size == 3 ? SmallFrameScale : 1f)
             / Mathf.Max(1f, layoutCanvas.scaleFactor / 1.35f);
         private static readonly string[] PartNames = { "Commands", "Question", "Result", "Hero nameplate", "Enemy nameplate", "Pouch" };
 
@@ -55,6 +56,7 @@ namespace InvisibleWars
         {
             try
             {
+                if (!PlayerPrefs.HasKey(LayoutKey)) return;
                 var data = JsonUtility.FromJson<LayoutSettings>(PlayerPrefs.GetString(LayoutKey, "{}"));
                 if (data?.positions?.Length == 5)
                 {
@@ -82,44 +84,68 @@ namespace InvisibleWars
 
         // Work in canvas units. Position fractions describe the remaining travel after
         // subtracting the displayed panel size, so edge-aligned frames stay on screen.
-        private Rect PanelBounds(LayoutPart part, Vector2 screenSize, out Vector2 travel)
+        // Use the current encounter when it has more reactions than the standard six.
+        private float CommandWidth
         {
-            bool plate = (part == LayoutPart.Hero || part == LayoutPart.Enemy);
-            float width = part == LayoutPart.Pouch ? 740 : plate ? (part == LayoutPart.Hero ? 340 : 300) : layout.size == 2 ? 940 : layout.size == 1 ? 990 : 1040;
-            float height = part switch
+            get
             {
-                LayoutPart.Pouch => 370,
-                LayoutPart.Commands => largeCommandDock || Arranging ? 236 : 212,
-                LayoutPart.Question => layout.size == 2 ? 300 : layout.size == 1 ? 280 : 265,
-                LayoutPart.Result => readingExpanded && !Arranging ? 265 : 145,
-                _ => 80
-            };
-            Vector2 margin = new(14, 12);
-            // Leave access to Menu and headroom for a status list below a moved hero.
-            float top = part == LayoutPart.Pouch ? 0 : plate ? 38 : 36;
-            float bottom = part == LayoutPart.Hero && heroStatusPlate && heroStatusPlate.gameObject.activeSelf
-                ? -heroStatusPlate.anchorMin.y * 400 * LayoutScale : 0;
-            var area = Vector2.Max(Vector2.one, screenSize - margin * 2 - new Vector2(0, top + bottom));
-            var size = Vector2.Min(area, new Vector2(width, height) * LayoutScale);
-            travel = area - size;
-            var pos = layout.positions[PositionIndex(part)];
-            pos = new Vector2(Mathf.Clamp01(pos.x), Mathf.Clamp01(pos.y));
-            return new Rect(margin + new Vector2(0,bottom) + travel * pos, size);
+                if (!nativeCommands || !battlePanel.activeSelf) return 1032;
+                int count = 0;
+                foreach (Transform child in nativeCommands)
+                    if (child.gameObject.activeSelf) count++;
+                var group = nativeCommands.GetComponent<HorizontalLayoutGroup>();
+                return Mathf.Max(1032, 32 + count * NativeCommandWidth + Mathf.Max(0, count - 1) * group.spacing);
+            }
+        }
+
+        private Vector2 SampleSize(LayoutPart part) => part switch
+        {
+            LayoutPart.Pouch => new(740,370),
+            LayoutPart.Commands => new(CommandWidth, CommandPreviewHeight),
+            LayoutPart.Question => new(1040,508),
+            LayoutPart.Result => new(layout.size == 2 ? 940 : layout.size == 1 ? 990 : 1040, readingExpanded && !Arranging ? 265 : 145),
+            LayoutPart.Hero => new(360,200),
+            _ => new(360,180)
+        };
+
+        private Vector2 FrameArea(LayoutPart part)
+        {
+            Vector2 screen = layoutScreen.rect.size;
+            // Keep the Menu button accessible in the upper right.
+            if (part != LayoutPart.Pouch)
+                screen.y -= 76 * Mathf.InverseLerp(.5f, .8f, layout.positions[PositionIndex(part)].x);
+            return Vector2.Max(Vector2.one, screen);
+        }
+
+        private float FrameScale(LayoutPart part, Vector2 natural)
+        {
+            var area = FrameArea(part);
+            float scale = Mathf.Min(LayoutScale, area.x / Mathf.Max(1, natural.x));
+            scale = Mathf.Min(scale, area.y / Mathf.Max(1, natural.y));
+            // Reserve room for the hero beside the dock on narrower screens.
+            if (part is LayoutPart.Commands or LayoutPart.Question or LayoutPart.Result or LayoutPart.Hero)
+            {
+                float available = layoutScreen.rect.width;
+                float shared = Mathf.Min(LayoutScale, available / (1040 + 360 + 16));
+                scale = Mathf.Min(scale, shared);
+                if (part == LayoutPart.Commands)
+                    scale = Mathf.Min(scale, (available - 360 * shared - 16) / CommandWidth);
+            }
+            return scale;
         }
 
         private void PlaceCombatFrame(RectTransform rect, LayoutPart part, bool sample = false)
         {
-            var screenSize = layoutScreen.rect.size;
-            var bounds = PanelBounds(part, screenSize, out _);
-            // The existing fighter card places its visible nameplate in its bottom fifth.
-            bool card = !sample && (part == LayoutPart.Hero || part == LayoutPart.Enemy);
-            var size = bounds.size;
-            if (card) size.y *= 5;
-            rect.anchorMin = rect.anchorMax = Vector2.zero;
-            rect.pivot = Vector2.one * .5f;
-            rect.sizeDelta = size / LayoutScale;
-            rect.localScale = Vector3.one * LayoutScale;
-            rect.anchoredPosition = bounds.min + size * .5f;
+            if (!rect || !layoutScreen) return;
+            Vector2 screen = layoutScreen.rect.size;
+            if (screen.x <= 0 || screen.y <= 0) return;
+            var pos = Vector2.Min(Vector2.one, Vector2.Max(Vector2.zero, layout.positions[PositionIndex(part)]));
+            // ContentSizeFitter owns native dimensions. Matching pivots and anchors keep
+            // the saved fraction of free travel as text or status lists change height.
+            if (sample || !rect.GetComponent<BattleLayoutOwned>()) rect.sizeDelta = SampleSize(part);
+            rect.anchorMin = rect.anchorMax = rect.pivot = pos;
+            rect.localScale = Vector3.one * FrameScale(part, rect.rect.size);
+            rect.anchoredPosition = (FrameArea(part) - screen) * pos;
         }
 
         private void RefreshBattleFrames()
@@ -127,9 +153,11 @@ namespace InvisibleWars
             if (layoutScreen && vaultWindow && gearVault.activeSelf) PlaceCombatFrame(vaultWindow, LayoutPart.Pouch);
             if (layoutScreen && pouchWindow) PlaceCombatFrame(pouchWindow, LayoutPart.Pouch);
             if (!layoutScreen || !questionPanel || !reviewDock) return;
+            RefreshQuestionSizing();
             PlaceCombatFrame((RectTransform)questionPanel.transform, LayoutPart.Question);
             PlaceCombatFrame(reviewDock, LayoutPart.Result);
             if (!UsesCombatFrames) return;
+            RefreshCommandSizing();
             PlaceCombatFrame((RectTransform)battlePanel.transform, LayoutPart.Commands);
             PlaceCombatFrame((RectTransform)heroHealthLabel.transform.parent, LayoutPart.Hero);
             PlaceCombatFrame((RectTransform)enemyHealthLabel.transform.parent, LayoutPart.Enemy);
@@ -199,7 +227,7 @@ namespace InvisibleWars
                 else if (editingPart<=LayoutPart.Result) layout.positions[0]=layout.positions[(int)editingPart];
                 layout.linked=!layout.linked; RefreshLayoutEditor();
             });
-            previewButton = Control("Preview a turn",4,6,.095f,()=>{
+            previewButton = Control("Preview question/result",4,6,.095f,()=>{
                 previewStarted=previewStarted<0?Time.unscaledTime:-1; RefreshLayoutEditor();
             });
             Control("Done",5,6,.095f,CloseLayoutEditor);
@@ -258,11 +286,12 @@ namespace InvisibleWars
             }
             else if(part==LayoutPart.Commands)
             {
-                Label("Round 1   |   Your turn",.025f,.72f,.98f,.97f,18);
-                string[] commands={"Attack","Skills","Pouch"};
-                for(int i=0;i<commands.Length;i++){float top=.70f-.23f*i;Label(commands[i],.02f,top-.21f,.19f,top,16,true);}
+                Label("Incoming weapon strike",.025f,.84f,.98f,.97f,24);
+                Label("Choose a reaction, then a question difficulty.",.025f,.65f,.98f,.83f,20);
+                string[] commands={"Block","Dodge","Parry","Counter","Details","Pouch"};
+                for(int i=0;i<commands.Length;i++){float x=.02f+i*.16f;Label(commands[i],x,.43f,x+.15f,.63f,20,true);}
                 string[] tiers={"Easy","Medium","Hard","Very Hard"};
-                for(int i=0;i<tiers.Length;i++){float x=.207f+.195f*i;Label(tiers[i],x,.13f,x+.185f,.64f,18,true);}
+                for(int i=0;i<tiers.Length;i++){float x=.02f+.24f*i;Label(tiers[i],x,.05f,x+.23f,.41f,22,true);}
             }
             else if(part==LayoutPart.Result)
             {
@@ -282,7 +311,7 @@ namespace InvisibleWars
         {
             if (!Arranging || layout.locked || previewStarted>=0) return;
             editingPart=part;
-            PanelBounds(part,layoutScreen.rect.size,out var travel);
+            var travel = FrameArea(part) - SampleSize(part) * FrameScale(part, SampleSize(part));
             int index=PositionIndex(part);
             var pos=layout.positions[index];
             if(travel.x>0) pos.x=Mathf.Clamp01(pos.x+delta.x/travel.x);
@@ -299,15 +328,16 @@ namespace InvisibleWars
             Caption(sizeButton,new[]{"Normal","Large","Extra Large","Small"}[layout.size]);
             Caption(partButton,PartNames[(int)editingPart]);
             Caption(linkButton,layout.linked?"Docks linked":"Move separately");
-            Caption(previewButton,playing?"Stop preview":"Preview a turn");
+            Caption(previewButton,playing?"Stop preview":"Preview question/result");
             linkButton.interactable=!layout.locked&&!playing;
             partButton.interactable=!playing;
             foreach(var button in placementButtons)button.interactable=!layout.locked&&!playing;
-            layoutHint.text=playing?"Sample turn":layout.locked?"Positions locked. Unlock to arrange panels.":"Drag a panel or select its name and use the nudge controls.";
+            layoutHint.text=playing?"Sample turn":layout.locked?"Unlock positions to move panels. Size changes all panels.":"Drag a panel or select its name and use the nudge controls.";
             var size=layoutScreen.rect.size;
             sampleScreen.sizeDelta=size;
             sampleScreen.localScale=Vector3.one*Mathf.Min(sampleArea.rect.width/size.x,sampleArea.rect.height/size.y);
             foreach(LayoutPart p in Enum.GetValues(typeof(LayoutPart))) PlaceCombatFrame(samples[(int)p],p,true);
+            samples[(int)editingPart].SetAsLastSibling();
             UpdateSampleTurn();
         }
 
@@ -315,9 +345,11 @@ namespace InvisibleWars
         {
             float elapsed=previewStarted<0?0:Time.unscaledTime-previewStarted;
             if(elapsed>6){previewStarted=-1;RefreshLayoutEditor();return;}
-            int phase=previewStarted<0?(editingPart<=LayoutPart.Result?(int)editingPart:0):
+            int phase=previewStarted<0?(editingPart<=LayoutPart.Result?(int)editingPart:editingPart==LayoutPart.Pouch?-2:0):
                 elapsed<1.3f?0:elapsed<3?1:elapsed<4.4f?-1:2;
             for(int i=0;i<3;i++)samples[i].gameObject.SetActive(i==phase);
+            samples[(int)LayoutPart.Hero].gameObject.SetActive(true);
+            samples[(int)LayoutPart.Enemy].gameObject.SetActive(true);
             samples[(int)LayoutPart.Pouch].gameObject.SetActive(previewStarted<0 && editingPart==LayoutPart.Pouch);
             float swing = Mathf.Clamp01((elapsed - 3f) / 1.4f);
             bool attacking = phase == -1;

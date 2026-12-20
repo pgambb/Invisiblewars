@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-luke-2-25-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-luke-2-25-choice
-  prompt: "Which expression describes what Simeon was waiting for?"
-  difficulty: 3
+  prompt: What was Simeon waiting for when Jesus was brought to the temple?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "The consolation of Israel"
-  - id: "b"
-    text: "The rebuilding of the wall"
-  - id: "c"
-    text: "The fall of the temple"
-  - id: "d"
-    text: "The return from Babylon"
-  correctAnswerId: "a"
-  scriptureReference: "Luke 2:25"
+  - id: a
+    text: The consolation of Israel
+  - id: b
+    text: The rebuilding of the wall
+  - id: c
+    text: The fall of the temple
+  - id: d
+    text: The return from Babylon
+  correctAnswerId: a
+  scriptureReference: Luke 2:25-28
   translation: KJV
-  explanation: "The consolation of Israel. And, behold, there was a man in Jerusalem, whose name was Simeon; and the same man was just and devout, waiting for the consolation of Israel: and the Holy Ghost was upon him."
+  explanation: 'The consolation of Israel. And, behold, there was a man in Jerusalem,
+    whose name was Simeon; and the same man was just and devout, waiting for the
+    consolation of Israel: and the Holy Ghost was upon him.'
   review: 1
   format: 0
+  wordOrder: []

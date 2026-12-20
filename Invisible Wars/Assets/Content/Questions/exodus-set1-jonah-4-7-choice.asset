@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-jonah-4-7-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-jonah-4-7-choice
-  prompt: "What struck the gourd that shaded Jonah?"
-  difficulty: 3
+  prompt: What struck the gourd that shaded Jonah?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "A worm"
-  - id: "b"
-    text: "A locust"
-  - id: "c"
-    text: "A beetle"
-  - id: "d"
-    text: "A serpent"
-  correctAnswerId: "a"
-  scriptureReference: "Jonah 4:7"
+  - id: a
+    text: A worm
+  - id: b
+    text: A locust
+  - id: c
+    text: A beetle
+  - id: d
+    text: A serpent
+  correctAnswerId: a
+  scriptureReference: Jonah 4:7
   translation: KJV
-  explanation: "A worm. But God prepared a worm when the morning rose the next day, and it smote the gourd that it withered."
+  explanation: A worm. But God prepared a worm when the morning rose the next day,
+    and it smote the gourd that it withered.
   review: 1
   format: 0
+  wordOrder: []

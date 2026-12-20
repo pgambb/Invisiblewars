@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-blessing-command
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.blessing-command'
-  prompt: 'What instruction accompanied God''s blessing to Noah and his sons?'
+  id: noah.blessing-command
+  prompt: What did God tell Noah and his sons to do when he blessed them after the
+    flood?
   difficulty: 1
   choices:
   - id: correct
-    text: 'Multiply and replenish the earth'
+    text: Multiply and replenish the earth
   - id: distractor-1
-    text: 'Stay together at Ararat'
+    text: Stay together at Ararat
   - id: distractor-2
-    text: 'Build a city before planting crops'
+    text: Build a city before planting crops
   - id: distractor-3
-    text: 'Return to the ark every year'
+    text: Return to the ark every year
   correctAnswerId: correct
-  scriptureReference: 'Genesis 9:1'
+  scriptureReference: Genesis 9:1
   translation: KJV
-  explanation: 'God blessed the family and told them to be fruitful and replenish the earth.'
+  explanation: God blessed the family and told them to be fruitful and replenish
+    the earth.
   review: 1
+  format: 0
+  wordOrder: []

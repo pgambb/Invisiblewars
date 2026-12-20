@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Genesis-Human-Likeness
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.1.26.27.human-likeness'
-  prompt: 'In whose image were human beings created?'
-  difficulty: 1
+  id: genesis.1.26.27.human-likeness
+  prompt: In whose image were human beings created?
+  difficulty: 0
   choices:
-  - id: 'god-s'
-    text: 'God''s'
-  - id: 'the-angels'
-    text: 'The angels'''
-  - id: 'the-animals'
-    text: 'The animals'''
-  - id: 'the-earth-s'
-    text: 'The earth''s'
-  correctAnswerId: 'god-s'
-  scriptureReference: 'Genesis 1:26-27'
+  - id: god-s
+    text: God's
+  - id: the-angels
+    text: The angels'
+  - id: the-animals
+    text: The animals'
+  - id: the-earth-s
+    text: The earth's
+  correctAnswerId: god-s
+  scriptureReference: Genesis 1:26-27
   translation: KJV
-  explanation: 'Genesis says both male and female were created in God''s image.'
+  explanation: Genesis says both male and female were created in God's image.
   review: 1
+  format: 0
+  wordOrder: []

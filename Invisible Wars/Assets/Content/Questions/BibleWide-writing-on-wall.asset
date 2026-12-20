@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-writing-on-wall
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'daniel.5.25.28.writing-on-wall'
-  prompt: 'Which word in the writing on the wall did Daniel interpret as being weighed and found wanting?'
+  id: daniel.5.25.28.writing-on-wall
+  prompt: Which word on the wall meant Belshazzar had been weighed and found wanting?
   difficulty: 2
   choices:
-  - id: 'tekel'
-    text: 'Tekel'
-  - id: 'mene'
-    text: 'Mene'
-  - id: 'peres'
-    text: 'Peres'
-  - id: 'upharsin'
-    text: 'Upharsin'
-  correctAnswerId: 'tekel'
-  scriptureReference: 'Daniel 5:25-28'
+  - id: tekel
+    text: Tekel
+  - id: mene
+    text: Mene
+  - id: peres
+    text: Peres
+  - id: upharsin
+    text: Upharsin
+  correctAnswerId: tekel
+  scriptureReference: Daniel 5:25-28
   translation: KJV
-  explanation: 'Daniel explained Tekel as being weighed in the balances and found wanting.'
+  explanation: Daniel explained Tekel as being weighed in the balances and found
+    wanting.
   review: 1
+  format: 0
+  wordOrder: []

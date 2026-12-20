@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-peaks-month
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.peaks-month'
-  prompt: 'In what month did the tops of the mountains become visible again?'
+  id: noah.peaks-month
+  prompt: In what month did the mountaintops become visible again after the flood?
   difficulty: 3
   choices:
   - id: correct
-    text: 'The tenth month'
+    text: The tenth month
   - id: distractor-1
-    text: 'The first month'
+    text: The first month
   - id: distractor-2
-    text: 'The seventh month'
+    text: The seventh month
   - id: distractor-3
-    text: 'The twelfth month'
+    text: The twelfth month
   correctAnswerId: correct
-  scriptureReference: 'Genesis 8:5'
+  scriptureReference: Genesis 8:5
   translation: KJV
-  explanation: 'The tops appeared on the first day of the tenth month.'
+  explanation: The tops appeared on the first day of the tenth month.
   review: 1
+  format: 0
+  wordOrder: []

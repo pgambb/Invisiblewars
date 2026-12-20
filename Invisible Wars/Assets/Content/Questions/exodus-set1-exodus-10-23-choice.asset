@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-10-23-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-10-23-choice
-  prompt: "For how many days did the Egyptians fail to see one another during the darkness?"
+  prompt: How many days did the darkness in Egypt keep people from seeing one another?
   difficulty: 2
   choices:
-  - id: "a"
-    text: "Three"
-  - id: "b"
-    text: "Seven"
-  - id: "c"
-    text: "Two"
-  - id: "d"
-    text: "Ten"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 10:23"
+  - id: a
+    text: Three
+  - id: b
+    text: Seven
+  - id: c
+    text: Two
+  - id: d
+    text: Ten
+  correctAnswerId: a
+  scriptureReference: Exodus 10:23
   translation: KJV
-  explanation: "Three. They saw not one another, neither rose any from his place for three days: but all the children of Israel had light in their dwellings."
+  explanation: 'Three. They saw not one another, neither rose any from his place
+    for three days: but all the children of Israel had light in their dwellings.'
   review: 1
   format: 0
+  wordOrder: []

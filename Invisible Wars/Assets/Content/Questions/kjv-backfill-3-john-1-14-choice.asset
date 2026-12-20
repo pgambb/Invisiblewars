@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-3-john-1-14-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-3-john-1-14-choice
-  prompt: "How does the elder ask that the friends be greeted at the end of Third John?"
-  difficulty: 1
+  prompt: How does the writer of 3 John ask that the friends be greeted?
+  difficulty: 2
   choices:
-  - id: "c"
-    text: "At the gate"
-  - id: "d"
-    text: "In a letter"
-  - id: "a"
-    text: "By name"
-  - id: "b"
-    text: "With a song"
-  correctAnswerId: "a"
-  scriptureReference: "3 John 1:14"
+  - id: c
+    text: At the gate
+  - id: d
+    text: In a letter
+  - id: a
+    text: By name
+  - id: b
+    text: With a song
+  correctAnswerId: a
+  scriptureReference: 3 John 1:14
   translation: KJV
-  explanation: "But I trust I shall shortly see thee, and we shall speak face to face. Peace be to thee. Our friends salute thee. Greet the friends by name."
+  explanation: But I trust I shall shortly see thee, and we shall speak face to face.
+    Peace be to thee. Our friends salute thee. Greet the friends by name.
   review: 1
   format: 0
   wordOrder: []

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-Reserve-sleep
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'eden.reserve.sleep'
+  prompt: 'What happened to Adam before God took a rib?'
+  difficulty: 0
+  choices:
+  - id: 'he-hid-among-trees'
+    text: 'He hid among trees'
+  - id: 'he-fell-into-a-deep-sleep'
+    text: 'He fell into a deep sleep'
+  - id: 'he-left-the-garden'
+    text: 'He left the garden'
+  - id: 'he-went-to-the-river'
+    text: 'He went to the river'
+  correctAnswerId: 'he-fell-into-a-deep-sleep'
+  scriptureReference: 'Genesis 2:21'
+  translation: KJV
+  explanation: 'God caused Adam to sleep deeply.'
+  review: 1

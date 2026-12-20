@@ -13,23 +13,24 @@ MonoBehaviour:
   m_Name: kjv-backfill-hebrews-11-1-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-hebrews-11-1-verse
-  prompt: "Now faith is the [1] of things hoped for, the [2] of things not seen."
-  difficulty: 3
+  prompt: Now faith is the [1] of things hoped for, the [2] of things not seen.
+  difficulty: 1
   choices:
-  - id: "w2"
-    text: "evidence"
-  - id: "d1"
-    text: "promise"
-  - id: "d2"
-    text: "witness"
-  - id: "w1"
-    text: "substance"
-  correctAnswerId: ""
-  scriptureReference: "Hebrews 11:1"
+  - id: w2
+    text: evidence
+  - id: d1
+    text: promise
+  - id: d2
+    text: witness
+  - id: w1
+    text: substance
+  correctAnswerId: 
+  scriptureReference: Hebrews 11:1
   translation: KJV
-  explanation: "Now faith is the substance of things hoped for, the evidence of things not seen."
+  explanation: Now faith is the substance of things hoped for, the evidence of things
+    not seen.
   review: 1
   format: 2
   wordOrder:
-  - "w1"
-  - "w2"
+  - w1
+  - w2

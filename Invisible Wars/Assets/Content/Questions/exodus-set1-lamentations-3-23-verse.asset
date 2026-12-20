@@ -13,26 +13,26 @@ MonoBehaviour:
   m_Name: exodus-set1-lamentations-3-23-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-lamentations-3-23-verse
-  prompt: "They are new every [1]: [2] is thy [3]."
-  difficulty: 3
+  prompt: 'They are new every [1]: [2] is thy [3].'
+  difficulty: 1
   choices:
-  - id: "morning"
-    text: "morning"
-  - id: "great"
-    text: "great"
-  - id: "faithfulness"
-    text: "faithfulness"
-  - id: "fresh"
-    text: "fresh"
-  - id: "evening"
-    text: "evening"
-  correctAnswerId: ""
-  scriptureReference: "Lamentations 3:23"
+  - id: morning
+    text: morning
+  - id: great
+    text: great
+  - id: faithfulness
+    text: faithfulness
+  - id: fresh
+    text: fresh
+  - id: evening
+    text: evening
+  correctAnswerId: 
+  scriptureReference: Lamentations 3:23
   translation: KJV
-  explanation: "They are new every morning: great is thy faithfulness."
+  explanation: 'They are new every morning: great is thy faithfulness.'
   review: 1
   format: 2
   wordOrder:
-  - "morning"
-  - "great"
-  - "faithfulness"
+  - morning
+  - great
+  - faithfulness

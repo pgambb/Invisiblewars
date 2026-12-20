@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-food
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.food'
-  prompt: 'What was Noah specifically told to gather for himself and the animals?'
-  difficulty: 1
+  id: noah.food
+  prompt: What did God tell Noah to gather to feed his family and the animals?
+  difficulty: 0
   choices:
   - id: correct
-    text: 'Food'
+    text: Food
   - id: distractor-1
-    text: 'Silver'
+    text: Silver
   - id: distractor-2
-    text: 'Lanterns'
+    text: Lanterns
   - id: distractor-3
-    text: 'Seeds for a vineyard'
+    text: Seeds for a vineyard
   correctAnswerId: correct
-  scriptureReference: 'Genesis 6:21'
+  scriptureReference: Genesis 6:21
   translation: KJV
-  explanation: 'Noah was to gather provisions for his household and the animals.'
+  explanation: Noah was to gather provisions for his household and the animals.
   review: 1
+  format: 0
+  wordOrder: []

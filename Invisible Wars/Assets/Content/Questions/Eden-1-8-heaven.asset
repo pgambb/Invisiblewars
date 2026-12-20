@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-1-8-heaven
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.1.8.heaven'
-  prompt: 'Which name did God give the firmament on the second day?'
-  difficulty: 3
+  id: eden.1.8.heaven
+  prompt: What did God call the firmament?
+  difficulty: 1
   choices:
   - id: option-1
-    text: 'Heaven'
+    text: Heaven
   - id: option-2
-    text: 'Day'
+    text: Day
   - id: option-3
-    text: 'Seas'
+    text: Seas
   - id: option-4
-    text: 'Earth'
+    text: Earth
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 1:8'
+  scriptureReference: Genesis 1:8
   translation: KJV
-  explanation: 'Heaven.'
+  explanation: Heaven.
   review: 1
+  format: 0
+  wordOrder: []

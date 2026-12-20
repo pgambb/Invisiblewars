@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-shem-abram-line
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.shem-abram-line'
-  prompt: 'Who is listed as Abram''s father in the family record that begins with Shem?'
-  difficulty: 2
+  id: noah.shem-abram-line
+  prompt: Who was Abram's father?
+  difficulty: 1
   choices:
   - id: correct
-    text: 'Terah'
+    text: Terah
   - id: distractor-1
-    text: 'Nahor'
+    text: Nahor
   - id: distractor-2
-    text: 'Serug'
+    text: Serug
   - id: distractor-3
-    text: 'Reu'
+    text: Reu
   correctAnswerId: correct
-  scriptureReference: 'Genesis 11:24-27'
+  scriptureReference: Genesis 11:24-27
   translation: KJV
-  explanation: 'Terah is the father of Abram at the end of the genealogy from Shem.'
+  explanation: Terah is the father of Abram at the end of the genealogy from Shem.
   review: 1
+  format: 0
+  wordOrder: []

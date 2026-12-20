@@ -36,7 +36,7 @@ namespace InvisibleWars
             int band = FearAbilityRank - 1;
             fearCapacity = rank switch { FearRank.ChapterBoss => 16+4*band, FearRank.SubBoss => 10+3*band,
                 FearRank.Lieutenant => 6+2*band, _ => 3+band };
-            localFear = fearCapacity;
+            localFear = rank == FearRank.Minion ? 2 : fearCapacity;
             if (signature != FearSpecial.None)
             {
                 remainingSpecials.Enqueue(special);
@@ -55,7 +55,9 @@ namespace InvisibleWars
             if (ChargingQuestions > 0) { ChargingQuestions--; gain += 2; }
             localFear = Math.Min(fearCapacity, localFear + gain);
         }
-        internal int AvailableFear(BoardRun run) => localFear + run.Fear;
+        internal int PersonalFear => localFear;
+        private bool TableMinion => Tabletop && fearRank == FearRank.Minion;
+        internal int AvailableFear(BoardRun run) => TableMinion ? localFear : localFear + run.Fear;
         private bool armed;
         private int action;
         private int committedHealing;
@@ -128,11 +130,11 @@ namespace InvisibleWars
 #else
         public int MaxFaith => NormalFaithCapacity;
 #endif
-        private int NormalFaithCapacity => HeroOccupations.MaxFaith(Occupation, heroLevel) + faithBlessing - (Believing ? 8 : 0) - MapFaithReservation - (piercingSpear ? 10 : 0)
+        private int NormalFaithCapacity => Math.Max(Occupation == HeroOccupation.ProdigalSon ? faithBalance : 0, HeroOccupations.MaxFaith(Occupation, heroLevel) + faithBlessing - (Believing ? 8 : 0) - MapFaithReservation - (piercingSpear ? 10 : 0)
             - (scanActive && !ScholarScan ? ScanRequirement : 0) - (DoubleStrikeActive ? HeroOccupations.DoubleStrikeCost : 0)
             - (InterventionActive ? HeroOccupations.InterventionCost : 0)
             - (fieldcraftRank > 0 ? HeroOccupations.FieldcraftCost : 0)
-            - (fieldcraftRank == 2 ? HeroOccupations.FieldcraftUpgradeCost : 0) - (miracleActive ? 12 : 0);
+            - (fieldcraftRank == 2 ? HeroOccupations.FieldcraftUpgradeCost : 0) - (miracleActive ? 12 : 0));
         public bool DoubleStrikeActive { get; private set; }
         public bool InterventionActive { get; private set; }
         public bool InterventionUsed => interventionUsed;
@@ -182,7 +184,8 @@ namespace InvisibleWars
             private set { if (!UnlimitedFaith) faithBalance = value; }
         }
 #else
-        public int Faith { get; private set; }
+        private int faithBalance;
+        public int Faith { get => faithBalance; private set => faithBalance = value; }
 #endif
         public int CommittedFaith { get; private set; }
         public int PendingDamage { get; private set; }
@@ -242,7 +245,7 @@ namespace InvisibleWars
             FearSpecial.PinningShot or FearSpecial.Intimidation or FearSpecial.Ambush or FearSpecial.CutTheSeconds => 2,
             FearSpecial.DreadCry or FearSpecial.CinderHaste or FearSpecial.Urgency => 3,
             _ => 0
-        }) - (lampReady ? 3 : 0);
+        }) + braceDelay - (lampReady ? 3 : 0);
         internal bool TimeTreasureReady => lampReady || girdleReady;
         internal bool TryUseLiveTimeTreasure(Treasure item, TreasureInventory inventory, BoardRun run)
         {
@@ -482,7 +485,7 @@ namespace InvisibleWars
         internal string DefenseName => Occupation switch
         {
             HeroOccupation.Archaeologist => "Take Cover",
-            HeroOccupation.Minister => "Light Shield",
+            HeroOccupation.Minister => "Shield of Faith",
             HeroOccupation.BibleScholar => "Dodge",
             HeroOccupation.ProdigalSon => "Shield Bearer",
             _ => "Defend"
@@ -832,7 +835,7 @@ namespace InvisibleWars
                 }
                 int award = Math.Clamp(CaptureFaith(HitFaith(rewardTier ?? difficulty)), 0, Math.Max(0, MaxFaith - Faith));
                 int bonus = AdvancedAttackBonus(difficulty, skillRoll, run, ref award);
-                if (Tabletop) award = EarnCombatFaith ? Math.Min((int)difficulty, Math.Max(0, MaxFaith - Faith)) : 0;
+                if (Tabletop) award = TableReward(difficulty);
                 if (ashOnAttack) award = 0;
                 Faith += award;
                 LastWeaponBonus = upgradeTriggered ? WeaponUpgrade : 0;
@@ -880,7 +883,7 @@ namespace InvisibleWars
                 LastTableCritical &= LastAttackTechnique is (CombatTechnique.None or CombatTechnique.ScripturalRebuke) && LastAttackMultiplier == 1;
                 int criticalExtra = LastTableCritical
                     ? Math.Max(0, combined - LastAllyDamage - (SpiritResists ? teamBonus - teamBonus / 2 : teamBonus)) * (Math.Max(1, HeroCriticalMultiplier) - 1) : 0;
-                int afterSoak = Math.Max(0, combined + criticalExtra + (throwOnly || (netOnAttack && !ReachAttack && !RangedAttack) ? 0 : rebukeAfterCrit) - (Tabletop ? EnemySoak : 0));
+                int afterSoak = Math.Max(0, combined + criticalExtra + (throwOnly || (netOnAttack && !ReachAttack && !RangedAttack) ? 0 : rebukeAfterCrit) + (Tabletop ? StrikePower(difficulty) - StrikeSoak : 0));
                 int dealt = Math.Min(EnemyHealth, ThroughRampart(afterSoak));
                 LastEnemyHitDamage = dealt + LastThrowDamage;
                 EnemyHealth -= dealt;
@@ -1246,7 +1249,7 @@ namespace InvisibleWars
         internal int LastAllyBlock { get; private set; }
         internal bool AidCalled => aidCalled;
         internal AdvancedSkill AidOrder => aidOrder;
-        internal bool CanCallAid => LeadershipCombat && CanUseCombatUtility && Readied && !aidCalled &&
+        internal bool CanCallAid => !Tabletop && LeadershipCombat && CanUseCombatUtility && Readied && !aidCalled &&
             Faith >= 1 && !IsFaithAbilityLocked("Call for Aid");
         internal bool TryCallAid()
         {
@@ -1255,7 +1258,7 @@ namespace InvisibleWars
             aidCalled = true;
             return true;
         }
-        internal bool CanGiveOrder(AdvancedSkill order) => LeadershipCombat && CanUseCombatUtility &&
+        internal bool CanGiveOrder(AdvancedSkill order) => !Tabletop && LeadershipCombat && CanUseCombatUtility &&
             order is (AdvancedSkill.PressTheAttack or AdvancedSkill.HoldTheLine) && Knows(order) &&
             aidCalled && (order != AdvancedSkill.PressTheAttack || CommittedTeamSize == 0) && aidOrder == AdvancedSkill.None && Faith >= 1 && !IsFaithAbilityLocked(AdvancedSkills.Name(order));
         internal bool TryGiveOrder(AdvancedSkill order)
@@ -1326,7 +1329,28 @@ namespace InvisibleWars
             return true;
         }
 
-        public bool CanUseTreasure(Treasure item, BoardRun run = null) => Journey != JourneyQuiz.Shore &&
+        internal bool CostsAttack(Treasure item) => Tabletop &&
+            item is not (Treasure.LampOil or Treasure.ElijahGirdle or Treasure.ScribesBookmark);
+        internal bool CanSpendItemAction(Treasure item) => !CostsAttack(item) ||
+            (!EnemyAction && Turn == BattleTurn.ChooseAction && !IsFinished);
+
+        internal void FinishItemAction(Treasure item, BoardRun run)
+        {
+            if (!CostsAttack(item) || IsFinished) return;
+            // If the enemy already acted, start a new round with the enemy first.
+            // Otherwise consume just the hero's half of the current round.
+            if (--actionsLeft == 0)
+            {
+                RoundNumber++;
+                actionsLeft = 2;
+                HeroInitiative = RollDie(5);
+                EnemyInitiative = HeroInitiative + RollDie(6 - HeroInitiative);
+            }
+            EnemyAction = true;
+            PrepareTableAction(run);
+        }
+
+        public bool CanUseTreasure(Treasure item, BoardRun run = null) => CanSpendItemAction(item) && Journey != JourneyQuiz.Shore &&
             (Journey != JourneyQuiz.Volley || item is Treasure.HedgeOfProtection or Treasure.JosephCoat or Treasure.SeamlessCoat
                 or Treasure.ScarletCord or Treasure.ElijahGirdle) && !ItemsDisabled && (Turn is BattleTurn.ChooseAction or BattleTurn.AttackQuestion) &&
             (item switch
@@ -1335,7 +1359,8 @@ namespace InvisibleWars
                 Treasure.FigPoultice => !IsAngelTrial && poulticeQuestions == 0,
                 Treasure.JordanStone => HasExposure || QuestionEffect is FearSpecial.DirtyTricks or FearSpecial.WordsOfDoubt
                     or FearSpecial.LoadedChoice or FearSpecial.Pressure,
-                Treasure.OilAndWine => WarriorHealth < HeroMaxHealth,
+                Treasure.HearthCake or Treasure.OilAndWine => WarriorHealth < HeroMaxHealth,
+                Treasure.ElijahWater => Faith < MaxFaith,
                 Treasure.MannaJar => Faith < MaxFaith,
                 Treasure.SmoothStone => !stoneReady,
                 Treasure.HedgeOfProtection => !hedgeReady,
@@ -1349,8 +1374,17 @@ namespace InvisibleWars
         {
             if (!CanUseTreasure(item, run) || healingRoll is < 1 or > 6)
                 return false;
+            var previousTurn = Turn;
             switch (item)
             {
+                case Treasure.HearthCake:
+                case Treasure.ElijahWater:
+                    if (healingRoll > 4) return false;
+                    int roll = healingRoll ?? (random ?? new System.Random()).Next(1, 5);
+                    if (item == Treasure.HearthCake)
+                        WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + ProvisionRecovery(HeroMaxHealth, roll));
+                    else Faith = Math.Min(MaxFaith, Faith + ProvisionRecovery(MaxFaith, roll));
+                    break;
                 case Treasure.BronzeSerpent: Poisoned = false; break;
                 case Treasure.FigPoultice: poulticeQuestions = 4; break;
                 case Treasure.JordanStone: CleanseExposure(false); QuestionEffect = FearSpecial.None; break;
@@ -1377,6 +1411,8 @@ namespace InvisibleWars
                     break;
                 default: UseNewTreasure(item, run, random ?? new System.Random(), healingRoll); break;
             }
+            if (Tabletop && !CostsAttack(item)) Turn = previousTurn;
+            FinishItemAction(item, run);
             return true;
         }
 

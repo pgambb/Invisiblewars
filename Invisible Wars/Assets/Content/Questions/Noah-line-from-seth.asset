@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-line-from-seth
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.line-from-seth'
-  prompt: 'Put these three of Noah''s ancestors in order from earliest to latest.'
+  id: noah.line-from-seth
+  prompt: Which order traces the family line from father to son among Enos, Cainan
+    and Seth?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Seth, Enos, Cainan'
+    text: Seth, Enos, Cainan
   - id: distractor-1
-    text: 'Enos, Seth, Cainan'
+    text: Enos, Seth, Cainan
   - id: distractor-2
-    text: 'Cainan, Enos, Seth'
+    text: Cainan, Enos, Seth
   - id: distractor-3
-    text: 'Seth, Cainan, Enos'
+    text: Seth, Cainan, Enos
   correctAnswerId: correct
-  scriptureReference: 'Genesis 5:6-12'
+  scriptureReference: Genesis 5:6-12
   translation: KJV
-  explanation: 'The genealogy names Seth as the father of Enos and Enos as the father of Cainan.'
+  explanation: The genealogy names Seth as the father of Enos and Enos as the father
+    of Cainan.
   review: 1
+  format: 0
+  wordOrder: []

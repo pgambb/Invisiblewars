@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-canaan-firstborn
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.canaan-firstborn'
-  prompt: 'Who is called Canaan''s firstborn in the KJV?'
+  id: noah.canaan-firstborn
+  prompt: Who was Canaan's firstborn son?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Sidon'
+    text: Sidon
   - id: distractor-1
-    text: 'Heth'
+    text: Heth
   - id: distractor-2
-    text: 'Cush'
+    text: Cush
   - id: distractor-3
-    text: 'Gomer'
+    text: Gomer
   correctAnswerId: correct
-  scriptureReference: 'Genesis 10:15'
+  scriptureReference: Genesis 10:15
   translation: KJV
-  explanation: 'Genesis names Sidon as Canaan''s firstborn before listing Heth.'
+  explanation: Genesis names Sidon as Canaan's firstborn before listing Heth.
   review: 1
+  format: 0
+  wordOrder: []

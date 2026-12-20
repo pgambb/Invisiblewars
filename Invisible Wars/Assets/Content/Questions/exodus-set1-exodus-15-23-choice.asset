@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-15-23-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-15-23-choice
-  prompt: "What was the name of the place where the water was bitter?"
+  prompt: Where did the Israelites find bitter water after crossing the Red Sea?
   difficulty: 2
   choices:
-  - id: "a"
-    text: "Marah"
-  - id: "b"
-    text: "Meribah"
-  - id: "c"
-    text: "Massah"
-  - id: "d"
-    text: "Migdol"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 15:23"
+  - id: a
+    text: Marah
+  - id: b
+    text: Meribah
+  - id: c
+    text: Massah
+  - id: d
+    text: Migdol
+  correctAnswerId: a
+  scriptureReference: Exodus 15:22-23
   translation: KJV
-  explanation: "Marah. And when they came to Marah, they could not drink of the waters of Marah, for they were bitter: therefore the name of it was called Marah."
+  explanation: 'Marah. And when they came to Marah, they could not drink of the waters
+    of Marah, for they were bitter: therefore the name of it was called Marah.'
   review: 1
   format: 0
+  wordOrder: []

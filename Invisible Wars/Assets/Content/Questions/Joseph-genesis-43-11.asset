@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Joseph-genesis-43-11
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'joseph.genesis-43-11'
-  prompt: 'Which pair of nuts did Jacob tell his sons to take as part of their gift?'
+  id: joseph.genesis-43-11
+  prompt: Which two foods are named last in the gift Jacob sent to Egypt?
   difficulty: 3
   choices:
-  - id: 'nuts-and-almonds'
-    text: 'Nuts and almonds'
-  - id: 'walnuts-and-pistachios'
-    text: 'Walnuts and pistachios'
-  - id: 'hazelnuts-and-walnuts'
-    text: 'Hazelnuts and walnuts'
-  - id: 'almonds-and-chestnuts'
-    text: 'Almonds and chestnuts'
-  correctAnswerId: 'nuts-and-almonds'
-  scriptureReference: 'Genesis 43:11'
+  - id: nuts-and-almonds
+    text: Nuts and almonds
+  - id: walnuts-and-pistachios
+    text: Walnuts and pistachios
+  - id: hazelnuts-and-walnuts
+    text: Hazelnuts and walnuts
+  - id: almonds-and-chestnuts
+    text: Almonds and chestnuts
+  correctAnswerId: nuts-and-almonds
+  scriptureReference: Genesis 43:11
   translation: KJV
-  explanation: 'The KJV lists nuts and almonds among the gifts.'
+  explanation: The KJV lists nuts and almonds among the gifts.
   review: 1
+  format: 0
+  wordOrder: []

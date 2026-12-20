@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-18-17-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-18-17-choice
-  prompt: "Who told Moses that judging every matter alone was not good?"
-  difficulty: 2
+  prompt: Who told Moses it was not good for him to judge the people alone?
+  difficulty: 1
   choices:
-  - id: "a"
-    text: "His father in law"
-  - id: "b"
-    text: "His brother"
-  - id: "c"
-    text: "His sister"
-  - id: "d"
-    text: "His son"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 18:17"
+  - id: a
+    text: His father in law
+  - id: b
+    text: His brother
+  - id: c
+    text: His sister
+  - id: d
+    text: His son
+  correctAnswerId: a
+  scriptureReference: Exodus 18:13-18
   translation: KJV
-  explanation: "His father in law. And Moses' father in law said unto him, The thing that thou doest is not good."
+  explanation: Moses' father in law warned that judging the people alone would wear
+    him out.
   review: 1
   format: 0
+  wordOrder: []

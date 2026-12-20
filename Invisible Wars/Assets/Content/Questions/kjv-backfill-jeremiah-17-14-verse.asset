@@ -13,23 +13,25 @@ MonoBehaviour:
   m_Name: kjv-backfill-jeremiah-17-14-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-jeremiah-17-14-verse
-  prompt: "[1] me, O LORD, and I shall be healed; save me, and I shall be saved: for thou art my [2]."
-  difficulty: 2
+  prompt: '[1] me, O LORD, and I shall be healed; save me, and I shall be saved:
+    for thou art my [2].'
+  difficulty: 1
   choices:
-  - id: "w2"
-    text: "praise"
-  - id: "w1"
-    text: "Heal"
-  - id: "d1"
-    text: "Keep"
-  - id: "d2"
-    text: "strength"
-  correctAnswerId: ""
-  scriptureReference: "Jeremiah 17:14"
+  - id: w2
+    text: praise
+  - id: w1
+    text: Heal
+  - id: d1
+    text: Keep
+  - id: d2
+    text: strength
+  correctAnswerId: 
+  scriptureReference: Jeremiah 17:14
   translation: KJV
-  explanation: "Heal me, O LORD, and I shall be healed; save me, and I shall be saved: for thou art my praise."
+  explanation: 'Heal me, O LORD, and I shall be healed; save me, and I shall be saved:
+    for thou art my praise.'
   review: 1
   format: 2
   wordOrder:
-  - "w1"
-  - "w2"
+  - w1
+  - w2

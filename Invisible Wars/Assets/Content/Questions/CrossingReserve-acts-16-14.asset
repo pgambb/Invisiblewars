@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-acts-16-14
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-acts-16-14
-  prompt: 'What did Lydia sell?'
+  prompt: What did Lydia sell?
   difficulty: 1
   choices:
   - id: answer0
-    text: 'Purple'
+    text: Purple
   - id: answer1
-    text: 'Linen tents'
+    text: Linen tents
   - id: answer2
-    text: 'Spices'
+    text: Spices
   - id: answer3
-    text: 'Grain'
+    text: Grain
   correctAnswerId: answer0
-  scriptureReference: 'Acts 16:14'
+  scriptureReference: Acts 16:14
   translation: KJV
-  explanation: 'Purple is the answer given in Acts 16:14.'
+  explanation: Acts describes Lydia of Thyatira as a seller of purple.
   review: 1
+  format: 0
+  wordOrder: []

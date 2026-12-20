@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-ark-rooms
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.ark-rooms'
-  prompt: 'Which feature was Noah instructed to build into the ark''s interior?'
+  id: noah.ark-rooms
+  prompt: What did God tell Noah to make inside the ark?
   difficulty: 1
   choices:
   - id: correct
-    text: 'Rooms'
+    text: Rooms
   - id: distractor-1
-    text: 'An altar'
+    text: An altar
   - id: distractor-2
-    text: 'A throne room'
+    text: A throne room
   - id: distractor-3
-    text: 'A stone stairway'
+    text: A stone stairway
   correctAnswerId: correct
-  scriptureReference: 'Genesis 6:14'
+  scriptureReference: Genesis 6:14
   translation: KJV
-  explanation: 'The instructions specify that Noah should make rooms in the ark.'
+  explanation: The instructions specify that Noah should make rooms in the ark.
   review: 1
+  format: 0
+  wordOrder: []

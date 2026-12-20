@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: kjv-backfill-1-peter-2-5-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-1-peter-2-5-choice
-  prompt: "Peter compares believers being built into a spiritual house to what?"
+  prompt: What does Peter call the believers being built into a spiritual house?
   difficulty: 1
   choices:
-  - id: "d"
-    text: "Cedar beams"
-  - id: "b"
-    text: "Olive branches"
-  - id: "c"
-    text: "Golden vessels"
-  - id: "a"
-    text: "Living stones"
-  correctAnswerId: "a"
-  scriptureReference: "1 Peter 2:5"
+  - id: d
+    text: Cedar beams
+  - id: b
+    text: Olive branches
+  - id: c
+    text: Golden vessels
+  - id: a
+    text: Lively stones
+  correctAnswerId: a
+  scriptureReference: 1 Peter 2:5
   translation: KJV
-  explanation: "Ye also, as lively stones, are built up a spiritual house, an holy priesthood, to offer up spiritual sacrifices, acceptable to God by Jesus Christ."
+  explanation: Peter describes believers as lively stones in a spiritual house.
   review: 1
   format: 0
   wordOrder: []

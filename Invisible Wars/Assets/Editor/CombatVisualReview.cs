@@ -1,0 +1,378 @@
+using System;
+using System.IO;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+
+namespace InvisibleWars.Editor
+{
+    // Renders the live campaign UI with synthetic battles; never loads a player save.
+    [InitializeOnLoad]
+    public static class CombatVisualReview
+    {
+        const string Key="InvisibleWars.VisualReview";
+        const BindingFlags F=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
+        static readonly string Folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../work/balance-v2/visual-review"));
+        static readonly string[] Cases={"knight-melee","scholar-projectile","archaeologist-block","minister-shield",
+            "minister-power","archaeologist-power","prodigal-power","prodigal-block","prodigal-attack","prodigal-skills","aid-attack","aid-rescue","question","question-expanded","question-verse"};
+        static int index;
+        static double started, ready;
+        static bool prepared;
+        static System.Collections.IEnumerator mouseCheck;
+        static CombatVisualReview()
+        {
+            if(SessionState.GetBool(Key,false)) Isolate();
+            EditorApplication.update+=Tick;
+        }
+        public static void Run()
+        {
+            Directory.CreateDirectory(Folder);
+            SessionState.SetBool(Key,true);
+            Isolate();
+            EditorSceneManager.OpenScene("Assets/Scenes/GeneratedBoardPrototype.unity");
+            EditorApplication.EnterPlaymode();
+        }
+        static void Isolate()
+        {
+            Directory.CreateDirectory(Folder);
+            typeof(BoardPrototypeController).GetField("QuestionHistoryTestDirectory",F).SetValue(null,Path.Combine(Folder,"isolated-saves"));
+            typeof(BoardPrototypeController).GetField("triviaCoverageFile",F).SetValue(null,Path.Combine(Folder,"coverage.tsv"));
+            typeof(BoardPrototypeController).GetField("genesisLogFile",F).SetValue(null,Path.Combine(Folder,"combat.tsv"));
+        }
+        static object Get(object target,string name)=>target.GetType().GetField(name,F)?.GetValue(target) ?? target.GetType().GetProperty(name,F)?.GetValue(target);
+        static void Set(object target,string name,object value)
+        {
+            var field=target.GetType().GetField(name,F);
+            if(field!=null) field.SetValue(target,value); else target.GetType().GetProperty(name,F).SetValue(target,value);
+        }
+        static object Call(object target,string name,params object[] args)=>target.GetType().GetMethod(name,F).Invoke(target,args);
+        static void Hide(object item)
+        {
+            if(item is GameObject go) go.SetActive(false);
+            else if(item is Component c) c.gameObject.SetActive(false);
+        }
+        static void Tick()
+        {
+            if(!SessionState.GetBool(Key,false)||!EditorApplication.isPlaying)return;
+            try
+            {
+                if(started==0)started=EditorApplication.timeSinceStartup;
+                if(EditorApplication.timeSinceStartup-started>180)throw new Exception("Visual review timeout");
+                var c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
+                if(c==null||Get(c,"boardActors")==null)return;
+                AudioListener.pause=true;
+                if(index>=Cases.Length)
+                {
+                    CheckWarnings(c);
+                    Debug.Log("PASS rendered live UI review captures: "+Folder);
+                    SessionState.EraseBool(Key);EditorApplication.Exit(0);return;
+                }
+                if(!prepared)
+                {
+                    Prepare(c,Cases[index]); prepared=true; ready=EditorApplication.timeSinceStartup+1.5;return;
+                }
+                if(EditorApplication.timeSinceStartup<ready)return;
+                if (Cases[index]=="knight-melee")
+                {
+                    mouseCheck ??= CheckMouseReactions(c);
+                    if (mouseCheck.MoveNext()) { ready=EditorApplication.timeSinceStartup+.3; return; }
+                }
+                Capture(c,Cases[index],1280,720);
+                Capture(c,Cases[index],1920,1080);
+                Capture(c,Cases[index],1024,768);
+                var settings=Get(c,"layout");
+                int oldSize=(int)Get(settings,"size");
+                try
+                {
+                    Set(settings,"size",3);
+                    Call(c,"RefreshBattleFrames");
+                    Capture(c,Cases[index],2560,1440);
+                }
+                finally
+                {
+                    Set(settings,"size",oldSize);
+                    Call(c,"RefreshBattleFrames");
+                }
+                Debug.Log("Captured "+Cases[index]);
+                index++;prepared=false;
+            }
+            catch(Exception ex){Debug.LogException(ex);SessionState.EraseBool(Key);EditorApplication.Exit(1);}
+        }
+        static System.Collections.IEnumerator CheckMouseReactions(BoardPrototypeController c)
+        {
+            var original=Get(c,"layout");
+            var battle=(TriviaBattle)Get(c,"battle");
+            var dock=(RectTransform)((GameObject)Get(c,"battlePanel")).transform;
+            var help=(TMPro.TMP_Text)Get(c,"commandDetails");
+            var events=EventSystem.current;
+            var hits=new System.Collections.Generic.List<RaycastResult>();
+            void Click(string field,string expected)
+            {
+                var button=(Button)Get(c,field);
+                var rect=(RectTransform)button.transform;
+                Canvas.ForceUpdateCanvases();
+                Vector2 Center()=>RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));
+                var start=Center();
+                var size=dock.rect.size;
+                var data=new PointerEventData(events){position=start,button=PointerEventData.InputButton.Left};
+                void VerifyHit()
+                {
+                    events.RaycastAll(data,hits);
+                    if (hits.Count==0 || hits[0].gameObject.GetComponentInParent<Button>()!=button)
+                        throw new Exception(field+" blocked at "+start+" by "+(hits.Count==0?"nothing":hits[0].gameObject.name));
+                }
+                VerifyHit();
+                ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerEnterHandler);
+                Set(c,"pointerTooltips",true);
+                Call(c,"UpdateCombatTooltip");
+                Canvas.ForceUpdateCanvases();
+                help.ForceMeshUpdate();
+                if(!help.text.Contains(expected)||help.isTextOverflowing||help.text.Contains("Wrong:"))
+                    throw new Exception("Unexpected reaction help: "+help.text);
+                if(Vector2.Distance(start,Center())>.1f || size!=dock.rect.size)throw new Exception("Hover shifted "+field);
+                VerifyHit();
+                ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerClickHandler);
+                ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerExitHandler);
+                if ((bool)Get(battle,"TableParry")!=(field=="tabletopParry") || (bool)Get(battle,"TableDodge")!=(field=="tabletopDodge"))
+                    throw new Exception("Failed pointer selection "+field);
+            }
+            void Exercise()
+            {
+                Click("tabletopParry","Parry");
+                Click("tabletopDodge","Dodge");
+                Click("tabletopReaction","Block");
+                Call(c,"UpdateCombatTooltip");
+            }
+            Exercise();
+            // Edit only an in-memory copy. Never persist test positions to PlayerPrefs.
+            var copy=JsonUtility.FromJson(JsonUtility.ToJson(original),original.GetType());
+            Set(c,"layout",copy);
+            Call(c,"OpenExitMenu");
+            Call(c,"OpenLayoutEditor");
+            Set(copy,"locked",false);
+            Set(copy,"size",0);
+            Set(copy,"linked",false);
+            var positions=(Vector2[])Get(copy,"positions");
+            positions[0]=Vector2.right;
+            Call(c,"RefreshLayoutEditor");
+            var part=(Button)Get(c,"partButton");
+            var names=new System.Collections.Generic.HashSet<string>();
+            for(int i=0;i<6;i++)
+            {
+                names.Add(Get(c,"editingPart").ToString());
+                part.onClick.Invoke();
+            }
+            if(names.Count!=6)throw new Exception("Missing panel in Arrange UI");
+            Canvas.ForceUpdateCanvases();
+            yield return null; // Allow newly enabled graphics to acquire raycast depths.
+            var sample=((RectTransform[])Get(c,"samples"))[0];
+            var drag=new PointerEventData(events){position=sample.TransformPoint(sample.rect.center),delta=new Vector2(-48,48)};
+            events.RaycastAll(drag,hits);
+            if (hits.Count==0 || ExecuteEvents.GetEventHandler<IDragHandler>(hits[0].gameObject)!=sample.gameObject)
+                throw new Exception("Arrange UI sample is not draggable at "+drag.position+" hit "+(hits.Count==0?"nothing":hits[0].gameObject.name));
+            ExecuteEvents.Execute(sample.gameObject,drag,ExecuteEvents.dragHandler);
+            ((Button)Get(c,"sizeButton")).onClick.Invoke();
+            Hide(Get(c,"layoutEditor"));
+            Call(c,"CloseExitMenu");
+            Call(c,"RefreshBattleFrames");
+            if(positions[0].x>=1 || positions[0].y<=0 || dock.anchorMin!=positions[0] || dock.localScale.x<=1)
+                throw new Exception("Arrange UI move/size did not reach the live command panel");
+            yield return null;
+            Exercise();
+            Set(copy,"size",3);
+            Call(c,"RefreshBattleFrames");
+            yield return null;
+            Exercise();
+            if(dock.localScale.x>.751f || dock.rect.height>380) throw new Exception("Small did not compact the active reaction panel");
+            Set(c,"layout",original);
+            Call(c,"RefreshBattleFrames");
+            Debug.Log("PASS pointer hover and click on Parry, Dodge and Block before and after Arrange UI move and resize");
+        }
+
+        static void CheckWarnings(BoardPrototypeController c)
+        {
+            var stage=(BattleStage)Get(c,"battleStage");
+            int count=0;
+            void Probe(BoardChapter chapter,BasicEnemy? foe,bool patrol=false,int level=1,bool angel=false,bool grove=false,int spirit=-1)
+            {
+                stage.Show(BoardSpace.Warrior,HeroOccupation.FutureWarrior,foe,chapter,angel,patrol,level,0,null,grove,spirit);
+                var enemy=(RawImage)Get(stage,"enemy");
+                var mark=(Graphic)Get(stage,"warningMark");
+                var normal=(bool)Get(stage,"enemyIsRanged")?"Projectile":"Melee";
+                var kind=typeof(TriviaBattle).Assembly.GetType("InvisibleWars.TableAttackKind");
+                void Warn(FearSpecial move,string attack,int damage,bool still,bool guard=false)
+                {
+                    Call(stage,"WarnIncoming",move,Enum.Parse(kind,attack),damage,still,guard);
+                    var frames=(Texture2D[])Get(stage,"warningFrames");
+                    int last=(int)Get(stage,"warningLast");
+                    for(int i=0;i<=last;i++) if(!frames[i])throw new Exception("Missing warning art "+chapter+" "+foe+" "+i);
+                    var first = enemy.texture;
+                    Call(stage,"UpdateWarning",.9f);
+                    if(still != (first == enemy.texture)) throw new Exception("Motion mismatch "+chapter+" "+foe);
+                    if(!mark.isActiveAndEnabled || mark.raycastTarget || enemy.texture!=frames[last] || last<1)
+                        throw new Exception("Warning pose failed "+chapter+" "+foe);
+                    var held=enemy.texture;
+                    Call(stage,"WarnIncoming",move,Enum.Parse(kind,attack),damage,still,guard);
+                    if(enemy.texture!=held)throw new Exception("Warning rewound on reselect");
+                    if (count==1 && move==FearSpecial.None && !still)
+                    {
+                        var strike=stage.Strike(false,false,false,()=>{});
+                        if (!strike.MoveNext() || mark.gameObject.activeSelf || enemy.texture!=held)
+                            throw new Exception("Bow lowered before release");
+                        Call(stage,"ResetInterruptedPlayback");
+                    }
+                    else Call(stage,"EndWarning");
+                    if(mark.gameObject.activeSelf || enemy.texture!=(Texture)Get(stage,"enemyIdle"))
+                        throw new Exception("Warning leaked");
+                }
+                Warn(FearSpecial.None,normal,2,false);
+                Warn(FearSpecial.None,normal,6,true);
+                if(foe==BasicEnemy.Bowman)Warn(FearSpecial.RainingArrows,"Projectile",5,false);
+                if(!foe.HasValue)Warn(FearSpecial.LightningStorm,"Area",5,false);
+                if(chapter==BoardChapter.Genesis&&!foe.HasValue)Warn(FearSpecial.HailOfStones,"Projectile",5,false);
+                if(chapter==BoardChapter.Wilderness&&foe==BasicEnemy.Warrior)Warn(FearSpecial.CoveringGuard,"Melee",0,false,true);
+                count++;
+            }
+            foreach(BasicEnemy type in Enum.GetValues(typeof(BasicEnemy)))Probe(BoardChapter.Genesis,type);
+            foreach(var type in new[]{BasicEnemy.Hewer,BasicEnemy.RopeCutter,BasicEnemy.ScaffoldWrecker})
+                foreach(int level in new[]{1,4})Probe(BoardChapter.Noah,type,level:level);
+            foreach(var chapter in new[]{BoardChapter.Genesis,BoardChapter.Noah,BoardChapter.Abraham,BoardChapter.Jacob,
+                BoardChapter.Joseph,BoardChapter.Moses,BoardChapter.Wilderness}) Probe(chapter,null);
+            Probe(BoardChapter.Jacob,null,angel:true);
+            Probe(BoardChapter.Abraham,BasicEnemy.FalseGuide,grove:true);
+            Probe(BoardChapter.Moses,BasicEnemy.Warrior);
+            Probe(BoardChapter.Moses,BasicEnemy.Bowman);
+            Probe(BoardChapter.Moses,BasicEnemy.ArmedInfiltrator,patrol:true);
+            for(int i=0;i<3;i++)Probe(BoardChapter.Moses,BasicEnemy.RavineAmbusher,spirit:i);
+            foreach(var type in (BasicEnemy[])typeof(BoardPrototypeController).GetField("WildFoes",F).GetValue(null))
+                Probe(BoardChapter.Wilderness,type);
+            Debug.Log("PASS enemy warnings on "+count+" stage configurations, pose hold, reduced motion and cleanup");
+        }
+
+        static void Prepare(BoardPrototypeController c,string name)
+        {
+            HeroOccupation hero=name.StartsWith("knight")?HeroOccupation.FutureWarrior:
+                name.StartsWith("scholar")||name=="question"?HeroOccupation.BibleScholar:
+                name.StartsWith("archaeologist")?HeroOccupation.Archaeologist:
+                name.StartsWith("minister")?HeroOccupation.Minister:HeroOccupation.ProdigalSon;
+            Hide(Get(c,"boardEffectPrompt"));Hide(Get(c,"questionPanel"));Hide(Get(c,"reviewDock"));
+            Set(c,"trivia",null);Set(c,"saveId",null);
+            Set(c,"constructHero",hero);Set(c,"constructLevel",name.EndsWith("-power")?10:4);Set(c,"constructEnemyLevel",4);
+            Set(c,"constructRules",3);Set(c,"skillChoice",1);Set(c,"constructFighting",true);
+            var roster=(string[])Call(c,"ConstructRoster");
+            Set(c,"opponentIndex",Array.IndexOf(roster,name=="scholar-projectile"?"Bowman":"Warrior"));
+            Call(c,"StartConstructBattle");
+            Set(c,"constructFighting",false);
+            Hide(Get(c,"constructConsole"));Hide(Get(c,"consoleOpener"));
+            var battle=(TriviaBattle)Get(c,"battle");
+            if(name=="prodigal-power" && (battle.Faith!=12 || battle.MaxFaith!=12))
+                throw new Exception("Previous fixture carried into Prodigal's Faith");
+            bool attack=name is "prodigal-attack" or "prodigal-skills" or "aid-attack";
+            Set(battle,"EnemyAction",!attack);Set(battle,"Turn",attack?BattleTurn.ChooseAction:BattleTurn.AttackQuestion);
+            Set(battle,"TableMove",name=="scholar-projectile"?FearSpecial.RangingShot:name=="archaeologist-power"?FearSpecial.TwinCut:FearSpecial.None);
+            Set(battle,"EnemyStrike",3);Set(battle,"IncomingWeapon",6);Set(battle,"TableDodge",false);
+            Call(c,"ShowBattleTurn",new object[]{null});
+            if(name.EndsWith("-power"))
+            {
+                var power=(Button)Get(c,"tabletopPower");
+                if(!power || !power.gameObject.activeInHierarchy || !power.interactable)
+                    throw new Exception("Missing powered reaction "+name);
+            }
+            if(name=="minister-shield") {Call(battle,"TryTableClassReaction");Call(c,"ShowBattleTurn",new object[]{null});}
+            if(name=="prodigal-skills")Call(c,"SwitchSkillDrawer",true);
+            if(name.StartsWith("aid-"))
+            {
+                battle=ParryAndAidQA.CreateAidFixture(attack);
+                Set(c,"battle",battle);Hide(Get(c,"battlePanel"));
+                if(attack)Call(c,"OpenAttackAidOffer",(Action<string>)(_=>{}));
+                else Call(c,"OpenRescueAidOffer",(Action)(()=>{}));
+            }
+            if(name.StartsWith("question"))
+            {
+                Set(c,"constructFighting",true);
+                Call(c,"ChooseAttackDifficulty",QuestionDifficulty.Hard);
+                if(name!="question")
+                {
+                    bool verse=name=="question-verse";
+                    ((TMPro.TMP_Text)Get(c,"questionHeading")).text=verse ? "Complete the verse | Genesis 1:1 (KJV) | Drag or select a word, then a blank" : "Very Hard | False Testimony added two choices";
+                    ((TMPro.TMP_Text)Get(c,"questionPrompt")).text=verse ? "In the [1] God created the [2] and the [3]." : "Which answer describes what happened when the people listened to the warning and returned to the path through the valley?";
+                    var buttons=(Button[])Get(c,"answerButtons");
+                    for(int i=0;i<buttons.Length;i++)
+                    {
+                        buttons[i].gameObject.SetActive(true);
+                        buttons[i].GetComponentInChildren<TMPro.TMP_Text>().text=verse ? new[]{"beginning","heaven","earth","morning","river","garden","mountain"}[i] : $"{i+1}. They listened to the warning and returned together along the path through the valley.";
+                    }
+                    var blanks=(Button[])Get(c,"verseBlanks");
+                    for(int i=0;i<blanks.Length;i++){blanks[i].gameObject.SetActive(verse&&i<3);blanks[i].GetComponentInChildren<TMPro.TMP_Text>().text=$"{i+1}. ____";}
+                    ((Button)Get(c,"verseSubmit")).gameObject.SetActive(verse);
+                    ((Button)Get(c,"oilClockButton")).gameObject.SetActive(true);
+                    ((Button)Get(c,"girdleClockButton")).gameObject.SetActive(true);
+                    Call(c,"LayoutCombatAnswers",7,verse);
+                }
+            }
+        }
+        static void Capture(BoardPrototypeController c,string name,int width,int height)
+        {
+            var camera=(Camera)Get(c,"boardCamera");
+            var canvas=((RectTransform)Get(c,"layoutScreen")).GetComponent<Canvas>();
+            var scaler=canvas.GetComponent<CanvasScaler>();
+            var target=new RenderTexture(width,height,24,RenderTextureFormat.ARGB32);
+            var prior=camera.targetTexture; var mode=canvas.renderMode; var world=canvas.worldCamera;
+            bool scaled=scaler.enabled; float scale=canvas.scaleFactor; float plane=canvas.planeDistance;
+            try
+            {
+                camera.targetTexture=target;
+                scaler.enabled=false;
+                canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;
+                canvas.scaleFactor=Mathf.Sqrt((width/1920f)*(height/1080f));
+                Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
+                for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
+                if(name.StartsWith("question"))
+                {
+                    var panel=(GameObject)Get(c,"questionPanel");
+                    if(!panel.activeInHierarchy||((RectTransform)panel.transform).rect.height<200)throw new Exception("Question frame collapsed");
+                    foreach(var label in panel.GetComponentsInChildren<TMPro.TMP_Text>())
+                    {
+                        label.ForceMeshUpdate();
+                        if(label.isTextOverflowing)throw new Exception("Question text overflow: "+label.name+" at "+width);
+                    }
+                }
+                if(width==2560 && !name.StartsWith("aid-"))
+                {
+                    var frame=(RectTransform)((GameObject)Get(c,name.StartsWith("question")?"questionPanel":"battlePanel")).transform;
+                    Vector2 pixels=frame.rect.size*frame.localScale.x*canvas.scaleFactor;
+                    Debug.Log($"Small {name} {pixels} px");
+                    if(Mathf.Abs(frame.localScale.x-.75f)>.001f)throw new Exception("Incorrect Small scale "+name);
+                    foreach(var label in frame.GetComponentsInChildren<TMPro.TMP_Text>())
+                    {
+                        label.ForceMeshUpdate();
+                        if(label.isTextOverflowing)throw new Exception("Small text overflow: "+name+" "+label.name+" "+label.text);
+                    }
+                }
+                if(width==1280 && (name=="scholar-projectile" || name=="knight-melee" || name=="question"))
+                {
+                    var mark=(Graphic)Get(Get(c,"battleStage"),"warningMark");
+                    Debug.Log($"Warning {name} active {mark.isActiveAndEnabled} bounds {mark.rectTransform.rect} depth {mark.depth} culled {mark.canvasRenderer.cull}");
+                    if (!mark.isActiveAndEnabled || mark.canvasRenderer.cull) throw new Exception("Hidden warning "+name);
+                }
+                camera.Render();
+                var active=RenderTexture.active;RenderTexture.active=target;
+                var image=new Texture2D(width,height,TextureFormat.RGB24,false);
+                image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();RenderTexture.active=active;
+                File.WriteAllBytes(Path.Combine(Folder,$"{name}-{width}.png"),image.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(image);
+            }
+            finally
+            {
+                camera.targetTexture=prior;canvas.renderMode=mode;canvas.worldCamera=world;canvas.planeDistance=plane;
+                canvas.scaleFactor=scale;scaler.enabled=scaled;target.Release();UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+    }
+}

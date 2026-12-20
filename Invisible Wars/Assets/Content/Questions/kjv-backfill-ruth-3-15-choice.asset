@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-ruth-3-15-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-ruth-3-15-choice
-  prompt: "What grain did Boaz pour into Ruth's covering for her to carry away?"
-  difficulty: 0
+  prompt: What grain did Boaz pour into Ruth's covering for her to carry away?
+  difficulty: 1
   choices:
-  - id: "b"
-    text: "Wheat"
-  - id: "a"
-    text: "Barley"
-  - id: "d"
-    text: "Rye"
-  - id: "c"
-    text: "Millet"
-  correctAnswerId: "a"
-  scriptureReference: "Ruth 3:15"
+  - id: b
+    text: Wheat
+  - id: a
+    text: Barley
+  - id: d
+    text: Rye
+  - id: c
+    text: Millet
+  correctAnswerId: a
+  scriptureReference: Ruth 3:15
   translation: KJV
-  explanation: "Also he said, Bring the vail that thou hast upon thee, and hold it. And when she held it, he measured six measures of barley, and laid it on her: and she went into the city."
+  explanation: 'Also he said, Bring the vail that thou hast upon thee, and hold it.
+    And when she held it, he measured six measures of barley, and laid it on her:
+    and she went into the city.'
   review: 1
   format: 0
   wordOrder: []

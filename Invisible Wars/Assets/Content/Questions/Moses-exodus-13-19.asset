@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: Moses-exodus-13-19
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-13-19
-  prompt: 'Whose bones did Moses take out of Egypt?'
+  prompt: Whose bones did Moses take out of Egypt?
   difficulty: 2
   choices:
   - id: answer0
-    text: 'Joseph''s'
+    text: Joseph's
   - id: answer1
-    text: 'Jacob''s'
+    text: Jacob's
   - id: answer2
-    text: 'Isaac''s'
+    text: Isaac's
   - id: answer3
-    text: 'Aaron''s'
+    text: Aaron's
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 13:19'
+  scriptureReference: Exodus 13:19
   translation: KJV
-  explanation: 'Joseph''s is the answer given in Exodus 13:19.'
+  explanation: Moses took Joseph's bones because Joseph had made the children of
+    Israel swear to carry them out.
   review: 1
+  format: 0
+  wordOrder: []

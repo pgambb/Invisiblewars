@@ -13,16 +13,18 @@ MonoBehaviour:
   m_Name: exodus-set1-2-kings-6-6-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-2-kings-6-6-binary
-  prompt: "Elisha threw a stone into the water before the iron floated."
+  prompt: Elisha threw a stone into the water before the iron floated.
   difficulty: 3
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "2 Kings 6:6"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: 2 Kings 6:6
   translation: KJV
-  explanation: "And the man of God said, Where fell it? And he shewed him the place. And he cut down a stick, and cast it in thither; and the iron did swim."
+  explanation: Elisha cut down a stick and cast it into the water where the iron
+    had fallen.
   review: 1
   format: 1
+  wordOrder: []

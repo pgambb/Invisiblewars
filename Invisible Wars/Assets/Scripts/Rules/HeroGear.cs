@@ -40,6 +40,12 @@
         public int wear;
         public int MaxHP => weapon ? 0 : 8 + rank * 4;
         public int HP => MaxHP - wear;
+        public int Protection(int damage, ChestResistance type)
+        {
+            int limit = resistance == ChestResistance.None || type == ChestResistance.None ? 1 :
+                type == resistance ? 2 : 0;
+            return System.Math.Clamp(damage, 0, System.Math.Min(limit, HP));
+        }
         public bool Valid => wear >= 0 && wear <= MaxHP && rank is >= 0 and <= 4 && System.Enum.IsDefined(typeof(ChestResistance), resistance)
             && (!weapon || resistance == ChestResistance.None);
 
@@ -102,6 +108,15 @@
         public HeroGear WithStorage(GearStorage storage) => new HeroGear(Weapon, Armor, LastUpgradeLevel, Loadout, storage);
         public GearPiece Worn(bool weapon) => new GearPiece { weapon = weapon, rank = weapon ? Weapon : Armor,
             wear = weapon ? 0 : Storage.armorWear, resistance = weapon ? ChestResistance.None : Storage.chestResistance };
+
+        internal HeroGear SwapParcel()
+        {
+            if (!Storage.carrying) return this;
+            var storage = Storage;
+            var incoming = storage.parcel;
+            storage.parcel = Worn(incoming.weapon);
+            return WithStorage(storage).Equip(incoming);
+        }
 
         public HeroGear Equip(GearPiece piece)
         {

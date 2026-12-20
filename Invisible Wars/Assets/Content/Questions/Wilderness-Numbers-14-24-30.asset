@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-14-24-30
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.30
-  prompt: "What distinguished Caleb in the Lord's account of his response to the scouting mission?"
+  prompt: Why did the LORD say Caleb would enter the land he had searched?
   difficulty: 2
   choices:
   - id: option-0
-    text: "He was the oldest scout"
+    text: He was the oldest scout
   - id: option-1
-    text: "He followed the Lord fully"
+    text: He followed the Lord fully
   - id: option-2
-    text: "He drew the first map"
+    text: He drew the first map
   - id: option-3
-    text: "He traveled there alone"
+    text: He traveled there alone
   correctAnswerId: option-1
-  scriptureReference: "Numbers 14:24"
+  scriptureReference: Numbers 14:23-24
   translation: KJV
-  explanation: "But my servant Caleb, because he had another spirit with him, and hath followed me fully, him will I bring into the land whereinto he went; and his seed shall possess it."
+  explanation: The LORD said Caleb had another spirit and had followed him fully.
   review: 1
+  format: 0
+  wordOrder: []

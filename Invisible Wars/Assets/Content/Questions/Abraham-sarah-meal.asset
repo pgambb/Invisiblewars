@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-sarah-meal
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.sarah-meal'
-  prompt: 'What food did Abraham ask Sarah to make for the visitors?'
-  difficulty: 3
+  id: abraham.sarah-meal
+  prompt: What did Abraham ask Sarah to bake for the three visitors?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'Cakes from fine meal'
+    text: Cakes from fine meal
   - id: distractor-1
-    text: 'Fish with herbs'
+    text: Fish with herbs
   - id: distractor-2
-    text: 'A boiled lamb'
+    text: A boiled lamb
   - id: distractor-3
-    text: 'Lentil stew'
+    text: Lentil stew
   - id: distractor-4
-    text: 'Figs with honey'
+    text: Figs with honey
   - id: distractor-5
-    text: 'Roasted grain'
+    text: Roasted grain
   correctAnswerId: correct
-  scriptureReference: 'Genesis 18:6'
+  scriptureReference: Genesis 18:6
   translation: KJV
-  explanation: 'Abraham asked Sarah to prepare cakes using fine meal.'
+  explanation: Abraham asked Sarah to prepare cakes using fine meal.
   review: 1
+  format: 0
+  wordOrder: []

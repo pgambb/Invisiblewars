@@ -582,8 +582,19 @@ namespace InvisibleWars
             if (clip != null) Play(Load(clip), .55f);
         }
 
-        internal void PlayDefense(HeroOccupation occupation)
+        private AudioClip staffBlock, bracedBlock;
+        internal void PlayDefense(HeroOccupation occupation, bool basicBlock = false)
         {
+            if (basicBlock && occupation == HeroOccupation.BibleScholar)
+            {
+                Play(staffBlock ??= Load("StaffBlock"), .65f);
+                return;
+            }
+            if (basicBlock && occupation == HeroOccupation.ProdigalSon)
+            {
+                Play(bracedBlock ??= Load("BracedGuard"), .65f);
+                return;
+            }
             if (!defenseClips.TryGetValue(occupation, out var clip))
             {
                 clip = Load(occupation switch

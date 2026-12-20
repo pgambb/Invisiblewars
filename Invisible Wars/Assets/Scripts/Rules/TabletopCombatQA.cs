@@ -9,6 +9,21 @@ namespace InvisibleWars
         public static void Run()
         {
             void Check(bool ok, string label) { if (!ok) throw new Exception(label); }
+            CheckCampaignProgression();
+            TriviaBattle.VerifyClassBalance();
+            CheckMinionProgression(Check);
+            foreach (bool boss in new[] { false, true })
+            foreach (int enemyLevel in new[] { 1, 5, 6, 10, 11, 15 })
+            {
+                var priced = new TriviaBattle(boss, 50, 20, 0, level: enemyLevel);
+                foreach (FearSpecial move in Enum.GetValues(typeof(FearSpecial)))
+                {
+                    int authored = !boss && move is (FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems)
+                        ? 3 : FearSpecials.Cost(move);
+                    Check(priced.GiftFearCost(move) == authored, $"Final Fear price: {move}, level {enemyLevel}, boss {boss}");
+                }
+                Check(priced.FearAbilityRank == (enemyLevel >= 11 ? 3 : enemyLevel >= 6 ? 2 : 1), "Pricing does not remove rank progression");
+            }
             foreach (BoardChapter chapter in Enum.GetValues(typeof(BoardChapter)))
             {
                 int basis = TravelingIdol.BaseChance(chapter);
@@ -98,6 +113,8 @@ namespace InvisibleWars
             Check(scored.AddResolvedAnswerScore(false, QuestionDifficulty.VeryHard, 15) == 0 && scored.Score == 14838, "fast wrong answer gives no score");
             scored.AddVictoryScore(2);
             Check(scored.Score == 14913 && scored.AddAnswerScore(QuestionDifficulty.Easy, 0) == 0, "victory scaled once and timeout zero");
+            BasicBlockQA.Run();
+            ParryAndAidQA.Run();
             var run = new BoardRun(4);
             TriviaBattle Make(bool enemyFirst, int hp = 12, bool earn = true)
             {
@@ -222,7 +239,7 @@ namespace InvisibleWars
                 int guard = chapter == BoardChapter.Noah ? 3 : 4;
                 Check(Boss(chapter, intended, 0).TableGuard == guard && Boss(chapter, intended + 2, 0).TableGuard == guard - 2,
                     "chapter Guard " + chapter);
-                var mob = new TriviaBattle(false, 20, 20, 4, HeroOccupation.BibleScholar, 8);
+                var mob = new TriviaBattle(false, 20, 20, 4, HeroOccupation.BibleScholar, 9);
                 mob.ConfigureFearRank(TriviaBattle.FearRank.Minion);
                 mob.AssignFearMoves(BasicEnemy.Warrior, chapter, 21);
                 int initiative = 0;
@@ -236,6 +253,118 @@ namespace InvisibleWars
             }
             UnityEngine.Debug.Log("Tabletop combat examples passed");
         }
+        public static void CheckCampaignProgression()
+        {
+            int[] scores = { 0, 5500, 14500, 28500, 42000, 56000, 75000, 97000,
+                122000, 150000, 181000, 215000, 252000, 292000, 335000 };
+            var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "IW-Progression", Guid.NewGuid().ToString("N"));
+            var store = new CampaignSaveStore(root);
+            void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
+            Require(HeroOccupations.MaxLevel == scores.Length && HeroOccupations.ScoreForLevel(16) == -1 &&
+                HeroOccupations.LevelForScore(int.MaxValue) == 15, "Campaign cap");
+            var run = new BoardRun(77);
+            for (int i = 0; i < scores.Length; i++)
+            {
+                int level = i + 1, score = scores[i];
+                run.AddScore(score - run.Score);
+                Require(HeroOccupations.ScoreForLevel(level) == score && run.HeroLevel == level &&
+                    HeroOccupations.LevelForScore(score + 1) == level &&
+                    (i == 0 || HeroOccupations.LevelForScore(score - 1) == i), "Threshold " + level);
+                foreach (HeroOccupation hero in Enum.GetValues(typeof(HeroOccupation)))
+                {
+                    var battle = new TriviaBattle(false, 25, HeroOccupations.MaxHealth(hero) - 1, 0, hero);
+                    battle.ConfigureHero(1, 0, false, 0);
+                    battle.PromoteHero(level);
+                    battle.PromoteHero(level);
+                    Require(battle.WarriorHealth == HeroOccupations.MaxHealth(hero, level) - 1 &&
+                        battle.MaxFaith == HeroOccupations.MaxFaith(hero, level) &&
+                        battle.TableStrikeBonus == (level >= 13 ? 2 : level >= 9 ? 1 : 0), "Promotion " + hero + level);
+                    var save = new CampaignCheckpoint {
+                        version = CampaignCheckpoint.CurrentVersion, id = Guid.NewGuid().ToString("N"),
+                        name = "Progression QA", chapter = "Genesis", occupation = hero.ToString(), score = score,
+                        health = battle.HeroMaxHealth, faith = battle.MaxFaith, usedQuestions = new[] {"prior"},
+                        inventory = Array.Empty<CampaignCheckpoint.ItemStack>()
+                    };
+                    store.Write(save);
+                    var restored = store.List(out bool skipped).Single();
+                    Require(!skipped && restored.score == score && restored.health == save.health &&
+                        restored.faith == save.faith && restored.usedQuestions.Single() == "prior" &&
+                        restored.TryRead(out _, out var restoredHero, out _) && restoredHero == hero, "Save " + hero + level);
+                    store.Delete(save.id);
+                    if (hero == HeroOccupation.ProdigalSon && level >= 3)
+                    {
+                        save.faith = 1 + 3 * (level - 1);
+                        Require(save.TryRead(out _,out _,out _), "Existing Prodigal Faith");
+                        save.faith++;
+                        Require(!save.TryRead(out _,out _,out _), "Reject excessive legacy Faith");
+                    }
+                    if (level == 15)
+                    {
+                        save.version = 9;
+                        save.health = HeroOccupations.MaxHealth(hero, 6);
+                        save.faith = HeroOccupations.MaxFaith(hero, 6);
+                        store.Write(save);
+                        restored = store.List(out skipped).Single();
+                        Require(!skipped && HeroOccupations.LevelForScore(restored.score) == 15 &&
+                            restored.health == save.health && restored.faith == save.faith, "Legacy high score " + hero);
+                        store.Delete(save.id);
+                    }
+                }
+            }
+            UnityEngine.Debug.Log("PASS progression: 15 levels, five heroes, 75 save round trips and five legacy high scores.");
+        }
+
+        private static void CheckMinionProgression(Action<bool,string> check)
+        {
+            foreach (BoardChapter chapter in Enum.GetValues(typeof(BoardChapter)))
+            {
+                var levels = Enumerable.Range(0,100).Select(i => BoardEncounters.LevelForRoll(chapter,i)).ToArray();
+                int floor = 1 + (int)chapter;
+                check(levels.Min()==floor && levels.Max()==floor+2 &&
+                    levels.Count(n=>n==floor)==(chapter==BoardChapter.Genesis?72:50) &&
+                    levels.Count(n=>n==floor+2)==(chapter==BoardChapter.Genesis?2:15), "minion distribution "+chapter);
+            }
+            check(new[]{0,1,9,10,20,30,40,50,99}.Select(TriviaBattle.MinionRechargeChance)
+                .SequenceEqual(new[]{0,10,10,20,30,40,50,60,60}), "world draw thresholds");
+            check(new[]{1,2,3,4,5,6,10,11,14,15}.Select(TriviaBattle.MinionSpecialChance)
+                .SequenceEqual(new[]{15,20,25,30,30,35,35,40,40,45}), "minion activation thresholds");
+
+            TriviaBattle Open(BoardRun run, int roll, int level=1)
+            {
+                var b = new TriviaBattle(false,100,100,0,HeroOccupation.FutureWarrior,level,FearSpecial.SplinteringBlow);
+                b.ConfigureFearRank(TriviaBattle.FearRank.Minion);
+                b.AssignFearMoves(BasicEnemy.Warrior,BoardChapter.Genesis,1);
+                int initiative=0;
+                b.RandomIndex = n => n==6 ? (initiative++%2==0 ? 0 : 5) : n==100 ? roll : 0;
+                check(b.PersonalFear==2,"starting Fear");
+                b.StartTabletop(true,run,true);
+                return b;
+            }
+            var board=new BoardRun(77);
+            board.AdjustConstructWorldFear(28-board.Fear);
+            var foe=Open(board,99,8);
+            check(foe.TableGuard==1 && foe.EnemySoak==0 && foe.TableMove==FearSpecial.None &&
+                foe.AvailableFear(board)==2 && board.Fear==28,"no direct draw or level-eight armor");
+            foe.ResolveTabletop(false,QuestionDifficulty.Hard,board);
+            check(foe.PersonalFear==3,"failed defense awards one");
+            board.AdjustConstructWorldFear(28-board.Fear);
+            foe=Open(board,0);
+            check(foe.TableMove==FearSpecial.TwinCut && board.Fear==27 && foe.PersonalFear==0,"one transfer then local spend");
+            foe.ResolveTabletop(false,QuestionDifficulty.Hard,board);
+            check(foe.PersonalFear==1,"one Fear after failed special defense");
+            foe.TryCommitFaith(0);
+            foe.ResolveTabletop(true,QuestionDifficulty.VeryHard,board);
+            check(foe.EnemyAction && foe.PersonalFear==2 && foe.TableMove==FearSpecial.None,"mandatory ordinary strike");
+            foe.ResolveTabletop(true,QuestionDifficulty.Hard,board);
+            check(foe.PersonalFear==2,"correct defense gives no Fear");
+            foe=Open(board,99);
+            foe.ResolveTabletop(false,QuestionDifficulty.Hard,board);
+            foe.TryCommitFaith(0);
+            foe.ResolveTabletop(false,QuestionDifficulty.Hard,board);
+            foe.ResolveTabletop(false,QuestionDifficulty.Hard,board);
+            check(foe.PersonalFear==3,"personal cap");
+        }
+
         private static void CheckCounterattack(Action<bool, string> check)
         {
             var run = new BoardRun(34);
@@ -348,36 +477,36 @@ namespace InvisibleWars
             twin.EnemyStrike = 3;
             twin.IncomingWeapon = 6;
             for (int tier = 1; tier <= 4; tier++)
-                check(twin.PreviewTableLoss(tier, false) == (tier == 1 ? 3 : 0), "Twin Cut block preview at tier " + tier);
+                check(twin.PreviewTableLoss(tier, false) == (tier == 1 ? 3 : 2), "Twin Cut block preview at tier " + tier);
             check(twin.CounterHpAtRisk == 6, "Twin Cut counter preview");
             var shield = Incoming(HeroOccupation.Minister);
             int paid = 0, faith = shield.Faith, hp = shield.WarriorHealth, strike = shield.EnemyStrike;
             shield.FaithPaid = n => paid += n;
-            check(shield.LightShieldOffer.Contains("at impact") && shield.LightShieldPayment(1) == 2 && !shield.ClassReactionCommitted && paid == 0, "shield preview has no side effects");
-            check(shield.TryTableClassReaction() && !shield.TryTableClassReaction() && paid == 0, "shield selects once");
+            check(shield.LightShieldOffer.Contains("1 Faith") && !shield.ClassReactionCommitted && paid == 0, "shield preview has no side effects");
+            check(shield.TryTableClassReaction() && !shield.TryTableClassReaction() && paid == 1, "shield selects once");
             int predicted = shield.PreviewTableLoss(1,false);
             shield.ResolveTabletop(true,QuestionDifficulty.Easy,run);
-            check(paid == 2 && shield.Faith == faith-2 && shield.WarriorHealth == hp-predicted && !shield.EnemyAction, "shield spends absorbed overflow once");
+            check(paid == 1 && shield.Faith == faith-1 && shield.WarriorHealth == hp-predicted && !shield.EnemyAction, "shield pays once");
             shield = Incoming(HeroOccupation.Minister);
             shield.TryTableClassReaction();
             shield.ResolveTabletop(false,QuestionDifficulty.Easy,run);
-            check(shield.Faith == 8 && shield.LastHeroHitDamage > 0, "wrong shield answer pays nothing");
+            check(shield.Faith == 7 && shield.LastHeroHitDamage > 0, "wrong shield answer still costs one");
             shield = Incoming(HeroOccupation.Minister);
             shield.TryTableClassReaction();
             shield.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
-            check(shield.Faith == 8 && shield.LastHeroHitDamage == 0, "full parry pays nothing");
+            check(shield.Faith == 7 && shield.LastHeroHitDamage == 0, "correct high-tier shield pays no extra Faith");
             check(!Incoming(HeroOccupation.Minister,0).CanTableClassReaction, "shield affordability");
 
             var son = Incoming(HeroOccupation.ProdigalSon,1);
             int gross = son.IncomingWeapon; hp = son.WarriorHealth;
             son.TableDodge = false;
-            check(son.CommitTableDefense() && !son.CommitTableDefense() && son.Faith == 0, "shield costs once at commitment");
-            check(!son.OfferAidRescue(false), "paid shield has no passive rescue");
+            check(son.TryTableClassReaction() && !son.TryTableClassReaction() && son.CommitTableDefense() && son.Faith == 0, "shield costs once at commitment");
+            check(!son.OfferAidRescue(false, QuestionDifficulty.Easy), "paid shield has no passive rescue");
             son.ResolveTabletop(false,QuestionDifficulty.Easy,run);
             check(!son.LastTableBearer && son.WarriorHealth == hp-gross && son.Faith == 0, "wrong shield answer has no shield protection");
             son = Incoming(HeroOccupation.ProdigalSon,1);
             hp = son.WarriorHealth;
-            check(son.OfferAidRescue(false) && son.Faith == 1 && son.AcceptAidRescue() && !son.AcceptAidRescue(), "failed dodge offers optional paid rescue once");
+            check(son.OfferAidRescue(false, QuestionDifficulty.Easy) && son.Faith == 1 && son.AcceptAidRescue() && !son.AcceptAidRescue(), "failed dodge offers optional paid rescue once");
             son.ResolveTabletop(false,QuestionDifficulty.Easy,run);
             check(son.LastTableBearer && son.WarriorHealth == hp-son.IncomingWeapon+2 && son.Faith == 0, "rescue adds two soak");
             check(!Incoming(HeroOccupation.ProdigalSon,0).CanChooseBearer && Incoming(HeroOccupation.ProdigalSon,ready:false).CanChooseBearer, "chosen shield needs faith but no proc");

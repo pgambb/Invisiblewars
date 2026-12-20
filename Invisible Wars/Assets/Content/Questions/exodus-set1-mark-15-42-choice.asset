@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-mark-15-42-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-mark-15-42-choice
-  prompt: "How does Mark explain the word preparation when fixing the time of Jesus' burial?"
-  difficulty: 3
+  prompt: What did Mark mean by the preparation on the day Jesus was buried?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "The day before the sabbath"
-  - id: "b"
-    text: "The first day of unleavened bread"
-  - id: "c"
-    text: "The day of the new moon"
-  - id: "d"
-    text: "The day following the sabbath"
-  correctAnswerId: "a"
-  scriptureReference: "Mark 15:42"
+  - id: a
+    text: The day before the sabbath
+  - id: b
+    text: The first day of unleavened bread
+  - id: c
+    text: The day of the new moon
+  - id: d
+    text: The day following the sabbath
+  correctAnswerId: a
+  scriptureReference: Mark 15:42
   translation: KJV
-  explanation: "The day before the sabbath. And now when the even was come, because it was the preparation, that is, the day before the sabbath,"
+  explanation: The day before the sabbath. And now when the even was come, because
+    it was the preparation, that is, the day before the sabbath,
   review: 1
   format: 0
+  wordOrder: []

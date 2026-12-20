@@ -13,19 +13,23 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-27-17-34
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.34
-  prompt: "What image did Moses use when asking God to appoint the next leader?"
+  prompt: What did Moses compare Israel to when he asked God to appoint a leader?
   difficulty: 2
   choices:
   - id: option-0
-    text: "A vine without fruit"
+    text: A vine without fruit
   - id: option-1
-    text: "Sheep without a shepherd"
+    text: Sheep without a shepherd
   - id: option-2
-    text: "An altar without fire"
+    text: An altar without fire
   - id: option-3
-    text: "A city without walls"
+    text: A city without walls
   correctAnswerId: option-1
-  scriptureReference: "Numbers 27:17"
+  scriptureReference: Numbers 27:17
   translation: KJV
-  explanation: "Which may go out before them, and which may go in before them, and which may lead them out, and which may bring them in; that the congregation of the LORD be not as sheep which have no shepherd."
+  explanation: Which may go out before them, and which may go in before them, and
+    which may lead them out, and which may bring them in; that the congregation of
+    the LORD be not as sheep which have no shepherd.
   review: 1
+  format: 0
+  wordOrder: []

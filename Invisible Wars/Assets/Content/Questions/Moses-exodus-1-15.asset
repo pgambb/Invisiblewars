@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: Moses-exodus-1-15
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-1-15
-  prompt: 'Who worked alongside Shiphrah as a midwife?'
+  prompt: Who worked alongside Shiphrah as a midwife?
   difficulty: 2
   choices:
   - id: answer0
-    text: 'Puah'
+    text: Puah
   - id: answer1
-    text: 'Miriam'
+    text: Miriam
   - id: answer2
-    text: 'Zipporah'
+    text: Zipporah
   - id: answer3
-    text: 'Deborah'
+    text: Deborah
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 1:15'
+  scriptureReference: Exodus 1:15
   translation: KJV
-  explanation: 'Puah is the answer given in Exodus 1:15.'
+  explanation: Exodus names Shiphrah and Puah as the Hebrew midwives.
   review: 1
+  format: 0
+  wordOrder: []

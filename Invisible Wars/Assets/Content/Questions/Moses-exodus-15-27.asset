@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: Moses-exodus-15-27
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-15-27
-  prompt: 'How many wells of water were at Elim?'
+  prompt: How many wells of water were at Elim?
   difficulty: 3
   choices:
   - id: answer0
-    text: 'Twelve'
+    text: Twelve
   - id: answer1
-    text: 'Seven'
+    text: Seven
   - id: answer2
-    text: 'Ten'
+    text: Ten
   - id: answer3
-    text: 'Forty'
+    text: Forty
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 15:27'
+  scriptureReference: Exodus 15:27
   translation: KJV
-  explanation: 'Twelve is the answer given in Exodus 15:27.'
+  explanation: At Elim the Israelites found twelve wells of water and seventy palm
+    trees.
   review: 1
+  format: 0
+  wordOrder: []

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-verse-revelation-22-1
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.verse-revelation-22-1
+  prompt: And he shewed me a [1] river of water of life, clear as [2], [3] out of
+    the [4] of God and of the Lamb.
+  difficulty: 3
+  choices:
+  - id: clear
+    text: clear
+  - id: pure
+    text: pure
+  - id: crystal
+    text: crystal
+  - id: flowing
+    text: flowing
+  - id: proceeding
+    text: proceeding
+  - id: midst
+    text: midst
+  - id: throne
+    text: throne
+  correctAnswerId: 
+  scriptureReference: Revelation 22:1
+  translation: KJV
+  explanation: And he shewed me a pure river of water of life, clear as crystal,
+    proceeding out of the throne of God and of the Lamb.
+  review: 1
+  format: 2
+  wordOrder:
+  - pure
+  - crystal
+  - proceeding
+  - throne

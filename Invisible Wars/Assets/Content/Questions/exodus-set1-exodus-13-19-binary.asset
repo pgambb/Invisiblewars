@@ -13,16 +13,19 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-13-19-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-13-19-binary
-  prompt: "Joseph had made the children of Israel swear to take his bones with them."
-  difficulty: 3
+  prompt: Joseph had made the children of Israel swear to take his bones with them.
+  difficulty: 1
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "true"
-  scriptureReference: "Exodus 13:19"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: true
+  scriptureReference: Exodus 13:19
   translation: KJV
-  explanation: "And Moses took the bones of Joseph with him: for he had straitly sworn the children of Israel, saying, God will surely visit you; and ye shall carry up my bones away hence with you."
+  explanation: 'And Moses took the bones of Joseph with him: for he had straitly
+    sworn the children of Israel, saying, God will surely visit you; and ye shall
+    carry up my bones away hence with you.'
   review: 1
   format: 1
+  wordOrder: []

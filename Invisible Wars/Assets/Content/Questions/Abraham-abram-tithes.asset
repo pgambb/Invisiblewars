@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-abram-tithes
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.abram-tithes'
-  prompt: 'What portion did Abram give Melchizedek?'
-  difficulty: 2
+  id: abraham.abram-tithes
+  prompt: What portion did Abram give Melchizedek?
+  difficulty: 1
   choices:
   - id: correct
-    text: 'A tenth'
+    text: A tenth
   - id: distractor-1
-    text: 'A fifth'
+    text: A fifth
   - id: distractor-2
-    text: 'A third'
+    text: A third
   - id: distractor-3
-    text: 'A quarter'
+    text: A quarter
   - id: distractor-4
-    text: 'A sixth'
+    text: A sixth
   - id: distractor-5
-    text: 'A half'
+    text: A half
   correctAnswerId: correct
-  scriptureReference: 'Genesis 14:19-20'
+  scriptureReference: Genesis 14:19-20
   translation: KJV
-  explanation: 'The account records a tithe, or one tenth.'
+  explanation: The account records a tithe, or one tenth.
   review: 1
+  format: 0
+  wordOrder: []

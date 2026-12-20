@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-1-7-waters
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.1.7.waters'
-  prompt: 'What lay on both sides of the firmament when God made it?'
-  difficulty: 3
+  id: eden.1.7.waters
+  prompt: What did God divide by making the firmament?
+  difficulty: 2
   choices:
   - id: option-1
-    text: 'Waters'
+    text: Waters
   - id: option-2
-    text: 'Dry land'
+    text: Dry land
   - id: option-3
-    text: 'Stars'
+    text: Stars
   - id: option-4
-    text: 'Clouds of dust'
+    text: Clouds of dust
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 1:7'
+  scriptureReference: Genesis 1:7
   translation: KJV
-  explanation: 'Waters.'
+  explanation: The firmament divided the waters below it from the waters above it.
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,19 +13,23 @@ MonoBehaviour:
   m_Name: SeaPassage-leviticus-23-40
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: seapassage-leviticus-23-40
-  prompt: "Which branches from the brook did Israel gather for the feast?"
+  prompt: What kind of branches from the brook were used at the feast of tabernacles?
   difficulty: 2
   choices:
   - id: answer0
-    text: "Willows"
+    text: Willows
   - id: answer1
-    text: "Olives"
+    text: Olives
   - id: answer2
-    text: "Cedars"
+    text: Cedars
   - id: answer3
-    text: "Figs"
+    text: Figs
   correctAnswerId: answer0
-  scriptureReference: "Leviticus 23:40"
+  scriptureReference: Leviticus 23:40
   translation: KJV
-  explanation: "And ye shall take you on the first day the boughs of goodly trees, branches of palm trees, and the boughs of thick trees, and willows of the brook; and ye shall rejoice before the LORD your God seven days."
+  explanation: And ye shall take you on the first day the boughs of goodly trees,
+    branches of palm trees, and the boughs of thick trees, and willows of the brook;
+    and ye shall rejoice before the LORD your God seven days.
   review: 1
+  format: 0
+  wordOrder: []

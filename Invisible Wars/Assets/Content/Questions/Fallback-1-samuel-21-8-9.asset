@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-1-samuel-21-8-9
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.1-samuel-21-8-9'
-  prompt: 'What weapon had been wrapped in a cloth behind the ephod?'
+  id: fallback.1-samuel-21-8-9
+  prompt: What weapon did Ahimelech keep wrapped in a cloth behind the ephod?
   difficulty: 2
   choices:
-  - id: 'goliath-s-sword'
-    text: 'Goliath''s sword'
-  - id: 'saul-s-spear'
-    text: 'Saul''s spear'
-  - id: 'jonathan-s-bow'
-    text: 'Jonathan''s bow'
-  - id: 'abner-s-sword'
-    text: 'Abner''s sword'
-  correctAnswerId: 'goliath-s-sword'
-  scriptureReference: '1 Samuel 21:8-9'
+  - id: goliath-s-sword
+    text: Goliath's sword
+  - id: saul-s-spear
+    text: Saul's spear
+  - id: jonathan-s-bow
+    text: Jonathan's bow
+  - id: abner-s-sword
+    text: Abner's sword
+  correctAnswerId: goliath-s-sword
+  scriptureReference: 1 Samuel 21:8-9
   translation: KJV
-  explanation: 'The priest told David that Goliath''s sword was stored there.'
+  explanation: The priest told David that Goliath's sword was stored there.
   review: 1
+  format: 0
+  wordOrder: []

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: items-kjv-ship-tackling
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: items.kjv.ship-tackling
+  prompt: What did those sailing with Paul throw overboard on the third day of the
+    storm?
+  difficulty: 3
+  choices:
+  - id: the-four-anchors
+    text: The four anchors
+  - id: the-ship-s-boat
+    text: The ship's boat
+  - id: the-wheat
+    text: The wheat
+  - id: the-tackling-of-the-ship
+    text: The tackling of the ship
+  correctAnswerId: the-tackling-of-the-ship
+  scriptureReference: Acts 27:17-19
+  translation: KJV
+  explanation: The ship was lightened on the second day. On the third day they cast
+    out the tackling.
+  review: 1
+  format: 0
+  wordOrder: []

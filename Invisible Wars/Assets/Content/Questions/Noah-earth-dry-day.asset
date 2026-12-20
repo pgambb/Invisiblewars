@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-earth-dry-day
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.earth-dry-day'
-  prompt: 'On which day of the second month does Genesis say the earth was dry?'
+  id: noah.earth-dry-day
+  prompt: On what day of the second month was the earth dry after the flood?
   difficulty: 3
   choices:
   - id: correct
-    text: 'The twenty-seventh day'
+    text: The twenty-seventh day
   - id: distractor-1
-    text: 'The seventeenth day'
+    text: The seventeenth day
   - id: distractor-2
-    text: 'The first day'
+    text: The first day
   - id: distractor-3
-    text: 'The tenth day'
+    text: The tenth day
   correctAnswerId: correct
-  scriptureReference: 'Genesis 8:14'
+  scriptureReference: Genesis 8:14
   translation: KJV
-  explanation: 'Genesis 8:14 gives the twenty-seventh day of the second month for that milestone.'
+  explanation: Genesis 8:14 gives the twenty-seventh day of the second month for
+    that milestone.
   review: 1
+  format: 0
+  wordOrder: []

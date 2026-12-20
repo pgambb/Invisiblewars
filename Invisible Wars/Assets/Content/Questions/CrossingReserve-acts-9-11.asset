@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: CrossingReserve-acts-9-11
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-acts-9-11
-  prompt: 'What was the street called where Ananias was sent?'
-  difficulty: 3
+  prompt: To which street did the Lord send Ananias to find Saul in Damascus?
+  difficulty: 2
   choices:
   - id: answer0
-    text: 'Straight'
+    text: Straight
   - id: answer1
-    text: 'Broad'
+    text: Broad
   - id: answer2
-    text: 'Royal'
+    text: Royal
   - id: answer3
-    text: 'East'
+    text: East
   correctAnswerId: answer0
-  scriptureReference: 'Acts 9:11'
+  scriptureReference: Acts 9:11
   translation: KJV
-  explanation: 'Straight is the answer given in Acts 9:11.'
+  explanation: The Lord told Ananias to go to the street called Straight and ask
+    for Saul.
   review: 1
+  format: 0
+  wordOrder: []

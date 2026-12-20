@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-psalm-23-1
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-psalm-23-1
-  prompt: 'What does David call the Lord in the opening verse?'
+  prompt: What does David call the LORD at the start of Psalm 23?
   difficulty: 0
   choices:
   - id: answer0
-    text: 'My shepherd'
+    text: My shepherd
   - id: answer1
-    text: 'My gardener'
+    text: My gardener
   - id: answer2
-    text: 'My watchman'
+    text: My watchman
   - id: answer3
-    text: 'My messenger'
+    text: My messenger
   correctAnswerId: answer0
-  scriptureReference: 'Psalm 23:1'
+  scriptureReference: Psalm 23:1
   translation: KJV
-  explanation: 'My shepherd is the answer given in Psalm 23:1.'
+  explanation: David begins Psalm 23 with the words "The LORD is my shepherd".
   review: 1
+  format: 0
+  wordOrder: []

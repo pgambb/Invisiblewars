@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-exodus-20-12
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.exodus-20-12'
-  prompt: 'Whom does the Fifth Commandment tell people to honor?'
+  id: fallback.exodus-20-12
+  prompt: Whom did God tell the Israelites to honour in the commandment about a long
+    life in the land?
   difficulty: 0
   choices:
-  - id: 'father-and-mother'
-    text: 'Father and mother'
-  - id: 'kings-and-rulers'
-    text: 'Kings and rulers'
-  - id: 'teachers-and-elders'
-    text: 'Teachers and elders'
-  - id: 'brothers-and-sisters'
-    text: 'Brothers and sisters'
-  correctAnswerId: 'father-and-mother'
-  scriptureReference: 'Exodus 20:12'
+  - id: father-and-mother
+    text: Father and mother
+  - id: kings-and-rulers
+    text: Kings and rulers
+  - id: teachers-and-elders
+    text: Teachers and elders
+  - id: brothers-and-sisters
+    text: Brothers and sisters
+  correctAnswerId: father-and-mother
+  scriptureReference: Exodus 20:12
   translation: KJV
-  explanation: 'The commandment calls for honoring both parents.'
+  explanation: The commandment calls for honoring both parents.
   review: 1
+  format: 0
+  wordOrder: []

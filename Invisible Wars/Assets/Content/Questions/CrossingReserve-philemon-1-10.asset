@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-philemon-1-10
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-philemon-1-10
-  prompt: 'For whom did Paul appeal as his son in bonds?'
-  difficulty: 3
+  prompt: For whom did Paul plead in his letter to Philemon?
+  difficulty: 2
   choices:
   - id: answer0
-    text: 'Onesimus'
+    text: Onesimus
   - id: answer1
-    text: 'Titus'
+    text: Titus
   - id: answer2
-    text: 'Mark'
+    text: Mark
   - id: answer3
-    text: 'Luke'
+    text: Luke
   correctAnswerId: answer0
-  scriptureReference: 'Philemon 1:10'
+  scriptureReference: Philemon 1:10
   translation: KJV
-  explanation: 'Onesimus is the answer given in Philemon 1:10.'
+  explanation: Paul pleaded for Onesimus, whom he called his son.
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,21 +13,25 @@ MonoBehaviour:
   m_Name: kjv-backfill-jonah-1-5-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-jonah-1-5-choice
-  prompt: "What did the sailors throw overboard to lighten their ship during the storm?"
-  difficulty: 0
+  prompt: What did the sailors on Jonah's ship throw overboard to lighten it during
+    the storm?
+  difficulty: 1
   choices:
-  - id: "a"
-    text: "The cargo"
-  - id: "d"
-    text: "The anchor"
-  - id: "c"
-    text: "The rudder"
-  - id: "b"
-    text: "The mast"
-  correctAnswerId: "a"
-  scriptureReference: "Jonah 1:5"
+  - id: a
+    text: The cargo
+  - id: d
+    text: The anchor
+  - id: c
+    text: The rudder
+  - id: b
+    text: The mast
+  correctAnswerId: a
+  scriptureReference: Jonah 1:5
   translation: KJV
-  explanation: "Then the mariners were afraid, and cried every man unto his god, and cast forth the wares that were in the ship into the sea, to lighten it of them. But Jonah was gone down into the sides of the ship; and he lay, and was fast asleep."
+  explanation: Then the mariners were afraid, and cried every man unto his god, and
+    cast forth the wares that were in the ship into the sea, to lighten it of them.
+    But Jonah was gone down into the sides of the ship; and he lay, and was fast
+    asleep.
   review: 1
   format: 0
   wordOrder: []

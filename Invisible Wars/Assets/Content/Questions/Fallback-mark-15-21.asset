@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-mark-15-21
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.mark-15-21'
-  prompt: 'Which two sons of Simon of Cyrene are named when he is made to carry Jesus'' cross?'
+  id: fallback.mark-15-21
+  prompt: Who were the two sons of Simon of Cyrene, who carried Jesus' cross?
   difficulty: 3
   choices:
-  - id: 'alexander-and-rufus'
-    text: 'Alexander and Rufus'
-  - id: 'james-and-john'
-    text: 'James and John'
-  - id: 'joses-and-judas'
-    text: 'Joses and Judas'
-  - id: 'gaius-and-aristarchus'
-    text: 'Gaius and Aristarchus'
-  correctAnswerId: 'alexander-and-rufus'
-  scriptureReference: 'Mark 15:21'
+  - id: alexander-and-rufus
+    text: Alexander and Rufus
+  - id: james-and-john
+    text: James and John
+  - id: joses-and-judas
+    text: Joses and Judas
+  - id: gaius-and-aristarchus
+    text: Gaius and Aristarchus
+  correctAnswerId: alexander-and-rufus
+  scriptureReference: Mark 15:21
   translation: KJV
-  explanation: 'Mark identifies Simon as the father of Alexander and Rufus.'
+  explanation: Mark identifies Simon as the father of Alexander and Rufus.
   review: 1
+  format: 0
+  wordOrder: []

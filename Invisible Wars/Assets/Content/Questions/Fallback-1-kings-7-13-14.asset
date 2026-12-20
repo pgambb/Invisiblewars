@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-1-kings-7-13-14
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.1-kings-7-13-14'
-  prompt: 'Which tribe did the mother of Hiram the bronze worker belong to?'
+  id: fallback.1-kings-7-13-14
+  prompt: In 1 Kings, what was the tribe of Hiram's mother?
   difficulty: 3
   choices:
-  - id: 'naphtali'
-    text: 'Naphtali'
-  - id: 'judah'
-    text: 'Judah'
-  - id: 'dan'
-    text: 'Dan'
-  - id: 'asher'
-    text: 'Asher'
-  correctAnswerId: 'naphtali'
-  scriptureReference: '1 Kings 7:13-14'
+  - id: naphtali
+    text: Naphtali
+  - id: judah
+    text: Judah
+  - id: dan
+    text: Dan
+  - id: asher
+    text: Asher
+  correctAnswerId: naphtali
+  scriptureReference: 1 Kings 7:13-14
   translation: KJV
-  explanation: 'First Kings describes Hiram''s mother as a widow of the tribe of Naphtali.'
+  explanation: First Kings describes Hiram's mother as a widow of the tribe of Naphtali.
   review: 1
+  format: 0
+  wordOrder: []

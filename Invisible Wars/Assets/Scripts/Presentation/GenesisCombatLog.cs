@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 namespace InvisibleWars
@@ -22,7 +23,7 @@ namespace InvisibleWars
                 }
                 string key = card == null ? "" : QuestionHistory.Key(card);
                 bool Contains(BibleQuestion[] cards) => cards != null && System.Array.Exists(cards, q => QuestionHistory.Key(q) == key);
-                string source = card == null ? "pool" : Contains(chapterCards) ? "current-board" : Contains(reviewCards) ? "earlier-board" : "outside-topic";
+                string source = card == null ? "pool" : Contains(chapterCards) ? "current-board" : Contains(reviewCards) ? "earlier-board" : IsCombatFallback(card) ? "bible-wide-fallback" : "outside-topic";
                 string context = innStay != null ? (healingScroll ? "healing-scroll-exception" : "inn-exception") :
                     battle?.VeiledDefense == true ? "veil-exception" : InMosesQuiz ? "Moses-quiz" : StoryEnemy ? "enemy" : "board-event";
                 string Clean(string value) => (value ?? "").Replace('\t',' ').Replace('\r',' ').Replace('\n',' ');
@@ -55,21 +56,22 @@ namespace InvisibleWars
 
         private void LogGenesis(string kind, string detail)
         {
-            if (!GenesisPlaytest || !GenesisLogging) return;
+            if (constructFighting || !GenesisLogging || (!GenesisPlaytest && string.IsNullOrEmpty(saveId))) return;
             try
             {
                 if (genesisLogFile == null)
                 {
                     string directory = Path.Combine(Application.persistentDataPath, "PlaytestLogs");
                     Directory.CreateDirectory(directory);
-                    string path = Path.Combine(directory, $"Genesis-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.tsv");
-                    File.WriteAllText(path, "utc\tevent\tsave\tclass\tlevel\tscore\tweapon\tarmor\theroHP\tfaith\tworldFear\tenemy\tenemyHP\tenemyFear\tdetail\n");
+                    string path = Path.Combine(directory, $"{(GenesisPlaytest ? "Genesis" : "CampaignCombat")}-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.tsv");
+                    File.WriteAllText(path, "utc\tevent\tsave\tclass\tlevel\tscore\tweapon\tarmor\theroHP\tfaith\tworldFear\tenemy\tenemyHP\tenemyFear\tboard\tremainingRegular\tarmorHP\tdetail\n");
                     genesisLogFile = path;
                 }
                 string row = string.Join("\t", DateTime.UtcNow.ToString("O"), kind, saveId, occupation,
                     run?.HeroLevel, run?.Score, gear.Weapon, gear.Armor, battle?.WarriorHealth ?? warriorHealth,
                     battle?.Faith ?? warriorFaith, run?.Fear, battle == null ? "" : battleEnemyName,
-                    battle?.EnemyHealth, run == null ? null : battle?.AvailableFear(run) - run.Fear, detail.Replace('\t',' ').Replace('\n',' ').Replace('\r',' '));
+                    battle?.EnemyHealth, battle?.PersonalFear, chapter,
+                    run?.Encounters.All.Count(e => !e.Defeated), gear.Worn(false).HP, detail.Replace('\t',' ').Replace('\n',' ').Replace('\r',' '));
                 File.AppendAllText(genesisLogFile, row + "\n");
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)

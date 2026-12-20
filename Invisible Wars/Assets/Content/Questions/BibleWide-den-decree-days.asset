@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-den-decree-days
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'daniel.6.7.10.den-decree-days'
-  prompt: 'For how long did the decree forbid petitions to anyone other than the king?'
+  id: daniel.6.7.10.den-decree-days
+  prompt: How long did Darius forbid anyone to make a petition to any god or man
+    except himself?
   difficulty: 2
   choices:
-  - id: '30-days'
-    text: '30 days'
-  - id: '7-days'
-    text: '7 days'
-  - id: '40-days'
-    text: '40 days'
-  - id: '70-days'
-    text: '70 days'
-  correctAnswerId: '30-days'
-  scriptureReference: 'Daniel 6:7-10'
+  - id: 30-days
+    text: 30 days
+  - id: 7-days
+    text: 7 days
+  - id: 40-days
+    text: 40 days
+  - id: 70-days
+    text: 70 days
+  correctAnswerId: 30-days
+  scriptureReference: Daniel 6:7-10
   translation: KJV
-  explanation: 'The decree covered 30 days, but Daniel continued praying to God.'
+  explanation: The decree covered 30 days, but Daniel continued praying to God.
   review: 1
+  format: 0
+  wordOrder: []

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-verse-1-26
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.verse-1-26
+  prompt: 'And God said, Let us make man in our image, after our [1]: and let them
+    have [2] over the fish of the [3], and over the fowl of the [4]'
+  difficulty: 3
+  choices:
+  - id: heaven
+    text: heaven
+  - id: likeness
+    text: likeness
+  - id: rule
+    text: rule
+  - id: dominion
+    text: dominion
+  - id: air
+    text: air
+  - id: waters
+    text: waters
+  - id: sea
+    text: sea
+  correctAnswerId: 
+  scriptureReference: Genesis 1:26
+  translation: KJV
+  explanation: 'And God said, Let us make man in our image, after our likeness: and
+    let them have dominion over the fish of the sea, and over the fowl of the air'
+  review: 1
+  format: 2
+  wordOrder:
+  - likeness
+  - dominion
+  - sea
+  - air

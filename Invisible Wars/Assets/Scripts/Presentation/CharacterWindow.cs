@@ -9,9 +9,11 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
-        private readonly string[] characterTabNames = { "Stats", "Abilities", "Equipment", "Status Effects" };
-        private readonly Button[] characterTabs = new Button[4];
-        private readonly float[] characterScrollPositions = { 1f, 1f, 1f, 1f };
+        private bool openedFromItems;
+        private Button parcelButton, weaponSlot, armorSlot;
+        private readonly string[] characterTabNames = { "Stats", "Abilities", "Equipment", "Status Effects", "Pouch" };
+        private readonly Button[] characterTabs = new Button[5];
+        private readonly float[] characterScrollPositions = { 1f, 1f, 1f, 1f, 1f };
         private GameObject characterWindow;
         private readonly Button[] equipmentButtons = new Button[3];
         private Button characterButton, characterBack;
@@ -53,9 +55,17 @@ namespace InvisibleWars
             for (int i = 0; i < characterTabs.Length; i++)
             {
                 int tab = i;
-                float left = .037f + .235f * i;
-                characterTabs[i] = AddButton(characterTabNames[i], panel, left, left + .224f, () => SelectCharacterTab(tab), .635f, .719f);
+                float left = .037f + .187f * i;
+                characterTabs[i] = AddButton(characterTabNames[i], panel, left, left + .178f, () => SelectCharacterTab(tab), .635f, .719f);
             }
+
+            weaponSlot = AddButton("Weapon",panel,.037f,.32f,()=> EquipParcel(true),.475f,.615f);
+            armorSlot = AddButton("Armor",panel,.33f,.61f,()=> EquipParcel(false),.475f,.615f);
+            parcelButton = AddButton("Carried",panel,.62f,.963f,()=> EquipParcel(gear.Storage.parcel.weapon),.475f,.615f);
+            var drag = parcelButton.gameObject.AddComponent<ParcelDrag>();
+            drag.Weapon = weaponSlot;
+            drag.Armor = armorSlot;
+            drag.Equip = EquipParcel;
 
             var frame = AddPanel("Character detail area", panel, new Vector2(.037f, .142f), new Vector2(.963f, .62f));
             frame.GetComponent<Image>().color = new Color32(26, 21, 17, 224);
@@ -114,6 +124,27 @@ namespace InvisibleWars
             characterWindow.SetActive(false);
         }
 
+        private bool CanEquipParcel => battle == null && !moving && !betweenBoards &&
+            gear.Storage.carrying && (boardPanel.activeSelf || pouchPanel.activeSelf || visitingSanctuary);
+
+        private void EquipParcel(bool weapon)
+        {
+            if (!CanEquipParcel || gear.Storage.parcel.weapon != weapon) return;
+            gear = gear.SwapParcel();
+            boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            RefreshCharacter();
+            if (visitingSanctuary && sanctuary.activeSelf) RefreshSanctuary();
+        }
+
+        private void InspectItemsTab(int tab)
+        {
+            if (PouchCovered || arranging) return;
+            openedFromItems = true;
+            characterTab = tab;
+            OpenExitMenu();
+            OpenCharacterWindow();
+        }
+
         private void OpenCharacterWindow()
         {
             if (!MenuIsOpen || !menuOptions.activeSelf || run == null)
@@ -131,11 +162,25 @@ namespace InvisibleWars
             characterScrollPositions[characterTab] = Mathf.Clamp01(characterScroll.verticalNormalizedPosition);
             characterWindow.SetActive(false);
             menuOptions.SetActive(true);
+            if (openedFromItems)
+            {
+                openedFromItems = false;
+                CloseExitMenu();
+                ShowPouch();
+                return;
+            }
             EventSystem.current?.SetSelectedGameObject(characterButton.gameObject);
         }
 
         private void SelectCharacterTab(int tab)
         {
+            if (tab == 4)
+            {
+                bool fromItems = openedFromItems;
+                CloseCharacterWindow();
+                if (!fromItems) { CloseExitMenu(); ShowPouch(); }
+                return;
+            }
             if (tab == characterTab)
                 return;
             characterScrollPositions[characterTab] = Mathf.Clamp01(characterScroll.verticalNormalizedPosition);
@@ -155,7 +200,29 @@ namespace InvisibleWars
         {
             int level = run.HeroLevel;
             bool archaeologist = occupation == HeroOccupation.Archaeologist;
-            bool equipping = characterTab == 2 && EquipmentLoadout.Supports(occupation);
+            characterTabs[4].interactable = openedFromItems || pouchPanel.activeSelf && !ItemRollInProgress &&
+                !statusPicker.activeSelf && !boardEffectPrompt.activeSelf ||
+                (battle == null ? boardPouchButton && boardPouchButton.isActiveAndEnabled && boardPanel.activeInHierarchy :
+                 trivia == null && pouchButton && pouchButton.isActiveAndEnabled && pouchButton.interactable);
+            characterBack.GetComponentInChildren<TMP_Text>().text = openedFromItems ? "Back to Items" : "Back to menu";
+            bool equipment = characterTab == 2;
+            bool equipping = equipment && battle == null && EquipmentLoadout.Supports(occupation);
+            var frame = (RectTransform)characterScroll.transform;
+            frame.anchorMax = new Vector2(.963f, equipment ? .463f : .62f);
+            foreach (var b in new[] { weaponSlot, armorSlot, parcelButton }) b.gameObject.SetActive(equipment);
+            if (equipment)
+            {
+                var parcel = gear.Storage.parcel;
+                weaponSlot.GetComponentInChildren<TMP_Text>().text = gear.Worn(true).Label(occupation);
+                armorSlot.GetComponentInChildren<TMP_Text>().text = gear.Worn(false).Label(occupation) + $"  {gear.Worn(false).HP} HP";
+                parcelButton.GetComponentInChildren<TMP_Text>().text = gear.Storage.carrying ?
+                    (CanEquipParcel ? "Equip " : "Carried ") + parcel.Label(occupation) : "No carried gear";
+                parcelButton.interactable = CanEquipParcel;
+                weaponSlot.interactable = CanEquipParcel && parcel.weapon;
+                armorSlot.interactable = CanEquipParcel && !parcel.weapon;
+            }
+            SetExitNavigation(characterTabs[2], characterBack, equipment && CanEquipParcel ? parcelButton : characterScroll.verticalScrollbar, characterTabs[1], characterTabs[3]);
+            SetExitNavigation(parcelButton, characterTabs[2], characterBack, gear.Storage.parcel.weapon ? weaponSlot : armorSlot, characterBack);
             int slotCount = occupation == HeroOccupation.FutureWarrior ? 3 : 2;
             characterWindow.transform.Find("Character keyboard help").gameObject.SetActive(!equipping);
             for (int i = 0; i < equipmentButtons.Length; i++)
@@ -267,7 +334,7 @@ namespace InvisibleWars
             CharacterRow(text, "Standard attack · 0 Faith", "Choose a difficulty and answer the question. A hit deals the tier’s base damage.");
             int stoneChance = AdvancedSkills.FieldstoneChance(occupation, firstAdvancedSkill, level);
             if (stoneChance > 0)
-                CharacterRow(text, "Eye for Stone", $"Each Search has a {stoneChance}% chance to find a Fieldstone. Carry up to three.");
+                CharacterRow(text, "Eye for Stone", $"Each Search has a {stoneChance}% chance to find a Fieldstone. Carry up to five.");
             var advanced = AdvancedSkills.For(occupation);
             foreach (var skill in new[] { advanced.First, advanced.Second })
             {
@@ -315,7 +382,7 @@ namespace InvisibleWars
                 CharacterRow(text, "Dodge and backpack", "23% dodge. When defense is unavailable, sacrifice a random backpack item to avoid the hit.");
             if (occupation == HeroOccupation.ProdigalSon)
             {
-                CharacterRow(text, "Call for Aid | 1 Faith", $"Call chance {battle?.CallChance ?? TriviaBattle.BaseCallChance(level)}%. After a landed attack or failed Dodge, an offer costs 1 Faith: ally strike or up to 2 Soak. Selected Shield costs 1 Faith on question commitment and requires a correct answer. These do not stack.");
+                CharacterRow(text, "Call for Aid (passive)", $"Call chance {battle?.CallChance ?? TriviaBattle.BaseCallChance(level)}%. Landed ordinary hits and failed Dodges can offer aid for 1 Faith. Correct Blocks with damage left add 5/10/20/30 percentage points from Easy to Very Hard. Learned Press the Attack / Hold the Line orders appear in the relevant prompt for 2 Faith total. Braced Block is free; selected Shield Bearer costs 1 Faith and requires a correct answer. No passive hotbar activation.");
                 CharacterRow(text, "Steadfast | Level 6", "Correct Medium, Hard and Very Hard answers add 2, 4 and 6 percentage points for this encounter, up to 55%.");
                 return text.ToString();
             }
@@ -349,6 +416,7 @@ namespace InvisibleWars
 
         private void SwapEquipment(int slot)
         {
+            if (battle != null) return;
             var loadout = gear.Loadout;
             switch (slot)
             {
@@ -360,7 +428,6 @@ namespace InvisibleWars
             gear = gear.WithLoadout(loadout);
             if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             if (chapterEntry != null) chapterEntry.Gear = chapterEntry.Gear.WithLoadout(loadout);
-            if (battle != null) battleStage.EquipCombatGear(EquippedCombatClip);
             try { SaveStore.UpdateEquipmentLoadout(saveId, chapter, loadout); }
             catch (System.Exception ex) when (ex is System.IO.IOException or System.UnauthorizedAccessException)
             { Debug.LogWarning("Could not save equipment selection: " + ex.Message); }
@@ -370,8 +437,15 @@ namespace InvisibleWars
         private string CharacterEquipment()
         {
             var text = new StringBuilder();
-            if (EquipmentLoadout.Supports(occupation))
-                text.AppendLine("Select a piece below to swap its appearance. Upgrade ranks determine combat bonuses.");
+            if (battle != null) text.AppendLine("Equipment locked in battle.");
+            else if (gear.Storage.carrying)
+            {
+                var piece = gear.Storage.parcel;
+                text.AppendLine($"Drag carried gear to its slot or select Equip. Rank change {piece.rank - gear.Worn(piece.weapon).rank:+0;-0;0}." +
+                    (piece.weapon ? "" : $" Carried armor {piece.HP}/{piece.MaxHP} HP."));
+            }
+            if (EquipmentLoadout.Supports(occupation) && battle == null)
+                text.AppendLine("Bottom buttons change appearance only.");
             CharacterRow(text, $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon}",
                 gear.Weapon > 0 ? $"+{gear.Weapon} damage when the weapon upgrade triggers." : "Base weapon.");
             CharacterRow(text, "Armor HP", $"{gear.Worn(false).HP}/{gear.Worn(false).MaxHP} ({(gear.Storage.chestResistance == ChestResistance.None ? "Normal" : gear.Storage.chestResistance.ToString())})");

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-verse-psalms-8-5
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.verse-psalms-8-5
+  prompt: For thou hast made him a little [1] than the angels, and hast [2] him with
+    [3] and [4].
+  difficulty: 3
+  choices:
+  - id: crowned
+    text: crowned
+  - id: glory
+    text: glory
+  - id: might
+    text: might
+  - id: clothed
+    text: clothed
+  - id: lower
+    text: lower
+  - id: greater
+    text: greater
+  - id: honour
+    text: honour
+  correctAnswerId: 
+  scriptureReference: Psalms 8:5
+  translation: KJV
+  explanation: For thou hast made him a little lower than the angels, and hast crowned
+    him with glory and honour.
+  review: 1
+  format: 2
+  wordOrder:
+  - lower
+  - crowned
+  - glory
+  - honour

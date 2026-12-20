@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-depths
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.depths
+  prompt: In Proverbs 3, by what does the LORD break up the depths?
+  difficulty: 3
+  choices:
+  - id: his-wisdom
+    text: His wisdom
+  - id: his-counsel
+    text: His counsel
+  - id: his-understanding
+    text: His understanding
+  - id: his-knowledge
+    text: His knowledge
+  correctAnswerId: his-knowledge
+  scriptureReference: Proverbs 3:19-20
+  translation: KJV
+  explanation: The passage distinguishes wisdom in founding the earth, understanding
+    in establishing the heavens and knowledge in breaking up the depths.
+  review: 1
+  format: 0
+  wordOrder: []

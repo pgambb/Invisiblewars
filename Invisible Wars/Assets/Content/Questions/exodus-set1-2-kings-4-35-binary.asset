@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: exodus-set1-2-kings-4-35-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-2-kings-4-35-binary
-  prompt: "After opening his eyes, the Shunammite's child sneezed three times."
+  prompt: The Shunammite's son sneezed three times before he opened his eyes.
   difficulty: 2
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "2 Kings 4:35"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: 2 Kings 4:35
   translation: KJV
-  explanation: "Then he returned, and walked in the house to and fro; and went up, and stretched himself upon him: and the child sneezed seven times, and the child opened his eyes."
+  explanation: The child sneezed seven times before opening his eyes.
   review: 1
   format: 1
+  wordOrder: []

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-Reserve-accepted
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'eden.reserve.accepted'
+  prompt: 'What did God say would happen if Cain did well?'
+  difficulty: 2
+  choices:
+  - id: 'he-would-receive-a-city'
+    text: 'He would receive a city'
+  - id: 'he-would-gain-a-flock'
+    text: 'He would gain a flock'
+  - id: 'he-would-become-a-king'
+    text: 'He would become a king'
+  - id: 'he-would-be-accepted'
+    text: 'He would be accepted'
+  correctAnswerId: 'he-would-be-accepted'
+  scriptureReference: 'Genesis 4:7'
+  translation: KJV
+  explanation: 'God offered Cain acceptance if he did what was right.'
+  review: 1

@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-job-1-1
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.job-1-1'
-  prompt: 'Who is introduced as a man who feared God in the land of Uz?'
+  id: fallback.job-1-1
+  prompt: Which man in the land of Uz feared God and turned away from evil?
   difficulty: 0
   choices:
-  - id: 'job'
-    text: 'Job'
-  - id: 'joseph'
-    text: 'Joseph'
-  - id: 'jonah'
-    text: 'Jonah'
-  - id: 'jethro'
-    text: 'Jethro'
-  correctAnswerId: 'job'
-  scriptureReference: 'Job 1:1'
+  - id: job
+    text: Job
+  - id: joseph
+    text: Joseph
+  - id: jonah
+    text: Jonah
+  - id: jethro
+    text: Jethro
+  correctAnswerId: job
+  scriptureReference: Job 1:1
   translation: KJV
-  explanation: 'The book begins by introducing Job in the land of Uz.'
+  explanation: The book begins by introducing Job in the land of Uz.
   review: 1
+  format: 0
+  wordOrder: []

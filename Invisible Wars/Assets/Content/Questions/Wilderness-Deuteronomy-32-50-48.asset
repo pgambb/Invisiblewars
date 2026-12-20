@@ -13,19 +13,23 @@ MonoBehaviour:
   m_Name: Wilderness-Deuteronomy-32-50-48
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.48
-  prompt: "Whose death on Mount Hor did God recall when telling Moses about his own coming death?"
-  difficulty: 3
+  prompt: Whose death did God compare to Moses' coming death?
+  difficulty: 2
   choices:
   - id: option-0
-    text: "Hur's"
+    text: Hur's
   - id: option-1
-    text: "Korah's"
+    text: Korah's
   - id: option-2
-    text: "Aaron's"
+    text: Aaron's
   - id: option-3
-    text: "Miriam's"
+    text: Miriam's
   correctAnswerId: option-2
-  scriptureReference: "Deuteronomy 32:50"
+  scriptureReference: Deuteronomy 32:50
   translation: KJV
-  explanation: "And die in the mount whither thou goest up, and be gathered unto thy people; as Aaron thy brother died in mount Hor, and was gathered unto his people:"
+  explanation: 'And die in the mount whither thou goest up, and be gathered unto
+    thy people; as Aaron thy brother died in mount Hor, and was gathered unto his
+    people:'
   review: 1
+  format: 0
+  wordOrder: []

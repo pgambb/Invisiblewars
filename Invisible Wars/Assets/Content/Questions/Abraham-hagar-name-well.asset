@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-hagar-name-well
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.hagar-name-well'
-  prompt: 'What name is given to the well associated with Hagar''s encounter?'
+  id: abraham.hagar-name-well
+  prompt: What was the well called where the angel of the LORD found Hagar?
   difficulty: 3
   choices:
   - id: correct
-    text: 'Beerlahairoi'
+    text: Beer-lahai-roi
   - id: distractor-1
-    text: 'Beersheba'
+    text: Beersheba
   - id: distractor-2
-    text: 'Esek'
+    text: Esek
   - id: distractor-3
-    text: 'Sitnah'
+    text: Sitnah
   - id: distractor-4
-    text: 'Rehoboth'
+    text: Rehoboth
   - id: distractor-5
-    text: 'Enrogel'
+    text: Enrogel
   correctAnswerId: correct
-  scriptureReference: 'Genesis 16:13-14'
+  scriptureReference: Genesis 16:7-14
   translation: KJV
-  explanation: 'The KJV names the well Beerlahairoi after Hagar''s encounter.'
+  explanation: The KJV names the well Beer-lahai-roi after Hagar's encounter.
   review: 1
+  format: 0
+  wordOrder: []

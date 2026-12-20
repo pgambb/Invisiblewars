@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-Reserve-river-order
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'eden.reserve.river-order'
+  prompt: 'Which two rivers are named between Pison and Euphrates, in order?'
+  difficulty: 3
+  choices:
+  - id: 'hiddekel-then-gihon'
+    text: 'Hiddekel then Gihon'
+  - id: 'gihon-then-hiddekel'
+    text: 'Gihon then Hiddekel'
+  - id: 'gihon-then-jordan'
+    text: 'Gihon then Jordan'
+  - id: 'chebar-then-hiddekel'
+    text: 'Chebar then Hiddekel'
+  correctAnswerId: 'gihon-then-hiddekel'
+  scriptureReference: 'Genesis 2:11-14'
+  translation: KJV
+  explanation: 'Gihon is second and Hiddekel third.'
+  review: 1

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-dust-spirit
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.dust-spirit
+  prompt: When dust returns to the earth, where does Ecclesiastes say the spirit
+    returns?
+  difficulty: 2
+  choices:
+  - id: to-god-who-gave-it
+    text: To God who gave it
+  - id: to-the-wind
+    text: To the wind
+  - id: to-the-dust-of-the-ground
+    text: To the dust of the ground
+  - id: to-the-waters-of-the-deep
+    text: To the waters of the deep
+  correctAnswerId: to-god-who-gave-it
+  scriptureReference: Ecclesiastes 12:7
+  translation: KJV
+  explanation: The dust returns to the earth and the spirit returns to God who gave
+    it.
+  review: 1
+  format: 0
+  wordOrder: []

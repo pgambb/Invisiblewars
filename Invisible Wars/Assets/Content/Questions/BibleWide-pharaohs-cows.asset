@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-pharaohs-cows
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.41.25.30.pharaohs-cows'
-  prompt: 'What did the seven thin cows represent in Pharaoh''s dream?'
+  id: genesis.41.25.30.pharaohs-cows
+  prompt: What did the seven thin kine in Pharaoh's dream represent?
   difficulty: 1
   choices:
-  - id: 'seven-years-of-famine'
-    text: 'Seven years of famine'
-  - id: 'seven-years-of-plenty'
-    text: 'Seven years of plenty'
-  - id: 'seven-seasons-of-rain'
-    text: 'Seven seasons of rain'
-  - id: 'seven-years-of-captivity'
-    text: 'Seven years of captivity'
-  correctAnswerId: 'seven-years-of-famine'
-  scriptureReference: 'Genesis 41:25-30'
+  - id: seven-years-of-famine
+    text: Seven years of famine
+  - id: seven-years-of-plenty
+    text: Seven years of plenty
+  - id: seven-seasons-of-rain
+    text: Seven seasons of rain
+  - id: seven-years-of-captivity
+    text: Seven years of captivity
+  correctAnswerId: seven-years-of-famine
+  scriptureReference: Genesis 41:25-30
   translation: KJV
-  explanation: 'Joseph said the thin cows stood for seven years of famine.'
+  explanation: Joseph said the thin cows stood for seven years of famine.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Genesis-Thorns-And-Thistles
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.3.17.18.thorns-and-thistles'
-  prompt: 'Which two kinds of growth did God say the cursed ground would produce for Adam?'
-  difficulty: 2
+  id: genesis.3.17.18.thorns-and-thistles
+  prompt: What two kinds of plants would the cursed ground bring forth for Adam?
+  difficulty: 1
   choices:
-  - id: 'thorns-and-thistles'
-    text: 'Thorns and thistles'
-  - id: 'briars-and-reeds'
-    text: 'Briars and reeds'
-  - id: 'thistles-and-vines'
-    text: 'Thistles and vines'
-  - id: 'nettles-and-wild-olives'
-    text: 'Nettles and wild olives'
-  correctAnswerId: 'thorns-and-thistles'
-  scriptureReference: 'Genesis 3:17-18'
+  - id: thorns-and-thistles
+    text: Thorns and thistles
+  - id: briars-and-reeds
+    text: Briars and reeds
+  - id: thistles-and-vines
+    text: Thistles and vines
+  - id: nettles-and-wild-olives
+    text: Nettles and wild olives
+  correctAnswerId: thorns-and-thistles
+  scriptureReference: Genesis 3:17-18
   translation: KJV
-  explanation: 'God named thorns and thistles as part of Adam''s trouble working the ground.'
+  explanation: God named thorns and thistles as part of Adam's trouble working the
+    ground.
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-jeremiah-38-12-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-jeremiah-38-12-choice
-  prompt: "What did Ebedmelech tell Jeremiah to put under his arms beneath the cords?"
+  prompt: What did Ebed-melech tell Jeremiah to put under his arms beneath the cords?
   difficulty: 3
   choices:
-  - id: "c"
-    text: "Palm branches"
-  - id: "a"
-    text: "Old cloths and rags"
-  - id: "b"
-    text: "Leather sandals"
-  - id: "d"
-    text: "Strips of bark"
-  correctAnswerId: "a"
-  scriptureReference: "Jeremiah 38:12"
+  - id: c
+    text: Palm branches
+  - id: a
+    text: Old cloths and rags
+  - id: b
+    text: Leather sandals
+  - id: d
+    text: Strips of bark
+  correctAnswerId: a
+  scriptureReference: Jeremiah 38:12
   translation: KJV
-  explanation: "And Ebedmelech the Ethiopian said unto Jeremiah, Put now these old cast clouts and rotten rags under thine armholes under the cords. And Jeremiah did so."
+  explanation: Ebed-melech told Jeremiah to put old cast clouts and rotten rags under
+    his arms.
   review: 1
   format: 0
   wordOrder: []

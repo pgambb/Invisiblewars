@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Joseph-genesis-50-10-11
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'joseph.genesis-50-10-11'
-  prompt: 'What name did the Canaanites give to the place where they saw the mourning for Jacob?'
+  id: joseph.genesis-50-10-11
+  prompt: What did the Canaanites call the place where Joseph and his family mourned
+    Jacob?
   difficulty: 3
   choices:
-  - id: 'abelmizraim'
-    text: 'Abelmizraim'
-  - id: 'mahanaim'
-    text: 'Mahanaim'
-  - id: 'peniel'
-    text: 'Peniel'
-  - id: 'succoth'
-    text: 'Succoth'
-  correctAnswerId: 'abelmizraim'
-  scriptureReference: 'Genesis 50:10-11'
+  - id: abelmizraim
+    text: Abel-mizraim
+  - id: mahanaim
+    text: Mahanaim
+  - id: peniel
+    text: Peniel
+  - id: succoth
+    text: Succoth
+  correctAnswerId: abelmizraim
+  scriptureReference: Genesis 50:10-11
   translation: KJV
-  explanation: 'They called it Abelmizraim because of the Egyptians'' mourning.'
+  explanation: They called it Abel-mizraim because of the Egyptians' mourning.
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,20 +13,24 @@ MonoBehaviour:
   m_Name: exodus-set1-acts-16-27-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-acts-16-27-choice
-  prompt: "What did the keeper of the prison draw when he thought the prisoners had fled?"
+  prompt: What did the jailer draw when he thought Paul, Silas and the other prisoners
+    had escaped?
   difficulty: 2
   choices:
-  - id: "a"
-    text: "His sword"
-  - id: "b"
-    text: "His bow"
-  - id: "c"
-    text: "His staff"
-  - id: "d"
-    text: "His net"
-  correctAnswerId: "a"
-  scriptureReference: "Acts 16:27"
+  - id: a
+    text: His sword
+  - id: b
+    text: His bow
+  - id: c
+    text: His staff
+  - id: d
+    text: His net
+  correctAnswerId: a
+  scriptureReference: Acts 16:25-27
   translation: KJV
-  explanation: "His sword. And the keeper of the prison awaking out of his sleep, and seeing the prison doors open, he drew out his sword, and would have killed himself, supposing that the prisoners had been fled."
+  explanation: His sword. And the keeper of the prison awaking out of his sleep,
+    and seeing the prison doors open, he drew out his sword, and would have killed
+    himself, supposing that the prisoners had been fled.
   review: 1
   format: 0
+  wordOrder: []

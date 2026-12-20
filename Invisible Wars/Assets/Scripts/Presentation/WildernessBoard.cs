@@ -174,7 +174,8 @@ namespace InvisibleWars
                         wildReleased=wildWon=false;
                         moving=false;
                         if (hit==0) yield return wildView.LowerMoses(hero.position,reduceStoryMotion);
-                        StartBattle(new BoardEncounter((BoardSpace)to,WildFoes[hit],hit == 0 ? 4 : hit == 1 && run.HeroLevel >= 5 ? 5 : hit <= 4 ? 3 : 2,
+                        StartBattle(new BoardEncounter((BoardSpace)to,WildFoes[hit],hit == 0 ? 4 : hit == 1 && run.HeroLevel >= 5 ? 5 :
+                            BoardEncounters.LevelForRoll(BoardChapter.Wilderness, new System.Random(encounterSeed ^ (hit * 397)).Next(100)),
                             hit==0?FearSpecial.PincerStrike:hit%2==0?FearSpecial.CounterStrike:FearSpecial.Intimidation,false));
                         while(!wildReleased && race==currentRace)yield return null;
                         if(race!=currentRace)yield break;

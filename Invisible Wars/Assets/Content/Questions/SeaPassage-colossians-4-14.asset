@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: SeaPassage-colossians-4-14
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: seapassage-colossians-4-14
-  prompt: "What occupation did Paul name when sending Luke's greeting to Colossae?"
-  difficulty: 0
+  prompt: What was Luke's occupation, according to Paul's greeting to the Colossians?
+  difficulty: 1
   choices:
   - id: answer0
-    text: "Physician"
+    text: Physician
   - id: answer1
-    text: "Tentmaker"
+    text: Tentmaker
   - id: answer2
-    text: "Fisherman"
+    text: Fisherman
   - id: answer3
-    text: "Scribe"
+    text: Scribe
   correctAnswerId: answer0
-  scriptureReference: "Colossians 4:14"
+  scriptureReference: Colossians 4:14
   translation: KJV
-  explanation: "Luke, the beloved physician, and Demas, greet you."
+  explanation: Luke, the beloved physician, and Demas, greet you.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Genesis-Tubal-Metals
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.4.22.tubal-metals'
-  prompt: 'Which metals are named in connection with Tubal-cain''s craft?'
+  id: genesis.4.22.tubal-metals
+  prompt: What two metals did Tubal-cain work with?
   difficulty: 2
   choices:
-  - id: 'brass-and-iron'
-    text: 'Brass and iron'
-  - id: 'gold-and-silver'
-    text: 'Gold and silver'
-  - id: 'silver-and-brass'
-    text: 'Silver and brass'
-  - id: 'iron-and-gold'
-    text: 'Iron and gold'
-  correctAnswerId: 'brass-and-iron'
-  scriptureReference: 'Genesis 4:22'
+  - id: brass-and-iron
+    text: Brass and iron
+  - id: gold-and-silver
+    text: Gold and silver
+  - id: silver-and-brass
+    text: Silver and brass
+  - id: iron-and-gold
+    text: Iron and gold
+  correctAnswerId: brass-and-iron
+  scriptureReference: Genesis 4:22
   translation: KJV
-  explanation: 'The KJV associates Tubal-cain with workers in brass and iron.'
+  explanation: The KJV associates Tubal-cain with workers in brass and iron.
   review: 1
+  format: 0
+  wordOrder: []

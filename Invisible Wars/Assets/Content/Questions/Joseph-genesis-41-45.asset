@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Joseph-genesis-41-45
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'joseph.genesis-41-45'
-  prompt: 'What name did Pharaoh give Joseph?'
+  id: joseph.genesis-41-45
+  prompt: What name did Pharaoh give Joseph?
   difficulty: 3
   choices:
-  - id: 'zaphnathpaaneah'
-    text: 'Zaphnathpaaneah'
-  - id: 'abimelech'
-    text: 'Abimelech'
-  - id: 'melchizedek'
-    text: 'Melchizedek'
-  - id: 'belteshazzar'
-    text: 'Belteshazzar'
-  correctAnswerId: 'zaphnathpaaneah'
-  scriptureReference: 'Genesis 41:45'
+  - id: zaphnathpaaneah
+    text: Zaphnath-paaneah
+  - id: abimelech
+    text: Abimelech
+  - id: melchizedek
+    text: Melchizedek
+  - id: belteshazzar
+    text: Belteshazzar
+  correctAnswerId: zaphnathpaaneah
+  scriptureReference: Genesis 41:45
   translation: KJV
-  explanation: 'The KJV records Joseph''s Egyptian name as Zaphnathpaaneah.'
+  explanation: The KJV records Joseph's Egyptian name as Zaphnath-paaneah.
   review: 1
+  format: 0
+  wordOrder: []

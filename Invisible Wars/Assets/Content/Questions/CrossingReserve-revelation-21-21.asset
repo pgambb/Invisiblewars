@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-revelation-21-21
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-revelation-21-21
-  prompt: 'What was each gate of the city made of?'
-  difficulty: 0
+  prompt: What was each gate of the new Jerusalem made of?
+  difficulty: 2
   choices:
   - id: answer0
-    text: 'One pearl'
+    text: One pearl
   - id: answer1
-    text: 'Gold'
+    text: Gold
   - id: answer2
-    text: 'Sapphire'
+    text: Sapphire
   - id: answer3
-    text: 'Jasper'
+    text: Jasper
   correctAnswerId: answer0
-  scriptureReference: 'Revelation 21:21'
+  scriptureReference: Revelation 21:10-21
   translation: KJV
-  explanation: 'One pearl is the answer given in Revelation 21:21.'
+  explanation: Each of the twelve gates was made of one pearl.
   review: 1
+  format: 0
+  wordOrder: []

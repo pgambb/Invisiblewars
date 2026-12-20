@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-2-14-euphrates
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.2.14.euphrates'
-  prompt: 'Which river is listed fourth after Pison, Gihon and Hiddekel?'
-  difficulty: 3
+  id: eden.2.14.euphrates
+  prompt: What was the fourth river flowing from Eden?
+  difficulty: 2
   choices:
   - id: option-1
-    text: 'Euphrates'
+    text: Euphrates
   - id: option-2
-    text: 'Jordan'
+    text: Jordan
   - id: option-3
-    text: 'Chebar'
+    text: Chebar
   - id: option-4
-    text: 'Kishon'
+    text: Kishon
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 2:14'
+  scriptureReference: Genesis 2:14
   translation: KJV
-  explanation: 'Euphrates.'
+  explanation: Euphrates.
   review: 1
+  format: 0
+  wordOrder: []

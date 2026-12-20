@@ -13,19 +13,23 @@ MonoBehaviour:
   m_Name: SeaPassage-2-chronicles-20-21
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: seapassage-2-chronicles-20-21
-  prompt: "Whom did Jehoshaphat send ahead of the army to praise the Lord?"
-  difficulty: 1
+  prompt: Whom did Jehoshaphat send ahead of the army to praise the Lord?
+  difficulty: 2
   choices:
   - id: answer0
-    text: "Singers"
+    text: Singers
   - id: answer1
-    text: "Stonecutters"
+    text: Stonecutters
   - id: answer2
-    text: "Charioteers"
+    text: Charioteers
   - id: answer3
-    text: "Messengers from Moab"
+    text: Messengers from Moab
   correctAnswerId: answer0
-  scriptureReference: "2 Chronicles 20:21"
+  scriptureReference: 2 Chronicles 20:21
   translation: KJV
-  explanation: "And when he had consulted with the people, he appointed singers unto the LORD, and that should praise the beauty of holiness, as they went out before the army, and to say, Praise the LORD; for his mercy endureth for ever."
+  explanation: And when he had consulted with the people, he appointed singers unto
+    the LORD, and that should praise the beauty of holiness, as they went out before
+    the army, and to say, Praise the LORD; for his mercy endureth for ever.
   review: 1
+  format: 0
+  wordOrder: []

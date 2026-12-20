@@ -13,24 +13,24 @@ MonoBehaviour:
   m_Name: eden-verse-3-19
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: eden-verse-3-19
-  prompt: "for [1] thou art, and unto dust shalt [2] [3]."
-  difficulty: 3
+  prompt: for [1] thou art, and unto dust shalt [2] [3].
+  difficulty: 2
   choices:
-  - id: "dust"
-    text: "dust"
-  - id: "thou"
-    text: "thou"
-  - id: "return"
-    text: "return"
-  - id: "rest"
-    text: "rest"
-  correctAnswerId: ""
-  scriptureReference: "Genesis 3:19"
+  - id: dust
+    text: dust
+  - id: thou
+    text: thou
+  - id: return
+    text: return
+  - id: rest
+    text: rest
+  correctAnswerId: 
+  scriptureReference: Genesis 3:19
   translation: KJV
-  explanation: "for dust thou art, and unto dust shalt thou return."
+  explanation: for dust thou art, and unto dust shalt thou return.
   review: 1
   format: 2
   wordOrder:
-  - "dust"
-  - "thou"
-  - "return"
+  - dust
+  - thou
+  - return

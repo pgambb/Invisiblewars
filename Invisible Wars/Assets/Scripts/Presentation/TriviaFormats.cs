@@ -23,6 +23,14 @@ namespace InvisibleWars
             var rng = new System.Random(Random.Range(0, int.MaxValue));
             veilPool = new StoryQuestionPool(itemQuestions.Where(q => q.Choices.Count == TriviaAttempt.ChoiceCount).ToArray(), Array.Empty<BibleQuestion>(), usedQuestions, rng);
             storyPool = new StoryQuestionPool(chapterCards, reviewCards, usedQuestions, rng);
+            battleChapters = new[] { chapterCards, reviewCards, fallbackCards }
+                .Select(cards => new StoryQuestionPool(cards, Array.Empty<BibleQuestion>(), usedQuestions, rng)).ToArray();
+            for (int i=0; i<battleChapters.Length; i++)
+            {
+                string label = new[] { "current-board", "earlier-board", "bible-wide-fallback" }[i];
+                battleChapters[i].Audit = (kind, tier, format, detail) =>
+                    LogTriviaCoverage(kind, null, label + " | " + detail, tier, format);
+            }
             storyPool.Audit = (kind, tier, format, detail) => LogTriviaCoverage(kind, null, "story pool | " + detail, tier, format);
             veilPool.Audit = (kind, tier, format, detail) => LogTriviaCoverage(kind, null, "veil exception | " + detail, tier, format);
             var covered = new HashSet<string>(excluded);
@@ -38,10 +46,25 @@ namespace InvisibleWars
             innStay == null && !altarQuestion && trapQuestion == null && !terrainProvision.HasValue;
         private BibleQuestion[] chapterCards, reviewCards;
         private StoryQuestionPool storyPool, veilPool;
-        private StoryQuestionPool EnemyQuestions => battle?.VeiledDefense == true ? veilPool : storyPool;
+        private BibleQuestion[] fallbackCards = Array.Empty<BibleQuestion>();
+        private StoryQuestionPool[] battleChapters;
+
+        // Select one source for the whole tier before rolling a question format.
+        // A missing verse must never bypass a fresh local multiple-choice card.
+        private StoryQuestionPool EnemyQuestions(QuestionDifficulty tier)
+        {
+            if (battle?.VeiledDefense == true) return veilPool;
+            return battleChapters.FirstOrDefault(pool => pool.HasRegular(tier)) ?? battleChapters[2];
+        }
+
+        private bool IsCombatFallback(BibleQuestion card) => StoryEnemy && !battle.VeiledDefense &&
+            card != null && Array.Exists(fallbackCards, q=>q.Id==card.Id);
+
 
         private void InitializeStoryPool(BibleQuestionBank[] banks)
         {
+            fallbackCards = banks.Where(b => b.name == "Bible-wide Fallback Questions")
+                .SelectMany(b => b.GetReviewedQuestions()).ToArray();
             var prior = new HashSet<string>();
             for (int i = 0; i < (int)chapter; i++)
                 prior.Add(ChapterQuestionBank((BoardChapter)i));
@@ -51,7 +74,7 @@ namespace InvisibleWars
         }
 
         private int WisdomCount(QuestionDifficulty tier) => StoryEnemy
-            ? EnemyQuestions.Count(tier, activeQuestion.Format) : activeQuestion.Format switch
+            ? EnemyQuestions(tier).Count(tier, activeQuestion.Format) : activeQuestion.Format switch
         {
             QuestionFormat.TrueFalse => binaryDeck.CountAt(tier),
             QuestionFormat.CompleteVerse => chapterVerse.CountAt(tier) + generalVerse.CountAt(tier),
@@ -62,33 +85,38 @@ namespace InvisibleWars
         };
 
         private BibleQuestion DrawWisdom(QuestionDifficulty tier) => StoryEnemy
-            ? EnemyQuestions.Draw(tier, activeQuestion.Format) : activeQuestion.Format switch
+            ? EnemyQuestions(tier).Draw(tier, activeQuestion.Format) : activeQuestion.Format switch
         {
             QuestionFormat.TrueFalse => binaryDeck.Draw(tier),
             QuestionFormat.CompleteVerse => chapterVerse.Draw(tier) ?? generalVerse.Draw(tier),
             _ => mosesQuiz == TriviaBattle.JourneyQuiz.Crossing ? crossingQuestions.Draw(tier) : DrawBoardQuestion(tier, battle.ExpandsChoices)
         };
 
-        private int CombatCountAt(QuestionDifficulty tier) => battle?.IsAngelTrial == true ? BoardQuestionCountAt(tier)
-            : EnemyQuestions.Count(tier, QuestionFormat.MultipleChoice) + EnemyQuestions.Count(tier, QuestionFormat.CompleteVerse);
+        private int CombatCountAt(QuestionDifficulty tier)
+        {
+            if (battle?.IsAngelTrial == true) return BoardQuestionCountAt(tier);
+            var pool = EnemyQuestions(tier);
+            return pool.Count(tier, QuestionFormat.MultipleChoice) + pool.Count(tier, QuestionFormat.CompleteVerse);
+        }
 
         private BibleQuestion DrawCombatQuestion(QuestionDifficulty tier)
         {
             if (battle.VeiledDefense) return veilPool.Draw(tier, QuestionFormat.MultipleChoice);
             if (battle.IsAngelTrial) return DrawBoardQuestion(tier);
-            if (storyPool.Count(tier, QuestionFormat.TrueFalse) > 0 && battle.ApplyTwistedQuestion())
+            var pool = EnemyQuestions(tier);
+            if (pool.Count(tier, QuestionFormat.TrueFalse) > 0 && battle.ApplyTwistedQuestion())
             {
                 prototypeAudio.PlayFearCharge();
-                return storyPool.Draw(tier, QuestionFormat.TrueFalse);
+                return pool.Draw(tier, QuestionFormat.TrueFalse);
             }
-            bool freshChoice = storyPool.HasFresh(tier, QuestionFormat.MultipleChoice);
-            bool freshVerse = storyPool.HasFresh(tier, QuestionFormat.CompleteVerse);
+            bool freshChoice = pool.HasFresh(tier, QuestionFormat.MultipleChoice);
+            bool freshVerse = pool.HasFresh(tier, QuestionFormat.CompleteVerse);
             bool tryVerse = freshVerse && !freshChoice || (freshVerse || !freshChoice) && Random.Range(0, 100) < 20;
             if (!battle.ExpandsChoices && !battle.HalvesChoices && battle.WrongChoicesToRemove == 0 && tryVerse &&
-                storyPool.Count(tier, QuestionFormat.CompleteVerse) > 0)
-                return storyPool.Draw(tier, QuestionFormat.CompleteVerse);
-            return storyPool.Draw(tier, QuestionFormat.MultipleChoice, expanded: battle.ExpandsChoices)
-                ?? storyPool.Draw(tier, QuestionFormat.MultipleChoice) ?? storyPool.Draw(tier, QuestionFormat.CompleteVerse);
+                pool.Count(tier, QuestionFormat.CompleteVerse) > 0)
+                return pool.Draw(tier, QuestionFormat.CompleteVerse);
+            return pool.Draw(tier, QuestionFormat.MultipleChoice, expanded: battle.ExpandsChoices)
+                ?? pool.Draw(tier, QuestionFormat.MultipleChoice) ?? pool.Draw(tier, QuestionFormat.CompleteVerse);
         }
 
         private void CreateVerseControls(RectTransform parent)

@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-2-peter-1-19-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-2-peter-1-19-choice
-  prompt: "Where does Peter picture a light shining when he describes the word of prophecy?"
+  prompt: Where does Peter say the light of prophecy shines?
   difficulty: 2
   choices:
-  - id: "b"
-    text: "Under a basket"
-  - id: "d"
-    text: "Within a city gate"
-  - id: "c"
-    text: "Above the clouds"
-  - id: "a"
-    text: "In a dark place"
-  correctAnswerId: "a"
-  scriptureReference: "2 Peter 1:19"
+  - id: b
+    text: Under a basket
+  - id: d
+    text: Within a city gate
+  - id: c
+    text: Above the clouds
+  - id: a
+    text: In a dark place
+  correctAnswerId: a
+  scriptureReference: 2 Peter 1:19
   translation: KJV
-  explanation: "We have also a more sure word of prophecy; whereunto ye do well that ye take heed, as unto a light that shineth in a dark place, until the day dawn, and the day star arise in your hearts:"
+  explanation: 'We have also a more sure word of prophecy; whereunto ye do well that
+    ye take heed, as unto a light that shineth in a dark place, until the day dawn,
+    and the day star arise in your hearts:'
   review: 1
   format: 0
   wordOrder: []

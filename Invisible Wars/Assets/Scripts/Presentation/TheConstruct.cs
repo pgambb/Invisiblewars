@@ -70,7 +70,9 @@ namespace InvisibleWars
             Row(1, 2, "Enemy level", () => constructEnemyLevel.ToString(), d => constructEnemyLevel = 1 + Cycle(constructEnemyLevel - 1, d, 15));
             Row(1, 3, "First advanced skill", () => AdvancedSkills.Name(ConstructSkill()), d => skillChoice = Cycle(skillChoice, d, 3));
             Row(1, 4, "Gift", () => SpiritGifts.Name((SpiritGift)giftIndex), d => giftIndex = Cycle(giftIndex, d, Enum.GetValues(typeof(SpiritGift)).Length));
-            Row(0, 5, "Pouch item", () => packItem == 0 ? "None" : TreasureInventory.Name(TreasureInventory.Pool[packItem - 1]), d => packItem = Cycle(packItem, d, TreasureInventory.Pool.Length + 1));
+            Row(0, 5, "Items", () => packItem == 0 ? "None" : packItem > TreasureInventory.Pool.Length
+                ? "Oil and Wine x" + (packItem - TreasureInventory.Pool.Length + 1)
+                : TreasureInventory.Name(TreasureInventory.Pool[packItem - 1]), d => packItem = Cycle(packItem, d, TreasureInventory.Pool.Length + 5));
             Row(1, 5, "Shield style", () => constructHero == HeroOccupation.FutureWarrior ? (shieldStyle == 0 ? "Kite" : "Round") : "Class defense", d => shieldStyle = Cycle(shieldStyle, d, 2));
             var rules = AddButton("Rules", constructMenu, .33f, .61f, () => { constructRules = Cycle(constructRules, 1, 4); foreach (var refresh in constructRefresh) refresh(); }, .035f, .13f);
             constructRefresh.Add(() => rules.GetComponentInChildren<TMPro.TMP_Text>().text = new[] { "Rules: Legacy", "Rules: Tabletop", "Tabletop: board-only Faith", "Tabletop Playtest" }[constructRules]);
@@ -137,10 +139,14 @@ namespace InvisibleWars
             firstAdvancedSkill = ConstructSkill();
             spiritGift = (SpiritGift)giftIndex;
             treasures.Configure(constructLevel, occupation);
-            if (packItem != 0) treasures.TryAdd(TreasureInventory.Pool[packItem - 1]);
+            if (packItem > TreasureInventory.Pool.Length)
+            {
+                for (int i=0; i<=packItem-TreasureInventory.Pool.Length; i++) treasures.TryAdd(Treasure.OilAndWine);
+            }
+            else if (packItem != 0) treasures.TryAdd(TreasureInventory.Pool[packItem - 1]);
             gear = new HeroGear(weaponRank, armorRank, 0, new EquipmentLoadout { roundShield = shieldStyle == 1 }, new GearStorage { chestResistance = (ChestResistance)resistanceIndex });
             warriorHealth = HeroMaxHealth;
-            warriorFaith = BoardMaxFaith;
+            warriorFaith = BaseBoardFaith;
             string name = constructOpponent;
             if (name == ConstructBosses[(int)chapter]) { StartBattle(null); return; }
             if (name == "Jabbok Angel")

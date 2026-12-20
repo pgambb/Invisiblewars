@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-isaiah-38-8
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-isaiah-38-8
-  prompt: 'How far back did the shadow go on the dial of Ahaz?'
+  prompt: How far back did the shadow go on the dial of Ahaz?
   difficulty: 3
   choices:
   - id: answer0
-    text: 'Ten degrees'
+    text: Ten degrees
   - id: answer1
-    text: 'Five degrees'
+    text: Five degrees
   - id: answer2
-    text: 'Three degrees'
+    text: Three degrees
   - id: answer3
-    text: 'Twelve degrees'
+    text: Twelve degrees
   correctAnswerId: answer0
-  scriptureReference: 'Isaiah 38:8'
+  scriptureReference: Isaiah 38:8
   translation: KJV
-  explanation: 'Ten degrees is the answer given in Isaiah 38:8.'
+  explanation: The shadow went back ten degrees on the dial of Ahaz.
   review: 1
+  format: 0
+  wordOrder: []

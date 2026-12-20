@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-acts-8-40-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-acts-8-40-choice
-  prompt: "At which place was Philip found after he and the Ethiopian came out of the water?"
-  difficulty: 2
+  prompt: Where was Philip found after baptizing the Ethiopian?
+  difficulty: 3
   choices:
-  - id: "a"
-    text: "Azotus"
-  - id: "b"
-    text: "Gaza"
-  - id: "c"
-    text: "Joppa"
-  - id: "d"
-    text: "Lydda"
-  correctAnswerId: "a"
-  scriptureReference: "Acts 8:40"
+  - id: a
+    text: Azotus
+  - id: b
+    text: Gaza
+  - id: c
+    text: Joppa
+  - id: d
+    text: Lydda
+  correctAnswerId: a
+  scriptureReference: Acts 8:38-40
   translation: KJV
-  explanation: "Azotus. But Philip was found at Azotus: and passing through he preached in all the cities, till he came to C\u00e6sarea."
+  explanation: "Azotus. But Philip was found at Azotus: and passing through he preached
+    in all the cities, till he came to C\xE6sarea."
   review: 1
   format: 0
+  wordOrder: []

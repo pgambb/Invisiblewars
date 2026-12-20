@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-covenant-creatures
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.covenant-creatures'
-  prompt: 'Besides Noah and his descendants, whom did the covenant include?'
+  id: noah.covenant-creatures
+  prompt: Besides Noah and his descendants, who was included in God's covenant after
+    the flood?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Every living creature with them'
+    text: Every living creature with them
   - id: distractor-1
-    text: 'Only the birds'
+    text: Only the birds
   - id: distractor-2
-    text: 'Only the clean animals'
+    text: Only the clean animals
   - id: distractor-3
-    text: 'Only Noah''s sons'
+    text: Only Noah's sons
   correctAnswerId: correct
-  scriptureReference: 'Genesis 9:8-11'
+  scriptureReference: Genesis 9:8-11
   translation: KJV
-  explanation: 'God explicitly includes the living creatures that went out from the ark.'
+  explanation: God explicitly includes the living creatures that went out from the
+    ark.
   review: 1
+  format: 0
+  wordOrder: []

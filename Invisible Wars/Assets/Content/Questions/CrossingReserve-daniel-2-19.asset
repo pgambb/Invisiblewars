@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-daniel-2-19
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-daniel-2-19
-  prompt: 'How was the secret revealed to Daniel?'
+  prompt: How did God reveal the secret of Nebuchadnezzar's dream to Daniel?
   difficulty: 2
   choices:
   - id: answer0
-    text: 'In a night vision'
+    text: In a night vision
   - id: answer1
-    text: 'In a letter'
+    text: In a letter
   - id: answer2
-    text: 'Through a priest'
+    text: Through a priest
   - id: answer3
-    text: 'On a tablet'
+    text: On a tablet
   correctAnswerId: answer0
-  scriptureReference: 'Daniel 2:19'
+  scriptureReference: Daniel 2:17-19
   translation: KJV
-  explanation: 'In a night vision is the answer given in Daniel 2:19.'
+  explanation: God revealed the secret to Daniel in a night vision.
   review: 1
+  format: 0
+  wordOrder: []

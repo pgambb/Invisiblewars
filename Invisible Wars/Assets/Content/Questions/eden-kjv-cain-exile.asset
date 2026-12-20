@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-cain-exile
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.cain-exile
+  prompt: How did God describe the life Cain would lead after killing Abel?
+  difficulty: 2
+  choices:
+  - id: a-fugitive-and-a-vagabond
+    text: A fugitive and a vagabond
+  - id: a-stranger-and-a-pilgrim
+    text: A stranger and a pilgrim
+  - id: a-shepherd-and-a-keeper
+    text: A shepherd and a keeper
+  - id: a-servant-and-a-bondman
+    text: A servant and a bondman
+  correctAnswerId: a-fugitive-and-a-vagabond
+  scriptureReference: Genesis 4:11-12
+  translation: KJV
+  explanation: God said Cain would be a fugitive and a vagabond in the earth.
+  review: 1
+  format: 0
+  wordOrder: []

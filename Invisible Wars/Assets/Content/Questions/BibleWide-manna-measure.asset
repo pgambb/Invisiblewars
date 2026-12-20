@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-manna-measure
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'exodus.16.16.18.manna-measure'
-  prompt: 'Which measure of manna was assigned per person for gathering?'
-  difficulty: 3
+  id: exodus.16.16.18.manna-measure
+  prompt: How much manna was each person to gather?
+  difficulty: 2
   choices:
-  - id: 'one-omer'
-    text: 'One omer'
-  - id: 'one-ephah'
-    text: 'One ephah'
-  - id: 'one-hin'
-    text: 'One hin'
-  - id: 'one-bath'
-    text: 'One bath'
-  correctAnswerId: 'one-omer'
-  scriptureReference: 'Exodus 16:16-18'
+  - id: one-omer
+    text: One omer
+  - id: one-ephah
+    text: One ephah
+  - id: one-hin
+    text: One hin
+  - id: one-bath
+    text: One bath
+  correctAnswerId: one-omer
+  scriptureReference: Exodus 16:16-18
   translation: KJV
-  explanation: 'Each person was allotted an omer, according to the number in the household.'
+  explanation: Each person was allotted an omer, according to the number in the household.
   review: 1
+  format: 0
+  wordOrder: []

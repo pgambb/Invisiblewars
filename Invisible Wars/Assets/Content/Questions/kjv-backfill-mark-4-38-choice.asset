@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-mark-4-38-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-mark-4-38-choice
-  prompt: "What was Jesus sleeping on in the back of the storm-tossed ship?"
-  difficulty: 0
+  prompt: What was Jesus sleeping on in the ship during the storm?
+  difficulty: 1
   choices:
-  - id: "d"
-    text: "A folded sail"
-  - id: "a"
-    text: "A pillow"
-  - id: "b"
-    text: "A coil of rope"
-  - id: "c"
-    text: "A fishing net"
-  correctAnswerId: "a"
-  scriptureReference: "Mark 4:38"
+  - id: d
+    text: A folded sail
+  - id: a
+    text: A pillow
+  - id: b
+    text: A coil of rope
+  - id: c
+    text: A fishing net
+  correctAnswerId: a
+  scriptureReference: Mark 4:38
   translation: KJV
-  explanation: "And he was in the hinder part of the ship, asleep on a pillow: and they awake him, and say unto him, Master, carest thou not that we perish?"
+  explanation: 'And he was in the hinder part of the ship, asleep on a pillow: and
+    they awake him, and say unto him, Master, carest thou not that we perish?'
   review: 1
   format: 0
   wordOrder: []

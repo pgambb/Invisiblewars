@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-matthew-3-4
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-matthew-3-4
-  prompt: 'What did John the Baptist eat with wild honey?'
+  prompt: What did John the Baptist eat with wild honey?
   difficulty: 0
   choices:
   - id: answer0
-    text: 'Locusts'
+    text: Locusts
   - id: answer1
-    text: 'Barley cakes'
+    text: Barley cakes
   - id: answer2
-    text: 'Figs'
+    text: Figs
   - id: answer3
-    text: 'Fish'
+    text: Fish
   correctAnswerId: answer0
-  scriptureReference: 'Matthew 3:4'
+  scriptureReference: Matthew 3:4
   translation: KJV
-  explanation: 'Locusts is the answer given in Matthew 3:4.'
+  explanation: John ate locusts and wild honey.
   review: 1
+  format: 0
+  wordOrder: []

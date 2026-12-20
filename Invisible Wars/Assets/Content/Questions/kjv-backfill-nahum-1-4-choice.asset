@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-nahum-1-4-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-nahum-1-4-choice
-  prompt: "In Nahum’s description of the LORD rebuking the sea, the flower of which place languishes?"
+  prompt: When the LORD rebukes the sea in Nahum, the flower of which place languishes?
   difficulty: 3
   choices:
-  - id: "a"
-    text: "Lebanon"
-  - id: "c"
-    text: "Shiloh"
-  - id: "b"
-    text: "Bethlehem"
-  - id: "d"
-    text: "Beersheba"
-  correctAnswerId: "a"
-  scriptureReference: "Nahum 1:4"
+  - id: a
+    text: Lebanon
+  - id: c
+    text: Shiloh
+  - id: b
+    text: Bethlehem
+  - id: d
+    text: Beersheba
+  correctAnswerId: a
+  scriptureReference: Nahum 1:4
   translation: KJV
-  explanation: "He rebuketh the sea, and maketh it dry, and drieth up all the rivers: Bashan languisheth, and Carmel, and the flower of Lebanon languisheth."
+  explanation: 'He rebuketh the sea, and maketh it dry, and drieth up all the rivers:
+    Bashan languisheth, and Carmel, and the flower of Lebanon languisheth.'
   review: 1
   format: 0
   wordOrder: []

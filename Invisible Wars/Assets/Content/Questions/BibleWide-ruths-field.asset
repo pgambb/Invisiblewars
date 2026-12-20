@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-ruths-field
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'ruth.2.1.3.ruths-field'
-  prompt: 'Whose field did Ruth find herself gleaning in?'
-  difficulty: 2
+  id: ruth.2.1.3.ruths-field
+  prompt: Whose field did Ruth find herself gleaning in?
+  difficulty: 1
   choices:
-  - id: 'boaz-s'
-    text: 'Boaz''s'
-  - id: 'elimelech-s'
-    text: 'Elimelech''s'
-  - id: 'jesse-s'
-    text: 'Jesse''s'
-  - id: 'obed-s'
-    text: 'Obed''s'
-  correctAnswerId: 'boaz-s'
-  scriptureReference: 'Ruth 2:1-3'
+  - id: boaz-s
+    text: Boaz's
+  - id: elimelech-s
+    text: Elimelech's
+  - id: jesse-s
+    text: Jesse's
+  - id: obed-s
+    text: Obed's
+  correctAnswerId: boaz-s
+  scriptureReference: Ruth 2:1-3
   translation: KJV
-  explanation: 'Ruth gleaned in a field belonging to Boaz, a relative of Elimelech.'
+  explanation: Ruth gleaned in a field belonging to Boaz, a relative of Elimelech.
   review: 1
+  format: 0
+  wordOrder: []

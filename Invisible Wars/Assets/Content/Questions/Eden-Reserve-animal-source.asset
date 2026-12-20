@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-Reserve-animal-source
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'eden.reserve.animal-source'
+  prompt: 'From what did God form the beasts and birds brought to Adam for naming?'
+  difficulty: 2
+  choices:
+  - id: 'the-ground'
+    text: 'The ground'
+  - id: 'adam-s-bones'
+    text: 'Adam''s bones'
+  - id: 'the-firmament'
+    text: 'The firmament'
+  - id: 'the-sea'
+    text: 'The sea'
+  correctAnswerId: 'the-ground'
+  scriptureReference: 'Genesis 2:19'
+  translation: KJV
+  explanation: 'The beasts and birds are described as formed from the ground.'
+  review: 1

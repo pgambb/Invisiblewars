@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Joseph-genesis-48-13-14
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'joseph.genesis-48-13-14'
-  prompt: 'Which grandson received Jacob''s right hand when he crossed his hands?'
-  difficulty: 3
+  id: joseph.genesis-48-13-14
+  prompt: Which of Joseph's sons received Jacob's right hand when he blessed them?
+  difficulty: 2
   choices:
-  - id: 'ephraim'
-    text: 'Ephraim'
-  - id: 'manasseh'
-    text: 'Manasseh'
-  - id: 'pharez'
-    text: 'Pharez'
-  - id: 'zerah'
-    text: 'Zerah'
-  correctAnswerId: 'ephraim'
-  scriptureReference: 'Genesis 48:13-14'
+  - id: ephraim
+    text: Ephraim
+  - id: manasseh
+    text: Manasseh
+  - id: pharez
+    text: Pharez
+  - id: zerah
+    text: Zerah
+  correctAnswerId: ephraim
+  scriptureReference: Genesis 48:13-14
   translation: KJV
-  explanation: 'Jacob put his right hand on the younger son, Ephraim.'
+  explanation: Jacob put his right hand on the younger son, Ephraim.
   review: 1
+  format: 0
+  wordOrder: []

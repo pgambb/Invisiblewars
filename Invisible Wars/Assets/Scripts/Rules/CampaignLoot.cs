@@ -115,6 +115,8 @@ namespace InvisibleWars
         {
             if (item == Treasure.Fieldstone || !inventory.RemoveCopy(item, track: false))
                 return false;
+            if (TreasureInventory.IsTreasure(item))
+                while (inventory.RemoveCopy(item, track: false)) { }
             ChangeSilver(SellPrice(item));
             return true;
         }
@@ -139,6 +141,15 @@ namespace InvisibleWars
         };
 
         public static int SellPrice(Treasure item) => BuyPrice(item) / 2;
+
+        internal static List<Treasure> SanctuaryStock(int seed)
+        {
+            var stock = new List<Treasure> { Treasure.OilAndWine, Treasure.OilAndWine, Treasure.OilAndWine,
+                Treasure.LampOil, Treasure.Remedy, Treasure.RepairKit, Treasure.CakeAndWater };
+            var artifacts = Array.FindAll(TreasureInventory.Pool, TreasureInventory.IsTreasure);
+            stock.Add(artifacts[new Random(seed).Next(artifacts.Length)]);
+            return stock;
+        }
 
         public static List<Treasure> MerchantStock(int seed)
         {

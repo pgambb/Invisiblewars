@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-2-24-father-and-mother
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.2.24.father-and-mother'
-  prompt: 'Which family ties does Genesis say a man leaves when he cleaves to his wife?'
-  difficulty: 3
+  id: eden.2.24.father-and-mother
+  prompt: Whom does Genesis say a man shall leave when he cleaves to his wife?
+  difficulty: 0
   choices:
   - id: option-1
-    text: 'Father and mother'
+    text: Father and mother
   - id: option-2
-    text: 'Brothers and sisters'
+    text: Brothers and sisters
   - id: option-3
-    text: 'Sons and daughters'
+    text: Sons and daughters
   - id: option-4
-    text: 'Uncles and cousins'
+    text: Uncles and cousins
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 2:24'
+  scriptureReference: Genesis 2:24
   translation: KJV
-  explanation: 'Father and mother.'
+  explanation: Father and mother.
   review: 1
+  format: 0
+  wordOrder: []

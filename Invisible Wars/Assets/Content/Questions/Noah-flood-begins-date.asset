@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-flood-begins-date
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.flood-begins-date'
-  prompt: 'On what date does Genesis place the breaking of the fountains of the deep?'
-  difficulty: 2
+  id: noah.flood-begins-date
+  prompt: On what day and month did the fountains of the great deep break open in
+    Noah's time?
+  difficulty: 3
   choices:
   - id: correct
-    text: 'The seventeenth day of the second month'
+    text: The seventeenth day of the second month
   - id: distractor-1
-    text: 'The seventeenth day of the seventh month'
+    text: The seventeenth day of the seventh month
   - id: distractor-2
-    text: 'The first day of the tenth month'
+    text: The first day of the tenth month
   - id: distractor-3
-    text: 'The twenty-seventh day of the second month'
+    text: The twenty-seventh day of the second month
   correctAnswerId: correct
-  scriptureReference: 'Genesis 7:11'
+  scriptureReference: Genesis 7:11
   translation: KJV
-  explanation: 'The Flood began on the seventeenth day of the second month of Noah''s six hundredth year.'
+  explanation: The Flood began on the seventeenth day of the second month of Noah's
+    six hundredth year.
   review: 1
+  format: 0
+  wordOrder: []

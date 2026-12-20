@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-exodus-35-26-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-exodus-35-26-choice
-  prompt: "Which animal supplied the hair that women spun for the tabernacle?"
-  difficulty: 0
+  prompt: Which animal supplied the hair that women spun for the tabernacle?
+  difficulty: 1
   choices:
-  - id: "b"
-    text: "Sheep"
-  - id: "d"
-    text: "Ox"
-  - id: "a"
-    text: "Goat"
-  - id: "c"
-    text: "Camel"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 35:26"
+  - id: b
+    text: Sheep
+  - id: d
+    text: Ox
+  - id: a
+    text: Goat
+  - id: c
+    text: Camel
+  correctAnswerId: a
+  scriptureReference: Exodus 35:26
   translation: KJV
-  explanation: "And all the women whose heart stirred them up in wisdom spun goats' hair."
+  explanation: And all the women whose heart stirred them up in wisdom spun goats'
+    hair.
   review: 1
   format: 0
   wordOrder: []

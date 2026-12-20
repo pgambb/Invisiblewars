@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-jacobs-dream
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.28.11.15.jacobs-dream'
-  prompt: 'What did Jacob see angels going up and down in his dream?'
-  difficulty: 1
+  id: genesis.28.11.15.jacobs-dream
+  prompt: What did Jacob see angels going up and down in his dream?
+  difficulty: 0
   choices:
-  - id: 'a-ladder'
-    text: 'A ladder'
-  - id: 'a-mountain-trail'
-    text: 'A mountain trail'
-  - id: 'a-temple-stairway'
-    text: 'A temple stairway'
-  - id: 'a-city-wall'
-    text: 'A city wall'
-  correctAnswerId: 'a-ladder'
-  scriptureReference: 'Genesis 28:11-15'
+  - id: a-ladder
+    text: A ladder
+  - id: a-mountain-trail
+    text: A mountain trail
+  - id: a-temple-stairway
+    text: A temple stairway
+  - id: a-city-wall
+    text: A city wall
+  correctAnswerId: a-ladder
+  scriptureReference: Genesis 28:11-15
   translation: KJV
-  explanation: 'Jacob dreamed of a ladder reaching toward heaven with angels on it.'
+  explanation: Jacob dreamed of a ladder reaching toward heaven with angels on it.
   review: 1
+  format: 0
+  wordOrder: []

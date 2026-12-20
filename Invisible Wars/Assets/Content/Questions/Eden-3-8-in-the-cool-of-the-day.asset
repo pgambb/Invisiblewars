@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-3-8-in-the-cool-of-the-day
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.3.8.in-the-cool-of-the-day'
-  prompt: 'At what time does the KJV place the sound of God walking in the garden?'
-  difficulty: 3
+  id: eden.3.8.in-the-cool-of-the-day
+  prompt: When did Adam and Eve hear the LORD God walking in the garden?
+  difficulty: 2
   choices:
   - id: option-1
-    text: 'In the cool of the day'
+    text: In the cool of the day
   - id: option-2
-    text: 'At midnight'
+    text: At midnight
   - id: option-3
-    text: 'At the third hour'
+    text: At the third hour
   - id: option-4
-    text: 'At the rising of the sun'
+    text: At the rising of the sun
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 3:8'
+  scriptureReference: Genesis 3:8
   translation: KJV
-  explanation: 'In the cool of the day.'
+  explanation: In the cool of the day.
   review: 1
+  format: 0
+  wordOrder: []

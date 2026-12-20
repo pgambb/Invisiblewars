@@ -14,7 +14,7 @@ namespace InvisibleWars
         private bool RejectStatus => StatusWard || apronWard;
 
         internal bool CanReactWithApron(BoardRun run) => !ItemsDisabled && !RejectStatus && !IsAngelTrial && Faith >= 6 &&
-            GiftFearCost(ArmedSpecial) <= run.Fear + localFear &&
+            GiftFearCost(ArmedSpecial) <= AvailableFear(run) &&
             ArmedSpecial is FearSpecial.Shaken or FearSpecial.EmberBrand or FearSpecial.VenomArrow or FearSpecial.VenomThorns or FearSpecial.PitchMark or
                 FearSpecial.FalseTestimony or FearSpecial.Confusion or FearSpecial.Urgency or FearSpecial.Pressure or
                 FearSpecial.DirtyTricks or FearSpecial.CounterfeitReward or FearSpecial.WordsOfDoubt or FearSpecial.PlayerStunFaith or FearSpecial.PlayerStunItems or

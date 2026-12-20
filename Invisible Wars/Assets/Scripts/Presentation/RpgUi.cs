@@ -82,12 +82,26 @@ namespace InvisibleWars
             var icon = existing == null ? new GameObject("Control icon", typeof(RectTransform), typeof(Image)).GetComponent<Image>()
                 : existing.GetComponent<Image>();
             icon.transform.SetParent(button.transform, false);
-            icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
-            icon.rectTransform.anchoredPosition = new Vector2(14f, 0f);
-            icon.rectTransform.sizeDelta = new Vector2(12f, 12f);
+            bool native = button.GetComponent<BattleLayoutOwned>();
+            if (!native)
+            {
+                icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                icon.rectTransform.anchoredPosition = new Vector2(14f, 0f);
+                icon.rectTransform.sizeDelta = new Vector2(12f, 12f);
+            }
             icon.sprite = GetIcon(name);
             icon.color = Gold;
             icon.raycastTarget = false;
+            if (native)
+            {
+                var size = icon.GetComponent<LayoutElement>() ?? icon.gameObject.AddComponent<LayoutElement>();
+                size.ignoreLayout = false;
+                size.minWidth = size.preferredWidth = size.minHeight = size.preferredHeight = 24;
+                size.flexibleWidth = size.flexibleHeight = 0;
+                icon.preserveAspect = true;
+                icon.transform.SetAsFirstSibling();
+                return;
+            }
             var label = button.GetComponentInChildren<TMP_Text>(true);
             label.rectTransform.offsetMin = new Vector2(24f, 2f);
             label.rectTransform.offsetMax = new Vector2(-5f, -2f);
@@ -163,6 +177,7 @@ namespace InvisibleWars
 
         public static void Place(RectTransform rect, float left, float bottom, float right, float top)
         {
+            if (rect.GetComponent<BattleLayoutOwned>()) return;
             rect.anchorMin = new Vector2(left, bottom);
             rect.anchorMax = new Vector2(right, top);
             rect.offsetMin = rect.offsetMax = Vector2.zero;
@@ -178,6 +193,7 @@ namespace InvisibleWars
         private string fallback;
         private bool focused;
         private bool hovering;
+        public bool Hovered => hovering;
 
         public void Initialize(Image image) => rim = image;
 

@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-genesis-40-10-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-genesis-40-10-choice
-  prompt: "What grew in the chief butler’s dream before he pressed fruit into Pharaoh’s cup?"
+  prompt: What fruit did the butler press into Pharaoh's cup in his dream?
   difficulty: 0
   choices:
-  - id: "b"
-    text: "Figs"
-  - id: "c"
-    text: "Olives"
-  - id: "d"
-    text: "Pomegranates"
-  - id: "a"
-    text: "Grapes"
-  correctAnswerId: "a"
-  scriptureReference: "Genesis 40:10"
+  - id: b
+    text: Figs
+  - id: c
+    text: Olives
+  - id: d
+    text: Pomegranates
+  - id: a
+    text: Grapes
+  correctAnswerId: a
+  scriptureReference: Genesis 40:10
   translation: KJV
-  explanation: "And in the vine were three branches: and it was as though it budded, and her blossoms shot forth; and the clusters thereof brought forth ripe grapes:"
+  explanation: 'And in the vine were three branches: and it was as though it budded,
+    and her blossoms shot forth; and the clusters thereof brought forth ripe grapes:'
   review: 1
   format: 0
   wordOrder: []

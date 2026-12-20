@@ -13,19 +13,23 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-21-16-33
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.33
-  prompt: "At which place did the Lord tell Moses to gather the people so he could give them water?"
+  prompt: Where did God tell Moses to gather Israel so he could give them water from
+    a well?
   difficulty: 2
   choices:
   - id: option-0
-    text: "Oboth"
+    text: Oboth
   - id: option-1
-    text: "Dibon"
+    text: Dibon
   - id: option-2
-    text: "Beer"
+    text: Beer
   - id: option-3
-    text: "Hormah"
+    text: Hormah
   correctAnswerId: option-2
-  scriptureReference: "Numbers 21:16"
+  scriptureReference: Numbers 21:16
   translation: KJV
-  explanation: "And from thence they went to Beer: that is the well whereof the LORD spake unto Moses, Gather the people together, and I will give them water."
+  explanation: 'And from thence they went to Beer: that is the well whereof the LORD
+    spake unto Moses, Gather the people together, and I will give them water.'
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-john-2-6
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-john-2-6
-  prompt: 'How many stone waterpots stood at the wedding?'
+  prompt: How many stone waterpots were at the wedding in Cana?
   difficulty: 2
   choices:
   - id: answer0
-    text: 'Six'
+    text: Six
   - id: answer1
-    text: 'Four'
+    text: Four
   - id: answer2
-    text: 'Twelve'
+    text: Twelve
   - id: answer3
-    text: 'Ten'
+    text: Ten
   correctAnswerId: answer0
-  scriptureReference: 'John 2:6'
+  scriptureReference: John 2:1-6
   translation: KJV
-  explanation: 'Six is the answer given in John 2:6.'
+  explanation: John records six waterpots of stone at the wedding in Cana.
   review: 1
+  format: 0
+  wordOrder: []

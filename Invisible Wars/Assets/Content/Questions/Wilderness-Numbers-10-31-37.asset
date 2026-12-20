@@ -13,19 +13,23 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-10-31-37
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.37
-  prompt: "What did Moses say Hobab could be for Israel because he knew where to camp in the wilderness?"
+  prompt: What did Moses ask Hobab to be for Israel because he knew where they should
+    camp?
   difficulty: 3
   choices:
   - id: option-0
-    text: "Their judge"
+    text: Their judge
   - id: option-1
-    text: "Their shield"
+    text: Their shield
   - id: option-2
-    text: "Their standard"
+    text: Their standard
   - id: option-3
-    text: "Their eyes"
+    text: Their eyes
   correctAnswerId: option-3
-  scriptureReference: "Numbers 10:31"
+  scriptureReference: Numbers 10:29-31
   translation: KJV
-  explanation: "And he said, Leave us not, I pray thee; forasmuch as thou knowest how we are to encamp in the wilderness, and thou mayest be to us instead of eyes."
+  explanation: And he said, Leave us not, I pray thee; forasmuch as thou knowest
+    how we are to encamp in the wilderness, and thou mayest be to us instead of eyes.
   review: 1
+  format: 0
+  wordOrder: []

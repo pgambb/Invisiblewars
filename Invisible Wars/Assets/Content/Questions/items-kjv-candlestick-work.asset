@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: items-kjv-candlestick-work
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: items.kjv.candlestick-work
+  prompt: How was the pure gold of the tabernacle candlestick to be worked?
+  difficulty: 3
+  choices:
+  - id: woven-work
+    text: Woven work
+  - id: graven-work
+    text: Graven work
+  - id: beaten-work
+    text: Beaten work
+  - id: molten-work
+    text: Molten work
+  correctAnswerId: beaten-work
+  scriptureReference: Exodus 25:31
+  translation: KJV
+  explanation: The candlestick was to be of beaten work, with its branches and ornaments
+    of the same gold.
+  review: 1
+  format: 0
+  wordOrder: []

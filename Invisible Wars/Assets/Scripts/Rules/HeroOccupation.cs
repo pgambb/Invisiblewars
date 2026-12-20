@@ -47,44 +47,60 @@ namespace InvisibleWars
             _ => hero.ToString()
         };
 
-        public const int MaxLevel = 6;
+        private static readonly int[] CampaignScores =
+        {
+            0, 5500, 14500, 28500, 42000, 56000, 75000, 97000,
+            122000, 150000, 181000, 215000, 252000, 292000, 335000
+        };
+        public static int MaxLevel => CampaignScores.Length;
         public const int MasterAbilityCost = 4;
 
-        public static int LevelForScore(int score) =>
-            score >= ScoreForLevel(6) ? 6 : score >= ScoreForLevel(5) ? 5 : score >= ScoreForLevel(4) ? 4 : score >= ScoreForLevel(3) ? 3 : score >= ScoreForLevel(2) ? 2 : 1;
-
-        internal static int ScoreForLevel(int level) => level switch
+        public static int LevelForScore(int score)
         {
-            1 => 0,
-            2 => 5500,
-            3 => 14500,
-            4 => 28500,
-            5 => 42000,
-            6 => 56000,
-            _ => -1
-        };
+            for (int i = MaxLevel - 1; i > 0; --i)
+                if (score >= CampaignScores[i]) return i + 1;
+            return 1;
+        }
+
+        internal static int ScoreForLevel(int level) =>
+            level >= 1 && level <= MaxLevel ? CampaignScores[level - 1] : -1;
 
         public static int MaxHealth(HeroOccupation hero, int level = 1) => (hero switch
         {
+            HeroOccupation.FutureWarrior => 18,
+            HeroOccupation.ProdigalSon => level >= 2 ? 17 : 16,
+            HeroOccupation.Archaeologist => 14,
+            HeroOccupation.Minister => 12,
             HeroOccupation.BibleScholar => 10,
-            HeroOccupation.Minister => 11,
             _ => 12
-        }) + (System.Math.Clamp(level, 1, 15) - 1) * (hero switch
+        }) + (System.Math.Clamp(level, 1, MaxLevel) - 1) * (hero switch
         {
             HeroOccupation.FutureWarrior => 4,
             HeroOccupation.Archaeologist => 3,
-            HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => 2,
+            HeroOccupation.ProdigalSon => 3,
+            HeroOccupation.BibleScholar => 2,
             _ => 1
         });
 
-        public static int MaxFaith(HeroOccupation hero, int level = 1) => (hero == HeroOccupation.ProdigalSon ? 1 : 8) +
-            (System.Math.Clamp(level, 1, 15) - 1) * (hero switch
+        public static int MaxFaith(HeroOccupation hero, int level = 1) => (hero switch
+        {
+            HeroOccupation.ProdigalSon => level >= 2 ? 3 : 1,
+            HeroOccupation.FutureWarrior => 10,
+            HeroOccupation.BibleScholar => 12,
+            HeroOccupation.Minister => 14,
+            _ => 8
+        }) +
+            (System.Math.Clamp(level, 1, MaxLevel) - 1) * (hero switch
             {
                 HeroOccupation.Archaeologist => 2,
-                HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon => 3,
+                HeroOccupation.BibleScholar => 3,
                 HeroOccupation.Minister => 4,
                 _ => 1
             });
+
+        // Old Prodigal saves can spend their excess, but cannot refill above the revised cap.
+        internal static int SavedFaithLimit(HeroOccupation hero, int level) =>
+            hero == HeroOccupation.ProdigalSon ? 1 + 3 * (level - 1) : MaxFaith(hero, level);
 
         public static string WeaponName(HeroOccupation hero) => hero switch
         {

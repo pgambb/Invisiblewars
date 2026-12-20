@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-judges-6-11
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-judges-6-11
-  prompt: 'What was Gideon threshing by the winepress?'
+  prompt: What was Gideon threshing by the winepress?
   difficulty: 1
   choices:
   - id: answer0
-    text: 'Wheat'
+    text: Wheat
   - id: answer1
-    text: 'Barley'
+    text: Barley
   - id: answer2
-    text: 'Flax'
+    text: Flax
   - id: answer3
-    text: 'Grapes'
+    text: Grapes
   correctAnswerId: answer0
-  scriptureReference: 'Judges 6:11'
+  scriptureReference: Judges 6:11
   translation: KJV
-  explanation: 'Wheat is the answer given in Judges 6:11.'
+  explanation: Gideon threshed wheat by the winepress to hide it from the Midianites.
   review: 1
+  format: 0
+  wordOrder: []

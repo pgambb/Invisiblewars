@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-3-22-eating-from-the-tree-of-life-and-living-fo
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.3.22.eating-from-the-tree-of-life-and-living-fo'
-  prompt: 'What outcome did God speak of preventing after the humans ate the forbidden fruit?'
-  difficulty: 3
+  id: eden.3.22.eating-from-the-tree-of-life-and-living-fo
+  prompt: What did God prevent by sending Adam out of Eden?
+  difficulty: 2
   choices:
   - id: option-1
-    text: 'Eating from the tree of life and living forever'
+    text: Eating from the tree of life and living forever
   - id: option-2
-    text: 'Eating herbs and returning to dust'
+    text: Eating herbs and returning to dust
   - id: option-3
-    text: 'Drawing from Eden''s four rivers'
+    text: Drawing from Eden's four rivers
   - id: option-4
-    text: 'Keeping sheep outside the garden'
+    text: Keeping sheep outside the garden
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 3:22'
+  scriptureReference: Genesis 3:22
   translation: KJV
-  explanation: 'Eating from the tree of life and living forever.'
+  explanation: Eating from the tree of life and living forever.
   review: 1
+  format: 0
+  wordOrder: []

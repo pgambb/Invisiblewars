@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-psalms-42-1-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-psalms-42-1-choice
-  prompt: "Which animal longing for streams pictures the psalmist’s longing for God?"
-  difficulty: 0
+  prompt: What animal does Psalm 42 compare to a soul longing for God?
+  difficulty: 1
   choices:
-  - id: "a"
-    text: "A deer"
-  - id: "d"
-    text: "A lion"
-  - id: "b"
-    text: "A dove"
-  - id: "c"
-    text: "A lamb"
-  correctAnswerId: "a"
-  scriptureReference: "Psalms 42:1"
+  - id: a
+    text: A hart
+  - id: d
+    text: A lion
+  - id: b
+    text: A dove
+  - id: c
+    text: A lamb
+  correctAnswerId: a
+  scriptureReference: Psalms 42:1
   translation: KJV
-  explanation: "As the hart panteth after the water brooks, so panteth my soul after thee, O God."
+  explanation: The psalmist says his soul longs for God as the hart pants after the
+    water brooks.
   review: 1
   format: 0
   wordOrder: []

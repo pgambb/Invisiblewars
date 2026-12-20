@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-deuteronomy-24-13-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-deuteronomy-24-13-choice
-  prompt: "By what time was a borrowed pledge of clothing to be returned?"
-  difficulty: 1
+  prompt: When did the law require a pledged garment to be returned?
+  difficulty: 2
   choices:
-  - id: "d"
-    text: "Noon"
-  - id: "b"
-    text: "Midnight"
-  - id: "c"
-    text: "Dawn"
-  - id: "a"
-    text: "Sunset"
-  correctAnswerId: "a"
-  scriptureReference: "Deuteronomy 24:13"
+  - id: d
+    text: Noon
+  - id: b
+    text: Midnight
+  - id: c
+    text: Dawn
+  - id: a
+    text: Sunset
+  correctAnswerId: a
+  scriptureReference: Deuteronomy 24:13
   translation: KJV
-  explanation: "In any case thou shalt deliver him the pledge again when the sun goeth down, that he may sleep in his own raiment, and bless thee: and it shall be righteousness unto thee before the LORD thy God."
+  explanation: 'In any case thou shalt deliver him the pledge again when the sun
+    goeth down, that he may sleep in his own raiment, and bless thee: and it shall
+    be righteousness unto thee before the LORD thy God.'
   review: 1
   format: 0
   wordOrder: []

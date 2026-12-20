@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-dove-interval
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.dove-interval'
-  prompt: 'How long did Noah wait between later releases of the dove?'
+  id: noah.dove-interval
+  prompt: How long did Noah wait between the dove's second and third flights?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Seven days'
+    text: Seven days
   - id: distractor-1
-    text: 'Three days'
+    text: Three days
   - id: distractor-2
-    text: 'Forty days'
+    text: Forty days
   - id: distractor-3
-    text: 'One month'
+    text: One month
   correctAnswerId: correct
-  scriptureReference: 'Genesis 8:10-12'
+  scriptureReference: Genesis 8:10-12
   translation: KJV
-  explanation: 'Genesis records two further waits of seven days around the later dove releases.'
+  explanation: Genesis records two further waits of seven days around the later dove
+    releases.
   review: 1
+  format: 0
+  wordOrder: []

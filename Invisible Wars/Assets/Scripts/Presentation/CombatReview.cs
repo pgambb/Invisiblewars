@@ -124,7 +124,6 @@ namespace InvisibleWars
             playbackInputShield.SetActive(true);
             questionPanel.SetActive(false);
             battlePanel.SetActive(false);
-            combatTooltip.gameObject.SetActive(false);
             EventSystem.current?.SetSelectedGameObject(null);
             yield return null;
             var stack = new Stack<IEnumerator>();
@@ -165,33 +164,7 @@ namespace InvisibleWars
 
         private void LayoutCombatAnswers(int count, bool verse)
         {
-            var panel = (RectTransform)questionPanel.transform;
-            PlaceCombatFrame(panel,LayoutPart.Question);
-            RpgUi.Place(questionPlate,0,0,1,1);
-            RpgUi.Place(questionPrompt.rectTransform,.035f,verse ? .59f : .56f,.965f,.85f);
-            bool wisdom = wisdomButton != null && wisdomButton.gameObject.activeSelf;
-            float floor = wisdom ? .12f : .035f;
-            int rows = Mathf.Max(1,(count + 1) / 2);
-            int shown = 0;
-            foreach (var button in answerButtons)
-            {
-                if (!button.gameObject.activeSelf) continue;
-                int columns = verse ? 4 : 2;
-                float width = .94f / columns;
-                float left = .03f + (shown % columns)*width;
-                float height = verse ? .13f : (.54f-floor)/rows;
-                float top = (verse ? .43f : .54f) - shown/columns*height;
-                RpgUi.Place((RectTransform)button.transform,left,top-height+.012f,left+width-.008f,top);
-                shown++;
-            }
-            if (verse)
-            {
-                for(int i=0;i<verseBlanks.Length;i++)
-                    RpgUi.Place((RectTransform)verseBlanks[i].transform,.04f+i*.23f,.445f,.26f+i*.23f,.58f);
-                RpgUi.Place((RectTransform)verseSubmit.transform,.37f,.02f,.67f,.16f);
-            }
-            if (wisdomButton != null && wisdomButton.gameObject.activeSelf)
-                RpgUi.Place((RectTransform)wisdomButton.transform,.03f,.002f,.36f,.085f);
+            RefreshNativeQuestionLayout(verse);
         }
     }
 }

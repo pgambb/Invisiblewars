@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-james-5-14-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-james-5-14-choice
-  prompt: "Whom does James instruct a sick person to call for prayer and anointing?"
-  difficulty: 0
+  prompt: Whom does James instruct a sick person to call for prayer and anointing?
+  difficulty: 1
   choices:
-  - id: "d"
-    text: "The city physicians"
-  - id: "b"
-    text: "The Roman magistrates"
-  - id: "c"
-    text: "The temple musicians"
-  - id: "a"
-    text: "The elders of the church"
-  correctAnswerId: "a"
-  scriptureReference: "James 5:14"
+  - id: d
+    text: The city physicians
+  - id: b
+    text: The Roman magistrates
+  - id: c
+    text: The temple musicians
+  - id: a
+    text: The elders of the church
+  correctAnswerId: a
+  scriptureReference: James 5:14
   translation: KJV
-  explanation: "Is any sick among you? let him call for the elders of the church; and let them pray over him, anointing him with oil in the name of the Lord:"
+  explanation: 'Is any sick among you? let him call for the elders of the church;
+    and let them pray over him, anointing him with oil in the name of the Lord:'
   review: 1
   format: 0
   wordOrder: []

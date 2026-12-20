@@ -28,7 +28,8 @@ namespace InvisibleWars
         private int BoardFaithReservation => (boardEffects.Boon == BoardBoon.BuddingRod ? 4 : 0) + (robeActive ? 6 : 0);
         private readonly System.Collections.Generic.HashSet<string> leadershipVictories = new();
         private int FaithCapacityBonus => faithBlessing + leadershipVictories.Count;
-        private int BoardMaxFaith => HeroOccupations.MaxFaith(occupation, run.HeroLevel) + FaithCapacityBonus - BoardFaithReservation;
+        private int BaseBoardFaith => Mathf.Max(0, HeroOccupations.MaxFaith(occupation, run.HeroLevel) + FaithCapacityBonus - BoardFaithReservation);
+        private int BoardMaxFaith => occupation == HeroOccupation.ProdigalSon ? Mathf.Max(warriorFaith, BaseBoardFaith) : BaseBoardFaith;
         private bool CanBenefitFromRest => warriorHealth < HeroMaxHealth || warriorFaith < BoardMaxFaith;
         private bool CanUseCampingGear => !run.CampingGearUsed && treasures.Count(Treasure.CampingGear) > 0;
         private bool CanUseCamouflage => treasures.Count(Treasure.Camouflage) > 0;
@@ -266,14 +267,19 @@ namespace InvisibleWars
             var result = campaignLoot.RollSearch(Random.Range(1, boardEffects.Bane == BoardBane.TangledTrails ? 5 : 9), Random.Range(0, 100));
             string summary = $"Search voucher +{result.Voucher} | Rolled at {result.Chance}%.";
             int chance = AdvancedSkills.FieldstoneChance(occupation, firstAdvancedSkill, run.HeroLevel);
-            if (chance > 0 && treasures.Count(Treasure.Fieldstone) < 3 && Random.Range(0, 100) < chance &&
+            if (chance > 0 && treasures.Count(Treasure.Fieldstone) < TreasureInventory.StackLimit(Treasure.Fieldstone) && Random.Range(0, 100) < chance &&
                 treasures.TryAdd(Treasure.Fieldstone))
             {
-                summary += $" Found a Fieldstone ({treasures.Count(Treasure.Fieldstone)}/3).";
+                summary += $" Found a Fieldstone ({treasures.Count(Treasure.Fieldstone)}/5).";
                 if (!result.Found) SignalDiscovery();
             }
             if (result.Found)
-                ShowItemReward(CampaignLoot.Draw(LootSource.Search, Random.Range(0, 100), Random.Range(0, 100)), summary);
+            {
+                var found = CampaignLoot.Draw(LootSource.Search, Random.Range(0, 100), Random.Range(0, 100));
+                if (treasures.OwnsArtifact(found,gear.Storage))
+                    summary = summary.Replace($" | Rolled at {result.Chance}%.", "");
+                ShowItemReward(found, summary);
+            }
             else
                 ResumeBoard(summary + " No treasure. Voucher carried forward.");
         }

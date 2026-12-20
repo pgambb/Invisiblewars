@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: exodus-set1-judges-4-21-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-judges-4-21-binary
-  prompt: "Jael struck Sisera while he stood guard outside her tent."
-  difficulty: 3
+  prompt: Jael struck Sisera while he stood guard outside her tent.
+  difficulty: 2
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Judges 4:21"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Judges 4:21
   translation: KJV
-  explanation: "Then Jael Heber's wife took a nail of the tent, and took an hammer in her hand, and went softly unto him, and smote the nail into his temples, and fastened it into the ground: for he was fast asleep and weary. So he died."
+  explanation: Sisera was fast asleep when Jael struck him with a nail of the tent.
   review: 1
   format: 1
+  wordOrder: []

@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-melchizedek-title
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.melchizedek-title'
-  prompt: 'What city was Melchizedek king of?'
-  difficulty: 0
+  id: abraham.melchizedek-title
+  prompt: What city was Melchizedek king of?
+  difficulty: 1
   choices:
   - id: correct
-    text: 'Salem'
+    text: Salem
   - id: distractor-1
-    text: 'Sodom'
+    text: Sodom
   - id: distractor-2
-    text: 'Gomorrah'
+    text: Gomorrah
   - id: distractor-3
-    text: 'Gerar'
+    text: Gerar
   - id: distractor-4
-    text: 'Zoar'
+    text: Zoar
   - id: distractor-5
-    text: 'Hebron'
+    text: Hebron
   correctAnswerId: correct
-  scriptureReference: 'Genesis 14:18'
+  scriptureReference: Genesis 14:18
   translation: KJV
-  explanation: 'The verse identifies Melchizedek as king of Salem.'
+  explanation: The verse identifies Melchizedek as king of Salem.
   review: 1
+  format: 0
+  wordOrder: []

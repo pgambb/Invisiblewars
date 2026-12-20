@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-mahalaleel-son
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.mahalaleel-son
+  prompt: Whom did Mahalaleel beget at the age of sixty-five?
+  difficulty: 3
+  choices:
+  - id: cainan
+    text: Cainan
+  - id: enos
+    text: Enos
+  - id: enoch
+    text: Enoch
+  - id: jared
+    text: Jared
+  correctAnswerId: jared
+  scriptureReference: Genesis 5:15-17
+  translation: KJV
+  explanation: Mahalaleel begat Jared at sixty-five and lived another 830 years.
+  review: 1
+  format: 0
+  wordOrder: []

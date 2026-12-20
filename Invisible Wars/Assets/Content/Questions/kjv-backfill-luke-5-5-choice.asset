@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-luke-5-5-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-luke-5-5-choice
-  prompt: "How long had Simon and his companions worked without a catch before Jesus told them to lower their nets?"
+  prompt: How long had Simon and his partners fished without a catch before Jesus
+    told them to try again?
   difficulty: 0
   choices:
-  - id: "c"
-    text: "One hour"
-  - id: "a"
-    text: "All night"
-  - id: "d"
-    text: "Until noon"
-  - id: "b"
-    text: "Three days"
-  correctAnswerId: "a"
-  scriptureReference: "Luke 5:5"
+  - id: c
+    text: One hour
+  - id: a
+    text: All night
+  - id: d
+    text: Until noon
+  - id: b
+    text: Three days
+  correctAnswerId: a
+  scriptureReference: Luke 5:5
   translation: KJV
-  explanation: "And Simon answering said unto him, Master, we have toiled all the night, and have taken nothing: nevertheless at thy word I will let down the net."
+  explanation: 'And Simon answering said unto him, Master, we have toiled all the
+    night, and have taken nothing: nevertheless at thy word I will let down the net.'
   review: 1
   format: 0
   wordOrder: []

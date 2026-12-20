@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-ezra-7-6-10
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.ezra-7-6-10'
-  prompt: 'How does Ezra describe his skill in the law of Moses?'
+  id: fallback.ezra-7-6-10
+  prompt: How does the book of Ezra describe Ezra's skill in the law of Moses?
   difficulty: 2
   choices:
-  - id: 'a-ready-scribe'
-    text: 'A ready scribe'
-  - id: 'a-king-s-cupbearer'
-    text: 'A king''s cupbearer'
-  - id: 'a-chief-singer'
-    text: 'A chief singer'
-  - id: 'a-keeper-of-the-gate'
-    text: 'A keeper of the gate'
-  correctAnswerId: 'a-ready-scribe'
-  scriptureReference: 'Ezra 7:6-10'
+  - id: a-ready-scribe
+    text: A ready scribe
+  - id: a-king-s-cupbearer
+    text: A king's cupbearer
+  - id: a-chief-singer
+    text: A chief singer
+  - id: a-keeper-of-the-gate
+    text: A keeper of the gate
+  correctAnswerId: a-ready-scribe
+  scriptureReference: Ezra 7:6-10
   translation: KJV
-  explanation: 'Ezra is introduced as a ready scribe in the law of Moses.'
+  explanation: Ezra is introduced as a ready scribe in the law of Moses.
   review: 1
+  format: 0
+  wordOrder: []

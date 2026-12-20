@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-2-7-his-nostrils
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.2.7.his-nostrils'
-  prompt: 'Where does Genesis say God breathed the breath of life into man?'
-  difficulty: 3
+  id: eden.2.7.his-nostrils
+  prompt: Into what part of man's body did God breathe the breath of life?
+  difficulty: 1
   choices:
   - id: option-1
-    text: 'His nostrils'
+    text: His nostrils
   - id: option-2
-    text: 'His mouth'
+    text: His mouth
   - id: option-3
-    text: 'His heart'
+    text: His heart
   - id: option-4
-    text: 'His ears'
+    text: His ears
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 2:7'
+  scriptureReference: Genesis 2:7
   translation: KJV
-  explanation: 'His nostrils.'
+  explanation: His nostrils.
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-jude-1-23-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-jude-1-23-choice
-  prompt: "In Jude’s picture of an urgent rescue, from what are some to be pulled?"
+  prompt: In Jude's letter, what are believers told to pull others out of to save
+    them?
   difficulty: 2
   choices:
-  - id: "a"
-    text: "The fire"
-  - id: "d"
-    text: "The storm"
-  - id: "c"
-    text: "The pit"
-  - id: "b"
-    text: "The flood"
-  correctAnswerId: "a"
-  scriptureReference: "Jude 1:23"
+  - id: a
+    text: The fire
+  - id: d
+    text: The storm
+  - id: c
+    text: The pit
+  - id: b
+    text: The flood
+  correctAnswerId: a
+  scriptureReference: Jude 1:23
   translation: KJV
-  explanation: "And others save with fear, pulling them out of the fire; hating even the garment spotted by the flesh."
+  explanation: And others save with fear, pulling them out of the fire; hating even
+    the garment spotted by the flesh.
   review: 1
   format: 0
   wordOrder: []

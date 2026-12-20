@@ -13,19 +13,24 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-14-34
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.18
-  prompt: "How did the years of wandering correspond to the days spent searching the land?"
+  prompt: How did the days spent searching Canaan determine the length of Israel's
+    wandering?
   difficulty: 1
   choices:
   - id: option-0
-    text: "A month for each day"
+    text: A month for each day
   - id: option-1
-    text: "A season for each tribe"
+    text: A season for each tribe
   - id: option-2
-    text: "A year for each day"
+    text: A year for each day
   - id: option-3
-    text: "A year for each scout"
+    text: A year for each scout
   correctAnswerId: option-2
-  scriptureReference: "Numbers 14:34"
+  scriptureReference: Numbers 14:34
   translation: KJV
-  explanation: "After the number of the days in which ye searched the land, even forty days, each day for a year, shall ye bear your iniquities, even forty years, and ye shall know my breach of promise."
+  explanation: After the number of the days in which ye searched the land, even forty
+    days, each day for a year, shall ye bear your iniquities, even forty years, and
+    ye shall know my breach of promise.
   review: 1
+  format: 0
+  wordOrder: []

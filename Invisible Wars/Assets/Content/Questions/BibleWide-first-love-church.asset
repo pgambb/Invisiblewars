@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-first-love-church
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'revelation.2.1.4.first-love-church'
-  prompt: 'Which church was told it had left its first love?'
-  difficulty: 3
+  id: revelation.2.1.4.first-love-church
+  prompt: Which church was told it had left its first love?
+  difficulty: 2
   choices:
-  - id: 'ephesus'
-    text: 'Ephesus'
-  - id: 'smyrna'
-    text: 'Smyrna'
-  - id: 'pergamos'
-    text: 'Pergamos'
-  - id: 'thyatira'
-    text: 'Thyatira'
-  correctAnswerId: 'ephesus'
-  scriptureReference: 'Revelation 2:1-4'
+  - id: ephesus
+    text: Ephesus
+  - id: smyrna
+    text: Smyrna
+  - id: pergamos
+    text: Pergamos
+  - id: thyatira
+    text: Thyatira
+  correctAnswerId: ephesus
+  scriptureReference: Revelation 2:1-4
   translation: KJV
-  explanation: 'The message to Ephesus includes the warning that the church had left its first love.'
+  explanation: The message to Ephesus includes the warning that the church had left
+    its first love.
   review: 1
+  format: 0
+  wordOrder: []

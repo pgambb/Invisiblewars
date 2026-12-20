@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-sodom-warning-who
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.sodom-warning-who'
-  prompt: 'How did Lot''s sons-in-law react when he warned them to leave?'
-  difficulty: 3
+  id: abraham.sodom-warning-who
+  prompt: How did Lot's sons-in-law react when he warned them to leave?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'They thought he was joking'
+    text: They thought he was joking
   - id: distractor-1
-    text: 'They immediately left for Zoar'
+    text: They immediately left for Zoar
   - id: distractor-2
-    text: 'They sent a messenger to Abraham'
+    text: They sent a messenger to Abraham
   - id: distractor-3
-    text: 'They asked the angels to stay'
+    text: They asked the angels to stay
   - id: distractor-4
-    text: 'They ran to the mountains separately'
+    text: They ran to the mountains separately
   - id: distractor-5
-    text: 'They packed food for the journey'
+    text: They packed food for the journey
   correctAnswerId: correct
-  scriptureReference: 'Genesis 19:12-14'
+  scriptureReference: Genesis 19:12-14
   translation: KJV
-  explanation: 'His warning seemed like mockery to them.'
+  explanation: His warning seemed like mockery to them.
   review: 1
+  format: 0
+  wordOrder: []

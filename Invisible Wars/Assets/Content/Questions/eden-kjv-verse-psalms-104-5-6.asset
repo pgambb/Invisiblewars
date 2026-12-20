@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-verse-psalms-104-5-6
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.verse-psalms-104-5-6
+  prompt: 'Who laid the [1] of the earth, that it should not be [2] for ever. Thou
+    [3] it with the deep as with a garment: the waters stood above the [4].'
+  difficulty: 3
+  choices:
+  - id: pillars
+    text: pillars
+  - id: removed
+    text: removed
+  - id: coveredst
+    text: coveredst
+  - id: foundations
+    text: foundations
+  - id: hills
+    text: hills
+  - id: shaken
+    text: shaken
+  - id: mountains
+    text: mountains
+  correctAnswerId: 
+  scriptureReference: Psalms 104:5-6
+  translation: KJV
+  explanation: 'Who laid the foundations of the earth, that it should not be removed
+    for ever. Thou coveredst it with the deep as with a garment: the waters stood
+    above the mountains.'
+  review: 1
+  format: 2
+  wordOrder:
+  - foundations
+  - removed
+  - coveredst
+  - mountains

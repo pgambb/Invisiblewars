@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-acts-20-8-12
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.acts-20-8-12'
-  prompt: 'From which story did Eutychus fall while Paul was speaking?'
-  difficulty: 3
+  id: fallback.acts-20-8-12
+  prompt: From which floor did Eutychus fall while Paul was preaching?
+  difficulty: 2
   choices:
-  - id: 'the-third'
-    text: 'The third'
-  - id: 'the-second'
-    text: 'The second'
-  - id: 'the-fourth'
-    text: 'The fourth'
-  - id: 'the-fifth'
-    text: 'The fifth'
-  correctAnswerId: 'the-third'
-  scriptureReference: 'Acts 20:8-12'
+  - id: the-third
+    text: The third
+  - id: the-second
+    text: The second
+  - id: the-fourth
+    text: The fourth
+  - id: the-fifth
+    text: The fifth
+  correctAnswerId: the-third
+  scriptureReference: Acts 20:8-12
   translation: KJV
-  explanation: 'Eutychus fell from the third loft after falling asleep.'
+  explanation: Eutychus fell from the third loft after falling asleep.
   review: 1
+  format: 0
+  wordOrder: []

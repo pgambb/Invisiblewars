@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-Reserve-food
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.reserve.food
+  prompt: What did God tell Adam he would eat from the field after the ground was
+    cursed?
+  difficulty: 2
+  choices:
+  - id: meat-from-his-flock
+    text: Meat from his flock
+  - id: fruit-of-the-tree-of-life
+    text: Fruit of the tree of life
+  - id: honey-from-the-rocks
+    text: Honey from the rocks
+  - id: plants-of-the-field
+    text: The herb of the field
+  correctAnswerId: plants-of-the-field
+  scriptureReference: Genesis 3:18-19
+  translation: KJV
+  explanation: The field plants are mentioned before bread earned by labor.
+  review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-shem-sons-elam
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.shem-sons-elam'
-  prompt: 'Which of these is listed as a son of Shem?'
+  id: noah.shem-sons-elam
+  prompt: Which son of Shem is named first in Genesis 10:22?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Elam'
+    text: Elam
   - id: distractor-1
-    text: 'Gomer'
+    text: Gomer
   - id: distractor-2
-    text: 'Phut'
+    text: Phut
   - id: distractor-3
-    text: 'Mizraim'
+    text: Mizraim
   correctAnswerId: correct
-  scriptureReference: 'Genesis 10:22'
+  scriptureReference: Genesis 10:22
   translation: KJV
-  explanation: 'Elam is named with Asshur, Arphaxad, Lud, and Aram among Shem''s sons.'
+  explanation: Elam is named with Asshur, Arphaxad, Lud, and Aram among Shem's sons.
   review: 1
+  format: 0
+  wordOrder: []

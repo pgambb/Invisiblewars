@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Joseph-genesis-42-34
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'joseph.genesis-42-34'
-  prompt: 'Whom did the ruler of Egypt require the brothers to bring on their return?'
-  difficulty: 0
+  id: joseph.genesis-42-34
+  prompt: Which brother did Joseph insist his brothers bring back to Egypt?
+  difficulty: 1
   choices:
-  - id: 'benjamin'
-    text: 'Benjamin'
-  - id: 'jacob'
-    text: 'Jacob'
-  - id: 'potiphar'
-    text: 'Potiphar'
-  - id: 'pharaoh'
-    text: 'Pharaoh'
-  correctAnswerId: 'benjamin'
-  scriptureReference: 'Genesis 42:34'
+  - id: benjamin
+    text: Benjamin
+  - id: jacob
+    text: Jacob
+  - id: potiphar
+    text: Potiphar
+  - id: pharaoh
+    text: Pharaoh
+  correctAnswerId: benjamin
+  scriptureReference: Genesis 42:34-38
   translation: KJV
-  explanation: 'The brothers were told to bring their youngest brother, Benjamin.'
+  explanation: The brothers were told to bring their youngest brother, Benjamin.
   review: 1
+  format: 0
+  wordOrder: []

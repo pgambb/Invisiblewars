@@ -13,26 +13,26 @@ MonoBehaviour:
   m_Name: exodus-set1-psalms-121-4-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-psalms-121-4-verse
-  prompt: "Behold, he that keepeth [1] shall neither [2] nor [3]."
-  difficulty: 3
+  prompt: Behold, he that keepeth [1] shall neither [2] nor [3].
+  difficulty: 2
   choices:
-  - id: "israel"
-    text: "Israel"
-  - id: "slumber"
-    text: "slumber"
-  - id: "sleep"
-    text: "sleep"
-  - id: "guardeth"
-    text: "guardeth"
-  - id: "jacob"
-    text: "Jacob"
-  correctAnswerId: ""
-  scriptureReference: "Psalms 121:4"
+  - id: israel
+    text: Israel
+  - id: slumber
+    text: slumber
+  - id: sleep
+    text: sleep
+  - id: guardeth
+    text: guardeth
+  - id: jacob
+    text: Jacob
+  correctAnswerId: 
+  scriptureReference: Psalms 121:4
   translation: KJV
-  explanation: "Behold, he that keepeth Israel shall neither slumber nor sleep."
+  explanation: Behold, he that keepeth Israel shall neither slumber nor sleep.
   review: 1
   format: 2
   wordOrder:
-  - "israel"
-  - "slumber"
-  - "sleep"
+  - israel
+  - slumber
+  - sleep

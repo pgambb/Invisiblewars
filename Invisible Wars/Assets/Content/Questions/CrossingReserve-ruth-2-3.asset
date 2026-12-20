@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-ruth-2-3
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-ruth-2-3
-  prompt: 'In whose field did Ruth glean?'
-  difficulty: 2
+  prompt: In whose field did Ruth glean?
+  difficulty: 1
   choices:
   - id: answer0
-    text: 'Boaz'
+    text: Boaz
   - id: answer1
-    text: 'Elimelech'
+    text: Elimelech
   - id: answer2
-    text: 'Mahlon'
+    text: Mahlon
   - id: answer3
-    text: 'Obed'
+    text: Obed
   correctAnswerId: answer0
-  scriptureReference: 'Ruth 2:3'
+  scriptureReference: Ruth 2:3
   translation: KJV
-  explanation: 'Boaz is the answer given in Ruth 2:3.'
+  explanation: Ruth gleaned in a part of the field belonging to Boaz.
   review: 1
+  format: 0
+  wordOrder: []

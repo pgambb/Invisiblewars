@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-fruit-month
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.fruit-month
+  prompt: How often does the tree of life yield its fruit in Revelation?
+  difficulty: 2
+  choices:
+  - id: every-year
+    text: Every year
+  - id: every-seventh-year
+    text: Every seventh year
+  - id: every-week
+    text: Every week
+  - id: every-month
+    text: Every month
+  correctAnswerId: every-month
+  scriptureReference: Revelation 22:1-2
+  translation: KJV
+  explanation: The tree bears twelve kinds of fruit and yields fruit every month.
+  review: 1
+  format: 0
+  wordOrder: []

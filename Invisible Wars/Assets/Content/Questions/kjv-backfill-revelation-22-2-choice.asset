@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-revelation-22-2-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-revelation-22-2-choice
-  prompt: "For whom were the leaves of the tree of life described as healing?"
-  difficulty: 0
+  prompt: Whom are the leaves of the tree of life meant to heal in Revelation?
+  difficulty: 1
   choices:
-  - id: "d"
-    text: "The kings alone"
-  - id: "c"
-    text: "The apostles alone"
-  - id: "a"
-    text: "The nations"
-  - id: "b"
-    text: "The merchants"
-  correctAnswerId: "a"
-  scriptureReference: "Revelation 22:2"
+  - id: d
+    text: The kings alone
+  - id: c
+    text: The apostles alone
+  - id: a
+    text: The nations
+  - id: b
+    text: The merchants
+  correctAnswerId: a
+  scriptureReference: Revelation 22:2
   translation: KJV
-  explanation: "In the midst of the street of it, and on either side of the river, was there the tree of life, which bare twelve manner of fruits, and yielded her fruit every month: and the leaves of the tree were for the healing of the nations."
+  explanation: 'In the midst of the street of it, and on either side of the river,
+    was there the tree of life, which bare twelve manner of fruits, and yielded her
+    fruit every month: and the leaves of the tree were for the healing of the nations.'
   review: 1
   format: 0
   wordOrder: []

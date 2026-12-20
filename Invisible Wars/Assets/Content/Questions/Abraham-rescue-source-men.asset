@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-rescue-source-men
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.rescue-source-men'
-  prompt: 'Where did Abram''s trained men come from when he went to rescue Lot?'
-  difficulty: 1
+  id: abraham.rescue-source-men
+  prompt: Where did Abram get the trained men he took to rescue Lot?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'His own household'
+    text: His own household
   - id: distractor-1
-    text: 'The king of Salem''s army'
+    text: The king of Salem's army
   - id: distractor-2
-    text: 'Pharaoh''s guard'
+    text: Pharaoh's guard
   - id: distractor-3
-    text: 'Lot''s servants'
+    text: Lot's servants
   - id: distractor-4
-    text: 'The people of Gerar'
+    text: The people of Gerar
   - id: distractor-5
-    text: 'A caravan from Haran'
+    text: A caravan from Haran
   correctAnswerId: correct
-  scriptureReference: 'Genesis 14:14'
+  scriptureReference: Genesis 14:14
   translation: KJV
-  explanation: 'Abram called out trained men born in his household.'
+  explanation: Abram called out trained men born in his household.
   review: 1
+  format: 0
+  wordOrder: []

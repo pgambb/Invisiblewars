@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-romans-16-22
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-romans-16-22
-  prompt: 'Who identifies himself as the writer taking down the epistle?'
-  difficulty: 2
+  prompt: Who wrote down Paul's letter to the Romans and added his own greeting?
+  difficulty: 3
   choices:
   - id: answer0
-    text: 'Tertius'
+    text: Tertius
   - id: answer1
-    text: 'Gaius'
+    text: Gaius
   - id: answer2
-    text: 'Erastus'
+    text: Erastus
   - id: answer3
-    text: 'Quartus'
+    text: Quartus
   correctAnswerId: answer0
-  scriptureReference: 'Romans 16:22'
+  scriptureReference: Romans 16:22
   translation: KJV
-  explanation: 'Tertius is the answer given in Romans 16:22.'
+  explanation: Tertius says he wrote the epistle and greets the readers in the Lord.
   review: 1
+  format: 0
+  wordOrder: []

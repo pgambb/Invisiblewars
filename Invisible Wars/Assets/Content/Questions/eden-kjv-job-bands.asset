@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-job-bands
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.job-bands
+  prompt: In Job 38, which constellation does the LORD describe as having bands to
+    loose?
+  difficulty: 3
+  choices:
+  - id: mazzaroth
+    text: Mazzaroth
+  - id: orion
+    text: Orion
+  - id: arcturus
+    text: Arcturus
+  - id: pleiades
+    text: Pleiades
+  correctAnswerId: orion
+  scriptureReference: Job 38:31-33
+  translation: KJV
+  explanation: The question about Orion's bands follows the one about binding the
+    sweet influences of Pleiades.
+  review: 1
+  format: 0
+  wordOrder: []

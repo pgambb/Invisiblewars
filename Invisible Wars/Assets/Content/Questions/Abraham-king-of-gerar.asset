@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-king-of-gerar
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.king-of-gerar'
-  prompt: 'Who was king of Gerar when Abraham sojourned there?'
-  difficulty: 1
+  id: abraham.king-of-gerar
+  prompt: Who was king of Gerar when Abraham stayed there?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'Abimelech'
+    text: Abimelech
   - id: distractor-1
-    text: 'Melchizedek'
+    text: Melchizedek
   - id: distractor-2
-    text: 'Chedorlaomer'
+    text: Chedorlaomer
   - id: distractor-3
-    text: 'Amraphel'
+    text: Amraphel
   - id: distractor-4
-    text: 'Pharaoh'
+    text: Pharaoh
   - id: distractor-5
-    text: 'Nimrod'
+    text: Nimrod
   correctAnswerId: correct
-  scriptureReference: 'Genesis 20:2-3'
+  scriptureReference: Genesis 20:2-3
   translation: KJV
-  explanation: 'Genesis identifies Abimelech as the king of Gerar.'
+  explanation: Genesis identifies Abimelech as the king of Gerar.
   review: 1
+  format: 0
+  wordOrder: []

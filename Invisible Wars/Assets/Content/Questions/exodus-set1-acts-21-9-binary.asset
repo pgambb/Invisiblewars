@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: exodus-set1-acts-21-9-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-acts-21-9-binary
-  prompt: "Philip the evangelist had three daughters who prophesied."
+  prompt: Philip the evangelist had three daughters who prophesied.
   difficulty: 3
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Acts 21:9"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Acts 21:8-9
   translation: KJV
-  explanation: "And the same man had four daughters, virgins, which did prophesy."
+  explanation: Philip had four daughters who prophesied.
   review: 1
   format: 1
+  wordOrder: []

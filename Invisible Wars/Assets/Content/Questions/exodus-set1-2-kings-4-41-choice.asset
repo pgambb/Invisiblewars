@@ -13,20 +13,24 @@ MonoBehaviour:
   m_Name: exodus-set1-2-kings-4-41-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-2-kings-4-41-choice
-  prompt: "What did Elisha ask to have brought before casting it into the poisoned pottage?"
+  prompt: What did Elisha ask for when the men cried that there was death in the
+    pot?
   difficulty: 2
   choices:
-  - id: "a"
-    text: "Meal"
-  - id: "b"
-    text: "Salt"
-  - id: "c"
-    text: "Oil"
-  - id: "d"
-    text: "Hyssop"
-  correctAnswerId: "a"
-  scriptureReference: "2 Kings 4:41"
+  - id: a
+    text: Meal
+  - id: b
+    text: Salt
+  - id: c
+    text: Oil
+  - id: d
+    text: Hyssop
+  correctAnswerId: a
+  scriptureReference: 2 Kings 4:40-41
   translation: KJV
-  explanation: "Meal. But he said, Then bring meal. And he cast it into the pot; and he said, Pour out for the people, that they may eat. And there was no harm in the pot."
+  explanation: Meal. But he said, Then bring meal. And he cast it into the pot; and
+    he said, Pour out for the people, that they may eat. And there was no harm in
+    the pot.
   review: 1
   format: 0
+  wordOrder: []

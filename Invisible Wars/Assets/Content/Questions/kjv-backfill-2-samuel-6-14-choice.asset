@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-2-samuel-6-14-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-2-samuel-6-14-choice
-  prompt: "What garment did David wear as he danced before the LORD?"
-  difficulty: 1
+  prompt: What garment did David wear as he danced before the LORD?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "A linen ephod"
-  - id: "c"
-    text: "A coat of mail"
-  - id: "d"
-    text: "A sackcloth mantle"
-  - id: "b"
-    text: "A scarlet cloak"
-  correctAnswerId: "a"
-  scriptureReference: "2 Samuel 6:14"
+  - id: a
+    text: A linen ephod
+  - id: c
+    text: A coat of mail
+  - id: d
+    text: A sackcloth mantle
+  - id: b
+    text: A scarlet cloak
+  correctAnswerId: a
+  scriptureReference: 2 Samuel 6:14
   translation: KJV
-  explanation: "And David danced before the LORD with all his might; and David was girded with a linen ephod."
+  explanation: And David danced before the LORD with all his might; and David was
+    girded with a linen ephod.
   review: 1
   format: 0
   wordOrder: []

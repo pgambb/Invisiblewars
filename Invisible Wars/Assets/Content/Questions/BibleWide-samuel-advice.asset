@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-samuel-advice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: '1.samuel.3.8.10.samuel-advice'
-  prompt: 'Who told Samuel how to answer the voice calling him at night?'
-  difficulty: 2
+  id: 1.samuel.3.8.10.samuel-advice
+  prompt: Who told Samuel how to answer the voice calling him at night?
+  difficulty: 1
   choices:
-  - id: 'eli'
-    text: 'Eli'
-  - id: 'saul'
-    text: 'Saul'
-  - id: 'nathan'
-    text: 'Nathan'
-  - id: 'gad'
-    text: 'Gad'
-  correctAnswerId: 'eli'
-  scriptureReference: '1 Samuel 3:8-10'
+  - id: eli
+    text: Eli
+  - id: saul
+    text: Saul
+  - id: nathan
+    text: Nathan
+  - id: gad
+    text: Gad
+  correctAnswerId: eli
+  scriptureReference: 1 Samuel 3:8-10
   translation: KJV
-  explanation: 'Eli recognized that the Lord was calling Samuel and instructed him how to answer.'
+  explanation: Eli recognized that the Lord was calling Samuel and instructed him
+    how to answer.
   review: 1
+  format: 0
+  wordOrder: []

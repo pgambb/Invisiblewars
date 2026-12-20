@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-methuselah-lamech
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.methuselah-lamech'
-  prompt: 'Who is listed as the father of Noah''s father, Lamech?'
+  id: noah.methuselah-lamech
+  prompt: Who was the father of Lamech, Noah's father?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Methuselah'
+    text: Methuselah
   - id: distractor-1
-    text: 'Jared'
+    text: Jared
   - id: distractor-2
-    text: 'Mahalaleel'
+    text: Mahalaleel
   - id: distractor-3
-    text: 'Enos'
+    text: Enos
   correctAnswerId: correct
-  scriptureReference: 'Genesis 5:25-29'
+  scriptureReference: Genesis 5:25-29
   translation: KJV
-  explanation: 'The genealogy places Methuselah between Enoch and Lamech, making him Noah''s grandfather.'
+  explanation: The genealogy places Methuselah between Enoch and Lamech, making him
+    Noah's grandfather.
   review: 1
+  format: 0
+  wordOrder: []

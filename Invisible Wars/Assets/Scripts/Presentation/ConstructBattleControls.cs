@@ -27,6 +27,7 @@ namespace InvisibleWars
             if (constructConsole != null) return;
             consoleOpener = AddButton("Battle controls", (RectTransform)battlePanel.transform, .73f, .99f,
                 OpenConstructControls, 1.02f, 1.19f);
+            NativeButton(consoleOpener, nativeOutcomes, 48);
             constructConsole = AddPanel("Construct control overlay", battlePanel.transform.parent, Vector2.zero, Vector2.one);
             constructConsole.GetComponent<Image>().color = new Color(0, 0, 0, .68f);
             var panel = AddPanel("Battle controls", constructConsole, new Vector2(.09f,.11f), new Vector2(.91f,.89f));

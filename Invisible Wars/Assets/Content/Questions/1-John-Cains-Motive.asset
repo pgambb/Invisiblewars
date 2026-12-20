@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: 1-John-Cains-Motive
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: '1.john.3.12.cains-motive'
-  prompt: 'What contrast does First John give to explain why Cain killed his brother?'
-  difficulty: 3
+  id: 1.john.3.12.cains-motive
+  prompt: Why does 1 John say Cain killed Abel?
+  difficulty: 2
   choices:
-  - id: 'cain-s-deeds-were-evil-and-abel-s-were-righteous'
-    text: 'Cain''s deeds were evil and Abel''s were righteous.'
-  - id: 'cain-had-wealth-and-abel-had-none'
-    text: 'Cain had wealth and Abel had none.'
-  - id: 'cain-kept-silent-and-abel-criticized-him'
-    text: 'Cain kept silent and Abel criticized him.'
-  - id: 'cain-feared-strangers-and-abel-welcomed-them'
-    text: 'Cain feared strangers and Abel welcomed them.'
-  correctAnswerId: 'cain-s-deeds-were-evil-and-abel-s-were-righteous'
-  scriptureReference: '1 John 3:12'
+  - id: cain-s-deeds-were-evil-and-abel-s-were-righteous
+    text: Cain's deeds were evil and Abel's were righteous.
+  - id: cain-had-wealth-and-abel-had-none
+    text: Cain had wealth and Abel had none.
+  - id: cain-kept-silent-and-abel-criticized-him
+    text: Cain kept silent and Abel criticized him.
+  - id: cain-feared-strangers-and-abel-welcomed-them
+    text: Cain feared strangers and Abel welcomed them.
+  correctAnswerId: cain-s-deeds-were-evil-and-abel-s-were-righteous
+  scriptureReference: 1 John 3:12; Genesis 4:8
   translation: KJV
-  explanation: 'First John contrasts Cain''s evil deeds with the righteousness of his brother.'
+  explanation: First John contrasts Cain's evil deeds with the righteousness of his
+    brother.
   review: 1
+  format: 0
+  wordOrder: []

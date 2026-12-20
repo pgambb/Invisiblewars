@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-created-pleasure
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.created-pleasure
+  prompt: According to the twenty-four elders in Revelation, why were all things
+    created?
+  difficulty: 3
+  choices:
+  - id: for-the-honour-of-kings
+    text: For the honour of kings
+  - id: for-the-glory-of-angels
+    text: For the glory of angels
+  - id: for-the-service-of-man
+    text: For the service of man
+  - id: for-the-lord-s-pleasure
+    text: For the Lord's pleasure
+  correctAnswerId: for-the-lord-s-pleasure
+  scriptureReference: Revelation 4:10-11
+  translation: KJV
+  explanation: The elders praise the Lord because all things were created for his
+    pleasure.
+  review: 1
+  format: 0
+  wordOrder: []

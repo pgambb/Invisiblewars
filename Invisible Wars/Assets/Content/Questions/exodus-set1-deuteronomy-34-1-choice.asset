@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-deuteronomy-34-1-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-deuteronomy-34-1-choice
-  prompt: "From which mountain did Moses look across from the plains of Moab?"
-  difficulty: 3
+  prompt: From which mountain did Moses see the promised land before he died?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Nebo"
-  - id: "b"
-    text: "Gerizim"
-  - id: "c"
-    text: "Ebal"
-  - id: "d"
-    text: "Carmel"
-  correctAnswerId: "a"
-  scriptureReference: "Deuteronomy 34:1"
+  - id: a
+    text: Nebo
+  - id: b
+    text: Gerizim
+  - id: c
+    text: Ebal
+  - id: d
+    text: Carmel
+  correctAnswerId: a
+  scriptureReference: Deuteronomy 34:1
   translation: KJV
-  explanation: "Nebo. And Moses went up from the plains of Moab unto the mountain of Nebo, to the top of Pisgah, that is over against Jericho. And the LORD shewed him all the land of Gilead, unto Dan,"
+  explanation: Nebo. And Moses went up from the plains of Moab unto the mountain
+    of Nebo, to the top of Pisgah, that is over against Jericho. And the LORD shewed
+    him all the land of Gilead, unto Dan,
   review: 1
   format: 0
+  wordOrder: []

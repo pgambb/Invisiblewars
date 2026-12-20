@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Joseph-genesis-49-29-31
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'joseph.genesis-49-29-31'
-  prompt: 'Whom did Jacob say he had buried in the cave of Machpelah?'
-  difficulty: 3
+  id: joseph.genesis-49-29-31
+  prompt: Which wife did Jacob say he had buried in the cave of Machpelah?
+  difficulty: 2
   choices:
-  - id: 'leah'
-    text: 'Leah'
-  - id: 'rachel'
-    text: 'Rachel'
-  - id: 'bilhah'
-    text: 'Bilhah'
-  - id: 'zilpah'
-    text: 'Zilpah'
-  correctAnswerId: 'leah'
-  scriptureReference: 'Genesis 49:29-31'
+  - id: leah
+    text: Leah
+  - id: rachel
+    text: Rachel
+  - id: bilhah
+    text: Bilhah
+  - id: zilpah
+    text: Zilpah
+  correctAnswerId: leah
+  scriptureReference: Genesis 49:29-31
   translation: KJV
-  explanation: 'Jacob said he had buried Leah in the family burial place.'
+  explanation: Jacob said he had buried Leah in the family burial place.
   review: 1
+  format: 0
+  wordOrder: []

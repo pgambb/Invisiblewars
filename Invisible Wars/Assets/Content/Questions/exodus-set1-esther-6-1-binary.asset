@@ -13,16 +13,18 @@ MonoBehaviour:
   m_Name: exodus-set1-esther-6-1-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-esther-6-1-binary
-  prompt: "When the king could not sleep, he called for the book of the law of Moses."
-  difficulty: 3
+  prompt: When King Ahasuerus could not sleep, he asked for the book of the law of
+    Moses.
+  difficulty: 2
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Esther 6:1"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Esther 6:1
   translation: KJV
-  explanation: "On that night could not the king sleep, and he commanded to bring the book of records of the chronicles; and they were read before the king."
+  explanation: The king asked for the book of records of the chronicles.
   review: 1
   format: 1
+  wordOrder: []

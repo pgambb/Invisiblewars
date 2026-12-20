@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-amos-7-14
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.amos-7-14'
-  prompt: 'What did Amos say he was before being sent to prophesy?'
-  difficulty: 0
+  id: fallback.amos-7-14
+  prompt: Besides gathering sycomore fruit, what work did Amos do?
+  difficulty: 2
   choices:
-  - id: 'a-herdman'
-    text: 'A herdman'
-  - id: 'a-potter'
-    text: 'A potter'
-  - id: 'a-fisherman'
-    text: 'A fisherman'
-  - id: 'a-tentmaker'
-    text: 'A tentmaker'
-  correctAnswerId: 'a-herdman'
-  scriptureReference: 'Amos 7:14'
+  - id: a-herdman
+    text: A herdman
+  - id: a-potter
+    text: A potter
+  - id: a-fisherman
+    text: A fisherman
+  - id: a-tentmaker
+    text: A tentmaker
+  correctAnswerId: a-herdman
+  scriptureReference: Amos 7:14
   translation: KJV
-  explanation: 'Amos describes tending herds and gathering sycomore fruit.'
+  explanation: Amos describes tending herds and gathering sycomore fruit.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-named-sons
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.named-sons'
-  prompt: 'Which group names Noah''s three sons?'
+  id: noah.named-sons
+  prompt: What were the names of Noah's three sons?
   difficulty: 0
   choices:
   - id: correct
-    text: 'Shem, Ham, and Japheth'
+    text: Shem, Ham, and Japheth
   - id: distractor-1
-    text: 'Cain, Abel, and Seth'
+    text: Cain, Abel, and Seth
   - id: distractor-2
-    text: 'Isaac, Jacob, and Esau'
+    text: Isaac, Jacob, and Esau
   - id: distractor-3
-    text: 'Gad, Asher, and Dan'
+    text: Gad, Asher, and Dan
   correctAnswerId: correct
-  scriptureReference: 'Genesis 6:10'
+  scriptureReference: Genesis 6:10
   translation: KJV
-  explanation: 'Genesis names Shem, Ham, and Japheth as Noah''s sons.'
+  explanation: Genesis names Shem, Ham, and Japheth as Noah's sons.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-acts-2-1-4
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.acts-2-1-4'
-  prompt: 'On what day were the gathered disciples filled with the Holy Ghost and began speaking in other tongues?'
+  id: fallback.acts-2-1-4
+  prompt: On what day were the disciples filled with the Holy Ghost and began speaking
+    in other tongues?
   difficulty: 0
   choices:
-  - id: 'pentecost'
-    text: 'Pentecost'
-  - id: 'the-first-day-of-passover'
-    text: 'The first day of Passover'
-  - id: 'the-day-of-atonement'
-    text: 'The Day of Atonement'
-  - id: 'the-feast-of-tabernacles'
-    text: 'The Feast of Tabernacles'
-  correctAnswerId: 'pentecost'
-  scriptureReference: 'Acts 2:1-4'
+  - id: pentecost
+    text: Pentecost
+  - id: the-first-day-of-passover
+    text: The first day of Passover
+  - id: the-day-of-atonement
+    text: The Day of Atonement
+  - id: the-feast-of-tabernacles
+    text: The Feast of Tabernacles
+  correctAnswerId: pentecost
+  scriptureReference: Acts 2:1-4
   translation: KJV
-  explanation: 'Acts places this event on the day of Pentecost.'
+  explanation: Acts places this event on the day of Pentecost.
   review: 1
+  format: 0
+  wordOrder: []

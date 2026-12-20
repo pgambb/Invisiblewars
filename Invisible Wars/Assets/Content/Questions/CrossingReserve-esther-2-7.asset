@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-esther-2-7
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-esther-2-7
-  prompt: 'What other name was Esther known by?'
-  difficulty: 3
+  prompt: What other name was Esther known by?
+  difficulty: 2
   choices:
   - id: answer0
-    text: 'Hadassah'
+    text: Hadassah
   - id: answer1
-    text: 'Vashti'
+    text: Vashti
   - id: answer2
-    text: 'Orpah'
+    text: Orpah
   - id: answer3
-    text: 'Abigail'
+    text: Abigail
   correctAnswerId: answer0
-  scriptureReference: 'Esther 2:7'
+  scriptureReference: Esther 2:7
   translation: KJV
-  explanation: 'Hadassah is the answer given in Esther 2:7.'
+  explanation: Mordecai brought up Hadassah, who was also called Esther.
   review: 1
+  format: 0
+  wordOrder: []

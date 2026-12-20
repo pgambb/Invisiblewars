@@ -48,6 +48,13 @@ namespace InvisibleWars.Editor
 
         public static void BuildMainCampaign() => Build(false, main: true);
 
+        public static void BuildWindowsRelease()
+        {
+            TabletopCombatQA.Run();
+            BuildConstruct();
+            BuildMainCampaign();
+        }
+
         private static void Build(bool construct, bool genesis = false, bool main = false)
         {
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();

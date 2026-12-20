@@ -208,8 +208,7 @@ namespace InvisibleWars
         private void LayoutCombatDock(bool choosingDifficulty)
         {
             var dock = (RectTransform)battlePanel.transform;
-            // The difficulty cards need a third line for Faith and sometimes a fourth for an interrupt.
-            largeCommandDock = choosingDifficulty;
+            commandDetails.gameObject.SetActive(!string.IsNullOrWhiteSpace(commandDetails.text));
             if (UsesCombatFrames) PlaceCombatFrame(dock,LayoutPart.Commands);
             else RpgUi.Place(dock,.025f,.018f,.975f,choosingDifficulty ? .35f : .31f);
             if (choosingDifficulty)

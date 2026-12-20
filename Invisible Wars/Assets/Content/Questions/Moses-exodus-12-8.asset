@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: Moses-exodus-12-8
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-12-8
-  prompt: 'What herbs were eaten with the Passover lamb?'
+  prompt: What herbs were eaten with the Passover lamb?
   difficulty: 2
   choices:
   - id: answer0
-    text: 'Bitter herbs'
+    text: Bitter herbs
   - id: answer1
-    text: 'Sweet herbs'
+    text: Sweet herbs
   - id: answer2
-    text: 'Fragrant herbs'
+    text: Fragrant herbs
   - id: answer3
-    text: 'Dried herbs'
+    text: Dried herbs
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 12:8'
+  scriptureReference: Exodus 12:8
   translation: KJV
-  explanation: 'Bitter herbs is the answer given in Exodus 12:8.'
+  explanation: The Israelites were to eat the lamb with unleavened bread and bitter
+    herbs.
   review: 1
+  format: 0
+  wordOrder: []

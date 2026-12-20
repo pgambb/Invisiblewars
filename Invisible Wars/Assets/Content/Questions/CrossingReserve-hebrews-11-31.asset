@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-hebrews-11-31
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-hebrews-11-31
-  prompt: 'Who received the spies with peace?'
-  difficulty: 2
+  prompt: Who welcomed the Israelite spies at Jericho?
+  difficulty: 1
   choices:
   - id: answer0
-    text: 'Rahab'
+    text: Rahab
   - id: answer1
-    text: 'Ruth'
+    text: Ruth
   - id: answer2
-    text: 'Rachel'
+    text: Rachel
   - id: answer3
-    text: 'Rebekah'
+    text: Rebekah
   correctAnswerId: answer0
-  scriptureReference: 'Hebrews 11:31'
+  scriptureReference: Hebrews 11:31
   translation: KJV
-  explanation: 'Rahab is the answer given in Hebrews 11:31.'
+  explanation: Hebrews says Rahab received the spies with peace.
   review: 1
+  format: 0
+  wordOrder: []

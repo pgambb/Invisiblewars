@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-acts-20-9-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-acts-20-9-choice
-  prompt: "What was the name of the young man who fell from the third loft?"
-  difficulty: 3
+  prompt: Who fell from the third loft while Paul was preaching at Troas?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Eutychus"
-  - id: "b"
-    text: "Tychicus"
-  - id: "c"
-    text: "Trophimus"
-  - id: "d"
-    text: "Epaphroditus"
-  correctAnswerId: "a"
-  scriptureReference: "Acts 20:9"
+  - id: a
+    text: Eutychus
+  - id: b
+    text: Tychicus
+  - id: c
+    text: Trophimus
+  - id: d
+    text: Epaphroditus
+  correctAnswerId: a
+  scriptureReference: Acts 20:6-9
   translation: KJV
-  explanation: "Eutychus. And there sat in a window a certain young man named Eutychus, being fallen into a deep sleep: and as Paul was long preaching, he sunk down with sleep, and fell down from the third loft, and was taken up dead."
+  explanation: 'Eutychus. And there sat in a window a certain young man named Eutychus,
+    being fallen into a deep sleep: and as Paul was long preaching, he sunk down
+    with sleep, and fell down from the third loft, and was taken up dead.'
   review: 1
   format: 0
+  wordOrder: []

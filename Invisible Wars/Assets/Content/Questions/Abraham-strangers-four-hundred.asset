@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-strangers-four-hundred
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.strangers-four-hundred'
-  prompt: 'How many years does God''s warning name for the affliction of Abram''s descendants in a foreign land?'
-  difficulty: 3
+  id: abraham.strangers-four-hundred
+  prompt: How long did God say Abram's descendants would suffer in a foreign land?
+  difficulty: 2
   choices:
   - id: correct
-    text: '400 years'
+    text: 400 years
   - id: distractor-1
-    text: '300 years'
+    text: 300 years
   - id: distractor-2
-    text: '430 years'
+    text: 430 years
   - id: distractor-3
-    text: '40 years'
+    text: 40 years
   - id: distractor-4
-    text: '120 years'
+    text: 120 years
   - id: distractor-5
-    text: '70 years'
+    text: 70 years
   correctAnswerId: correct
-  scriptureReference: 'Genesis 15:13'
+  scriptureReference: Genesis 15:13
   translation: KJV
-  explanation: 'The warning in Genesis 15 gives a period of four hundred years.'
+  explanation: The warning in Genesis 15 gives a period of four hundred years.
   review: 1
+  format: 0
+  wordOrder: []

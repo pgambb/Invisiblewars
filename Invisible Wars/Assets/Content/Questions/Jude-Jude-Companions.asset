@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Jude-Jude-Companions
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'jude.1.11.jude-companions'
-  prompt: 'Alongside Cain, which two figures does Jude name as warnings, using their KJV names?'
+  id: jude.1.11.jude-companions
+  prompt: Besides Cain, whom does Jude name as examples of wrongdoing in verse 11?
   difficulty: 3
   choices:
-  - id: 'balaam-and-core'
-    text: 'Balaam and Core'
-  - id: 'esau-and-balaam'
-    text: 'Esau and Balaam'
-  - id: 'core-and-pharaoh'
-    text: 'Core and Pharaoh'
-  - id: 'absalom-and-esau'
-    text: 'Absalom and Esau'
-  correctAnswerId: 'balaam-and-core'
-  scriptureReference: 'Jude 1:11'
+  - id: balaam-and-core
+    text: Balaam and Core
+  - id: esau-and-balaam
+    text: Esau and Balaam
+  - id: core-and-pharaoh
+    text: Core and Pharaoh
+  - id: absalom-and-esau
+    text: Absalom and Esau
+  correctAnswerId: balaam-and-core
+  scriptureReference: Jude 1:11
   translation: KJV
-  explanation: 'Jude pairs Cain''s way with Balaam''s error and Core''s rebellion. Core is also spelled Korah.'
+  explanation: Jude pairs Cain's way with Balaam's error and Core's rebellion. Core
+    is also spelled Korah.
   review: 1
+  format: 0
+  wordOrder: []

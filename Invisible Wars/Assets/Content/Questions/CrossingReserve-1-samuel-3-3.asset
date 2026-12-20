@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: CrossingReserve-1-samuel-3-3
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-1-samuel-3-3
-  prompt: 'Where was Samuel when the Lord called him?'
-  difficulty: 3
+  prompt: Where was Samuel lying when the LORD called him?
+  difficulty: 2
   choices:
   - id: answer0
-    text: 'In the temple of the Lord'
+    text: In the temple of the Lord
   - id: answer1
-    text: 'In a vineyard'
+    text: In a vineyard
   - id: answer2
-    text: 'At a well'
+    text: At a well
   - id: answer3
-    text: 'In the gate'
+    text: In the gate
   correctAnswerId: answer0
-  scriptureReference: '1 Samuel 3:3'
+  scriptureReference: 1 Samuel 3:3-4
   translation: KJV
-  explanation: 'In the temple of the Lord is the answer given in 1 Samuel 3:3.'
+  explanation: Samuel lay down to sleep in the temple of the LORD, where the ark
+    of God was.
   review: 1
+  format: 0
+  wordOrder: []

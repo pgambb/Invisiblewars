@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-verse-2-1
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.verse-2-1
+  prompt: Thus the [1] and the earth were [2], and all the [3] of them.
+  difficulty: 3
+  choices:
+  - id: work
+    text: work
+  - id: heavens
+    text: heavens
+  - id: ended
+    text: ended
+  - id: firmament
+    text: firmament
+  - id: finished
+    text: finished
+  - id: host
+    text: host
+  correctAnswerId: 
+  scriptureReference: Genesis 2:1
+  translation: KJV
+  explanation: Thus the heavens and the earth were finished, and all the host of
+    them.
+  review: 1
+  format: 2
+  wordOrder:
+  - heavens
+  - finished
+  - host

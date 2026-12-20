@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-hosea-14-5-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-hosea-14-5-choice
-  prompt: "In Hosea, God says he will be like what to Israel, causing him to grow like a lily?"
+  prompt: What did the LORD promise to be to Israel so that he would grow as the
+    lily?
   difficulty: 2
   choices:
-  - id: "a"
-    text: "The dew"
-  - id: "d"
-    text: "A wall"
-  - id: "b"
-    text: "A plough"
-  - id: "c"
-    text: "A furnace"
-  correctAnswerId: "a"
-  scriptureReference: "Hosea 14:5"
+  - id: a
+    text: The dew
+  - id: d
+    text: A wall
+  - id: b
+    text: A plough
+  - id: c
+    text: A furnace
+  correctAnswerId: a
+  scriptureReference: Hosea 14:5
   translation: KJV
-  explanation: "I will be as the dew unto Israel: he shall grow as the lily, and cast forth his roots as Lebanon."
+  explanation: 'I will be as the dew unto Israel: he shall grow as the lily, and
+    cast forth his roots as Lebanon.'
   review: 1
   format: 0
   wordOrder: []

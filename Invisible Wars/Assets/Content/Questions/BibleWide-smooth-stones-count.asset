@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-smooth-stones-count
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: '1.samuel.17.40.smooth-stones-count'
-  prompt: 'How many smooth stones did David choose from the brook?'
-  difficulty: 2
+  id: 1.samuel.17.40.smooth-stones-count
+  prompt: How many smooth stones did David choose from the brook?
+  difficulty: 1
   choices:
-  - id: 'five'
-    text: 'Five'
-  - id: 'one'
-    text: 'One'
-  - id: 'three'
-    text: 'Three'
-  - id: 'seven'
-    text: 'Seven'
-  correctAnswerId: 'five'
-  scriptureReference: '1 Samuel 17:40'
+  - id: five
+    text: Five
+  - id: one
+    text: One
+  - id: three
+    text: Three
+  - id: seven
+    text: Seven
+  correctAnswerId: five
+  scriptureReference: 1 Samuel 17:40
   translation: KJV
-  explanation: 'David chose five stones and put them in his shepherd''s bag.'
+  explanation: David chose five stones and put them in his shepherd's bag.
   review: 1
+  format: 0
+  wordOrder: []

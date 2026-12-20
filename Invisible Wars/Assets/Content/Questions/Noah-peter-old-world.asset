@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-peter-old-world
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.peter-old-world'
-  prompt: 'Which cities does Peter mention immediately after describing Noah and the Flood?'
+  id: noah.peter-old-world
+  prompt: Which cities does 2 Peter mention just after Noah and the flood?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Sodom and Gomorrah'
+    text: Sodom and Gomorrah
   - id: distractor-1
-    text: 'Tyre and Sidon'
+    text: Tyre and Sidon
   - id: distractor-2
-    text: 'Babylon and Nineveh'
+    text: Babylon and Nineveh
   - id: distractor-3
-    text: 'Jericho and Ai'
+    text: Jericho and Ai
   correctAnswerId: correct
-  scriptureReference: '2 Peter 2:4-6'
+  scriptureReference: 2 Peter 2:4-6
   translation: KJV
-  explanation: 'The next example in the passage is the judgment of Sodom and Gomorrah.'
+  explanation: The next example in the passage is the judgment of Sodom and Gomorrah.
   review: 1
+  format: 0
+  wordOrder: []

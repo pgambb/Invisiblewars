@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-pitch-placement
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.pitch-placement'
-  prompt: 'Where was Noah told to apply the pitch?'
+  id: noah.pitch-placement
+  prompt: Where did God tell Noah to put pitch on the ark?
   difficulty: 1
   choices:
   - id: correct
-    text: 'Inside and outside the ark'
+    text: Inside and outside the ark
   - id: distractor-1
-    text: 'Outside only'
+    text: Outside only
   - id: distractor-2
-    text: 'Inside only'
+    text: Inside only
   - id: distractor-3
-    text: 'On the door only'
+    text: On the door only
   correctAnswerId: correct
-  scriptureReference: 'Genesis 6:14'
+  scriptureReference: Genesis 6:14
   translation: KJV
-  explanation: 'The directions call for pitch on both interior and exterior surfaces.'
+  explanation: The directions call for pitch on both interior and exterior surfaces.
   review: 1
+  format: 0
+  wordOrder: []

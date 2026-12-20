@@ -25,7 +25,7 @@ namespace InvisibleWars
                 amount++;
             LastShakenTransfer = Math.Min(amount, Faith);
             Faith -= LastShakenTransfer;
-            localFear += LastShakenTransfer;
+            localFear = TableMinion ? Math.Min(fearCapacity, localFear + LastShakenTransfer) : localFear + LastShakenTransfer;
             ShakenQuestions--;
         }
 
@@ -228,6 +228,12 @@ namespace InvisibleWars
         private bool TrySpendEnemyFear(BoardRun run, int cost)
         {
             if (run == null) return false;
+            if (TableMinion)
+            {
+                if (cost < 0 || cost > localFear) return false;
+                localFear -= cost;
+                return true;
+            }
             int worldContribution = Math.Min(cost, Math.Min(3, run.Fear / 10));
             int local = Math.Min(cost - worldContribution, localFear);
             if (!run.TrySpendFear(cost - local, cost))

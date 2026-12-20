@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: CrossingReserve-james-5-17
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-james-5-17
-  prompt: 'Who prayed earnestly that it might not rain?'
+  prompt: In the book of James, who prayed earnestly that it would not rain?
   difficulty: 1
   choices:
   - id: answer0
-    text: 'Elias'
+    text: Elias
   - id: answer1
-    text: 'Elisha'
+    text: Elisha
   - id: answer2
-    text: 'Isaiah'
+    text: Isaiah
   - id: answer3
-    text: 'Enoch'
+    text: Enoch
   correctAnswerId: answer0
-  scriptureReference: 'James 5:17'
+  scriptureReference: James 5:17
   translation: KJV
-  explanation: 'Elias is the answer given in James 5:17.'
+  explanation: James calls the prophet Elias and says he prayed earnestly that it
+    might not rain.
   review: 1
+  format: 0
+  wordOrder: []

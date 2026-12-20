@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-shem-in-genealogy
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.shem-in-genealogy'
-  prompt: 'Which son of Noah appears with him in Luke''s genealogy of Jesus?'
-  difficulty: 1
+  id: noah.shem-in-genealogy
+  prompt: In Luke's account of Jesus' family line, which son of Noe is named?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'Shem'
+    text: Sem
   - id: distractor-1
-    text: 'Ham'
+    text: Ham
   - id: distractor-2
-    text: 'Japheth'
+    text: Japheth
   - id: distractor-3
-    text: 'Canaan'
+    text: Canaan
   correctAnswerId: correct
-  scriptureReference: 'Luke 3:36'
+  scriptureReference: Luke 3:36
   translation: KJV
-  explanation: 'The KJV genealogy uses the forms Sem and Noe for Shem and Noah.'
+  explanation: The KJV genealogy uses the forms Sem and Noe for Shem and Noah.
   review: 1
+  format: 0
+  wordOrder: []

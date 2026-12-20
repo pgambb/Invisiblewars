@@ -12,24 +12,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-lot-grandsons
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.lot-grandsons'
-  prompt: 'Which pair of names does Genesis give to the sons born to Lot''s daughters?'
-  difficulty: 3
+  id: abraham.lot-grandsons
+  prompt: What did Lot's daughters name their sons?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'Moab and Benammi'
+    text: Moab and Ben-ammi
   - id: distractor-1
-    text: 'Shem and Ham'
+    text: Shem and Ham
   - id: distractor-2
-    text: 'Cush and Mizraim'
+    text: Cush and Mizraim
   - id: distractor-3
-    text: 'Ishmael and Isaac'
+    text: Ishmael and Isaac
   - id: distractor-4
-    text: 'Peleg and Joktan'
+    text: Peleg and Joktan
   - id: distractor-5
-    text: 'Nahor and Haran'
+    text: Nahor and Haran
   correctAnswerId: correct
-  scriptureReference: 'Genesis 19:37-38'
+  scriptureReference: Genesis 19:37-38
   translation: KJV
-  explanation: 'The elder daughter named her son Moab, and the younger named hers Benammi.'
+  explanation: The elder daughter named her son Moab, and the younger named hers
+    Ben-ammi.
   review: 1
+  format: 0
+  wordOrder: []

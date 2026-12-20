@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-2-12-bdellium-and-onyx
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.2.12.bdellium-and-onyx'
-  prompt: 'Besides gold, what two materials does the KJV name in Havilah?'
+  id: eden.2.12.bdellium-and-onyx
+  prompt: Besides gold, what two materials were found in Havilah?
   difficulty: 3
   choices:
   - id: option-1
-    text: 'Bdellium and onyx'
+    text: Bdellium and onyx
   - id: option-2
-    text: 'Brass and iron'
+    text: Brass and iron
   - id: option-3
-    text: 'Silver and jasper'
+    text: Silver and jasper
   - id: option-4
-    text: 'Pearls and cedar'
+    text: Pearls and cedar
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 2:12'
+  scriptureReference: Genesis 2:12
   translation: KJV
-  explanation: 'Bdellium and onyx.'
+  explanation: Bdellium and onyx.
   review: 1
+  format: 0
+  wordOrder: []

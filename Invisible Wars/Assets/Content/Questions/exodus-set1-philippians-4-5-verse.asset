@@ -13,26 +13,26 @@ MonoBehaviour:
   m_Name: exodus-set1-philippians-4-5-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-philippians-4-5-verse
-  prompt: "Let your moderation be [1] unto all [2]. The Lord is at [3]."
-  difficulty: 3
+  prompt: Let your moderation be [1] unto all [2]. The Lord is at [3].
+  difficulty: 2
   choices:
-  - id: "known"
-    text: "known"
-  - id: "men"
-    text: "men"
-  - id: "hand"
-    text: "hand"
-  - id: "patience"
-    text: "patience"
-  - id: "seen"
-    text: "seen"
-  correctAnswerId: ""
-  scriptureReference: "Philippians 4:5"
+  - id: known
+    text: known
+  - id: men
+    text: men
+  - id: hand
+    text: hand
+  - id: patience
+    text: patience
+  - id: seen
+    text: seen
+  correctAnswerId: 
+  scriptureReference: Philippians 4:5
   translation: KJV
-  explanation: "Let your moderation be known unto all men. The Lord is at hand."
+  explanation: Let your moderation be known unto all men. The Lord is at hand.
   review: 1
   format: 2
   wordOrder:
-  - "known"
-  - "men"
-  - "hand"
+  - known
+  - men
+  - hand

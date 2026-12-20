@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-unclean-number
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.unclean-number'
-  prompt: 'How many of each kind of animal described as not clean was Noah told to take in Genesis 7:2?'
+  id: noah.unclean-number
+  prompt: How many of each unclean beast did God tell Noah to take into the ark?
   difficulty: 1
   choices:
   - id: correct
-    text: 'Two'
+    text: Two
   - id: distractor-1
-    text: 'Three'
+    text: Three
   - id: distractor-2
-    text: 'Four'
+    text: Four
   - id: distractor-3
-    text: 'Seven'
+    text: Seven
   correctAnswerId: correct
-  scriptureReference: 'Genesis 7:2'
+  scriptureReference: Genesis 7:2
   translation: KJV
-  explanation: 'The verse calls for a male and a female of each kind described as not clean.'
+  explanation: The verse calls for a male and a female of each kind described as
+    not clean.
   review: 1
+  format: 0
+  wordOrder: []

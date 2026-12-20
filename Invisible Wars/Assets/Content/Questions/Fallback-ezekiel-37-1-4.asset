@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-ezekiel-37-1-4
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.ezekiel-37-1-4'
-  prompt: 'What filled the valley where Ezekiel was told to prophesy?'
-  difficulty: 2
+  id: fallback.ezekiel-37-1-4
+  prompt: What filled the valley where Ezekiel was told to prophesy?
+  difficulty: 1
   choices:
-  - id: 'dry-bones'
-    text: 'Dry bones'
-  - id: 'broken-chariots'
-    text: 'Broken chariots'
-  - id: 'fig-trees'
-    text: 'Fig trees'
-  - id: 'empty-jars'
-    text: 'Empty jars'
-  correctAnswerId: 'dry-bones'
-  scriptureReference: 'Ezekiel 37:1-4'
+  - id: dry-bones
+    text: Dry bones
+  - id: broken-chariots
+    text: Broken chariots
+  - id: fig-trees
+    text: Fig trees
+  - id: empty-jars
+    text: Empty jars
+  correctAnswerId: dry-bones
+  scriptureReference: Ezekiel 37:1-4
   translation: KJV
-  explanation: 'Ezekiel describes a valley filled with very dry bones.'
+  explanation: Ezekiel describes a valley filled with very dry bones.
   review: 1
+  format: 0
+  wordOrder: []

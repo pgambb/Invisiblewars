@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-lion-dens
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.lion-dens
+  prompt: In Psalm 104, what happens just before the lions gather and lie down in
+    their dens?
+  difficulty: 3
+  choices:
+  - id: thunder-sounds
+    text: Thunder sounds
+  - id: the-moon-appears
+    text: The moon appears
+  - id: the-sun-rises
+    text: The sun rises
+  - id: darkness-falls
+    text: Darkness falls
+  correctAnswerId: the-sun-rises
+  scriptureReference: Psalms 104:20-23
+  translation: KJV
+  explanation: The lions return to their dens as the sun rises and man goes out to
+    work.
+  review: 1
+  format: 0
+  wordOrder: []

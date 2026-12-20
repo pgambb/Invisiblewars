@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: Moses-exodus-13-21
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-13-21
-  prompt: 'What guided Israel by day?'
-  difficulty: 1
+  prompt: What guided the Israelites by day when they left Egypt?
+  difficulty: 0
   choices:
   - id: answer0
-    text: 'A pillar of cloud'
+    text: A pillar of cloud
   - id: answer1
-    text: 'A star'
+    text: A star
   - id: answer2
-    text: 'A rainbow'
+    text: A rainbow
   - id: answer3
-    text: 'A torch'
+    text: A torch
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 13:21'
+  scriptureReference: Exodus 13:18-21
   translation: KJV
-  explanation: 'A pillar of cloud is the answer given in Exodus 13:21.'
+  explanation: The LORD went before Israel in a pillar of cloud by day.
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-joshua-3-15
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-joshua-3-15
-  prompt: 'Which river overflowed its banks at harvest time?'
+  prompt: Which river overflowed its banks at harvest when Israel crossed into Canaan?
   difficulty: 1
   choices:
   - id: answer0
-    text: 'Jordan'
+    text: Jordan
   - id: answer1
-    text: 'Nile'
+    text: Nile
   - id: answer2
-    text: 'Euphrates'
+    text: Euphrates
   - id: answer3
-    text: 'Kishon'
+    text: Kishon
   correctAnswerId: answer0
-  scriptureReference: 'Joshua 3:15'
+  scriptureReference: Joshua 3:14-17
   translation: KJV
-  explanation: 'Jordan is the answer given in Joshua 3:15.'
+  explanation: The priests came to Jordan when it overflowed its banks at harvest.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-ewe-lambs-witness
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.ewe-lambs-witness'
-  prompt: 'What were the ewe lambs Abraham offered to Abimelech meant to witness?'
+  id: abraham.ewe-lambs-witness
+  prompt: What did Abraham's seven ewe lambs prove to Abimelech?
   difficulty: 2
   choices:
   - id: correct
-    text: 'That Abraham had dug the well'
+    text: That Abraham had dug the well
   - id: distractor-1
-    text: 'That Lot had escaped to Zoar'
+    text: That Lot had escaped to Zoar
   - id: distractor-2
-    text: 'That Sarah had been restored'
+    text: That Sarah had been restored
   - id: distractor-3
-    text: 'That Isaac had been weaned'
+    text: That Isaac had been weaned
   - id: distractor-4
-    text: 'That Abimelech had supplied the timber'
+    text: That Abimelech had supplied the timber
   - id: distractor-5
-    text: 'That Abraham had planted a grove'
+    text: That Abraham had planted a grove
   correctAnswerId: correct
-  scriptureReference: 'Genesis 21:28-30'
+  scriptureReference: Genesis 21:28-30
   translation: KJV
-  explanation: 'Abraham said the lambs would witness that he had dug the well.'
+  explanation: Abraham said the lambs would witness that he had dug the well.
   review: 1
+  format: 0
+  wordOrder: []

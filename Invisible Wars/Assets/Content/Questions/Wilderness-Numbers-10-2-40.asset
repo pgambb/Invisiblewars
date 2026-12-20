@@ -13,19 +13,23 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-10-2-40
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.40
-  prompt: "What material did the Lord specify for the two trumpets used to assemble the congregation?"
-  difficulty: 3
+  prompt: What were the two trumpets for calling the congregation made of?
+  difficulty: 2
   choices:
   - id: option-0
-    text: "Bronze"
+    text: Bronze
   - id: option-1
-    text: "Silver"
+    text: Silver
   - id: option-2
-    text: "Ram's horn"
+    text: Ram's horn
   - id: option-3
-    text: "Gold"
+    text: Gold
   correctAnswerId: option-1
-  scriptureReference: "Numbers 10:2"
+  scriptureReference: Numbers 10:2
   translation: KJV
-  explanation: "Make thee two trumpets of silver; of a whole piece shalt thou make them: that thou mayest use them for the calling of the assembly, and for the journeying of the camps."
+  explanation: 'Make thee two trumpets of silver; of a whole piece shalt thou make
+    them: that thou mayest use them for the calling of the assembly, and for the
+    journeying of the camps.'
   review: 1
+  format: 0
+  wordOrder: []

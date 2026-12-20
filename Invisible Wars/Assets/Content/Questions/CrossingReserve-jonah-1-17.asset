@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-jonah-1-17
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-jonah-1-17
-  prompt: 'What swallowed Jonah?'
+  prompt: What swallowed Jonah?
   difficulty: 0
   choices:
   - id: answer0
-    text: 'A great fish'
+    text: A great fish
   - id: answer1
-    text: 'A lion'
+    text: A lion
   - id: answer2
-    text: 'A serpent'
+    text: A serpent
   - id: answer3
-    text: 'A bear'
+    text: A bear
   correctAnswerId: answer0
-  scriptureReference: 'Jonah 1:17'
+  scriptureReference: Jonah 1:17
   translation: KJV
-  explanation: 'A great fish is the answer given in Jonah 1:17.'
+  explanation: The LORD prepared a great fish to swallow Jonah.
   review: 1
+  format: 0
+  wordOrder: []

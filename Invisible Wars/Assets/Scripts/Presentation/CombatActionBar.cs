@@ -25,8 +25,7 @@ namespace InvisibleWars
         }
 
         private readonly List<CombatSlot> combatSlots = new();
-        private RectTransform combatBar, combatTooltip;
-        private TMP_Text combatTooltipText;
+        private RectTransform combatBar;
         private int combatSlotCount;
         private readonly Dictionary<Button,string> tabletopHelp = new();
         private bool pointerTooltips;
@@ -37,12 +36,6 @@ namespace InvisibleWars
             combatBar = new GameObject("Combat abilities", typeof(RectTransform)).GetComponent<RectTransform>();
             combatBar.SetParent(panel, false);
             RpgUi.Place(combatBar, .025f, .035f, .765f, .35f);
-            combatTooltip = AddPanel("Ability tooltip", panel, new Vector2(.023f,.672f), new Vector2(.978f,.985f));
-            combatTooltip.GetComponent<Image>().raycastTarget = false;
-            combatTooltip.GetComponent<Image>().color = RpgUi.Deep;
-            RpgUi.Frame(combatTooltip, RpgUi.Gold);
-            combatTooltipText = DockText("Ability tooltip text", combatTooltip, .035f, .06f, .965f, .94f, 16f, RpgUi.Ivory);
-            combatTooltip.gameObject.SetActive(false);
         }
 
         private void AddCombatSlot()
@@ -60,12 +53,16 @@ namespace InvisibleWars
             slot.Chains = DifficultyLockArt.CreateOverlay(slot.Button.transform);
             slot.Chains.SetActive(false);
             combatSlots.Add(slot);
+            if (nativeSkillList)
+            {
+                NativeButton(slot.Button, nativeSkillList, 64);
+                slot.Button.transform.SetAsFirstSibling();
+            }
         }
 
         private void RefreshCombatBar(bool choosingAction, bool choosingDifficulty)
         {
             combatSlotCount = 0;
-            combatTooltip.gameObject.SetActive(false);
             tabletopHelp.Clear();
             bool show = choosingAction || choosingDifficulty;
             combatBar.gameObject.SetActive(show);
@@ -91,7 +88,26 @@ namespace InvisibleWars
                     battle.IsAngelTrial && occupation == HeroOccupation.Archaeologist && slot == 1 ? "Disabled during the angel trial." : null);
             }
 
-            if (occupation == HeroOccupation.ProdigalSon && battle.LeadershipCombat)
+            if (battle.Tabletop && battle.Playtest && !battle.EnemyAction && !battle.IsAngelTrial)
+            {
+                void AddPower(bool disrupt)
+                {
+                    var skill = disrupt ? battle.Disruption : battle.PowerStrike;
+                    PutCombatAbility(skill, CombatIcons.Action(occupation, 1), choosingAction && battle.CanPowerStrike(disrupt), () =>
+                    {
+                        if (!battle.TryPowerStrike(disrupt)) return;
+                        LogGenesis("power", skill.Name);
+                        UpdateBattleVitals();
+                        battlePanel.SetActive(false);
+                        StartCoroutine(ChargeAttackAbility());
+                    }, disrupt ? (battle.OffensivePath ? 5 : 10) : battle.PowerLevel, null,
+                        disrupt ? "Requires personal Fear." : "+3 to hit only. Pay on commitment.");
+                }
+                AddPower(false);
+                if (battle.LeadershipCombat) AddPower(true);
+            }
+
+            if (occupation == HeroOccupation.ProdigalSon && battle.LeadershipCombat && !battle.Tabletop)
             {
                 var call = new HeroAbility("Call for Aid", 1,
                     $"Passive: {battle.CallChance}% chance after a landed ordinary attack or failed Dodge. Ask to spend 1 Faith. Shield up to {battle.AllyShield} on a failed Dodge. " +
@@ -188,7 +204,7 @@ namespace InvisibleWars
             {
                 if (skill is AdvancedSkill.PressTheAttack or AdvancedSkill.HoldTheLine)
                 {
-                    if (!battle.LeadershipCombat || !battle.Knows(skill)) return;
+                    if (battle.Tabletop || !battle.LeadershipCombat || !battle.Knows(skill)) return;
                     PutCombatAbility(new HeroAbility(AdvancedSkills.Name(skill), 1, AdvancedSkills.Description(skill)),
                         skill == AdvancedSkill.PressTheAttack ? "sword" : "ward", battle.CanGiveOrder(skill),
                         () => { if (battle.TryGiveOrder(skill)) ShowBattleTurn(AdvancedSkills.Name(skill) + " ordered."); },
@@ -261,24 +277,28 @@ namespace InvisibleWars
             slot.Button.image.color = dimmed ? RpgUi.Deep :
                 state != null ? new Color32(85, 76, 48, 255) : new Color32(101, 72, 44, 255);
             slot.Label.color = dimmed ? RpgUi.Muted : RpgUi.Ivory;
-            slot.Label.fontSizeMin = 12f;
-            slot.Label.fontSizeMax = 16f;
+            slot.Label.fontSizeMin = 16f;
+            slot.Label.fontSizeMax = 28f;
             string cost = ability.Name == battle.DefenseName ? (occupation == HeroOccupation.Minister ? (FearSpecials.IsDirect(battle.ArmedSpecial) ? "Free brace" : "1 Faith to ready") : occupation == HeroOccupation.BibleScholar ? "0-2 Faith" : "0 Faith") : canDismiss ? "Free to end" : ability.Cost > 0 ? $"{ability.Cost} Faith" : "";
             if (occupation == HeroOccupation.BibleScholar && ability.Name == "Scriptural Rebuke")
                 cost += battle.Tabletop ? $" / {battle.RebukeChance}% interrupt" : $" / {battle.RebukeChance}%";
             string sublabel = state == "Ready" && cost.Length > 0 ? $"Ready - {cost}" : state ?? cost;
             slot.Label.text = ability.Name + (locked ? "" : $"\n{sublabel}");
             RpgUi.Icon(slot.Button, icon);
+            if (nativeSkillList) NativeButton(slot.Button, nativeSkillList, 64);
             var symbol = slot.Button.transform.Find("Control icon").GetComponent<Image>();
-            symbol.rectTransform.sizeDelta = Vector2.one * 19f;
+            if (!nativeSkillList) symbol.rectTransform.sizeDelta = Vector2.one * 19f;
             symbol.color = dimmed ? new Color32(116, 107, 94, 255) : RpgUi.Gold;
             if (locked)
                 RpgUi.Place(slot.Label.rectTransform, .035f, .67f, .965f, .99f);
             else
             {
                 RpgUi.Place(slot.Label.rectTransform, 0f, .02f, 1f, .98f);
-                slot.Label.rectTransform.offsetMin = new Vector2(23f, 0f);
-                slot.Label.rectTransform.offsetMax = new Vector2(-4f, 0f);
+                if (!nativeSkillList)
+                {
+                    slot.Label.rectTransform.offsetMin = new Vector2(23f, 0f);
+                    slot.Label.rectTransform.offsetMax = new Vector2(-4f, 0f);
+                }
             }
             slot.Chains.transform.SetAsLastSibling();
             slot.Chains.SetActive(locked);
@@ -293,14 +313,16 @@ namespace InvisibleWars
                 (string.IsNullOrEmpty(note) ? "" : $" {note}") + (reason.Length == 0 ? "" : $" {reason}");
         }
 
+        private string DefaultTableHelp => battle?.EnemyAction == true && !battle.CounterCommitted
+            ? "Choose a reaction, then a question difficulty."
+            : "Choose a question difficulty to attack.";
+
         private void UpdateCombatTooltip()
         {
-            if (skillsOpen) return;
-            if (combatTooltip == null)
-                return;
+            if (!commandDetails || battle?.Tabletop != true || battle.IsFinished || !battlePanel.activeInHierarchy) return;
+            if (skillsOpen || combatView != CombatView.Commands) return;
             string details = null;
-            bool table = battle?.Tabletop == true && !battle.IsFinished && battlePanel.activeInHierarchy && combatView == CombatView.Commands;
-            if ((combatBar.gameObject.activeInHierarchy || table) && !MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf && trivia == null)
+            if (!MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf && trivia == null)
             {
                 var selected = EventSystem.current?.currentSelectedGameObject;
                 var mouse = Mouse.current;
@@ -310,23 +332,18 @@ namespace InvisibleWars
                     Gamepad.current?.wasUpdatedThisFrame == true && Gamepad.current.leftStick.ReadValue().sqrMagnitude > .1f ||
                     Gamepad.current?.dpad.ReadValue().sqrMagnitude > .1f)
                     pointerTooltips = false;
-                if (table && !skillsOpen)
-                    foreach (var pair in tabletopHelp)
-                        if (pair.Key.gameObject.activeInHierarchy && (pointerTooltips
-                            ? mouse != null && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)pair.Key.transform,mouse.position.ReadValue())
-                            : pair.Key.gameObject == selected))
-                            details = pair.Value;
+                foreach (var pair in tabletopHelp)
+                {
+                    if (!pair.Key.gameObject.activeInHierarchy) continue;
+                    if (pointerTooltips ? pair.Key.GetComponent<RpgButtonFeedback>().Hovered : pair.Key.gameObject == selected)
+                    {
+                        details = pair.Value;
+                        break;
+                    }
+                }
             }
-            if (details != null)
-            {
-                // Keep the incoming Fear announcement visible while reading the helper.
-                float left = ((RectTransform)difficultyButtons[0].transform).anchorMin.x;
-                RpgUi.Place(combatTooltip,left,.65f,.98f,.805f);
-                combatTooltip.SetAsLastSibling();
-            }
-            combatTooltip.gameObject.SetActive(details != null);
-            if (details != null)
-                combatTooltipText.text = details;
+            // Only the text changes. The pointer target must not move on hover or focus.
+            commandDetails.text = details ?? DefaultTableHelp;
         }
     }
 }

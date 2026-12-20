@@ -12,24 +12,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-abram-heir-eliezer
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.abram-heir-eliezer'
-  prompt: 'Whom did Abram name when speaking about who might inherit because he had no child?'
-  difficulty: 3
+  id: abraham.abram-heir-eliezer
+  prompt: Which steward did Abram mention when he spoke to God about having no child?
+  difficulty: 2
   choices:
   - id: correct
-    text: 'Eliezer of Damascus'
+    text: Eliezer of Damascus
   - id: distractor-1
-    text: 'Lot of Sodom'
+    text: Lot of Sodom
   - id: distractor-2
-    text: 'Ephron of Hebron'
+    text: Ephron of Hebron
   - id: distractor-3
-    text: 'Abimelech of Gerar'
+    text: Abimelech of Gerar
   - id: distractor-4
-    text: 'Phichol the captain'
+    text: Phichol the captain
   - id: distractor-5
-    text: 'Mamre the Amorite'
+    text: Mamre the Amorite
   correctAnswerId: correct
-  scriptureReference: 'Genesis 15:2-4'
+  scriptureReference: Genesis 15:2-4
   translation: KJV
-  explanation: 'Abram named Eliezer of Damascus before receiving reassurance about a son of his own.'
+  explanation: Abram named Eliezer of Damascus before receiving reassurance about
+    a son of his own.
   review: 1
+  format: 0
+  wordOrder: []

@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: exodus-set1-numbers-21-9-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-numbers-21-9-binary
-  prompt: "Moses made the serpent on the pole out of silver."
+  prompt: Moses made the serpent on the pole out of silver.
   difficulty: 1
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Numbers 21:9"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Numbers 21:9
   translation: KJV
-  explanation: "And Moses made a serpent of brass, and put it upon a pole, and it came to pass, that if a serpent had bitten any man, when he beheld the serpent of brass, he lived."
+  explanation: Moses made a serpent of brass and put it on a pole.
   review: 1
   format: 1
+  wordOrder: []

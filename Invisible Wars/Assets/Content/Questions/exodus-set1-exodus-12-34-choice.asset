@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-12-34-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-12-34-choice
-  prompt: "What bread-making equipment did the Israelites bind in their clothes?"
-  difficulty: 3
+  prompt: What did the Israelites wrap in their clothes and carry on their shoulders
+    when they left Egypt?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Kneadingtroughs"
-  - id: "b"
-    text: "Grinding stones"
-  - id: "c"
-    text: "Sieves"
-  - id: "d"
-    text: "Oven covers"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 12:34"
+  - id: a
+    text: Kneadingtroughs
+  - id: b
+    text: Grinding stones
+  - id: c
+    text: Sieves
+  - id: d
+    text: Oven covers
+  correctAnswerId: a
+  scriptureReference: Exodus 12:34
   translation: KJV
-  explanation: "Kneadingtroughs. And the people took their dough before it was leavened, their kneadingtroughs being bound up in their clothes upon their shoulders."
+  explanation: Kneadingtroughs. And the people took their dough before it was leavened,
+    their kneadingtroughs being bound up in their clothes upon their shoulders.
   review: 1
   format: 0
+  wordOrder: []

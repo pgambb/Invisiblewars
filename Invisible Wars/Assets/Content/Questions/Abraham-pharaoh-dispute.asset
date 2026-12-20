@@ -12,24 +12,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-pharaoh-dispute
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.pharaoh-dispute'
-  prompt: 'Who sent for Abram after his household suffered plagues because of Sarai?'
-  difficulty: 3
+  id: abraham.pharaoh-dispute
+  prompt: Who called for Abram after the LORD struck his household with plagues because
+    of Sarai?
+  difficulty: 1
   choices:
   - id: correct
-    text: 'Pharaoh'
+    text: Pharaoh
   - id: distractor-1
-    text: 'Abimelech'
+    text: Abimelech
   - id: distractor-2
-    text: 'Melchizedek'
+    text: Melchizedek
   - id: distractor-3
-    text: 'Lot'
+    text: Lot
   - id: distractor-4
-    text: 'Chedorlaomer'
+    text: Chedorlaomer
   - id: distractor-5
-    text: 'Amraphel'
+    text: Amraphel
   correctAnswerId: correct
-  scriptureReference: 'Genesis 12:17-19'
+  scriptureReference: Genesis 12:17-19
   translation: KJV
-  explanation: 'In Egypt it was Pharaoh who questioned Abram about Sarai after the plagues.'
+  explanation: In Egypt it was Pharaoh who questioned Abram about Sarai after the
+    plagues.
   review: 1
+  format: 0
+  wordOrder: []

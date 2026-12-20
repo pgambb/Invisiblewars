@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: Moses-exodus-2-10
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-2-10
-  prompt: 'Who named the child Moses?'
+  prompt: Who named the child Moses?
   difficulty: 0
   choices:
   - id: answer0
-    text: 'Pharaoh''s daughter'
+    text: Pharaoh's daughter
   - id: answer1
-    text: 'Aaron'
+    text: Aaron
   - id: answer2
-    text: 'Pharaoh'
+    text: Pharaoh
   - id: answer3
-    text: 'Miriam'
+    text: Miriam
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 2:10'
+  scriptureReference: Exodus 2:10
   translation: KJV
-  explanation: 'Pharaoh''s daughter is the answer given in Exodus 2:10.'
+  explanation: Pharaoh's daughter called him Moses because she drew him out of the
+    water.
   review: 1
+  format: 0
+  wordOrder: []

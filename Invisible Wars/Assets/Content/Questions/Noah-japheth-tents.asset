@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-japheth-tents
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.japheth-tents'
-  prompt: 'In Noah''s words about Japheth, whose tents are mentioned?'
+  id: noah.japheth-tents
+  prompt: In whose tents did Noah say Japheth would dwell?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Shem''s'
+    text: Shem's
   - id: distractor-1
-    text: 'Ham''s'
+    text: Ham's
   - id: distractor-2
-    text: 'Canaan''s'
+    text: Canaan's
   - id: distractor-3
-    text: 'Cush''s'
+    text: Cush's
   correctAnswerId: correct
-  scriptureReference: 'Genesis 9:27'
+  scriptureReference: Genesis 9:27
   translation: KJV
-  explanation: 'The verse names the tents of Shem in the words about Japheth.'
+  explanation: The verse names the tents of Shem in the words about Japheth.
   review: 1
+  format: 0
+  wordOrder: []

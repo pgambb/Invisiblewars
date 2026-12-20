@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-jericho-trumpet-bearers
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'joshua.6.4.jericho-trumpet-bearers'
-  prompt: 'How many priests were to carry trumpets before the ark at Jericho?'
-  difficulty: 3
+  id: joshua.6.4.jericho-trumpet-bearers
+  prompt: How many priests were to carry trumpets before the ark at Jericho?
+  difficulty: 2
   choices:
-  - id: 'seven'
-    text: 'Seven'
-  - id: 'four'
-    text: 'Four'
-  - id: 'twelve'
-    text: 'Twelve'
-  - id: 'twenty-four'
-    text: 'Twenty-four'
-  correctAnswerId: 'seven'
-  scriptureReference: 'Joshua 6:4'
+  - id: seven
+    text: Seven
+  - id: four
+    text: Four
+  - id: twelve
+    text: Twelve
+  - id: twenty-four
+    text: Twenty-four
+  correctAnswerId: seven
+  scriptureReference: Joshua 6:4
   translation: KJV
-  explanation: 'Seven priests carried trumpets made of rams'' horns before the ark.'
+  explanation: Seven priests carried trumpets made of rams' horns before the ark.
   review: 1
+  format: 0
+  wordOrder: []

@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-season-promise
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.season-promise'
-  prompt: 'Which pair is named among the patterns that would continue while the earth remained?'
+  id: noah.season-promise
+  prompt: Which two parts of the farming year did God name in his promise after the
+    flood?
   difficulty: 2
   choices:
   - id: correct
-    text: 'Seedtime and harvest'
+    text: Seedtime and harvest
   - id: distractor-1
-    text: 'Drought and famine'
+    text: Plowing and pruning
   - id: distractor-2
-    text: 'War and exile'
+    text: Sowing and threshing
   - id: distractor-3
-    text: 'Snow and lightning'
+    text: Reaping and gleaning
   correctAnswerId: correct
-  scriptureReference: 'Genesis 8:22'
+  scriptureReference: Genesis 8:22
   translation: KJV
-  explanation: 'The verse promises the continuation of ordinary cycles, including planting and harvest.'
+  explanation: The verse promises the continuation of ordinary cycles, including
+    planting and harvest.
   review: 1
+  format: 0
+  wordOrder: []

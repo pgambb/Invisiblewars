@@ -85,34 +85,21 @@ namespace InvisibleWars
 
         private void SelectTableDefense(bool dodge)
         {
-            if (MenuIsOpen || trivia != null || !battle.EnemyAction || battle.ClassReactionCommitted ||
-                battle.CounterCommitted || (!dodge && !battle.CanTableBlock)) return;
-            battle.TableDodge = dodge;
+            if (MenuIsOpen || trivia != null || !battle.TrySelectTableReaction(dodge ? TableReaction.Dodge : TableReaction.Block)) return;
             ShowTabletopOptions();
         }
 
         private void LayoutTableReactions()
         {
-            var commands = new[] { tabletopReaction, tabletopDodge, tabletopCounter, tabletopClassReaction, tabletopDiscernment, pouchButton }
+            var commands = new[] { tabletopReaction, tabletopDodge, tabletopParry, tabletopPower, tabletopCounter, tabletopClassReaction, tabletopDiscernment, pouchButton }
                 .Where(button => button && button.gameObject.activeSelf).ToArray();
-            // Keep the same command rail and four card positions as Attack.
-            // Share a row between ordinary defenses only when a class adds extra commands.
-            bool pairedDefenses = commands.Length > 4 && tabletopReaction.gameObject.activeSelf;
-            int rows = commands.Length - (pairedDefenses ? 1 : 0);
-            float rowHeight = Mathf.Min(.23f, .73f / rows);
-            for (int i = 0; i < commands.Length; i++)
+            foreach (var command in commands)
             {
-                var command = commands[i];
-                int row = pairedDefenses && i > 0 ? i-1 : i;
-                float top = .75f - row * rowHeight;
-                float x = pairedDefenses && i == 1 ? .105f : .02f;
-                float right = pairedDefenses && i == 0 ? .103f : .19f;
-                Position(command,x,top-rowHeight+.008f,right,top);
-                bool selected = battle.ClassReactionCommitted ? command == tabletopClassReaction :
-                    command == (battle.TableDodge ? tabletopDodge : tabletopReaction);
+                bool selected = battle.PowerDefenseCommitted ? command == tabletopPower : battle.ClassReactionCommitted ? command == tabletopClassReaction :
+                    command == (battle.TableParry ? tabletopParry : battle.TableDodge ? tabletopDodge : tabletopReaction);
                 command.image.color = selected ? RpgUi.Faith : RpgUi.Deep;
             }
-            pouchButton.GetComponentInChildren<TMP_Text>(true).text = "Pouch";
+            pouchButton.GetComponentInChildren<TMP_Text>(true).text = "Items";
             PositionTierTiles();
         }
 
@@ -157,7 +144,7 @@ namespace InvisibleWars
                 if (!battle.Tabletop && battle.Turn == BattleTurn.ChooseAction && !InMosesQuiz && !battle.IsAngelTrial)
                     difficultyButtons[i].interactable = TierAvailable((QuestionDifficulty)i);
             }
-            pouchButton.GetComponentInChildren<TMP_Text>(true).text = "Pouch";
+            pouchButton.GetComponentInChildren<TMP_Text>(true).text = "Items";
             attackTab.image.color = RpgUi.Faith;
             skillsTab.image.color = RpgUi.Deep;
         }
@@ -169,6 +156,7 @@ namespace InvisibleWars
                 if (skillsOpen)
                 {
                     skillsOpen = false;
+                    if (battle.Tabletop) commandDetails.gameObject.SetActive(true);
                     combatBar.gameObject.SetActive(false);
                     for (int i=0; i<difficultyButtons.Length; i++)
                         difficultyButtons[i].gameObject.SetActive(visibleTiers[i]);
@@ -179,8 +167,8 @@ namespace InvisibleWars
                 return;
             }
             skillsOpen = true;
+            if (battle.Tabletop) commandDetails.gameObject.SetActive(false);
             skillPage = 0;
-            combatTooltip.gameObject.SetActive(false);
             for (int i=0; i<difficultyButtons.Length; i++)
             {
                 visibleTiers[i] = difficultyButtons[i].gameObject.activeSelf;
@@ -205,6 +193,7 @@ namespace InvisibleWars
                 var slot = page[i];
                 float top = .99f - .25f*i;
                 slot.Button.gameObject.SetActive(true);
+                if (nativeSkillList) slot.Button.transform.SetSiblingIndex(i);
                 Position(slot.Button,.01f,top-.235f,.45f,top);
                 slot.Label.text = slot.Title;
                 slot.Chains.SetActive(false);

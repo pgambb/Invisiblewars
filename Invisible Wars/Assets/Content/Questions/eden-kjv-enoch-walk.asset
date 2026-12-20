@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: eden-kjv-enoch-walk
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.kjv.enoch-walk
+  prompt: How long did Enoch walk with God after Methuselah was born?
+  difficulty: 3
+  choices:
+  - id: 300-years
+    text: 300 years
+  - id: 400-years
+    text: 400 years
+  - id: 365-years
+    text: 365 years
+  - id: 350-years
+    text: 350 years
+  correctAnswerId: 300-years
+  scriptureReference: Genesis 5:21-24
+  translation: KJV
+  explanation: Enoch walked with God for three hundred years after the birth of Methuselah.
+  review: 1
+  format: 0
+  wordOrder: []

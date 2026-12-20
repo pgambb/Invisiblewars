@@ -12,24 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Abraham-covenant-sign
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'abraham.covenant-sign'
-  prompt: 'What sign did God require of Abraham''s household for the covenant?'
+  id: abraham.covenant-sign
+  prompt: What sign of the covenant did God give Abraham and his household?
   difficulty: 1
   choices:
   - id: correct
-    text: 'Circumcision'
+    text: Circumcision
   - id: distractor-1
-    text: 'A rainbow'
+    text: A rainbow
   - id: distractor-2
-    text: 'A new altar of brass'
+    text: A new altar of brass
   - id: distractor-3
-    text: 'An annual fast'
+    text: An annual fast
   - id: distractor-4
-    text: 'A vase of oil'
+    text: A vase of oil
   - id: distractor-5
-    text: 'A stone pillar'
+    text: A stone pillar
   correctAnswerId: correct
-  scriptureReference: 'Genesis 17:10-11'
+  scriptureReference: Genesis 17:10-11
   translation: KJV
-  explanation: 'Circumcision was given as the sign of this covenant.'
+  explanation: Circumcision was given as the sign of this covenant.
   review: 1
+  format: 0
+  wordOrder: []

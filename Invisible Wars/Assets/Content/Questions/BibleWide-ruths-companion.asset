@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-ruths-companion
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'ruth.1.14.18.ruths-companion'
-  prompt: 'Whom did Ruth choose to accompany back to Judah?'
+  id: ruth.1.14.18.ruths-companion
+  prompt: Whom did Ruth choose to accompany back to Judah?
   difficulty: 1
   choices:
-  - id: 'naomi'
-    text: 'Naomi'
-  - id: 'orpah'
-    text: 'Orpah'
-  - id: 'boaz'
-    text: 'Boaz'
-  - id: 'rahab'
-    text: 'Rahab'
-  correctAnswerId: 'naomi'
-  scriptureReference: 'Ruth 1:14-18'
+  - id: naomi
+    text: Naomi
+  - id: orpah
+    text: Orpah
+  - id: boaz
+    text: Boaz
+  - id: rahab
+    text: Rahab
+  correctAnswerId: naomi
+  scriptureReference: Ruth 1:14-19
   translation: KJV
-  explanation: 'Ruth clung to Naomi and went with her.'
+  explanation: Ruth clung to Naomi and went with her.
   review: 1
+  format: 0
+  wordOrder: []

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: items-kjv-table-cover
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: items.kjv.table-cover
+  prompt: What colour cloth covered the vessels on the table of shewbread beneath
+    the badgers' skins?
+  difficulty: 3
+  choices:
+  - id: white
+    text: White
+  - id: purple
+    text: Purple
+  - id: blue
+    text: Blue
+  - id: scarlet
+    text: Scarlet
+  correctAnswerId: scarlet
+  scriptureReference: Numbers 4:7-8
+  translation: KJV
+  explanation: A blue cloth went beneath the vessels. The cloth spread over them
+    was scarlet.
+  review: 1
+  format: 0
+  wordOrder: []

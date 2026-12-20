@@ -138,9 +138,20 @@ namespace InvisibleWars
                 Finish(string.Empty);
         }
 
+        private bool ConvertDuplicate(Treasure item, out string reward)
+        {
+            reward = "";
+            if (!treasures.OwnsArtifact(item, gear.Storage)) return false;
+            int silver = CampaignLoot.SellPrice(item);
+            campaignLoot.ChangeSilver(silver);
+            reward = $"+{silver} silver";
+            return true;
+        }
+
         private void ShowItemReward(Treasure item, string source, Action<string> next = null)
         {
             next ??= ResumeBoard;
+            if (ConvertDuplicate(item, out var reward)) { next($"{source} {reward}"); return; }
             LogGenesis("item-offered", $"{item} | {run.Position}");
             acknowledgeReward = () => OfferLoot(item, source, next, announced: true);
             ShowReward("Item found", TreasureInventory.Name(item) + "\n" + source, false);
@@ -238,6 +249,10 @@ namespace InvisibleWars
                 "Game concept and design\n<b>Peter Gamble</b>\n\n\n" +
                 "Creative Ideas\n<b>Sarah Gamble</b>\n<b>Drew Bowels</b>\n\n\n" +
                 "Development assistance\nCodex\n\n\n" +
+                "<size=34><b>Voice Production</b></size>\n\n" +
+                "<b>AI-Generated Voice Performances</b>\n" +
+                "Character dialogue and narration generated using ElevenLabs.\n" +
+                "www.elevenlabs.io\n\n\n" +
                 "<size=34><b>Music</b></size>\n\n" +
                 "Genesis\n<b>Power in the Blood</b>\nMusic by Lewis E. Jones\n\n" +
                 "Noah\n<b>Eternal Father, Strong to Save</b>\nMusic by John Bacchus Dykes\n\n" +

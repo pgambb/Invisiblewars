@@ -13,21 +13,22 @@ MonoBehaviour:
   m_Name: kjv-backfill-song-of-solomon-2-15-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-song-of-solomon-2-15-choice
-  prompt: "Which little animals are said to spoil the vines?"
-  difficulty: 2
+  prompt: What little animals spoil the vines in the Song of Solomon?
+  difficulty: 1
   choices:
-  - id: "d"
-    text: "Jackals"
-  - id: "a"
-    text: "Foxes"
-  - id: "b"
-    text: "Hares"
-  - id: "c"
-    text: "Mice"
-  correctAnswerId: "a"
-  scriptureReference: "Song of Solomon 2:15"
+  - id: d
+    text: Jackals
+  - id: a
+    text: Foxes
+  - id: b
+    text: Hares
+  - id: c
+    text: Mice
+  correctAnswerId: a
+  scriptureReference: Song of Solomon 2:15
   translation: KJV
-  explanation: "Take us the foxes, the little foxes, that spoil the vines: for our vines have tender grapes."
+  explanation: 'Take us the foxes, the little foxes, that spoil the vines: for our
+    vines have tender grapes.'
   review: 1
   format: 0
   wordOrder: []

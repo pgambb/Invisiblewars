@@ -13,20 +13,24 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-14-2-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-14-2-choice
-  prompt: "Which place was on the opposite side of Israel's appointed camp by the sea?"
+  prompt: Opposite which place did God tell Israel to camp by the sea after leaving
+    Egypt?
   difficulty: 3
   choices:
-  - id: "a"
-    text: "Baal-zephon"
-  - id: "b"
-    text: "Massah"
-  - id: "c"
-    text: "Bethlehem"
-  - id: "d"
-    text: "Beerlahairoi"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 14:2"
+  - id: a
+    text: Baal-zephon
+  - id: b
+    text: Massah
+  - id: c
+    text: Bethlehem
+  - id: d
+    text: Beerlahairoi
+  correctAnswerId: a
+  scriptureReference: Exodus 14:1-2
   translation: KJV
-  explanation: "Baal-zephon. Speak unto the children of Israel, that they turn and encamp before Pi-hahiroth, between Migdol and the sea, over against Baal-zephon: before it shall ye encamp by the sea."
+  explanation: 'Baal-zephon. Speak unto the children of Israel, that they turn and
+    encamp before Pi-hahiroth, between Migdol and the sea, over against Baal-zephon:
+    before it shall ye encamp by the sea.'
   review: 1
   format: 0
+  wordOrder: []

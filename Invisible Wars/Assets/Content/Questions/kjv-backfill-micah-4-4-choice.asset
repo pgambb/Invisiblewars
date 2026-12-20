@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-micah-4-4-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-micah-4-4-choice
-  prompt: "Alongside his vine, under which tree does Micah picture each man sitting without fear?"
+  prompt: According to Micah, under what tree will each man sit alongside his vine?
   difficulty: 1
   choices:
-  - id: "c"
-    text: "His almond tree"
-  - id: "b"
-    text: "His olive tree"
-  - id: "a"
-    text: "His fig tree"
-  - id: "d"
-    text: "His cedar tree"
-  correctAnswerId: "a"
-  scriptureReference: "Micah 4:4"
+  - id: c
+    text: His almond tree
+  - id: b
+    text: His olive tree
+  - id: a
+    text: His fig tree
+  - id: d
+    text: His cedar tree
+  correctAnswerId: a
+  scriptureReference: Micah 4:4
   translation: KJV
-  explanation: "But they shall sit every man under his vine and under his fig tree; and none shall make them afraid: for the mouth of the LORD of hosts hath spoken it."
+  explanation: 'But they shall sit every man under his vine and under his fig tree;
+    and none shall make them afraid: for the mouth of the LORD of hosts hath spoken
+    it.'
   review: 1
   format: 0
   wordOrder: []

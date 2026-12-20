@@ -13,20 +13,22 @@ MonoBehaviour:
   m_Name: exodus-set1-judges-3-31-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-judges-3-31-choice
-  prompt: "What implement did Shamgar use against the Philistines?"
-  difficulty: 3
+  prompt: What did Shamgar use to slay six hundred Philistines?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "An ox goad"
-  - id: "b"
-    text: "A tent peg"
-  - id: "c"
-    text: "A millstone"
-  - id: "d"
-    text: "A ploughshare"
-  correctAnswerId: "a"
-  scriptureReference: "Judges 3:31"
+  - id: a
+    text: An ox goad
+  - id: b
+    text: A tent peg
+  - id: c
+    text: A millstone
+  - id: d
+    text: A ploughshare
+  correctAnswerId: a
+  scriptureReference: Judges 3:31
   translation: KJV
-  explanation: "An ox goad. And after him was Shamgar the son of Anath, which slew of the Philistines six hundred men with an ox goad: and he also delivered Israel."
+  explanation: 'An ox goad. And after him was Shamgar the son of Anath, which slew
+    of the Philistines six hundred men with an ox goad: and he also delivered Israel.'
   review: 1
   format: 0
+  wordOrder: []

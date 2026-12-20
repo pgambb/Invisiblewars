@@ -13,23 +13,24 @@ MonoBehaviour:
   m_Name: kjv-backfill-2-corinthians-12-9-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-2-corinthians-12-9-verse
-  prompt: "My [1] is sufficient for thee: for my strength is made perfect in [2]."
-  difficulty: 3
+  prompt: 'My [1] is sufficient for thee: for my strength is made perfect in [2].'
+  difficulty: 1
   choices:
-  - id: "d2"
-    text: "sorrow"
-  - id: "d1"
-    text: "power"
-  - id: "w1"
-    text: "grace"
-  - id: "w2"
-    text: "weakness"
-  correctAnswerId: ""
-  scriptureReference: "2 Corinthians 12:9"
+  - id: d2
+    text: sorrow
+  - id: d1
+    text: power
+  - id: w1
+    text: grace
+  - id: w2
+    text: weakness
+  correctAnswerId: 
+  scriptureReference: 2 Corinthians 12:9
   translation: KJV
-  explanation: "My grace is sufficient for thee: for my strength is made perfect in weakness."
+  explanation: 'My grace is sufficient for thee: for my strength is made perfect
+    in weakness.'
   review: 1
   format: 2
   wordOrder:
-  - "w1"
-  - "w2"
+  - w1
+  - w2

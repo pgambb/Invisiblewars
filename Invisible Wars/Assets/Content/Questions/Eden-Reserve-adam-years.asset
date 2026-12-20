@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-Reserve-adam-years
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: 'eden.reserve.adam-years'
+  prompt: 'How long did Adam live in total?'
+  difficulty: 2
+  choices:
+  - id: '905-years'
+    text: '905 years'
+  - id: '969-years'
+    text: '969 years'
+  - id: '930-years'
+    text: '930 years'
+  - id: '912-years'
+    text: '912 years'
+  correctAnswerId: '930-years'
+  scriptureReference: 'Genesis 5:5'
+  translation: KJV
+  explanation: 'The genealogy gives Adam a lifespan of 930 years.'
+  review: 1

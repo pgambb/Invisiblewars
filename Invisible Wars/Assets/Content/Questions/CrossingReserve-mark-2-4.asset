@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: CrossingReserve-mark-2-4
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-mark-2-4
-  prompt: 'How did the men lower their friend to Jesus?'
+  prompt: How did the men lower the man sick of the palsy to Jesus?
   difficulty: 0
   choices:
   - id: answer0
-    text: 'Through the roof'
+    text: Through the roof
   - id: answer1
-    text: 'Through a window'
+    text: Through a window
   - id: answer2
-    text: 'From a tree'
+    text: From a tree
   - id: answer3
-    text: 'From a boat'
+    text: From a boat
   correctAnswerId: answer0
-  scriptureReference: 'Mark 2:4'
+  scriptureReference: Mark 2:3-4
   translation: KJV
-  explanation: 'Through the roof is the answer given in Mark 2:4.'
+  explanation: The men uncovered the roof and let down the bed on which the sick
+    man lay.
   review: 1
+  format: 0
+  wordOrder: []

@@ -11,7 +11,7 @@ namespace InvisibleWars
         private GameObject merchantPanel;
         private Button merchantDoor;
         private Button merchantBack;
-        private TMP_Text merchantBalance;
+        private TMP_Text merchantBalance, merchantTitle;
         private TMP_Text merchantMessage;
         private TMP_Text merchantDetailName, merchantDetailEffect, merchantTradeLabel;
         private Button merchantTrade;
@@ -19,7 +19,92 @@ namespace InvisibleWars
         private bool merchantBuying;
         private readonly Button[] merchantBuyButtons = new Button[8];
         private readonly Button[] merchantSellButtons = new Button[12];
-        private List<Treasure> merchantStock;
+        private List<Treasure> merchantStock, sanctuaryStock, waystationStock;
+        private readonly List<Treasure> merchantRows = new();
+        private GameObject sanctuary;
+        private TMP_Text sanctuaryTitle;
+        private Button sanctuaryShop, sanctuaryRepair;
+        private bool visitingSanctuary;
+        private int restockAt, repairSlot;
+        private readonly List<int> repairChoices = new List<int>();
+
+        private void CreateSanctuary(Transform screen)
+        {
+            var overlay = AddPanel("Sanctuary", screen, Vector2.zero, Vector2.one);
+            sanctuary = overlay.gameObject;
+            overlay.GetComponent<Image>().color = new Color(0,0,0,.45f);
+            var panel = AddPanel("Inn services", overlay, new Vector2(.26f,.23f), new Vector2(.74f,.77f));
+            RpgUi.Frame(panel,RpgUi.Gold);
+            sanctuaryTitle = MerchantText("Services",panel,new Vector2(.06f,.78f),new Vector2(.94f,.98f),"",24,RpgUi.Gold);
+            AddButton("Rest", panel,.06f,.48f,()=> LeaveSanctuary(true),.61f,.76f);
+            sanctuaryShop = AddButton("Merchant",panel,.52f,.94f,OpenMerchant,.61f,.76f);
+            AddButton("Gear vault",panel,.06f,.48f,OpenGearVault,.41f,.56f);
+            AddButton("Next armor",panel,.52f,.94f,()=> { repairSlot++; RefreshSanctuary(); },.41f,.56f);
+            sanctuaryRepair = AddButton("Repair",panel,.06f,.94f,RepairSelected,.22f,.37f);
+            AddButton("Leave",panel,.30f,.70f,()=> LeaveSanctuary(false),.035f,.18f);
+            sanctuary.SetActive(false);
+        }
+
+        private void PromptEdenInn()
+        {
+            boardPanel.SetActive(false);
+            visitingSanctuary = true;
+            repairSlot = 0;
+            RefreshSanctuary();
+        }
+
+        private void LeaveSanctuary(bool rest)
+        {
+            if (MenuIsOpen || !sanctuary.activeSelf) return;
+            visitingSanctuary = false;
+            sanctuary.SetActive(false);
+            if (!rest) PassEdenStop("Left the sanctuary.");
+            else if (BoardRun.UsesExploration(chapter)) OfferSanctuaryRest();
+            else StartInnStay();
+        }
+
+        private GearPiece RepairTarget(int index) => index == -2 ? gear.Worn(false) :
+            index == -1 ? gear.Storage.parcel : gear.Storage.vault[index];
+
+        private void RefreshSanctuary()
+        {
+            bool opening = !sanctuary.activeSelf;
+            sanctuary.SetActive(true);
+            sanctuaryTitle.text = $"Sanctuary  |  {campaignLoot.Silver} silver\n" +
+                (run.InnWaitMinutes > 0 ? InnWaitMessage : "Rest costs 4 silver. Shopping takes no time.");
+            repairChoices.Clear();
+            repairChoices.Add(-2);
+            if (gear.Storage.carrying && !gear.Storage.parcel.weapon) repairChoices.Add(-1);
+            if (VaultRented)
+                for (int i=0; i<(gear.Storage.vault?.Length ?? 0); i++)
+                    if (!gear.Storage.vault[i].weapon) repairChoices.Add(i);
+            repairSlot %= repairChoices.Count;
+            int slot = repairChoices[repairSlot];
+            var piece = RepairTarget(slot);
+            string where = slot == -2 ? "Worn" : slot == -1 ? "Carried" : $"Vault {slot+1}";
+            sanctuaryRepair.GetComponentInChildren<TMP_Text>().text =
+                $"{where} {piece.Label(occupation)} {piece.HP}/{piece.MaxHP}  |  Repair 2 HP for 1 silver";
+            sanctuaryRepair.interactable = piece.wear > 0 && campaignLoot.Silver >= 1;
+            if (opening) EventSystem.current?.SetSelectedGameObject(sanctuaryShop.gameObject);
+        }
+
+        private void RepairSelected()
+        {
+            if (MenuIsOpen || !sanctuary.activeSelf) return;
+            int slot = repairChoices[repairSlot];
+            var piece = RepairTarget(slot);
+            if (piece.wear <= 0 || !campaignLoot.TrySpendSilver(1)) return;
+            piece.wear = Mathf.Max(0,piece.wear-2);
+            var storage = gear.Storage;
+            if (slot == -2) gear = gear.Equip(piece);
+            else
+            {
+                if (slot == -1) storage.parcel = piece;
+                else { storage.vault = (GearPiece[])storage.vault.Clone(); storage.vault[slot] = piece; }
+                gear = gear.WithStorage(storage);
+            }
+            RefreshSanctuary();
+        }
         private readonly List<Treasure> merchantHeld = new List<Treasure>();
 
         private const int VaultRent = 2;
@@ -80,6 +165,7 @@ namespace InvisibleWars
             vaultDeposit = AddButton("Deposit parcel", panel, .30f,.69f, UseVault, .07f,.19f);
             vaultBack = AddButton("Back",panel,.70f,.95f, () => {
                 gearVault.SetActive(false);
+                if (visitingSanctuary) { RefreshSanctuary(); return; }
                 innPanel.SetActive(true);
                 EventSystem.current?.SetSelectedGameObject(vaultDoor.gameObject);
             }, .07f,.19f);
@@ -88,7 +174,8 @@ namespace InvisibleWars
 
         private void OpenGearVault()
         {
-            if (MenuIsOpen || healingScroll || !innPanel.activeSelf) return;
+            if (MenuIsOpen || healingScroll || !(visitingSanctuary ? sanctuary : innPanel).activeSelf) return;
+            sanctuary.SetActive(false);
             innPanel.SetActive(false);
             gearVault.SetActive(true);
             PlaceCombatFrame(vaultWindow, LayoutPart.Pouch);
@@ -149,7 +236,7 @@ namespace InvisibleWars
                 {
                     var item = pouchVaultTab ? vaultPouch[index] : storage.supplies[index-count].item;
                     int qty = pouchVaultTab ? treasures.Count(item) : storage.supplies[index-count].count;
-                    label = $"{TreasureInventory.Name(item)}  x{qty}";
+                    label = $"{TreasureInventory.Name(item)}  {TreasureInventory.Quantity(item,qty)}";
                     if (selected)
                     {
                         vaultDetail.text = $"{label}\n{(TreasureInventory.IsTreasure(item) ? "Treasure" : "Item")}  |  {PouchContext(item)}\n\n{TreasureInventory.Description(item)}\n\nFaith cost: {PouchCost(item)}";
@@ -207,6 +294,7 @@ namespace InvisibleWars
             {
                 if (secondary || index >= vaultPouch.Count || storage.Count >= GearStorage.Capacity) return;
                 var item = vaultPouch[index];
+                if (TreasureInventory.IsTreasure(item) && supplies.Exists(x=>x.item==item)) return;
                 int count = treasures.RemoveStack(item);
                 if (count == 0) return;
                 supplies.Add(new StoredSupply { item = item, count = count });
@@ -225,7 +313,7 @@ namespace InvisibleWars
                 {
                     if (entry.item == Treasure.Fieldstone) return;
                     campaignLoot.ChangeSilver(CampaignLoot.SellPrice(entry.item));
-                    if (--entry.count == 0) supplies.RemoveAt(slot); else supplies[slot] = entry;
+                    if (TreasureInventory.IsTreasure(entry.item) || --entry.count == 0) supplies.RemoveAt(slot); else supplies[slot] = entry;
                 }
                 else
                 {
@@ -298,7 +386,7 @@ namespace InvisibleWars
             var panel = AddPanel("Merchant Counter", overlay, new Vector2(0.14f, 0.12f), new Vector2(0.86f, 0.88f));
             RpgUi.Frame(panel, RpgUi.Gold);
 
-            MerchantText("Shop Title", panel, new Vector2(0.05f, 0.87f), new Vector2(0.33f, 0.98f), "Waystation Merchant", 32, RpgUi.Gold);
+            merchantTitle = MerchantText("Shop Title", panel, new Vector2(0.05f, 0.87f), new Vector2(0.33f, 0.98f), "Waystation Merchant", 32, RpgUi.Gold);
             AddButton("Repair 2 HP (1 silver)",panel,.34f,.64f, () =>
             {
                 if (MenuIsOpen || !merchantPanel.activeSelf || gear.Storage.armorWear == 0 || !campaignLoot.TrySpendSilver(1)) return;
@@ -318,8 +406,9 @@ namespace InvisibleWars
             for (int i = 0; i < merchantSellButtons.Length; i++)
             {
                 int slot = i;
-                float top = 0.81f - i * 0.062f;
-                merchantSellButtons[i] = AddButton("Sell item", panel, 0.61f, 0.96f, () => InspectMerchantItem(slot, false), top - 0.054f, top);
+                float step = .50f / Mathf.Clamp(merchantHeld.Count,8,merchantSellButtons.Length);
+                float top = 0.81f - i * step;
+                merchantSellButtons[i] = AddButton("Sell item", panel, 0.61f, 0.96f, () => InspectMerchantItem(slot, false), top - step + .005f, top);
             }
             var details = AddPanel("Merchant Item Details", panel, new Vector2(.05f, .133f), new Vector2(.96f, .30f));
             details.GetComponent<Image>().color = RpgUi.Deep;
@@ -350,10 +439,25 @@ namespace InvisibleWars
 
         private void OpenMerchant()
         {
-            if (MenuIsOpen || !HasWaystationMerchant || !innPanel.activeSelf)
-                return;
-
-            merchantStock ??= CampaignLoot.MerchantStock(encounterSeed ^ 17341);
+            if (MenuIsOpen) return;
+            if (visitingSanctuary)
+            {
+                if (!sanctuary.activeSelf) return;
+                sanctuary.SetActive(false);
+                if (sanctuaryStock == null || run.EdenMinutes >= restockAt)
+                {
+                    restockAt = run.EdenMinutes + 1440;
+                    sanctuaryStock = CampaignLoot.SanctuaryStock(encounterSeed ^ restockAt);
+                }
+                merchantStock = sanctuaryStock;
+            }
+            else
+            {
+                if (!HasWaystationMerchant || !innPanel.activeSelf) return;
+                merchantStock = waystationStock ??= CampaignLoot.MerchantStock(encounterSeed ^ 17341);
+            }
+            merchantTitle.text = visitingSanctuary ? "Inn Merchant" : "Waystation Merchant";
+            merchantBack.GetComponentInChildren<TMP_Text>().text = visitingSanctuary ? "Back to inn" : "Back to Waystation";
             innPanel.SetActive(false);
             merchantPanel.SetActive(true);
             merchantSelection = null;
@@ -365,13 +469,14 @@ namespace InvisibleWars
             if (!merchantPanel.activeSelf)
                 return;
             merchantPanel.SetActive(false);
+            if (visitingSanctuary) { RefreshSanctuary(); return; }
             innPanel.SetActive(true);
             EventSystem.current?.SetSelectedGameObject(merchantDoor.gameObject);
         }
 
         private void InspectMerchantItem(int slot, bool buying)
         {
-            var items = buying ? merchantStock : merchantHeld;
+            var items = buying ? merchantRows : merchantHeld;
             if (MenuIsOpen || !merchantPanel.activeSelf || slot < 0 || slot >= items.Count)
                 return;
             merchantBuying = buying;
@@ -391,7 +496,7 @@ namespace InvisibleWars
             }
 
             int slot = merchantStock.IndexOf(item);
-            if (slot < 0)
+            if (slot < 0 || treasures.OwnsArtifact(item,gear.Storage))
                 return;
             if (!campaignLoot.TryBuy(item, treasures))
             {
@@ -399,33 +504,37 @@ namespace InvisibleWars
                     ? "You need more silver." : "There is no room for this item. Sell one first.");
                 return;
             }
-            if (item is not (Treasure.RepairKit or Treasure.Remedy or Treasure.PilgrimsSalve)) merchantStock.RemoveAt(slot);
+            if (visitingSanctuary || item is not (Treasure.RepairKit or Treasure.Remedy or Treasure.PilgrimsSalve)) merchantStock.RemoveAt(slot);
             RefreshMerchant($"Bought {TreasureInventory.Name(item)}.");
         }
 
         private void RefreshMerchant(string feedback, bool selectFirst = false)
         {
+            merchantRows.Clear();
+            foreach (var item in merchantStock)
+                if (!treasures.OwnsArtifact(item,gear.Storage) && !merchantRows.Contains(item))
+                    merchantRows.Add(item);
             merchantBalance.text = $"{campaignLoot.Silver} silver\nItems {treasures.ItemCount}/{treasures.ItemCapacity} · Treasures {treasures.TreasureCount}/{treasures.TreasureCapacity}";
-            merchantMessage.text = merchantStock.Count == 0 ? feedback + " The shelves are empty." : feedback;
+            merchantMessage.text = merchantRows.Count == 0 ? feedback + " The shelves are empty." : feedback;
             merchantHeld.Clear();
             foreach (var item in TreasureInventory.Pool)
                 if (item != Treasure.Fieldstone && treasures.Count(item) > 0)
                     merchantHeld.Add(item);
 
             if (merchantSelection is not Treasure selectedItem ||
-                !(merchantBuying ? merchantStock : merchantHeld).Contains(selectedItem))
+                !(merchantBuying ? merchantRows : merchantHeld).Contains(selectedItem))
             {
                 merchantSelection = null;
                 if (selectFirst)
                 {
-                    merchantBuying = merchantStock.Count > 0;
-                    var items = merchantBuying ? merchantStock : merchantHeld;
+                    merchantBuying = merchantRows.Count > 0;
+                    var items = merchantBuying ? merchantRows : merchantHeld;
                     if (items.Count > 0)
                         merchantSelection = items[0];
                 }
             }
             UpdateMerchantDetails();
-            UpdateMerchantRows(merchantBuyButtons, merchantStock, buying: true);
+            UpdateMerchantRows(merchantBuyButtons, merchantRows, buying: true);
             UpdateMerchantRows(merchantSellButtons, merchantHeld, buying: false);
             var selected = EventSystem.current?.currentSelectedGameObject;
             if (selected == null || !selected.activeInHierarchy || !selected.transform.IsChildOf(merchantPanel.transform))
@@ -441,7 +550,7 @@ namespace InvisibleWars
             merchantTrade.gameObject.SetActive(merchantSelection.HasValue);
             if (merchantSelection is not Treasure item)
             {
-                merchantDetailName.text = merchantStock.Count + merchantHeld.Count == 0
+                merchantDetailName.text = merchantRows.Count + merchantHeld.Count == 0
                     ? "No items to inspect" : "Select an item to inspect it";
                 merchantDetailEffect.text = "";
                 return;
@@ -462,11 +571,19 @@ namespace InvisibleWars
                 if (!button.gameObject.activeSelf)
                     continue;
                 var item = items[i];
+                if (!buying)
+                {
+                    float step = .50f / Mathf.Clamp(items.Count,8,buttons.Length);
+                    float top = .81f - i*step;
+                    RpgUi.Place((RectTransform)button.transform,.61f,top-step+.005f,.96f,top);
+                }
                 var label = button.GetComponentInChildren<TMP_Text>();
                 label.fontSizeMax = 17f;
+                int copies = buying ? merchantStock.FindAll(copy=>copy==item).Count : 0;
+                string remaining = copies > 1 ? $" x{copies}" : "";
                 string row = buying
-                    ? $"{TreasureInventory.Name(item)} | {CampaignLoot.BuyPrice(item)} silver"
-                    : $"{TreasureInventory.Name(item)} x{treasures.Count(item)} | +{CampaignLoot.SellPrice(item)} silver";
+                    ? $"{TreasureInventory.Name(item)}{remaining} | {CampaignLoot.BuyPrice(item)} silver"
+                    : $"{TreasureInventory.Name(item)} {TreasureInventory.Quantity(item,treasures.Count(item))} | +{CampaignLoot.SellPrice(item)} silver";
                 label.text = merchantBuying == buying && merchantSelection == item ? $"> {row}" : row;
             }
         }

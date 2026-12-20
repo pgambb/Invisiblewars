@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-3-2-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-3-2-binary
-  prompt: "The bush Moses saw was consumed as soon as it caught fire."
+  prompt: The bush Moses saw was consumed as soon as it caught fire.
   difficulty: 0
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Exodus 3:2"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Exodus 3:2
   translation: KJV
-  explanation: "And the angel of the LORD appeared unto him in a flame of fire out of the midst of a bush: and he looked, and, behold, the bush burned with fire, and the bush was not consumed."
+  explanation: The bush burned with fire, yet it was not consumed.
   review: 1
   format: 1
+  wordOrder: []

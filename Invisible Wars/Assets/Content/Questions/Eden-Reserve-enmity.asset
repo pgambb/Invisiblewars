@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-Reserve-enmity
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.reserve.enmity
+  prompt: Besides the serpent and the woman, between whom did God put enmity?
+  difficulty: 2
+  choices:
+  - id: the-cherubim-and-the-serpent
+    text: The cherubim and their children
+  - id: adam-and-the-beasts
+    text: Adam and the beasts
+  - id: their-respective-offspring
+    text: The serpent's seed and the woman's seed
+  - id: the-two-brothers-cain-and-abel
+    text: Cain and Abel
+  correctAnswerId: their-respective-offspring
+  scriptureReference: Genesis 3:15
+  translation: KJV
+  explanation: God put enmity between the serpent's seed and the woman's seed.
+  review: 1
+  format: 0
+  wordOrder: []

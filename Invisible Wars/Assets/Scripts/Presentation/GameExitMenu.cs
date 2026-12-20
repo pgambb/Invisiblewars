@@ -45,7 +45,7 @@ namespace InvisibleWars
             menuOptions = panel.gameObject;
             var title = AddText("Exit Title", panel, new Vector2(0.07f, 0.84f), new Vector2(0.93f, 0.97f));
             title.text = "Game menu";
-            if (GenesisPlaytest)
+            if (!constructFighting)
             {
                 title.gameObject.SetActive(false);
                 var logging = AddButton("Combat log", panel, .12f, .88f, () => {}, .85f, .97f);
@@ -114,6 +114,10 @@ namespace InvisibleWars
                     BackAdvancement();
                 else if (merchantPanel != null && merchantPanel.activeSelf)
                     CloseMerchant();
+                else if (gearVault && gearVault.activeSelf)
+                    vaultBack.onClick.Invoke();
+                else if (sanctuary && sanctuary.activeSelf)
+                    LeaveSanctuary(false);
                 else if (fieldActionPanel != null && fieldActionPanel.activeSelf)
                     CloseFieldActions();
                 else if (CloseCommandDrawer()) return;

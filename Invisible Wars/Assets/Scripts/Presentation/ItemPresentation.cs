@@ -61,9 +61,9 @@ namespace InvisibleWars
         }
 
         private void RollItemDice(Treasure item, int sides, int count, Action<int> apply) =>
-            StartCoroutine(ShowItemDice(TreasureInventory.Name(item), sides, count, apply));
+            StartCoroutine(ShowItemDice(TreasureInventory.Name(item), sides, count, apply, item));
 
-        private IEnumerator ShowItemDice(string title, int sides, int count, Action<int> apply)
+        private IEnumerator ShowItemDice(string title, int sides, int count, Action<int> apply, Treasure? item = null)
         {
             if (count == 0)
             {
@@ -138,6 +138,8 @@ namespace InvisibleWars
                 values[i] = die.Value.text = die.Result.ToString();
             }
             itemRollResult.text = count == 1 ? $"Rolled {total}" : $"{string.Join(" + ", values)} = {total}";
+            if (item is Treasure.HearthCake or Treasure.ElijahWater)
+                itemRollResult.text += $"  |  {TreasureInventory.ProvisionPercent(total)}% of max {(item == Treasure.HearthCake ? "HP" : "Faith")}";
             prototypeAudio.PlayDiceSettle();
             for (float elapsed = 0f; elapsed < .8f; elapsed += MenuIsOpen ? 0f : Time.unscaledDeltaTime)
                 yield return null;

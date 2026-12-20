@@ -8,13 +8,14 @@ namespace InvisibleWars
         private RawImage defenseProp, whipLine;
         private readonly RawImage[] stoneChips = new RawImage[4];
         private bool defensePoseActive, coverBraced;
-        private bool overheadDefense;
+        private bool overheadDefense, basicGuardPose;
         private RawImage overheadProp;
         private Texture2D[] overheadKnight, overheadBearer;
         private int bearerLayer;
         private Vector2 bearerSpriteHome;
         private bool raisedImprovedSlab;
-        private bool UsesCoverProp => heroOccupation is HeroOccupation.Minister or HeroOccupation.Archaeologist or HeroOccupation.ProdigalSon;
+        private bool UsesCoverProp => heroOccupation is HeroOccupation.Minister or HeroOccupation.Archaeologist ||
+            heroOccupation == HeroOccupation.ProdigalSon && !basicGuardPose;
         private const float BearerAdvance = .145f;
         private static readonly Vector2 LightShieldAnchor = new Vector2(.329f,.505f);
         private static readonly Vector2 LightShieldSize = new Vector2(.25f,.38f);
@@ -76,6 +77,14 @@ namespace InvisibleWars
             float pose = lift*hold;
             float size = hero.rectTransform.rect.height;
 
+            if (basicGuardPose && heroOccupation is (HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon))
+            {
+                // Reuse the guard art without dodge travel or summoning an unpaid guardian.
+                hero.texture = FrameAt(heroShield, .24f);
+                hero.rectTransform.anchoredPosition = defenderHome;
+                coverBraced = false;
+                return;
+            }
             if (overheadDefense && heroOccupation != HeroOccupation.BibleScholar)
             {
                 bool hill = heroOccupation == HeroOccupation.Archaeologist;
@@ -251,7 +260,7 @@ namespace InvisibleWars
                 ally.rectTransform.anchoredPosition = bearerSpriteHome;
             }
             hero.enabled = true;
-            overheadDefense = defensePoseActive = coverBraced = false;
+            overheadDefense = basicGuardPose = defensePoseActive = coverBraced = false;
             hero.rectTransform.anchoredPosition = defenderHome;
             hero.rectTransform.localScale = defenderScale;
             ((RectTransform)ally.rectTransform.parent).anchoredPosition = bearerHome;

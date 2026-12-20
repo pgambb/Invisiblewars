@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-who-leave
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.who-leave'
-  prompt: 'Who told Noah it was time to leave the ark?'
-  difficulty: 2
+  id: noah.who-leave
+  prompt: Who told Noah it was time to leave the ark?
+  difficulty: 0
   choices:
   - id: correct
-    text: 'God'
+    text: God
   - id: distractor-1
-    text: 'Japheth'
+    text: Japheth
   - id: distractor-2
-    text: 'An unnamed messenger'
+    text: An unnamed messenger
   - id: distractor-3
-    text: 'Noah''s wife'
+    text: Noah's wife
   correctAnswerId: correct
-  scriptureReference: 'Genesis 8:15-19'
+  scriptureReference: Genesis 8:15-19
   translation: KJV
-  explanation: 'God gave the instruction for Noah, his family, and the creatures to come out.'
+  explanation: God gave the instruction for Noah, his family, and the creatures to
+    come out.
   review: 1
+  format: 0
+  wordOrder: []

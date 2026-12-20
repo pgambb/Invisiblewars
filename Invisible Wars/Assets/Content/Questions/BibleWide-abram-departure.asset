@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-abram-departure
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'genesis.12.4.5.abram-departure'
-  prompt: 'How old was Abram when he departed from Haran?'
-  difficulty: 1
+  id: genesis.12.4.5.abram-departure
+  prompt: How old was Abram when he departed from Haran?
+  difficulty: 2
   choices:
-  - id: '75-years'
-    text: '75 years'
-  - id: '65-years'
-    text: '65 years'
-  - id: '90-years'
-    text: '90 years'
-  - id: '100-years'
-    text: '100 years'
-  correctAnswerId: '75-years'
-  scriptureReference: 'Genesis 12:4-5'
+  - id: 75-years
+    text: 75 years
+  - id: 65-years
+    text: 65 years
+  - id: 90-years
+    text: 90 years
+  - id: 100-years
+    text: 100 years
+  correctAnswerId: 75-years
+  scriptureReference: Genesis 12:4-5
   translation: KJV
-  explanation: 'Genesis gives Abram''s age as 75 when he left Haran.'
+  explanation: Genesis gives Abram's age as 75 when he left Haran.
   review: 1
+  format: 0
+  wordOrder: []

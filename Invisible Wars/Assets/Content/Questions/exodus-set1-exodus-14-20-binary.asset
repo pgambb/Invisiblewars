@@ -13,16 +13,19 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-14-20-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-14-20-binary
-  prompt: "The two camps came close to one another during the night before the crossing."
-  difficulty: 3
+  prompt: The Egyptian and Israelite camps came close together during the night before
+    the Red Sea crossing.
+  difficulty: 2
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Exodus 14:20"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Exodus 14:19-20
   translation: KJV
-  explanation: "And it came between the camp of the Egyptians and the camp of Israel; and it was a cloud and darkness to them, but it gave light by night to these: so that the one came not near the other all the night."
+  explanation: The pillar came between the camps, and they did not come near one
+    another all night.
   review: 1
   format: 1
+  wordOrder: []

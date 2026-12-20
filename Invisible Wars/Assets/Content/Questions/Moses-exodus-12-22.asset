@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: Moses-exodus-12-22
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-12-22
-  prompt: 'What plant was used to apply blood to the doorway?'
-  difficulty: 3
+  prompt: What plant did the Israelites use to put the Passover blood on their doorways?
+  difficulty: 2
   choices:
   - id: answer0
-    text: 'Hyssop'
+    text: Hyssop
   - id: answer1
-    text: 'Cedar'
+    text: Cedar
   - id: answer2
-    text: 'Reed'
+    text: Reed
   - id: answer3
-    text: 'Myrtle'
+    text: Myrtle
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 12:22'
+  scriptureReference: Exodus 12:21-22
   translation: KJV
-  explanation: 'Hyssop is the answer given in Exodus 12:22.'
+  explanation: Israel was to dip a bunch of hyssop in the blood and strike the lintel
+    and doorposts.
   review: 1
+  format: 0
+  wordOrder: []

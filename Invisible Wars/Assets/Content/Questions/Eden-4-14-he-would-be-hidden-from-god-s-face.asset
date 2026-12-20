@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-4-14-he-would-be-hidden-from-god-s-face
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.4.14.he-would-be-hidden-from-god-s-face'
-  prompt: 'Besides losing his place on the land, what did Cain fear about his relation to God?'
-  difficulty: 3
+  id: eden.4.14.he-would-be-hidden-from-god-s-face
+  prompt: What did Cain say would happen to him when God drove him from the land?
+  difficulty: 2
   choices:
   - id: option-1
-    text: 'He would be hidden from God''s face'
+    text: He would be hidden from God's face
   - id: option-2
-    text: 'He would never hear his parents'' voices'
+    text: He would never hear his parents' voices
   - id: option-3
-    text: 'He would have to bring a flock'
+    text: He would have to bring a flock
   - id: option-4
-    text: 'He would have to guard Eden'
+    text: He would have to guard Eden
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 4:14'
+  scriptureReference: Genesis 4:14
   translation: KJV
-  explanation: 'He would be hidden from God''s face.'
+  explanation: Cain said he would be hidden from God's face.
   review: 1
+  format: 0
+  wordOrder: []

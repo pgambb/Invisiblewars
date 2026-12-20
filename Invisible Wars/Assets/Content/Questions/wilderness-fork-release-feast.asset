@@ -13,16 +13,18 @@ MonoBehaviour:
   m_Name: wilderness-fork-release-feast
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness-fork-release-feast
-  prompt: "Moses appointed the yearly Passover as the occasion for the public reading of the law in the year of release."
+  prompt: Moses told Israel to read the law publicly at Passover in the year of release.
   difficulty: 2
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Deuteronomy 31:10-11"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Deuteronomy 31:10-11
   translation: KJV
-  explanation: "Moses appointed the Feast of Tabernacles in the seventh year."
+  explanation: Moses appointed the feast of tabernacles in the year of release for
+    the public reading.
   review: 1
   format: 1
+  wordOrder: []

@@ -13,16 +13,18 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-12-39-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-12-39-binary
-  prompt: "The Israelites baked leavened cakes when they left Egypt in haste."
-  difficulty: 3
+  prompt: The Israelites baked leavened cakes when they left Egypt in haste.
+  difficulty: 1
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Exodus 12:39"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Exodus 12:39
   translation: KJV
-  explanation: "And they baked unleavened cakes of the dough which they brought forth out of Egypt, for it was not leavened; because they were thrust out of Egypt, and could not tarry, neither had they prepared for themselves any victual."
+  explanation: The Israelites baked unleavened cakes because they were driven out
+    in haste.
   review: 1
   format: 1
+  wordOrder: []

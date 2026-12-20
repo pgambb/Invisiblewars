@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: kjv-backfill-philippians-2-27-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-philippians-2-27-choice
-  prompt: "Besides Epaphroditus, who said God had shown him mercy by sparing him sorrow upon sorrow?"
-  difficulty: 3
+  prompt: Who wrote that God had spared him sorrow upon sorrow by showing mercy to
+    Epaphroditus?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Paul"
-  - id: "b"
-    text: "Peter"
-  - id: "c"
-    text: "James"
-  - id: "d"
-    text: "John"
-  correctAnswerId: "a"
-  scriptureReference: "Philippians 2:27"
+  - id: a
+    text: Paul
+  - id: b
+    text: Peter
+  - id: c
+    text: James
+  - id: d
+    text: John
+  correctAnswerId: a
+  scriptureReference: Philippians 2:25-27
   translation: KJV
-  explanation: "For indeed he was sick nigh unto death: but God had mercy on him; and not on him only, but on me also, lest I should have sorrow upon sorrow."
+  explanation: 'For indeed he was sick nigh unto death: but God had mercy on him;
+    and not on him only, but on me also, lest I should have sorrow upon sorrow.'
   review: 1
   format: 0
   wordOrder: []

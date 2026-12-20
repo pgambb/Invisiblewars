@@ -19,7 +19,7 @@ namespace InvisibleWars
         {
             var tier = activeQuestion.Difficulty;
             bool expanded = battle.ExpandsChoices && displayedChoiceCount == TriviaAttempt.ExpandedChoiceCount;
-            if (StoryEnemy) return storyPool.Draw(tier, QuestionFormat.MultipleChoice, expanded, activeQuestion);
+            if (StoryEnemy) return EnemyQuestions(tier).Draw(tier, QuestionFormat.MultipleChoice, expanded, activeQuestion);
             return questionDeck.Draw(tier, expanded, activeQuestion) ?? abrahamReviewDeck?.Draw(tier, expanded, activeQuestion)
                 ?? boardFallbackDeck.Draw(tier, expanded, activeQuestion) ?? archiveDeck.Draw(tier, expanded, activeQuestion);
         }
@@ -102,7 +102,7 @@ namespace InvisibleWars
             if (battle.TryReadyFear(run, Random.Range(0, 100), Random.Range(0, 100), HasTierAtLeast,
                 () => StoryEnemy ? storyPool.HasExpanded : questionDeck.HasExpandedQuestions || abrahamReviewDeck?.HasExpandedQuestions == true || boardFallbackDeck.HasExpandedQuestions || archiveDeck.HasExpandedQuestions, beforeCommit: battle.NeedsEarlyFear) ||
                 HasTierAtLeast(battle.FearCounterTier) && Random.Range(0, 100) < battle.EnemyChance(20) &&
-                (constructFighting || Enumerable.Range(0, 4).Any(i => (StoryEnemy ? storyPool.Count((QuestionDifficulty)i, QuestionFormat.TrueFalse) : binaryDeck.CountAt((QuestionDifficulty)i)) > 0)) && battle.TryReadyTwist(run))
+                (constructFighting || Enumerable.Range(0, 4).Any(i => (StoryEnemy ? EnemyQuestions((QuestionDifficulty)i).Count((QuestionDifficulty)i, QuestionFormat.TrueFalse) : binaryDeck.CountAt((QuestionDifficulty)i)) > 0)) && battle.TryReadyTwist(run))
             {
                 if (battle.ArmedSpecial != FearSpecial.None)
                     battleStage.ReadyFear(battle.ArmedSpecial, reduceStoryMotion);

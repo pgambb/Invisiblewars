@@ -13,19 +13,23 @@ MonoBehaviour:
   m_Name: Wilderness-Numbers-13-23
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.03
-  prompt: "How did the scouts carry the great cluster of grapes?"
-  difficulty: 0
+  prompt: How did the spies carry the cluster of grapes from Eshcol?
+  difficulty: 1
   choices:
   - id: option-0
-    text: "In a clay jar"
+    text: In a clay jar
   - id: option-1
-    text: "On a staff between two men"
+    text: On a staff between two men
   - id: option-2
-    text: "On a shield"
+    text: On a shield
   - id: option-3
-    text: "In a sling"
+    text: In a sling
   correctAnswerId: option-1
-  scriptureReference: "Numbers 13:23"
+  scriptureReference: Numbers 13:23
   translation: KJV
-  explanation: "And they came unto the brook of Eshcol, and cut down from thence a branch with one cluster of grapes, and they bare it between two upon a staff; and they brought of the pomegranates, and of the figs."
+  explanation: And they came unto the brook of Eshcol, and cut down from thence a
+    branch with one cluster of grapes, and they bare it between two upon a staff;
+    and they brought of the pomegranates, and of the figs.
   review: 1
+  format: 0
+  wordOrder: []

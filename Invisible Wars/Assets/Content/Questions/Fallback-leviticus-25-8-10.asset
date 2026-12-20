@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-leviticus-25-8-10
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.leviticus-25-8-10'
-  prompt: 'Which year was to be set apart as the jubile after seven sabbaths of years?'
+  id: fallback.leviticus-25-8-10
+  prompt: Which year did God tell Israel to set apart as the jubile?
   difficulty: 2
   choices:
-  - id: 'the-fiftieth'
-    text: 'The fiftieth'
-  - id: 'the-seventh'
-    text: 'The seventh'
-  - id: 'the-forty-ninth'
-    text: 'The forty-ninth'
-  - id: 'the-seventieth'
-    text: 'The seventieth'
-  correctAnswerId: 'the-fiftieth'
-  scriptureReference: 'Leviticus 25:8-10'
+  - id: the-fiftieth
+    text: The fiftieth
+  - id: the-seventh
+    text: The seventh
+  - id: the-forty-ninth
+    text: The forty-ninth
+  - id: the-seventieth
+    text: The seventieth
+  correctAnswerId: the-fiftieth
+  scriptureReference: Leviticus 25:8-10
   translation: KJV
-  explanation: 'After forty-nine years had been counted, Israel was to hallow the fiftieth.'
+  explanation: After forty-nine years had been counted, Israel was to hallow the
+    fiftieth.
   review: 1
+  format: 0
+  wordOrder: []

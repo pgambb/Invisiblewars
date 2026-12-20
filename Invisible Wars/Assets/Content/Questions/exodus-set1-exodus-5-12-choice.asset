@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-5-12-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-5-12-choice
-  prompt: "What did the people gather in place of the straw Pharaoh's officers withheld?"
-  difficulty: 3
+  prompt: What did the Israelites gather when Pharaoh stopped supplying straw for
+    bricks?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Stubble"
-  - id: "b"
-    text: "Flax"
-  - id: "c"
-    text: "Reeds"
-  - id: "d"
-    text: "Thorns"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 5:12"
+  - id: a
+    text: Stubble
+  - id: b
+    text: Flax
+  - id: c
+    text: Reeds
+  - id: d
+    text: Thorns
+  correctAnswerId: a
+  scriptureReference: Exodus 5:10-12
   translation: KJV
-  explanation: "Stubble. So the people were scattered abroad throughout all the land of Egypt to gather stubble instead of straw."
+  explanation: Stubble. So the people were scattered abroad throughout all the land
+    of Egypt to gather stubble instead of straw.
   review: 1
   format: 0
+  wordOrder: []

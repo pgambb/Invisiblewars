@@ -109,7 +109,7 @@ namespace InvisibleWars
             else
                 warriorHealth += increase;
             string skill = string.Empty;
-            if (level > previous && previous < 6)
+            if (level > previous)
             {
                 skillPulsePending |= previous < 2 && level >= 2;
                 giftPulsePending |= previous < 5 && level >= 5;
@@ -136,6 +136,8 @@ namespace InvisibleWars
                 HeroOccupation.ProdigalSon => "Steadfast unlocked.",
                 _ => "Resurrection unlocked."
             });
+            if (previous < 13 && level >= 13) skill += " Attack training now gives +2 Strike and +2 damage.";
+            else if (previous < 9 && level >= 9) skill += " Attack training now gives +1 Strike and +1 damage.";
             return $"\nLevel {level} · +{increase} max HP{skill}";
         }
 

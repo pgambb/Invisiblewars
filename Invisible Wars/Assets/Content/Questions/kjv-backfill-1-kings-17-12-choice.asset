@@ -13,21 +13,24 @@ MonoBehaviour:
   m_Name: kjv-backfill-1-kings-17-12-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-1-kings-17-12-choice
-  prompt: "What was the widow of Zarephath gathering when Elijah spoke with her?"
-  difficulty: 0
+  prompt: What was the widow of Zarephath gathering when Elijah met her?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Two sticks"
-  - id: "c"
-    text: "Olives"
-  - id: "d"
-    text: "Reeds"
-  - id: "b"
-    text: "Sheaves of wheat"
-  correctAnswerId: "a"
-  scriptureReference: "1 Kings 17:12"
+  - id: a
+    text: Two sticks
+  - id: c
+    text: Olives
+  - id: d
+    text: Reeds
+  - id: b
+    text: Sheaves of wheat
+  correctAnswerId: a
+  scriptureReference: 1 Kings 17:9-12
   translation: KJV
-  explanation: "And she said, As the LORD thy God liveth, I have not a cake, but an handful of meal in a barrel, and a little oil in a cruse: and, behold, I am gathering two sticks, that I may go in and dress it for me and my son, that we may eat it, and die."
+  explanation: 'And she said, As the LORD thy God liveth, I have not a cake, but
+    an handful of meal in a barrel, and a little oil in a cruse: and, behold, I am
+    gathering two sticks, that I may go in and dress it for me and my son, that we
+    may eat it, and die.'
   review: 1
   format: 0
   wordOrder: []

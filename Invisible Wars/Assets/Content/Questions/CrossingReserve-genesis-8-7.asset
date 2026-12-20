@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: CrossingReserve-genesis-8-7
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-genesis-8-7
-  prompt: 'Which bird did Noah send out before the dove?'
+  prompt: Which bird did Noah send out before the dove?
   difficulty: 0
   choices:
   - id: answer0
-    text: 'A raven'
+    text: A raven
   - id: answer1
-    text: 'A quail'
+    text: A quail
   - id: answer2
-    text: 'A sparrow'
+    text: A sparrow
   - id: answer3
-    text: 'A swallow'
+    text: A swallow
   correctAnswerId: answer0
-  scriptureReference: 'Genesis 8:7'
+  scriptureReference: Genesis 8:7-8
   translation: KJV
-  explanation: 'A raven is the answer given in Genesis 8:7.'
+  explanation: Noah sent out a raven before he sent out a dove.
   review: 1
+  format: 0
+  wordOrder: []

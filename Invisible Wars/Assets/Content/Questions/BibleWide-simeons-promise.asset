@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: BibleWide-simeons-promise
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'luke.2.25.32.simeons-promise'
-  prompt: 'Who had been promised he would see the Lord''s Christ before he died?'
-  difficulty: 3
+  id: luke.2.25.32.simeons-promise
+  prompt: Who had been promised he would see the Lord's Christ before he died?
+  difficulty: 1
   choices:
-  - id: 'simeon'
-    text: 'Simeon'
-  - id: 'zacharias'
-    text: 'Zacharias'
-  - id: 'joseph'
-    text: 'Joseph'
-  - id: 'nicodemus'
-    text: 'Nicodemus'
-  correctAnswerId: 'simeon'
-  scriptureReference: 'Luke 2:25-32'
+  - id: simeon
+    text: Simeon
+  - id: zacharias
+    text: Zacharias
+  - id: joseph
+    text: Joseph
+  - id: nicodemus
+    text: Nicodemus
+  correctAnswerId: simeon
+  scriptureReference: Luke 2:25-32
   translation: KJV
-  explanation: 'The Holy Spirit had revealed this to Simeon, who then saw Jesus at the temple.'
+  explanation: The Holy Spirit had revealed this to Simeon, who then saw Jesus at
+    the temple.
   review: 1
+  format: 0
+  wordOrder: []

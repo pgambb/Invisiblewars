@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: Wilderness-Exodus-16-31
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: wilderness.trail.23
-  prompt: "What did the taste of manna remind the Israelites of?"
+  prompt: According to Exodus 16, what did manna taste like?
   difficulty: 1
   choices:
   - id: option-0
-    text: "Roasted onions"
+    text: Roasted onions
   - id: option-1
-    text: "Unripe figs"
+    text: Unripe figs
   - id: option-2
-    text: "Olives in brine"
+    text: Olives in brine
   - id: option-3
-    text: "Wafers made with honey"
+    text: Wafers made with honey
   correctAnswerId: option-3
-  scriptureReference: "Exodus 16:31"
+  scriptureReference: Exodus 16:31
   translation: KJV
-  explanation: "And the house of Israel called the name thereof Manna: and it was like coriander seed, white; and the taste of it was like wafers made with honey."
+  explanation: 'And the house of Israel called the name thereof Manna: and it was
+    like coriander seed, white; and the taste of it was like wafers made with honey.'
   review: 1
+  format: 0
+  wordOrder: []

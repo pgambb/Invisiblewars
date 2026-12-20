@@ -133,6 +133,7 @@ namespace InvisibleWars
         private Texture2D heroIdle;
         private Texture2D enemyIdle;
         private bool enemyIsRanged;
+        internal bool EnemyUsesRangedWeapon => enemyIsRanged;
         private CampaignAttackContact attackContact, weaponTip, shieldFace;
         private static readonly AttackFrameTiming EquipmentSwing = new(430,0,65,80,100,95,90,72,105,85,100,85);
         private AttackFrameTiming? equippedStrike;
@@ -308,6 +309,7 @@ namespace InvisibleWars
         public void Show(BoardSpace space, HeroOccupation occupation, BasicEnemy? enemyType,
             BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string equipmentClip = null, bool groveSpirit = false, int crossingSpirit = -1)
         {
+            EndWarning();
             heroOccupation = occupation;
             opponent = enemyType;
             equippedStrike = chapter == BoardChapter.Noah ? enemyType switch
@@ -398,6 +400,7 @@ namespace InvisibleWars
             edenLiftFrames = attackClip == "EarthSentinelSwing" ? PrototypeArt.ReadFrames("EarthSentinelLift", 8) : null;
             string skyClip = chapter == BoardChapter.Moses ? "MosesArcherSkyAttack" : "BoardBowmanSkyAttack";
             skyBowFrames = enemyType == BasicEnemy.Bowman ? PrototypeArt.ReadFrames(skyClip, 6) : null;
+            LoadEnemyWarnings(attackClip,skyClip);
             skyBowGrip = skyBowFrames != null ? CampaignAttackContact.Find(skyClip) : null;
             activeChapter = chapter;
             attackContact = CampaignAttackContact.Find(attackClip);
@@ -683,6 +686,7 @@ namespace InvisibleWars
 
         public void ClearFear()
         {
+            EndWarning();
             CancelOverheadCue();
             if(guardStarted>=0 && captorGuard!=null){guardStarted=-1f;enemy.texture=enemyIdle;}
             enemyAura.gameObject.SetActive(false);
@@ -856,6 +860,7 @@ namespace InvisibleWars
             UpdateIdlePose();
             DrawDreadGuard();
             UpdateOverheadCue();
+            UpdateWarning(Time.unscaledDeltaTime);
             if (veilCurtain != null && veilCurtain.isActiveAndEnabled && !reducedElements && menuIsOpen?.Invoke() != true)
             {
                 veilTime += Time.unscaledDeltaTime;
@@ -1064,6 +1069,10 @@ namespace InvisibleWars
             bool allyResponds = false, bool reduced = false, int teamSize = 0, Treasure? improvisedItem = null,
             bool stance = false, bool stanceBlocked = false, bool scanDodge = false, bool improvedCover = false)
         {
+            // Carry the wind-up into playback. Do not lower a drawn bow or raised
+            // weapon and replay its anticipation before the actual contact frame.
+            Texture heldPose = !playerAttacks && warningActive ? warningFrames[warningLast] : null;
+            EndWarning();
             if (!playerAttacks && FearSpecials.IsOverhead(special)) sound.PlayOverhead(special);
             bool fieldBlock = !playerAttacks && technique is (CombatTechnique.Fieldcraft or CombatTechnique.ImprovedFieldcraft);
             bool bearerDeployed = !playerAttacks && heroOccupation == HeroOccupation.ProdigalSon && allyResponds;
@@ -1073,11 +1082,12 @@ namespace InvisibleWars
             {
                 raisedImprovedSlab = improvedCover || technique == CombatTechnique.ImprovedFieldcraft;
                 overheadDefense = FearSpecials.IsOverhead(special);
+                basicGuardPose = stance && !bearerDeployed;
                 BeginDefensePose();
                 var impact = onImpact;
                 onImpact = () =>
                 {
-                    if (caught) sound.PlayDefense(heroOccupation);
+                    if (caught) sound.PlayDefense(heroOccupation, basicGuardPose);
                     impact();
                 };
             }
@@ -1103,7 +1113,7 @@ namespace InvisibleWars
                 {
                     while(menuIsOpen?.Invoke()==true)yield return null;
                     float phase=t/duration;
-                    enemy.texture=enemySwing[Mathf.Min(11,Mathf.FloorToInt(phase*12))];
+                    enemy.texture=heldPose && phase<.23f ? heldPose : enemySwing[Mathf.Min(11,Mathf.FloorToInt(phase*12))];
                     float approach=phase<.27f ? Mathf.SmoothStep(0,1,phase/.27f)
                         : phase<.69f ? 1 : Mathf.SmoothStep(1,0,(phase-.69f)/.31f);
                     Vector2 offset=reduced?Vector2.zero:reach*approach;
@@ -1257,6 +1267,8 @@ namespace InvisibleWars
                     float lift = Mathf.Min(elapsed/.28f,(FireRainSeconds-elapsed)/.30f);
                     attacker.texture = rebukePoses[Mathf.Clamp(Mathf.FloorToInt(lift*3),0,2)] ?? heroIdle;
                 }
+                if (heldPose && elapsed < (ranged ? release : impactTime * .82f))
+                    attacker.texture = heldPose;
                 if (casting)
                 {
                     // Present the release pose even if a slow frame spans the moment of impact.

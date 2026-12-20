@@ -97,6 +97,19 @@ namespace InvisibleWars
             return inventory;
         }
 
+        internal static int ProvisionPercent(int roll) => roll is >= 1 and <= 4
+            ? 10 + 5 * roll : throw new ArgumentOutOfRangeException(nameof(roll));
+
+        // Round once, halves up, so even a one-point Faith pool can benefit.
+        internal static int ProvisionRecovery(int maximum, int roll) =>
+            maximum <= 0 ? 0 : Math.Max(1, (maximum * ProvisionPercent(roll) + 50) / 100);
+
+        internal void GrantGenesisSupplies()
+        {
+            foreach (var item in new[] { Treasure.HearthCake, Treasure.ElijahWater })
+                TryRestoreStack(item, 3);
+        }
+
         public bool TryAdd(Treasure item)
         {
             if (item == Treasure.Fieldstone)
@@ -105,7 +118,7 @@ namespace InvisibleWars
                 counts[(int)item]++;
                 return true;
             }
-            if (Count(item) >= StackLimit(item) ||
+            if ((IsTreasure(item) && Count(item) > 0) || Count(item) >= StackLimit(item) ||
                 (Count(item) == 0 && !HasSlot(item)))
                 return false;
             if (Count(item) == 0) packed[(int)item] = !Room(item,false);
@@ -156,7 +169,7 @@ namespace InvisibleWars
         internal bool AcceptStack(Treasure item, int count)
         {
             if (Count(item) == 0) return TryRestoreStack(item, count);
-            if (count < 1 || count > StackLimit(item) - Count(item)) return false;
+            if (IsTreasure(item) || count < 1 || count > StackLimit(item) - Count(item)) return false;
             counts[(int)item] += count;
             return true;
         }
@@ -170,15 +183,12 @@ namespace InvisibleWars
             _ => 1
         };
 
-        public static int StackLimit(Treasure item) => item switch
-        {
-            Treasure.Fieldstone => 3,
-            Treasure.HedgeOfProtection => 4,
-            Treasure.SafePassage or Treasure.CampingGear => 1,
-            Treasure.HearthCake or Treasure.ElijahWater => 4,
-            Treasure.FiveLoaves or Treasure.DavidSling => 5,
-            _ => IsTreasure(item) ? 1 : int.MaxValue
-        };
+        // A sling is one artifact. Its count represents remaining shots.
+        public static int StackLimit(Treasure item) => IsTreasure(item) ? StartingCharges(item) : 5;
+
+        internal bool OwnsArtifact(Treasure item, GearStorage storage) =>
+            IsTreasure(item) && (Count(item) > 0 || storage.supplies != null &&
+                Array.Exists(storage.supplies, entry => entry.item == item && entry.count > 0));
 
         public bool TryReplaceSet(Treasure oldItem, Treasure newItem)
         {
@@ -207,6 +217,9 @@ namespace InvisibleWars
                 return false;
             return IsTreasure(item) || item is Treasure.ScribesBookmark or Treasure.TravelersCloak || TryConsume(item);
         }
+
+        public static string Quantity(Treasure item, int count) =>
+            item == Treasure.DavidSling ? $"{count} shots" : $"x{count}";
 
         public static string Name(Treasure item) => item switch
         {
@@ -276,7 +289,7 @@ namespace InvisibleWars
         {
             Treasure.RepairKit => "Map only",
             Treasure.Remedy => "Battle only",
-            Treasure.HedgeOfProtection or Treasure.SmoothStone or Treasure.JordanStone or Treasure.TravelersCloak => "Map or battle",
+            Treasure.HearthCake or Treasure.ElijahWater or Treasure.HedgeOfProtection or Treasure.SmoothStone or Treasure.JordanStone or Treasure.TravelersCloak => "Map or battle",
             Treasure.PrayerCloth or Treasure.BrassSerpent or Treasure.PaulHandkerchief => "Battle only",
             Treasure.SafePassage or Treasure.AaronSerpentRod or Treasure.FishingNet or Treasure.RunningShoes => "Before battle",
             Treasure.CampingGear or Treasure.Camouflage => "During a map rest",
@@ -293,7 +306,7 @@ namespace InvisibleWars
             Treasure.RepairKit => "Repairs 6 Armor HP on the map.",
             Treasure.PilgrimsSalve => "Removes one harmful map condition. Use on the map.",
             Treasure.Remedy => "Choose one harmful encounter effect to clear for this fight.",
-            Treasure.Fieldstone => "Ammunition for Improvised Weapon. Carry up to three outside pouch capacity.",
+            Treasure.Fieldstone => "Ammunition for Improvised Weapon. Carry up to five outside pouch capacity.",
             Treasure.BronzeSerpent => "Cure Poisoned",
             Treasure.JordanStone => "Clear difficulty locks, Pitch or Cold; shelter from the environment for 2 questions, or prevent one trail deception",
             Treasure.OilAndWine => "Recover 3 HP",
@@ -320,8 +333,8 @@ namespace InvisibleWars
             Treasure.BuddingRod => "4 Faith · Heal every four steps",
             Treasure.ElijahMantle => "When a board Fear effect is about to activate, you can spend 8 Faith to prevent it",
             Treasure.TravelersPrayerCloth => "Heal every eight spaces, twice per board",
-            Treasure.HearthCake => "Restore 1d4 HP",
-            Treasure.ElijahWater => "Restore 1d4 Faith",
+            Treasure.HearthCake => "Restore 15%, 20%, 25% or 30% of maximum HP (d4)",
+            Treasure.ElijahWater => "Restore 15%, 20%, 25% or 30% of maximum Faith (d4)",
             Treasure.RavensBread => "Restore 1d6 HP",
             Treasure.ElishaOil => "Refill Faith and bless attacks for this encounter. +1 damage per attack and full damage against the grove spirit",
             Treasure.HolyOil => "Bless attacks for this encounter. +1 damage per attack and full damage against the grove spirit",

@@ -13,19 +13,21 @@ MonoBehaviour:
   m_Name: Moses-exodus-14-24
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-14-24
-  prompt: 'During which watch did the Lord trouble the Egyptian host?'
+  prompt: During which watch did the Lord trouble the Egyptian host?
   difficulty: 3
   choices:
   - id: answer0
-    text: 'The morning watch'
+    text: The morning watch
   - id: answer1
-    text: 'The middle watch'
+    text: The middle watch
   - id: answer2
-    text: 'The first watch'
+    text: The first watch
   - id: answer3
-    text: 'The evening watch'
+    text: The evening watch
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 14:24'
+  scriptureReference: Exodus 14:24
   translation: KJV
-  explanation: 'The morning watch is the answer given in Exodus 14:24.'
+  explanation: The LORD troubled the Egyptians in the morning watch.
   review: 1
+  format: 0
+  wordOrder: []

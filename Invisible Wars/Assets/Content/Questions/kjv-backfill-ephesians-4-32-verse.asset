@@ -13,23 +13,25 @@ MonoBehaviour:
   m_Name: kjv-backfill-ephesians-4-32-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-ephesians-4-32-verse
-  prompt: "And be ye [1] one to another, tenderhearted, [2] one another, even as God for Christ's sake hath forgiven you."
-  difficulty: 3
+  prompt: And be ye [1] one to another, tenderhearted, [2] one another, even as God
+    for Christ's sake hath forgiven you.
+  difficulty: 1
   choices:
-  - id: "w2"
-    text: "forgiving"
-  - id: "w1"
-    text: "kind"
-  - id: "d2"
-    text: "helping"
-  - id: "d1"
-    text: "meek"
-  correctAnswerId: ""
-  scriptureReference: "Ephesians 4:32"
+  - id: w2
+    text: forgiving
+  - id: w1
+    text: kind
+  - id: d2
+    text: helping
+  - id: d1
+    text: meek
+  correctAnswerId: 
+  scriptureReference: Ephesians 4:32
   translation: KJV
-  explanation: "And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ's sake hath forgiven you."
+  explanation: And be ye kind one to another, tenderhearted, forgiving one another,
+    even as God for Christ's sake hath forgiven you.
   review: 1
   format: 2
   wordOrder:
-  - "w1"
-  - "w2"
+  - w1
+  - w2

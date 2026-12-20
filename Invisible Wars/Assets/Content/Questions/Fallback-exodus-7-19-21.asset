@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Fallback-exodus-7-19-21
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'fallback.exodus-7-19-21'
-  prompt: 'What did the waters of Egypt become in the first recorded plague?'
-  difficulty: 1
+  id: fallback.exodus-7-19-21
+  prompt: What did the waters of Egypt become in the first plague?
+  difficulty: 0
   choices:
-  - id: 'blood'
-    text: 'Blood'
-  - id: 'oil'
-    text: 'Oil'
-  - id: 'wine'
-    text: 'Wine'
-  - id: 'mud'
-    text: 'Mud'
-  correctAnswerId: 'blood'
-  scriptureReference: 'Exodus 7:19-21'
+  - id: blood
+    text: Blood
+  - id: oil
+    text: Oil
+  - id: wine
+    text: Wine
+  - id: mud
+    text: Mud
+  correctAnswerId: blood
+  scriptureReference: Exodus 7:19-21
   translation: KJV
-  explanation: 'The waters were turned to blood when Aaron stretched out his rod.'
+  explanation: The waters were turned to blood when Aaron stretched out his rod.
   review: 1
+  format: 0
+  wordOrder: []

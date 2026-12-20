@@ -13,20 +13,21 @@ MonoBehaviour:
   m_Name: exodus-set1-colossians-4-14-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-colossians-4-14-choice
-  prompt: "Whom does Paul call the beloved physician?"
-  difficulty: 3
+  prompt: Whom does Paul call the beloved physician?
+  difficulty: 1
   choices:
-  - id: "a"
-    text: "Luke"
-  - id: "b"
-    text: "Demas"
-  - id: "c"
-    text: "Mark"
-  - id: "d"
-    text: "Justus"
-  correctAnswerId: "a"
-  scriptureReference: "Colossians 4:14"
+  - id: a
+    text: Luke
+  - id: b
+    text: Demas
+  - id: c
+    text: Mark
+  - id: d
+    text: Justus
+  correctAnswerId: a
+  scriptureReference: Colossians 4:14
   translation: KJV
-  explanation: "Luke. Luke, the beloved physician, and Demas, greet you."
+  explanation: Luke. Luke, the beloved physician, and Demas, greet you.
   review: 1
   format: 0
+  wordOrder: []

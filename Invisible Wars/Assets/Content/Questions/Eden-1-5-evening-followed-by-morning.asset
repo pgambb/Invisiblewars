@@ -12,20 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Eden-1-5-evening-followed-by-morning
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'eden.1.5.evening-followed-by-morning'
-  prompt: 'Which boundary marks the end of the first creation day in the account?'
-  difficulty: 3
+  id: eden.1.5.evening-followed-by-morning
+  prompt: What two parts of the first day does Genesis name, in order?
+  difficulty: 1
   choices:
   - id: option-1
-    text: 'Evening followed by morning'
+    text: Evening followed by morning
   - id: option-2
-    text: 'Morning followed by evening'
+    text: Morning followed by evening
   - id: option-3
-    text: 'The appearance of stars'
+    text: The appearance of stars
   - id: option-4
-    text: 'The naming of the seas'
+    text: The naming of the seas
   correctAnswerId: option-1
-  scriptureReference: 'Genesis 1:5'
+  scriptureReference: Genesis 1:5
   translation: KJV
-  explanation: 'Evening followed by morning.'
+  explanation: Evening followed by morning.
   review: 1
+  format: 0
+  wordOrder: []

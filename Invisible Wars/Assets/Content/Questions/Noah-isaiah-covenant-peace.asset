@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-isaiah-covenant-peace
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.isaiah-covenant-peace'
-  prompt: 'In the passage that recalls the waters of Noah, which covenant does the Lord say will not be removed?'
+  id: noah.isaiah-covenant-peace
+  prompt: In Isaiah's comparison with the waters of Noah, which covenant would the
+    LORD never remove?
   difficulty: 2
   choices:
   - id: correct
-    text: 'His covenant of peace'
+    text: His covenant of peace
   - id: distractor-1
-    text: 'The covenant of circumcision'
+    text: The covenant of circumcision
   - id: distractor-2
-    text: 'The covenant with David''s throne'
+    text: The covenant with David's throne
   - id: distractor-3
-    text: 'The covenant at Sinai'
+    text: The covenant at Sinai
   correctAnswerId: correct
-  scriptureReference: 'Isaiah 54:9-10'
+  scriptureReference: Isaiah 54:9-10
   translation: KJV
-  explanation: 'Isaiah connects the assurance to God''s people with the enduring covenant of peace.'
+  explanation: Isaiah connects the assurance to God's people with the enduring covenant
+    of peace.
   review: 1
+  format: 0
+  wordOrder: []

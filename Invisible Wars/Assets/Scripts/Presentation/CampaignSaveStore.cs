@@ -47,8 +47,46 @@ namespace InvisibleWars
             public bool backpack;
         }
 
+        // Normalize old unlimited stacks on the in-memory checkpoint only.
+        // Write through the normal save pipeline, never during save enumeration.
+        private void NormalizeSupplies()
+        {
+            var owned = new HashSet<Treasure>();
+            long extra = 0;
+            int Normalize(Treasure item, int count)
+            {
+                if (count < 1) return count;
+                int kept = TreasureInventory.IsTreasure(item) && !owned.Add(item)
+                    ? 0 : Math.Min(count, TreasureInventory.StackLimit(item));
+                extra += (long)(TreasureInventory.IsTreasure(item) ? (kept == 0 ? 1 : 0) : count-kept)
+                    * CampaignLoot.SellPrice(item);
+                return kept;
+            }
+            if (inventory != null)
+                foreach (var s in inventory)
+                    if (s != null && TryNamedValue(s.item, out Treasure item))
+                        s.count = Normalize(item, s.count);
+            if (gearStorage.supplies != null)
+            {
+                var kept = new List<StoredSupply>();
+                foreach (var entry in gearStorage.supplies)
+                {
+                    var s = entry;
+                    if (s.count > 0 && Enum.IsDefined(typeof(Treasure), s.item))
+                    {
+                        s.count = Normalize(s.item, s.count);
+                        if (s.count == 0) continue;
+                    }
+                    kept.Add(s);
+                }
+                gearStorage.supplies = kept.ToArray();
+            }
+            lootProgress.silver = (int)Math.Min(int.MaxValue, lootProgress.silver + extra);
+        }
+
         public bool TryRead(out BoardChapter board, out HeroOccupation hero, out TreasureInventory items)
         {
+            NormalizeSupplies();
             items = new TreasureInventory();
             bool validBoard = TryNamedValue(chapter, out board);
             bool validHero = TryNamedValue(occupation, out hero);
@@ -62,7 +100,7 @@ namespace InvisibleWars
                 (leadershipVictories?.Length ?? 0) > (hero == HeroOccupation.ProdigalSon ? 3 : 0) ||
                 (leadershipVictories != null && (Array.Exists(leadershipVictories, string.IsNullOrWhiteSpace) ||
                     new HashSet<string>(leadershipVictories).Count != leadershipVictories.Length)) ||
-                faith > HeroOccupations.MaxFaith(hero, heroLevel) + faithBlessing + (leadershipVictories?.Length ?? 0) ||
+                faith > HeroOccupations.SavedFaithLimit(hero, heroLevel) + faithBlessing + (leadershipVictories?.Length ?? 0) ||
                 !new HeroGear(weaponUpgrade, armorUpgrade, lastUpgradeLevel, knightLoadout, gearStorage).IsValid(heroLevel) || !lootProgress.IsValid ||
                 inventory == null || inventory.Length > 12 || usedQuestions == null ||
                 Array.Exists(usedQuestions, string.IsNullOrWhiteSpace) ||

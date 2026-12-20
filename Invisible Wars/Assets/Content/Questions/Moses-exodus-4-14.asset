@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: Moses-exodus-4-14
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: moses-exodus-4-14
-  prompt: 'Which relative of Moses could speak well?'
+  prompt: Who did the LORD say could speak well when Moses was afraid to speak?
   difficulty: 1
   choices:
   - id: answer0
-    text: 'Aaron'
+    text: Aaron
   - id: answer1
-    text: 'Joshua'
+    text: Joshua
   - id: answer2
-    text: 'Caleb'
+    text: Caleb
   - id: answer3
-    text: 'Gershom'
+    text: Gershom
   correctAnswerId: answer0
-  scriptureReference: 'Exodus 4:14'
+  scriptureReference: Exodus 4:10-14
   translation: KJV
-  explanation: 'Aaron is the answer given in Exodus 4:14.'
+  explanation: The LORD told Moses that Aaron the Levite, his brother, could speak
+    well.
   review: 1
+  format: 0
+  wordOrder: []

@@ -17,6 +17,8 @@ namespace InvisibleWars
         private BoardEncounter activeEncounter;
         private GameObject boardEffectPrompt, boardDefeatPanel;
         private TMP_Text effectText, boardStatusText;
+        private Button effectOrder;
+        private Action alternateBoardEffect;
         private GameObject statusPicker;
         private readonly Button[] statusButtons = new Button[5];
         private List<(string Name, Action Clear)> selectableStatuses;
@@ -58,6 +60,13 @@ namespace InvisibleWars
             effectText = AddText("Effect confirmation text", panel, new Vector2(.06f, .36f), new Vector2(.94f, .91f));
             effectAccept = AddButton("Confirm", panel, .53f, .91f, () => FinishBoardConfirmation(true), .08f, .29f);
             effectCancel = AddButton("Cancel", panel, .09f, .47f, () => FinishBoardConfirmation(false), .08f, .29f);
+            effectOrder = AddButton("Aid order", panel, 0, 1, () => {
+                if (!boardEffectPrompt.activeSelf || MenuIsOpen || alternateBoardEffect == null) return;
+                confirmBoardEffect = alternateBoardEffect;
+                FinishBoardConfirmation(true);
+            });
+            effectOrder.gameObject.SetActive(false);
+            BuildAidConfirmationLayout(panel);
             boardEffectPrompt.SetActive(false);
 
             var picker = AddPanel("Pick a harmful status", screen, new Vector2(.23f, .18f), new Vector2(.77f, .82f));
@@ -292,6 +301,8 @@ namespace InvisibleWars
 
         private void OpenBoardConfirmation(string text, Action action, Action decline = null, string acceptLabel = "Confirm", string declineLabel = "Cancel")
         {
+            alternateBoardEffect = null;
+            effectOrder.gameObject.SetActive(false);
             effectCancel.gameObject.SetActive(true);
             effectAccept.GetComponentInChildren<TMP_Text>(true).text = acceptLabel;
             effectCancel.GetComponentInChildren<TMP_Text>(true).text = declineLabel;
@@ -307,7 +318,7 @@ namespace InvisibleWars
             if (!boardEffectPrompt.activeSelf || MenuIsOpen)
                 return;
             var action = accept ? confirmBoardEffect : rejectBoardEffect;
-            confirmBoardEffect = rejectBoardEffect = null;
+            confirmBoardEffect = rejectBoardEffect = alternateBoardEffect = null;
             boardEffectPrompt.SetActive(false);
             action?.Invoke();
         }
@@ -333,9 +344,7 @@ namespace InvisibleWars
         private int AbsorbWithArmor(int damage, ChestResistance type)
         {
             var armor = gear.Worn(false);
-            int limit = armor.resistance == ChestResistance.None || type == ChestResistance.None ? 1 :
-                type == armor.resistance ? 2 : 0;
-            int blocked = Mathf.Clamp(damage, 0, Mathf.Min(limit, armor.HP));
+            int blocked = armor.Protection(damage,type);
             armor.wear += blocked;
             gear = gear.Equip(armor);
             return blocked;
@@ -475,7 +484,7 @@ namespace InvisibleWars
         }
 
         private bool CanUseBattleCure(Treasure item) =>
-            !battle.ItemsDisabled && !battle.IsAngelTrial && (item == Treasure.Remedy || item == Treasure.PrayerCloth && battle.Faith >= 4) && StatusTargets().Count > 0;
+            battle.CanSpendItemAction(item) && !battle.ItemsDisabled && !battle.IsAngelTrial && (item == Treasure.Remedy || item == Treasure.PrayerCloth && battle.Faith >= 4) && StatusTargets().Count > 0;
 
         private bool TryUseBattleCure(Treasure item)
         {
@@ -557,6 +566,8 @@ namespace InvisibleWars
                 battle.NoteStatusCured();
                 if (pickerItem != Treasure.Remedy) battle.SpendTreasureFaith(4);
                 UpdateBattleVitals();
+                battle.FinishItemAction(pickerItem, run);
+                if (battle.CostsAttack(pickerItem)) { ClosePouch(); return; }
                 RefreshUsedPouch($"{TreasureInventory.Name(pickerItem)} removed {condition.Name}.");
             }
             else
@@ -606,14 +617,15 @@ namespace InvisibleWars
         {
             int hp = item switch
             {
-                Treasure.CakeAndWater or Treasure.HearthCake or Treasure.RavensBread => roll,
+                Treasure.HearthCake => TreasureInventory.ProvisionRecovery(HeroMaxHealth, roll),
+                Treasure.CakeAndWater or Treasure.RavensBread => roll,
                 Treasure.HemToken => HeroMaxHealth,
                 Treasure.FiveLoaves => 1,
                 _ => 0
             };
             int faith = item switch
             {
-                Treasure.ElijahWater => roll,
+                Treasure.ElijahWater => TreasureInventory.ProvisionRecovery(BoardMaxFaith, roll),
                 Treasure.CakeAndWater => 2,
                 Treasure.HemToken => BoardMaxFaith,
                 Treasure.CanaWaterpot => (BoardMaxFaith + 1) / 2,

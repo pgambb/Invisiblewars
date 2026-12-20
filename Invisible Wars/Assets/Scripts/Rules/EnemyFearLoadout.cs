@@ -14,6 +14,8 @@ namespace InvisibleWars
         internal void AssignFearMoves(BasicEnemy type, BoardChapter chapter, int seed)
         {
             enemyChapter = chapter;
+            opponentType = type;
+            EnemyUsesRangedWeapon = type == BasicEnemy.Bowman;
             HardenedResolve = !IsBoss && fearRank == FearRank.Minion && type == BasicEnemy.FalseProphet &&
                 new Random(seed ^ 0x5AD817).Next(4) == 0;
             var random = new Random(seed);

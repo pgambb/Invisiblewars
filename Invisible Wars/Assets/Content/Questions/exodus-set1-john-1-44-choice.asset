@@ -13,20 +13,21 @@ MonoBehaviour:
   m_Name: exodus-set1-john-1-44-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-john-1-44-choice
-  prompt: "Which town does John call the city of Andrew and Peter when identifying Philip's home?"
-  difficulty: 3
+  prompt: What was the hometown of Philip, Andrew and Peter?
+  difficulty: 2
   choices:
-  - id: "a"
-    text: "Bethsaida"
-  - id: "b"
-    text: "Cana"
-  - id: "c"
-    text: "Sychar"
-  - id: "d"
-    text: "Bethany"
-  correctAnswerId: "a"
-  scriptureReference: "John 1:44"
+  - id: a
+    text: Bethsaida
+  - id: b
+    text: Cana
+  - id: c
+    text: Sychar
+  - id: d
+    text: Bethany
+  correctAnswerId: a
+  scriptureReference: John 1:44
   translation: KJV
-  explanation: "Bethsaida. Now Philip was of Bethsaida, the city of Andrew and Peter."
+  explanation: Bethsaida. Now Philip was of Bethsaida, the city of Andrew and Peter.
   review: 1
   format: 0
+  wordOrder: []

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-Reserve-vegetation-order
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.reserve.vegetation-order
+  prompt: Which plants does Genesis name between grass and fruit trees on the third
+    day?
+  difficulty: 3
+  choices:
+  - id: flowering-vines
+    text: Flowering vines
+  - id: thorn-bushes
+    text: Thorn bushes
+  - id: seed-producing-herbs
+    text: Seed-producing herbs
+  - id: cedar-trees
+    text: Cedar trees
+  correctAnswerId: seed-producing-herbs
+  scriptureReference: Genesis 1:11-12
+  translation: KJV
+  explanation: Herbs that bear seed are listed second.
+  review: 1
+  format: 0
+  wordOrder: []

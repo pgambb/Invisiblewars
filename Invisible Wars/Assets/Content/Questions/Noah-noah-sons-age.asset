@@ -12,20 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
   m_Name: Noah-noah-sons-age
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
-  id: 'noah.noah-sons-age'
-  prompt: 'What age is given for Noah in the verse that first names his three sons?'
+  id: noah.noah-sons-age
+  prompt: How old was Noah when Genesis first names Shem, Ham and Japheth together?
   difficulty: 2
   choices:
   - id: correct
-    text: '500 years'
+    text: 500 years
   - id: distractor-1
-    text: '600 years'
+    text: 600 years
   - id: distractor-2
-    text: '350 years'
+    text: 350 years
   - id: distractor-3
-    text: '950 years'
+    text: 950 years
   correctAnswerId: correct
-  scriptureReference: 'Genesis 5:32'
+  scriptureReference: Genesis 5:32
   translation: KJV
-  explanation: 'Genesis 5 closes by stating Noah''s age as 500 and naming his three sons.'
+  explanation: Genesis 5 closes by stating Noah's age as 500 and naming his three
+    sons.
   review: 1
+  format: 0
+  wordOrder: []

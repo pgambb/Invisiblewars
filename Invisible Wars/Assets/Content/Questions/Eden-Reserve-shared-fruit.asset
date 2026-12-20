@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: Eden-Reserve-shared-fruit
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: eden.reserve.shared-fruit
+  prompt: To whom did Eve give the forbidden fruit?
+  difficulty: 0
+  choices:
+  - id: her-husband
+    text: Her husband
+  - id: the-serpent
+    text: The serpent
+  - id: her-son
+    text: Her son
+  - id: a-cherub
+    text: A cherub
+  correctAnswerId: her-husband
+  scriptureReference: Genesis 3:6
+  translation: KJV
+  explanation: After eating, she shared the fruit with her husband.
+  review: 1
+  format: 0
+  wordOrder: []

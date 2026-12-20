@@ -13,20 +13,23 @@ MonoBehaviour:
   m_Name: exodus-set1-exodus-4-20-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-exodus-4-20-choice
-  prompt: "What does the narrator call the rod Moses took in his hand on his return to Egypt?"
+  prompt: What does Exodus call the rod Moses carried back to Egypt?
   difficulty: 2
   choices:
-  - id: "a"
-    text: "The rod of God"
-  - id: "b"
-    text: "The rod of Levi"
-  - id: "c"
-    text: "The rod of judgment"
-  - id: "d"
-    text: "The rod of Joseph"
-  correctAnswerId: "a"
-  scriptureReference: "Exodus 4:20"
+  - id: a
+    text: The rod of God
+  - id: b
+    text: The rod of Levi
+  - id: c
+    text: The rod of judgment
+  - id: d
+    text: The rod of Joseph
+  correctAnswerId: a
+  scriptureReference: Exodus 4:20
   translation: KJV
-  explanation: "The rod of God. And Moses took his wife and his sons, and set them upon an ass, and he returned to the land of Egypt: and Moses took the rod of God in his hand."
+  explanation: 'The rod of God. And Moses took his wife and his sons, and set them
+    upon an ass, and he returned to the land of Egypt: and Moses took the rod of
+    God in his hand.'
   review: 1
   format: 0
+  wordOrder: []

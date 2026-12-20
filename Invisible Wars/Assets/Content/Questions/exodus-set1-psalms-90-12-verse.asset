@@ -13,26 +13,27 @@ MonoBehaviour:
   m_Name: exodus-set1-psalms-90-12-verse
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-psalms-90-12-verse
-  prompt: "So teach us to number our [1], that we may apply our [2] unto [3]."
-  difficulty: 3
+  prompt: So teach us to number our [1], that we may apply our [2] unto [3].
+  difficulty: 2
   choices:
-  - id: "days"
-    text: "days"
-  - id: "hearts"
-    text: "hearts"
-  - id: "wisdom"
-    text: "wisdom"
-  - id: "count"
-    text: "count"
-  - id: "years"
-    text: "years"
-  correctAnswerId: ""
-  scriptureReference: "Psalms 90:12"
+  - id: days
+    text: days
+  - id: hearts
+    text: hearts
+  - id: wisdom
+    text: wisdom
+  - id: count
+    text: count
+  - id: years
+    text: years
+  correctAnswerId: 
+  scriptureReference: Psalms 90:12
   translation: KJV
-  explanation: "So teach us to number our days, that we may apply our hearts unto wisdom."
+  explanation: So teach us to number our days, that we may apply our hearts unto
+    wisdom.
   review: 1
   format: 2
   wordOrder:
-  - "days"
-  - "hearts"
-  - "wisdom"
+  - days
+  - hearts
+  - wisdom

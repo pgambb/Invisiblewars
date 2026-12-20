@@ -13,16 +13,17 @@ MonoBehaviour:
   m_Name: exodus-set1-genesis-6-14-binary
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: exodus-set1-genesis-6-14-binary
-  prompt: "Noah was told to build the ark from cedar wood."
+  prompt: Noah was told to build the ark from cedar wood.
   difficulty: 0
   choices:
-  - id: "true"
-    text: "True"
-  - id: "false"
-    text: "False"
-  correctAnswerId: "false"
-  scriptureReference: "Genesis 6:14"
+  - id: true
+    text: True
+  - id: false
+    text: False
+  correctAnswerId: false
+  scriptureReference: Genesis 6:14
   translation: KJV
-  explanation: "Make thee an ark of gopher wood; rooms shalt thou make in the ark, and shalt pitch it within and without with pitch."
+  explanation: God told Noah to make the ark of gopher wood.
   review: 1
   format: 1
+  wordOrder: []

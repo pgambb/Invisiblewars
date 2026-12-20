@@ -13,19 +13,22 @@ MonoBehaviour:
   m_Name: CrossingReserve-2-kings-5-14
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: crossingreserve-2-kings-5-14
-  prompt: 'How many times did Naaman dip in Jordan?'
-  difficulty: 2
+  prompt: How many times did Naaman dip in Jordan?
+  difficulty: 1
   choices:
   - id: answer0
-    text: 'Seven'
+    text: Seven
   - id: answer1
-    text: 'Three'
+    text: Three
   - id: answer2
-    text: 'Ten'
+    text: Ten
   - id: answer3
-    text: 'Twelve'
+    text: Twelve
   correctAnswerId: answer0
-  scriptureReference: '2 Kings 5:14'
+  scriptureReference: 2 Kings 5:14
   translation: KJV
-  explanation: 'Seven is the answer given in 2 Kings 5:14.'
+  explanation: Naaman dipped himself seven times in Jordan, as the man of God had
+    told him.
   review: 1
+  format: 0
+  wordOrder: []
