@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Invisible Wars • Field review</title>
+<style>body{background:#101a21;color:#faefd9;max-width:1200px;margin:3% auto;font:17px system-ui}select{background:#20343a;color:inherit;padding:12px;border:1px solid #947749;font:inherit}h1,h2{font-family:Georgia;color:#dfbb7f}#shot{width:100%;margin-top:15px}figure{display:inline-grid;width:19%;margin:0;text-align:center}figure img{width:100%}a{color:#a8d8d7;line-height:2}#places a{margin-right:16px}</style>
+<h1>Invisible Wars  /  The Construct</h1>
+<select id="scene" aria-label="Encounter"></select> <select id="resolution" aria-label="Resolution"><option value="1280">1280 × 720<option value="1920">1920 × 1080<option value="1024">1024 × 768</select>
+<a id="full"><img id="shot" alt="Unity gameplay capture"></a>
+<p>Three and four per side are formation studies. Combat rules and party sizes stay unchanged.</p>
+<h2>Heroes</h2><div id="cast"></div>
+<h2>Chapter paintings</h2><div id="places"></div>
+<script>
+const scenes=["scholar-projectile","knight-four","knight-three","knight-angel","knight-melee","knight-night","knight-rain","altar-siege","melee-contact","prodigal-attack","archaeologist-block","minister-shield"];
+const labels=['Màiri Fraser · Scholar','Four per side','Three per side','Fallen Angel','Single enemy','Night','Noah rain','Altar defense','Melee contact','Prodigal Son','Archaeologist','Minister'];
+const byId=id=>document.getElementById(id);
+scenes.forEach((s,i)=>byId('scene').add(new Option(labels[i],s)));
+function refresh(){byId('full').href=byId('shot').src='Review/'+byId('scene').value+'-'+byId('resolution').value+'.png'}
+byId('scene').onchange=byId('resolution').onchange=refresh;refresh();
+const base='../../../Invisible Wars/Assets/';
+['Scholar','FutureWarrior','ProdigalSon','Minister','Archaeologist'].forEach((hero,i)=>{
+const url=base+'Content/Resources/PrototypeArt/'+hero+'Portrait.png';
+byId('cast').innerHTML+='<figure><a href="'+url+'"><img src="'+url+'" alt="'+hero+'"></a>'+['Màiri Fraser','Future Knight','Prodigal Son','Minister','Archaeologist'][i]+'</figure>'});
+for(const chapter of ['Genesis','Noah','Abraham','Jacob','Joseph','Moses','Wilderness'])
+byId('places').innerHTML+='<a href="'+base+'Resources/Battlefields/'+chapter+'.png">'+chapter+'</a>';
+</script>

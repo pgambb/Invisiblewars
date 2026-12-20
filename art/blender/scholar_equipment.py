@@ -74,7 +74,7 @@ for side in (-1,1):
     pack.append(art.disk("Bedroll tie",(.10+side*.27,.45,1.93),(1,0,0),.141,.056,leather,body,12))
 
 # Rear grip x/z, shaft angle from vertical, front grip distance, lean, foot stride.
-ready = (.22,1.15,-15,.44,0,6)
+ready = (.09,1.15,-23,.44,0,6)
 attack = [ready,(.29,1.15,-37,.43,4,-9),(.39,1.25,-60,.40,7,19),
           (.47,1.37,-78,.35,9,-23),(.27,1.42,-83,.43,0,25),
           (-.16,1.47,-86,.61,-12,33),(-.13,1.45,-87,.58,-10,27),

@@ -1,16 +1,24 @@
-# 2.5D battlefield | deferred design brief
+# 2.5D battlefield and cast
 
-Requested after the Elias Vale review. Keep the existing battlefield until a separate implementation request. Use the supplied forest clearing and altar defense concept for composition. Keep the new frogs, stone altar, angels and heroes even where the mockup shows earlier designs.
+## Work order
 
-## Construct prototype checklist
+1. Establish depth, contact and readability in The Construct. Cap each side at four. Use the same stage in the campaign.
+2. Refresh the Prodigal Son, his aid and equipment, then the Minister, Màiri Fraser (the Scholar) and the Archaeologist. Preserve Elias and the angels as visual references.
+3. Update common foes, specialist enemies, travel actors and rescued NPCs. Reuse the actor art on the map.
+4. Supply seven chapter plates and review day, night, weather, bosses, melee and altar defense at three resolutions.
 
-- [ ] Inspect BattleStage, CelestialStage, EliasStage, AltarSiegeView, the warning and contact controllers and the configurable UI before choosing a renderer. Keep every combat calculation, ability, initiative rule, question, animation trigger and day/night transition intact.
-- [ ] Use a fixed composition suggesting a 15–25 degree downward view. Keep the horizon 20–25% from the top and roughly 70% open ground. Support per-board artwork in five independent layers, ordered sky and mountains, scenery and vegetation, perspective ground, combatants and effects, foreground framing.
-- [ ] Use haze, terrain color variation, exposed earth, small stone clusters, grass and environmental shadows. Scale detail down toward the horizon. Keep fighting lanes clear. Add subtle cloud drift, swaying vegetation, dust, weather and parallax. Consider a slight camera push for critical strikes or boss specials, respecting reduced motion.
-- [ ] Use normalized foot anchors. Test front, middle and rear scales of 100%, 90% and 80%. Draw nearer units last. Use a centered single enemy, diagonal pair, triangular trio and staggered groups of four or five. Reserve wing clearance for larger bosses.
-- [ ] Give every combatant a soft contact shadow on the ground plane. Change size and opacity with elevation and keep the ground point separate from hovering or jumping. Follow curved or diagonal melee paths, interpolating size and draw order with depth. Return to the original slot after recovery.
-- [ ] Keep UI independent. Attach compact HP bars and target indicators overhead. Expose details, Fear and intentions on hover or selection. Keep important warnings readable. Include the altar as a separate target.
-- [ ] Before campaign use, capture single enemy, three enemies, Fallen Angel, altar defense, active melee, day and night in The Construct at 1280x720, 1920x1080 and 1024x768.
+## Implementation
+
+- [x] Reuse BattleStage and its timing, warning and contact controllers. Preserve combat rules. Drive illumination with current Faith and Fear.
+- [x] Sample sky, scenery, ground and foreground from one painted plate per chapter with feathered bands. Actors and effects form the fifth layer. Include sway, parallax, dust, night grading and Noah rain.
+- [x] Mirror foot positions for a single unit, diagonal pair, triangle and staggered four. Use contact shadows, depth scaling, melee travel and wing clearance. The 3v3 and 4v4 previews exercise placement only. The altar encounter retains its own targeting and three spirits.
+- [x] Keep the HUD separate and expose compact enemy health with expandable details.
+- [x] Keep editable Blender sources and a [visual review](../art/blender/Cast/Review.html). The map uses refreshed actors on existing terrain.
+- [ ] Human review of every equipment variant in motion, especially scarf, weapon contact, skirt and wing clearance. Check HUD placement with custom player layouts.
+
+## Reproduction
+
+From the repository root run Blender in background mode with `-P art/blender/cast_upgrade.py -- GROUP` for each group in order. Use `heroes foes workers egypt runners strikes travel civilians portraits zones legacy kick`, then `python art/blender/publish_cast.py`. Review in Unity with `InvisibleWars.Editor.CombatVisualReview.Run`.
 
 ## Environment options
 

@@ -17,7 +17,7 @@ namespace InvisibleWars.Editor
         const string Key="InvisibleWars.VisualReview";
         const BindingFlags F=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
         static readonly string Folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../work/balance-v2/visual-review"));
-        static readonly string[] Cases={"knight-melee","scholar-projectile","archaeologist-block","minister-shield",
+        static readonly string[] Cases={"knight-melee","knight-night","knight-four","knight-three","knight-rain","scholar-projectile","archaeologist-block","minister-shield",
             "minister-power","archaeologist-power","prodigal-power","prodigal-block","prodigal-attack","prodigal-skills","aid-attack","aid-rescue","question","question-expanded","knight-angel","knight-angel-low","knight-angel-mid","gather-attack","altar-siege","altar-charge","question-verse"};
         static int index;
         static double started, ready;
@@ -130,6 +130,8 @@ namespace InvisibleWars.Editor
                 yield return stage.Strike(true,false,false,()=>{
                     hits++;
                     frame=actor.texture.name;
+                    foreach(int w in new[]{1280,1920,1024})
+                        Capture(c,"melee-contact",w,w==1024 ? 768 : w*9/16);
                 });
                 finished=true;
             }
@@ -346,6 +348,14 @@ namespace InvisibleWars.Editor
             Set(c,"constructFighting",false);
             Hide(Get(c,"constructConsole"));Hide(Get(c,"consoleOpener"));
             var battle=(TriviaBattle)Get(c,"battle");
+            if(name=="knight-night" || name=="knight-four" || name=="knight-three" || name=="knight-rain")
+            {
+                var board=Get(c,"battleStage");
+                Call(board,"SetField",name=="knight-rain"?BoardChapter.Noah:BoardChapter.Genesis,name=="knight-night");
+                if(name=="knight-three") Call(board,"PreviewRanks",3);
+                if(name=="knight-four") Call(board,"PreviewRanks",4);
+                return;
+            }
             if(name=="gather-attack" || name.StartsWith("knight-angel"))
             {
                 if (name.StartsWith("knight-angel"))
@@ -488,6 +498,7 @@ namespace InvisibleWars.Editor
                     Debug.Log($"Warning {name} active {mark.isActiveAndEnabled} bounds {mark.rectTransform.rect} depth {mark.depth} culled {mark.canvasRenderer.cull}");
                     if (!mark.isActiveAndEnabled || mark.canvasRenderer.cull) throw new Exception("Hidden warning "+name);
                 }
+                Call(Get(c,"battleStage"),"RefreshField");
                 camera.Render();
                 var active=RenderTexture.active;RenderTexture.active=target;
                 var image=new Texture2D(width,height,TextureFormat.RGB24,false);

@@ -311,6 +311,7 @@ namespace InvisibleWars
             BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string equipmentClip = null, bool groveSpirit = false, int crossingSpirit = -1)
         {
             EndWarning();
+            ClearField();
             heroOccupation = occupation;
             opponent = enemyType;
             equippedStrike = chapter == BoardChapter.Noah ? enemyType switch
@@ -863,6 +864,7 @@ namespace InvisibleWars
             DrawDreadGuard();
             UpdateOverheadCue();
             DrawKnight();
+            RefreshField();
             UpdateWarning(Time.unscaledDeltaTime);
             if (veilCurtain != null && veilCurtain.isActiveAndEnabled && !reducedElements && menuIsOpen?.Invoke() != true)
             {
@@ -903,6 +905,7 @@ namespace InvisibleWars
 
         private void OnDestroy()
         {
+            DisposeField();
             if (faithArmor) Destroy(faithArmor);
             if (veilMaterial != null) Destroy(veilMaterial);
             if (weatherMaterial != null) Destroy(weatherMaterial);
@@ -1213,10 +1216,14 @@ namespace InvisibleWars
             bool knightBlock = !overheadDefense && !wardContact && !playerAttacks && blocked && shieldFace != null;
             Vector3 aim = wardContact ? CoverContactPoint() : knightBlock ? shieldFace.WorldPoint(hero.rectTransform,true)
                 : defender.rectTransform.TransformPoint(Vector3.up * (defender.rectTransform.rect.height * .045f));
+            bool spiritStrike=playerAttacks && spiritTarget && spiritTarget.gameObject.activeInHierarchy;
+            if(spiritStrike) aim=spiritTarget.position;
             Vector3 swingOrigin = movingFrame.localPosition;
             Vector3 meleeTravel = Vector3.zero;
             if (contactAttack && !reduced)
             {
+                if(depthField && playerAttacks && heroCardArt.transform.GetSiblingIndex()<enemyCardArt.transform.GetSiblingIndex())
+                    heroCardArt.transform.SetSiblingIndex(enemyCardArt.transform.GetSiblingIndex());
                 var parent = movingFrame.parent;
                 var tip = heroContactAttack ? weaponTip : attackContact;
                 if (tip != null)
@@ -1258,6 +1265,19 @@ namespace InvisibleWars
                         ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(heroContactAttack || opponent == BasicEnemy.RopeCutter ? .025f : .12f, heroContactAttack ? timing.Impact : impactTime, elapsed))
                         : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(impactTime + .08f, swingSeconds, elapsed));
                     movingFrame.localPosition = swingOrigin + meleeTravel * approach;
+                    if(depthField && !reduced)
+                    {
+                        float arc=Mathf.Sin(approach*Mathf.PI);
+                        movingFrame.localPosition+=Vector3.down*(arc*.032f*((RectTransform)cards.transform).rect.height);
+                        float depth=spiritStrike ? BattlefieldFormation.Scale(spiritTarget.anchorMin.y+.026f) : 1;
+                        float scale=Mathf.Lerp(1,depth,approach)+.04f*arc;
+                        movingFrame.localScale=Vector3.one*scale;
+                        if(spiritStrike)
+                        {
+                            Vector3 tipOffset=movingFrame.parent.InverseTransformPoint(aim)-swingOrigin-meleeTravel;
+                            movingFrame.localPosition+=tipOffset*(1-scale);
+                        }
+                    }
                 }
                 else
                     attackJuice.Pose(cycle, localImpact, doubleStrike && elapsed < repeatAt ? 0.085f : recovery,
@@ -1280,7 +1300,7 @@ namespace InvisibleWars
                     float lightTime = !impactShown ? Mathf.Min(elapsed,impactTime) : elapsed;
                     int pose = timing.Frame(Mathf.Min(artTime,lightTime));
                     attacker.texture = attacks[pose];
-                    aim = defender.rectTransform.TransformPoint(Vector3.up * defender.rectTransform.rect.height * .045f);
+                    aim = spiritStrike ? spiritTarget.position : defender.rectTransform.TransformPoint(Vector3.up * defender.rectTransform.rect.height * .045f);
                     DrawMinisterLight(lightTime,timing,pose,aim,reduced);
                 }
                 if (throwing && !impactShown)
@@ -1295,7 +1315,7 @@ namespace InvisibleWars
                 if (heroContactAttack && !impactShown && elapsed >= impactTime)
                 {
                     attacker.texture = attacks[5];
-                    movingFrame.localPosition = swingOrigin + meleeTravel;
+                    if(!spiritStrike) movingFrame.localPosition = swingOrigin + meleeTravel;
                 }
                 if (whipStrike)
                 {
@@ -1422,6 +1442,9 @@ namespace InvisibleWars
 
             HideExtendedWhip();
             tossedItem.gameObject.SetActive(false);
+            if(depthField && contactAttack) movingFrame.localScale=Vector3.one;
+            if(depthField && heroCardArt.transform.GetSiblingIndex()>enemyCardArt.transform.GetSiblingIndex())
+                heroCardArt.transform.SetSiblingIndex(enemyCardArt.transform.GetSiblingIndex());
             attackJuice.FinishMotion();
             sound.StopAttack();
             techniqueEffects.gameObject.SetActive(false);
@@ -1692,7 +1715,7 @@ namespace InvisibleWars
 
         private void ShowImpact(RawImage defender, bool blocked, bool playerAttacks)
         {
-            slash.rectTransform.position = !playerAttacks && coverBraced ? CoverContactPoint() : blocked && !playerAttacks && shieldFace != null
+            slash.rectTransform.position = playerAttacks && spiritTarget ? spiritTarget.position : !playerAttacks && coverBraced ? CoverContactPoint() : blocked && !playerAttacks && shieldFace != null
                 ? shieldFace.WorldPoint(hero.rectTransform,true) : defender.rectTransform.position;
             slash.rectTransform.localRotation = Quaternion.Euler(0f, 0f, playerAttacks ? 30f : -30f);
             slash.color = blocked ? new Color32(111, 229, 224, 255) : new Color32(255, 224, 139, 255);

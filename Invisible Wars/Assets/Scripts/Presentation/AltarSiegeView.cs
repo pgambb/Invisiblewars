@@ -7,6 +7,7 @@ namespace InvisibleWars
 {
     public sealed partial class BattleStage
     {
+        internal RectTransform spiritTarget;
         internal Vector3 HeroCentre => hero.transform.position;
         internal void HideSwarmStandIn(bool hidden)
         {
@@ -36,20 +37,30 @@ namespace InvisibleWars
             else prototypeAudio.PlayAttack(false,occupation,null);
             var start=new Vector3[3];
             for(int i=0;i<3;i++) start[i]=bodies[i].position;
+            var floor=new Vector3[3];
+            for(int i=0;i<3;i++) floor[i]=shadows[i].transform.position;
             if (!reduceStoryMotion)
             {
                 for(float t=0;t<1;t+=Time.deltaTime*1.7f)
                 {
                     for(int i=0;i<3;i++)
                     {
-                        var goal=battle.LastAltarTargets[i]?stones.transform.position:battleStage.HeroCentre;
+                        var goal=battle.LastAltarTargets[i]?altarModel.transform.position:battleStage.HeroCentre;
+                        float travel=Mathf.Sin(Mathf.PI*t)*.84f;
+                        shadows[i].transform.position=floor[i]+(goal-start[i])*travel;
+                        shadows[i].transform.localScale=Vector3.one*(1-.28f*travel);
+                        bodies[i].localScale=Vector3.one*Mathf.Lerp(BattlefieldFormation.Slot(false,3,i).z,1,travel);
                         bodies[i].position=Vector3.Lerp(start[i],goal,Mathf.Sin(Mathf.PI*t)*.84f)
                             +Vector3.up*(Mathf.Sin(t*2*Mathf.PI)*Screen.height*.06f);
                     }
                     yield return null;
                 }
             }
-            for(int i=0;i<3;i++) bodies[i].position=start[i];
+            for(int i=0;i<3;i++)
+            {
+                bodies[i].position=start[i];shadows[i].transform.position=floor[i];
+                shadows[i].transform.localScale=Vector3.one;
+            }
             UpdateBattleVitals();
             if (battle.LastHeroHitDamage>0) ShowDamageCue(battle.LastHeroHitDamage,enemy:false);
         }
@@ -129,16 +140,17 @@ namespace InvisibleWars
             for(int i=0;i<3;i++)
             {
                 int index=i;
-                float x=.52f+.155f*i;
-                var b=frogButtons[i]=AddButton("Spirit "+(i+1),siegeHud,x,x+.147f,()=>SelectFrog(index),.507f,.617f);
+                Vector3 slot=BattlefieldFormation.Slot(false,3,i);
+                float x=slot.x-.074f, y=slot.y, h=.19f*slot.z;
+                var b=frogButtons[i]=AddButton("Spirit "+(i+1),siegeHud,x,x+.147f,()=>SelectFrog(index),y+h,y+h+.082f);
                 intents[i]=b.GetComponentInChildren<TMP_Text>();
-                shadows[i]=Motif(siegeHud,x-.015f,.597f,x+.162f,.691f,new Color(0,0,0,.74f),glow);
+                shadows[i]=Motif(siegeHud,x-.015f,y-.032f,x+.162f,y+.053f,new Color(0,0,0,.74f),glow);
                 shadows[i].preserveAspect=false;
-                actors[i]=Motif(siegeHud,x-.005f,.605f,x+.152f,.815f,Color.white,SiegeFrame(i,0));
+                actors[i]=Motif(siegeHud,x-.005f,y-.026f,x+.152f,y+h,Color.white,SiegeFrame(i,0));
                 bodies[i]=actors[i].rectTransform;
                 bodies[i].GetComponent<Image>().raycastTarget=true;
                 bodies[i].gameObject.AddComponent<Button>().onClick.AddListener(()=>SelectFrog(index));
-                life[i]=Motif(siegeHud,x,.617f,x+.147f,.625f,new Color32(220,86,105,255));
+                life[i]=Motif(siegeHud,x,y+h-.009f,x+.147f,y+h,new Color32(220,86,105,255));
             }
             altarGlow=Motif(siegeHud,.23f,.42f,.57f,.88f,RpgUi.Gold,glow);
             shadows[3]=Motif(siegeHud,.29f,.508f,.51f,.613f,new Color(0,0,0,.8f),glow);
@@ -146,6 +158,7 @@ namespace InvisibleWars
             altarModel=Motif(siegeHud,.316f,.515f,.484f,.738f,Color.white,SiegeFrame(3,0));
             stones=DockText("Altar HP",siegeHud,.30f,.73f,.50f,.79f,18,RpgUi.Ivory);
             stones.alignment=TextAlignmentOptions.Center;
+            stones.outlineColor=Color.black;stones.outlineWidth=.32f;
             life[3]=Motif(siegeHud,.33f,.718f,.47f,.729f,RpgUi.Gold);
             redirect=AddButton("Protect altar",siegeHud,.32f,.48f,()=>{
                 if (battle?.CanRedirect!=true) return;
@@ -164,12 +177,14 @@ namespace InvisibleWars
         private void RefreshSiege()
         {
             if (run==null) return;
+            FieldLabels();
             bool gathering=onBattleStage && battle?.Gathering==true;
             float urgency=trivia!=null && !trivia.IsFinished && questionTime>0 ?
                 Mathf.Clamp01(1f-(float)(trivia.SecondsRemaining(AnswerClock)/questionTime)):0;
             if (onBattleStage && battleStage)
             {
                 battleStage.SetKnightState(battle);
+                battleStage.CastLighting(battle);
                 battleStage.AnimateCelestial(gathering,urgency,reduceStoryMotion);
             }
             gathering &= !MenuIsOpen;
@@ -232,6 +247,7 @@ namespace InvisibleWars
             if (battleStage && (siege || shownFight!=null)) battleStage.HideSwarmStandIn(siege);
             if (!siege)
             {
+                if(battleStage) battleStage.spiritTarget=null;
                 if (siegeHud) siegeHud.gameObject.SetActive(false);
                 siegePlayback=null;
                 shownFight=null;
@@ -244,6 +260,7 @@ namespace InvisibleWars
                 redirect.gameObject.SetActive(false);
                 return;
             }
+            battleStage.spiritTarget=battle.Target>=0 && battle.Target<3 ? bodies[battle.Target] : null;
             bool choose=battlePanel.activeInHierarchy && !MenuIsOpen && !battle.IsFinished;
             var keys=Keyboard.current;
             if (choose && !battle.EnemyAction && keys!=null &&
@@ -270,6 +287,8 @@ namespace InvisibleWars
             altarModel.color=Color.Lerp(new Color(.43f,.36f,.34f),Color.white,integrity);
             shadows[3].gameObject.SetActive(run.AltarStanding);
             altarModel.gameObject.SetActive(run.AltarStanding);
+            life[3].gameObject.SetActive(run.AltarStanding);
+            stones.gameObject.SetActive(run.AltarStanding);
             stones.text=$"Altar  {run.AltarHp}/12 HP"+(battle.BlessingDimmed?" · Drained":"");
             if (choose && battle.EnemyAction && lastChant!=shownRound && System.Array.Exists(battle.Frogs,f=>f.Charged))
             {
@@ -289,8 +308,10 @@ namespace InvisibleWars
                 actors[i].sprite=SiegeFrame(i,pose);
                 bodies[i].gameObject.SetActive(f.Hp>0);
                 frogButtons[i].gameObject.SetActive(f.Hp>0);
-                if (!reduceStoryMotion) bodies[i].localScale=Vector3.one*((focus?1.02f:.95f)+.035f*Mathf.Sin(Time.time*5+i));
-                life[i].rectTransform.anchorMax=new Vector2(.52f+.155f*i+.147f*f.Hp/4,.625f);
+                bodies[i].localScale=Vector3.one*((focus?1.02f:.95f)+(reduceStoryMotion?0:.035f*Mathf.Sin(Time.time*5+i)));
+                var bar=life[i].rectTransform;
+                bar.anchorMax=new Vector2(bar.anchorMin.x+.147f*f.Hp/4,bar.anchorMin.y+.009f);
+                life[i].gameObject.SetActive(f.Hp>0);
                 intents[i].color=focus?RpgUi.Gold:RpgUi.Ivory;
                 string title=i==2?"False Prophet":styles[i];
                 intents[i].text=$"{(focus?"> ":"")}{title}   {f.Hp}/4 HP\nFear {f.Fear}/3 · {(f.Charged?chants[i]:"Bite")} → {(f.Altar?"Altar":"Hero")}";

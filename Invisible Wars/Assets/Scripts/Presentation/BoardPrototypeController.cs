@@ -2364,6 +2364,7 @@ namespace InvisibleWars
             if (activeEncounter != null) activeEncounter.Fought = true;
             HideBoardRenderers();
             battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, EquippedCombatClip, battle.GroveSpirit, crossingSpirit);
+            battleStage.SetField(chapter,run.AtNight);
             battle.EnemyUsesRangedWeapon = battleStage.EnemyUsesRangedWeapon;
             battle.NormalizeTableReaction();
             if (nightOpponent) battleStage.ShadeNightEnemy();
@@ -3241,6 +3242,8 @@ namespace InvisibleWars
             heroStatusPlate.gameObject.SetActive(false);
             battleVitals = AddText("Battle Vitals", banner, new Vector2(.32f,.95f), new Vector2(.65f,.99f));
             battleVitals.fontSizeMax = 17f;
+            battleVitals.outlineWidth=.26f;
+            battleVitals.outlineColor=Color.black;
             banner.gameObject.SetActive(false);
 
             var panel = AddPanel("Boss Battle Actions", screen, new Vector2(0.095f, 0.04f), new Vector2(0.905f, 0.275f));
