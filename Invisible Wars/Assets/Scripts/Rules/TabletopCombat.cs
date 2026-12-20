@@ -13,7 +13,7 @@ namespace InvisibleWars
         private int actionsLeft;
         private FearSpecial nextTableMove;
         private BoardChapter? enemyChapter;
-        private int nextVeilRound = 1, ordinaryEnemyStrike;
+        private int nextVeilRound = 1, ordinaryEnemyStrike, ordinaryWeaponDamage;
         private bool defenseDiscernment;
         private bool ChapterTrial => Playtest && IsBoss && fearRank == FearRank.ChapterBoss;
         internal bool VeiledDefense => EnemyAction && !CounterCommitted && TableMove == FearSpecial.VeilOfConfusion;
@@ -184,6 +184,7 @@ namespace InvisibleWars
             if (ChapterTrial && enemyChapter is BoardChapter.Genesis or BoardChapter.Noah)
                 EnemyStrike = Math.Min(3, EnemyStrike);
             ordinaryEnemyStrike = EnemyStrike;
+            ordinaryWeaponDamage = IncomingWeapon;
             var candidates = assignedFear;
             if (ChapterTrial && enemyChapter == BoardChapter.Noah)
                 candidates = (candidates ?? Array.Empty<FearSpecial>()).Concat(new[] { FearSpecial.FirebrandCharge, FearSpecial.CinderWave }).Distinct().ToArray();
@@ -216,7 +217,8 @@ namespace InvisibleWars
                         if (move == FearSpecial.FirebrandCharge) EnemyStrike = 3;
                         if (move == FearSpecial.CinderWave) EnemyStrike = 4;
                     }
-                    IncomingWeapon += FearSpecials.StrikeAmount(move);
+                    IncomingWeapon = ChapterTrial && enemyChapter == BoardChapter.Genesis && move == FearSpecial.FallingDebris
+                        ? 4 : IncomingWeapon + FearSpecials.StrikeAmount(move);
                 }
             }
             if (TableMinion) minionRecovering = TableMove != FearSpecial.None;
@@ -266,7 +268,9 @@ namespace InvisibleWars
                 if (!resistedRebuke)
                 {
                     rebukedMove = TableMove;
-                    if (!Gathering) IncomingWeapon -= FearSpecials.StrikeAmount(TableMove);
+                    if (ChapterTrial && enemyChapter == BoardChapter.Genesis && TableMove == FearSpecial.FallingDebris)
+                        IncomingWeapon = ordinaryWeaponDamage;
+                    else IncomingWeapon -= FearSpecials.StrikeAmount(TableMove);
                     EnemyStrike = ordinaryEnemyStrike;
                     TableMove = FearSpecial.None;
                 }
@@ -477,12 +481,7 @@ namespace InvisibleWars
             attackAidPending = false;
             string message;
             LastGather = Gathering;
-            if (Gathering)
-            {
-                message = ResolveGather(run, correct, tier);
-                Gathering = false;
-            }
-            else if (LastTableDefense)
+            if (LastTableDefense)
             {
                 // Timeouts arrive as wrong answers. A deliberate counter skips this branch.
                 if (Frogs == null && fearRank.HasValue && !correct && localFear < fearCapacity) localFear++;
@@ -510,6 +509,7 @@ namespace InvisibleWars
                 else Frogs[Target].Fear -= drained;
                 message += $" Drained {drained} Fear.";
             }
+            if (Gathering) message += " " + ResolveGather(run, correct, tier);
             attackAidPending = LeadershipCombat && !LastTableDefense && correct && !LastTableAvoided &&
                 !CounterCommitted && (Frogs == null || Frogs[Target].Hp > 0) && LastTeamSize == 0 && LastEnemyHitDamage > 0 && EnemyHealth > 0 && WarriorHealth > 0 &&
                 Faith >= 1 && !IsFaithAbilityLocked("Call for Aid") && RollDie(100) <= CallChance;
@@ -526,7 +526,7 @@ namespace InvisibleWars
             }
             if (EnemyHealth <= 0 || WarriorHealth <= 0) Turn = NextTurn();
             else if (--actionsLeft == 0) BeginTableRound(run);
-            else { EnemyAction = !EnemyAction; PrepareTableAction(run); }
+            else { EnemyAction = !LastGather && !EnemyAction; PrepareTableAction(run); }
             EndSustainedOnFinish();
         }
     }

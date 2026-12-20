@@ -190,6 +190,13 @@ namespace InvisibleWars
                 b.StartTabletop(true, testRun, true);
                 return b;
             }
+            foreach (int roll in new[] {0,99})
+            {
+                var debris = Boss(BoardChapter.Genesis,3,roll);
+                Check(debris.QueueTableWeapon(FearSpecial.FallingDebris,out _) && debris.TryCommitFaith(0),"Eden debris fixture");
+                debris.ResolveTabletop(true,QuestionDifficulty.Hard,testRun);
+                Check(debris.TableMove==FearSpecial.FallingDebris && debris.IncomingWeapon==4,"Eden debris total, including critical");
+            }
             for (int hero = 1; hero <= 3; hero++)
             {
                 var cinder = Boss(BoardChapter.Noah, hero, 0);

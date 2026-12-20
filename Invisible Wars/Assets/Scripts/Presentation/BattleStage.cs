@@ -404,6 +404,7 @@ namespace InvisibleWars
             skyBowGrip = skyBowFrames != null ? CampaignAttackContact.Find(skyClip) : null;
             activeChapter = chapter;
             attackContact = CampaignAttackContact.Find(attackClip);
+            LoadCelestial(!enemyType.HasValue && !groveSpirit && !angelTrial && crossingSpirit < 0,chapter);
             enemyIsRanged = attackContact?.style == "bow" || (attackContact == null && enemyType == BasicEnemy.Bowman);
             borrowedFace = !groveSpirit && chapter == BoardChapter.Abraham && !enemyType.HasValue
                 ? PrototypeArt.ReadTexture("BoardAbrahamDisguiseIdle") : null;
@@ -434,7 +435,7 @@ namespace InvisibleWars
             background.color = Color.white;
             heroCardArt.color = new Color32(27, 21, 18, 0);
             enemyCardArt.color = new Color32(27, 21, 18, 0);
-            enemy.rectTransform.localScale = Vector3.one * (!enemyType.HasValue && !angelTrial && !groveSpirit && chapter != BoardChapter.Moses ? 1.52f : crossingSpirit >= 0 ? 1.25f : scenicCards && !enemyType.HasValue ? 1.20f : 1f);
+            enemy.rectTransform.localScale = Vector3.one * (celestialIdle!=null ? (chapter==BoardChapter.Wilderness?1.72f:1.60f) : !enemyType.HasValue && !angelTrial && !groveSpirit && chapter != BoardChapter.Moses ? 1.52f : crossingSpirit >= 0 ? 1.25f : scenicCards && !enemyType.HasValue ? 1.20f : 1f);
             SetTexture(hero, heroIdle);
             SetTexture(enemy, enemyIdle);
             if (rampart != null) rampart.ResetArt();
@@ -1167,6 +1168,7 @@ namespace InvisibleWars
             var attacker = playerAttacks ? hero : enemy;
             var defender = playerAttacks ? enemy : hero;
             bool throwing = playerAttacks && heroOccupation == HeroOccupation.Archaeologist && improvisedItem.HasValue;
+            if (!playerAttacks) SelectCelestialStrike(special);
             var attacks = throwing ? throwFrames : playerAttacks ? heroSwing : enemySwing;
             if (throwing)
             {

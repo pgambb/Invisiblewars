@@ -11,7 +11,7 @@ namespace InvisibleWars
         private SpriteRenderer GroveOpponentMarker => campCommander ? campCommander : bossMarker;
         private BoardSpace GrovePad => campCommander ? ExodusRoute.LastCamp : BoardSpace.Boss;
         private Sprite restingBossSprite;
-        private string bossArtName;
+        private BoardChapter bossChapter;
         private Sprite[] bossFlightFrames;
         private void ResetGrove()
         {
@@ -36,7 +36,11 @@ namespace InvisibleWars
             groveMarker.gameObject.SetActive(true);
             marker.gameObject.SetActive(true);
             if (!campCommander && !reduced && bossFlightFrames == null)
-                bossFlightFrames = Array.ConvertAll(PrototypeArt.ReadFrames(bossArtName + "Flight", 8), texture => CreateSprite(texture, .91f));
+            {
+                bossFlightFrames=new Sprite[8];
+                for(int i=0;i<8;i++) bossFlightFrames[i]=CreateSprite(
+                    BattleStage.CelestialArt(bossChapter,"Gather",i<=4?i:8-i),1.49f);
+            }
             if (!campCommander) SetMarkerSprite(marker, restingBossSprite);
             if (groveRam) groveRam.gameObject.SetActive(false);
             float duration = reduced ? .6f : leaving ? 1.30f : 2.25f;

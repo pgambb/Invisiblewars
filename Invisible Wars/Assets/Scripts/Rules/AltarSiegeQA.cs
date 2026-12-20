@@ -28,9 +28,13 @@ namespace InvisibleWars
                 int init=0;
                 boss.RandomIndex=n=>n==6 && ++init%2==0?5:0;
                 boss.StartTabletop(true,world,true);
-                Assert(boss.Gathering && !boss.CanCounter,"gather announced");
+                Assert(boss.Gathering && !boss.EnemyAction && boss.Turn==BattleTurn.ChooseAction &&
+                    boss.TryCommitFaith(0),"gather offers attack");
                 int hp=boss.WarriorHealth, personal=boss.PersonalFear;
                 boss.ResolveTabletop(true,(QuestionDifficulty)tier,world);
+                Assert(!boss.LastTableDefense && !boss.EnemyAction && !boss.Gathering &&
+                    boss.Turn==BattleTurn.ChooseAction && boss.RoundNumber==1,"normal hero action preserved");
+                if (tier==3) Assert(boss.EnemyHealth<50 && boss.Faith>0,"attack hits and earns Faith");
                 int drawn=new[]{4,2,1,0}[tier];
                 Assert(world.Fear==20-drawn && boss.PersonalFear==personal+drawn && boss.WarriorHealth==hp,"draw conservation");
             }

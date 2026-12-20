@@ -1338,6 +1338,14 @@ namespace InvisibleWars
         internal void FinishItemAction(Treasure item, BoardRun run)
         {
             if (!CostsAttack(item) || IsFinished) return;
+            if (Gathering)
+            {
+                // Spending the opening on an item leaves the draw uncontested.
+                LastGather = true;
+                ResolveGather(run, false, QuestionDifficulty.Easy);
+                AdvanceTableAction(run);
+                return;
+            }
             // If the enemy already acted, start a new round with the enemy first.
             // Otherwise consume just the hero's half of the current round.
             if (--actionsLeft == 0)

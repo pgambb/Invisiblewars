@@ -1587,7 +1587,7 @@ namespace InvisibleWars
                     stanceBlocked: battle.LastTableDefense && battle.LastTableBlockAbsorbed > 0, scanDodge: battle.LastTableDodged && battle.LastTableAvoided)
                     : battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt, followUp);
                 if (battle.Frogs != null && battle.LastTableDefense) action = SwarmVolley();
-                if (battle.LastGather) action = DrawDread();
+                if (battle.LastGather && battle.EnemyHealth > 0) action = DrawDread(action);
                 if (battle.Tabletop) action = PresentParryCounter(action);
                 StartCoroutine(PlayThenReview(battle.IsPickpocket && (!constructFighting || !battle.Tabletop) ? PresentThiefRound(action) : action));
             }
@@ -2518,7 +2518,7 @@ namespace InvisibleWars
             tabletopDiscernment.interactable = battle.CanReadDefense;
             tabletopDiscernment.GetComponentInChildren<TMP_Text>().text = "Discernment  \u00b7  3 Faith";
             RpgUi.Place(battlePrompt.rectTransform,.025f,.81f,.85f,.98f);
-            if (battle.Gathering) battlePrompt.text = "Gather Dread · Resist the draw · No incoming hit";
+            if (battle.Gathering) battlePrompt.text = "Gather Dread · Attack while the boss charges";
             else if (reaction) battlePrompt.text += $" | {battle.IncomingAttackKind}";
             string moveName = FearSpecials.Name(battle.TableMove);
             if (reaction && !battle.Gathering && battle.TableMove != FearSpecial.None &&
@@ -2532,7 +2532,9 @@ namespace InvisibleWars
                 battleStage.WarnIncoming(battle.TableMove, battle.IncomingAttackKind, battle.IncomingWeapon, reduceStoryMotion);
             else battleStage.EndWarning();
             tabletopHelp.Clear();
-            tabletopHelp[tabletopDetails] = breakdown;
+            tabletopHelp[tabletopDetails] = battle.Gathering
+                ? breakdown + "\nAttack during the charge. A correct answer limits the draw to 4, 2, 1 or 0 Fear from Easy through Very Hard."
+                : breakdown;
             if (battle.CounterCommitted) battlePrompt.text = $"Counterattack \u00b7 Round {battle.RoundNumber}";
             saveFaithButton.gameObject.SetActive(false);
             commandReminder.gameObject.SetActive(false);
@@ -2578,7 +2580,7 @@ namespace InvisibleWars
                 tabletopHelp[tabletopCounter] = $"The enemy strikes first. Up to {battle.CounterHpAtRisk} HP is at risk after protection. If you survive, choose your attack question.";
             }
             tabletopReaction.interactable = battle.CanTableBlock && !battle.ClassReactionCommitted;
-            tabletopReaction.GetComponentInChildren<TMP_Text>().text = battle.Gathering ? "Resist" : battle.BasicBlockName + "\n0 Faith";
+            tabletopReaction.GetComponentInChildren<TMP_Text>().text = battle.BasicBlockName + "\n0 Faith";
             if (tabletopClassReaction == null)
                 tabletopClassReaction = AddButton("Class reaction", (RectTransform)battlePanel.transform, .46f, .82f, () => {
                     string announced = battle.TableMove.ToString();
@@ -2602,7 +2604,7 @@ namespace InvisibleWars
                 occupation == HeroOccupation.BibleScholar
                 ? $"{battle.ClassReactionOffer}. Success cancels {moveName}. On resistance the move continues. The remaining attack still follows its melee/projectile reaction rules."
                 : battle.ClassReactionOffer;
-            tabletopHelp[tabletopReaction] = battle.Gathering ? "Correct answers limit the draw to 4, 2, 1 or 0 World Fear from Easy through Very Hard." : occupation == HeroOccupation.Minister ? "Take the strike with ordinary armor only." : $"{battle.BasicBlockName}: free. Correct answers absorb 1 to {battle.BasicBlockCapacity} damage according to your tier and enemy Strike. Armor applies afterward. Paid class protection is separate.";
+            tabletopHelp[tabletopReaction] = occupation == HeroOccupation.Minister ? "Take the strike with ordinary armor only." : $"{battle.BasicBlockName}: free. Correct answers absorb 1 to {battle.BasicBlockCapacity} damage according to your tier and enemy Strike. Armor applies afterward. Paid class protection is separate.";
             tabletopHelp[tabletopDodge] = battle.CanTableDodge ? $"Dodge +{battle.DodgeBonus}. Meet Strike to avoid all damage."
                 : "Projectiles cannot be dodged. Block, use class protection, or accept the hit to Counterattack.";
             if (reaction && tabletopClassReaction.gameObject.activeSelf && occupation == HeroOccupation.Minister)

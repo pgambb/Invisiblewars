@@ -10,6 +10,7 @@ namespace InvisibleWars
         private Transform[] spaces;
         private Func<bool> paused, reduced;
         private Transform scenery;
+        private Sprite[] luciferCharge;
         private SpriteRenderer terrain, moses, lucifer, pillar, sphere, bed;
         private readonly List<SpriteRenderer> waves = new(), marks = new();
         private readonly List<Sprite> owned = new();
@@ -125,8 +126,10 @@ namespace InvisibleWars
             moses.flipX = true;
             rest = SpriteFor(Resources.Load<Texture2D>("Story/MosesRest"));
             lucifer = Figure("MosesLucifer",far + Vector3.up * 1.15f,1.25f);
-            lucifer.sprite = SpriteFor(PrototypeArt.ReadTexture("SeaAdversary"));
-            lucifer.transform.localScale *= 1.35f;
+            luciferCharge = new Sprite[5];
+            for(int i=0;i<5;i++) luciferCharge[i]=SpriteFor(BattleStage.CelestialArt(BoardChapter.Moses,"Gather",i));
+            lucifer.sprite = luciferCharge[0];
+            lucifer.transform.localScale *= 1.75f;
             lucifer.enabled = false;
             sphere = Shape("Gathering darkness",lucifer.transform.position + Vector3.left*.28f,Vector2.zero,new Color(.17f,.03f,.25f),10);
             SetWaves();
@@ -259,7 +262,7 @@ namespace InvisibleWars
             {
                 Sound("SpiritCroak", lip, .55f);
                 var rest = lucifer.transform.localScale;
-                yield return Animate(reduced() ? .08f : .32f, t => lucifer.transform.localScale = rest * (1 + .12f * Mathf.Sin(t * Mathf.PI)));
+                yield return Animate(reduced() ? .08f : .32f, t => { lucifer.sprite=luciferCharge[reduced()?4:Mathf.RoundToInt(4*Mathf.Sin(t*Mathf.PI))]; lucifer.transform.localScale=rest; });
                 var actor = Shape("Crossing spirit " + (i+1), lip, Vector2.one, Color.white, 12);
                 actor.sprite = SpriteFor(PrototypeArt.ReadTexture(BoardPrototypeController.SpiritArt[i]));
                 spirits[i] = actor;

@@ -18,7 +18,7 @@ namespace InvisibleWars.Editor
         const BindingFlags F=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
         static readonly string Folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../work/balance-v2/visual-review"));
         static readonly string[] Cases={"knight-melee","scholar-projectile","archaeologist-block","minister-shield",
-            "minister-power","archaeologist-power","prodigal-power","prodigal-block","prodigal-attack","prodigal-skills","aid-attack","aid-rescue","question","question-expanded","altar-siege","altar-charge","question-verse"};
+            "minister-power","archaeologist-power","prodigal-power","prodigal-block","prodigal-attack","prodigal-skills","aid-attack","aid-rescue","question","question-expanded","gather-attack","altar-siege","altar-charge","question-verse"};
         static int index;
         static double started, ready;
         static bool prepared;
@@ -314,11 +314,25 @@ namespace InvisibleWars.Editor
             Set(c,"constructHero",hero);Set(c,"constructLevel",name.EndsWith("-power")?10:4);Set(c,"constructEnemyLevel",4);
             Set(c,"constructRules",3);Set(c,"skillChoice",1);Set(c,"constructFighting",true);
             var roster=(string[])Call(c,"ConstructRoster");
-            Set(c,"opponentIndex",Array.IndexOf(roster,name.StartsWith("altar-")?"Altar Siege":name=="scholar-projectile"?"Bowman":"Warrior"));
+            Set(c,"opponentIndex",Array.IndexOf(roster,name=="gather-attack"?"Fallen Angel":name.StartsWith("altar-")?"Altar Siege":name=="scholar-projectile"?"Bowman":"Warrior"));
             Call(c,"StartConstructBattle");
             Set(c,"constructFighting",false);
             Hide(Get(c,"constructConsole"));Hide(Get(c,"consoleOpener"));
             var battle=(TriviaBattle)Get(c,"battle");
+            if(name=="gather-attack")
+            {
+                var run=Get(c,"run");
+                Call(run,"AdjustConstructWorldFear",11);
+                Set(battle,"RandomIndex",new Func<int,int>(_=>0));
+                Set(battle,"localFear",3);
+                Set(battle,"EnemyAction",true);
+                Call(battle,"PrepareTableAction",run);
+                Call(c,"ShowBattleTurn",new object[]{null});
+                if (!(bool)Get(battle,"Gathering") || (bool)Get(battle,"EnemyAction") ||
+                    battle.Turn!=BattleTurn.ChooseAction || ((Button)Get(c,"tabletopReaction")).gameObject.activeInHierarchy)
+                    throw new Exception("Gather Dread must expose the attack menu");
+                return;
+            }
             if(name.StartsWith("altar-"))
             {
                 if(name=="altar-charge")

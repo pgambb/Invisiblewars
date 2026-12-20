@@ -12,7 +12,11 @@ namespace InvisibleWars
                 run.Fear <= 0 || localFear >= fearCapacity || RoundNumber <= gatherAfter ||
                 RollDie(100) > 75 * (fearCapacity - localFear) / fearCapacity) return false;
             TableMove = FearSpecial.GatherDread;
+            // The boss spends its action charging. The hero takes the opening
+            // using normal attacks, independently of the hero's initiative slot.
             Gathering = true;
+            EnemyAction = false;
+            Turn = BattleTurn.ChooseAction;
             EnemyStrike = ordinaryEnemyStrike = IncomingWeapon = 0;
             gatherAfter = RoundNumber + 1;
             return true;
@@ -22,13 +26,11 @@ namespace InvisibleWars
                 QuestionDifficulty.Medium => 2, _ => 4 };
         private string ResolveGather(BoardRun run, bool correct, QuestionDifficulty tier)
         {
-            LastDefended = true;
-            LastHeroHitDamage = LastEnemyHitDamage = 0;
-            LastTableAvoided = true;
-            Drawn = rebukedMove != FearSpecial.None ? 0 :
+            Gathering = false;
+            Drawn = EnemyHealth <= 0 ? 0 :
                 run.RemoveWorldFear(Math.Min(fearCapacity-localFear, DrawLimit(correct,tier)));
             localFear += Drawn;
-            if (correct && EarnCombatFaith) Faith = Math.Min(MaxFaith,Faith+FaithReward(tier));
+            if (EnemyHealth <= 0) return "Gather Dread interrupted.";
             return Drawn==0 ? "Gather Dread denied." : $"Gather Dread drew {Drawn} World Fear.";
         }
     }

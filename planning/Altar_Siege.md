@@ -26,6 +26,6 @@ AltarSiegeQA runs 500 seeds per class per accuracy, level one with starting heal
 
 ## Related rules
 
-Field prayer prevents the hourly increase and removes World Fear equal to Faith recovered. Church prayer is offered automatically on arrival between chapters. Tabletop enemies spend personal Fear. A chapter boss can give up a turn for Gather Dread. Correct Easy, Medium, Hard and Very Hard answers limit transfer to 4, 2, 1 and 0 respectively. A wrong answer allows up to four. Missing capacity and available World Fear cap the actual transfer.
+Field prayer prevents the hourly increase and removes World Fear equal to Faith recovered. Church prayer is offered automatically on arrival between chapters. Tabletop enemies spend personal Fear. A chapter boss can give up a turn for Gather Dread. The hero gets a normal attack in that opening, even if they already acted this round. The attack question determines the transfer. The hero keeps their own initiative slot. Using an attack-cost item in the opening allows a full draw. Correct Easy, Medium, Hard and Very Hard answers limit transfer to 4, 2, 1 and 0 respectively. A wrong answer allows up to four. Missing capacity and available World Fear cap the actual transfer.
 
 Legacy Genesis supplies only migrate on matching opening stats, zero score and sufficient inventory slots. Existing stacks are topped up to three and the checkpoint is marked. Full inventories remain unchanged. Review the sound in game and play the map approach before public release.

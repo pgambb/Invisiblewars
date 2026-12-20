@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invisible Wars · Fallen angels</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141418;color:#ede4d5;font:16px/1.5 system-ui}main{width:min(1240px,95vw);margin:auto;padding:3vw 0}small{letter-spacing:.24em;color:#cfaf80}h1{font:normal clamp(34px,5vw,60px)/1.08 Georgia;margin:14px 0}p{color:#bdb8b3}a{color:#ebcd92}nav,section{display:flex;flex-wrap:wrap;gap:8px}button,select{font:inherit;color:inherit;border:1px solid #575051;background:#232127;padding:8px 16px;border-radius:5px;cursor:pointer}button[aria-pressed=true]{background:#ecd0a1;color:#1c1819}header{margin:22px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}header b{font:26px Georgia}article{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:28px}figure{margin:0;position:relative;background:radial-gradient(ellipse at 48% 40%,#a18d84,#635868 61%,#373442);border-radius:9px;overflow:hidden}figure img{display:block;width:100%;margin:-12% auto;position:relative}figcaption{position:absolute;left:14px;bottom:12px;background:#15131ac9;padding:4px 13px;border-radius:5px;font-size:14px}.stage{margin:14px auto;background:radial-gradient(ellipse at 50% 55%,#958386,#443f50);width:min(690px,100%)}.stage img{margin:-5% auto}#game{width:100%;display:block;margin-top:18px} @media(max-width:650px){article{grid-template-columns:1fr}button,select{padding:6px 10px}}
+</style><main><small>INVISIBLE WARS &nbsp; / &nbsp; CHARACTER REVIEW</small><h1>Fallen angels</h1>
+<nav></nav><header><b id="title"></b><a id="model">Open Blender model ↗</a></header><article></article>
+<small>ANIMATION STUDY</small><p>Play the rendered poses or step through a sequence. The game sets combat timing separately.</p>
+<section><select aria-label="Animation"></select><button id="play">Play</button><button id="step">Next frame</button><output></output></section>
+<figure class="stage"><img id="frame" alt="Animation pose"></figure>
+<small>THE CONSTRUCT &nbsp; / &nbsp; GENESIS</small><a href="Construct.png"><img id="game" src="Construct.png" alt="Gather Dread attack opportunity in Unity"></a></main>
+<script>
+const $=s=>document.querySelector(s),names=['Genesis','Noah','Abraham','Jacob','Joseph','Lucifer','Nebo'],titles=['Genesis · Fallen Angel','Noah · Cinder Herald','Abraham · False Witness','Jacob and Esau · Sower of Strife','Joseph · Grief Bearer','Red Sea · Lucifer','Mount Nebo · The Accuser'];
+let name,frame=0,clock=0;
+const clips={Idle:5,Ready:6,Strike:6,Heavy:6,Lunge:6,Guard:5,Hit:3,Gather:5,Fall:6};
+for(const [i,c] of Object.keys(clips).entries())$('select').add(new Option(['Idle','Aggressive stance','Melee strike','Overhead strike','Wing lunge','Wing enclosure','Recoil','Demonic Convergence','Defeat'][i],c));
+function pose(){let action=$('select').value;frame%=clips[action];$('#frame').src='../../../Invisible Wars/Assets/Resources/Celestial/'+name+'/'+action+'_0'+frame+'.png';$('output').textContent=(frame+1)+' / '+clips[action]}
+function stop(){clearInterval(clock);clock=0;$('#play').textContent='Play'}
+function choose(i){stop();name=names[i];$('#title').textContent=titles[i];$('#model').href=name+'.blend';$('article').replaceChildren();[...$('nav').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));for(const side of ['Quarter','Front','Side','Rear']){let src=name+side+'.png';$('article').insertAdjacentHTML('beforeend','<figure><a href="'+src+'"><img alt="'+name+' '+side+'" src="'+src+'"></a><figcaption>'+(side==='Quarter'?'Three-quarter':side)+'</figcaption></figure>')}frame=0;pose()}
+names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>choose(i);$('nav').append(b)});$('select').onchange=()=>{frame=0;pose()};$('#step').onclick=()=>{stop();frame++;pose()};$('#play').onclick=()=>{if(clock)return stop();clock=setInterval(()=>{frame++;pose()},190);$('#play').textContent='Pause'};choose(0)
+</script></html>

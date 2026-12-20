@@ -59,6 +59,11 @@ namespace InvisibleWars
             { warningFrames=skyReadyFrames; warningLast=5; }
             else if (overhead && edenLiftFrames!=null && kind==TableAttackKind.Projectile)
             { warningFrames=edenLiftFrames; warningLast=3; }
+            if (celestialIdle!=null && (guard || overhead || shape==WarningShape.Heavy))
+            {
+                warningFrames=guard?enclosure:this.overhead;
+                warningLast=guard?4:1;
+            }
             warningMark.gameObject.SetActive(true);
             UpdateWarning(0f);
         }

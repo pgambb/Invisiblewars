@@ -7,7 +7,6 @@ namespace InvisibleWars
 {
     public sealed partial class BattleStage
     {
-        internal Vector3 DreadCentre => enemy.transform.position;
         internal Vector3 HeroCentre => hero.transform.position;
         internal void HideSwarmStandIn(bool hidden)
         {
@@ -55,8 +54,9 @@ namespace InvisibleWars
             if (battle.LastHeroHitDamage>0) ShowDamageCue(battle.LastHeroHitDamage,enemy:false);
         }
 
-        private System.Collections.IEnumerator DrawDread()
+        private System.Collections.IEnumerator DrawDread(System.Collections.IEnumerator attack)
         {
+            yield return attack;
             UpdateBattleVitals();
             FloatCombatText(battle.Drawn==0?"Denied":$"+{battle.Drawn} Fear",1,new Color(.85f,.52f,1));
             yield return new WaitForSeconds(.6f);
@@ -164,7 +164,11 @@ namespace InvisibleWars
         private void RefreshSiege()
         {
             if (run==null) return;
-            bool gathering=onBattleStage && battle?.Gathering==true && battlePanel.activeInHierarchy;
+            bool gathering=onBattleStage && battle?.Gathering==true;
+            float urgency=trivia!=null && !trivia.IsFinished && questionTime>0 ?
+                Mathf.Clamp01(1f-(float)(trivia.SecondsRemaining(AnswerClock)/questionTime)):0;
+            if (onBattleStage && battleStage) battleStage.AnimateCelestial(gathering,urgency,reduceStoryMotion);
+            gathering &= !MenuIsOpen;
             if (gathering)
             {
                 if (!glow) glow=Orb();
@@ -174,20 +178,28 @@ namespace InvisibleWars
                     darkStream.SetParent(battlePanel.transform.parent,false);
                     darkStream.SetSiblingIndex(battlePanel.transform.GetSiblingIndex());
                     RpgUi.Place(darkStream,0,0,1,1);
-                    for(int i=0;i<12;i++)
+                    Motif(darkStream,.45f,.42f,.55f,.58f,Color.white,glow);
+                    for(int i=0;i<72;i++)
                         Motif(darkStream,.47f,.45f,.53f,.55f,Color.white,glow);
                 }
                 if (!darkStream.gameObject.activeSelf) prototypeAudio.PlayFearCharge();
                 darkStream.gameObject.SetActive(true);
-                for (int i=0;i<12;i++)
+                var jewel=(RectTransform)darkStream.GetChild(0);
+                jewel.position=battleStage.CrystalCentre;
+                float strength=reduceStoryMotion?.6f:battleStage.CrystalPulse;
+                jewel.localScale=Vector3.one*(.55f+.55f*strength);
+                jewel.GetComponent<Image>().color=new Color(.89f,.29f,1,.46f+.51f*strength);
+                for (int n=0;n<72;n++)
                 {
-                    var mote=(RectTransform)darkStream.GetChild(i);
-                    float t=reduceStoryMotion?.5f:Mathf.Repeat(Time.time*.62f+i*.213f,1);
+                    int i=n/6;
+                    float tail=(n%6)/6f;
+                    var mote=(RectTransform)darkStream.GetChild(n+1);
+                    float t=reduceStoryMotion?.53f:Mathf.Repeat(Time.time*.62f+i*.213f,1)-tail*.108f;
                     float a=i*2.4f+1.4f*t;
-                    mote.position=battleStage.DreadCentre+
-                        new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*Screen.height*(.03f+.35f*(1-t));
-                    mote.localScale=Vector3.one*(.42f+.6f*t);
-                    mote.GetComponent<Image>().color=new Color(.45f,.06f,1,Mathf.Sin(t*Mathf.PI));
+                    mote.position=battleStage.CrystalCentre+
+                        new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*Screen.height*(.35f*(1-t));
+                    mote.localScale=Vector3.one*(.35f+.56f*t)*(1-.81f*tail);
+                    mote.GetComponent<Image>().color=new Color(.52f,.09f,1,Mathf.Max(0,Mathf.Sin(t*Mathf.PI))*(1-tail*.86f));
                 }
             }
             else if (darkStream) darkStream.gameObject.SetActive(false);

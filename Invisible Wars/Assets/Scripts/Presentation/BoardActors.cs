@@ -103,7 +103,8 @@ namespace InvisibleWars
                     post.transform.position = Position(space) + new Vector3(-.28f, .11f, 0);
                 }
             }
-            var (bossArt, markerName) = chapter switch
+            bossChapter=chapter;
+            var (_, markerName) = chapter switch
             {
                 BoardChapter.Jacob => ("BriarSower", "Sower of Strife Marker"),
                 BoardChapter.Joseph => ("RimeBearer", "Grief Bearer Marker"),
@@ -113,11 +114,10 @@ namespace InvisibleWars
                 _ => ("EarthSentinel", "Fallen Angel Marker")
             };
             var boss = CreateMarker(markerName,
-                CreateSprite(PrototypeArt.ReadTexture(bossArt), .91f));
+                CreateSprite(BattleStage.CelestialArt(chapter,"Idle",0), 1.49f));
             boss.transform.position = Position(BoardSpace.Boss);
             bossMarker = boss;
             restingBossSprite = boss.sprite;
-            bossArtName = bossArt;
             bossFlightFrames = null;
             if (chapter == BoardChapter.Jacob)
             {
