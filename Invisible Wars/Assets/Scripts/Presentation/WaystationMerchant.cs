@@ -280,7 +280,7 @@ namespace InvisibleWars
             var pieces = new List<GearPiece>(storage.vault ?? System.Array.Empty<GearPiece>()) { piece };
             storage.vault = pieces.ToArray();
             gear = gear.WithStorage(storage).Equip(new GearPiece { weapon = piece.weapon });
-            if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             RefreshVault();
         }
 
@@ -370,7 +370,7 @@ namespace InvisibleWars
             else pieces[index] = old;
             storage.vault = pieces.ToArray();
             gear = gear.WithStorage(storage).Equip(piece);
-            if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             RefreshVault();
         }
 

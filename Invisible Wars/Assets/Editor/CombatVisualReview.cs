@@ -18,11 +18,11 @@ namespace InvisibleWars.Editor
         const BindingFlags F=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
         static readonly string Folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../work/balance-v2/visual-review"));
         static readonly string[] Cases={"knight-melee","scholar-projectile","archaeologist-block","minister-shield",
-            "minister-power","archaeologist-power","prodigal-power","prodigal-block","prodigal-attack","prodigal-skills","aid-attack","aid-rescue","question","question-expanded","gather-attack","altar-siege","altar-charge","question-verse"};
+            "minister-power","archaeologist-power","prodigal-power","prodigal-block","prodigal-attack","prodigal-skills","aid-attack","aid-rescue","question","question-expanded","knight-angel","knight-angel-low","knight-angel-mid","gather-attack","altar-siege","altar-charge","question-verse"};
         static int index;
         static double started, ready;
         static bool prepared;
-        static System.Collections.IEnumerator mouseCheck, siegeCheck;
+        static System.Collections.IEnumerator mouseCheck, playbackCheck;
         static CombatVisualReview()
         {
             if(SessionState.GetBool(Key,false)) Isolate();
@@ -76,10 +76,10 @@ namespace InvisibleWars.Editor
                     Prepare(c,Cases[index]); prepared=true; ready=EditorApplication.timeSinceStartup+1.5;return;
                 }
                 if(EditorApplication.timeSinceStartup<ready)return;
-                if (siegeCheck != null)
+                if (playbackCheck != null)
                 {
-                    if (siegeCheck.MoveNext()) return;
-                    siegeCheck=null;
+                    if (playbackCheck.MoveNext()) return;
+                    playbackCheck=null;
                     index++; prepared=false; return;
                 }
                 if (Cases[index]=="knight-melee")
@@ -104,15 +104,42 @@ namespace InvisibleWars.Editor
                     Call(c,"RefreshBattleFrames");
                 }
                 Debug.Log("Captured "+Cases[index]);
+                if (Cases[index]=="knight-angel")
+                {
+                    playbackCheck=CheckKnightSlash(c);
+                    return;
+                }
                 if (Cases[index]=="altar-siege")
                 {
-                    siegeCheck=CheckSiegePlayback(c);
+                    playbackCheck=CheckSiegePlayback(c);
                     return;
                 }
                 index++;prepared=false;
             }
             catch(Exception ex){Debug.LogException(ex);SessionState.EraseBool(Key);EditorApplication.Exit(1);}
         }
+        static System.Collections.IEnumerator CheckKnightSlash(BoardPrototypeController c)
+        {
+            var stage=(BattleStage)Get(c,"battleStage");
+            var actor=(RawImage)Get(stage,"hero");
+            int hits=0;
+            string frame=null;
+            bool finished=false;
+            System.Collections.IEnumerator Play()
+            {
+                yield return stage.Strike(true,false,false,()=>{
+                    hits++;
+                    frame=actor.texture.name;
+                });
+                finished=true;
+            }
+            stage.StartCoroutine(Play());
+            while (!finished) yield return null;
+            if(hits!=1 || frame==null || !frame.EndsWith("Attack_05"))
+                throw new Exception($"Unexpected Knight contact {hits} {frame}");
+            Debug.Log("PASS Elias slash lands once on "+frame);
+        }
+
         static System.Collections.IEnumerator CheckSiegePlayback(BoardPrototypeController c)
         {
             var b=(TriviaBattle)Get(c,"battle");
@@ -314,13 +341,15 @@ namespace InvisibleWars.Editor
             Set(c,"constructHero",hero);Set(c,"constructLevel",name.EndsWith("-power")?10:4);Set(c,"constructEnemyLevel",4);
             Set(c,"constructRules",3);Set(c,"skillChoice",1);Set(c,"constructFighting",true);
             var roster=(string[])Call(c,"ConstructRoster");
-            Set(c,"opponentIndex",Array.IndexOf(roster,name=="gather-attack"?"Fallen Angel":name.StartsWith("altar-")?"Altar Siege":name=="scholar-projectile"?"Bowman":"Warrior"));
+            Set(c,"opponentIndex",Array.IndexOf(roster,(name=="gather-attack" || name.StartsWith("knight-angel"))?"Fallen Angel":name.StartsWith("altar-")?"Altar Siege":name=="scholar-projectile"?"Bowman":"Warrior"));
             Call(c,"StartConstructBattle");
             Set(c,"constructFighting",false);
             Hide(Get(c,"constructConsole"));Hide(Get(c,"consoleOpener"));
             var battle=(TriviaBattle)Get(c,"battle");
-            if(name=="gather-attack")
+            if(name=="gather-attack" || name.StartsWith("knight-angel"))
             {
+                if (name.StartsWith("knight-angel"))
+                    Set(battle,"faithBalance",name.EndsWith("-low") ? 0 : name.EndsWith("-mid") ? battle.MaxFaith/2 : battle.MaxFaith);
                 var run=Get(c,"run");
                 Call(run,"AdjustConstructWorldFear",11);
                 Set(battle,"RandomIndex",new Func<int,int>(_=>0));
@@ -416,6 +445,21 @@ namespace InvisibleWars.Editor
                 canvas.scaleFactor=Mathf.Sqrt((width/1920f)*(height/1080f));
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
+                if(name.StartsWith("knight-angel") || name=="gather-attack")
+                {
+                    // The capture changes the canvas and camera between Update and Render.
+                    Call(c,"RefreshSiege");
+                    if(name.StartsWith("knight-angel"))
+                    {
+                        var stage=Get(c,"battleStage");
+                        Call(stage,"DrawKnight");
+                        var material=(Material)Get(stage,"faithArmor");
+                        if(!material || !material.shader.isSupported || material.GetTexture("_Zones")==Texture2D.blackTexture)
+                            throw new Exception("Missing knight Faith shader or pose mask");
+                        float expected=name.EndsWith("-low") ? 0 : name.EndsWith("-mid") ? .5f : 1;
+                        if(Mathf.Abs(material.GetFloat("_Faith")-expected)>.08f) throw new Exception("Unexpected Knight Faith level");
+                    }
+                }
                 if(name.StartsWith("question"))
                 {
                     var panel=(GameObject)Get(c,"questionPanel");

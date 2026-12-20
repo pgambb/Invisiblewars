@@ -167,7 +167,11 @@ namespace InvisibleWars
             bool gathering=onBattleStage && battle?.Gathering==true;
             float urgency=trivia!=null && !trivia.IsFinished && questionTime>0 ?
                 Mathf.Clamp01(1f-(float)(trivia.SecondsRemaining(AnswerClock)/questionTime)):0;
-            if (onBattleStage && battleStage) battleStage.AnimateCelestial(gathering,urgency,reduceStoryMotion);
+            if (onBattleStage && battleStage)
+            {
+                battleStage.SetKnightState(battle);
+                battleStage.AnimateCelestial(gathering,urgency,reduceStoryMotion);
+            }
             gathering &= !MenuIsOpen;
             if (gathering)
             {
@@ -197,7 +201,7 @@ namespace InvisibleWars
                     float t=reduceStoryMotion?.53f:Mathf.Repeat(Time.time*.62f+i*.213f,1)-tail*.108f;
                     float a=i*2.4f+1.4f*t;
                     mote.position=battleStage.CrystalCentre+
-                        new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*Screen.height*(.35f*(1-t));
+                        darkStream.TransformVector(new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*darkStream.rect.height*(.35f*(1-t)));
                     mote.localScale=Vector3.one*(.35f+.56f*t)*(1-.81f*tail);
                     mote.GetComponent<Image>().color=new Color(.52f,.09f,1,Mathf.Max(0,Mathf.Sin(t*Mathf.PI))*(1-tail*.86f));
                 }

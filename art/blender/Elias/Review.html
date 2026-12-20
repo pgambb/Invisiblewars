@@ -1,0 +1,39 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elias Vale • Invisible Wars</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;max-width:1380px;background:#10181e;color:#f5f1de;font:16px/1.6 system-ui}h1,h2{font:normal clamp(32px,5vw,68px) Georgia;margin:.25em 0}h2{font-size:30px}small{color:#efc581;letter-spacing:.19em}a{color:#b9f5ff}section{margin:2em 0;border-top:1px solid #876740;padding-top:1em}
+#stage{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:4vw}#stage>img,.views img{background:radial-gradient(ellipse at 50% 40%,#65616a,#23313a);width:100%}
+#pose{transform:scaleX(-1)}.views{display:grid;grid-template-columns:repeat(4,1fr);gap:1em}button,select{font:inherit;color:inherit;background:#23333d;border:1px solid #657680;padding:.45em .8em;margin:.4em .1em;cursor:pointer}button:hover,button[aria-pressed=true]{background:#175c60;border-color:#c99a50}label{display:block}input{accent-color:#41a5a7}#game{width:100%}output{display:block;color:#b9f5ff}@media(max-width:750px){#stage{display:block}.views{grid-template-columns:1fr 1fr}}
+</style>
+<small>INVISIBLE WARS &nbsp; / &nbsp; THE ARMOR OF GOD</small><h1>Elias Vale</h1>
+<div id="stage"><img id="pose" alt="Future Knight animation"><div>
+<small>FUTURE KNIGHT</small><h2>Motion study</h2>
+<select aria-label="Animation"></select><br>
+<button id="play">Pause</button><button id="next">Step</button><button id="slow" aria-pressed="false">Slow motion</button>
+<output></output>
+<p>Choose an equipment combination to inspect the actual battle frames. The slash lands on frame six.</p>
+<label><input type="checkbox"> Tempered sword</label><label><input type="checkbox"> Reinforced armor</label><label><input type="checkbox"> Round shield</label>
+<p><a href="Elias.blend">Open Blender source</a></p></div></div>
+<section><small>THE CONSTRUCT</small><h2>Facing the Fallen Angel</h2>
+<div id="tabs"><button data-file="Low">Empty Faith</button><button data-file="Mid">Half Faith</button><button data-file="Full" aria-pressed="true">Full Faith</button></div>
+<a id="full" href="Full.png"><img id="game" src="Full.png" alt="Construct battle camera"></a></section>
+<section><small>BLENDER</small><h2>Armor inspection</h2><div class="views"></div></section>
+<script>
+const el=q=>document.querySelector(q),inputs=[...document.querySelectorAll('input')],clips={Attack:10,Guard:7,Idle:6,Walk:6,Overhead:3,Hit:3,Victory:5,Fall:6};
+let i=0,timer,slow=false;
+for(const clip in clips) el('select').add(new Option(clip==='Attack'?'Diagonal slash':clip,clip))
+function display(){
+ let c=el('select').value, prefix=(inputs[0].checked?'KnightTempered':'KnightBlade')+(inputs[1].checked?'Bronze':'')+(inputs[2].checked?'Round':'');
+ i%=clips[c];el('#pose').src='../../../Invisible Wars/Assets/Content/Resources/PrototypeArt/'+prefix+c+'_0'+i+'.png';
+ el('output').textContent=(i+1)+' / '+clips[c]+(c==='Attack'&&i===5?'  ·  Blade contact':'');
+}
+function play(){display();let delay=el('select').value==='Attack'?[65,80,100,95,90,72,105,85,100,85][i]:155;
+ timer=setTimeout(()=>{i++;play()},(slow?3:1)*delay+(i===clips[el('select').value]-1?550:0));el('#play').textContent='Pause'}
+function pause(){clearTimeout(timer);timer=null;el('#play').textContent='Play'}
+el('#play').onclick=()=>timer?pause():play();el('#next').onclick=()=>{pause();i++;display()};
+el('#slow').onclick=e=>e.target.setAttribute('aria-pressed',slow=!slow);
+el('select').onchange=()=>{i=0;display()};inputs.forEach(b=>b.onchange=display);
+for(let b of document.querySelectorAll('#tabs button')) b.onclick=()=>{for(let x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);el('#full').href=el('#game').src=b.dataset.file+'.png'};
+for(const side of ['Quarter','Front','Rear','Side'])el('.views').insertAdjacentHTML('beforeend','<a href="'+side+'.png"><img src="'+side+'.png" alt="'+side+'">'+(side==='Quarter'?'Three-quarter':side)+'</a>');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){pause();display()}else play();
+</script></html>

@@ -303,6 +303,7 @@ namespace InvisibleWars
             weaponTip = CampaignAttackContact.Find(clip + "Attack");
             shieldFace = CampaignAttackContact.Find(clip + "Guard");
             heroIdle = heroShield[0];
+            EquipElias(clip);
             if (!striking) hero.texture = heroIdle;
         }
 
@@ -842,7 +843,7 @@ namespace InvisibleWars
             idleElapsed += Time.unscaledDeltaTime;
             float weight = Mathf.Clamp01(idleElapsed / 0.16f);
             float beat = idleElapsed * 7.5f;
-            if (hero.gameObject.activeSelf && hero.texture != null && hero.texture == heroIdle && hero.color.a > 0f)
+            if (hero.gameObject.activeSelf && hero.texture != null && (hero.texture == heroIdle || (knightRest != null && Array.IndexOf<Texture>(knightRest,hero.texture) >= 0)) && hero.color.a > 0f)
                 heroFrame.anchoredPosition = FighterSway(beat, weight);
             if (enemy.gameObject.activeSelf && enemy.texture != null && enemy.texture == enemyIdle && enemy.color.a > 0f)
                 enemyFrame.anchoredPosition = FighterSway(beat + 2.1f, weight);
@@ -861,6 +862,7 @@ namespace InvisibleWars
             UpdateIdlePose();
             DrawDreadGuard();
             UpdateOverheadCue();
+            DrawKnight();
             UpdateWarning(Time.unscaledDeltaTime);
             if (veilCurtain != null && veilCurtain.isActiveAndEnabled && !reducedElements && menuIsOpen?.Invoke() != true)
             {
@@ -901,6 +903,7 @@ namespace InvisibleWars
 
         private void OnDestroy()
         {
+            if (faithArmor) Destroy(faithArmor);
             if (veilMaterial != null) Destroy(veilMaterial);
             if (weatherMaterial != null) Destroy(weatherMaterial);
             if (wardMaterial != null) Destroy(wardMaterial);

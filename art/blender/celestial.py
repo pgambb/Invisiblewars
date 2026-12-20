@@ -6,7 +6,7 @@ from mathutils import Vector as V, Matrix as M
 args=sys.argv[sys.argv.index('--')+1:]
 root=Path(__file__).resolve().parents[2]
 review=root/'work/balance-v2/angels'
-review.mkdir(exist_ok=True)
+review.mkdir(exist_ok=True,parents=True)
 styles=[
  ('Genesis','35424a','ad8050','29373c','3d2925','9823ff','d0b899','blade',1),
  ('Noah','382729','be5a24','2e2025','261918','ff3904','78503c','fire',1),
@@ -317,11 +317,8 @@ def render(path,res):
     s.render.resolution_x=s.render.resolution_y=res
     s.render.filepath=str(path)
     b.ops.render.render(write_still=True)
-def make(index,mode):
-    global s,cam,actor,joints,bound,kind,title,style,span,steel,gold,wingmat,skin,hair,locks,dark,ink,rim,blade,cloth,crystal,fire,leather,eye,rng
-    kind=index
-    title,metal,trim,feather,mane,accent,fabric,style,span=styles[index]
-    rng=random.Random(35+index)
+def setup_scene():
+    global s,cam
     b.ops.wm.read_factory_settings(use_empty=True)
     s=b.context.scene
     s.render.engine='CYCLES';s.cycles.samples=2;s.cycles.max_bounces=1;s.cycles.use_denoising=True
@@ -335,6 +332,12 @@ def make(index,mode):
         b.ops.object.light_add(type='AREA',location=pos)
         lamp=b.context.object;lamp.data.color=c;lamp.data.energy=energy;lamp.data.size=size
         lamp.rotation_euler=(V((0,0,2.3))-lamp.location).to_track_quat('-Z','Y').to_euler()
+def make(index,mode):
+    global s,cam,actor,joints,bound,kind,title,style,span,steel,gold,wingmat,skin,hair,locks,dark,ink,rim,blade,cloth,crystal,fire,leather,eye,rng
+    kind=index
+    title,metal,trim,feather,mane,accent,fabric,style,span=styles[index]
+    rng=random.Random(35+index)
+    setup_scene()
     steel,gold,skin,hair,locks,dark,ink,rim,blade,cloth,leather=[material(h) for h in (metal,trim,'d89b71' if index==5 else 'ad7356',mane,tint(mane,1.33),'24232d','130f19',tint(metal,1.44),'c4c1be',fabric,'43292b')]
     wingmat=[material(tint(feather,t)) for t in (.83,1.05,1.29,1.76)]
     eye=material('aa27ff',3);crystal=material('af28ff',1);fire=material(accent,2)
@@ -373,4 +376,5 @@ def make(index,mode):
             contacts.append(dict(clip=frame[:-3],style={'Strike':'cut','Heavy':'chop','Lunge':'charge'}[frame[:-3]],x=uv.x,y=uv.y))
         if mode!='contacts':render(out/(frame+'.png'),448)
     (out/'Contacts.json').write_text(json.dumps({'attacks':contacts},indent=2))
-for i in args[0].split(','):make(int(i),args[1])
+if __name__=='__main__':
+    for i in args[0].split(','):make(int(i),args[1])

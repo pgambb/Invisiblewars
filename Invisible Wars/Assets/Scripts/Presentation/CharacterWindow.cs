@@ -426,7 +426,7 @@ namespace InvisibleWars
                 default: return;
             }
             gear = gear.WithLoadout(loadout);
-            if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             if (chapterEntry != null) chapterEntry.Gear = chapterEntry.Gear.WithLoadout(loadout);
             try { SaveStore.UpdateEquipmentLoadout(saveId, chapter, loadout); }
             catch (System.Exception ex) when (ex is System.IO.IOException or System.UnauthorizedAccessException)

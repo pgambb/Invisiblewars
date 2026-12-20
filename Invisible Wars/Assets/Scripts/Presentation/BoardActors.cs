@@ -14,7 +14,7 @@ namespace InvisibleWars
         private readonly Dictionary<BasicEnemy, Sprite[]> patrolWalks = new Dictionary<BasicEnemy, Sprite[]>();
         private SpriteRenderer heroImage;
         private Sprite heroIdle;
-        private string brawlerBoardGear;
+        private string boardGear;
         private Sprite[] heroWalk;
         private Transform[] spaces;
         private TMP_FontAsset levelFont;
@@ -137,8 +137,8 @@ namespace InvisibleWars
         {
             bool rise = effect == "Resurrection";
             string prefix = occupation == HeroOccupation.FutureWarrior ? "Warrior" : PrototypeArt.HeroPrefix(occupation);
-            if (occupation == HeroOccupation.ProdigalSon && brawlerBoardGear != null) prefix = brawlerBoardGear;
-            var poses = rise ? PrototypeArt.ReadFrames(prefix + "Fall", occupation == HeroOccupation.FutureWarrior || brawlerBoardGear != null ? 6 : 4) : null;
+            if (boardGear != null) prefix = boardGear;
+            var poses = rise ? PrototypeArt.ReadFrames(prefix + "Fall", occupation == HeroOccupation.FutureWarrior || boardGear != null ? 6 : 4) : null;
             var rising = poses == null ? null : System.Array.ConvertAll(poses, pose => CreateSprite(pose, .85f));
             var layer = new GameObject(effect).AddComponent<SpriteRenderer>();
             layer.transform.SetParent(heroImage.transform, false);
@@ -201,9 +201,9 @@ namespace InvisibleWars
                 foreach (var frame in heroWalk)
                     ReleaseSprite(frame);
             }
-            brawlerBoardGear = occupation == HeroOccupation.ProdigalSon && equipment != "LinenWrap" ? equipment : null;
-            string prefix = brawlerBoardGear ?? PrototypeArt.HeroPrefix(occupation);
-            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + (brawlerBoardGear == null ? "Idle" : "Attack_00")), .85f);
+            boardGear = occupation == HeroOccupation.FutureWarrior || (occupation == HeroOccupation.ProdigalSon && equipment != "LinenWrap") ? equipment : null;
+            string prefix = boardGear ?? PrototypeArt.HeroPrefix(occupation);
+            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + (boardGear == null ? "Idle" : occupation == HeroOccupation.FutureWarrior ? "Guard_00" : "Attack_00")), .85f);
             var walk = PrototypeArt.ReadFrames(prefix + "Walk", 6);
             heroWalk = System.Array.ConvertAll(walk, frame => CreateSprite(frame, .85f));
             SetMarkerSprite(heroImage, heroIdle);

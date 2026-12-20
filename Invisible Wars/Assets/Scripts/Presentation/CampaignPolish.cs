@@ -211,7 +211,7 @@ namespace InvisibleWars
             if (equip)
             {
                 gear = gear.Equip(foundGear);
-                if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+                if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             }
             var next = rewardNext;
             CloseReward();

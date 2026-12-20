@@ -670,7 +670,7 @@ namespace InvisibleWars
             treasures = chapterEntry?.Inventory.Copy() ?? new TreasureInventory();
             treasures.Configure(run.HeroLevel, occupation);
             gear = chapterEntry?.Gear ?? default(HeroGear).WithLoadout(gear.Loadout);
-            if (occupation == HeroOccupation.ProdigalSon) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             skillPulsePending = giftPulsePending = false;
             firstAdvancedSkill = chapterEntry?.FirstAdvancedSkill ?? AdvancedSkill.None;
             spiritGift = chapterEntry?.SpiritGift ?? SpiritGift.None;
