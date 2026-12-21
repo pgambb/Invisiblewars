@@ -8,7 +8,7 @@ namespace InvisibleWars
     {
         private RawImage activationArt;
 
-        private IEnumerator PlayActivation(string effect, bool onHero, bool reducedMotion, float seconds, bool revive = false)
+        private IEnumerator PlayActivation(string effect, bool onHero, bool reducedMotion, float seconds, bool revive = false, RawImage unit = null)
         {
             var sheet = Resources.Load<Texture2D>("AbilityEffects/" + effect);
             if (sheet == null || !cards.activeInHierarchy) yield break;
@@ -19,7 +19,7 @@ namespace InvisibleWars
                 activationArt.rectTransform.SetParent(cards.transform, false);
                 activationArt.raycastTarget = false;
             }
-            var target = onHero ? hero : enemy;
+            var target = unit ? unit : onHero ? hero : enemy;
             var rect = activationArt.rectTransform;
             rect.position = target.rectTransform.TransformPoint(target.rectTransform.rect.center);
             rect.sizeDelta = Vector2.one * Mathf.Clamp(target.rectTransform.rect.height * 1.4f, 100f, 370f);

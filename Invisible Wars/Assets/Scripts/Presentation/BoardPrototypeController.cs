@@ -1462,6 +1462,7 @@ namespace InvisibleWars
             if (activeQuestion.Format != QuestionFormat.TrueFalse && battle?.ProphecyReady == true && displayedChoices[choiceIndex].Id != activeQuestion.CorrectAnswerId &&
                 trivia.SecondsRemaining(now) > 0 && battle.TryUseProphecy())
             {
+                if(tactics!=null)InstantCue(tactics.Hero,"Prophecy · Try again",CombatTechnique.SteadyMind,"Discernment");
                 prophecyEliminated = displayedChoices[choiceIndex].Id;
                 answerButtons[choiceIndex].interactable = false;
                 UpdateAnswerLabel(choiceIndex);

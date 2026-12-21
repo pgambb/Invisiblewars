@@ -85,6 +85,10 @@ namespace InvisibleWars.Editor
         }
         const string TacKey="IW.TacticalFilm";
         static UnityEditor.Media.MediaEncoder movie;
+        public static void CommandFeedback(){
+            SessionState.SetBool("IW.Feedback",true);
+            Tactical();
+        }
         public static void TacticalHud()
         {
             PlayerPrefs.DeleteKey(ReviewPrefs);
@@ -128,6 +132,42 @@ namespace InvisibleWars.Editor
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.Feedback",false))
+            {
+                Time.captureFramerate=20;
+                var test=(System.Collections.IEnumerator)Call(c,"CommandFeedbackCheck");
+                var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(AudioSettings.outputSampleRate),channelCount=2,language="eng"};
+                foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+                    if(source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
+                float peak=0;
+                int recorded=0;
+                AudioRenderer.Start();
+                try{
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,"Rebuke.mp4"),
+                        new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false},format))
+                    while(test.MoveNext()){
+                        if(last!=Time.frameCount){
+                            last=Time.frameCount;
+                            Capture(c,"tactical-film",1280,720);
+                            if(++recorded==12){
+                                if(!GameObject.Find("Spectral hand"))throw new Exception("Spectral hand missing during cast");
+                                Capture(c,"spectral-hand",1280,720);
+                            }
+                            int samples=AudioRenderer.GetSampleCountForCaptureFrame()*2;
+                            if(samples>0)using(var buffer=new Unity.Collections.NativeArray<float>(samples,Unity.Collections.Allocator.Temp)){
+                                AudioRenderer.Render(buffer);
+                                for(int i=0;i<samples;i++)peak=Mathf.Max(peak,Mathf.Abs(buffer[i]));
+                                movie.AddSamples(buffer);
+                            }
+                        }
+                        yield return null;
+                    }
+                }
+                finally{AudioRenderer.Stop();SessionState.EraseBool("IW.Feedback");}
+                Debug.Log("Command audio peak "+peak);
+                if(peak<.001f)throw new Exception("Silent recording");
+                yield break;
+            }
             if(SessionState.GetBool("IW.CampaignTactical",false))
             {
                 SessionState.EraseBool("IW.CampaignTactical");
@@ -246,7 +286,7 @@ namespace InvisibleWars.Editor
                 if(EditorApplication.timeSinceStartup-started>(SessionState.GetBool(TacKey,false)?650:180))throw new Exception("Visual review timeout");
                 var c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
                 if(c==null||Get(c,"boardActors")==null)return;
-                AudioListener.pause=true;
+                AudioListener.pause=!SessionState.GetBool("IW.Feedback",false);
                 if(SessionState.GetBool(TacKey,false))
                 {
                     playbackCheck??=SessionState.GetBool("IW.HudReview",false)?HudReview(c):TacticalFilm(c);

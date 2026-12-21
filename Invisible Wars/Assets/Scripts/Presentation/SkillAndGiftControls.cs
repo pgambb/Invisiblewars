@@ -288,7 +288,7 @@ namespace InvisibleWars
             var question = DrawWisdom(lowerTier);
             if (tactics!=null && battle.Faith<tactics.Cost(tactic)+SpiritGifts.Cost(SpiritGift.WordOfWisdom))return;
             if (question == null || !battle.TryUseWisdom()) return;
-            if(tactics!=null){tactics.Faith=battle.Faith;SetFaith(tactics.Faith);}
+            if(tactics!=null){tactics.Faith=battle.Faith;SetFaith(tactics.Faith);InstantCue(tactics.Hero,"Word of Wisdom",CombatTechnique.SteadyMind,"Discernment");}
             wisdomOriginalTier = activeQuestion.Difficulty;
             wisdomAddedSeconds = run.HeroLevel;
             nextQuestionSeconds = seconds + wisdomAddedSeconds;

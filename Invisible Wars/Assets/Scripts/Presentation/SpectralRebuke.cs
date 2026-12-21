@@ -11,7 +11,7 @@ namespace InvisibleWars
         private Material rebukeMaterial;
         private float fragmentTime = -1;
 
-        internal IEnumerator CastRebuke(bool held, bool reduced)
+        internal IEnumerator CastRebuke(bool held, bool reduced, RawImage caster=null, RawImage victim=null)
         {
             if (rebukeHand == null)
             {
@@ -24,6 +24,10 @@ namespace InvisibleWars
                 rebukeMaterial = new Material(shader);
                 rebukeHand.material = rebukeMaterial;
             }
+            var actor=caster?caster:hero;
+            var original=actor.texture;
+            rebukeHand.transform.SetParent((victim?victim:enemy).transform,false);
+            RpgUi.Place(rebukeHand.rectTransform,.11f,.14f,.90f,.80f);
             fragmentTime = -1;
             striking = true;
             rebukeHand.gameObject.SetActive(true);
@@ -36,10 +40,10 @@ namespace InvisibleWars
                 {
                     float progress=Mathf.Clamp01(t/duration);
                     if (rebukePoses?.Length > 0)
-                        hero.texture=rebukePoses[Mathf.Min(2,Mathf.FloorToInt(progress*4))] ?? heroIdle;
+                        actor.texture=rebukePoses[Mathf.Min(2,Mathf.FloorToInt(progress*4))] ?? heroIdle;
                     SetHand(reduced ? 1 : Mathf.SmoothStep(0,1,progress),0,Mathf.Clamp01(progress*4));
                     yield return null;
-                    if (menuIsOpen?.Invoke()!=true) t+=Time.unscaledDeltaTime;
+                    if (menuIsOpen?.Invoke()!=true) t+=EffectStep;
                 }
                 SetHand(1,0,1);
                 if (!held)
@@ -47,8 +51,16 @@ namespace InvisibleWars
                     BreakRebuke(reduced);
                     while (fragmentTime >= 0) yield return null;
                 }
+                if(victim&&held)yield return ReleaseRebuke(reduced);
             }
-            finally { hero.texture=heroIdle; striking=false; }
+            finally {
+                if(actor)actor.texture=caster?original:heroIdle;
+                if(victim&&rebukeHand){
+                    ClearRebuke();
+                    rebukeHand.transform.SetParent(enemy.rectTransform,false);
+                }
+                striking=false;
+            }
         }
 
         private void SetHand(float grip,float fracture,float opacity)
@@ -58,6 +70,7 @@ namespace InvisibleWars
             rebukeHand.color=new Color(1,1,1,opacity);
         }
 
+        private static float EffectStep=>Time.captureDeltaTime>0?Time.captureDeltaTime:Time.unscaledDeltaTime;
         private bool steadyFragments;
         internal void BreakRebuke(bool reduced)
         {
@@ -70,7 +83,7 @@ namespace InvisibleWars
         private void UpdateRebukeFragments()
         {
             if (fragmentTime<0 || menuIsOpen?.Invoke()==true) return;
-            fragmentTime+=Time.unscaledDeltaTime;
+            fragmentTime+=EffectStep;
             float t=Mathf.Clamp01(fragmentTime/.48f);
             SetHand(1,steadyFragments ? .04f : t,1-t);
             if (t>=1) ClearRebuke();
@@ -84,7 +97,7 @@ namespace InvisibleWars
                 float fade=1-t/.30f;
                 SetHand(reduced ? 1 : fade,0,fade);
                 yield return null;
-                if(menuIsOpen?.Invoke()!=true) t+=Time.unscaledDeltaTime;
+                if(menuIsOpen?.Invoke()!=true) t+=EffectStep;
             }
             ClearRebuke();
         }

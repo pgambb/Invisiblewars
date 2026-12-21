@@ -136,6 +136,53 @@ namespace InvisibleWars
                 throw new Exception("Campaign settlement failed "+t.Report);
             Debug.Log("PASS campaign tactical victory, HP, Faith, wear and one map contact. Questions "+t.Questions);
         }
+        private System.Collections.IEnumerator CommandFeedbackCheck()
+        {
+            reviewHero=HeroOccupation.BibleScholar;
+            foreach(string scenario in new[]{"Applied","Resisted","Missed","Interrupted","Fire","Gift"})
+            {
+                bool gift=scenario=="Gift",fire=scenario=="Fire",defense=scenario=="Interrupted";
+                for(int seed=1;seed<=16;seed++){
+                    testSeed=seed;
+                    ReviewFormation(2);
+                    var t=tactics;
+                    t.Defense=defense;t.NeedQuestion=true;t.Focus=t.Foes[1];
+                    t.Focus.Cost=0;
+                    if(defense){
+                        t.Focus.Plan=T.Move.Strike;t.Focus.Target=t.Hero;t.Focus.Cost=1;
+                        t.Focus.Power=FearSpecial.None;t.Focus.Done=false;
+                    }
+                    t.Gift=t.Book.ChosenGift=SpiritGift.WorkingOfMiracles;
+                    NewPhase();
+                    if(gift){
+                        var ability=Choices("Gifts").Single();
+                        if(!string.IsNullOrEmpty(ability.Reason))throw new Exception(ability.Reason);
+                        ability.Run();
+                        break;
+                    }
+                    tactic=fire?S.Fire:S.Rebuke;
+                    if(!t.Options().Contains(tactic))continue;
+                    t.SetQuestion(tactic);
+                    t.Resolve(tactic,4,scenario!="Missed");
+                    if(seed==1)Debug.Log("Attempt "+scenario+" "+t.Rebuke+" chance "+t.Focus.Card.RebukeChance);
+                    if(!fire&&t.Rebuke.ToString()!=scenario)continue;
+                    feedback=scenario=="Missed"?"Incorrect":"Correct";
+                    StartCoroutine(PlayTactics());
+                    break;
+                }
+                if(!gift&&!playingMoves)throw new Exception("Missing fixture "+scenario);
+                int start=Time.frameCount;
+                while(playingMoves||Time.frameCount<start+26){
+                    if(Time.frameCount>start+250)throw new Exception("Stalled "+scenario);
+                    yield return null;
+                }
+                if(!gift&&!fire&&!feedback.Contains(tactics.RebukeText))throw new Exception("Missing result "+scenario);
+                Debug.Log("PASS command feedback "+scenario+" "+tactics.Report);
+                start=Time.frameCount;
+                while(Time.frameCount<start+10)yield return null;
+            }
+        }
+
         private void VerifyTacticalAbilities()
         {
             foreach(var entry in new[]{

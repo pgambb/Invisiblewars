@@ -329,6 +329,7 @@ namespace InvisibleWars
                     if(!x.Pending)continue;
                     if(s==Skill.Rebuke&&correct&&x==Focus&&rng.Next(100)<x.Card.RebukeChance)
                     {
+                        Rebuke=RebukeResult.Interrupted;
                         if(!x.Direct){Cancel(x);Log(Hero,x,"Rebuked",Cue.Rebuke);continue;}
                         x.Damage=Math.Min(x.Damage,x.Ordinary);x.Power=x.Card.TableMove=FearSpecial.None;
                         x.Cost=0;x.Prepared=false;Interrupted++;Log(Hero,x,"Rebuked",Cue.Rebuke);
@@ -359,6 +360,9 @@ namespace InvisibleWars
             {
                 if(Finished||!Options().Contains(s)||Cost(s)>Faith||v<1||v>4)throw new InvalidOperationException("Invalid tactical action "+s);
                 Events.Clear();aidHit=false;
+                Correct=correct;
+                Rebuke=s!=Skill.Rebuke?RebukeResult.None:correct?RebukeResult.Resisted:RebukeResult.Missed;
+                if(Book!=null){Book.ActivatedAdvancedSkill=AdvancedSkill.None;Book.LastGiftHealing=0;}
                 foreach(var x in Foes)x.before=x.HP;
                 if(Book!=null&&NeedQuestion)
                 {
@@ -398,6 +402,7 @@ namespace InvisibleWars
                     Ready=rng.Next(100)<chance;
                 }
                 Report=string.Join("    ·    ",Events.Select(e=>e.to.Name+" "+e.text));
+                if(Rebuke!=RebukeResult.None)Report="Scriptural Rebuke · "+RebukeText+"   "+Report;
                 Finished=!Hero.Alive||!Living.Any();
                 if(Finished)
                 {

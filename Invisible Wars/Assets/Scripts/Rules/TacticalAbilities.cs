@@ -9,6 +9,15 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             internal TriviaBattle Book;
+            internal enum RebukeResult { None, Missed, Resisted, Applied, Interrupted }
+            internal RebukeResult Rebuke;
+            internal bool Correct;
+            internal string RebukeText=>Rebuke switch {
+                RebukeResult.Missed=>"Missed",
+                RebukeResult.Resisted=>"Resisted",
+                RebukeResult.Interrupted=>"Fear interrupted",
+                RebukeResult.Applied=>"Landed",
+                _=>""};
             internal BoardRun Board;
             internal Unit Scanned,Suppressed,FollowTarget;
             internal int FollowDamage;
@@ -139,7 +148,8 @@ namespace InvisibleWars
                 if(s==Skill.Rebuke&&rng.Next(100)<Focus.Card.RebukeChance)
                 {
                     extra+=HeroOccupations.ActionDamageBonus(Class,2,Level);
-                    if(Focus.Pending&&Focus.Cost>0)Interrupt(Focus);
+                    Rebuke=RebukeResult.Applied;
+                    if(Focus.Pending&&Focus.Cost>0){Interrupt(Focus);Rebuke=RebukeResult.Interrupted;}
                 }
                 return extra;
             }

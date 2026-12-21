@@ -20,6 +20,7 @@ namespace InvisibleWars
             if(!constructFighting && tactics.Spent>before)RecordFaithPaid(tactics.Spent-before);
             if(!tactics.Options().Contains(tactic)||tactics.Cost(tactic)>tactics.Faith)tactic=tactics.Defense?S.Block:S.Attack;
             DisplayTactics();
+            if(tactics.Spent>before)InstantCue(sword?tactics.Sword:tactics.Shield,enhanced?sword?"Press the Attack":"Hold the Line":sword?"Sword summoned":"Shield summoned",sword?CombatTechnique.SwordOfTruth:CombatTechnique.ShieldOfFaith);
         }
         private int chosenValue;
         private void AskTactics(int v)
@@ -73,7 +74,7 @@ namespace InvisibleWars
             {
                 case T.Cue.None:return;
                 case T.Cue.Charge:prototypeAudio.PlayFearCharge();return;
-                case T.Cue.Rebuke:prototypeAudio.PlayRebukeGlass();return;
+                case T.Cue.Rebuke:return; // The spectral cast already supplied its own audio.
                 case T.Cue.Rescue:prototypeAudio.PlayTechnique(CombatTechnique.DivineIntervention);return;
                 case T.Cue.Cast:
                     prototypeAudio.PlayTechnique(tactic==S.Fire?CombatTechnique.CallFireDown:CombatTechnique.SwordOfTruth);
@@ -93,11 +94,13 @@ namespace InvisibleWars
             else if(FearSpecials.IsOverhead(source.Power))prototypeAudio.PlayOverhead(source.Power);
             else prototypeAudio.PlayAttack(false,occupation,source.Card.EnemyUsesRangedWeapon?BasicEnemy.Bowman:source.Data.Type);
         }
-        private System.Collections.IEnumerator PlayTactics()
+        private System.Collections.IEnumerator PlayTactics(bool follow=false)
         {
             playingMoves=true;
             var t=tactics;
             OnlyPlates();
+            if(follow)prototypeAudio.PlayTechnique(t.ThrowFollow?CombatTechnique.Fieldcraft:CombatTechnique.DoubleStrike);
+            else if(t.NeedQuestion)yield return PlayCommandCue();
             int index=0;
             foreach(var e in t.Events)
             {
@@ -109,7 +112,7 @@ namespace InvisibleWars
                 var end=target.Foot;
                 end.x+=e.from.Id<4?-.092f:.092f;
                 if(cover)end.x+=.16f;
-                bool travel=cover||actor!=target&&(e.text.Contains("−")||e.text.Contains("Miss")||e.text.Contains(" · 0"))&&!e.text.StartsWith("Shot");
+                bool travel=cover||e.cue!=T.Cue.Rebuke&&!(e.from==t.Hero&&tactic is S.Rebuke or S.Fire)&&actor!=target&&(e.text.Contains("−")||e.text.Contains("Miss")||e.text.Contains(" · 0"))&&!e.text.StartsWith("Shot");
                 var flash=GearPanel(layoutScreen,"Impact",.26f,.105f,.74f,.189f,Leather);
                 ShopText(flash,Title(e.from)+"   /   "+e.text+"   ›   "+Title(e.to),0,0,1,1,25,RpgUi.Gold);
                 actor.Image.transform.SetAsLastSibling();
@@ -137,13 +140,15 @@ namespace InvisibleWars
                         if(e.hp<=0&&plates.TryGetValue(e.to,out var plate))plate.gameObject.SetActive(false);
                         if(detail)detail.gameObject.SetActive(false);
                     }
+                    if(e.cue==T.Cue.Rescue)battleStage.TacticalTechnique(CombatTechnique.DivineIntervention,target.Image,u,reduceStoryMotion);
+                    if(e.cue==T.Cue.Cast)battleStage.TacticalTechnique(tactic==S.Fire?CombatTechnique.CallFireDown:CombatTechnique.SwordOfTruth,target.Image,u,reduceStoryMotion);
                     float rise=target.Foot.y+.07f+.09f*u;
                     RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
                     number.gameObject.SetActive(u>.36f);
                     var point=Vector3.Lerp(start,end,travel?Mathf.SmoothStep(0,1,Mathf.Sin(Mathf.PI*u)*1.2f):0);
                     if(e.from==t.Sword)point.y+=.08f*Mathf.Sin(Mathf.PI*2*Mathf.Min(.5f,u));
                     var frames=actor.Attack;
-                    actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))]??actor.Idle;
+                    if(e.cue!=T.Cue.Rebuke)actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))]??actor.Idle;
                     Position(actor,point);
                     RpgUi.Place(actor.Shade.rectTransform,point.x-.066f,point.y-.016f,point.x+.066f,point.y+.017f);
                     if(u>.42f&&u<.77f)
@@ -153,6 +158,7 @@ namespace InvisibleWars
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }
+                if(e.cue is T.Cue.Cast or T.Cue.Rescue)battleStage.EndTacticalTechnique();
                 index++;
                 Destroy(number.gameObject);Destroy(flash.gameObject);actor.Image.texture=actor.Idle;target.Image.color=Color.white;target.Image.texture=target.Idle;
                 RpgUi.Place(actor.Shade.rectTransform,start.x-.066f,start.y-.016f,start.x+.066f,start.y+.017f);
@@ -194,7 +200,7 @@ namespace InvisibleWars
                     int before=t.Spent;
                     t.ResolveFollow(true);
                     if(!constructFighting){RecordFaithPaid(t.Spent-before);battle.SyncFormation(t);}
-                    reviewing=false;StartCoroutine(PlayTactics());
+                    reviewing=false;StartCoroutine(PlayTactics(true));
                 });
                 TacButton(control,"Decline",.8f,.07f,.98f,.47f,()=>{t.ResolveFollow(false);AdvanceTactics();});
                 return;

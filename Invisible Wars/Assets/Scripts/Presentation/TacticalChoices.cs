@@ -23,9 +23,10 @@ namespace InvisibleWars
                 if(price>t.Faith&&item==null)reason="Requires "+price+" Faith. Available: "+t.Faith+".";
                 entries.Add(new Choice{Name=name,Cost=price,Hint=hint,Icon=icon,Run=runChoice,Reason=reason,Item=item});
             }
-            void Done(){
+            void Done(string label,CombatTechnique cue=CombatTechnique.SteadyMind,string art=null,bool foe=false){
                 if(!constructFighting&&b.Faith<t.Faith)RecordFaithPaid(t.Faith-b.Faith);
                 t.ReadBook();NewPhase();
+                InstantCue(foe?t.Focus:t.Hero,label,cue,art);
             }
             if(key=="Orders")
             {
@@ -59,7 +60,8 @@ namespace InvisibleWars
                 string reason=g==SpiritGift.WordOfWisdom?"Use during an open question.":t.Defense?"Use on offense.":
                     block?t.CanSuppress&&moves.Count>0?null:"No eligible Fear move or already used.":
                     b.CanUseGift?null:g==SpiritGift.DiversKindsOfTongues?"Requires an eligible readied Fear action and an unused capture.":"Already active, used or disabled.";
-                void Gift(FearSpecial move){t.ActivateGift(move);Done();}
+                void Gift(FearSpecial move){var result=t.ActivateGift(move);
+                    if(result!=null)Done(result,CombatTechnique.DivineIntervention,g==SpiritGift.GiftOfHealing?"HealingPrayer":"CrossReference",block||g==SpiritGift.DiversKindsOfTongues);}
                 int cost=b.MiracleActive?0:SpiritGifts.Cost(g);
                 Add((b.MiracleActive?"Release ":"")+SpiritGifts.Name(g)+(string.IsNullOrEmpty(b.GiftActiveCue)?"":" · "+b.GiftActiveCue),cost,SpiritGifts.Description(g),g==SpiritGift.DiscerningSpirits?16:26,()=>{
                     if(!block){Gift(FearSpecial.None);return;}
@@ -121,39 +123,39 @@ namespace InvisibleWars
             }
             void Sustain(CombatTechnique tech){
                 var a=HeroOccupations.SustainedAbility(tech);
-                Add(a.Name,a.Cost,a.Description,tech==CombatTechnique.DoubleStrike?28:9,()=>{b.TryActivateSustained(tech);Done();},b.CanActivateSustained(tech)?null:"Already active, used or missing prerequisite.");
+                Add(a.Name,a.Cost,a.Description,tech==CombatTechnique.DoubleStrike?28:9,()=>{if(b.TryActivateSustained(tech))Done(a.Name,tech);},b.CanActivateSustained(tech)?null:"Already active, used or missing prerequisite.");
             }
             if(t.KnowsDouble&&t.Level<6)Sustain(CombatTechnique.DoubleStrike);
             if(occupation==H.Minister)Sustain(CombatTechnique.DivineIntervention);
             if(occupation==H.Archaeologist){
                 if(!b.FieldcraftActive)Sustain(CombatTechnique.Fieldcraft);
-                else Add("Release Fieldcraft",0,"End the current protection.",5,()=>{b.TryDeactivateFieldcraft();Done();});
+                else Add("Release Fieldcraft",0,"End the current protection.",5,()=>{if(b.TryDeactivateFieldcraft())Done("Fieldcraft released",CombatTechnique.Fieldcraft);});
                 if(t.Level>=4)Sustain(CombatTechnique.ImprovedFieldcraft);
             }
             if(t.Level>=3&&occupation is not (H.BibleScholar or H.ProdigalSon)){
                 var a=HeroOccupations.MasterAbility(occupation);
                 Add(a.Name,a.Cost,a.Description,18,()=>{
                     if(!b.TryUseMasterAbility(run))return;
-                    Done();
+                    Done(a.Name,CombatTechnique.DivineIntervention,"HealingPrayer");
                     if(occupation==H.Archaeologist&&!constructFighting){ClearTacticalUI();OfferLoot(RandomTreasure(),"Summon Treasure.",_=>NewPhase());}
                 },b.CanUseMasterAbility(run)?null:t.Hero.HP==t.Hero.Max&&occupation==H.FutureWarrior?"Health is full.":"Already used or disabled.");
             }
             if(b.ScanVisible)
                 Add(b.ScanActive?"End Scan":"Scan Weakness",b.ScanActive?0:b.ScanRequirement,AdvancedSkills.Description(A.ScanWeakness),16,
-                    ()=>{b.UseScan();t.Scanned=b.ScanActive?t.Focus:null;Done();},b.CanScan?null:t.Defense?"Use on offense.":b.ScanUsed?"Already used.":"Scan is not ready.");
+                    ()=>{b.UseScan();t.Scanned=b.ScanActive?t.Focus:null;Done(b.ScanActive?"Scan Weakness":"Scan ended",CombatTechnique.SteadyMind,"ScanWeakness",true);},b.CanScan?null:t.Defense?"Use on offense.":b.ScanUsed?"Already used.":"Scan is not ready.");
             if(t.Known(A.Deliverance)){
                 var harms=b.HarmfulStatuses(run);
                 if(t.Hero.Curse>0)harms.Add(("Curse",()=>t.Hero.Curse=0));
                 bool can=b.CanCleanseExposure||(!t.Defense&&!b.FaithSkillsDisabled&&harms.Count>0);
                 Add("Deliverance",4,AdvancedSkills.Description(A.Deliverance),18,()=>{
-                    if(harms.Count==0){b.DeliverFromExposure();Done();return;}
+                    if(harms.Count==0){b.DeliverFromExposure();Done("Deliverance",CombatTechnique.DivineIntervention,"Deliverance");return;}
                     OpenList(key,"Remove a condition",harms.Select(h=>new Choice{Name=h.Name,Icon=18,Cost=4,Hint="Remove this condition.",Run=()=>{
-                        b.SpendTreasureFaith(4);h.Clear();b.NoteStatusCured();Done();
+                        b.SpendTreasureFaith(4);h.Clear();b.NoteStatusCured();Done("Deliverance",CombatTechnique.DivineIntervention,"Deliverance");
                     }}).ToList());
                 },can?null:t.Defense?"Use on offense.":"No removable condition.");
             }
             if(t.Known(A.FaultLine))
-                Add("Fault Line",3,AdvancedSkills.Description(A.FaultLine),13,()=>{b.TryArmAdvanced(A.FaultLine);Done();},
+                Add("Fault Line",3,AdvancedSkills.Description(A.FaultLine),13,()=>{if(b.TryArmAdvanced(A.FaultLine))Done("Fault Line",CombatTechnique.Fieldcraft,"FaultLine",true);},
                     b.CanArmAdvanced(A.FaultLine)&&t.Questions==0?null:"Before the first question only, once against non-boss enemies.");
             return entries;
         }
