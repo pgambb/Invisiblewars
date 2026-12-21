@@ -99,25 +99,25 @@ namespace InvisibleWars
             }
             internal int Preview(Unit x,Skill s,int v)=>Damage(x,Strike(v,s),BaseDamage,
                 s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):s==Skill.Darkness?2:0);
-            void Log(Unit a,Unit b,string text)=>Events.Add((a,b,text));
+            void Log(Unit a,Unit b,string text,Cue cue=Cue.None)=>Events.Add((a,b,text,cue));
             void Cancel(Unit x)
             {
                 if(x.Pending&&x.Plan!=Move.Hold)Interrupted++;
                 x.Done=true;x.Prepared=false;
             }
-            int Hit(Unit a,Unit x,int amount,string caption,bool cover=true)
+            int Hit(Unit a,Unit x,int amount,string caption,bool cover=true,Cue cue=Cue.Attack)
             {
                 if(!x.Alive)return 0;
                 if(cover&&x.ProtectedBy?.Alive==true&&amount>0)
                 {
                     var g=x.ProtectedBy;x.ProtectedBy=null;
                     int n=Math.Min(2,Math.Min(g.HP,amount));Covered+=n;amount-=n;
-                    Hit(g,g,n,"Cover",false);
+                    Hit(g,g,n,"Cover",false,Cue.Guard);
                 }
                 int dealt=Math.Min(amount,x.HP);
                 if(dealt==x.HP)Cancel(x);
                 x.HP-=dealt;
-                Log(a,x,caption+(dealt>0?" −"+dealt:" · 0")+(x.Alive?"":" · Fallen"));
+                Log(a,x,caption+(dealt>0?" −"+dealt:" · 0")+(x.Alive?"":" · Fallen"),cue);
                 if(a==Hero&&dealt>0&&x.Alive)aidHit=true;
                 if(a==Sword)SwordHits+=dealt;
                 if(a==Shield&&a!=x)BashHits+=dealt;
@@ -128,13 +128,13 @@ namespace InvisibleWars
                 bool team=s is Skill.Team or Skill.Triple;
                 if(team)Combos++;
                 if(s==Skill.Triple)LostCover=true;
-                if(!correct){Log(Hero,Focus,"Miss");if(Sword?.Alive==true&&(!Hold||team))Log(Sword,team?Focus:Pin??Focus,"Miss");return;}
+                if(!correct){Log(Hero,Focus,"Miss",Cue.Swing);if(Sword?.Alive==true&&(!Hold||team))Log(Sword,team?Focus:Pin??Focus,"Miss",Cue.Swing);return;}
                 int weapon=BaseDamage+(rng.Next(100)<UpgradeChance(Level,Faith)?Weapon:0);
                 int strike=Strike(v,s),lower=0;
                 if(s==Skill.Triple)
                 {
                     int bash=Damage(Focus,v+B.comboStrike,1);
-                    if(Hit(Shield,Focus,bash,"Bash")>0)lower=1;
+                    if(Hit(Shield,Focus,bash,"Bash",cue:Cue.Shield)>0)lower=1;
                 }
                 int angel=0;
                 if(team&&Focus.Alive)
@@ -156,8 +156,8 @@ namespace InvisibleWars
                     }
                     if(s==Skill.Flurry&&affected.Length==1)n+=Damage(x,strike,1);
                     if(s==Skill.Team&&angel>0&&n>0)n+=Scale(n+angel,B.teamBonus);
-                    if(x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded");continue;}
-                    bool landed=Hit(Hero,x,n,team?"Finisher":Label(s))>0;
+                    if(x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded",Cue.Swing);continue;}
+                    bool landed=Hit(Hero,x,n,team?"Finisher":Label(s),cue:s is Skill.Fire or Skill.Truth?Cue.Cast:Cue.Attack)>0;
                     if(landed&&x.Alive)
                     {
                         if(s==Skill.Trap||s==Skill.Fire&&x.Data.Rank<3)
@@ -207,11 +207,18 @@ namespace InvisibleWars
                     if(field&&rng.Next(100)<c.HeroChance("Fieldcraft",HeroOccupations.FieldcraftChance))n=Math.Max(0,n-2);
                     if(chosen&&s==Skill.Miracle&&correct&&n>0){Hit(Hero,x,n,"Miracle");n=0;}
                 }
+                var cue=Cue.Attack;
+                if(n<x.Damage && !counter)
+                {
+                    if(t==Shield || chosen&&s==Skill.Bearer)cue=Cue.Shield;
+                    else if(parry)cue=Cue.Parry;
+                    else if(t==Hero && !dodge && (Class!=H.Minister || s==Skill.Light))cue=Cue.Block;
+                }
                 if(n>0&&!LostCover&&Shield?.Alive==true&&t!=Shield&&t.Id==Protect&&budget>0)
                 {
                     int saved=Math.Min(Shield.HP,Math.Min(budget,n));
                     n-=saved;budget-=saved;Intercepted+=saved;
-                    Hit(Shield,Shield,saved,"Intercept",false);
+                    Hit(Shield,Shield,saved,"Intercept",false,Cue.Shield);
                 }
                 if(t==Hero)
                 {
@@ -222,7 +229,7 @@ namespace InvisibleWars
                         Hit(Sword,x,SwordDamage,"Retaliate");Sword.HP=Shield.HP=0;
                     }
                     else if(n>=Hero.HP&&Class==H.Minister&&!Revived&&Faith>=HeroOccupations.InterventionCost)
-                    {Pay(HeroOccupations.InterventionCost);Revived=true;n=Hero.HP-1;Log(Hero,Hero,"Divine Intervention");}
+                    {Pay(HeroOccupations.InterventionCost);Revived=true;n=Hero.HP-1;Log(Hero,Hero,"Divine Intervention",Cue.Rescue);}
                     roundDamage+=n;
                 }
                 if(t==Hero&&n>=t.HP&&Class==H.Minister&&Level>=6&&!resurrectionAttempted)
@@ -230,10 +237,10 @@ namespace InvisibleWars
                     resurrectionAttempted=true;
                     if(rng.Next(100)<c.HeroChance("Resurrection",Pack.ResurrectionChance(Gift),learned:6,cap:100))
                     {
-                        Pack.LoseInventory();Faith=0;t.HP=t.Max;n=0;Log(Hero,Hero,"Resurrection");
+                        Pack.LoseInventory();Faith=0;t.HP=t.Max;n=0;Log(Hero,Hero,"Resurrection",Cue.Rescue);
                     }
                 }
-                Hit(x,t,n,x.Major?"Fear":x.Card.EnemyUsesRangedWeapon?"Shot":"Strike");
+                Hit(x,t,n,x.Major?"Fear":x.Card.EnemyUsesRangedWeapon?"Shot":"Strike",cue:cue);
                 if(counter&&correct&&Hero.Alive)Hit(Hero,x,Damage(x,v+TrainingAt(Level),BaseDamage),"Counter");
                 if(!correct)x.Fear=Math.Min(x.Cap,x.Fear+1);
             }
@@ -253,9 +260,9 @@ namespace InvisibleWars
                     if(!x.Pending)continue;
                     if(s==Skill.Rebuke&&correct&&x==Focus&&rng.Next(100)<x.Card.RebukeChance)
                     {
-                        if(!x.Direct){Cancel(x);Log(Hero,x,"Rebuked");continue;}
+                        if(!x.Direct){Cancel(x);Log(Hero,x,"Rebuked",Cue.Rebuke);continue;}
                         x.Damage=Math.Min(x.Damage,x.Ordinary);x.Power=x.Card.TableMove=FearSpecial.None;
-                        x.Cost=0;x.Prepared=false;Interrupted++;Log(Hero,x,"Rebuked");
+                        x.Cost=0;x.Prepared=false;Interrupted++;Log(Hero,x,"Rebuked",Cue.Rebuke);
                     }
                     x.Done=true;x.Fear-=x.Cost;
                     if(x.Cost>0)x.Wait=3;
@@ -267,7 +274,7 @@ namespace InvisibleWars
                         case Move.Mend:
                             int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Mend +"+heal);break;
                         case Move.Protect:t.ProtectedBy=x;Log(x,t,"Covered");break;
-                        case Move.Prepare:x.Prepared=true;Log(x,x,"Gathering");break;
+                        case Move.Prepare:x.Prepared=true;Log(x,x,"Gathering",Cue.Charge);break;
                         case Move.Rally:t.Buff=2;Log(x,t,"Rally +1");break;
                         case Move.Reinforce:
                             if(!reinforced&&Foes.Count<4){reinforced=x.Used=true;Log(x,Spawn(new Spec(x.Data.Type,x.Level,0,Role.Brute)),"Reinforcement");}

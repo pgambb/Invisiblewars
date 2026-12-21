@@ -106,7 +106,8 @@ namespace InvisibleWars
                     (Target==null?"":" › "+Target.Name);
             }
             internal readonly List<Unit> Foes=new(),Friends=new();
-            internal readonly List<(Unit from, Unit to,string text)> Events=new();
+            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing }
+            internal readonly List<(Unit from, Unit to,string text,Cue cue)> Events=new();
             internal Unit Hero=>Friends[0];
             internal Unit Sword,Shield,Focus,Pin;
             internal bool Hold,Ready,Called,Servants,LostCover,Finished,Won,Defense,First,NeedQuestion,MiracleUsed,Revived;

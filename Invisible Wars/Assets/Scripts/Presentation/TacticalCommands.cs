@@ -55,6 +55,32 @@ namespace InvisibleWars
             else ResolveFormation(false,correct);
             StartCoroutine(PlayTactics());
         }
+        private void PlayTacticalCue(U source,T.Cue cue)
+        {
+            switch(cue)
+            {
+                case T.Cue.None:return;
+                case T.Cue.Charge:prototypeAudio.PlayFearCharge();return;
+                case T.Cue.Rebuke:prototypeAudio.PlayRebukeGlass();return;
+                case T.Cue.Rescue:prototypeAudio.PlayTechnique(CombatTechnique.DivineIntervention);return;
+                case T.Cue.Cast:
+                    prototypeAudio.PlayTechnique(tactic==S.Fire?CombatTechnique.CallFireDown:CombatTechnique.SwordOfTruth);
+                    return;
+                case T.Cue.Guard:prototypeAudio.PlayDefense(HeroOccupation.FutureWarrior);return;
+                case T.Cue.Shield:prototypeAudio.PlayDefense(HeroOccupation.ProdigalSon);return;
+                case T.Cue.Parry:prototypeAudio.PlayBlock();return;
+                case T.Cue.Block:prototypeAudio.PlayDefense(occupation,tactic==S.Block);return;
+                case T.Cue.Swing:
+                    // A missed punch should never play the brawler's contact sound.
+                    if(source==tactics.Hero && occupation==HeroOccupation.ProdigalSon)return;
+                    break;
+            }
+            if(source==tactics.Sword)prototypeAudio.PlayAttack(true,HeroOccupation.FutureWarrior,null);
+            else if(source==tactics.Hero)prototypeAudio.PlayAttack(true,occupation,null);
+            else if(source.Power==FearSpecial.RainingArrows)prototypeAudio.PlayAttack(false,occupation,BasicEnemy.Bowman);
+            else if(FearSpecials.IsOverhead(source.Power))prototypeAudio.PlayOverhead(source.Power);
+            else prototypeAudio.PlayAttack(false,occupation,source.Card.EnemyUsesRangedWeapon?BasicEnemy.Bowman:source.Data.Type);
+        }
         private System.Collections.IEnumerator PlayTactics()
         {
             playingMoves=true;
@@ -80,11 +106,23 @@ namespace InvisibleWars
                 actor.Image.transform.SetAsLastSibling();
                 var number=GearPanel(layoutScreen,"Impact number",0,0,0,0,Color.clear);
                 ShopText(number,e.text,0,0,1,1,26,Color.white);
+                bool swing=e.from.Data!=null && e.from!=e.to && e.cue is T.Cue.Parry or T.Cue.Block or T.Cue.Shield;
+                bool heard=false;
                 float elapsed=0;
                 while(elapsed<.82f)
                 {
                     if(MenuIsOpen){yield return null;continue;}
                     float u=elapsed/.82f;
+                    if(swing && u>=.24f)
+                    {
+                        swing=false;
+                        PlayTacticalCue(e.from,T.Cue.Attack);
+                    }
+                    if(!heard && u>=.42f)
+                    {
+                        heard=true;
+                        PlayTacticalCue(e.from,e.cue);
+                    }
                     float rise=target.Foot.y+.15f+.13f*u;
                     RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
                     number.gameObject.SetActive(u>.36f);
@@ -126,6 +164,7 @@ namespace InvisibleWars
                 }
                 foreach(var spark in sparks)Destroy(spark.gameObject);
             }
+            if(t.Finished)prototypeAudio.PlayOutcome(t.Won);
             playingMoves=false;reviewing=true;DisplayTactics();
         }
         private void ReviewTactics()
