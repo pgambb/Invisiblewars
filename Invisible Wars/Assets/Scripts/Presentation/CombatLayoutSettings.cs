@@ -21,18 +21,22 @@ namespace InvisibleWars
 
     public sealed partial class BoardPrototypeController
     {
-        private enum LayoutPart { Commands, Question, Result, Hero, Enemy, Pouch }
-        private const string LayoutKey = "CombatLayout.v1";
+        private enum LayoutPart { Commands, Question, Result, Hero, Enemy, Pouch, Inventory }
+        private static string LayoutKey =>
+#if UNITY_EDITOR
+            UnityEditor.SessionState.GetBool("InvisibleWars.TestInventoryLayout",false) ? "CombatLayout.v1.InventoryQA" :
+#endif
+            "CombatLayout.v1";
         [Serializable] private class LayoutSettings
         {
-            public int size;
+            public int size, inventorySteps;
             public bool locked = true, linked = true;
-            public Vector2[] positions = { new(1,0), new(1,0), new(1,0), new(0,0), new(.5f,1), new(.5f,.5f) };
+            public Vector2[] positions = { new(1,0), new(1,0), new(1,0), new(0,0), new(.5f,1), new(.5f,.5f), new(.5f,.5f) };
         }
 
         private LayoutSettings layout = new();
         private RectTransform layoutScreen, layoutEditor, sampleScreen, sampleArea;
-        private readonly RectTransform[] samples = new RectTransform[6];
+        private readonly RectTransform[] samples = new RectTransform[7];
         private Button arrangeButton, sizeButton, lockButton, linkButton, partButton, previewButton;
         private Button[] placementButtons;
         private TMP_Text layoutHint;
@@ -50,7 +54,7 @@ namespace InvisibleWars
         private const float SmallFrameScale = .75f;
         private float LayoutScale => (layout.size == 2 ? 1.4f : layout.size == 1 ? 1.2f : layout.size == 3 ? SmallFrameScale : 1f)
             / Mathf.Max(1f, layoutCanvas.scaleFactor / 1.35f);
-        private static readonly string[] PartNames = { "Commands", "Question", "Result", "Hero nameplate", "Enemy nameplate", "Pouch" };
+        private static readonly string[] PartNames = { "Commands", "Question", "Result", "Hero nameplate", "Enemy nameplate", "Inn vault", "Character & Inventory" };
 
         private void LoadLayout()
         {
@@ -63,8 +67,14 @@ namespace InvisibleWars
                     Array.Resize(ref data.positions, 6);
                     data.positions[5] = Vector2.one * .5f;
                 }
+                if (data?.positions?.Length == 6)
+                {
+                    Array.Resize(ref data.positions,7);
+                    data.positions[6]=Vector2.one*.5f;
+                }
                 if (data?.positions?.Length == samples.Length)
                 {
+                    data.inventorySteps=Mathf.Clamp(data.inventorySteps,-2,10);
                     data.size = Mathf.Clamp(data.size, 0, 3);
                     foreach (var pos in data.positions)
                         if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return;
@@ -101,6 +111,7 @@ namespace InvisibleWars
         private Vector2 SampleSize(LayoutPart part) => part switch
         {
             LayoutPart.Pouch => new(740,370),
+            LayoutPart.Inventory => new(1152,594),
             LayoutPart.Commands => new(CommandWidth, CommandPreviewHeight),
             LayoutPart.Question => new(1040,508),
             LayoutPart.Result => new(layout.size == 2 ? 940 : layout.size == 1 ? 990 : 1040, readingExpanded && !Arranging ? 265 : 145),
@@ -112,7 +123,7 @@ namespace InvisibleWars
         {
             Vector2 screen = layoutScreen.rect.size;
             // Keep the Menu button accessible in the upper right.
-            if (part != LayoutPart.Pouch)
+            if (part < LayoutPart.Pouch)
                 screen.y -= 76 * Mathf.InverseLerp(.5f, .8f, layout.positions[PositionIndex(part)].x);
             return Vector2.Max(Vector2.one, screen);
         }
@@ -120,6 +131,8 @@ namespace InvisibleWars
         private float FrameScale(LayoutPart part, Vector2 natural)
         {
             var area = FrameArea(part);
+            if (part==LayoutPart.Inventory)
+                return Mathf.Min(area.x/natural.x,area.y/natural.y,1f+.05f*layout.inventorySteps);
             float scale = Mathf.Min(LayoutScale, area.x / Mathf.Max(1, natural.x));
             scale = Mathf.Min(scale, area.y / Mathf.Max(1, natural.y));
             // Reserve room for the hero beside the dock on narrower screens.
@@ -151,7 +164,7 @@ namespace InvisibleWars
         private void RefreshBattleFrames()
         {
             if (layoutScreen && vaultWindow && gearVault.activeSelf) PlaceCombatFrame(vaultWindow, LayoutPart.Pouch);
-            if (layoutScreen && pouchWindow) PlaceCombatFrame(pouchWindow, LayoutPart.Pouch);
+            if (characterWindow) PlaceCombatFrame((RectTransform)characterWindow.transform,LayoutPart.Inventory);
             if (!layoutScreen || !questionPanel || !reviewDock) return;
             RefreshQuestionSizing();
             PlaceCombatFrame((RectTransform)questionPanel.transform, LayoutPart.Question);
@@ -181,9 +194,40 @@ namespace InvisibleWars
             previewSwing = PrototypeArt.ReadFrames(clip + "Attack", occupation == HeroOccupation.Minister ? 14 : 10);
             menuOptions.SetActive(false);
             layoutEditor.gameObject.SetActive(true);
+            BuildInventorySample();
             previewStarted = -1;
             RefreshLayoutEditor();
             EventSystem.current?.SetSelectedGameObject(lockButton.gameObject);
+        }
+
+        private GameObject inventorySample;
+
+        // An inert copy lets the editor drag the frame without consuming items.
+        private void BuildInventorySample()
+        {
+            if (inventorySample) { inventorySample.SetActive(false); Destroy(inventorySample); }
+            bool visible=CharacterIsOpen;
+            int previousTab=characterTab;
+            if (!visible)
+            {
+                characterWindow.transform.SetParent(exitMenu.transform,false);
+                characterWindow.SetActive(true);
+                characterTab=2;
+                RefreshCharacter();
+            }
+            inventorySample=Instantiate(characterWindow,samples[(int)LayoutPart.Inventory],false);
+            inventorySample.AddComponent<CanvasGroup>().blocksRaycasts=false;
+            foreach(var selectable in inventorySample.GetComponentsInChildren<Selectable>(true))
+                selectable.enabled=false;
+            var rect=(RectTransform)inventorySample.transform;
+            rect.pivot=Vector2.one*.5f;
+            rect.localScale=Vector3.one;
+            RpgUi.Place(rect,0,0,1,1);
+            if (!visible)
+            {
+                characterWindow.SetActive(false);
+                characterTab=previousTab;
+            }
         }
 
         private void CloseLayoutEditor()
@@ -219,15 +263,23 @@ namespace InvisibleWars
             Button Control(string name,int col,int count,float y,Action click)
                 => AddButton(name,layoutEditor,.02f+.96f*col/count,.02f+.96f*(col+1)/count-.005f,
                     ()=>click(),y,y+.065f);
-            sizeButton = Control("Size",0,6,.095f,()=>{ layout.size=(layout.size+1)%4; RefreshLayoutEditor(); });
+            sizeButton = Control("Size",0,6,.095f,()=>{ if(editingPart==LayoutPart.Inventory) layout.inventorySteps--; else layout.size=(layout.size+1)%4; RefreshLayoutEditor(); });
             lockButton = Control("Lock",1,6,.095f,()=>{ layout.locked=!layout.locked; RefreshLayoutEditor(); });
             partButton = Control("Panel",2,6,.095f,()=>{ editingPart=(LayoutPart)(((int)editingPart+1)%samples.Length); RefreshLayoutEditor(); });
             linkButton = Control("Link",3,6,.095f,()=>{
+                if(editingPart==LayoutPart.Inventory) { layout.inventorySteps++; RefreshLayoutEditor(); return; }
                 if (layout.linked) layout.positions[1]=layout.positions[2]=layout.positions[0];
                 else if (editingPart<=LayoutPart.Result) layout.positions[0]=layout.positions[(int)editingPart];
                 layout.linked=!layout.linked; RefreshLayoutEditor();
             });
             previewButton = Control("Preview question/result",4,6,.095f,()=>{
+                if(editingPart==LayoutPart.Inventory)
+                {
+                    layout.inventorySteps=0;
+                    layout.positions[(int)editingPart]=Vector2.one*.5f;
+                    RefreshLayoutEditor();
+                    return;
+                }
                 previewStarted=previewStarted<0?Time.unscaledTime:-1; RefreshLayoutEditor();
             });
             Control("Done",5,6,.095f,CloseLayoutEditor);
@@ -270,11 +322,12 @@ namespace InvisibleWars
                 var label=DockText(title,parent,boxed?.04f:x,boxed?.04f:y,boxed?.96f:right,boxed?.96f:top,size,RpgUi.Ivory);
                 label.text=title;
             }
+            if(part==LayoutPart.Inventory) return;
             if(part==LayoutPart.Pouch)
             {
-                Label("Pouch",.04f,.80f,.35f,.96f,25);
+                Label("Inn vault",.04f,.80f,.35f,.96f,25);
                 Label("Items 3/3    Treasures 1/2",.38f,.80f,.95f,.96f,17);
-                Label("Lamp Oil      ×2      Use",.03f,.46f,.54f,.72f,18,true);
+                Label("Lamp Oil      Ã—2      Use",.03f,.46f,.54f,.72f,18,true);
                 Label("Lamp Oil\nAdd 3 seconds",.56f,.22f,.97f,.75f,19,true);
             }
             else if(part==LayoutPart.Question)
@@ -325,14 +378,18 @@ namespace InvisibleWars
             void Caption(Button b,string value)=>b.GetComponentInChildren<TMP_Text>().text=value;
             bool playing=previewStarted>=0;
             Caption(lockButton,layout.locked?"Unlock positions":"Lock positions");
-            Caption(sizeButton,new[]{"Normal","Large","Extra Large","Small"}[layout.size]);
+            bool inventory=editingPart==LayoutPart.Inventory;
+            Caption(sizeButton,inventory ? "Smaller" : new[]{"Normal","Large","Extra Large","Small"}[layout.size]);
             Caption(partButton,PartNames[(int)editingPart]);
-            Caption(linkButton,layout.linked?"Docks linked":"Move separately");
-            Caption(previewButton,playing?"Stop preview":"Preview question/result");
-            linkButton.interactable=!layout.locked&&!playing;
+            Caption(linkButton,inventory ? "Larger" : layout.linked?"Docks linked":"Move separately");
+            Caption(previewButton,inventory ? "Reset window" : playing?"Stop preview":"Preview question/result");
+            sizeButton.interactable=!inventory || layout.inventorySteps>-2;
+            linkButton.interactable=inventory ? layout.inventorySteps<10 : !layout.locked&&!playing;
             partButton.interactable=!playing;
             foreach(var button in placementButtons)button.interactable=!layout.locked&&!playing;
             layoutHint.text=playing?"Sample turn":layout.locked?"Unlock positions to move panels. Size changes all panels.":"Drag a panel or select its name and use the nudge controls.";
+            if(inventory) layoutHint.text=$"Character & Inventory   |   {100+layout.inventorySteps*5}%   |   "+
+                (layout.locked?"Unlock positions to drag.":"Drag the window or use the nudge controls.")+"   Done saves changes.";
             var size=layoutScreen.rect.size;
             sampleScreen.sizeDelta=size;
             sampleScreen.localScale=Vector3.one*Mathf.Min(sampleArea.rect.width/size.x,sampleArea.rect.height/size.y);
@@ -345,12 +402,13 @@ namespace InvisibleWars
         {
             float elapsed=previewStarted<0?0:Time.unscaledTime-previewStarted;
             if(elapsed>6){previewStarted=-1;RefreshLayoutEditor();return;}
-            int phase=previewStarted<0?(editingPart<=LayoutPart.Result?(int)editingPart:editingPart==LayoutPart.Pouch?-2:0):
+            int phase=previewStarted<0?(editingPart<=LayoutPart.Result?(int)editingPart:editingPart>=LayoutPart.Pouch?-2:0):
                 elapsed<1.3f?0:elapsed<3?1:elapsed<4.4f?-1:2;
             for(int i=0;i<3;i++)samples[i].gameObject.SetActive(i==phase);
             samples[(int)LayoutPart.Hero].gameObject.SetActive(true);
             samples[(int)LayoutPart.Enemy].gameObject.SetActive(true);
             samples[(int)LayoutPart.Pouch].gameObject.SetActive(previewStarted<0 && editingPart==LayoutPart.Pouch);
+            samples[(int)LayoutPart.Inventory].gameObject.SetActive(previewStarted<0 && editingPart==LayoutPart.Inventory);
             float swing = Mathf.Clamp01((elapsed - 3f) / 1.4f);
             bool attacking = phase == -1;
             float lunge = attacking && !reduceStoryMotion ? .46f * Mathf.Sin(Mathf.PI * swing) : 0;

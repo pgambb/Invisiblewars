@@ -149,8 +149,6 @@ namespace InvisibleWars
         private RawImage occupationPortrait;
         private Button pouchButton;
         private GameObject pouchPanel;
-        private Button[] treasureButtons;
-        private Button pouchBackButton;
         private Button boardPouchButton;
         private Button safePassageButton;
         private GameObject lootPanel;
@@ -3378,6 +3376,9 @@ namespace InvisibleWars
 
         private void ClosePouch()
         {
+            CancelGearDrag();
+            characterWindow.SetActive(false);
+            openedFromItems=false;
             arranging = false; swapSource = null;
             pouchPanel.SetActive(false);
             if (battle != null)

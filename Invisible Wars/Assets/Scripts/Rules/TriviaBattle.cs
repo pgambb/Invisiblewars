@@ -384,8 +384,8 @@ namespace InvisibleWars
                 (QuestionEffect is FearSpecial.CounterfeitReward or FearSpecial.VeilOfDoubt ? 1 : 0));
 
         private bool BypassesGuard => Occupation == HeroOccupation.Archaeologist && action == 2;
-        private int AttackTrainingBonus => Journey != JourneyQuiz.None || IsAngelTrial ? 0 :
-            heroLevel >= 13 ? 2 : heroLevel >= 9 ? 1 : 0;
+        internal static int TrainingAt(int level) => level >= 13 ? 2 : level >= 9 ? 1 : 0;
+        private int AttackTrainingBonus => Journey != JourneyQuiz.None || IsAngelTrial ? 0 : TrainingAt(heroLevel);
 
         private int RawDamage(QuestionDifficulty difficulty) =>
             QuestionDamage(difficulty) + (stoneReady ? 2 : 0) + committedDamageBonus + FirstStrikeBonus;

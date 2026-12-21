@@ -23,32 +23,27 @@ namespace InvisibleWars
         private ScrollRect pouchScroll, detailScroll;
         private RawImage pouchIcon;
         private TMP_Text pouchItemName;
-        private TMP_Text pouchContext, pouchDetails, pouchFeedback;
+        private TMP_Text pouchDetails;
+        private Button useSelected,convertSelected;
         private Button[] pouchRows;
-        private readonly System.Collections.Generic.Dictionary<Treasure, Button> conversions = new();
+        private static bool Convertible(Treasure item) => item is Treasure.WidowOil or Treasure.CanaWaterpot;
         private Treasure[] ownedItems = Array.Empty<Treasure>();
         private Treasure? inspectedItem;
         private float nextPouchUse;
         private bool PouchCovered => MenuIsOpen || ItemRollInProgress || statusPicker.activeSelf || boardEffectPrompt.activeSelf;
-        private const float PouchRowHeight = 46;
+        private const float PouchRowHeight = 60;
         private string PouchLabel => $"Items {treasures.ItemCount}/{treasures.ItemCapacity}  ·  Treasures {treasures.TreasureCount}/{treasures.TreasureCapacity}";
 
-        private Button equipmentTab, statsTab;
         private void CreatePouch(Transform screen)
         {
-            var overlay = AddPanel("Pouch backdrop", screen, Vector2.zero, Vector2.one);
-            overlay.GetComponent<Image>().color = new Color(0,0,0,.24f);
-            pouchPanel = overlay.gameObject;
-            pouchWindow = AddPanel("Pouch", overlay, Vector2.zero, Vector2.one);
-            RpgUi.Frame(pouchWindow, RpgUi.Gold);
-            statsTab = AddButton("Character",pouchWindow,.018f,.18f,()=>InspectItemsTab(0),.865f,.973f);
-            var activeTab = AddButton("Pouch",pouchWindow,.19f,.295f,()=>ShowPouch(),.865f,.973f);
-            RpgUi.StyleButton(activeTab, primary:true);
-            equipmentTab = AddButton("Equipment",pouchWindow,.305f,.48f,()=>InspectItemsTab(2),.865f,.973f);
-            pouchHeading = DockText("Capacity",pouchWindow,.49f,.85f,.69f,.98f,16,RpgUi.Gold);
-            pouchContext = DockText("Context",pouchWindow,.695f,.85f,.87f,.98f,15,RpgUi.Ivory);
-            pouchBackButton = AddButton("Close",pouchWindow,.875f,.98f,()=> { if (!PouchCovered) ClosePouch(); },.87f,.965f);
-            var list = AddPanel("Items",pouchWindow,new Vector2(.018f,.16f),new Vector2(.55f,.835f));
+            var overlay=AddPanel("Inventory backdrop",screen,Vector2.zero,Vector2.one);
+            overlay.GetComponent<Image>().color=new Color(0,0,0,.24f);
+            pouchPanel=overlay.gameObject;
+            pouchWindow=GearPanel(overlay,"Pouch content",0,0,1,1,Color.clear);
+            pouchHeading=GearText(pouchWindow,"Capacity",.314f,.774f,.612f,.85f,19);
+            pouchHeading.color=RpgUi.Gold;
+            var list=AddPanel("Items",pouchWindow,new Vector2(.315f,.113f),new Vector2(.613f,.76f));
+            list.GetComponent<Image>().color=RpgUi.Deep;
             list.gameObject.AddComponent<RectMask2D>();
             pouchScroll = list.gameObject.AddComponent<ScrollRect>();
             pouchScroll.horizontal = false;
@@ -59,28 +54,18 @@ namespace InvisibleWars
             pouchContent.GetComponent<Image>().enabled = false;
             pouchContent.pivot = new Vector2(.5f,1);
             pouchScroll.content = pouchContent;
-            var details = AddPanel("Item details",pouchWindow,new Vector2(.56f,.16f),new Vector2(.982f,.835f));
-            RpgUi.Frame(details,RpgUi.Gold);
-            pouchIcon = PouchIcon(details, .14f, .815f, 48);
-            pouchItemName = DockText("Item name",details,.27f,.68f,.96f,.96f,21,RpgUi.Ivory);
-            pouchItemName.fontStyle = FontStyles.Bold;
-            var viewport = AddPanel("Reading area",details,new Vector2(.045f,.035f),new Vector2(.955f,.67f));
-            viewport.GetComponent<Image>().color = Color.clear;
-            viewport.gameObject.AddComponent<RectMask2D>();
-            detailScroll = viewport.gameObject.AddComponent<ScrollRect>();
-            detailScroll.horizontal = false;
-            detailScroll.viewport = viewport;
-            detailScroll.scrollSensitivity = 28;
-            detailScroll.movementType = ScrollRect.MovementType.Clamped;
-            pouchDetails = AddText("Description",viewport,Vector2.up,Vector2.one);
-            pouchDetails.rectTransform.pivot = Vector2.up;
-            pouchDetails.enableAutoSizing = false;
-            pouchDetails.fontSize = 15;
-            detailScroll.content = pouchDetails.rectTransform;
-            pouchDetails.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            pouchDetails.alignment = TextAlignmentOptions.TopLeft;
-            treasureButtons = new Button[TreasureInventory.Pool.Length];
-            pouchRows = new Button[treasureButtons.Length];
+            pouchIcon=PouchIcon(pouchWindow,.808f,.727f,139);
+            pouchItemName=GearText(pouchWindow,"Item name",.64f,.52f,.984f,.605f,24);
+            pouchItemName.fontStyle=FontStyles.Bold;
+            detailScroll=InventoryReading(pouchWindow,"Description",.646f,.219f,.985f,.52f,out pouchDetails);
+            useSelected=AddButton("Use Item",pouchWindow,.67f,.95f,()=>{
+                if(inspectedItem is Treasure item) PressPouchUse(item);
+            },.111f,.199f);
+            RpgUi.StyleButton(useSelected,true);
+            convertSelected=AddButton("Convert",pouchWindow,.82f,.978f,()=>{
+                if(inspectedItem is Treasure item && Convertible(item)) ConvertHolyOil(item);
+            },.111f,.199f);
+            pouchRows=new Button[TreasureInventory.Pool.Length];
             foreach (var item in TreasureInventory.Pool)
             {
                 int i = (int)item;
@@ -89,22 +74,16 @@ namespace InvisibleWars
                 row.Selected = () => { InspectStack(item); RevealPouchRow(item); };
                 var rect = (RectTransform)row.transform;
                 var name = row.GetComponentInChildren<TMP_Text>();
-                var icon = PouchIcon(rect,.053f,.5f,31);
+                var icon = PouchIcon(rect,.074f,.5f,42);
                 icon.texture = PrototypeArt.ReadTexture(item == Treasure.HolyOil ? "HolyOil" : "Improvised" + BattleStage.ImprovisedProp(item));
-                RpgUi.Place(name.rectTransform,.105f,.04f,.49f,.96f);
-                name.fontSizeMax = 15;
-                name.alignment = TextAlignmentOptions.MidlineLeft;
-                DockText("Quantity",rect,.49f,.05f,.595f,.95f,14,RpgUi.Ivory);
-                DockText("Use context",rect,.595f,.05f,.79f,.95f,13,RpgUi.Gold).text = PouchContext(item);
-                var use = treasureButtons[i] = AddButton("Use",rect,.80f,.99f,()=>PressPouchUse(item),.13f,.87f,typeof(PouchSelectButton));
-                ((PouchSelectButton)use).Selected = () => RevealPouchRow(item);
-                use.GetComponentInChildren<TMP_Text>().fontSizeMax = 15;
-                if (item is Treasure.WidowOil or Treasure.CanaWaterpot)
-                    conversions[item] = AddButton("Convert",rect,.77f,.995f,()=>ConvertHolyOil(item),.02f,.49f);
+                RpgUi.Place(name.rectTransform,.15f,.05f,.605f,.95f);
+                name.fontSizeMax=18;
+                name.alignment=TextAlignmentOptions.MidlineLeft;
+                GearText(rect,"Quantity",.61f,.05f,.723f,.95f,17);
+                GearText(rect,"Use context",.728f,.05f,.993f,.95f,16).color=RpgUi.Gold;
+                rect.Find("Use context").GetComponent<TMP_Text>().text=PouchContext(item);
             }
-            pouchFeedback = DockText("Feedback",pouchWindow,.025f,.015f,.73f,.145f,14,RpgUi.Gold);
-            packButton = AddButton("Arrange backpack",pouchWindow,.74f,.98f,()=>
-                { arranging = !arranging; swapSource = null; ShowPouch(); },.026f,.13f);
+            packButton=AddButton("Arrange backpack",pouchWindow,.32f,.608f,()=>{ arranging=!arranging; swapSource=null; RefreshPouch(); },.11f,.19f);
             pouchPanel.SetActive(false);
         }
 
@@ -241,18 +220,27 @@ namespace InvisibleWars
         {
             bool changed = inspectedItem != item;
             inspectedItem = item;
+            bool convert=occupation==HeroOccupation.Minister && Convertible(item) && !arranging;
+            useSelected.gameObject.SetActive(true);
+            convertSelected.gameObject.SetActive(convert);
+            convertSelected.interactable=convert && OilConversionBlock(item)==null;
+            RpgUi.Place((RectTransform)useSelected.transform,convert?.646f:.67f,.111f,convert?.811f:.95f,.199f);
+            useSelected.interactable=arranging ? CanArrangeStack(item) : UseBlocked(item).Length==0;
+            useSelected.GetComponentInChildren<TMP_Text>().text=arranging ? (swapSource.HasValue?"Swap":"Move") : "Use Item";
             string kind = TreasureInventory.IsTreasure(item) ? "Treasure" : "Item";
-            string storage = TreasureInventory.StartingCharges(item) > 1 ? "Charges" :
+            string storage = TreasureInventory.StartingCharges(item) > 1 && TreasureInventory.IsTreasure(item) ? "Charges" :
                 item == Treasure.Fieldstone ? "Fieldstones (max 5)" : treasures.InBackpack(item) ? "In backpack" : "In pouch";
             pouchItemName.text = TreasureInventory.Name(item);
             pouchIcon.texture = pouchRows[(int)item].GetComponentInChildren<RawImage>().texture;
             pouchIcon.enabled = true;
-            pouchDetails.text = $"{kind}  ·  Usable in: {PouchContext(item)}\n\n{TreasureInventory.Description(item)}\n\nFaith cost: {PouchCost(item)}    {storage}: {treasures.Count(item)}\n\n{UseBlocked(item)}";
-            if (occupation == HeroOccupation.Minister && conversions.ContainsKey(item))
-                pouchDetails.text += "\nMake Holy Water · " + (battle == null ? "4 Faith and one board round" : "8 Faith") +
+            pouchDetails.text=$"<color=#93DFD1>{kind} · {PouchContext(item)} · Faith {PouchCost(item)}</color>\n{storage}  ×{treasures.Count(item)}\n{TreasureInventory.Description(item)}";
+            string blocked=UseBlocked(item);
+            if(blocked.Length>0) pouchDetails.text+="\n<color=#F3AD95>"+blocked+"</color>";
+            if (occupation == HeroOccupation.Minister && Convertible(item))
+                pouchDetails.text += "\nMake Holy Oil · " + (battle == null ? "4 Faith and one board round" : "8 Faith") +
                     ". " + OilConversionBlock(item);
             if (battle?.Tabletop == true && PouchContext(item) != "Map" && UseBlocked(item) == "")
-                pouchDetails.text += battle.CostsAttack(item) ? "Uses attack. Defend next." : "Free question aid.";
+                pouchDetails.text += battle.CostsAttack(item) ? "\nUses your attack." : "\nFree question aid.";
             string connection = PouchScripture(item);
             if (connection.Length > 0) pouchDetails.text += "\n<color=#DBC195>" + connection + "</color>";
             if (changed) { detailScroll.StopMovement(); pouchDetails.rectTransform.anchoredPosition = Vector2.zero; }
@@ -270,25 +258,21 @@ namespace InvisibleWars
             pouchContent.anchoredPosition = offset;
         }
 
-        private void ShowPouch()
+        private void ShowPouch() => OpenInventory(1);
+
+        private void RefreshPouch()
         {
-            bool opening = !pouchPanel.activeSelf;
-            int previous = inspectedItem.HasValue ? Array.IndexOf(ownedItems,inspectedItem.Value) : 0;
-            ownedItems = TreasureInventory.Pool.Where(item=>treasures.Count(item)>0).OrderBy(treasures.InBackpack).ToArray();
-            pouchPanel.SetActive(true);
-            PlaceCombatFrame(pouchWindow,LayoutPart.Pouch);
-            pouchHeading.text = PouchLabel;
-            pouchContext.text = battle == null ? "On the Map" : "In an Encounter";
-            packButton.gameObject.SetActive(treasures.HasBackpack && battle == null && !moving);
-            if (!packButton.gameObject.activeSelf) arranging = false;
-            packButton.GetComponentInChildren<TMP_Text>().text = arranging ? "Done arranging" : "Arrange backpack";
-            if (opening)
-            {
-                inspectedItem = null;
-                pouchFeedback.text = "Select an item to inspect it.";
-                pouchScroll.StopMovement();
-                pouchContent.anchoredPosition = Vector2.zero;
-            }
+            int previous=inspectedItem.HasValue ? Array.IndexOf(ownedItems,inspectedItem.Value) : 0;
+            ownedItems=TreasureInventory.Pool.Where(item=>treasures.Count(item)>0).OrderBy(treasures.InBackpack)
+                .ThenBy(TreasureInventory.IsTreasure).ToArray();
+            pouchHeading.text=PouchLabel;
+            bool pack=treasures.HasBackpack && battle==null && !moving;
+            packButton.gameObject.SetActive(pack);
+            pouchScroll.viewport.anchorMin=new Vector2(.315f,pack?.209f:.113f);
+            if(!pack) arranging=false;
+            packButton.GetComponentInChildren<TMP_Text>(true).text=arranging ? "Done arranging" : "Arrange backpack";
+            gearHint.text=arranging ? swapSource.HasValue ? "Choose a matching stack to swap." : "Choose a stack to move." :
+                (battle==null ? "On the map" : "In an encounter")+"   ·   Select an item to inspect it.";
             pouchContent.sizeDelta = new Vector2(0,ownedItems.Length*PouchRowHeight);
             foreach (var item in TreasureInventory.Pool)
             {
@@ -304,79 +288,22 @@ namespace InvisibleWars
                 rect.anchoredPosition=new Vector2(0,-slot*PouchRowHeight);
                 row.GetComponentInChildren<TMP_Text>().text=TreasureInventory.Name(item)+(treasures.InBackpack(item)?"  [Pack]":"");
                 rect.Find("Quantity").GetComponent<TMP_Text>().text=TreasureInventory.Quantity(item,treasures.Count(item));
-                var use=treasureButtons[i];
-                if (conversions.TryGetValue(item,out var convert))
-                {
-                    bool show = occupation == HeroOccupation.Minister && !arranging;
-                    convert.gameObject.SetActive(show);
-                    convert.interactable = show && OilConversionBlock(item) == null;
-                    RpgUi.Place((RectTransform)use.transform,.80f,show ? .51f : .13f,.99f,show ? .98f : .87f);
-                }
-                use.interactable=arranging ? CanArrangeStack(item) : UseBlocked(item).Length==0;
-                use.GetComponentInChildren<TMP_Text>().text=arranging ? (swapSource.HasValue?"Swap":"Move") : "Use";
             }
-            ConfigurePouchNavigation();
-            boardPanel.SetActive(false);
-            battlePanel.SetActive(false);
             if (ownedItems.Length==0)
             {
                 inspectedItem=null;
-                pouchItemName.text="";
+                pouchItemName.text="Your pouch is empty.";
                 pouchIcon.enabled=false;
-                pouchDetails.text="Your pouch is empty.";
-                EventSystem.current?.SetSelectedGameObject(pouchBackButton.gameObject);
+                pouchDetails.text="";
+                useSelected.gameObject.SetActive(false);
+                convertSelected.gameObject.SetActive(false);
+                gearHint.text="No items or treasures carried.";
                 return;
             }
-            var selected=opening ? ownedItems[0] : inspectedItem.HasValue && ownedItems.Contains(inspectedItem.Value)
+            var selected=inspectedItem.HasValue && ownedItems.Contains(inspectedItem.Value)
                 ? inspectedItem.Value : ownedItems[Mathf.Clamp(previous,0,ownedItems.Length-1)];
             InspectStack(selected);
-            var focus=EventSystem.current?.currentSelectedGameObject;
-            if (opening || !focus || !focus.activeInHierarchy)
-                EventSystem.current?.SetSelectedGameObject(pouchRows[(int)selected].gameObject);
-            if (arranging) pouchFeedback.text=swapSource.HasValue?"Choose a matching stack to swap.":"Choose a stack to move.";
-        }
-
-        private void ConfigurePouchNavigation()
-        {
-            Button end = packButton.gameObject.activeSelf ? packButton : pouchBackButton;
-            Button Row(int index) => pouchRows[(int)ownedItems[index]];
-            Button Action(int index) => treasureButtons[(int)ownedItems[index]].interactable
-                ? treasureButtons[(int)ownedItems[index]] : Row(index);
-            void Link(Button button, Button up, Button down, Button left, Button right)
-            {
-                button.navigation = new Navigation {mode=Navigation.Mode.Explicit,
-                    selectOnUp=up,selectOnDown=down,selectOnLeft=left,selectOnRight=right};
-            }
-            int last = ownedItems.Length - 1;
-            statsTab.interactable = equipmentTab.interactable = !arranging;
-            Link(statsTab, end, last >= 0 ? Row(0) : pouchBackButton, pouchBackButton, equipmentTab);
-            Link(equipmentTab, end, last >= 0 ? Row(0) : pouchBackButton, statsTab, pouchBackButton);
-            Link(pouchBackButton, end, last >= 0 ? Row(0) : end, arranging ? end : equipmentTab, end);
-            if (last < 0)
-            {
-                if (end != pouchBackButton) Link(end,pouchBackButton,pouchBackButton,pouchBackButton,pouchBackButton);
-                return;
-            }
-            for (int i=0;i<=last;i++)
-            {
-                Button up = i==0 ? pouchBackButton : Row(i-1);
-                Button down = i==last ? end : Row(i+1);
-                Link(Row(i),up,down,Row(i),Action(i));
-                if (Action(i)!=Row(i))
-                    Link(Action(i),i==0?pouchBackButton:Action(i-1),i==last?end:Action(i+1),Row(i),Action(i));
-            }
-            foreach (var pair in conversions)
-            {
-                var convert = pair.Value;
-                if (!convert.isActiveAndEnabled || !convert.interactable) continue;
-                int index=Array.IndexOf(ownedItems,pair.Key);
-                Button from=Action(index);
-                var nav=from.navigation;
-                nav.selectOnRight=convert;
-                from.navigation=nav;
-                Link(convert,from,index==last?end:Row(index+1),from,Row(index));
-            }
-            if (end!=pouchBackButton) Link(end,Row(last),pouchBackButton,Row(last),pouchBackButton);
+            RevealPouchRow(selected);
         }
 
         private string OilConversionBlock(Treasure item)
@@ -437,7 +364,7 @@ namespace InvisibleWars
         private void RefreshUsedPouch(string feedback)
         {
             ShowPouch();
-            pouchFeedback.text=feedback;
+            gearHint.text=feedback;
         }
     }
 }

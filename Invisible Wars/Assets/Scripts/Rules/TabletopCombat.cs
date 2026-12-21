@@ -95,7 +95,8 @@ namespace InvisibleWars
             (action == 0 || TableRebukeStrike || CommittedTeamSize > 0) && committedAdvanced == AdvancedSkill.None && capturedMove == FearSpecial.None &&
             riposte == 0 && (int)tier + 1 + TableStrikeBonus >= 2 * TableGuard;
         internal int BlockBonus => Occupation == HeroOccupation.FutureWarrior ? 1 : 0;
-        internal int DodgeBonus => Occupation == HeroOccupation.BibleScholar ? 1 : 0;
+        internal static int DodgeFor(HeroOccupation hero) => hero == HeroOccupation.BibleScholar ? 1 : 0;
+        internal int DodgeBonus => DodgeFor(Occupation);
         internal bool CanTableBlock => true;
         // Provisional equipment capacities, separate from armor and paid class protection.
         internal int BasicBlockCapacity => Occupation switch {

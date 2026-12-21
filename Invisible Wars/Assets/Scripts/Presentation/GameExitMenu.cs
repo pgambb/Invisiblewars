@@ -96,7 +96,7 @@ namespace InvisibleWars
                 }
 #endif
                 if (Arranging) CloseLayoutEditor();
-                else if (CharacterIsOpen && (!openedFromItems || !MenuIsOpen))
+                else if (CharacterIsOpen && !openedFromItems)
                     CloseCharacterWindow();
                 else if (MenuIsOpen && resetConfirmation.activeSelf)
                     CancelReset();

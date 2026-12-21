@@ -89,8 +89,8 @@ namespace InvisibleWars.Editor
 
                 Call("CreateCharacterWindow",root.transform);
                 Call("ShowPouch");
-                Check(Get<Button>("equipmentTab").interactable,"equipment link");
-                Get<Button>("equipmentTab").onClick.Invoke();
+                Check(Get<Button[]>("characterTabs")[2].interactable,"equipment link");
+                Get<Button[]>("characterTabs")[2].onClick.Invoke();
                 Button Cell(int i)
                 {
                     var cell=Call("Cell",i);

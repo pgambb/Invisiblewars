@@ -44,7 +44,7 @@ namespace InvisibleWars
         {
             var label=AddText(title,parent,new Vector2(x,y),new Vector2(right,top));
             label.fontSizeMax=size;
-            label.fontSizeMin=16;
+            label.fontSizeMin=15;
             return label;
         }
 
@@ -53,6 +53,7 @@ namespace InvisibleWars
             label=GearText(gearPage,title,left,.887f,right,.98f,34);
             label.text=title;
             label.fontStyle=FontStyles.Bold;
+            label.fontSizeMax=27;
             GearPanel(gearPage,"Rule",left,.87f,right,.873f,Brass);
             var diamond=GearPanel(gearPage,"Diamond",(left+right)/2,.871f,(left+right)/2,.871f,RpgUi.Gold);
             diamond.sizeDelta=new Vector2(12,12);
@@ -61,9 +62,9 @@ namespace InvisibleWars
 
         private RectTransform GearMeter(string title,float y,Color color,out TMP_Text label)
         {
-            label=GearText(gearPage,title,.033f,y,.134f,y+.06f,26);
+            label=GearText(gearPage,title,.029f,y,.143f,y+.06f,21);
             label.alignment=TextAlignmentOptions.MidlineLeft;
-            var rail=GearPanel(gearPage,title+" rail",.135f,y+.016f,.276f,y+.04f,RpgUi.Deep);
+            var rail=GearPanel(gearPage,title+" rail",.153f,y+.016f,.276f,y+.04f,RpgUi.Deep);
             RpgUi.Frame(rail,Brass);
             return GearPanel(rail,title+" fill",.01f,.12f,.99f,.88f,color);
         }
@@ -95,8 +96,8 @@ namespace InvisibleWars
             GearPanel(shell,"Tabs rule",.016f,.873f,.984f,.876f,Brass);
             foreach(float x in new[]{.302f,.624f}) GearPanel(gearPage,"Column divider",x,.12f,x+.001f,.967f,Brass);
             GearHeading("Hero",.045f,.266f,out gearTitle);
-            GearHeading("Equipped",.33f,.596f,out _);
-            GearHeading("Carried Gear",.652f,.966f,out _);
+            GearHeading("Equipped",.33f,.596f,out middleTitle);
+            GearHeading("Carried Gear",.652f,.966f,out rightTitle);
             heroDrop=GearPanel(gearPage,"Hero drop target",.016f,.242f,.295f,.855f,Color.clear);
             heroGlow=RpgUi.InterruptGlow(heroDrop);
             heroGlow.gameObject.SetActive(true);
@@ -117,10 +118,11 @@ namespace InvisibleWars
             actor.gameObject.AddComponent<AspectRatioFitter>().aspectMode=AspectRatioFitter.AspectMode.FitInParent;
             hpMeter=GearMeter("HP",.178f,RpgUi.Health,out gearHP);
             faithMeter=GearMeter("Faith",.111f,RpgUi.Faith,out gearFaith);
-            CreateCell(gearPage,WeaponSlot,.316f,.534f,.61f,.812f);
-            CreateCell(gearPage,ArmorSlot,.316f,.196f,.61f,.502f);
+            equipmentContent=GearPanel(gearPage,"Equipment slots",0,0,1,1,Color.clear);
+            CreateCell(equipmentContent,WeaponSlot,.316f,.534f,.61f,.812f);
+            CreateCell(equipmentContent,ArmorSlot,.316f,.196f,.61f,.502f);
 
-            var area=GearPanel(gearPage,"Carried slots",.64f,.396f,.98f,.829f,Color.clear);
+            var area=GearPanel(equipmentContent,"Carried slots",.64f,.396f,.98f,.829f,Color.clear);
             var grid=GearPanel(area,"Grid",0,0,1,1,Color.clear);
             var fit=grid.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectRatio=2;
@@ -130,14 +132,14 @@ namespace InvisibleWars
                 float x=(i%4)*.25f, y=i<4 ? .5f : 0;
                 CreateCell(grid,i,x+.01f,y+.02f,x+.24f,y+.48f);
             }
-            GearPanel(gearPage,"Comparison rule",.651f,.371f,.967f,.374f,Brass);
-            gearInfo=GearText(gearPage,"Comparison",.65f,.115f,.853f,.36f,24);
+            GearPanel(equipmentContent,"Comparison rule",.651f,.371f,.967f,.374f,Brass);
+            gearInfo=GearText(equipmentContent,"Comparison",.65f,.115f,.853f,.36f,20);
             gearInfo.alignment=TextAlignmentOptions.MidlineLeft;
-            gearAction=AddButton("Equip",gearPage,.858f,.98f,UseSelectedGear,.19f,.285f);
-            gearAction.GetComponentInChildren<TMP_Text>().fontSizeMax=28;
+            gearAction=AddButton("Equip",equipmentContent,.864f,.98f,UseSelectedGear,.19f,.285f);
+            gearAction.GetComponentInChildren<TMP_Text>().fontSizeMax=21;
             RpgUi.StyleButton(gearAction,true);
             GearPanel(gearPage,"Footer rule",.026f,.091f,.974f,.094f,Brass);
-            gearHint=GearText(gearPage,"Gear hint",.028f,.009f,.972f,.084f,23);
+            gearHint=GearText(gearPage,"Gear hint",.028f,.009f,.972f,.084f,19);
             gearHint.fontStyle=FontStyles.Italic;
             gearHint.color=RpgUi.Muted;
             gearGhost=GearImage(gearPage,"Dragged gear");
@@ -163,7 +165,7 @@ namespace InvisibleWars
             cell.icon.gameObject.AddComponent<AspectRatioFitter>().aspectMode=AspectRatioFitter.AspectMode.FitInParent;
             cell.label=button.GetComponentInChildren<TMP_Text>();
             cell.label.transform.SetAsLastSibling();
-            cell.label.fontSizeMax=slot<0?27:21;
+            cell.label.fontSizeMax=slot<0?22:19;
             if (slot<0)
             {
                 GearPanel(rect,"Inset rule",.408f,.135f,.411f,.865f,Brass);
@@ -202,7 +204,7 @@ namespace InvisibleWars
             return new Rect(index%4*.25f,(2-index/4)/3f,.25f,1f/3);
         }
 
-        private void RefreshGear()
+        private void RefreshHeroPreview()
         {
             gearTitle.text=$"{HeroOccupations.Name(occupation)}  ·  Lv {run.HeroLevel}";
             gearTitle.textWrappingMode=TextWrappingModes.NoWrap;
@@ -224,6 +226,11 @@ namespace InvisibleWars
             gearFaith.text=$"Faith   {InspectedFaith}/{InspectedMaxFaith}";
             hpMeter.anchorMax=new Vector2(.01f+.98f*Mathf.Clamp01((float)InspectedHealth/Mathf.Max(1,InspectedMaxHealth)),.88f);
             faithMeter.anchorMax=new Vector2(.01f+.98f*Mathf.Clamp01((float)InspectedFaith/Mathf.Max(1,InspectedMaxFaith)),.88f);
+        }
+
+        private void RefreshGear()
+        {
+            gearPreview.Show(EquippedCombatClip,occupation==HeroOccupation.ProdigalSon);
             int first=NoGear;
             for(int i=ArmorSlot;i<GearStorage.CarryCapacity;i++)
             {
@@ -278,7 +285,7 @@ namespace InvisibleWars
                 return $"<color=#{color}>{name} {value}{suffix}{delta}</color>";
             }
             string result=$"<b>{GearName(item)}</b>\n";
-            if (item.weapon) result+="<color=#93DFD1>Weapon</color>\n"+Stat("Damage on trigger",item.rank,old.rank);
+            if (item.weapon) result+="<color=#93DFD1>Weapon</color>\n"+Stat("Trigger damage",item.rank,old.rank);
             else
             {
                 string Soak(string name,ChestResistance kind) => Stat(name,item.Protection(2,kind),old.Protection(2,kind));

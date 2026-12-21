@@ -463,6 +463,11 @@ namespace InvisibleWars.Editor
                 canvas.scaleFactor=Mathf.Sqrt((width/1920f)*(height/1080f));
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
+                if(name=="inventory-arrange")
+                {
+                    Call(c,"RefreshLayoutEditor");
+                    Canvas.ForceUpdateCanvases();
+                }
                 if(name.StartsWith("knight-angel") || name=="gather-attack")
                 {
                     // The capture changes the canvas and camera between Update and Render.
