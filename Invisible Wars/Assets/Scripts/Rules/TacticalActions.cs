@@ -342,12 +342,12 @@ namespace InvisibleWars
                     {
                         case Move.Strike:IncomingHit(x,s,v,correct,ref pool);x.Prepared=false;break;
                         case Move.Mend:
-                            int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Mend +"+heal);break;
-                        case Move.Protect:t.ProtectedBy=x;Log(x,t,"Covered");break;
+                            int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Mend +"+heal,Cue.Support);break;
+                        case Move.Protect:t.ProtectedBy=x;Log(x,t,"Covered",Cue.Support);break;
                         case Move.Prepare:x.Prepared=true;Log(x,x,"Gathering",Cue.Charge);break;
-                        case Move.Rally:t.Buff=2;Log(x,t,"Rally +1");break;
+                        case Move.Rally:t.Buff=2;Log(x,t,"Rally +1",Cue.Support);break;
                         case Move.Reinforce:
-                            if(!reinforced&&Foes.Count<4){reinforced=x.Used=true;Log(x,Spawn(new Spec(x.Data.Type,x.Level,0,Role.Brute)),"Reinforcement");}
+                            if(!reinforced&&Foes.Count<4){reinforced=x.Used=true;Log(x,Spawn(new Spec(x.Data.Type,x.Level,0,Role.Brute)),"Reinforcement",Cue.Support);}
                             break;
                         case Move.Curse:if(!correct)t.Curse=2;Log(x,t,correct?"Resisted":"Curse −1 Faith gain");break;
                         case Move.Drain:if(!correct&&Faith>0)Faith--;Log(x,t,correct?"Resisted":"Sabotage");break;

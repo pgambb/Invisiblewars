@@ -115,7 +115,6 @@ namespace InvisibleWars
                 btn.name=key;
                 categories[key]=btn;
             }
-            if(!t.NeedQuestion){TacButton(control,"Resolve support",.464f,.075f,.984f,.445f,()=>AnswerTactics(true));return;}
             for(int i=0;i<4;i++)
             {
                 int v=i+1;float x=.464f+i*.1315f;

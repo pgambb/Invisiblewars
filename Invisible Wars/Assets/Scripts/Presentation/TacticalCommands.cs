@@ -60,19 +60,28 @@ namespace InvisibleWars
         }
         private void AnswerTactics(bool correct)
         {
-            if(playingMoves||reviewing)return;
+            if(playingMoves||reviewing||!cardQuestion)return;
             timed=null;
-            feedback=!cardQuestion?"Support":(correct?"Correct":"Missed")+(tacticalDeck==null?"":"   ·   "+cardQuestion.Choices.First(x=>x.Id==cardQuestion.CorrectAnswerId).Text+"   /   "+cardQuestion.ScriptureReference);
+            feedback=(correct?"Correct":"Missed")+(tacticalDeck==null?"":"   ·   "+cardQuestion.Choices.First(x=>x.Id==cardQuestion.CorrectAnswerId).Text+"   /   "+cardQuestion.ScriptureReference);
             cardQuestion=null;
-            if(constructFighting)tactics.Resolve(tactic,tactics.NeedQuestion?chosenValue:1,correct);
-            else ResolveFormation(false,correct);
+            tactics.Resolve(tactic,chosenValue,correct);
             StartCoroutine(PlayTactics());
         }
+        private static CombatTechnique SupportTechnique(T.Move plan)=>plan switch
+        {
+            T.Move.Protect=>CombatTechnique.ShieldOfFaith,
+            T.Move.Mend=>CombatTechnique.DivineIntervention,
+            T.Move.Reinforce=>CombatTechnique.Fieldcraft,
+            _=>CombatTechnique.SteadyMind
+        };
         private void PlayTacticalCue(U source,T.Cue cue)
         {
             switch(cue)
             {
                 case T.Cue.None:return;
+                case T.Cue.Support:
+                    prototypeAudio.PlayTechnique(SupportTechnique(source.Plan));
+                    return;
                 case T.Cue.Charge:prototypeAudio.PlayFearCharge();return;
                 case T.Cue.Rebuke:return; // The spectral cast already supplied its own audio.
                 case T.Cue.Rescue:prototypeAudio.PlayTechnique(CombatTechnique.DivineIntervention);return;
@@ -146,6 +155,7 @@ namespace InvisibleWars
                         if(e.hp<=0&&plates.TryGetValue(e.to,out var plate))plate.gameObject.SetActive(false);
                         if(detail)detail.gameObject.SetActive(false);
                     }
+                    if(e.cue==T.Cue.Support)battleStage.TacticalTechnique(SupportTechnique(e.from.Plan),target.Image,u,reduceStoryMotion);
                     if(e.cue==T.Cue.Rescue)battleStage.TacticalTechnique(CombatTechnique.DivineIntervention,target.Image,u,reduceStoryMotion);
                     if(e.cue==T.Cue.Cast)battleStage.TacticalTechnique(tactic==S.Fire?CombatTechnique.CallFireDown:CombatTechnique.SwordOfTruth,target.Image,u,reduceStoryMotion);
                     float rise=target.Foot.y+(staffContact?.005f:.07f)+.09f*u;
@@ -164,7 +174,7 @@ namespace InvisibleWars
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }
-                if(e.cue is T.Cue.Cast or T.Cue.Rescue)battleStage.EndTacticalTechnique();
+                if(e.cue is T.Cue.Cast or T.Cue.Rescue or T.Cue.Support)battleStage.EndTacticalTechnique();
                 index++;
                 Destroy(number.gameObject);Destroy(flash.gameObject);actor.Image.texture=actor.Idle;target.Image.color=Color.white;target.Image.texture=target.Idle;
                 RpgUi.Place(actor.Shade.rectTransform,start.x-.066f,start.y-.016f,start.x+.066f,start.y+.017f);
@@ -192,7 +202,9 @@ namespace InvisibleWars
                 foreach(var spark in sparks)Destroy(spark.gameObject);
             }
             if(t.Finished)prototypeAudio.PlayOutcome(t.Won);
-            playingMoves=false;reviewing=true;DisplayTactics();
+            playingMoves=false;
+            if(!t.NeedQuestion&&!t.Finished){AdvanceTactics();yield break;}
+            reviewing=true;DisplayTactics();
         }
         private void ReviewTactics()
         {

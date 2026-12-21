@@ -48,11 +48,29 @@ namespace InvisibleWars
 #endif
         private void NewPhase()
         {
-            if(tactics.Book==null)tactics.Connect(constructFighting?null:battle,run);
-            else tactics.PrepareBook();
-            projectile=null;reviewing=false;feedback="";tactic=tactics.Defense?S.Block:S.Attack;
-            tactics.Second=null;
-            DisplayTactics();
+            var t=tactics;
+            projectile=null;reviewing=false;feedback="";
+            while(true)
+            {
+                if(t.Book==null)t.Connect(constructFighting?null:battle,run);
+                else t.PrepareBook();
+                tactic=t.Defense?S.Block:S.Attack;
+                t.Second=null;
+                if(t.NeedQuestion){DisplayTactics();return;}
+
+                // Run phase bookkeeping even if every planned target has fallen.
+                // A round boundary can put two enemy phases back to back.
+                if(t.Pending.Any())DisplayTactics();
+                if(constructFighting)t.Resolve(S.Block,1,true);
+                else ResolveFormation(false,true);
+                if(t.Events.Count!=0)
+                {
+                    if(t.Events.Any(e=>!cast.ContainsKey(e.to)))SyncCast();
+                    StartCoroutine(PlayTactics());
+                    return;
+                }
+                t.Next();
+            }
         }
         private static Texture2D[] SwordFrames(string clip,int count)
         {
@@ -172,7 +190,7 @@ namespace InvisibleWars
             PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
             if(reviewing)ReviewTactics();
             else if(cardQuestion)ShowTacticalQuestion();
-            else Commands();
+            else if(t.NeedQuestion)Commands();
             exitButton.transform.SetAsLastSibling();exitMenu.transform.SetAsLastSibling();
         }
         private Vector3 FormationPoint(U a)

@@ -109,6 +109,8 @@ namespace InvisibleWars.Editor
                 while(Time.frameCount<=now+3)yield return null;
                 foreach(int width in new[]{1280,1920,2560})Capture(c,"hud-"+key,width,width*9/16);
             }
+            var support=(System.Collections.IEnumerator)Call(c,"SupportPhaseCheck");
+            while(support.MoveNext())yield return null;
             Call(c,"HudArrange",false);
             int start=Time.frameCount;
             while(Time.frameCount<=start+4)yield return null;

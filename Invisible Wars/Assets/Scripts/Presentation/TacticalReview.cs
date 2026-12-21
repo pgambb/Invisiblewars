@@ -77,49 +77,47 @@ namespace InvisibleWars
             if(boxer){t.Ready=true;Summon(true,false);}
             for(int turn=0;turn<40&&!t.Finished;turn++)
             {
+                while(playingMoves)yield return null;
                 if(boxer&&t.Sword!=null&&t.Shield==null&&!t.Called&&t.Faith>0)
                 {
                     t.Ready=true;Summon(false,false);
                 }
-                if(!t.NeedQuestion)AnswerTactics(true);
-                else
+                if(!t.NeedQuestion)throw new Exception("Support phase awaiting input");
+                if(!t.Defense)
                 {
-                    if(!t.Defense)
-                    {
-                        categories["Items"].onClick.Invoke();
-                        flyout.GetComponentsInChildren<UnityEngine.UI.Button>().First(x=>x.name=="Open Pouch").onClick.Invoke();
-                        if(!pouchPanel.activeSelf)throw new Exception("Items missing");
-                        ClosePouch();
-                        if(!boxer&&!demonstrated){
-                            prev=Time.frameCount;while(Time.frameCount<prev+13)yield return null;
-                            categories["Skills"].onClick.Invoke();
-                            prev=Time.frameCount;while(Time.frameCount<prev+26)yield return null;
-                            flyout.GetComponentsInChildren<UnityEngine.UI.Button>().First(x=>x.name==t.Label(S.Prayer)&&x.interactable).onClick.Invoke();
-                            int before=t.Faith;
-                            SelectUnit(t.Living.Last());
-                            prev=Time.frameCount;while(Time.frameCount<prev+22)yield return null;
-                            if(t.Faith!=before||tactic!=S.Prayer)throw new Exception("Preview changed Faith");
-                            demonstrated=true;
-                        }
+                    categories["Items"].onClick.Invoke();
+                    flyout.GetComponentsInChildren<UnityEngine.UI.Button>().First(x=>x.name=="Open Pouch").onClick.Invoke();
+                    if(!pouchPanel.activeSelf)throw new Exception("Items missing");
+                    ClosePouch();
+                    if(!boxer&&!demonstrated){
+                        prev=Time.frameCount;while(Time.frameCount<prev+13)yield return null;
+                        categories["Skills"].onClick.Invoke();
+                        prev=Time.frameCount;while(Time.frameCount<prev+26)yield return null;
+                        flyout.GetComponentsInChildren<UnityEngine.UI.Button>().First(x=>x.name==t.Label(S.Prayer)&&x.interactable).onClick.Invoke();
+                        int before=t.Faith;
+                        SelectUnit(t.Living.Last());
+                        prev=Time.frameCount;while(Time.frameCount<prev+22)yield return null;
+                        if(t.Faith!=before||tactic!=S.Prayer)throw new Exception("Preview changed Faith");
+                        demonstrated=true;
                     }
-                    else if(t.Options().Contains(S.Light)&&t.Faith>=t.Cost(S.Light))tactic=S.Light;
-                    AskTactics(4);
-                    if(trivia==null)throw new Exception("No campaign question");
-                    prev=Time.frameCount;
-                    while(Time.frameCount<prev+22||!answerButtons.Any(b=>b.interactable&&b.gameObject.activeInHierarchy))yield return null;
-                    if(activeQuestion.Format==QuestionFormat.CompleteVerse)
-                    {
-                        int blank=0;
-                        foreach(string id in activeQuestion.WordOrder.ToArray())
-                        {
-                            SelectVerseWord(Array.FindIndex(displayedChoices,c=>c.Id==id));
-                            PlaceVerseWord(blank++);
-                        }
-                        SubmitVerse();
-                    }
-                    else SubmitAnswer(Array.FindIndex(displayedChoices,c=>c.Id==activeQuestion.CorrectAnswerId));
-                    if(trivia!=null)throw new Exception("Answer did not resolve");
                 }
+                else if(t.Options().Contains(S.Light)&&t.Faith>=t.Cost(S.Light))tactic=S.Light;
+                AskTactics(4);
+                if(trivia==null)throw new Exception("No campaign question");
+                prev=Time.frameCount;
+                while(Time.frameCount<prev+22||!answerButtons.Any(b=>b.interactable&&b.gameObject.activeInHierarchy))yield return null;
+                if(activeQuestion.Format==QuestionFormat.CompleteVerse)
+                {
+                    int blank=0;
+                    foreach(string id in activeQuestion.WordOrder.ToArray())
+                    {
+                        SelectVerseWord(Array.FindIndex(displayedChoices,c=>c.Id==id));
+                        PlaceVerseWord(blank++);
+                    }
+                    SubmitVerse();
+                }
+                else SubmitAnswer(Array.FindIndex(displayedChoices,c=>c.Id==activeQuestion.CorrectAnswerId));
+                if(trivia!=null)throw new Exception("Answer did not resolve");
                 prev=Time.frameCount;
                 while(playingMoves)
                 {
@@ -135,6 +133,49 @@ namespace InvisibleWars
                warriorHealth!=t.Hero.HP||warriorFaith!=t.Faith||gear.Worn(false).HP!=t.Armor.HP)
                 throw new Exception("Campaign settlement failed "+t.Report);
             Debug.Log("PASS campaign tactical victory, HP, Faith, wear and one map contact. Questions "+t.Questions);
+        }
+        private System.Collections.IEnumerator SupportPhaseCheck()
+        {
+            Time.captureFramerate=20;
+            reviewHero=HeroOccupation.BibleScholar;
+            testSeed=37;
+            foreach(string scenario in new[]{"fallen","protect","mixed","mend","reinforce"})
+            {
+                ReviewFormation(2);
+                var t=tactics;
+                var guard=t.Foes[0];var ally=t.Foes[1];
+                guard.Plan=scenario switch{"mend"=>T.Move.Mend,"reinforce"=>T.Move.Reinforce,_=>T.Move.Protect};
+                guard.Done=false;guard.Cost=0;
+                guard.Target=scenario=="reinforce"?guard:ally;
+                ally.Done=scenario!="mixed";ally.Plan=T.Move.Strike;ally.Target=t.Hero;
+                ally.HP=scenario=="fallen"?0:ally.Max-3;
+                t.Focus=guard;t.Defense=false;t.First=true;
+                t.Next();
+                // Start the defensive phase, including when initiative put it first.
+                if(scenario!="fallen")t.First=true;
+                int round=t.Round,faith=t.Faith,questions=t.Questions,actions=t.Actions;
+                NewPhase();
+                if(scenario=="mixed"){
+                    if(playingMoves||!t.NeedQuestion||!t.Defense||t.Actions!=actions||!control.gameObject.activeSelf)
+                        throw new Exception("Mixed attack bypassed the question");
+                }else{
+                    if(scenario!="fallen"&&!playingMoves)throw new Exception("Missing support playback");
+                    int start=Time.frameCount;
+                    while(playingMoves){
+                        if(Time.frameCount>start+100)throw new Exception($"Support playback stalled {scenario} menu={MenuIsOpen} dt={Time.deltaTime} scale={Time.timeScale}");
+                        yield return null;
+                    }
+                    if(reviewing||!t.NeedQuestion||!control.gameObject.activeSelf||cardQuestion||t.Questions!=questions||t.Faith!=faith)
+                        throw new Exception("Unexpected support prompt or charge");
+                    if(scenario=="fallen"&&(t.Round!=round+1||t.Actions!=actions||ally.ProtectedBy!=null)
+                        ||scenario=="protect"&&ally.ProtectedBy!=guard
+                        ||scenario=="mend"&&ally.HP!=ally.Max
+                        ||scenario=="reinforce"&&(t.Foes.Count!=3||!cast.ContainsKey(t.Foes[2])))
+                        throw new Exception("Support result "+scenario);
+                }
+                Debug.Log("PASS support phase "+scenario);
+            }
+            Time.captureFramerate=0;
         }
         private System.Collections.IEnumerator ScholarBlockCheck()
         {
@@ -390,7 +431,7 @@ namespace InvisibleWars
             DemoOrder(t);
             tactic=Demonstrate(t);
             DisplayTactics();
-            if(!t.NeedQuestion){AnswerTactics(true);return 1;}
+            if(!t.NeedQuestion)throw new Exception("Support phase awaiting input");
             return 10;
         }
     }
