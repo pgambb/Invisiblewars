@@ -345,12 +345,19 @@ namespace InvisibleWars
             if (!save.TryRead(out BoardChapter board, out HeroOccupation hero, out TreasureInventory inventory))
                 return;
 
-            string logs = System.IO.Path.Combine(Application.persistentDataPath, "PlaytestLogs");
-#if UNITY_EDITOR
-            if (QuestionHistoryTestDirectory != null) logs = QuestionHistoryTestDirectory;
-#endif
-            int recovered = LegacyDefeatHistory.Recover(save, logs);
-            if (save.SupplyLegacyStart(board,hero,inventory) || recovered > 0) SaveStore.Write(save);
+            // Loading a board-start checkpoint abandons the last attempt, even after a crash.
+            bool reset = save.ResetAttemptQuestions();
+            if (save.SupplyLegacyStart(board, hero, inventory) || reset)
+            {
+                try { SaveStore.Write(save); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    Debug.LogWarning($"Could not update checkpoint: {ex.Message}");
+                    OpenLoadMenu();
+                    loadStatus.text = "Couldn't update this save. Check disk space and folder access, then try again.";
+                    return;
+                }
+            }
             nextChapterEntry = new ChapterEntry
             {
                 FirstAdvancedSkill = (AdvancedSkill)save.firstAdvancedSkill,

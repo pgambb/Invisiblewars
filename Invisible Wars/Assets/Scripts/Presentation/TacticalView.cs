@@ -26,7 +26,7 @@ namespace InvisibleWars
         private readonly Dictionary<U,Figure> cast=new();
         private sealed class Figure
         {
-            public RawImage Image,Shade;
+            public RawImage Image,Shade,Pit;
             public TacticalLight Light;
             public bool Knight;
             public Color Tint=Color.white;
@@ -72,6 +72,7 @@ namespace InvisibleWars
                     StartCoroutine(PlayTactics());
                     return;
                 }
+                if(cast.Values.Any(f=>f.Pit)){StartCoroutine(RestorePit());return;}
                 t.Next();
             }
         }
@@ -140,7 +141,7 @@ namespace InvisibleWars
                 f.Foot=FormationPoint(a);
                 if(boss)f.Foot.z*=1.19f;
                 var pos=f.Foot;
-                bool show=a.Alive&&!(t.Finished&&a!=t.Hero&&ally);
+                bool show=!f.Pit&&a.Alive&&!(t.Finished&&a!=t.Hero&&ally);
                 f.Shade.gameObject.SetActive(show);f.Image.gameObject.SetActive(show);
                 Position(f,pos);
             }

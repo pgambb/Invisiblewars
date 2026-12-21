@@ -33,7 +33,7 @@ namespace InvisibleWars
                 Skill.Expose=>HeroOccupations.Action(Class,2,Level).Cost,Skill.ExposeII=>5,
                 Skill.DiscernII=>HeroOccupations.MasterAbilityCost,
                 Skill.Power=>Book.PowerStrike.Cost,Skill.Disrupt=>Book.Disruption.Cost,
-                Skill.Fire=>8, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
+                Skill.FaultLine=>3,Skill.Fire=>8, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
                 Skill.Light or Skill.Bearer=>1, Skill.Miracle=>12,Skill.Fieldcraft=>HeroOccupations.FieldcraftCost,
                 _=>0};
             internal string Label(Skill s)=>s switch {
@@ -44,7 +44,7 @@ namespace InvisibleWars
                 Skill.Discern or Skill.Survey or Skill.Prayer=>HeroOccupations.Action(Class,1,Level).Name,
                 Skill.DiscernII=>"Discernment II",Skill.Expose=>"Expose Weakness",Skill.ExposeII=>"Expose Weakness II",
                 Skill.Power=>Book.PowerStrike.Name,Skill.Disrupt=>Book.Disruption.Name,
-                Skill.Drive=>"Driving Strike",Skill.Offer=>"Offering",Skill.Throw=>"Improvised Weapon",
+                Skill.FaultLine=>"Fault Line",Skill.Drive=>"Driving Strike",Skill.Offer=>"Offering",Skill.Throw=>"Improvised Weapon",
                 Skill.Miracle=>"Working of Miracles",_=>s.ToString()};
             internal IEnumerable<Skill> Options()
             {
@@ -74,6 +74,8 @@ namespace InvisibleWars
                 if(!Defense)
                 {
                     yield return Skill.Attack;
+                    if(Known(AdvancedSkill.FaultLine)&&Focus.Data.Rank<3&&!Usage.ContainsKey(Skill.FaultLine))
+                        yield return Skill.FaultLine;
                     if(Class==H.FutureWarrior){yield return Skill.Truth;yield return Skill.Cleave;}
                     if(Class==H.BibleScholar&&Level>=4)yield return Skill.Fire;
                     if(Class==H.Minister&&(Book!=null||Level>=2&&Living.Any(a=>a.Dark)))yield return Skill.Darkness;
@@ -154,8 +156,35 @@ namespace InvisibleWars
                 if(a==Shield&&a!=x)BashHits+=dealt;
                 return dealt;
             }
+            internal int PitChance(int tier)
+            {
+                if(Focus.Data.Rank>=3)return 0;
+                int resistance=Focus.Data.Job switch {
+                    Role.Guardian or Role.Brute=>10, Role.Skirmisher or Role.Commander=>5,
+                    Role.Mender or Role.Corruptor or Role.Invoker=>-5, _=>0 };
+                return Math.Clamp(25+15*tier+3*(Level-Focus.Level)-resistance-5*Focus.Data.Rank,10,95);
+            }
             void Offense(Skill s,int v,bool correct)
             {
+                if(s==Skill.FaultLine)
+                {
+                    if(correct)
+                    {
+                        int recovered=Math.Min(MaxFaith-Faith,Math.Max(0,v-1-(Hero.Curse>0?1:0)));
+                        Faith+=recovered;Recovered+=recovered;
+                    }
+                    int chance=PitChance(v);
+                    if(!correct||rng.Next(100)>=chance)
+                    {
+                        Log(Hero,Focus,correct?$"Evaded Fault Line ({chance}%)":"Fault Line missed",Cue.PitMiss);
+                        return;
+                    }
+                    // If defense went first, reserve the skip for the next enemy phase.
+                    Focus.PitRound=First&&Focus.Pending?Round:Round+1;
+                    Cancel(Focus);
+                    Log(Hero,Focus,$"Fell into pit ({chance}%) · loses one action",Cue.Pit);
+                    return;
+                }
                 if(!correct&&s==Skill.Drive)Hit(Focus,Hero,1,"Driving risk");
                 if(correct&&s==Skill.Prayer)
                 {

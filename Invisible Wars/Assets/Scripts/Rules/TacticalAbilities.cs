@@ -26,6 +26,7 @@ namespace InvisibleWars
             internal bool Locked(Skill s)=>Book!=null&&Cost(s)>0&&Book.IsFaithAbilityLocked(Label(s));
             internal string Forecast(Skill s,int v)
             {
+                if(s==Skill.FaultLine)return PitChance(v)+"% pit";
                 if(s==Skill.Throw)return "3 damage";
                 int strike=Strike(v,s);
                 string grade=strike>=2*Focus.Guard?"Crit":strike>=Focus.Guard||s is Skill.Expose or Skill.ExposeII?"Hit":"Miss";

@@ -14,7 +14,7 @@ namespace InvisibleWars
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
             internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
-            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw }
+            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine }
             [Serializable] internal sealed class Balance
             {
                 public int[] budgets = {1,2,3,4,5,6,8}, costs = {1,2,4,6}, caps = {4,2,1,1};
@@ -94,6 +94,7 @@ namespace InvisibleWars
                 public int before,Id,HP,Max,Guard,Soak,Bonus,Fear,Cap,Level,Order,Strike,Ordinary,Damage,Cost,Wait,Stun,Curse,Buff;
                 public bool Empowered,NeedsCleanse,Critical;
                 public bool Prepared,Used,Done,Evade;
+                public int PitRound;
                 public string Name;
                 public Spec Data;
                 public TriviaBattle Card;
@@ -107,12 +108,12 @@ namespace InvisibleWars
                 public bool Major=>Cost>0&&Direct;
                 public string State=>
                     (NeedsCleanse||Stun>0?" Stunned":"")+(Empowered?" +2 damage":"")+(Curse>0?" Cursed":"")+(Buff>0?" Rally":"")+(ProtectedBy?.Alive==true?" Covered":"")+(Evade?" Evasive":"");
-                public string Intent=>Done?"Spent":Target!=null&&!Target.Alive?"Canceled":
+                public string Intent=>PitRound>0?"Fault Line · skips action":Done?"Spent":Target!=null&&!Target.Alive?"Canceled":
                     (Direct?(Major?(Power==FearSpecial.None?"Dread":Power.ToString()):Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+Damage:Plan.ToString())+
                     (Target==null?"":" › "+Target.Name);
             }
             internal readonly List<Unit> Foes=new(),Friends=new();
-            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support }
+            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss }
             internal readonly List<(Unit from, Unit to,string text,Cue cue,int hp,int fear,int faith)> Events=new();
             internal Unit Hero=>Friends[0];
             internal Unit Sword,Shield,Focus,Pin;
@@ -197,7 +198,7 @@ namespace InvisibleWars
                 do {HeroRoll=rng.Next(1,7)+initiative;GroupRoll=rng.Next(1,7);} while(HeroRoll==GroupRoll);
                 initiative=0; Defense=GroupRoll>HeroRoll;
                 var live=Living.ToList();
-                var stunned=live.Where(a=>a.Stun>0).OrderByDescending(a=>a.Stun).ToList();
+                var stunned=live.Where(a=>a.Stun>0&&a.PitRound!=Round).OrderByDescending(a=>a.Stun).ToList();
                 foreach(var x in live)
                 {
                     x.NeedsCleanse=false;
@@ -205,7 +206,9 @@ namespace InvisibleWars
                     x.Damage=x.Cost=0; x.Card.TableMove=x.Power=FearSpecial.None;
                     x.Evade=x.Data.Job==Role.Skirmisher&&rng.Next(5)==0;
                     if(x.Wait>0)x.Wait--;
-                    if(x.Stun>0){x.Stun--;x.Done=true;}
+                    if(x.PitRound<Round)x.PitRound=0;
+                    if(x.PitRound==Round)x.Done=true;
+                    else if(x.Stun>0){x.Stun--;x.Done=true;}
                 }
                 var queue=live.Skip(rotation%live.Count).Concat(live.Take(rotation%live.Count)).Where(x=>!x.Done).ToList();
                 rotation++;

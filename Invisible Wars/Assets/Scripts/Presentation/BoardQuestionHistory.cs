@@ -21,53 +21,6 @@ namespace InvisibleWars
         };
     }
 
-    internal static class LegacyDefeatHistory
-    {
-        // Before the defeat hook, a chapter checkpoint could carry several attempts.
-        // Require a fatal answer from this exact save, hero and board plus a matching
-        // presented card. Do not infer a restart from level, score or a normal load.
-        internal static int Recover(CampaignCheckpoint save, string directory)
-        {
-            if (save.defeatHistoryTracked || save.prayer?.used == true ||
-                save.questionHistory == null || save.questionHistory.Length == 0 ||
-                !Directory.Exists(directory)) return 0;
-            var presented = save.questionHistory.Where(r => r.board == save.chapter && r.shownUtcTicks > 0)
-                .ToLookup(r => r.questionId);
-            if (presented.Count == 0) return 0;
-            long cutoff = 0;
-            try
-            {
-                foreach (string path in Directory.EnumerateFiles(directory, "CampaignCombat-*.tsv"))
-                foreach (var line in File.ReadLines(path))
-                {
-                    if (!line.Contains(" | Defeat | ") || !line.Contains(save.id)) continue;
-                    var fields = line.Split('\t');
-                    if (fields.Length != 18 || fields[1] != "answer" || fields[2] != save.id ||
-                        fields[3] != save.occupation || fields[8] != "0" || fields[14] != save.chapter ||
-                        !DateTimeOffset.TryParseExact(fields[0], "O", System.Globalization.CultureInfo.InvariantCulture,
-                            System.Globalization.DateTimeStyles.None, out var stamp)) continue;
-                    var parts = fields[17].Split(new[] {" | "}, StringSplitOptions.None);
-                    long ticks = stamp.UtcDateTime.Ticks;
-                    if (parts.Length < 8 || !parts.Contains("Defeat") || ticks <= cutoff ||
-                        !parts.Skip(3).Take(2).Any(id => presented[id].Any(r => r.shownUtcTicks <= ticks &&
-                                ticks - r.shownUtcTicks < TimeSpan.TicksPerHour))) continue;
-                    cutoff = ticks;
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Debug.LogWarning("Skipped legacy question history recovery. " + ex.Message);
-                return 0;
-            }
-            if (cutoff == 0) return 0;
-            int count = save.questionHistory.Length;
-            save.questionHistory = save.questionHistory.Where(r => r.board != save.chapter ||
-                r.shownUtcTicks <= 0 || r.shownUtcTicks > cutoff).ToArray();
-            save.defeatHistoryTracked = true;
-            return count - save.questionHistory.Length;
-        }
-    }
-
     public sealed partial class BoardPrototypeController
     {
         private List<QuestionHistoryRecord> questionHistory = new();

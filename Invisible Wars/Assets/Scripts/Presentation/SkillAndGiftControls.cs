@@ -111,7 +111,7 @@ namespace InvisibleWars
             BeginAdvancement(true);
             foreach (var skill in new[] { pair.First, pair.Second })
                 advancementOptions.Add((AdvancedSkills.Name(skill),
-                    skill == AdvancedSkill.ImprovisedWeapon ? AdvancedSkills.Description(skill) :
+                    skill is AdvancedSkill.ImprovisedWeapon or AdvancedSkill.FaultLine ? AdvancedSkills.Description(skill) :
                     occupation == HeroOccupation.ProdigalSon ? $"{AdvancedSkills.Description(skill)} The other order unlocks at level 4." :
                     $"{AdvancedSkills.Description(skill)}\nBase chance: {AdvancedSkills.BaseChance(skill)}%. The other skill unlocks at level 4.", () =>
                     {

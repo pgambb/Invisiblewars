@@ -95,7 +95,7 @@ namespace InvisibleWars
                 foreach(var technique in FormationTechniques(occupation))Learn(technique);
                 Learn(S.ExposeII,t.HasExpose);
                 Learn(S.Power,t.HasPower);Learn(S.Disrupt,t.HasDisrupt);
-                Learn(S.Drive,t.Known(A.DrivingStrike));Learn(S.Offer,t.Known(A.Offering));Learn(S.Throw,t.Known(A.ImprovisedWeapon));
+                Learn(S.FaultLine,t.Known(A.FaultLine));Learn(S.Drive,t.Known(A.DrivingStrike));Learn(S.Offer,t.Known(A.Offering));Learn(S.Throw,t.Known(A.ImprovisedWeapon));
             }
             Learn(S.DiscernII,occupation==H.BibleScholar&&t.Level>=3);
             foreach(var s in learned)
@@ -103,7 +103,7 @@ namespace InvisibleWars
                 var ammo=TreasureInventory.Pool.Where(x=>AdvancedSkills.CanImprovise(x)&&treasures.Count(x)>0).ToArray();
                 string reason=t.Locked(s)?"Faith ability locked.":!t.NeedQuestion?"No incoming attack.":s==S.Throw&&ammo.Length==0?"No throwable supplies.":
                     t.Options().Contains(s)?null:s switch {
-                        S.Team=>"Requires Sword.",S.Triple=>"Requires Sword and Shield.",S.Dodge=>"No dodgeable strike.",
+                        S.FaultLine=>t.Usage.ContainsKey(s)?"Already used this encounter.":"Select a non-boss enemy.",S.Team=>"Requires Sword.",S.Triple=>"Requires Sword and Shield.",S.Dodge=>"No dodgeable strike.",
                         S.Parry=>"Select an eligible melee strike targeting you.",S.Rebuke=>"Select an interruptible Fear action.",
                         S.ExposeII=>"Readiness roll failed.",S.Disrupt=>"Target has no Fear.",S.Power or S.DiscernII or S.Drive or S.Throw or S.Offer=>"Used or disabled this encounter.",
                         S.Bearer=>"Requires an incoming attack without a summoned Shield.",_=>"Select an eligible attack or target."};
@@ -111,7 +111,7 @@ namespace InvisibleWars
                     S.DiscernII=>HeroOccupations.MasterAbility(occupation).Description,
                     S.Discern or S.Prayer or S.Survey or S.Truth or S.Team=>HeroOccupations.Action(occupation,1,t.Level).Description,
                     S.Expose or S.Rebuke or S.Darkness or S.Triple=>HeroOccupations.Action(occupation,2,t.Level).Description,
-                    S.Drive=>AdvancedSkills.Description(A.DrivingStrike),S.Offer=>AdvancedSkills.Description(A.Offering),
+                    S.FaultLine=>AdvancedSkills.Description(A.FaultLine),S.Drive=>AdvancedSkills.Description(A.DrivingStrike),S.Offer=>AdvancedSkills.Description(A.Offering),
                     S.Throw=>"Consume a selected supply for 3 damage with a possible whip follow-up.",
                     S.Light or S.Bearer=>HeroOccupations.Defense(occupation,t.Level).Description,
                     S.Fire=>"Strike all enemies for double or triple damage. Fire-resistant targets take less.",
@@ -121,7 +121,7 @@ namespace InvisibleWars
                     S.Disrupt=>"Remove 2 Fear on a hit.",S.Power=>b.PowerStrike.Description,S.Reinforced=>t.Focus.Card.PowerDefense.Description,
                     _=>t.Label(s)};
                 Add(t.Label(s),t.Cost(s),desc,s switch{S.Fire=>3,S.Discern=>16,S.DiscernII=>17,S.Prayer=>18,S.Reinforced or S.Light or S.Bearer=>9,
-                    S.Dodge=>19,S.Rebuke=>9,S.Trap=>5,S.Expose or S.ExposeII or S.Survey=>16,
+                    S.Dodge=>19,S.Rebuke=>9,S.FaultLine=>13,S.Trap=>5,S.Expose or S.ExposeII or S.Survey=>16,
                     _=>occupation switch{H.BibleScholar=>24,H.Minister=>26,H.Archaeologist=>22,H.ProdigalSon=>20,_=>28}},()=>{
                     if(s!=S.Throw){ChooseSkill(s);return;}
                     OpenList(key,"Choose ammunition",ammo.Select(x=>new Choice{Name=TreasureInventory.Name(x),Item=x,Hint="Spent when you start the question.",Run=()=>ChooseSkill(s,x)}).ToList());
@@ -172,9 +172,6 @@ namespace InvisibleWars
                     }}).ToList());
                 },can?null:t.Defense?"Use on offense.":"No removable condition.");
             }
-            if(t.Known(A.FaultLine))
-                Add("Fault Line",3,AdvancedSkills.Description(A.FaultLine),13,()=>{if(b.TryArmAdvanced(A.FaultLine))Done("Fault Line",CombatTechnique.Fieldcraft,"FaultLine",true);},
-                    b.CanArmAdvanced(A.FaultLine)&&t.Questions==0?null:"Before the first question only, once against non-boss enemies.");
             return entries;
         }
     }

@@ -12,6 +12,17 @@ namespace InvisibleWars
         public PrayerProgress prayer;
         public int version;
         public bool genesisSupplied, defeatHistoryTracked;
+        internal bool ResetAttemptQuestions()
+        {
+            // Joseph's post-battle checkpoint resumes the epilogue, not a new attempt.
+            if (questionHistory == null || (chapter == nameof(BoardChapter.Joseph) && josephDialogue?.revealed == true))
+                return false;
+            var retained = Array.FindAll(questionHistory, row => row.board != chapter);
+            if (retained.Length == questionHistory.Length) return false;
+            questionHistory = retained;
+            return true;
+        }
+
         internal bool SupplyLegacyStart(BoardChapter board, HeroOccupation hero, TreasureInventory items)
         {
             // Earlier chapter checkpoints used the same schema as .32. Only match

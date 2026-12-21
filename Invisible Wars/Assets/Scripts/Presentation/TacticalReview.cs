@@ -54,6 +54,68 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private System.Collections.IEnumerator PitCheck()
+        {
+            reviewHero=HeroOccupation.Archaeologist;
+            // Choose a reproducible successful roll and exercise both initiative orders.
+            int hits=0,misses=0;
+            for(int seed=1;seed<=40;seed++)
+            {
+                var sim=new T(reviewHero,6,0,ReviewGroup(2),4,seed,ruleset){Learned=AdvancedSkill.FaultLine,Defense=false,First=seed%2==0,NeedQuestion=true};
+                sim.Faith=sim.MaxFaith;
+                var unit=sim.Focus;
+                unit.Done=!sim.First;unit.Target=sim.Hero;unit.Plan=T.Move.Strike;
+                sim.Resolve(S.FaultLine,4,seed>1);
+                if(!unit.Done||sim.Events.Single().cue==T.Cue.PitMiss)
+                {
+                    misses++;
+                    if(unit.PitRound!=0||unit.Pending!=sim.First)throw new Exception("Miss consumed action");
+                    continue;
+                }
+                if(seed==1)throw new Exception("Incorrect answer trapped a target");
+                hits++;testSeed=seed;
+                if(unit.PitRound!=(sim.First?1:2))throw new Exception("Wrong pit round");
+                if(!sim.First)sim.Next();
+                if(!unit.Done||unit.Pending)throw new Exception("Pit failed to cancel action");
+                sim.First=false;sim.Next();
+                if(unit.PitRound!=0||unit.Done)throw new Exception("Pit lasted too long");
+            }
+            if(hits==0||misses==0)throw new Exception("Pit coverage");
+            ReviewFormation(2);
+            var t=tactics;
+            t.Learned=AdvancedSkill.FaultLine;
+            t.Defense=false;t.First=true;t.NeedQuestion=true;t.Faith=t.MaxFaith;
+            var enemy=t.Focus=t.Foes[0];
+            enemy.Target=t.Hero;enemy.Done=false;enemy.Plan=T.Move.Strike;
+            NewPhase();
+            var choice=Choices("Skills").Single(c=>c.Name=="Fault Line");
+            if(choice.Reason!=null)throw new Exception(choice.Reason);
+            choice.Run();
+            for(int i=0;i<32;i++)yield return i==10?"pit-preview":null;
+            int hp=enemy.HP,spent=t.Spent;
+            t.Resolve(S.FaultLine,4,true);
+            if(t.Events.Single().cue!=T.Cue.Pit||enemy.Pending||enemy.HP!=hp||t.Spent-spent!=3||t.Options().Contains(S.FaultLine))
+                throw new Exception("Pit test: "+t.Report);
+            feedback="Correct";
+            StartCoroutine(PlayTactics());
+            int frame=0;
+            while(playingMoves)yield return ++frame==15?"pit-fall":null;
+            for(int i=0;i<32;i++)yield return i==10?"pit-open":null;
+            AdvanceTactics();
+            while(playingMoves)yield return null;
+            if(t.Defense&&t.NeedQuestion)
+            {
+                if(enemy.Pending)throw new Exception("Dropped attacker still active");
+                t.Resolve(S.Block,4,true);
+                StartCoroutine(PlayTactics());
+                while(playingMoves)yield return null;
+                AdvanceTactics();
+                while(playingMoves)yield return null;
+            }
+            if(cast[enemy].Pit||!cast[enemy].Image.gameObject.activeSelf)throw new Exception("Missing recovery");
+            for(int i=0;i<30;i++)yield return i==15?"pit-return":null;
+            Debug.Log("PASS Fault Line targeting, action skip, cost, once per encounter and recovery");
+        }
         private System.Collections.IEnumerator DecoyCheck()
         {
             reviewHero=HeroOccupation.Archaeologist;testSeed=37;

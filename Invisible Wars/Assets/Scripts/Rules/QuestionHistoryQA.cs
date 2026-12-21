@@ -204,7 +204,7 @@ namespace InvisibleWars
                 var reloaded = store.List(out skipped).Single();
                 Check(!skipped && reloaded.questionHistory.Length == 1 && reloaded.questionHistory[0].board == "Genesis", "Presented question persisted immediately");
                 Load(reloaded);
-                Check(QuestionHistory.Seen(History(), q), "Current-board reload preserves presented question");
+                Check(QuestionHistory.Seen(History(), q), "Active attempt tracks presented question");
                 var story = new StoryQuestionPool(new[] { q }, Array.Empty<BibleQuestion>(), History(), new System.Random(1));
                 Check(story.Draw(q.Difficulty, q.Format) == null, "Reloaded story pool cannot repeat");
                 Check(new QuestionDeck(new[] { q }, new System.Random(1), History()).Draw(q.Difficulty) == null, "Reloaded special/item deck cannot repeat");
@@ -216,31 +216,20 @@ namespace InvisibleWars
                 reloaded.chapter = "Noah"; reloaded.usedQuestions = History().ToArray(); store.Write(reloaded); Load(reloaded);
                 Call("RecordPresentedQuestion", n);
                 reloaded = store.List(out _).Single(); Load(reloaded);
-                Check(QuestionHistory.Seen(History(), q) && QuestionHistory.Seen(History(), n), "Next-board reload retains both boards");
+                Check(QuestionHistory.Seen(History(), q) && QuestionHistory.Seen(History(), n), "Active Noah attempt tracks both boards");
                 Call("EndFailedBoardAttempt");
                 Check(!QuestionHistory.Seen(History(), n) && QuestionHistory.Seen(History(), q), "Final defeat releases only Noah immediately");
                 Call("EndFailedBoardAttempt"); // A second UI refresh must not clear anything else.
                 reset = store.List(out _).Single(); Load(reset);
                 Check(QuestionHistory.Seen(History(), q) && !QuestionHistory.Seen(History(), n), "Next-board restart retains previous board only");
                 Check(reset.questionHistory.Single().board == "Genesis", "Only current-board ledger rows deleted");
-                var fatal = DateTime.UtcNow;
-                var legacy = new CampaignCheckpoint { id=save.id, chapter="Genesis", occupation="Minister",
-                    questionHistory = new[] {
-                        new QuestionHistoryRecord { board="Genesis", questionId=q.Id, shownUtcTicks=fatal.AddSeconds(-8).Ticks },
-                        new QuestionHistoryRecord { board="Genesis", questionId=old.Id, shownUtcTicks=fatal.AddMinutes(1).Ticks },
-                        new QuestionHistoryRecord { board="Noah", questionId=n.Id, shownUtcTicks=fatal.AddDays(-1).Ticks }
-                    } };
-                string FatalRow(string id) => $"{fatal:O}\tanswer\t{id}\tMinister\t1\t0\t0\t0\t0\t0\t0\tAngel\t3\t0\tGenesis\t0\t8\t1 | Block | Hard | {q.Id} | wrong | Hit | Defeat | HP lost 4";
-                string log=Path.Combine(root,"CampaignCombat-test.tsv");
-                File.WriteAllText(log,FatalRow(Guid.NewGuid().ToString("N")));
-                Check(LegacyDefeatHistory.Recover(legacy,root)==0,"Same hero, separate save");
-                File.WriteAllText(log,FatalRow(save.id));
-                legacy.prayer=new PrayerProgress { used=true };
-                Check(LegacyDefeatHistory.Recover(legacy,root)==0,"No retrospective reset after resurrection");
-                legacy.prayer=null;
-                Check(LegacyDefeatHistory.Recover(legacy,root)==1 && legacy.questionHistory[0].questionId==old.Id &&
-                    legacy.questionHistory[1].board=="Noah","Historical defeat preserves later questions and other boards");
-                Check(LegacyDefeatHistory.Recover(legacy,root)==0,"Recovery only once");
+                var interrupted = new CampaignCheckpoint { chapter = "Noah", questionHistory = new[] {
+                    QuestionHistoryRecord.Presented(BoardChapter.Genesis, q),
+                    QuestionHistoryRecord.Presented(BoardChapter.Noah, n)
+                } };
+                Check(interrupted.ResetAttemptQuestions() && interrupted.questionHistory.Single().questionId == q.Id,
+                    "Interrupted attempt only clears Noah");
+                Check(!interrupted.ResetAttemptQuestions(), "Repeat load is idempotent");
                 string firstId = save.id;
                 save.id = Guid.NewGuid().ToString("N"); save.name = "Other hero"; save.occupation = "ProdigalSon"; save.usedQuestions = Array.Empty<string>(); store.Write(save);
                 var other = store.List(out _).Single(s => s.id == save.id);

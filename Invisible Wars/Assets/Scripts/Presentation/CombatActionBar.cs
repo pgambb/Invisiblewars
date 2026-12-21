@@ -195,7 +195,8 @@ namespace InvisibleWars
                     PutScan();
                     return;
                 }
-                var ability = new HeroAbility(AdvancedSkills.Name(skill), skill == AdvancedSkill.FaultLine ? 3 : 0,
+                if (skill == AdvancedSkill.FaultLine) return; // Requires a tactical target.
+                var ability = new HeroAbility(AdvancedSkills.Name(skill), 0,
                     skill == AdvancedSkill.ImprovisedWeapon ? AdvancedSkills.Description(skill) : $"{AdvancedSkills.Description(skill)} {battle.AdvancedChance(skill)}% at its trigger.");
                 bool hasTier = skill != AdvancedSkill.DrivingStrike || TierAvailable(QuestionDifficulty.Hard) || TierAvailable(QuestionDifficulty.VeryHard);
                 bool hasItem = skill != AdvancedSkill.ImprovisedWeapon ||
@@ -205,7 +206,6 @@ namespace InvisibleWars
                     () => FinishCombatSkill(battle.TryArmAdvanced(skill) ? $"{AdvancedSkills.Name(skill)} ready." : null),
                     1, battle.AdvancedActiveCue(skill), !hasTier ? "Requires an available Hard or Very Hard question." :
                     !hasItem ? "Requires a normal consumable from your pouch." :
-                    skill == AdvancedSkill.FaultLine ? "Available before the first question against regular enemies." :
                     skill == AdvancedSkill.ImprovisedWeapon && battle.ItemsDisabled ? "Items are locked by enemy Fear." : null,
                     hardLock: skill == AdvancedSkill.ImprovisedWeapon && battle.ItemsDisabled);
             }

@@ -125,6 +125,11 @@ namespace InvisibleWars
                 Figure target=dummyTarget;
                 if(!dummyHit&&!cast.TryGetValue(e.to,out target))continue;
                 if(dummyHit&&!dummy)continue;
+                if(e.cue is T.Cue.Pit or T.Cue.PitMiss)
+                {
+                    yield return PitMotion(target,e.cue==T.Cue.Pit,false);
+                    continue;
+                }
                 var actor=cast[e.from];
                 bool cover=e.text.StartsWith("Intercept");
                 if(cover)target=cast[t.Protect==1?t.Sword:t.Hero];
@@ -338,6 +343,11 @@ namespace InvisibleWars
         private void AdvanceTactics()
         {
             if(tactics.Finished){if(constructFighting)ReturnToConstruct();else FinishFormation();return;}
+            if(cast.Values.Any(f=>f.Pit)&&(tactics.Defense||!tactics.First))
+            {
+                if(!playingMoves)StartCoroutine(RestorePit());
+                return;
+            }
             tactics.ResolveFollow(false);tactics.Next();NewPhase();
         }
     }

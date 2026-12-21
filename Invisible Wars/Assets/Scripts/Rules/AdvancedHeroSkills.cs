@@ -49,7 +49,7 @@ namespace InvisibleWars
             AdvancedSkill.DrivingStrike => "Commit to Hard or Very Hard. A hit can add 3 damage. A miss adds 1 incoming damage.",
             AdvancedSkill.ScanWeakness => "Watch for a gold Ready button before choosing difficulty. Activate once per fight for bonus damage on hits. The Scholar pays once for four actions. Scanned hits deal 1.5x total damage, rounded up.",
             AdvancedSkill.CrossReference => "A streak of three distinct correct difficulty tiers can add 2 damage.",
-            AdvancedSkill.FaultLine => "3 Faith sets a hazard. Correctly answering a damaging Fear counter can add 2 damage.",
+            AdvancedSkill.FaultLine => "3 Faith. Once per fight, a correct answer can drop one non-boss foe into a pit, skipping its next action. Odds depend on difficulty, levels and enemy type.",
             AdvancedSkill.ImprovisedWeapon => "Spend a Fieldstone or normal consumable. A correct answer deals 3 Blessed damage, then choose a whip follow-up or stay back if the target survives. Eye for Stone can find ammunition on a Search.",
             AdvancedSkill.Deliverance => "Cure a harmful status. A correct Hard or Very Hard answer can add 2 damage.",
             AdvancedSkill.Offering => "On a correct answer, trade up to 2 Faith you would earn for the same amount of damage.",
@@ -73,7 +73,7 @@ namespace InvisibleWars
     {
         internal AdvancedSkill FirstAdvancedSkill { get; set; }
         internal ScanMatchup ScanMatchup { get; set; }
-        private bool scanRollMade, scanReady, scanUsed, scanActive, faultLine, deliverance;
+        private bool scanRollMade, scanReady, scanUsed, scanActive, deliverance;
         private int scanPrepaid, scanBonus, scanStreak, riposte, crossTiers;
         private AdvancedSkill committedAdvanced;
         private Treasure committedItem;
@@ -151,32 +151,21 @@ namespace InvisibleWars
 
         public bool CanArmAdvanced(AdvancedSkill skill) => CanUseCombatUtility && Knows(skill) &&
             !FaithSkillsDisabled && (skill != AdvancedSkill.ImprovisedWeapon || !ItemsDisabled) &&
-            !advancedUsed.Contains(skill) && (skill == AdvancedSkill.FaultLine
-                ? !IsBoss && !answeredAny && !faultLine && Faith >= 3
-                : committedAdvanced == AdvancedSkill.None &&
+            !advancedUsed.Contains(skill) && (committedAdvanced == AdvancedSkill.None &&
                     skill is AdvancedSkill.DrivingStrike or AdvancedSkill.ImprovisedWeapon or AdvancedSkill.Offering);
 
         internal string AdvancedActiveCue(AdvancedSkill skill) =>
-            committedAdvanced == skill || skill == AdvancedSkill.FaultLine && faultLine ? "Armed" :
+            committedAdvanced == skill ? "Armed" :
             advancedUsed.Contains(skill) ? "Used" : null;
 
         public bool TryArmAdvanced(AdvancedSkill skill, Treasure item = default)
         {
             if (!CanArmAdvanced(skill) || skill == AdvancedSkill.ImprovisedWeapon && !AdvancedSkills.CanImprovise(item))
                 return false;
-            if (skill == AdvancedSkill.FaultLine)
-            {
-                SpendTreasureFaith(3);
-                faultLine = true;
-            }
-            else
-            {
-                if (skill == AdvancedSkill.ImprovisedWeapon && ConsumeImprovisedItem?.Invoke(item) != true) return false;
-                if (skill == AdvancedSkill.ImprovisedWeapon) committedItem = item;
-                advancedUsed.Add(skill);
-                committedAdvanced = skill;
-
-            }
+            if (skill == AdvancedSkill.ImprovisedWeapon && ConsumeImprovisedItem?.Invoke(item) != true) return false;
+            if (skill == AdvancedSkill.ImprovisedWeapon) committedItem = item;
+            advancedUsed.Add(skill);
+            committedAdvanced = skill;
             return true;
         }
 
@@ -255,12 +244,6 @@ namespace InvisibleWars
             {
                 advancedUsed.Add(AdvancedSkill.CrossReference);
                 return DescribeBonus(AdvancedSkill.CrossReference, 2);
-            }
-            if (faultLine && FearSpecials.StrikeAmount(ArmedSpecial) > 0 && roll < AdvancedChance(AdvancedSkill.FaultLine))
-            {
-                faultLine = false;
-                advancedUsed.Add(AdvancedSkill.FaultLine);
-                return DescribeBonus(AdvancedSkill.FaultLine, 2);
             }
             if (deliverance && tier >= QuestionDifficulty.Hard && roll < AdvancedChance(AdvancedSkill.Deliverance))
             {

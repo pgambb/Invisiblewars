@@ -100,20 +100,23 @@ namespace InvisibleWars
                         Check(!skipped && saved.questionHistory.Any(r => r.questionId == firstId), "Actual question display persisted");
                         step = 1; Load(saved); break;
                     case 1:
-                        Check(used.Contains(firstId), "Actual LoadSelectedSave + Awake retained Genesis history");
+                        Check(!used.Contains(firstId) && store.List(out _).Single().questionHistory.Length == 0, "Interrupted Genesis cleared on load");
+                        Call("OpenQuestion", Resources.Load<BibleQuestionBank>(BibleQuestionBank.PrototypeResourceName).GetReviewedQuestions().First(x => x.Id == firstId));
+                        Set("trivia", null);
                         Call("ConfirmBoardReset");
                         used = (HashSet<string>)Get("usedQuestions");
                         Check(!used.Contains(firstId) && store.List(out _).Single().questionHistory.Length == 0, "Actual explicit Genesis restart clears history");
                         var q = Resources.Load<BibleQuestionBank>(BibleQuestionBank.PrototypeResourceName).GetReviewedQuestions().First(x => x.Id == firstId);
                         Call("OpenQuestion", q); Set("trivia", null);
-                        step = 2; pendingController = c.GetInstanceID(); Call("EnterNextChapter"); break;
+                        step = 2; pendingController = c.GetInstanceID(); Call("EnterNextChapter", (object)null); break;
                     case 2:
                         Check(SceneManager.GetActiveScene().name == "NoahValley" && used.Contains(firstId), "Actual chapter transition protects Genesis history");
                         var noah = Draw(); Check(noah != null && noah.Id != firstId, "Noah draws unseen question"); noahId = noah.Id;
                         Call("OpenQuestion", noah);
                         step = 3; Load(store.List(out _).Single()); break;
                     case 3:
-                        Check(used.Contains(firstId) && used.Contains(noahId), "Actual Noah reload protects both boards");
+                        Check(used.Contains(firstId) && !used.Contains(noahId) && store.List(out _).Single().questionHistory.Single().questionId == firstId,
+                            "Noah reload clears only Noah on disk and in memory");
                         Call("ConfirmBoardReset"); used = (HashSet<string>)Get("usedQuestions");
                         Check(used.Contains(firstId) && !used.Contains(noahId), "Actual Noah restart keeps Genesis history");
                         // Enter the special Wilderness reset path using an isolated checkpoint.
