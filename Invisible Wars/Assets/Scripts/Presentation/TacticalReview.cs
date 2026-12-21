@@ -52,6 +52,94 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private void HudCase(string key)
+        {
+            ReviewFormation(key=="duel"?1:4);
+            var t=tactics;
+            if(key is "companions" or "eight" or "hover" or "defense" or "attack" or "selected")
+            {
+                t.Call(false);t.Called=false;t.Ready=true;t.Call(true);
+            }
+            if(key is "eight" or "hover" or "selected")
+            {
+                t.Friends.Add(new T.Unit{Id=3,HP=12,Max=14,Name="Minister",Level=6});
+                t.Foes[3].Name="4 Warrior";t.Foes[3].Data.Type=BasicEnemy.Warrior;
+                cast[t.Foes[3]].Image.gameObject.SetActive(false);cast[t.Foes[3]].Shade.gameObject.SetActive(false);cast.Remove(t.Foes[3]);
+            }
+            t.Defense=key is not ("attack" or "selected" or "duel");
+            t.NeedQuestion=true;
+            t.Focus=t.Foes[0];
+            NewPhase();
+            if(key=="selected")
+            {
+                var unit=t.Foes[1];
+                tagLayer.Find("Model "+Title(unit)).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                if(t.Focus!=unit)throw new Exception("model targeting");
+                plates[t.Foes[2]].GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                if(t.Focus!=t.Foes[2])throw new Exception("plate targeting");
+            }
+            if(key=="hover")
+            {
+                var unit=t.Foes.First(x=>x.Direct);
+                var trigger=plates[unit].GetComponent<UnityEngine.EventSystems.EventTrigger>();
+                trigger.OnPointerEnter(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current));
+                if(!detail||hovered!=unit)throw new Exception("hover failed");
+            }
+        }
+        private void HudArrange(bool save)
+        {
+            if(!save)
+            {
+                OpenExitMenu();OpenLayoutEditor();layout.locked=false;
+                foreach(var p in new[]{LayoutPart.PartyDock,LayoutPart.IntentDock,LayoutPart.ActionDock,LayoutPart.Plates})
+                {
+                    Steps(p)=-1;
+                    MovePart(p,new Vector2(0,16));
+                }
+                return;
+            }
+            string expected=JsonUtility.ToJson(layout);
+            CloseLayoutEditor();layout=new LayoutSettings();LoadLayout();
+            if(expected!=JsonUtility.ToJson(layout))throw new Exception("HUD persistence");
+            Debug.Log("PASS tactical HUD Arrange UI and saved layout");
+        }
+        private void CheckHud(string key)
+        {
+            ArrangePlates();
+            PlaceTacticalPanel(control,LayoutPart.ActionDock);
+            PlaceTacticalPanel(partyDock,LayoutPart.PartyDock);
+            PlaceTacticalPanel(intentDock,LayoutPart.IntentDock);
+            Canvas.ForceUpdateCanvases();
+            var view=layoutScreen.rect.size;
+            if(plates.Count!=tactics.Friends.Count+tactics.Foes.Count||key=="eight"&&plates.Count!=8)throw new Exception("Missing nameplate");
+            foreach(var pair in plateBounds)
+            {
+                var rect=pair.Value;
+                if(rect.xMin<0||rect.xMax>view.x||rect.yMin<0||rect.yMax>view.y||
+                    plateBounds.Any(x=>x.Key!=pair.Key&&rect.Overlaps(x.Value)))throw new Exception("Nameplate collision "+key+" "+pair.Key.Name);
+                foreach(var a in plates.Keys)
+                {
+                    var foot=cast[a].Foot;
+                    var face=new Rect((foot.x-.04f*foot.z)*view.x,(foot.y+.12f*foot.z)*view.y,.08f*foot.z*view.x,.1f*foot.z*view.y);
+                    if(rect.Overlaps(face))throw new Exception("Face collision "+key+" "+a.Name);
+                }
+            }
+            var docks=new[]{partyDock,intentDock,control};
+            for(int i=0;i<docks.Length;i++)
+            {
+                var dock=docks[i];
+                var top=dock.anchoredPosition+Vector2.Scale(dock.rect.size,dock.localScale);
+                if(top.x>view.x||top.y>view.y*.25f||i<2&&top.x>docks[i+1].anchoredPosition.x)
+                    throw new Exception("Dock bounds "+dock.name+" "+top+" "+view);
+            }
+            foreach(var p in docks)
+            foreach(var label in p.GetComponentsInChildren<TMPro.TMP_Text>())
+            {
+                label.ForceMeshUpdate();
+                if(label.isTextOverflowing||label.isTextTruncated)throw new Exception("Clipped "+key+" "+label.text);
+            }
+            Debug.Log("PASS tactical HUD "+key+" with "+plates.Count+" combatants");
+        }
         private int ReviewStep()
         {
             var t=tactics;

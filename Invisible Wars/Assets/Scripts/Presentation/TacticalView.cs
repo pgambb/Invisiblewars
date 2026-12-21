@@ -47,7 +47,7 @@ namespace InvisibleWars
         }
         private void NewPhase()
         {
-            reviewing=false;feedback="";tactic=tactics.Defense?S.Block:S.Attack;
+            commandPage=0;reviewing=false;feedback="";tactic=tactics.Defense?S.Block:S.Attack;
             tactics.Second=null;
             DisplayTactics();
         }
@@ -78,7 +78,7 @@ namespace InvisibleWars
                 if(!cast.TryGetValue(a,out var f))
                 {
                     f=cast[a]=new Figure();
-                    string prefix=ally?(a==t.Hero?EquippedCombatClip:a==t.Shield?"KnightBladeBronze":"KnightBlade"):
+                    string prefix=ally?(a==t.Hero?EquippedCombatClip:a.Id==3?"LeatherBible":a==t.Shield?"KnightBladeBronze":"KnightBlade"):
                         boss?"EarthSentinel":BoardActors.EnemyArtPrefix(a.Data.Type);
                     f.Attack=PrototypeArt.ReadFrames(prefix+(boss?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
                     f.Idle=boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
@@ -98,11 +98,8 @@ namespace InvisibleWars
                     // Source combat frames face left. Mirror the whole friendly sequence, including hit and recovery.
                     if(ally)f.Image.uvRect=new Rect(1,0,-1,1);
                 }
-                f.Foot=ally?(a==t.Hero?new Vector3(.215f,.43f,1.12f):a==t.Shield?new Vector3(.39f,.525f,.84f):new Vector3(.091f,.583f,.94f)):
-                    BattlefieldFormation.Slot(false,t.Foes.Count,a.Id-4);
+                f.Foot=FormationPoint(a);
                 if(boss)f.Foot.z*=1.19f;
-                if(!ally)f.Foot.y=Mathf.Max(.483f,f.Foot.y);
-                if(t.Foes.Count==4&&a.Id==6)f.Foot.x=.562f;
                 var pos=f.Foot;
                 RpgUi.Place(f.Shade.rectTransform,pos.x-.066f,pos.y-.016f,pos.x+.066f,pos.y+.017f);
                 bool show=a.Alive&&!(t.Finished&&a!=t.Hero&&ally);
@@ -121,8 +118,14 @@ namespace InvisibleWars
         {
             UpdateLayoutSettings();
             MaintainExitMenuFocus();
-            if(MenuIsOpen)return;
-            if(control)PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.Commands);
+            if(MenuIsOpen){exitMenu.transform.SetAsLastSibling();return;}
+            if(control)PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
+            if(tagLayer&&previousView!=layoutScreen.rect.size)
+            {
+                ArrangePlates();
+                PlaceTacticalPanel(partyDock,LayoutPart.PartyDock);
+                PlaceTacticalPanel(intentDock,LayoutPart.IntentDock);
+            }
             if(!playingMoves)
             {
                 foreach(var pair in cast)
@@ -144,86 +147,42 @@ namespace InvisibleWars
         }
         private void ClearTacticalUI()
         {
-            foreach(var r in new[]{tagLayer,control,detail})if(r){r.gameObject.SetActive(false);Destroy(r.gameObject);}
+            foreach(var r in new[]{tagLayer,control,detail,partyDock,intentDock})if(r){r.gameObject.SetActive(false);Destroy(r.gameObject);}
         }
         private void DisplayTactics()
         {
             ClearTacticalUI();SyncCast();
             var t=tactics;
             tagLayer=GearPanel(layoutScreen,"Intentions",0,0,1,1,Color.clear);
-            bool locked=reviewing||cardQuestion;
-            foreach(var a in t.Foes.Concat(t.Friends).Where(a=>a.Alive))
-            {
-                if(t.Finished&&a.Id is 1 or 2)continue;
-                var foot=cast[a].Foot;
-                bool enemy=a.Id>=4;
-                float w=enemy&&t.Foes.Count==4&&a.Id>=6?.127f:enemy?.165f:.158f,x=Mathf.Clamp(foot.x-w/2,.008f,.992f-w);
-                float y=Mathf.Min(.905f,foot.y+.219f*foot.z);
-                if(a==t.Hero){x=.184f;y=.665f;}
-                // Preserve the formation spacing when moving either set of nameplates.
-                Vector2 offset=layout.positions[(int)(enemy?LayoutPart.Enemy:LayoutPart.Hero)]-(enemy?new Vector2(.5f,1):Vector2.zero);
-                x=Mathf.Clamp(x+offset.x*.12f,0,1-w);
-                y=Mathf.Clamp(y+offset.y*.105f,.02f,.92f);
-                bool active=enemy&&t.Focus==a;
-                string tag=a==t.Hero?HeroOccupations.Name(occupation):a.Name;
-                string state=enemy?a.Intent:a==t.Hero?$"Faith {t.Faith}/{t.MaxFaith}   ·   Armor {t.Armor.HP}":
-                    a==t.Sword?t.Hold?"Hold":t.Pin==null?"Follow":"Mark "+t.Pin.Name:t.LostCover?"Cover spent":t.Protect==0?"Guard hero":t.Protect==1?"Guard sword":"Guard self";
-                void Select()
-                {
-                    if(locked)return;
-                    if(enemy)
-                    {
-                        if(tactic==S.Flurry&&a!=t.Focus)t.Second=t.Second==a?null:a;
-                        else {t.Focus=a;if(!t.Options().Contains(tactic))tactic=t.Defense?S.Block:S.Attack;}
-                    }
-                    else if(a==t.Sword)
-                    {
-                        if(t.Hold)t.Hold=false;
-                        else if(t.Pin!=null){t.Hold=true;t.Pin=null;}
-                        else t.Pin=t.Focus;
-                    }
-                    else if(a==t.Shield)t.Protect=t.Protect==0&&t.Sword?.Alive!=true?2:(t.Protect+1)%3;
-                    DisplayTactics();
-                }
-                var bar=TacButton(tagLayer,"",x,y,x+w,y+.076f,Select,active);
-                var r=(RectTransform)bar.transform;
-                if(active||!t.Defense&&enemy&&t.Affected(tactic).Contains(a))RpgUi.Frame(r,RpgUi.Gold);
-                ShopText(r,tag+"   "+a.HP+"/"+a.Max,.12f,.53f,.99f,1,20,active?RpgUi.Gold:RpgUi.Ivory);
-                ShopText(r,state,.12f,.045f,.99f,.51f,19,new Color32(239,206,144,255));
-                GearPanel(r,"HP",.02f,.006f,.02f+.96f*a.HP/a.Max,.054f,enemy?new Color32(213,81,89,255):Patina);
-                int icon=a==t.Shield?9:a==t.Sword?13:!enemy?15:a.Major?3:a.Plan switch {
-                    T.Move.Strike=>a.Card.EnemyUsesRangedWeapon?14:13,T.Move.Mend=>15,T.Move.Protect=>9,T.Move.Curse=>2,T.Move.Prepare=>12,_=>10};
-                var symbol=PouchIcon(r,.07f,.52f,32);symbol.texture=Resources.Load<Texture2D>("StatusAtlas");
-                symbol.uvRect=new Rect(icon%4*.25f,(3-icon/4)*.25f,.25f,.25f);
-                if(enemy)
-                {
-                    var events=r.gameObject.AddComponent<EventTrigger>();
-                    var enter=new EventTrigger.Entry{eventID=EventTriggerType.PointerEnter};
-                    enter.callback.AddListener(_=>{
-                        if(detail)Destroy(detail.gameObject);
-                        detail=GearPanel(tagLayer,"Intent",.305f,.887f,.593f,.996f,Leather);
-                        ShopText(detail,Describe(a),.02f,.04f,.98f,.96f,19,RpgUi.Ivory);
-                    });
-                    var exit=new EventTrigger.Entry{eventID=EventTriggerType.PointerExit};
-                    exit.callback.AddListener(_=>{if(detail)Destroy(detail.gameObject);});
-                    events.triggers.Add(enter);events.triggers.Add(exit);
-                    var hit=GearPanel(tagLayer,"Target "+a.Name,foot.x-.057f,foot.y,foot.x+.057f,y,Color.clear);
-                    hit.GetComponent<Image>().raycastTarget=true;
-                    hit.gameObject.AddComponent<Button>().onClick.AddListener(()=>Select());
-                }
-            }
-            var ribbon=GearPanel(tagLayer,"Initiative",.012f,.931f,.30f,.991f,Leather);
-            ShopText(ribbon,$"ROUND {t.Round}     Hero {t.HeroRoll}   /   Host {t.GroupRoll}     World Fear {t.World}",0,0,1,1,20,RpgUi.Gold);
-            TacButton(tagLayer,"Leave",.012f,.014f,.10f,.073f,ReturnToConstruct);
-            control=GearPanel(layoutScreen,"Tactics",0,0,1,1,Leather);
-            RpgUi.Frame(control,RpgUi.Gold);
-            PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.Commands);
+            MakePlates();
+            var ribbon=GearPanel(tagLayer,"Round",.014f,.928f,.24f,.988f,Coffee);
+            RpgUi.Frame(ribbon,Brass);
+            ShopText(ribbon,$"Round {t.Round}      ·      World Fear {t.World}",.02f,0,.98f,1,25,Parchment);
+            TacButton(tagLayer,"Leave",.802f,.932f,.885f,.986f,ReturnToConstruct);
+            control=GearPanel(layoutScreen,"Tactics",0,0,1,1,Coffee);
+            RpgUi.Frame(control,Brass);
+            PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
             if(reviewing)ReviewTactics();
             else if(cardQuestion)ShowTacticalQuestion();
             else Commands();
+            exitButton.transform.SetAsLastSibling();exitMenu.transform.SetAsLastSibling();
         }
-        private static string Describe(U a)=>$"{a.Name}   Lv {a.Level}   {((TriviaBattle.FearRank)a.Data.Rank)}   ·   {a.Data.Job}   ·   {a.HP}/{a.Max} HP\n"+
-            $"Guard {a.Guard}   Soak {a.Soak}   Fear {a.Fear}/{a.Cap}   ·   {a.Intent}"+(a.Direct?"   STR "+a.Strike:"")+a.State;
+        private Vector3 FormationPoint(U a)
+        {
+            if(a.Id<4&&tactics.Friends.Count<4)
+                return a==tactics.Hero?new Vector3(.218f,.414f,1.14f):a==tactics.Shield?new Vector3(.39f,.517f,.90f):new Vector3(.092f,.61f,.90f);
+            if(a.Id>=4&&tactics.Foes.Count<4)
+            {
+                var pos=BattlefieldFormation.Slot(false,tactics.Foes.Count,a.Id-4);
+                pos.y-=.045f;
+                return pos;
+            }
+            var p=(a.Id==0?3:a.Id==3?0:a.Id%4) switch {
+                0=>new Vector3(.681f,.643f,.83f),1=>new Vector3(.899f,.563f,.90f),
+                2=>new Vector3(.563f,.401f,.98f),_=>new Vector3(.788f,.374f,1.04f)};
+            if(a.Id<4)p.x=1-p.x;
+            return p;
+        }
     }
 }
 #endif

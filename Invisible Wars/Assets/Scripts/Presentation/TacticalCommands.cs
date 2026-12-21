@@ -14,49 +14,6 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
-        private void Commands()
-        {
-            var t=tactics;
-            string phase=t.Defense?t.NeedQuestion?"SHARED DEFENSE":"SUPPORT":"YOUR ATTACK";
-            ShopText(control,phase+"    /    "+Describe(t.Focus),.02f,.747f,.98f,.98f,22,RpgUi.Gold);
-            var options=t.Options().ToArray();
-            for(int i=0;i<options.Length;i++)
-            {
-                var s=options[i];float w=.97f/options.Length;
-                var btn=TacButton(control,t.Label(s)+(t.Cost(s)>0?"  ·  "+t.Cost(s):""),.015f+i*w,.51f,.009f+(i+1)*w,.735f,
-                    ()=>{tactic=s;DisplayTactics();},tactic==s);
-                btn.interactable=t.Faith>=t.Cost(s)&&t.NeedQuestion&&t.Affected(s).Any();
-            }
-            if(t.NeedQuestion)
-            {
-                for(int i=0;i<4;i++)
-                {
-                    int v=i+1;
-                    string label=new[]{"Easy","Medium","Hard","Very Hard"}[i];
-                    if(!t.Defense)
-                    {
-                        int strike=t.Strike(v,tactic);
-                        label+="\n"+(strike<t.Focus.Guard?"Miss":strike>=2*t.Focus.Guard?"Critical":"Hit")+"   ·   STR "+strike;
-                    }
-                    TacButton(control,label,.015f+i*.244f,.227f,.25f+i*.244f,.49f,()=>AskTactics(v)).interactable=tacticalDeck==null||tacticalDeck.CountAt((QuestionDifficulty)i)>0;
-                }
-            }
-            else TacButton(control,"Resolve support",.25f,.23f,.75f,.49f,()=>AnswerTactics(true));
-            if(t.CanCall(true)||t.CanCall(false))
-            {
-                foreach(bool sword in new[]{true,false})
-                {
-                    float x=sword?.02f:.51f;
-                    if(!t.CanCall(sword))continue;
-                    bool plus=t.Enhanced(sword);
-                    TacButton(control,(sword?"Call Sword":"Call Shield")+" · "+t.B.aid,x,.024f,x+(plus?.223f:.46f),.203f,()=>Summon(sword,false),true);
-                    if(plus)TacButton(control,(sword?"Press":"Hold")+" · "+(t.B.aid+1),x+.23f,.024f,x+.46f,.203f,()=>Summon(sword,true));
-                }
-            }
-            else ShopText(control,tactic==S.Flurry?"Select another foe to split strikes":tactic==S.Triple?"Bash, blade, punch   ·   Forfeit next cover":
-                t.Friends.Count>1?"Click an angel’s bar to change orders    ·    Click a foe to focus":
-                t.Defense?"One answer covers the formation    ·    Choose a foe for focused reactions":"Choose a target, action and difficulty",.02f,.02f,.98f,.2f,19,RpgUi.Ivory);
-        }
         private void Summon(bool sword,bool enhanced)
         {
             tactics.Call(sword,enhanced);
@@ -100,6 +57,8 @@ namespace InvisibleWars
             playingMoves=true;
             var t=tactics;
             control.gameObject.SetActive(false);
+            if(partyDock)partyDock.gameObject.SetActive(false);
+            if(intentDock)intentDock.gameObject.SetActive(false);
             if(detail)detail.gameObject.SetActive(false);
             tagLayer.gameObject.SetActive(false);
             foreach(var e in t.Events)
@@ -114,7 +73,7 @@ namespace InvisibleWars
                 if(cover)end.x+=.16f;
                 bool travel=cover||actor!=target&&(e.text.Contains("−")||e.text.Contains("Miss")||e.text.Contains(" · 0"))&&!e.text.StartsWith("Shot");
                 var flash=GearPanel(layoutScreen,"Impact",.26f,.105f,.74f,.189f,Leather);
-                ShopText(flash,e.from.Name+"   /   "+e.text+"   ›   "+e.to.Name,0,0,1,1,25,RpgUi.Gold);
+                ShopText(flash,Title(e.from)+"   /   "+e.text+"   ›   "+Title(e.to),0,0,1,1,25,RpgUi.Gold);
                 actor.Image.transform.SetAsLastSibling();
                 var number=GearPanel(layoutScreen,"Impact number",0,0,0,0,Color.clear);
                 ShopText(number,e.text,0,0,1,1,26,Color.white);

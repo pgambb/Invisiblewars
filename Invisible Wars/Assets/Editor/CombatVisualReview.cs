@@ -85,6 +85,29 @@ namespace InvisibleWars.Editor
         }
         const string TacKey="IW.TacticalFilm";
         static UnityEditor.Media.MediaEncoder movie;
+        public static void TacticalHud()
+        {
+            PlayerPrefs.DeleteKey(ReviewPrefs);
+            SessionState.SetBool(LayoutTest,true);
+            SessionState.SetBool("IW.HudReview",true);
+            Tactical();
+        }
+        private static System.Collections.IEnumerator HudReview(BoardPrototypeController c)
+        {
+            foreach(var key in new[]{"duel","four","companions","eight","hover","selected","defense","attack"})
+            {
+                Call(c,"HudCase",key);
+                int now=Time.frameCount;
+                while(Time.frameCount<=now+3)yield return null;
+                foreach(int width in new[]{1280,1920})Capture(c,"hud-"+key,width,width*9/16);
+            }
+            Call(c,"HudArrange",false);
+            int start=Time.frameCount;
+            while(Time.frameCount<=start+4)yield return null;
+            Capture(c,"tactical-arrange",1920,1080);
+            Call(c,"HudArrange",true);
+            PlayerPrefs.DeleteKey(ReviewPrefs);SessionState.EraseBool(LayoutTest);
+        }
         public static void TacticalSmoke()
         {
             SessionState.SetBool("InvisibleWars.PlayConstruct",true);
@@ -135,8 +158,8 @@ namespace InvisibleWars.Editor
             }
             // Record the complete fixture, including the final consolidated review.
             Time.captureFramerate=20;
-            using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,"Tactical.mp4"),
-                new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false}))
+            using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,"TacticalHUD.mp4"),
+                new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(30),includeAlpha=false}))
             {
                 int delay=12;
                 bool ask=false,paused=false;
@@ -198,9 +221,9 @@ namespace InvisibleWars.Editor
                 AudioListener.pause=true;
                 if(SessionState.GetBool(TacKey,false))
                 {
-                    playbackCheck??=TacticalFilm(c);
+                    playbackCheck??=SessionState.GetBool("IW.HudReview",false)?HudReview(c):TacticalFilm(c);
                     if(playbackCheck.MoveNext())return;
-                    SessionState.EraseBool(TacKey);SessionState.EraseBool(Key);EditorApplication.Exit(0);return;
+                    SessionState.EraseBool("IW.HudReview");SessionState.EraseBool(TacKey);SessionState.EraseBool(Key);EditorApplication.Exit(0);return;
                 }
                 if(SessionState.GetBool(ShopKey,false))
                 {
@@ -614,6 +637,7 @@ namespace InvisibleWars.Editor
                 canvas.scaleFactor=Mathf.Sqrt((width/1920f)*(height/1080f));
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
+                if(name.StartsWith("hud-"))Call(c,"CheckHud",name.Substring(4));
                 if(name.StartsWith("status-"))Call(c,"UpdateEffectRows");
                 if(name=="inventory-arrange" || name.EndsWith("-arrange"))
                 {
