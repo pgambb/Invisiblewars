@@ -1,0 +1,656 @@
+hero	level	encounter	policy	n	winPct	medianWin	medianLoss	p90	questions	inPerRound	worst	spent	recovered	actions	interrupt	healed	protected	scorePerFight	scorePerQuestion	silver	loot	over40	stalls	swordAlive	shieldAlive	swordDmg	bashDmg	intercept	combos	angelTargets	summons	uses
+FutureWarrior	1	1	basic	64	100	9	0	11	589	0.159	4	0	0	280	29	0	0	38	4.129	64	64	0	0	0	0	0	0	0	0	0	0	Block=280 Attack=309
+FutureWarrior	1	1	skills	64	100	6	0	10	438	0.159	4	464	426	206	26	0	0	38	5.553	64	64	0	0	0	0	0	0	0	0	0	0	Block=206 Truth=232
+FutureWarrior	1	2	basic	64	100	14	0	17	905	0.231	4	0	0	620	59	0	0	75	5.304	128	64	0	0	0	0	0	0	0	0	0	0	Block=437 Attack=468
+FutureWarrior	1	2	skills	64	100	6	0	9	434	0.272	4	464	426	385	58	0	0	75	11.06	128	64	0	0	0	0	0	0	0	0	0	0	Block=202 Cleave=232
+FutureWarrior	1	3	basic	64	100	14	0	17	903	0.224	5	0	0	695	69	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=435
+FutureWarrior	1	3	skills	64	100	9	0	11	581	0.249	5	618	577	389	67	0	0	131	14.43	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=155 Block=272 Truth=154
+FutureWarrior	1	4	basic	64	100	19	0	23	1221	0.305	5	0	0	1018	75	0	0	188	9.854	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=595
+FutureWarrior	1	4	skills	64	100	9	0	12	586	0.285	5	618	577	528	89	0	0	188	20.532	256	64	0	0	0	0	0	0	0	0	0	0	Cleave=309 Block=277
+FutureWarrior	1	Lt	basic	64	100	14	0	18	929	0.344	4	0	0	450	29	0	0	75	5.167	128	64	0	0	0	0	0	0	0	0	0	0	Block=450 Attack=479
+FutureWarrior	1	Lt	skills	64	100	9	0	12	608	0.349	4	636	595	290	28	0	0	75	7.895	128	64	0	0	0	0	0	0	0	0	0	0	Block=290 Truth=318
+FutureWarrior	1	Sub	basic	64	98.438	37	40	42	2386	0.323	5	0	0	1180	26	0	0	185.062	4.964	252	63	10	0	0	0	0	0	0	0	0	0	Block=1180 Attack=1206
+FutureWarrior	1	Sub	skills	64	100	19	0	23	1244	0.304	5	1278	1228	602	40	0	0	188	9.672	256	64	0	0	0	0	0	0	0	0	0	0	Block=602 Truth=639 Attack=3
+FutureWarrior	1	Boss	basic	64	51.562	63	51	71	3781	0.53	7	0	0	1891	16	0	0	154.688	2.618	198	33	62	0	0	0	0	0	0	0	0	0	Block=1891 Attack=1890
+FutureWarrior	1	Boss	skills	64	100	21	0	28	1409	0.399	5	1428	1385	689	31	0	0	300	13.627	384	64	1	0	0	0	0	0	0	0	0	0	Block=689 Truth=714 Attack=6
+FutureWarrior	1	Finale	basic	64	95.312	57	64	66	3749	0.204	5	0	0	2171	496	0	0	393.641	6.72	488	61	64	0	0	0	0	0	0	0	0	0	Attack=2369 Block=1380
+FutureWarrior	1	Finale	skills	64	100	21	0	28	1421	0.185	5	1750	1695	877	223	0	0	413	18.601	512	64	1	0	0	0	0	0	0	0	0	0	Cleave=155 Block=540 Truth=720 Attack=6
+FutureWarrior	1	SoloLive	basic	64	100	9	0	12	582	0.204	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+FutureWarrior	1	Covenant	basic	64	100	10	0	14	668	0.171	4	0	0	509	121	42	106	131	12.551	192	64	0	0	0	0	0	0	0	0	0	0	Attack=362 Block=306
+FutureWarrior	1	Covenant	skills	64	100	6	0	8	401	0.159	5	464	426	283	103	42	76	131	20.908	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=118 Truth=114 Block=169
+FutureWarrior	3	1	basic	64	100	9	0	12	592	0.194	4	0	0	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Block=283 Attack=309
+FutureWarrior	3	1	skills	64	100	6	0	10	438	0.194	4	464	426	206	26	0	0	38	5.553	64	64	0	0	0	0	0	0	0	0	0	0	Block=206 Truth=232
+FutureWarrior	3	2	basic	64	100	14	0	17	904	0.282	4	0	0	612	60	0	0	75	5.31	128	64	0	0	0	0	0	0	0	0	0	0	Block=436 Attack=468
+FutureWarrior	3	2	skills	64	100	6	0	10	434	0.341	4	464	426	378	58	0	0	75	11.06	128	64	0	0	0	0	0	0	0	0	0	0	Block=202 Cleave=232
+FutureWarrior	3	3	basic	64	100	14	0	17	900	0.282	5	0	0	684	73	0	0	131	9.316	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=432
+FutureWarrior	3	3	skills	64	100	6	0	9	423	0.259	5	464	426	305	71	0	0	131	19.82	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=155 Block=191 Truth=77
+FutureWarrior	3	4	basic	64	100	19	0	23	1220	0.342	5	0	0	1012	80	0	0	188	9.862	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=594
+FutureWarrior	3	4	skills	64	100	9	0	12	592	0.356	5	618	577	536	81	0	0	188	20.324	256	64	0	0	0	0	0	0	0	0	0	0	Cleave=309 Block=283
+FutureWarrior	3	Lt	basic	64	100	14	0	18	929	0.351	4	0	0	450	29	0	0	75	5.167	128	64	0	0	0	0	0	0	0	0	0	0	Block=450 Attack=479
+FutureWarrior	3	Lt	skills	64	100	9	0	12	587	0.356	4	618	577	278	31	0	0	75	8.177	128	64	0	0	0	0	0	0	0	0	0	0	Block=278 Truth=309
+FutureWarrior	3	Sub	basic	64	100	37	0	42	2388	0.342	5	0	0	1181	26	0	0	188	5.039	256	64	11	0	0	0	0	0	0	0	0	0	Block=1181 Attack=1207
+FutureWarrior	3	Sub	skills	64	100	14	0	18	935	0.326	4	964	915	453	29	0	0	188	12.868	256	64	0	0	0	0	0	0	0	0	0	0	Block=453 Truth=482
+FutureWarrior	3	Boss	basic	64	100	21	0	27	1374	0.369	5	0	0	670	34	0	0	300	13.974	384	64	0	0	0	0	0	0	0	0	0	0	Block=670 Attack=704
+FutureWarrior	3	Boss	skills	64	100	10	0	14	647	0.356	5	680	637	307	33	0	0	300	29.675	384	64	0	0	0	0	0	0	0	0	0	0	Block=307 Truth=340
+FutureWarrior	3	Finale	basic	64	100	26	0	31	1693	0.218	5	0	0	1184	222	0	0	413	15.613	512	64	0	0	0	0	0	0	0	0	0	0	Attack=1027 Block=666
+FutureWarrior	3	Finale	skills	64	100	13	0	17	835	0.215	5	1004	952	576	151	0	0	413	31.655	512	64	0	0	0	0	0	0	0	0	0	0	Cleave=155 Block=333 Truth=347
+FutureWarrior	3	SoloLive	basic	64	100	9	0	12	584	0.249	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+FutureWarrior	3	Covenant	basic	64	100	14	0	17	912	0.189	5	0	0	809	89	44	166	131	9.193	192	64	0	0	0	0	0	0	0	0	0	0	Attack=472 Block=440
+FutureWarrior	3	Covenant	skills	64	100	6	0	9	425	0.205	5	468	430	429	86	108	124	131	19.727	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=161 Block=191 Truth=73
+FutureWarrior	5	1	basic	64	100	11	0	15	740	0.433	4	0	0	352	36	0	0	38	3.286	64	64	0	0	0	0	0	0	0	0	0	0	Block=352 Attack=388
+FutureWarrior	5	1	skills	64	100	6	0	11	467	0.234	4	1045	569	215	37	0	0	38	5.208	64	64	0	0	0	0	0	0	0	0	0	0	Reinforced=199 Truth=224 Attack=28 Block=16
+FutureWarrior	5	2	basic	64	100	19	0	23	1213	0.532	4	0	0	815	75	0	0	75	3.957	128	64	0	0	0	0	0	0	0	0	0	0	Block=587 Attack=626
+FutureWarrior	5	2	skills	64	100	9	0	16	640	0.294	4	1364	787	528	76	0	0	75	7.5	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=266 Cleave=277 Block=34 Attack=57 Truth=6
+FutureWarrior	5	3	basic	64	100	21	0	25	1372	0.594	5	0	0	1019	92	0	0	131	6.111	192	64	0	0	0	0	0	0	0	0	0	0	Attack=702 Block=670
+FutureWarrior	5	3	skills	64	100	11	0	17	779	0.312	5	1593	950	540	78	0	0	131	10.763	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=222 Reinforced=313 Truth=105 Block=53 Attack=86
+FutureWarrior	5	4	basic	64	100	19	0	23	1224	0.759	6	0	0	983	67	0	0	188	9.83	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=598
+FutureWarrior	5	4	skills	64	100	9	0	15	657	0.397	6	1403	797	531	88	0	0	188	18.314	256	64	0	0	0	0	0	0	0	0	0	0	Cleave=270 Reinforced=283 Block=29 Attack=68 Truth=7
+FutureWarrior	5	Lt	basic	64	100	18	0	23	1168	0.564	4	0	0	565	38	0	0	75	4.11	128	64	0	0	0	0	0	0	0	0	0	0	Block=565 Attack=603
+FutureWarrior	5	Lt	skills	64	100	10	0	15	705	0.286	4	1466	852	334	37	0	0	75	6.809	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=296 Truth=289 Attack=82 Block=38
+FutureWarrior	5	Sub	basic	64	100	45	0	50	2859	0.756	6	0	0	1410	39	0	0	188	4.208	256	64	52	0	0	0	0	0	0	0	0	0	Block=1410 Attack=1449
+FutureWarrior	5	Sub	skills	64	100	25	0	35	1653	0.395	6	2598	1927	809	35	0	0	188	7.279	256	64	3	0	0	0	0	0	0	0	0	0	Reinforced=576 Truth=435 Attack=409 Block=233
+FutureWarrior	5	Boss	basic	64	100	21	0	27	1374	0.787	6	0	0	670	34	0	0	300	13.974	384	64	0	0	0	0	0	0	0	0	0	0	Block=670 Attack=704
+FutureWarrior	5	Boss	skills	64	100	10	0	17	742	0.356	6	1508	897	352	38	0	0	300	25.876	384	64	0	0	0	0	0	0	0	0	0	0	Reinforced=306 Truth=295 Attack=95 Block=46
+FutureWarrior	5	Finale	basic	64	100	29	0	34	1852	0.55	7	0	0	1327	232	0	0	413	14.272	512	64	1	0	0	0	0	0	0	0	0	0	Attack=1101 Block=751
+FutureWarrior	5	Finale	skills	64	100	16	0	24	1066	0.257	7	2058	1450	758	186	0	0	413	24.795	512	64	0	0	0	0	0	0	0	0	0	0	Cleave=213 Reinforced=372 Truth=258 Attack=167 Block=56
+FutureWarrior	5	SoloLive	basic	64	100	11	0	15	743	0.603	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+FutureWarrior	5	Covenant	basic	64	100	17	0	21	1111	0.457	5	0	0	1024	103	100	216	131	7.546	192	64	0	0	0	0	0	0	0	0	0	0	Attack=576 Block=535
+FutureWarrior	5	Covenant	skills	64	100	8	0	15	621	0.278	4	1305	777	596	116	141	174	131	13.501	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=223 Reinforced=243 Truth=65 Attack=54 Block=36
+FutureWarrior	10	1	basic	64	100	11	0	15	740	0.966	4	0	0	352	36	0	0	38	3.286	64	64	0	0	0	0	0	0	0	0	0	0	Block=352 Attack=388
+FutureWarrior	10	1	skills	64	100	6	0	10	444	0.331	4	1076	532	208	28	0	0	38	5.477	64	64	0	0	0	0	0	0	0	0	0	0	Reinforced=206 Truth=229 Attack=7 Block=2
+FutureWarrior	10	2	basic	64	100	14	0	17	892	1.043	4	0	0	557	64	0	0	75	5.381	128	64	0	0	0	0	0	0	0	0	0	0	Block=424 Attack=468
+FutureWarrior	10	2	skills	64	100	6	0	10	439	0.343	4	1060	531	336	53	0	0	75	10.934	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=200 Cleave=228 Attack=6 Block=3 Truth=2
+FutureWarrior	10	3	basic	64	100	14	0	17	903	1.062	5	0	0	663	71	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=435
+FutureWarrior	10	3	skills	64	100	9	0	11	584	0.397	5	1407	709	377	61	0	0	131	14.356	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=154 Reinforced=271 Truth=143 Attack=13 Block=3
+FutureWarrior	10	4	basic	64	100	19	0	23	1220	1.577	7	0	0	945	75	0	0	188	9.862	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=594
+FutureWarrior	10	4	skills	64	100	9	0	14	600	0.58	6	1416	731	473	92	0	0	188	20.053	256	64	0	0	0	0	0	0	0	0	0	0	Cleave=298 Reinforced=272 Attack=19 Block=9 Truth=2
+FutureWarrior	10	Lt	basic	64	98.438	43	56	50	2797	1.447	5	0	0	1380	37	0	0	73.828	1.689	126	63	49	0	0	0	0	0	0	0	0	0	Block=1380 Attack=1417
+FutureWarrior	10	Lt	skills	64	100	21	0	30	1366	0.519	4	2550	1596	663	40	0	0	75	3.514	128	64	1	0	0	0	0	0	0	0	0	0	Reinforced=532 Truth=477 Attack=226 Block=131
+FutureWarrior	10	Sub	basic	64	37.5	57	55	61	3524	1.866	7	0	0	1767	12	0	0	70.5	1.28	96	24	64	0	0	0	0	0	0	0	0	0	Block=1767 Attack=1757
+FutureWarrior	10	Sub	skills	64	100	32	0	41	2038	0.832	7	3377	2387	1002	34	0	0	188	5.904	256	64	7	0	0	0	0	0	0	0	0	0	Reinforced=721 Truth=607 Attack=429 Block=281
+FutureWarrior	10	Boss	basic	64	100	12	0	15	765	1.477	6	0	0	367	31	0	0	300	25.098	384	64	0	0	0	0	0	0	0	0	0	0	Block=367 Attack=398
+FutureWarrior	10	Boss	skills	64	100	6	0	10	455	0.543	6	1097	546	212	31	0	0	300	42.198	384	64	0	0	0	0	0	0	0	0	0	0	Reinforced=209 Truth=235 Attack=8 Block=3
+FutureWarrior	10	Finale	basic	64	100	18	0	23	1209	1.085	8	0	0	924	165	0	0	413	21.863	512	64	0	0	0	0	0	0	0	0	0	0	Attack=710 Block=499
+FutureWarrior	10	Finale	skills	64	100	10	0	15	695	0.415	8	1587	941	514	124	0	0	413	38.032	512	64	0	0	0	0	0	0	0	0	0	0	Cleave=154 Reinforced=275 Truth=227 Attack=31 Block=8
+FutureWarrior	10	SoloLive	basic	64	100	11	0	15	742	1.284	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+FutureWarrior	10	Covenant	basic	64	100	14	0	18	918	1.015	5	0	0	807	89	44	160	131	9.133	192	64	0	0	0	0	0	0	0	0	0	0	Attack=475 Block=443
+FutureWarrior	10	Covenant	skills	64	100	9	0	14	643	0.389	5	1500	782	567	88	111	142	131	13.039	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=197 Reinforced=288 Truth=121 Attack=24 Block=13
+FutureWarrior	15	1	basic	64	100	9	0	12	592	0.974	4	0	0	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Block=283 Attack=309
+FutureWarrior	15	1	skills	64	100	6	0	10	437	0.302	4	1077	522	205	27	0	0	38	5.565	64	64	0	0	0	0	0	0	0	0	0	0	Reinforced=205 Truth=231 Attack=1
+FutureWarrior	15	2	basic	64	100	14	0	17	901	0.949	4	0	0	594	57	0	0	75	5.327	128	64	0	0	0	0	0	0	0	0	0	0	Block=433 Attack=468
+FutureWarrior	15	2	skills	64	100	6	0	10	440	0.326	4	1085	523	368	48	0	0	75	10.909	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=207 Cleave=231 Attack=1 Truth=1
+FutureWarrior	15	3	basic	64	100	14	0	17	903	1.024	5	0	0	663	71	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=435
+FutureWarrior	15	3	skills	64	100	9	0	11	583	0.379	5	1434	706	376	60	0	0	131	14.381	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=155 Reinforced=274 Truth=151 Attack=3
+FutureWarrior	15	4	basic	64	100	19	0	23	1220	1.458	7	0	0	945	75	0	0	188	9.862	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=594
+FutureWarrior	15	4	skills	64	100	9	0	12	577	0.54	6	1422	701	460	94	0	0	188	20.853	256	64	0	0	0	0	0	0	0	0	0	0	Cleave=309 Reinforced=268
+FutureWarrior	15	Lt	basic	64	100	12	0	16	838	1.039	4	0	0	404	30	0	0	75	5.728	128	64	0	0	0	0	0	0	0	0	0	0	Block=404 Attack=434
+FutureWarrior	15	Lt	skills	64	100	9	0	12	608	0.355	4	1488	723	290	28	0	0	75	7.895	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=288 Truth=312 Attack=6 Block=2
+FutureWarrior	15	Sub	basic	64	100	38	0	44	2486	1.637	7	0	0	1226	34	0	0	188	4.84	256	64	19	0	0	0	0	0	0	0	0	0	Block=1226 Attack=1260
+FutureWarrior	15	Sub	skills	64	100	20	0	28	1388	0.58	6	2865	1627	678	32	0	0	188	8.669	256	64	0	0	0	0	0	0	0	0	0	0	Reinforced=587 Truth=552 Attack=158 Block=91
+FutureWarrior	15	Boss	basic	64	100	9	0	12	587	1.534	6	0	0	278	31	0	0	300	32.709	384	64	0	0	0	0	0	0	0	0	0	0	Block=278 Attack=309
+FutureWarrior	15	Boss	skills	64	100	6	0	9	434	0.552	6	1068	522	202	30	0	0	300	44.24	384	64	0	0	0	0	0	0	0	0	0	0	Reinforced=202 Truth=231 Attack=1
+FutureWarrior	15	Finale	basic	64	100	16	0	21	1084	1.112	8	0	0	859	146	0	0	413	24.384	512	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=458
+FutureWarrior	15	Finale	skills	64	100	10	0	13	654	0.376	8	1570	882	487	126	0	0	413	40.416	512	64	0	0	0	0	0	0	0	0	0	0	Cleave=155 Reinforced=266 Truth=231 Attack=2
+FutureWarrior	15	SoloLive	basic	64	100	9	0	12	584	1.239	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+FutureWarrior	15	Covenant	basic	64	100	14	0	17	900	0.931	5	0	0	786	93	42	156	131	9.316	192	64	0	0	0	0	0	0	0	0	0	0	Attack=467 Block=433
+FutureWarrior	15	Covenant	skills	64	100	6	0	10	438	0.332	5	1076	535	434	81	108	124	131	19.142	192	64	0	0	0	0	0	0	0	0	0	0	Cleave=155 Reinforced=200 Truth=83
+BibleScholar	1	1	basic	64	100	9	0	11	589	0.443	4	0	0	280	29	0	0	38	4.129	64	64	0	0	0	0	0	0	0	0	0	0	Block=280 Attack=309
+BibleScholar	1	1	skills	64	100	9	0	11	589	0.294	4	560	503	280	29	0	0	38	4.129	64	64	0	0	0	0	0	0	0	0	0	0	Reinforced=280 Attack=309
+BibleScholar	1	2	basic	64	98.438	14	11	17	901	0.506	4	0	0	619	58	0	0	73.828	5.244	126	63	0	0	0	0	0	0	0	0	0	0	Block=436 Attack=465
+BibleScholar	1	2	skills	64	100	14	0	17	905	0.295	4	874	798	620	59	0	0	75	5.304	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=437 Attack=468
+BibleScholar	1	3	basic	64	95.312	14	15	17	899	0.525	5	0	0	694	69	0	0	124.859	8.889	183	61	0	0	0	0	0	0	0	0	0	0	Attack=465 Block=434
+BibleScholar	1	3	skills	64	100	14	0	17	903	0.308	5	870	799	695	69	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Reinforced=435
+BibleScholar	1	4	basic	64	67.188	18	17	21	1109	0.823	5	0	0	958	62	0	0	126.312	7.289	172	43	0	0	0	0	0	0	0	0	0	0	Attack=559 Block=550
+BibleScholar	1	4	skills	64	95.312	18	15	23	1204	0.402	5	1174	1073	1009	72	0	0	179.188	9.525	244	61	0	0	0	0	0	0	0	0	0	0	Attack=616 Reinforced=587 Block=1
+BibleScholar	1	Lt	basic	64	85.938	14	15	16	895	0.983	4	0	0	438	25	0	0	64.453	4.609	110	55	0	0	0	0	0	0	0	0	0	0	Block=438 Attack=457
+BibleScholar	1	Lt	skills	64	100	14	0	18	929	0.649	4	900	820	450	29	0	0	75	5.167	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=450 Attack=479
+BibleScholar	1	Sub	basic	64	0	0	19	22	1207	1.108	5	0	0	621	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=621 Attack=586
+BibleScholar	1	Sub	skills	64	50	35	28	41	2073	0.526	5	2066	1899	1037	14	0	0	94	2.902	128	32	7	0	0	0	0	0	0	0	0	0	Reinforced=1033 Attack=1036 Block=4
+BibleScholar	1	Boss	basic	64	0	0	17	20	1094	1.259	5	0	0	564	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=564 Attack=530
+BibleScholar	1	Boss	skills	64	0	0	25	34	1708	0.794	5	1740	1500	870	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	Reinforced=870 Attack=838
+BibleScholar	1	Finale	basic	64	0	0	24	33	1609	0.693	5	0	0	1084	204	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Attack=955 Block=654
+BibleScholar	1	Finale	skills	64	51.562	55	48	59	3218	0.268	5	2398	2320	1910	425	0	0	212.953	4.235	264	33	55	0	0	0	0	0	0	0	0	0	Attack=2019 Reinforced=1199
+BibleScholar	1	SoloLive	basic	64	100	9	0	12	582	0.427	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+BibleScholar	1	Covenant	basic	64	100	10	0	14	668	0.296	4	0	0	509	121	42	106	131	12.551	192	64	0	0	0	0	0	0	0	0	0	0	Attack=362 Block=306
+BibleScholar	1	Covenant	skills	64	100	10	0	14	668	0.182	4	612	549	509	121	42	106	131	12.551	192	64	0	0	0	0	0	0	0	0	0	0	Attack=362 Reinforced=306
+BibleScholar	3	1	basic	64	100	9	0	12	592	0.524	4	0	0	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Block=283 Attack=309
+BibleScholar	3	1	skills	64	100	9	0	12	581	0.304	4	816	612	272	59	0	0	38	4.186	64	64	0	0	0	0	0	0	0	0	0	0	Reinforced=230 Attack=309 Rebuke=42
+BibleScholar	3	2	basic	64	100	14	0	17	904	0.628	4	0	0	612	60	0	0	75	5.31	128	64	0	0	0	0	0	0	0	0	0	0	Block=436 Attack=468
+BibleScholar	3	2	skills	64	100	14	0	17	910	0.331	4	1323	956	611	94	0	0	75	5.275	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=371 Attack=468 Rebuke=70 Block=1
+BibleScholar	3	3	basic	64	98.438	14	15	17	899	0.712	6	0	0	684	73	0	0	128.953	9.18	189	63	0	0	0	0	0	0	0	0	0	0	Attack=467 Block=432
+BibleScholar	3	3	skills	64	100	14	0	17	902	0.291	5	1302	961	685	116	0	0	131	9.295	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Rebuke=72 Reinforced=362
+BibleScholar	3	4	basic	64	76.562	18	19	22	1169	1.051	6	0	0	990	71	0	0	143.938	7.88	196	49	0	0	0	0	0	0	0	0	0	0	Attack=590 Block=579
+BibleScholar	3	4	skills	64	96.875	18	12	23	1212	0.431	6	1755	1306	1004	129	0	0	182.125	9.617	248	62	0	0	0	0	0	0	0	0	0	0	Attack=619 Reinforced=491 Rebuke=94 Block=8
+BibleScholar	3	Lt	basic	64	96.875	14	17	18	927	0.994	4	0	0	450	29	0	0	72.656	5.016	124	62	0	0	0	0	0	0	0	0	0	0	Block=450 Attack=477
+BibleScholar	3	Lt	skills	64	100	14	0	18	925	0.599	4	1335	994	446	138	0	0	75	5.189	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=265 Attack=479 Rebuke=180 Block=1
+BibleScholar	3	Sub	basic	64	0	0	23	26	1467	1.248	5	0	0	750	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=750 Attack=717
+BibleScholar	3	Sub	skills	64	67.188	36	35	40	2255	0.633	5	3276	2510	1123	216	0	0	126.312	3.585	172	43	5	0	0	0	0	0	0	0	0	0	Reinforced=698 Attack=1132 Rebuke=394 Block=31
+BibleScholar	3	Boss	basic	64	46.875	18	20	22	1238	1.245	5	0	0	619	19	0	0	140.625	7.27	180	30	0	0	0	0	0	0	0	0	0	0	Block=619 Attack=619
+BibleScholar	3	Boss	skills	64	96.875	21	29	28	1366	0.713	5	1965	1514	667	147	0	0	290.625	13.616	372	62	0	0	0	0	0	0	0	0	0	0	Reinforced=414 Attack=699 Rebuke=241 Block=12
+BibleScholar	3	Finale	basic	64	68.75	25	25	28	1592	0.712	5	0	0	1144	198	0	0	283.938	11.415	352	44	0	0	0	0	0	0	0	0	0	0	Attack=953 Block=639
+BibleScholar	3	Finale	skills	64	100	26	0	30	1692	0.313	5	1995	1933	1170	287	0	0	413	15.622	512	64	1	0	0	0	0	0	0	0	0	0	Attack=1027 Reinforced=548 Rebuke=117
+BibleScholar	3	SoloLive	basic	64	100	9	0	12	584	0.547	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+BibleScholar	3	Covenant	basic	64	100	14	0	17	912	0.396	5	0	0	809	89	44	166	131	9.193	192	64	0	0	0	0	0	0	0	0	0	0	Attack=472 Block=440
+BibleScholar	3	Covenant	skills	64	100	14	0	17	909	0.169	5	1311	954	796	111	44	168	131	9.223	192	64	0	0	0	0	0	0	0	0	0	0	Attack=472 Reinforced=408 Rebuke=29
+BibleScholar	5	1	basic	64	100	11	0	15	740	1.356	4	0	0	352	36	0	0	38	3.286	64	64	0	0	0	0	0	0	0	0	0	0	Block=352 Attack=388
+BibleScholar	5	1	skills	64	100	3	0	8	281	0.277	4	1500	495	75	51	0	0	38	8.655	64	64	0	0	0	0	0	0	0	0	0	0	Reinforced=49 Fire=162 Rebuke=19 Attack=44 Block=7
+BibleScholar	5	2	basic	64	54.688	17	17	20	1110	1.791	5	0	0	780	62	0	0	41.016	2.365	70	35	0	0	0	0	0	0	0	0	0	0	Block=552 Attack=558
+BibleScholar	5	2	skills	64	100	3	0	12	306	0.453	4	1401	471	152	95	0	0	75	15.686	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=64 Fire=141 Rebuke=27 Attack=60 Block=14
+BibleScholar	5	3	basic	64	7.812	17	15	18	1003	2.271	6	0	0	839	59	0	0	10.234	0.653	15	5	0	0	0	0	0	0	0	0	0	0	Attack=487 Block=516
+BibleScholar	5	3	skills	64	96.875	3	20	7	264	0.629	5	1246	389	152	81	0	0	126.906	30.765	186	62	0	0	0	0	0	0	0	0	0	0	Fire=125 Reinforced=60 Rebuke=22 Block=14 Attack=43
+BibleScholar	5	4	basic	64	9.375	15	13	16	891	2.511	7	0	0	803	34	0	0	17.625	1.266	24	6	0	0	0	0	0	0	0	0	0	0	Attack=430 Block=461
+BibleScholar	5	4	skills	64	98.438	2	17	4	164	0.89	6	766	234	112	80	0	0	185.062	72.22	252	63	0	0	0	0	0	0	0	0	0	0	Fire=74 Reinforced=38 Rebuke=20 Attack=25 Block=7
+BibleScholar	5	Lt	basic	64	60.938	16	18	19	1090	1.789	5	0	0	540	25	0	0	45.703	2.683	78	39	0	0	0	0	0	0	0	0	0	0	Block=540 Attack=550
+BibleScholar	5	Lt	skills	64	100	5	0	15	464	0.427	4	1949	806	122	76	0	0	75	10.345	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=56 Fire=205 Attack=137 Rebuke=47 Block=19
+BibleScholar	5	Sub	basic	64	0	0	18	20	1134	2.124	6	0	0	582	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=582 Attack=552
+BibleScholar	5	Sub	skills	64	70.312	20	29	31	1413	0.785	5	3306	2046	532	126	0	0	132.188	5.987	180	45	0	0	0	0	0	0	0	0	0	0	Reinforced=279 Fire=252 Attack=629 Rebuke=151 Block=102
+BibleScholar	5	Boss	basic	64	17.188	17	17	19	1076	2.156	6	0	0	547	10	0	0	51.562	3.067	66	11	0	0	0	0	0	0	0	0	0	0	Block=547 Attack=529
+BibleScholar	5	Boss	skills	64	92.188	12	23	22	824	1.162	6	2269	1004	395	94	0	0	276.562	21.481	354	59	0	0	0	0	0	0	0	0	0	0	Reinforced=217 Fire=155 Rebuke=126 Attack=274 Block=52
+BibleScholar	5	Finale	basic	64	4.688	24	15	23	1061	1.977	7	0	0	937	123	0	0	19.359	1.168	24	3	0	0	0	0	0	0	0	0	0	0	Attack=569 Block=492
+BibleScholar	5	Finale	skills	64	98.438	9	20	18	655	0.471	8	2185	956	418	172	0	0	406.547	39.724	504	63	0	0	0	0	0	0	0	0	0	0	Fire=191 Reinforced=194 Attack=224 Rebuke=25 Block=21
+BibleScholar	5	SoloLive	basic	64	100	11	0	15	743	1.528	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+BibleScholar	5	Covenant	basic	64	71.875	16	18	19	1066	1.623	6	0	0	1010	98	100	216	94.156	5.653	138	46	0	0	0	0	0	0	0	0	0	0	Attack=545 Block=521
+BibleScholar	5	Covenant	skills	64	100	2	0	4	188	0.233	4	944	279	169	93	0	24	131	44.596	192	64	0	0	0	0	0	0	0	0	0	0	Fire=94 Reinforced=62 Attack=26 Rebuke=2 Block=4
+BibleScholar	10	1	basic	64	100	11	0	15	740	2.147	4	0	0	352	36	0	0	38	3.286	64	64	0	0	0	0	0	0	0	0	0	0	Block=352 Attack=388
+BibleScholar	10	1	skills	64	100	3	0	6	231	0.284	4	1517	419	55	50	0	0	38	10.528	64	64	0	0	0	0	0	0	0	0	0	0	Reinforced=40 Fire=169 Rebuke=15 Attack=7
+BibleScholar	10	2	basic	64	100	14	0	17	892	2.132	4	0	0	557	64	0	0	75	5.381	128	64	0	0	0	0	0	0	0	0	0	0	Block=424 Attack=468
+BibleScholar	10	2	skills	64	100	2	0	5	183	0.528	4	1152	287	78	77	0	0	75	26.23	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=38 Fire=123 Rebuke=18 Attack=4
+BibleScholar	10	3	basic	64	96.875	14	15	17	901	2.524	6	0	0	663	71	0	0	126.906	9.014	186	62	0	0	0	0	0	0	0	0	0	0	Attack=466 Block=435
+BibleScholar	10	3	skills	64	100	2	0	4	123	0.675	4	754	185	85	59	0	0	131	68.163	192	64	0	0	0	0	0	0	0	0	0	0	Fire=77 Reinforced=34 Rebuke=12
+BibleScholar	10	4	basic	64	21.875	15	15	18	1001	3.423	7	0	0	849	48	0	0	41.125	2.629	56	14	0	0	0	0	0	0	0	0	0	0	Attack=487 Block=514
+BibleScholar	10	4	skills	64	100	2	0	4	118	0.961	6	739	185	70	72	0	0	188	101.966	256	64	0	0	0	0	0	0	0	0	0	0	Fire=77 Reinforced=25 Rebuke=16
+BibleScholar	10	Lt	basic	64	0	0	21	22	1327	2.758	5	0	0	678	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=678 Attack=649
+BibleScholar	10	Lt	skills	64	90.625	14	30	31	1142	0.711	5	4062	1882	330	139	0	0	67.969	3.809	116	58	0	0	0	0	0	0	0	0	0	0	Reinforced=169 Fire=405 Attack=407 Block=56 Rebuke=105
+BibleScholar	10	Sub	basic	64	0	0	18	20	1181	3.132	7	0	0	606	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=606 Attack=575
+BibleScholar	10	Sub	skills	64	73.438	18	28	31	1413	0.942	7	4471	2251	445	170	0	0	138.062	6.253	188	47	0	0	0	0	0	0	0	0	0	0	Reinforced=224 Fire=419 Attack=549 Block=72 Rebuke=149
+BibleScholar	10	Boss	basic	64	100	12	0	15	765	2.771	6	0	0	367	31	0	0	300	25.098	384	64	0	0	0	0	0	0	0	0	0	0	Block=367 Attack=398
+BibleScholar	10	Boss	skills	64	100	4	0	8	320	1.542	6	1703	419	143	70	0	0	300	60	384	64	0	0	0	0	0	0	0	0	0	0	Reinforced=75 Fire=160 Rebuke=66 Attack=17 Block=2
+BibleScholar	10	Finale	basic	64	73.438	17	18	20	1126	2.333	8	0	0	884	149	0	0	303.297	17.239	376	47	0	0	0	0	0	0	0	0	0	0	Attack=650 Block=476
+BibleScholar	10	Finale	skills	64	100	4	0	7	275	0.383	6	1653	417	195	133	0	0	413	96.116	512	64	0	0	0	0	0	0	0	0	0	0	Fire=171 Reinforced=85 Rebuke=10 Attack=9
+BibleScholar	10	SoloLive	basic	64	100	11	0	15	742	2.448	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+BibleScholar	10	Covenant	basic	64	96.875	14	19	18	916	2.225	6	0	0	807	89	44	160	126.906	8.867	186	62	0	0	0	0	0	0	0	0	0	0	Attack=473 Block=443
+BibleScholar	10	Covenant	skills	64	100	2	0	4	123	0.26	4	754	183	131	90	0	0	131	68.163	192	64	0	0	0	0	0	0	0	0	0	0	Fire=77 Reinforced=46
+BibleScholar	15	1	basic	64	100	9	0	12	592	2.074	4	0	0	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Block=283 Attack=309
+BibleScholar	15	1	skills	64	100	3	0	5	206	0.277	4	1393	363	51	49	0	0	38	11.806	64	64	0	0	0	0	0	0	0	0	0	0	Reinforced=37 Fire=155 Rebuke=14
+BibleScholar	15	2	basic	64	100	14	0	17	901	2.051	4	0	0	594	57	0	0	75	5.327	128	64	0	0	0	0	0	0	0	0	0	0	Block=433 Attack=468
+BibleScholar	15	2	skills	64	100	2	0	4	135	0.58	4	845	208	76	73	0	0	75	35.556	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=30 Fire=88 Rebuke=17
+BibleScholar	15	3	basic	64	100	14	0	17	903	2.472	6	0	0	663	71	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=435
+BibleScholar	15	3	skills	64	100	2	0	4	123	0.623	4	754	185	85	61	0	0	131	68.163	192	64	0	0	0	0	0	0	0	0	0	0	Fire=77 Reinforced=34 Rebuke=12
+BibleScholar	15	4	basic	64	87.5	18	19	22	1190	3.209	7	0	0	934	71	0	0	164.5	8.847	224	56	0	0	0	0	0	0	0	0	0	0	Attack=606 Block=584
+BibleScholar	15	4	skills	64	100	2	0	4	118	0.857	6	739	185	70	72	0	0	188	101.966	256	64	0	0	0	0	0	0	0	0	0	0	Fire=77 Reinforced=25 Rebuke=16
+BibleScholar	15	Lt	basic	64	100	12	0	16	838	2.263	4	0	0	404	30	0	0	75	5.728	128	64	0	0	0	0	0	0	0	0	0	0	Block=404 Attack=434
+BibleScholar	15	Lt	skills	64	100	3	0	6	232	0.389	4	1596	425	52	63	0	0	75	20.69	128	64	0	0	0	0	0	0	0	0	0	0	Reinforced=23 Fire=180 Rebuke=29
+BibleScholar	15	Sub	basic	64	0	0	24	26	1554	3.181	7	0	0	795	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=795 Attack=759
+BibleScholar	15	Sub	skills	64	100	7	0	17	543	0.332	6	3499	1052	91	92	0	0	188	22.158	256	64	0	0	0	0	0	0	0	0	0	0	Reinforced=42 Fire=404 Rebuke=47 Attack=48 Block=2
+BibleScholar	15	Boss	basic	64	100	9	0	12	587	2.748	6	0	0	278	31	0	0	300	32.709	384	64	0	0	0	0	0	0	0	0	0	0	Block=278 Attack=309
+BibleScholar	15	Boss	skills	64	100	4	0	6	275	1.329	6	1600	363	120	74	0	0	300	69.818	384	64	0	0	0	0	0	0	0	0	0	0	Reinforced=63 Fire=155 Rebuke=57
+BibleScholar	15	Finale	basic	64	98.438	16	23	21	1078	2.286	8	0	0	857	145	0	0	406.547	24.136	504	63	0	0	0	0	0	0	0	0	0	0	Attack=622 Block=456
+BibleScholar	15	Finale	skills	64	100	3	0	6	237	0.355	5	1486	359	173	129	0	0	413	111.527	512	64	0	0	0	0	0	0	0	0	0	0	Fire=155 Reinforced=73 Rebuke=9
+BibleScholar	15	SoloLive	basic	64	100	9	0	12	584	2.324	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+BibleScholar	15	Covenant	basic	64	100	14	0	17	900	2.077	6	0	0	786	93	42	156	131	9.316	192	64	0	0	0	0	0	0	0	0	0	0	Attack=467 Block=433
+BibleScholar	15	Covenant	skills	64	100	2	0	4	123	0.221	4	754	183	131	90	0	0	131	68.163	192	64	0	0	0	0	0	0	0	0	0	0	Fire=77 Reinforced=46
+Archaeologist	1	1	basic	64	100	9	0	11	589	0.32	4	0	0	280	29	0	0	38	4.129	64	64	0	0	0	0	0	0	0	0	0	0	Block=280 Attack=309
+Archaeologist	1	1	skills	64	100	6	0	10	435	0.142	4	909	729	126	74	0	0	38	5.591	64	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=267 Block=90 Attack=42
+Archaeologist	1	2	basic	64	100	14	0	17	905	0.355	4	0	0	620	59	0	0	75	5.304	128	64	0	0	0	0	0	0	0	0	0	0	Block=437 Attack=468
+Archaeologist	1	2	skills	64	100	4	0	11	385	0.119	4	786	622	225	119	0	0	75	12.468	128	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=37 Trap=225 Block=87 Attack=36
+Archaeologist	1	3	basic	64	100	14	0	17	903	0.329	5	0	0	695	69	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=435
+Archaeologist	1	3	skills	64	100	3	0	10	295	0.135	4	576	419	207	101	0	0	131	28.42	192	64	0	0	0	0	0	0	0	0	0	0	Trap=153 Block=78 Fieldcraft=39 Attack=25
+Archaeologist	1	4	basic	64	96.875	18	13	23	1211	0.507	5	0	0	1014	72	0	0	182.125	9.625	248	62	0	0	0	0	0	0	0	0	0	0	Attack=619 Block=592
+Archaeologist	1	4	skills	64	100	3	0	9	287	0.185	4	561	421	212	139	0	0	188	41.923	256	64	0	0	0	0	0	0	0	0	0	0	Trap=154 Block=76 Fieldcraft=33 Attack=24
+Archaeologist	1	Lt	basic	64	100	14	0	18	929	0.741	4	0	0	450	29	0	0	75	5.167	128	64	0	0	0	0	0	0	0	0	0	0	Block=450 Attack=479
+Archaeologist	1	Lt	skills	64	100	10	0	15	666	0.255	4	1326	1121	187	103	0	0	75	7.207	128	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=406 Block=151 Attack=73
+Archaeologist	1	Sub	basic	64	39.062	34	29	38	2064	0.815	6	0	0	1036	12	0	0	73.438	2.277	100	25	4	0	0	0	0	0	0	0	0	0	Block=1036 Attack=1028
+Archaeologist	1	Sub	skills	64	100	25	0	32	1662	0.174	5	3051	2806	455	204	0	0	188	7.239	256	64	2	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=981 Block=419 Attack=226
+Archaeologist	1	Boss	basic	64	0	0	28	33	1819	1.032	6	0	0	924	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	Block=924 Attack=895
+Archaeologist	1	Boss	skills	64	3.125	59	41	61	2788	0.66	5	192	192	1409	2	0	0	9.375	0.215	12	2	35	0	0	0	0	0	0	0	0	0	Fieldcraft=64 Attack=1379 Block=1345
+Archaeologist	1	Finale	basic	64	25	54	41	55	2896	0.471	5	0	0	1753	369	0	0	103.25	2.282	128	16	44	0	0	0	0	0	0	0	0	0	Attack=1794 Block=1102
+Archaeologist	1	Finale	skills	64	85.938	55	58	62	3565	0.217	5	546	546	1948	526	0	0	354.922	6.372	440	55	64	0	0	0	0	0	0	0	0	0	Trap=143 Block=1255 Attack=2128 Fieldcraft=39
+Archaeologist	1	SoloLive	basic	64	100	9	0	12	582	0.333	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Archaeologist	1	Covenant	basic	64	100	10	0	14	668	0.235	4	0	0	509	121	42	106	131	12.551	192	64	0	0	0	0	0	0	0	0	0	0	Attack=362 Block=306
+Archaeologist	1	Covenant	skills	64	100	3	0	8	262	0.069	5	564	404	194	115	12	80	131	32	192	64	0	0	0	0	0	0	0	0	0	0	Trap=149 Fieldcraft=39 Block=49 Attack=25
+Archaeologist	3	1	basic	64	100	9	0	12	592	0.375	4	0	0	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Block=283 Attack=309
+Archaeologist	3	1	skills	64	100	6	0	9	408	0.1	4	1008	729	99	95	0	0	38	5.961	64	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=300 Block=63 Attack=9
+Archaeologist	3	2	basic	64	100	14	0	17	904	0.429	4	0	0	612	60	0	0	75	5.31	128	64	0	0	0	0	0	0	0	0	0	0	Block=436 Attack=468
+Archaeologist	3	2	skills	64	100	5	0	8	343	0.229	4	804	557	190	105	0	0	75	13.994	128	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=37 Trap=231 Block=70 Attack=5
+Archaeologist	3	3	basic	64	100	14	0	17	900	0.457	5	0	0	684	73	0	0	131	9.316	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=432
+Archaeologist	3	3	skills	64	100	3	0	6	249	0.166	4	579	369	164	106	0	0	131	33.671	192	64	0	0	0	0	0	0	0	0	0	0	Trap=154 Fieldcraft=39 Block=53 Attack=3
+Archaeologist	3	4	basic	64	100	19	0	23	1220	0.637	5	0	0	1012	80	0	0	188	9.862	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=594
+Archaeologist	3	4	skills	64	100	3	0	6	241	0.338	5	564	369	166	147	0	0	188	49.925	256	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Block=51 Fieldcraft=33 Attack=2
+Archaeologist	3	Lt	basic	64	100	14	0	18	929	0.749	4	0	0	450	29	0	0	75	5.167	128	64	0	0	0	0	0	0	0	0	0	0	Block=450 Attack=479
+Archaeologist	3	Lt	skills	64	100	9	0	14	629	0.217	4	1485	1121	150	113	0	0	75	7.631	128	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=459 Block=114 Attack=20
+Archaeologist	3	Sub	basic	64	73.438	36	33	42	2311	0.878	6	0	0	1153	18	0	0	138.062	3.823	188	47	10	0	0	0	0	0	0	0	0	0	Block=1153 Attack=1158
+Archaeologist	3	Sub	skills	64	100	24	0	31	1595	0.147	5	3318	2806	388	224	0	0	188	7.544	256	64	2	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=1070 Block=352 Attack=137
+Archaeologist	3	Boss	basic	64	100	21	0	27	1374	0.848	5	0	0	670	34	0	0	300	13.974	384	64	0	0	0	0	0	0	0	0	0	0	Block=670 Attack=704
+Archaeologist	3	Boss	skills	64	100	21	0	27	1377	0.482	5	192	192	673	31	0	0	300	13.943	384	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=64 Attack=704 Block=609
+Archaeologist	3	Finale	basic	64	100	26	0	31	1693	0.431	5	0	0	1184	222	0	0	413	15.613	512	64	0	0	0	0	0	0	0	0	0	0	Attack=1027 Block=666
+Archaeologist	3	Finale	skills	64	100	21	0	26	1386	0.196	5	579	579	836	248	0	0	413	19.071	512	64	0	0	0	0	0	0	0	0	0	0	Trap=154 Block=483 Attack=710 Fieldcraft=39
+Archaeologist	3	SoloLive	basic	64	100	9	0	12	584	0.43	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Archaeologist	3	Covenant	basic	64	100	14	0	17	912	0.269	5	0	0	809	89	44	166	131	9.193	192	64	0	0	0	0	0	0	0	0	0	0	Attack=472 Block=440
+Archaeologist	3	Covenant	skills	64	100	3	0	5	234	0.133	4	582	364	216	139	66	72	131	35.829	192	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Fieldcraft=39 Block=37 Attack=3
+Archaeologist	5	1	basic	64	100	11	0	15	740	0.876	4	0	0	352	36	0	0	38	3.286	64	64	0	0	0	0	0	0	0	0	0	0	Block=352 Attack=388
+Archaeologist	5	1	skills	64	100	8	0	11	505	0.188	4	1313	914	117	113	0	0	38	4.816	64	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=383 Block=67 Reinforced=14 Attack=5
+Archaeologist	5	2	basic	64	100	19	0	23	1213	1.177	5	0	0	815	75	0	0	75	3.957	128	64	0	0	0	0	0	0	0	0	0	0	Block=587 Attack=626
+Archaeologist	5	2	skills	64	100	6	0	10	435	0.256	4	1119	741	205	142	0	0	75	11.034	128	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=37 Trap=308 Reinforced=21 Block=64 Attack=5
+Archaeologist	5	3	basic	64	93.75	21	19	25	1362	1.494	6	0	0	1017	90	0	0	122.812	5.771	180	60	0	0	0	0	0	0	0	0	0	0	Attack=694 Block=668
+Archaeologist	5	3	skills	64	100	5	0	8	365	0.422	5	889	547	219	134	0	0	131	22.97	192	64	0	0	0	0	0	0	0	0	0	0	Trap=232 Block=75 Fieldcraft=39 Reinforced=19
+Archaeologist	5	4	basic	64	93.75	18	19	23	1213	1.712	7	0	0	980	66	0	0	176.25	9.299	240	60	0	0	0	0	0	0	0	0	0	0	Attack=618 Block=595
+Archaeologist	5	4	skills	64	100	3	0	6	237	0.481	6	600	366	149	140	0	0	188	50.768	256	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Block=39 Fieldcraft=33 Reinforced=9 Attack=1
+Archaeologist	5	Lt	basic	64	100	18	0	23	1168	1.284	5	0	0	565	38	0	0	75	4.11	128	64	0	0	0	0	0	0	0	0	0	0	Block=565 Attack=603
+Archaeologist	5	Lt	skills	64	100	11	0	17	788	0.269	4	1964	1399	185	129	0	0	75	6.091	128	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=560 Block=105 Reinforced=44 Attack=43
+Archaeologist	5	Sub	basic	64	0	0	28	32	1839	1.846	7	0	0	935	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=935 Attack=904
+Archaeologist	5	Sub	skills	64	100	30	0	37	1936	0.327	6	4097	3354	487	236	0	0	188	6.215	256	64	4	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=1243 Block=386 Attack=206 Reinforced=65
+Archaeologist	5	Boss	basic	64	90.625	20	26	27	1354	1.657	6	0	0	662	32	0	0	271.875	12.851	348	58	0	0	0	0	0	0	0	0	0	0	Block=662 Attack=692
+Archaeologist	5	Boss	skills	64	100	21	0	27	1377	0.79	6	192	192	673	31	0	0	300	13.943	384	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=64 Attack=704 Block=609
+Archaeologist	5	Finale	basic	64	81.25	28	27	33	1793	1.219	8	0	0	1298	223	0	0	335.562	11.978	416	52	1	0	0	0	0	0	0	0	0	0	Attack=1058 Block=735
+Archaeologist	5	Finale	skills	64	100	23	0	28	1494	0.356	6	834	834	914	278	0	0	413	17.692	512	64	0	0	0	0	0	0	0	0	0	0	Trap=231 Block=514 Attack=704 Fieldcraft=39 Reinforced=6
+Archaeologist	5	SoloLive	basic	64	100	11	0	15	743	1.08	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Archaeologist	5	Covenant	basic	64	100	17	0	21	1111	1.014	6	0	0	1024	103	100	216	131	7.546	192	64	0	0	0	0	0	0	0	0	0	0	Attack=576 Block=535
+Archaeologist	5	Covenant	skills	64	100	4	0	8	324	0.267	4	839	537	236	158	63	85	131	25.877	192	64	0	0	0	0	0	0	0	0	0	0	Trap=230 Block=45 Fieldcraft=39 Reinforced=8 Attack=2
+Archaeologist	10	1	basic	64	100	11	0	15	740	1.719	4	0	0	352	36	0	0	38	3.286	64	64	0	0	0	0	0	0	0	0	0	0	Block=352 Attack=388
+Archaeologist	10	1	skills	64	100	8	0	11	504	0.229	4	1336	914	116	110	0	0	38	4.825	64	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=388 Block=64 Reinforced=16
+Archaeologist	10	2	basic	64	100	14	0	17	892	1.752	4	0	0	557	64	0	0	75	5.381	128	64	0	0	0	0	0	0	0	0	0	0	Block=424 Attack=468
+Archaeologist	10	2	skills	64	100	5	0	8	345	0.418	4	883	547	166	112	0	0	75	13.913	128	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=37 Trap=232 Block=57 Reinforced=19
+Archaeologist	10	3	basic	64	100	14	0	17	903	1.955	6	0	0	663	71	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=435
+Archaeologist	10	3	skills	64	100	3	0	6	248	0.503	3	642	363	160	92	0	0	131	33.806	192	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Fieldcraft=39 Reinforced=15 Block=39
+Archaeologist	10	4	basic	64	96.875	18	28	23	1216	2.776	7	0	0	943	75	0	0	182.125	9.586	248	62	0	0	0	0	0	0	0	0	0	0	Attack=624 Block=592
+Archaeologist	10	4	skills	64	100	3	0	6	239	0.658	5	616	363	148	124	0	0	188	50.343	256	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Block=38 Fieldcraft=33 Reinforced=13
+Archaeologist	10	Lt	basic	64	0	0	32	36	2098	2.536	5	0	0	1062	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=1062 Attack=1036
+Archaeologist	10	Lt	skills	64	100	27	0	35	1793	0.242	4	4505	3286	374	249	0	0	75	2.677	128	64	2	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=1331 Block=237 Reinforced=101 Attack=88
+Archaeologist	10	Sub	basic	64	0	0	29	31	1841	2.891	7	0	0	938	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=938 Attack=903
+Archaeologist	10	Sub	skills	64	98.438	38	61	47	2491	0.441	6	5794	4467	565	309	0	0	185.062	4.755	252	63	24	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=1762 Block=429 Reinforced=100 Attack=164
+Archaeologist	10	Boss	basic	64	100	12	0	15	765	2.291	6	0	0	367	31	0	0	300	25.098	384	64	0	0	0	0	0	0	0	0	0	0	Block=367 Attack=398
+Archaeologist	10	Boss	skills	64	100	11	0	15	760	0.93	6	192	192	362	36	0	0	300	25.263	384	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=64 Attack=398 Block=298
+Archaeologist	10	Finale	basic	64	100	18	0	23	1209	1.846	8	0	0	924	165	0	0	413	21.863	512	64	0	0	0	0	0	0	0	0	0	0	Attack=710 Block=499
+Archaeologist	10	Finale	skills	64	100	14	0	18	914	0.508	6	594	594	598	176	0	0	413	28.919	512	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Block=315 Attack=402 Fieldcraft=39 Reinforced=3
+Archaeologist	10	SoloLive	basic	64	100	11	0	15	742	2.036	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Archaeologist	10	Covenant	basic	64	100	14	0	18	918	1.787	5	0	0	807	89	44	160	131	9.133	192	64	0	0	0	0	0	0	0	0	0	0	Attack=475 Block=443
+Archaeologist	10	Covenant	skills	64	100	3	0	6	250	0.391	4	663	402	214	145	60	76	131	33.536	192	64	0	0	0	0	0	0	0	0	0	0	Trap=174 Fieldcraft=39 Block=31 Reinforced=6
+Archaeologist	15	1	basic	64	100	9	0	12	592	1.663	4	0	0	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Block=283 Attack=309
+Archaeologist	15	1	skills	64	100	6	0	9	410	0.091	4	1087	729	101	94	0	0	38	5.932	64	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=309 Block=52 Reinforced=13
+Archaeologist	15	2	basic	64	100	14	0	17	901	1.643	4	0	0	594	57	0	0	75	5.327	128	64	0	0	0	0	0	0	0	0	0	0	Block=433 Attack=468
+Archaeologist	15	2	skills	64	100	5	0	8	338	0.177	4	879	547	174	112	0	0	75	14.201	128	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=37 Trap=232 Block=51 Reinforced=18
+Archaeologist	15	3	basic	64	100	14	0	17	903	1.891	6	0	0	663	71	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=435
+Archaeologist	15	3	skills	64	100	3	0	6	248	0.265	3	642	363	160	92	0	0	131	33.806	192	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Fieldcraft=39 Reinforced=15 Block=39
+Archaeologist	15	4	basic	64	100	19	0	23	1220	2.636	7	0	0	945	75	0	0	188	9.862	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=594
+Archaeologist	15	4	skills	64	100	3	0	6	239	0.419	4	616	363	148	124	0	0	188	50.343	256	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Block=38 Fieldcraft=33 Reinforced=13
+Archaeologist	15	Lt	basic	64	100	12	0	16	838	1.841	4	0	0	404	30	0	0	75	5.728	128	64	0	0	0	0	0	0	0	0	0	0	Block=404 Attack=434
+Archaeologist	15	Lt	skills	64	100	8	0	12	563	0.127	4	1562	1023	129	107	0	0	75	8.526	128	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=434 Block=55 Reinforced=38
+Archaeologist	15	Sub	basic	64	53.125	36	37	41	2361	2.785	7	0	0	1179	24	0	0	99.875	2.707	136	34	7	0	0	0	0	0	0	0	0	0	Block=1179 Attack=1182
+Archaeologist	15	Sub	skills	64	100	23	0	29	1555	0.209	5	4165	2928	295	236	0	0	188	7.738	256	64	1	0	0	0	0	0	0	0	0	0	Fieldcraft=36 Trap=1243 Block=177 Reinforced=82 Attack=17
+Archaeologist	15	Boss	basic	64	100	9	0	12	587	2.301	6	0	0	278	31	0	0	300	32.709	384	64	0	0	0	0	0	0	0	0	0	0	Block=278 Attack=309
+Archaeologist	15	Boss	skills	64	100	9	0	12	584	0.877	6	192	192	275	34	0	0	300	32.877	384	64	0	0	0	0	0	0	0	0	0	0	Fieldcraft=64 Attack=309 Block=211
+Archaeologist	15	Finale	basic	64	100	16	0	21	1084	1.859	8	0	0	859	146	0	0	413	24.384	512	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=458
+Archaeologist	15	Finale	skills	64	100	12	0	15	776	0.453	6	594	590	524	161	0	0	413	34.062	512	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Block=266 Attack=313 Fieldcraft=39 Reinforced=3
+Archaeologist	15	SoloLive	basic	64	100	9	0	12	584	1.932	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Archaeologist	15	Covenant	basic	64	100	14	0	17	900	1.638	6	0	0	786	93	42	156	131	9.316	192	64	0	0	0	0	0	0	0	0	0	0	Attack=467 Block=433
+Archaeologist	15	Covenant	skills	64	100	3	0	5	228	0.155	3	606	357	211	140	60	72	131	36.772	192	64	0	0	0	0	0	0	0	0	0	0	Trap=155 Fieldcraft=39 Block=28 Reinforced=6
+Minister	1	1	basic	64	100	9	0	11	589	1.259	4	0	0	280	29	0	0	38	4.129	64	64	0	0	0	0	0	0	0	0	0	0	Block=280 Attack=309
+Minister	1	1	skills	64	100	9	0	11	589	0.175	4	280	278	280	29	0	0	38	4.129	64	64	0	0	0	0	0	0	0	0	0	0	Light=280 Attack=309
+Minister	1	2	basic	64	75	13	13	16	854	1.472	5	116	67	603	52	0	0	56.25	4.215	96	48	0	0	0	0	0	0	0	0	0	0	Block=421 Attack=433
+Minister	1	2	skills	64	100	14	0	17	905	0.224	4	437	434	620	59	0	0	75	5.304	128	64	0	0	0	0	0	0	0	0	0	0	Light=437 Attack=468
+Minister	1	3	basic	64	57.812	13	13	15	824	1.635	6	140	63	666	58	0	0	75.734	5.882	111	37	0	0	0	0	0	0	0	0	0	0	Attack=414 Block=410
+Minister	1	3	skills	64	100	14	0	17	903	0.252	5	435	432	695	69	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Light=435
+Minister	1	4	basic	64	3.125	15	11	15	767	2.015	6	252	56	749	24	0	0	5.875	0.49	8	2	0	0	0	0	0	0	0	0	0	0	Attack=365 Block=402
+Minister	1	4	skills	64	98.438	19	13	23	1215	0.329	5	597	586	1016	73	0	0	185.062	9.748	252	63	0	0	0	0	0	0	0	0	0	0	Attack=622 Light=593
+Minister	1	Lt	basic	64	39.062	12	13	14	823	1.719	4	208	100	418	12	0	0	29.297	2.278	50	25	0	0	0	0	0	0	0	0	0	0	Block=418 Attack=405
+Minister	1	Lt	skills	64	100	14	0	18	929	0.347	4	450	449	450	29	0	0	75	5.167	128	64	0	0	0	0	0	0	0	0	0	0	Light=450 Attack=479
+Minister	1	Sub	basic	64	0	0	15	18	963	1.642	5	256	139	497	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=497 Attack=466
+Minister	1	Sub	skills	64	100	37	0	42	2388	0.24	5	1185	1180	1181	26	0	0	188	5.039	256	64	11	0	0	0	0	0	0	0	0	0	Light=1181 Attack=1207
+Minister	1	Boss	basic	64	0	0	13	16	868	1.8	5	256	142	449	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=449 Attack=419
+Minister	1	Boss	skills	64	68.75	63	55	75	4001	0.318	5	2114	2045	1998	20	0	0	206.25	3.299	264	44	63	0	0	0	0	0	0	0	0	0	Light=1998 Attack=2003
+Minister	1	Finale	basic	64	0	0	18	23	1179	1.213	6	256	187	861	143	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Attack=679 Block=500
+Minister	1	Finale	skills	64	98.438	57	64	66	3772	0.164	5	1403	1399	2180	502	0	0	406.547	6.898	504	63	64	0	0	0	0	0	0	0	0	0	Attack=2385 Light=1387
+Minister	1	SoloLive	basic	64	98.438	9	13	12	581	1.22	6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Minister	1	Covenant	basic	64	100	10	0	14	668	0.989	5	8	6	509	121	42	106	131	12.551	192	64	0	0	0	0	0	0	0	0	0	0	Attack=362 Block=306
+Minister	1	Covenant	skills	64	100	10	0	14	668	0.144	4	306	302	509	121	42	106	131	12.551	192	64	0	0	0	0	0	0	0	0	0	0	Attack=362 Light=306
+Minister	3	1	basic	64	100	9	0	12	592	1.35	4	0	0	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Block=283 Attack=309
+Minister	3	1	skills	64	100	9	0	12	592	0.197	4	283	281	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Light=283 Attack=309
+Minister	3	2	basic	64	82.812	14	16	16	885	1.628	5	100	67	607	54	0	0	62.109	4.492	106	53	0	0	0	0	0	0	0	0	0	0	Block=431 Attack=454
+Minister	3	2	skills	64	100	14	0	17	904	0.267	4	436	433	612	60	0	0	75	5.31	128	64	0	0	0	0	0	0	0	0	0	0	Light=436 Attack=468
+Minister	3	3	basic	64	62.5	13	14	15	846	1.799	6	132	74	667	62	0	0	81.875	6.194	120	40	0	0	0	0	0	0	0	0	0	0	Attack=429 Block=417
+Minister	3	3	skills	64	100	14	0	17	900	0.314	5	432	428	684	73	0	0	131	9.316	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Light=432
+Minister	3	4	basic	64	6.25	15	12	15	797	2.251	7	248	74	757	33	0	0	11.75	0.944	16	4	0	0	0	0	0	0	0	0	0	0	Attack=386 Block=411
+Minister	3	4	skills	64	98.438	19	11	23	1212	0.423	5	595	584	1007	79	0	0	185.062	9.772	252	63	0	0	0	0	0	0	0	0	0	0	Attack=621 Light=591
+Minister	3	Lt	basic	64	84.375	14	16	16	897	1.723	5	124	84	438	27	0	0	63.281	4.515	108	54	0	0	0	0	0	0	0	0	0	0	Block=438 Attack=459
+Minister	3	Lt	skills	64	100	14	0	18	929	0.349	4	450	449	450	29	0	0	75	5.167	128	64	0	0	0	0	0	0	0	0	0	0	Light=450 Attack=479
+Minister	3	Sub	basic	64	0	0	18	19	1108	1.735	5	256	137	569	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=569 Attack=539
+Minister	3	Sub	skills	64	100	19	0	26	1273	0.289	5	2439	1522	618	37	0	0	188	9.452	256	64	0	0	0	0	0	0	0	0	0	0	Light=606 Darkness=611 Attack=44 Block=12
+Minister	3	Boss	basic	64	12.5	16	16	18	1033	1.788	5	248	146	527	7	0	0	37.5	2.323	48	8	0	0	0	0	0	0	0	0	0	0	Block=527 Attack=506
+Minister	3	Boss	skills	64	100	12	0	16	817	0.359	5	1651	996	394	29	0	0	300	23.501	384	64	0	0	0	0	0	0	0	0	0	0	Light=394 Darkness=419 Attack=4
+Minister	3	Finale	basic	64	9.375	22	18	23	1202	1.369	7	252	207	943	144	0	0	38.719	2.062	48	6	0	0	0	0	0	0	0	0	0	0	Attack=681 Block=521
+Minister	3	Finale	skills	64	100	17	0	22	1135	0.28	5	1806	1352	901	172	0	0	413	23.288	512	64	0	0	0	0	0	0	0	0	0	0	Darkness=419 Light=549 Attack=167
+Minister	3	SoloLive	basic	64	100	9	0	12	584	1.346	6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Minister	3	Covenant	basic	64	89.062	14	16	17	894	1.277	5	40	26	802	89	44	166	116.672	8.352	171	57	0	0	0	0	0	0	0	0	0	0	Attack=461 Block=433
+Minister	3	Covenant	skills	64	100	7	0	10	474	0.181	5	557	508	317	108	42	76	131	17.688	192	64	0	0	0	0	0	0	0	0	0	0	Darkness=118 Attack=153 Light=203
+Minister	5	1	basic	64	95.312	11	13	14	735	2.134	4	56	35	351	36	0	0	36.219	3.154	61	61	0	0	0	0	0	0	0	0	0	0	Block=351 Attack=384
+Minister	5	1	skills	64	100	11	0	15	740	0.25	4	352	351	352	36	0	0	38	3.286	64	64	0	0	0	0	0	0	0	0	0	0	Light=352 Attack=388
+Minister	5	2	basic	64	0	0	13	14	811	2.752	5	256	134	643	32	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=422 Attack=389
+Minister	5	2	skills	64	100	19	0	23	1213	0.546	4	587	584	815	75	0	0	75	3.957	128	64	0	0	0	0	0	0	0	0	0	0	Light=587 Attack=626
+Minister	5	3	basic	64	0	0	10	12	673	3.176	6	256	70	590	34	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Attack=323 Block=350
+Minister	5	3	skills	64	92.188	21	18	25	1344	0.916	5	691	666	1007	90	0	0	120.766	5.751	177	59	0	0	0	0	0	0	0	0	0	0	Attack=685 Light=659
+Minister	5	4	basic	64	0	0	9	11	612	3.439	6	256	57	576	17	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Attack=287 Block=325
+Minister	5	4	skills	64	92.188	18	17	22	1196	1.175	6	631	594	967	64	0	0	173.312	9.274	236	59	0	0	0	0	0	0	0	0	0	0	Attack=609 Light=587
+Minister	5	Lt	basic	64	9.375	13	13	15	870	2.448	4	248	128	447	6	0	0	7.031	0.517	12	6	0	0	0	0	0	0	0	0	0	0	Block=447 Attack=423
+Minister	5	Lt	skills	64	100	18	0	23	1168	0.408	4	565	560	565	38	0	0	75	4.11	128	64	0	0	0	0	0	0	0	0	0	0	Light=565 Attack=603
+Minister	5	Sub	basic	64	0	0	13	15	832	2.586	6	256	120	435	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=435 Attack=397
+Minister	5	Sub	skills	64	100	21	0	29	1435	0.587	6	2824	1714	701	33	0	0	188	8.385	256	64	2	0	0	0	0	0	0	0	0	0	Light=697 Darkness=709 Attack=25 Block=4
+Minister	5	Boss	basic	64	0	0	12	15	801	2.66	6	256	122	420	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=420 Attack=381
+Minister	5	Boss	skills	64	100	12	0	16	817	0.681	6	1663	996	394	29	0	0	300	23.501	384	64	0	0	0	0	0	0	0	0	0	0	Light=394 Darkness=423
+Minister	5	Finale	basic	64	0	0	10	13	648	3.17	8	256	92	672	52	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Attack=313 Block=335
+Minister	5	Finale	skills	64	100	20	0	24	1289	0.67	7	1902	1522	983	176	0	0	413	20.506	512	64	0	0	0	0	0	0	0	0	0	0	Darkness=422 Light=632 Attack=235
+Minister	5	SoloLive	basic	64	62.5	10	11	13	701	2.38	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Minister	5	Covenant	basic	64	14.062	14	13	16	856	2.476	6	240	103	900	69	100	210	18.422	1.377	27	9	0	0	0	0	0	0	0	0	0	0	Attack=420 Block=436
+Minister	5	Covenant	skills	64	100	9	0	12	591	0.521	5	741	664	510	95	108	124	131	14.186	192	64	0	0	0	0	0	0	0	0	0	0	Darkness=155 Light=276 Attack=160
+Minister	10	1	basic	64	93.75	11	13	14	733	2.904	4	68	41	351	35	0	0	35.625	3.111	60	60	0	0	0	0	0	0	0	0	0	0	Block=351 Attack=382
+Minister	10	1	skills	64	100	11	0	15	740	0.242	4	352	351	352	36	0	0	38	3.286	64	64	0	0	0	0	0	0	0	0	0	0	Light=352 Attack=388
+Minister	10	2	basic	64	79.688	13	14	16	864	2.888	5	148	132	548	59	0	0	59.766	4.427	102	51	0	0	0	0	0	0	0	0	0	0	Block=415 Attack=449
+Minister	10	2	skills	64	100	14	0	17	892	0.297	4	424	419	557	64	0	0	75	5.381	128	64	0	0	0	0	0	0	0	0	0	0	Light=424 Attack=468
+Minister	10	3	basic	64	64.062	13	13	16	834	3.509	6	228	201	638	60	0	0	83.922	6.44	123	41	0	0	0	0	0	0	0	0	0	0	Attack=420 Block=414
+Minister	10	3	skills	64	100	14	0	17	903	0.686	5	435	430	663	71	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Light=435
+Minister	10	4	basic	64	17.188	17	11	18	851	4.425	7	256	284	733	36	0	0	32.312	2.43	44	11	0	0	0	0	0	0	0	0	0	0	Attack=414 Block=437
+Minister	10	4	skills	64	100	19	0	23	1221	1.219	7	606	596	947	74	0	0	188	9.854	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Light=594 Block=1
+Minister	10	Lt	basic	64	0	0	16	26	1181	3.358	5	256	427	606	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=606 Attack=575
+Minister	10	Lt	skills	64	100	43	0	50	2800	0.309	5	1381	1381	1381	38	0	0	75	1.714	128	64	49	0	0	0	0	0	0	0	0	0	Light=1381 Attack=1419
+Minister	10	Sub	basic	64	0	0	14	24	1051	3.724	7	256	400	543	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=543 Attack=508
+Minister	10	Sub	skills	64	100	29	0	34	1912	0.665	7	3834	2256	940	32	0	0	188	6.293	256	64	2	0	0	0	0	0	0	0	0	0	Light=938 Darkness=964 Attack=8 Block=2
+Minister	10	Boss	basic	64	81.25	11	11	14	736	3.491	7	180	150	360	25	0	0	243.75	21.196	312	52	0	0	0	0	0	0	0	0	0	0	Block=360 Attack=376
+Minister	10	Boss	skills	64	100	9	0	12	587	0.799	6	1205	729	278	31	0	0	300	32.709	384	64	0	0	0	0	0	0	0	0	0	0	Light=278 Darkness=309
+Minister	10	Finale	basic	64	50	17	11	21	986	3.171	10	256	542	809	124	0	0	206.5	13.404	256	32	0	0	0	0	0	0	0	0	0	0	Attack=549 Block=437
+Minister	10	Finale	skills	64	100	14	0	17	906	0.778	8	1365	1084	687	169	0	0	413	29.174	512	64	0	0	0	0	0	0	0	0	0	0	Darkness=309 Light=438 Attack=159
+Minister	10	SoloLive	basic	64	56.25	10	11	13	690	3.292	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Minister	10	Covenant	basic	64	81.25	13	14	16	877	2.993	6	160	138	789	85	44	160	106.438	7.767	156	52	0	0	0	0	0	0	0	0	0	0	Attack=449 Block=428
+Minister	10	Covenant	skills	64	100	9	0	12	582	0.476	5	738	652	507	92	108	124	131	14.405	192	64	0	0	0	0	0	0	0	0	0	0	Darkness=155 Light=273 Attack=154
+Minister	15	1	basic	64	100	9	0	12	592	2.9	4	0	0	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Block=283 Attack=309
+Minister	15	1	skills	64	100	9	0	12	592	0.282	4	283	281	283	26	0	0	38	4.108	64	64	0	0	0	0	0	0	0	0	0	0	Light=283 Attack=309
+Minister	15	2	basic	64	96.875	14	17	17	895	2.935	5	60	44	592	56	0	0	72.656	5.196	124	62	0	0	0	0	0	0	0	0	0	0	Block=431 Attack=464
+Minister	15	2	skills	64	100	14	0	17	901	0.286	4	433	428	594	57	0	0	75	5.327	128	64	0	0	0	0	0	0	0	0	0	0	Light=433 Attack=468
+Minister	15	3	basic	64	84.375	13	14	16	881	3.651	6	152	143	659	65	0	0	110.531	8.03	162	54	0	0	0	0	0	0	0	0	0	0	Attack=450 Block=431
+Minister	15	3	skills	64	100	14	0	17	903	0.318	5	435	430	663	71	0	0	131	9.285	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Light=435
+Minister	15	4	basic	64	73.438	18	13	21	1105	4.313	7	256	487	889	66	0	0	138.062	7.996	188	47	0	0	0	0	0	0	0	0	0	0	Attack=559 Block=546
+Minister	15	4	skills	64	100	19	0	23	1220	0.58	6	594	584	945	75	0	0	188	9.862	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Light=594
+Minister	15	Lt	basic	64	98.438	12	17	16	836	3.071	5	32	34	403	31	0	0	73.828	5.652	126	63	0	0	0	0	0	0	0	0	0	0	Block=403 Attack=433
+Minister	15	Lt	skills	64	100	12	0	16	838	0.279	4	404	404	404	30	0	0	75	5.728	128	64	0	0	0	0	0	0	0	0	0	0	Light=404 Attack=434
+Minister	15	Sub	basic	64	0	0	27	30	1547	3.874	7	256	712	788	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=788 Attack=759
+Minister	15	Sub	skills	64	100	24	0	28	1534	0.44	6	3098	1820	752	30	0	0	188	7.844	256	64	0	0	0	0	0	0	0	0	0	0	Light=752 Darkness=782
+Minister	15	Boss	basic	64	100	9	0	12	587	3.54	7	8	6	278	31	0	0	300	32.709	384	64	0	0	0	0	0	0	0	0	0	0	Block=278 Attack=309
+Minister	15	Boss	skills	64	100	6	0	9	434	0.565	6	898	547	202	30	0	0	300	44.24	384	64	0	0	0	0	0	0	0	0	0	0	Light=202 Darkness=232
+Minister	15	Finale	basic	64	90.625	16	14	19	1054	3.007	9	200	311	839	145	0	0	374.281	22.727	464	58	0	0	0	0	0	0	0	0	0	0	Attack=605 Block=449
+Minister	15	Finale	skills	64	100	11	0	14	741	0.536	8	1049	887	558	126	0	0	413	35.671	512	64	0	0	0	0	0	0	0	0	0	0	Darkness=232 Light=353 Attack=156
+Minister	15	SoloLive	basic	64	100	9	0	12	584	3.123	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+Minister	15	Covenant	basic	64	98.438	14	15	17	900	2.989	6	68	58	787	92	42	156	128.953	9.17	189	63	0	0	0	0	0	0	0	0	0	0	Attack=466 Block=434
+Minister	15	Covenant	skills	64	100	7	0	10	475	0.236	5	558	508	318	108	42	76	131	17.651	192	64	0	0	0	0	0	0	0	0	0	0	Darkness=118 Attack=153 Light=204
+ProdigalSon	1	1	basic	64	100	9	0	12	586	0.44	4	0	0	277	32	0	0	38	4.15	64	64	0	0	0	0	0	0	0	0	0	0	Block=277 Attack=309
+ProdigalSon	1	1	skills	64	100	9	0	12	583	0.269	4	188	188	274	35	0	0	38	4.172	64	64	0	0	0	0	0	0	0	0	0	0	Bearer=188 Attack=309 Block=86
+ProdigalSon	1	1	sword	64	100	8	0	12	547	0.419	4	29	29	258	31	0	0	38	4.446	64	64	0	0	29	0	84	0	0	0	15	29	Block=258 Attack=289
+ProdigalSon	1	1	shield	64	100	9	0	12	590	0.362	4	29	29	281	28	0	0	38	4.122	64	64	0	0	0	29	0	0	60	0	27	29	Block=281 Attack=309
+ProdigalSon	1	1	both	64	100	8	0	12	547	0.419	4	39	39	258	31	0	0	38	4.446	64	64	0	0	29	10	84	0	5	0	16	39	Block=258 Attack=289
+ProdigalSon	1	1	combo	64	100	8	0	12	559	0.256	4	185	185	262	35	0	0	38	4.351	64	64	0	0	28	5	58	0	2	0	13	33	Bearer=152 Attack=297 Block=110
+ProdigalSon	1	2	basic	64	100	14	0	17	907	0.511	4	0	0	630	50	0	0	75	5.292	128	64	0	0	0	0	0	0	0	0	0	0	Block=439 Attack=468
+ProdigalSon	1	2	skills	64	100	14	0	17	896	0.256	4	292	292	617	61	0	0	75	5.357	128	64	0	0	0	0	0	0	0	0	0	0	Bearer=292 Attack=468 Block=136
+ProdigalSon	1	2	sword	64	100	12	0	16	759	0.428	4	44	44	533	49	0	0	75	6.324	128	64	0	0	43	0	118	0	0	0	59	44	Block=364 Attack=395
+ProdigalSon	1	2	shield	64	100	14	0	17	907	0.331	3	44	44	627	52	0	0	75	5.292	128	64	0	0	0	42	0	0	108	0	107	44	Block=439 Attack=468
+ProdigalSon	1	2	both	64	100	12	0	16	759	0.428	4	50	50	533	49	0	0	75	6.324	128	64	0	0	43	6	118	0	4	0	60	50	Block=364 Attack=395
+ProdigalSon	1	2	combo	64	100	13	0	16	801	0.273	4	253	253	561	52	0	0	75	5.993	128	64	0	0	37	5	82	0	5	0	43	42	Bearer=211 Attack=417 Block=173
+ProdigalSon	1	3	basic	64	100	14	0	17	904	0.624	6	0	0	691	68	0	0	131	9.274	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=436
+ProdigalSon	1	3	skills	64	100	14	0	17	906	0.412	5	292	292	686	76	0	0	131	9.254	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Bearer=292 Block=146
+ProdigalSon	1	3	sword	64	100	14	0	17	899	0.481	5	36	36	682	77	0	0	131	9.326	192	64	0	0	35	0	116	0	0	0	86	36	Attack=468 Block=431
+ProdigalSon	1	3	shield	64	100	14	0	17	899	0.419	5	36	36	683	76	0	0	131	9.326	192	64	0	0	0	35	0	0	88	0	87	36	Attack=468 Block=431
+ProdigalSon	1	3	both	64	100	14	0	17	899	0.472	5	47	47	682	77	0	0	131	9.326	192	64	0	0	35	11	116	0	9	0	90	47	Attack=468 Block=431
+ProdigalSon	1	3	combo	64	100	14	0	17	904	0.361	5	283	283	683	79	0	0	131	9.274	192	64	0	0	24	7	48	0	4	0	53	32	Attack=468 Bearer=251 Block=185
+ProdigalSon	1	4	basic	64	95.312	18	20	24	1213	0.795	5	0	0	997	94	0	0	179.188	9.454	244	61	0	0	0	0	0	0	0	0	0	0	Attack=621 Block=592
+ProdigalSon	1	4	skills	64	98.438	19	13	24	1211	0.496	6	385	384	996	92	0	0	185.062	9.78	252	63	0	0	0	0	0	0	0	0	0	0	Attack=622 Bearer=385 Block=204
+ProdigalSon	1	4	sword	64	100	15	0	18	928	0.572	5	55	55	773	96	0	0	188	12.966	256	64	0	0	54	0	226	0	0	0	89	55	Attack=481 Block=447
+ProdigalSon	1	4	shield	64	100	19	0	23	1221	0.438	5	55	55	1001	93	0	0	188	9.854	256	64	0	0	0	51	0	0	164	0	207	55	Attack=626 Block=595
+ProdigalSon	1	4	both	64	100	15	0	18	928	0.565	5	68	68	773	96	0	0	188	12.966	256	64	0	0	54	13	226	0	8	0	92	68	Attack=481 Block=447
+ProdigalSon	1	4	combo	64	98.438	17	13	21	1085	0.479	6	342	341	895	99	0	0	185.062	10.916	252	63	0	0	32	5	100	0	2	0	51	38	Attack=559 Bearer=304 Block=222
+ProdigalSon	1	Lt	basic	64	100	14	0	18	928	1.027	4	0	0	449	30	0	0	75	5.172	128	64	0	0	0	0	0	0	0	0	0	0	Block=449 Attack=479
+ProdigalSon	1	Lt	skills	64	100	14	0	17	928	0.545	4	302	302	449	30	0	0	75	5.172	128	64	0	0	0	0	0	0	0	0	0	0	Bearer=302 Attack=479 Block=147
+ProdigalSon	1	Lt	sword	64	100	11	0	16	777	0.896	4	52	52	373	31	0	0	75	6.178	128	64	0	0	52	0	216	0	0	0	58	52	Block=373 Attack=404
+ProdigalSon	1	Lt	shield	64	100	14	0	17	923	0.71	4	52	52	444	35	0	0	75	5.2	128	64	0	0	0	52	0	0	136	0	93	52	Block=444 Attack=479
+ProdigalSon	1	Lt	both	64	100	11	0	16	777	0.889	4	65	65	373	31	0	0	75	6.178	128	64	0	0	52	13	216	0	8	0	59	65	Block=373 Attack=404
+ProdigalSon	1	Lt	combo	64	100	12	0	17	818	0.512	4	260	260	394	30	0	0	75	5.868	128	64	0	0	40	10	147	0	7	0	46	50	Bearer=210 Attack=424 Block=184
+ProdigalSon	1	Sub	basic	64	3.125	32	26	30	1654	1.282	6	0	0	844	1	0	0	5.875	0.227	8	2	0	0	0	0	0	0	0	0	0	0	Block=844 Attack=810
+ProdigalSon	1	Sub	skills	64	87.5	36	33	41	2342	0.545	6	753	745	1162	26	0	0	164.5	4.495	224	56	10	0	0	0	0	0	0	0	0	0	Bearer=753 Attack=1180 Block=409
+ProdigalSon	1	Sub	sword	64	79.688	26	26	31	1685	0.778	5	63	62	834	26	0	0	149.812	5.69	204	51	0	0	54	0	437	0	0	0	241	63	Block=834 Attack=851
+ProdigalSon	1	Sub	shield	64	89.062	36	38	42	2337	0.479	5	63	63	1157	28	0	0	167.438	4.585	228	57	10	0	0	27	0	0	439	0	348	63	Block=1157 Attack=1180
+ProdigalSon	1	Sub	both	64	89.062	27	25	33	1714	0.614	5	117	116	847	25	0	0	167.438	6.252	228	57	1	0	56	54	438	0	135	0	295	117	Block=847 Attack=867
+ProdigalSon	1	Sub	combo	64	100	28	0	37	1864	0.343	4	450	450	914	36	0	0	188	6.455	256	64	2	0	55	43	367	0	105	0	258	103	Bearer=347 Attack=950 Block=567
+ProdigalSon	1	Boss	basic	64	0	0	22	26	1463	1.462	5	0	0	749	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=749 Attack=714
+ProdigalSon	1	Boss	skills	64	1.562	60	41	51	2656	0.797	6	889	826	1349	0	0	0	4.688	0.113	6	1	35	0	0	0	0	0	0	0	0	0	Bearer=889 Attack=1307 Block=460
+ProdigalSon	1	Boss	sword	64	0	0	33	40	2064	1.038	6	61	60	1046	0	0	0	0	0	0	0	5	0	32	0	0	0	0	0	288	61	Block=1046 Attack=1018
+ProdigalSon	1	Boss	shield	64	0	0	42	54	2707	0.781	5	61	60	1372	0	0	0	0	0	0	0	41	0	0	10	0	0	453	0	356	61	Block=1372 Attack=1335
+ProdigalSon	1	Boss	both	64	23.438	66	47	69	3190	0.624	5	117	115	1604	8	0	0	70.312	1.411	90	15	47	0	27	20	0	0	335	0	673	117	Block=1604 Attack=1586
+ProdigalSon	1	Boss	combo	64	46.875	62	54	70	3783	0.44	5	584	574	1892	16	0	0	140.625	2.379	180	30	61	0	23	21	0	0	323	0	693	117	Bearer=467 Attack=1891 Block=1425
+ProdigalSon	1	Finale	basic	64	1.562	49	35	46	2283	0.748	5	0	0	1437	273	0	0	6.453	0.181	8	1	12	0	0	0	0	0	0	0	0	0	Attack=1387 Block=896
+ProdigalSon	1	Finale	skills	64	81.25	57	54	66	3655	0.264	6	1140	1128	2123	477	0	0	335.562	5.876	416	52	63	0	0	0	0	0	0	0	0	0	Attack=2296 Bearer=1140 Block=219
+ProdigalSon	1	Finale	sword	64	39.062	53	44	58	3114	0.479	5	64	64	1850	402	0	0	161.328	3.316	200	25	49	0	35	0	22	0	0	0	360	64	Attack=1932 Block=1182
+ProdigalSon	1	Finale	shield	64	78.125	57	53	64	3654	0.278	5	64	64	2113	483	0	0	322.656	5.651	400	50	64	0	0	20	0	0	482	0	429	64	Attack=2291 Block=1363
+ProdigalSon	1	Finale	both	64	90.625	58	50	66	3688	0.233	4	126	126	2134	482	0	0	374.281	6.495	464	58	62	0	40	53	22	0	286	0	639	126	Attack=2316 Block=1372
+ProdigalSon	1	Finale	combo	64	95.312	58	47	69	3751	0.168	5	577	574	2189	460	0	0	393.641	6.716	488	61	63	0	43	46	0	0	232	0	548	116	Attack=2352 Bearer=461 Block=938
+ProdigalSon	1	SoloLive	basic	64	100	9	0	12	589	0.492	6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+ProdigalSon	1	Covenant	basic	64	100	10	0	15	696	0.293	4	0	0	537	116	34	116	131	12.046	192	64	0	0	0	0	0	0	0	0	0	0	Attack=368 Block=328
+ProdigalSon	1	Covenant	skills	64	100	10	0	15	694	0.207	4	205	205	532	120	34	118	131	12.081	192	64	0	0	0	0	0	0	0	0	0	0	Attack=367 Block=122 Bearer=205
+ProdigalSon	1	Covenant	sword	64	100	10	0	15	683	0.279	4	23	23	531	112	34	116	131	12.275	192	64	0	0	23	0	20	0	0	0	22	23	Attack=359 Block=324
+ProdigalSon	1	Covenant	shield	64	100	10	0	15	698	0.24	4	23	23	540	113	34	118	131	12.011	192	64	0	0	0	23	0	0	41	0	27	23	Attack=367 Block=331
+ProdigalSon	1	Covenant	both	64	100	10	0	15	683	0.276	4	26	26	531	112	34	116	131	12.275	192	64	0	0	23	3	20	0	3	0	22	26	Attack=359 Block=324
+ProdigalSon	1	Covenant	combo	64	100	10	0	14	683	0.206	4	204	204	527	117	34	118	131	12.275	192	64	0	0	16	0	12	0	0	0	16	16	Attack=360 Block=135 Bearer=188
+ProdigalSon	3	1	basic	64	100	9	0	12	588	0.537	4	0	0	279	30	0	0	38	4.136	64	64	0	0	0	0	0	0	0	0	0	0	Block=279 Attack=309
+ProdigalSon	3	1	skills	64	100	6	0	10	445	0.243	4	592	526	206	33	0	0	38	5.465	64	64	0	0	0	0	0	0	0	0	0	0	Bearer=198 Flurry=197 Attack=42 Block=8
+ProdigalSon	3	1	sword	64	100	8	0	11	541	0.534	4	35	35	258	25	0	0	38	4.495	64	64	0	0	35	0	100	0	0	0	21	35	Block=258 Attack=283
+ProdigalSon	3	1	shield	64	100	9	0	12	592	0.424	4	35	35	283	26	0	0	38	4.108	64	64	0	0	0	35	0	0	70	0	34	35	Block=283 Attack=309
+ProdigalSon	3	1	both	64	100	8	0	11	541	0.534	4	46	46	258	25	0	0	38	4.495	64	64	0	0	35	11	100	0	5	0	21	46	Block=258 Attack=283
+ProdigalSon	3	1	combo	64	100	6	0	10	442	0.247	4	606	528	203	36	0	0	38	5.502	64	64	0	0	23	3	30	0	1	6	9	26	Bearer=182 Flurry=187 Block=21 Team=6 Attack=46
+ProdigalSon	3	2	basic	64	100	14	0	17	911	0.59	4	0	0	626	49	0	0	75	5.269	128	64	0	0	0	0	0	0	0	0	0	0	Block=443 Attack=468
+ProdigalSon	3	2	skills	64	100	6	0	12	506	0.373	4	668	600	415	57	0	0	75	9.486	128	64	0	0	0	0	0	0	0	0	0	0	Bearer=226 Flurry=221 Attack=47 Block=12
+ProdigalSon	3	2	sword	64	100	12	0	15	749	0.544	4	46	46	516	58	0	0	75	6.409	128	64	0	0	46	0	124	0	0	0	48	46	Block=359 Attack=390
+ProdigalSon	3	2	shield	64	100	14	0	18	906	0.391	4	46	46	620	55	0	0	75	5.298	128	64	0	0	0	46	0	0	113	0	106	46	Block=438 Attack=468
+ProdigalSon	3	2	both	64	100	12	0	15	749	0.541	4	58	58	516	58	0	0	75	6.409	128	64	0	0	46	12	124	0	8	0	49	58	Block=359 Attack=390
+ProdigalSon	3	2	combo	64	100	6	0	12	501	0.345	4	682	597	402	58	0	0	75	9.581	128	64	0	0	23	0	32	0	0	8	13	23	Bearer=215 Flurry=206 Team=8 Attack=53 Block=19
+ProdigalSon	3	3	basic	64	100	14	0	17	904	0.78	5	0	0	685	67	0	0	131	9.274	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=436
+ProdigalSon	3	3	skills	64	100	9	0	13	596	0.427	5	778	705	404	73	0	0	131	14.067	192	64	0	0	0	0	0	0	0	0	0	0	Flurry=253 Bearer=272 Attack=61 Block=10
+ProdigalSon	3	3	sword	64	100	14	0	17	896	0.63	5	43	43	670	81	0	0	131	9.357	192	64	0	0	42	0	134	0	0	0	97	43	Attack=468 Block=428
+ProdigalSon	3	3	shield	64	100	14	0	17	900	0.547	5	43	43	673	78	0	0	131	9.316	192	64	0	0	0	43	0	0	116	0	95	43	Attack=468 Block=432
+ProdigalSon	3	3	both	64	100	14	0	17	896	0.613	5	60	60	670	81	0	0	131	9.357	192	64	0	0	42	17	134	0	18	0	103	60	Attack=468 Block=428
+ProdigalSon	3	3	combo	64	100	9	0	13	583	0.413	5	785	700	397	80	0	0	131	14.381	192	64	0	0	17	2	22	0	0	10	16	19	Flurry=237 Bearer=252 Attack=63 Block=21 Team=10
+ProdigalSon	3	4	basic	64	98.438	19	21	23	1220	1.054	7	0	0	996	94	0	0	185.062	9.708	252	63	0	0	0	0	0	0	0	0	0	0	Attack=624 Block=596
+ProdigalSon	3	4	skills	64	100	11	0	16	687	0.559	5	889	809	583	87	0	0	188	17.514	256	64	0	0	0	0	0	0	0	0	0	0	Flurry=285 Bearer=319 Attack=71 Block=12
+ProdigalSon	3	4	sword	64	100	13	0	18	875	0.774	5	57	57	726	88	0	0	188	13.751	256	64	0	0	57	0	272	0	0	0	104	57	Attack=452 Block=423
+ProdigalSon	3	4	shield	64	100	19	0	24	1222	0.562	5	57	57	1001	90	0	0	188	9.846	256	64	0	0	0	57	0	0	200	0	230	57	Attack=626 Block=596
+ProdigalSon	3	4	both	64	100	13	0	18	875	0.763	5	81	81	726	88	0	0	188	13.751	256	64	0	0	57	24	272	0	18	0	110	81	Attack=452 Block=423
+ProdigalSon	3	4	combo	64	100	11	0	15	672	0.546	5	886	797	563	91	0	0	188	17.905	256	64	0	0	27	0	28	0	0	6	26	27	Flurry=272 Bearer=291 Attack=72 Team=6 Block=31
+ProdigalSon	3	Lt	basic	64	100	14	0	18	928	1.044	4	0	0	449	30	0	0	75	5.172	128	64	0	0	0	0	0	0	0	0	0	0	Block=449 Attack=479
+ProdigalSon	3	Lt	skills	64	100	10	0	15	670	0.439	4	865	793	317	36	0	0	75	7.164	128	64	0	0	0	0	0	0	0	0	0	0	Bearer=305 Flurry=280 Attack=73 Block=12
+ProdigalSon	3	Lt	sword	64	100	11	0	16	765	0.89	4	53	53	366	33	0	0	75	6.275	128	64	0	0	53	0	230	0	0	0	64	53	Block=366 Attack=399
+ProdigalSon	3	Lt	shield	64	100	14	0	18	923	0.691	4	53	53	444	35	0	0	75	5.2	128	64	0	0	0	53	0	0	139	0	104	53	Block=444 Attack=479
+ProdigalSon	3	Lt	both	64	100	11	0	16	765	0.88	4	72	72	366	33	0	0	75	6.275	128	64	0	0	53	19	230	0	11	0	66	72	Block=366 Attack=399
+ProdigalSon	3	Lt	combo	64	100	9	0	14	630	0.397	4	835	752	295	40	0	0	75	7.619	128	64	0	0	37	6	91	0	3	9	26	43	Bearer=252 Flurry=252 Attack=74 Block=43 Team=9
+ProdigalSon	3	Sub	basic	64	32.812	34	31	36	2073	1.36	6	0	0	1044	11	0	0	61.688	1.904	84	21	2	0	0	0	0	0	0	0	0	0	Block=1044 Attack=1029
+ProdigalSon	3	Sub	skills	64	100	27	0	33	1718	0.346	4	2086	1992	845	28	0	0	188	7.003	256	64	2	0	0	0	0	0	0	0	0	0	Bearer=786 Flurry=650 Attack=223 Block=59
+ProdigalSon	3	Sub	sword	64	96.875	27	25	32	1708	0.729	5	64	64	839	32	0	0	182.125	6.824	248	62	1	0	60	0	485	0	0	0	289	64	Block=839 Attack=869
+ProdigalSon	3	Sub	shield	64	98.438	37	32	42	2387	0.405	4	64	64	1181	25	0	0	185.062	4.962	252	63	11	0	0	48	0	0	519	0	423	64	Block=1181 Attack=1206
+ProdigalSon	3	Sub	both	64	98.438	27	25	32	1708	0.594	5	123	123	838	33	0	0	185.062	6.934	252	63	1	0	62	59	487	0	118	0	329	123	Block=838 Attack=870
+ProdigalSon	3	Sub	combo	64	100	21	0	29	1415	0.265	4	1764	1657	691	33	0	0	188	8.503	256	64	0	0	56	32	302	0	47	64	166	88	Bearer=448 Flurry=486 Attack=174 Block=243 Team=64
+ProdigalSon	3	Boss	basic	64	93.75	21	27	27	1357	1.254	5	0	0	663	34	0	0	281.25	13.265	360	60	0	0	0	0	0	0	0	0	0	0	Block=663 Attack=694
+ProdigalSon	3	Boss	skills	64	100	17	0	23	1140	0.509	5	1398	1314	554	32	0	0	300	16.842	384	64	0	0	0	0	0	0	0	0	0	0	Bearer=518 Flurry=440 Attack=146 Block=36
+ProdigalSon	3	Boss	sword	64	100	17	0	23	1155	0.842	5	61	61	560	35	0	0	300	16.623	384	64	0	0	61	0	245	0	0	0	151	61	Block=560 Attack=595
+ProdigalSon	3	Boss	shield	64	100	21	0	27	1374	0.631	5	61	61	670	34	0	0	300	13.974	384	64	0	0	0	61	0	0	250	0	206	61	Block=670 Attack=704
+ProdigalSon	3	Boss	both	64	100	17	0	23	1155	0.793	5	101	101	560	35	0	0	300	16.623	384	64	0	0	61	40	245	0	49	0	163	101	Block=560 Attack=595
+ProdigalSon	3	Boss	combo	64	100	15	0	23	1032	0.397	5	1296	1195	501	30	0	0	300	18.605	384	64	0	0	47	20	139	0	22	32	89	67	Bearer=365 Flurry=368 Attack=131 Block=136 Team=32
+ProdigalSon	3	Finale	basic	64	98.438	26	34	31	1704	0.699	6	0	0	1194	210	0	0	406.547	15.269	504	63	1	0	0	0	0	0	0	0	0	0	Attack=1025 Block=679
+ProdigalSon	3	Finale	skills	64	100	17	0	24	1156	0.256	5	1550	1514	853	211	0	0	413	22.865	512	64	0	0	0	0	0	0	0	0	0	0	Flurry=546 Bearer=458 Attack=130 Block=22
+ProdigalSon	3	Finale	sword	64	100	22	0	27	1451	0.453	5	64	64	1043	203	0	0	413	18.216	512	64	0	0	62	0	391	0	0	0	198	64	Attack=868 Block=583
+ProdigalSon	3	Finale	shield	64	100	26	0	31	1704	0.32	5	64	64	1180	226	0	0	413	15.512	512	64	1	0	0	63	0	0	233	0	234	64	Attack=1027 Block=677
+ProdigalSon	3	Finale	both	64	100	22	0	27	1447	0.428	5	108	108	1042	201	0	0	413	18.267	512	64	0	0	64	44	393	0	38	0	209	108	Attack=865 Block=582
+ProdigalSon	3	Finale	combo	64	100	16	0	23	1095	0.207	5	1543	1453	805	219	0	0	413	24.139	512	64	0	0	51	21	213	0	19	69	95	72	Flurry=429 Bearer=337 Block=117 Attack=143 Team=69
+ProdigalSon	3	SoloLive	basic	64	100	9	0	12	585	0.612	6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+ProdigalSon	3	Covenant	basic	64	100	14	0	17	914	0.353	4	0	0	796	105	34	156	131	9.173	192	64	0	0	0	0	0	0	0	0	0	0	Attack=473 Block=441
+ProdigalSon	3	Covenant	skills	64	100	6	0	12	510	0.172	3	668	590	493	68	91	110	131	16.439	192	64	0	0	0	0	0	0	0	0	0	0	Flurry=218 Bearer=232 Attack=50 Block=10
+ProdigalSon	3	Covenant	sword	64	100	12	0	16	790	0.266	4	41	41	705	102	36	148	131	10.613	192	64	0	0	41	0	72	0	0	0	43	41	Attack=414 Block=376
+ProdigalSon	3	Covenant	shield	64	100	14	0	18	912	0.202	4	41	41	798	109	38	160	131	9.193	192	64	0	0	0	41	0	0	105	0	73	41	Attack=475 Block=437
+ProdigalSon	3	Covenant	both	64	100	12	0	16	790	0.263	4	51	51	705	102	36	148	131	10.613	192	64	0	0	41	10	72	0	7	0	43	51	Attack=414 Block=376
+ProdigalSon	3	Covenant	combo	64	100	6	0	12	507	0.154	3	672	589	497	66	91	110	131	16.536	192	64	0	0	18	1	13	0	1	6	21	19	Flurry=207 Bearer=215 Team=6 Attack=53 Block=26
+ProdigalSon	5	1	basic	64	100	11	0	15	745	1.381	4	0	0	357	31	0	0	38	3.264	64	64	0	0	0	0	0	0	0	0	0	0	Block=357 Attack=388
+ProdigalSon	5	1	skills	64	100	9	0	12	586	0.333	4	843	691	277	32	0	0	38	4.15	64	64	0	0	0	0	0	0	0	0	0	0	Bearer=273 Flurry=285 Attack=24 Block=4
+ProdigalSon	5	1	sword	64	100	9	0	12	605	1.059	4	63	63	283	39	0	0	38	4.02	64	64	0	0	63	0	264	0	0	0	59	63	Block=283 Attack=322
+ProdigalSon	5	1	shield	64	100	11	0	15	736	0.508	4	63	63	348	40	0	0	38	3.304	64	64	0	0	0	63	0	0	272	0	100	63	Block=348 Attack=388
+ProdigalSon	5	1	both	64	100	9	0	12	605	0.91	4	103	103	283	39	0	0	38	4.02	64	64	0	0	63	40	264	0	60	0	65	103	Block=283 Attack=322
+ProdigalSon	5	1	combo	64	100	8	0	12	532	0.353	4	824	632	249	34	0	0	38	4.571	64	64	0	0	36	2	78	0	0	32	10	38	Bearer=228 Flurry=215 Attack=36 Team=32 Block=21
+ProdigalSon	5	2	basic	64	98.438	19	29	23	1211	1.79	5	0	0	825	68	0	0	73.828	3.902	126	63	0	0	0	0	0	0	0	0	0	0	Block=587 Attack=624
+ProdigalSon	5	2	skills	64	100	9	0	14	618	0.808	4	883	745	526	70	0	0	75	7.767	128	64	0	0	0	0	0	0	0	0	0	0	Bearer=285 Flurry=299 Attack=29 Block=5
+ProdigalSon	5	2	sword	64	100	14	0	18	961	1.153	5	64	64	658	56	0	0	75	4.995	128	64	0	0	64	0	333	0	0	0	148	64	Block=464 Attack=497
+ProdigalSon	5	2	shield	64	100	18	0	23	1223	0.529	4	64	64	829	63	0	0	75	3.925	128	64	0	0	0	64	0	0	489	0	240	64	Block=597 Attack=626
+ProdigalSon	5	2	both	64	100	14	0	18	961	0.93	4	109	109	658	56	0	0	75	4.995	128	64	0	0	64	45	333	0	106	0	172	109	Block=464 Attack=497
+ProdigalSon	5	2	combo	64	100	9	0	14	625	0.725	4	945	762	501	75	0	0	75	7.68	128	64	0	0	32	5	76	0	6	32	40	37	Bearer=254 Flurry=263 Attack=39 Team=32 Block=37
+ProdigalSon	5	3	basic	64	78.125	20	23	24	1317	2.251	6	0	0	999	94	0	0	102.344	4.973	150	50	0	0	0	0	0	0	0	0	0	0	Attack=669 Block=648
+ProdigalSon	5	3	skills	64	100	11	0	16	754	0.791	5	1065	910	527	78	0	0	131	11.119	192	64	0	0	0	0	0	0	0	0	0	0	Flurry=358 Bearer=349 Attack=43 Block=4
+ProdigalSon	5	3	sword	64	100	15	0	20	1000	1.414	5	64	64	749	71	0	0	131	8.384	192	64	0	0	63	0	273	0	0	0	175	64	Attack=515 Block=485
+ProdigalSon	5	3	shield	64	100	21	0	25	1367	0.701	5	64	64	1022	90	0	0	131	6.133	192	64	0	0	0	58	0	0	563	0	314	64	Attack=702 Block=665
+ProdigalSon	5	3	both	64	100	15	0	20	998	1.16	5	115	115	748	71	0	0	131	8.401	192	64	0	0	64	51	275	0	131	0	203	115	Attack=514 Block=484
+ProdigalSon	5	3	combo	64	100	11	0	16	750	0.724	5	1095	894	538	77	0	0	131	11.179	192	64	0	0	36	9	81	0	8	34	62	45	Flurry=306 Bearer=302 Attack=55 Block=53 Team=34
+ProdigalSon	5	4	basic	64	76.562	18	19	21	1176	2.474	7	0	0	942	81	0	0	143.938	7.833	196	49	0	0	0	0	0	0	0	0	0	0	Attack=600 Block=576
+ProdigalSon	5	4	skills	64	100	9	0	16	628	1.114	6	897	755	509	95	0	0	188	19.159	256	64	0	0	0	0	0	0	0	0	0	0	Flurry=303 Bearer=291 Attack=30 Block=4
+ProdigalSon	5	4	sword	64	96.875	18	19	24	1209	1.447	7	64	64	958	86	0	0	182.125	9.641	248	62	0	0	61	0	346	0	0	0	305	64	Attack=622 Block=587
+ProdigalSon	5	4	shield	64	100	18	0	23	1217	0.84	6	64	64	950	92	0	0	188	9.887	256	64	0	0	0	62	0	0	518	0	291	64	Attack=626 Block=591
+ProdigalSon	5	4	both	64	98.438	18	19	24	1210	1.106	7	118	118	958	86	0	0	185.062	9.788	252	63	0	0	62	54	346	0	202	0	348	118	Attack=623 Block=587
+ProdigalSon	5	4	combo	64	100	9	0	16	672	0.961	6	976	806	532	102	0	0	188	17.905	256	64	0	0	27	6	69	0	17	25	45	33	Flurry=284 Bearer=275 Attack=46 Team=25 Block=42
+ProdigalSon	5	Lt	basic	64	96.875	18	26	23	1170	1.813	5	0	0	570	30	0	0	72.656	3.974	124	62	0	0	0	0	0	0	0	0	0	0	Block=570 Attack=600
+ProdigalSon	5	Lt	skills	64	100	11	0	17	789	0.499	4	1109	935	378	33	0	0	75	6.084	128	64	0	0	0	0	0	0	0	0	0	0	Bearer=371 Flurry=369 Attack=42 Block=7
+ProdigalSon	5	Lt	sword	64	100	12	0	16	847	1.195	4	64	64	407	33	0	0	75	5.667	128	64	0	0	64	0	437	0	0	0	118	64	Block=407 Attack=440
+ProdigalSon	5	Lt	shield	64	100	18	0	23	1178	0.514	4	64	64	575	28	0	0	75	4.075	128	64	0	0	0	63	0	0	500	0	204	64	Block=575 Attack=603
+ProdigalSon	5	Lt	both	64	100	12	0	16	847	0.923	4	115	115	407	33	0	0	75	5.667	128	64	0	0	64	51	437	0	136	0	135	115	Block=407 Attack=440
+ProdigalSon	5	Lt	combo	64	100	11	0	16	730	0.47	4	1069	865	347	36	0	0	75	6.575	128	64	0	0	45	8	156	0	12	42	37	53	Bearer=288 Flurry=280 Attack=61 Team=42 Block=59
+ProdigalSon	5	Sub	basic	64	0	0	25	28	1624	2.339	6	0	0	828	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=828 Attack=796
+ProdigalSon	5	Sub	skills	64	100	32	0	38	2087	0.748	7	2643	2425	1031	25	0	0	188	5.765	256	64	3	0	0	0	0	0	0	0	0	0	Bearer=965 Flurry=839 Attack=217 Block=66
+ProdigalSon	5	Sub	sword	64	81.25	30	32	35	1974	1.264	6	64	64	976	28	0	0	152.75	4.952	208	52	2	0	54	0	664	0	0	0	374	64	Block=976 Attack=998
+ProdigalSon	5	Sub	shield	64	89.062	44	45	49	2856	0.808	6	64	64	1419	22	0	0	167.438	3.752	228	57	51	0	0	3	0	0	996	0	466	64	Block=1419 Attack=1437
+ProdigalSon	5	Sub	both	64	98.438	32	24	37	2011	0.575	5	127	127	988	35	0	0	185.062	5.89	252	63	2	0	57	60	682	0	525	0	494	127	Block=988 Attack=1023
+ProdigalSon	5	Sub	combo	64	100	25	0	33	1663	0.496	5	2191	1954	813	37	0	0	188	7.235	256	64	2	0	59	38	461	0	160	130	220	98	Bearer=473 Flurry=550 Attack=170 Block=340 Team=130
+ProdigalSon	5	Boss	basic	64	78.125	19	23	24	1310	2.157	6	0	0	644	31	0	0	234.375	11.45	300	50	0	0	0	0	0	0	0	0	0	0	Block=644 Attack=666
+ProdigalSon	5	Boss	skills	64	100	17	0	23	1110	0.889	6	1456	1270	541	28	0	0	300	17.297	384	64	0	0	0	0	0	0	0	0	0	0	Bearer=516 Flurry=470 Attack=99 Block=25
+ProdigalSon	5	Boss	sword	64	100	17	0	21	1094	1.268	6	64	64	531	32	0	0	300	17.55	384	64	0	0	63	0	316	0	0	0	185	64	Block=531 Attack=563
+ProdigalSon	5	Boss	shield	64	100	21	0	28	1371	0.656	6	64	64	667	37	0	0	300	14.004	384	64	0	0	0	63	0	0	578	0	257	64	Block=667 Attack=704
+ProdigalSon	5	Boss	both	64	100	17	0	21	1094	0.931	6	119	119	531	32	0	0	300	17.55	384	64	0	0	64	55	316	0	196	0	218	119	Block=531 Attack=563
+ProdigalSon	5	Boss	combo	64	100	15	0	22	1005	0.729	6	1376	1156	488	29	0	0	300	19.104	384	64	0	0	50	19	149	0	34	60	84	69	Bearer=359 Flurry=354 Attack=103 Team=60 Block=129
+ProdigalSon	5	Finale	basic	64	40.625	25	24	28	1571	1.901	8	0	0	1228	149	0	0	167.781	6.835	208	26	0	0	0	0	0	0	0	0	0	0	Attack=891 Block=680
+ProdigalSon	5	Finale	skills	64	100	18	0	27	1221	0.562	6	1702	1560	942	216	0	0	413	21.648	512	64	0	0	0	0	0	0	0	0	0	0	Flurry=595 Bearer=512 Block=18 Attack=96
+ProdigalSon	5	Finale	sword	64	100	22	0	28	1461	0.991	8	64	64	1072	183	0	0	413	18.092	512	64	1	0	62	0	494	0	0	0	237	64	Attack=862 Block=599
+ProdigalSon	5	Finale	shield	64	100	28	0	35	1861	0.501	8	64	64	1360	199	0	0	413	14.203	512	64	1	0	0	54	0	0	658	0	343	64	Attack=1101 Block=760
+ProdigalSon	5	Finale	both	64	100	22	0	28	1456	0.721	8	124	124	1069	183	0	0	413	18.154	512	64	1	0	63	60	497	0	201	0	276	124	Attack=859 Block=597
+ProdigalSon	5	Finale	combo	64	100	18	0	23	1157	0.418	6	1693	1478	895	181	0	0	413	22.845	512	64	0	0	57	27	270	0	53	94	132	84	Flurry=440 Bearer=353 Team=94 Block=149 Attack=121
+ProdigalSon	5	SoloLive	basic	64	100	11	0	15	737	1.562	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+ProdigalSon	5	Covenant	basic	64	100	17	0	21	1118	1.619	5	0	0	1028	103	100	210	131	7.499	192	64	0	0	0	0	0	0	0	0	0	0	Attack=580 Block=538
+ProdigalSon	5	Covenant	skills	64	100	10	0	15	670	0.388	4	943	785	616	107	108	129	131	12.513	192	64	0	0	0	0	0	0	0	0	0	0	Flurry=320 Bearer=303 Attack=33 Block=14
+ProdigalSon	5	Covenant	sword	64	100	15	0	18	971	1.02	6	63	63	889	93	76	188	131	8.634	192	64	0	0	63	0	284	0	0	0	152	63	Attack=506 Block=465
+ProdigalSon	5	Covenant	shield	64	100	17	0	21	1101	0.456	5	63	63	1015	101	105	210	131	7.615	192	64	0	0	0	63	0	0	448	0	212	63	Attack=572 Block=529
+ProdigalSon	5	Covenant	both	64	100	15	0	18	971	0.816	5	105	105	889	93	76	188	131	8.634	192	64	0	0	63	42	284	0	95	0	173	105	Attack=506 Block=465
+ProdigalSon	5	Covenant	combo	64	100	10	0	13	639	0.344	4	964	758	593	112	102	123	131	13.121	192	64	0	0	40	2	90	0	2	46	49	42	Flurry=250 Bearer=238 Attack=44 Team=46 Block=61
+ProdigalSon	10	1	basic	64	100	11	0	15	748	2.229	4	0	0	360	28	0	0	38	3.251	64	64	0	0	0	0	0	0	0	0	0	0	Block=360 Attack=388
+ProdigalSon	10	1	skills	64	100	9	0	12	584	0.557	4	891	691	275	34	0	0	38	4.164	64	64	0	0	0	0	0	0	0	0	0	0	Bearer=275 Flurry=308 Attack=1
+ProdigalSon	10	1	sword	64	100	7	0	10	478	1.71	4	64	64	226	26	0	0	38	5.088	64	64	0	0	64	0	434	0	0	0	48	64	Block=226 Attack=252
+ProdigalSon	10	1	shield	64	100	11	0	15	742	0.531	4	64	64	354	34	0	0	38	3.278	64	64	0	0	0	64	0	0	504	0	121	64	Block=354 Attack=388
+ProdigalSon	10	1	both	64	100	7	0	10	478	1.444	4	109	109	226	26	0	0	38	5.088	64	64	0	0	64	45	434	0	93	0	49	109	Block=226 Attack=252
+ProdigalSon	10	1	combo	64	100	7	0	12	494	0.54	4	937	590	229	36	0	0	38	4.923	64	64	0	0	50	0	226	0	0	75	16	50	Bearer=213 Flurry=187 Team=75 Block=16 Attack=3
+ProdigalSon	10	2	basic	64	100	14	0	17	904	2.165	4	0	0	568	59	0	0	75	5.31	128	64	0	0	0	0	0	0	0	0	0	0	Block=436 Attack=468
+ProdigalSon	10	2	skills	64	100	6	0	10	435	1.052	4	667	508	339	49	0	0	75	11.034	128	64	0	0	0	0	0	0	0	0	0	0	Bearer=203 Flurry=232
+ProdigalSon	10	2	sword	64	100	11	0	14	730	1.522	4	64	64	461	55	0	0	75	6.575	128	64	0	0	64	0	504	0	0	0	118	64	Block=351 Attack=379
+ProdigalSon	10	2	shield	64	100	14	0	17	909	0.592	4	64	64	567	53	0	0	75	5.281	128	64	0	0	0	64	0	0	584	0	177	64	Block=441 Attack=468
+ProdigalSon	10	2	both	64	100	11	0	14	730	1.153	4	119	119	461	55	0	0	75	6.575	128	64	0	0	64	55	504	0	145	0	134	119	Block=351 Attack=379
+ProdigalSon	10	2	combo	64	100	7	0	11	477	0.829	4	900	580	334	60	0	0	75	10.063	128	64	0	0	41	1	288	0	4	82	36	42	Bearer=190 Flurry=169 Team=82 Block=28 Attack=7 Reinforced=1
+ProdigalSon	10	3	basic	64	100	14	0	18	911	2.603	6	0	0	673	58	0	0	131	9.203	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=443
+ProdigalSon	10	3	skills	64	100	9	0	12	592	0.906	5	899	689	379	58	0	0	131	14.162	192	64	0	0	0	0	0	0	0	0	0	0	Flurry=308 Bearer=283 Attack=1
+ProdigalSon	10	3	sword	64	100	14	0	17	905	1.754	6	63	63	662	72	0	0	131	9.264	192	64	0	0	62	0	488	0	0	0	177	63	Attack=468 Block=437
+ProdigalSon	10	3	shield	64	100	14	0	17	909	0.665	6	63	63	671	60	0	0	131	9.223	192	64	0	0	0	63	0	0	670	0	208	63	Attack=468 Block=441
+ProdigalSon	10	3	both	64	100	14	0	17	905	1.231	6	118	118	662	72	0	0	131	9.264	192	64	0	0	63	55	488	0	258	0	205	118	Attack=468 Block=437
+ProdigalSon	10	3	combo	64	100	9	0	12	594	0.884	5	1032	704	403	61	0	0	131	14.114	192	64	0	0	29	2	258	0	1	72	47	31	Flurry=231 Bearer=249 Team=72 Block=33 Attack=8 Reinforced=1
+ProdigalSon	10	4	basic	64	95.312	18	26	23	1204	3.297	7	0	0	925	87	0	0	179.188	9.525	244	61	0	0	0	0	0	0	0	0	0	0	Attack=618 Block=586
+ProdigalSon	10	4	skills	64	100	9	0	12	572	1.634	6	881	687	452	101	0	0	188	21.035	256	64	0	0	0	0	0	0	0	0	0	0	Flurry=309 Bearer=263
+ProdigalSon	10	4	sword	64	100	11	0	15	729	1.945	6	64	64	536	93	0	0	188	16.505	256	64	0	0	64	0	591	0	0	0	135	64	Attack=384 Block=345
+ProdigalSon	10	4	shield	64	100	18	0	23	1211	0.66	6	64	64	913	92	0	0	188	9.936	256	64	0	0	0	57	0	0	1024	0	307	64	Attack=626 Block=585
+ProdigalSon	10	4	both	64	100	11	0	15	729	1.536	6	119	119	536	93	0	0	188	16.505	256	64	0	0	64	55	591	0	166	0	155	119	Attack=384 Block=345
+ProdigalSon	10	4	combo	64	100	10	0	13	662	1.302	6	1168	789	497	101	0	0	188	18.175	256	64	0	0	35	7	290	0	17	94	66	42	Flurry=242 Bearer=254 Team=94 Block=51 Reinforced=6 Attack=15
+ProdigalSon	10	Lt	basic	64	0	0	30	32	1911	2.97	5	0	0	969	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=969 Attack=942
+ProdigalSon	10	Lt	skills	64	100	44	0	50	2803	1.295	5	3776	3248	1384	35	0	0	75	1.712	128	64	49	0	0	0	0	0	0	0	0	0	Bearer=1324 Flurry=1226 Attack=193 Block=60
+ProdigalSon	10	Lt	sword	64	98.438	30	41	37	1929	1.548	5	64	64	948	34	0	0	73.828	2.449	126	63	3	0	51	0	653	0	0	0	378	64	Block=948 Attack=981
+ProdigalSon	10	Lt	shield	64	98.438	44	53	49	2803	1.055	4	64	64	1388	28	0	0	73.828	1.686	126	63	49	0	0	0	0	0	1487	0	380	64	Block=1388 Attack=1415
+ProdigalSon	10	Lt	both	64	100	29	0	34	1904	0.434	4	128	128	935	34	0	0	75	2.521	128	64	2	0	60	58	675	0	935	0	498	128	Block=935 Attack=969
+ProdigalSon	10	Lt	combo	64	100	18	0	30	1219	0.466	4	1955	1413	596	28	0	0	75	3.938	128	64	0	0	64	25	608	0	103	205	201	89	Bearer=342 Flurry=323 Team=205 Block=225 Reinforced=29 Attack=95
+ProdigalSon	10	Sub	basic	64	0	0	27	28	1711	3.364	7	0	0	870	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	Block=870 Attack=841
+ProdigalSon	10	Sub	skills	64	12.5	53	47	55	3122	1.8	7	4196	3549	1570	7	0	0	23.5	0.482	32	8	64	0	0	0	0	0	0	0	0	0	Bearer=1490 Flurry=1353 Attack=199 Block=80
+ProdigalSon	10	Sub	sword	64	40.625	38	40	45	2523	2.071	7	64	64	1265	12	0	0	76.375	1.937	104	26	23	0	23	0	757	0	0	0	456	64	Block=1265 Attack=1258
+ProdigalSon	10	Sub	shield	64	15.625	53	49	57	3259	1.717	7	64	64	1639	6	0	0	29.375	0.577	40	10	64	0	0	0	0	0	1450	0	373	64	Block=1639 Attack=1620
+ProdigalSon	10	Sub	both	64	98.438	41	64	50	2671	0.621	7	128	128	1322	27	0	0	185.062	4.434	252	63	34	0	47	34	880	0	1254	0	708	128	Block=1322 Attack=1349
+ProdigalSon	10	Sub	combo	64	100	37	0	44	2426	0.48	6	3393	2839	1196	36	0	0	188	4.96	256	64	21	0	47	60	741	0	542	329	548	126	Bearer=397 Flurry=611 Team=329 Block=633 Reinforced=166 Attack=290
+ProdigalSon	10	Boss	basic	64	100	12	0	15	767	2.824	6	0	0	369	29	0	0	300	25.033	384	64	0	0	0	0	0	0	0	0	0	0	Block=369 Attack=398
+ProdigalSon	10	Boss	skills	64	100	9	0	13	600	1.164	6	913	715	283	34	0	0	300	32	384	64	0	0	0	0	0	0	0	0	0	0	Bearer=283 Flurry=315 Attack=2
+ProdigalSon	10	Boss	sword	64	100	8	0	11	551	2.15	6	64	64	258	35	0	0	300	34.846	384	64	0	0	64	0	398	0	0	0	59	64	Block=258 Attack=293
+ProdigalSon	10	Boss	shield	64	100	12	0	16	768	0.847	6	64	64	370	28	0	0	300	25	384	64	0	0	0	64	0	0	573	0	115	64	Block=370 Attack=398
+ProdigalSon	10	Boss	both	64	100	8	0	11	551	1.758	6	116	116	258	35	0	0	300	34.846	384	64	0	0	64	52	398	0	132	0	65	116	Block=258 Attack=293
+ProdigalSon	10	Boss	combo	64	100	8	0	12	545	1.062	6	1026	643	257	31	0	0	300	35.229	384	64	0	0	51	1	234	0	2	95	29	52	Bearer=224 Flurry=184 Team=95 Block=32 Attack=9 Reinforced=1
+ProdigalSon	10	Finale	basic	64	95.312	18	24	23	1207	2.319	10	0	0	917	168	0	0	393.641	20.872	488	61	0	0	0	0	0	0	0	0	0	0	Attack=704 Block=503
+ProdigalSon	10	Finale	skills	64	100	11	0	15	725	0.965	7	1119	899	621	167	0	0	413	36.458	512	64	0	0	0	0	0	0	0	0	0	0	Flurry=397 Bearer=325 Attack=3
+ProdigalSon	10	Finale	sword	64	100	14	0	18	947	1.693	9	64	64	779	117	0	0	413	27.911	512	64	0	0	64	0	825	0	0	0	172	64	Attack=538 Block=409
+ProdigalSon	10	Finale	shield	64	100	18	0	23	1219	0.606	9	64	64	934	155	0	0	413	21.683	512	64	0	0	0	62	0	0	825	0	220	64	Attack=710 Block=509
+ProdigalSon	10	Finale	both	64	100	14	0	18	947	1.195	9	122	122	779	117	0	0	413	27.911	512	64	0	0	64	58	825	0	258	0	204	122	Attack=538 Block=409
+ProdigalSon	10	Finale	combo	64	100	11	0	15	723	0.767	7	1375	919	592	160	0	0	413	36.559	512	64	0	0	54	7	520	0	12	147	74	61	Flurry=234 Bearer=248 Block=66 Team=147 Attack=23 Reinforced=5
+ProdigalSon	10	SoloLive	basic	64	100	11	0	15	737	2.485	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+ProdigalSon	10	Covenant	basic	64	100	14	0	17	914	2.165	5	0	0	801	96	44	160	131	9.173	192	64	0	0	0	0	0	0	0	0	0	0	Attack=474 Block=440
+ProdigalSon	10	Covenant	skills	64	100	9	0	12	599	0.652	4	900	685	542	72	105	101	131	13.997	192	64	0	0	0	0	0	0	0	0	0	0	Flurry=308 Bearer=284 Block=5 Attack=2
+ProdigalSon	10	Covenant	sword	64	100	10	0	14	670	1.485	4	63	63	621	97	48	150	131	12.513	192	64	0	0	63	0	516	0	0	0	95	63	Attack=355 Block=315
+ProdigalSon	10	Covenant	shield	64	100	14	0	18	928	0.582	4	63	63	813	92	50	158	131	9.034	192	64	0	0	0	63	0	0	624	0	157	63	Attack=478 Block=450
+ProdigalSon	10	Covenant	both	64	100	10	0	14	670	1.223	4	111	111	621	97	48	150	131	12.513	192	64	0	0	63	48	516	0	106	0	104	111	Attack=355 Block=315
+ProdigalSon	10	Covenant	combo	64	100	9	0	12	594	0.563	4	1093	689	553	82	105	111	131	14.114	192	64	0	0	46	4	288	0	2	102	51	50	Flurry=198 Bearer=235 Team=102 Block=48 Attack=9 Reinforced=2
+ProdigalSon	15	1	basic	64	100	9	0	12	588	2.091	4	0	0	279	30	0	0	38	4.136	64	64	0	0	0	0	0	0	0	0	0	0	Block=279 Attack=309
+ProdigalSon	15	1	skills	64	100	6	0	9	428	0.444	4	660	509	196	36	0	0	38	5.682	64	64	0	0	0	0	0	0	0	0	0	0	Bearer=196 Flurry=232
+ProdigalSon	15	1	sword	64	100	6	0	10	440	1.586	4	64	64	208	24	0	0	38	5.527	64	64	0	0	64	0	314	0	0	0	49	64	Block=208 Attack=232
+ProdigalSon	15	1	shield	64	100	9	0	12	587	0.589	4	64	64	278	31	0	0	38	4.143	64	64	0	0	0	64	0	0	413	0	77	64	Block=278 Attack=309
+ProdigalSon	15	1	both	64	100	6	0	10	440	1.392	4	105	105	208	24	0	0	38	5.527	64	64	0	0	64	41	314	0	63	0	50	105	Block=208 Attack=232
+ProdigalSon	15	1	combo	64	100	6	0	9	428	0.431	4	820	513	196	36	0	0	38	5.682	64	64	0	0	38	0	172	0	0	69	16	38	Bearer=180 Flurry=163 Team=69 Block=16
+ProdigalSon	15	2	basic	64	100	14	0	17	910	2.085	4	0	0	598	56	0	0	75	5.275	128	64	0	0	0	0	0	0	0	0	0	0	Block=442 Attack=468
+ProdigalSon	15	2	skills	64	100	6	0	10	436	1.065	4	668	510	368	51	0	0	75	11.009	128	64	0	0	0	0	0	0	0	0	0	0	Bearer=204 Flurry=232
+ProdigalSon	15	2	sword	64	100	10	0	13	634	1.554	4	64	64	411	48	0	0	75	7.571	128	64	0	0	64	0	335	0	0	0	91	64	Block=302 Attack=332
+ProdigalSon	15	2	shield	64	100	14	0	17	907	0.543	4	64	64	593	51	0	0	75	5.292	128	64	0	0	0	64	0	0	573	0	185	64	Block=439 Attack=468
+ProdigalSon	15	2	both	64	100	10	0	13	634	1.253	4	109	109	411	48	0	0	75	7.571	128	64	0	0	64	45	335	0	116	0	99	109	Block=302 Attack=332
+ProdigalSon	15	2	combo	64	100	7	0	10	469	0.837	4	910	568	360	56	0	0	75	10.235	128	64	0	0	38	0	194	0	0	87	31	38	Bearer=194 Flurry=165 Team=87 Block=23
+ProdigalSon	15	3	basic	64	100	14	0	18	911	2.545	6	0	0	674	58	0	0	131	9.203	192	64	0	0	0	0	0	0	0	0	0	0	Attack=468 Block=443
+ProdigalSon	15	3	skills	64	100	9	0	12	592	0.845	5	901	689	379	57	0	0	131	14.162	192	64	0	0	0	0	0	0	0	0	0	0	Flurry=309 Bearer=283
+ProdigalSon	15	3	sword	64	100	9	0	12	598	1.759	5	63	63	438	73	0	0	131	14.02	192	64	0	0	63	0	496	0	0	0	79	63	Attack=315 Block=283
+ProdigalSon	15	3	shield	64	100	14	0	17	910	0.577	5	63	63	672	59	0	0	131	9.213	192	64	0	0	0	63	0	0	721	0	216	63	Attack=468 Block=442
+ProdigalSon	15	3	both	64	100	9	0	12	598	1.527	5	112	112	438	73	0	0	131	14.02	192	64	0	0	63	49	496	0	91	0	89	112	Attack=315 Block=283
+ProdigalSon	15	3	combo	64	100	9	0	12	588	0.832	5	1076	698	400	62	0	0	131	14.259	192	64	0	0	30	2	278	0	1	89	44	32	Flurry=218 Bearer=250 Team=89 Block=28 Attack=2 Reinforced=1
+ProdigalSon	15	4	basic	64	100	18	0	24	1221	3.179	7	0	0	935	85	0	0	188	9.854	256	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=595
+ProdigalSon	15	4	skills	64	100	9	0	12	572	1.528	6	881	687	452	101	0	0	188	21.035	256	64	0	0	0	0	0	0	0	0	0	0	Flurry=309 Bearer=263
+ProdigalSon	15	4	sword	64	100	11	0	14	730	1.818	6	64	64	538	91	0	0	188	16.482	256	64	0	0	64	0	198	0	0	0	142	64	Attack=384 Block=346
+ProdigalSon	15	4	shield	64	100	18	0	23	1211	0.551	6	64	64	916	88	0	0	188	9.936	256	64	0	0	0	64	0	0	1072	0	312	64	Attack=626 Block=585
+ProdigalSon	15	4	both	64	100	11	0	14	730	1.443	6	119	119	538	91	0	0	188	16.482	256	64	0	0	64	55	198	0	164	0	160	119	Attack=384 Block=346
+ProdigalSon	15	4	combo	64	100	10	0	13	662	1.196	6	1240	792	496	103	0	0	188	18.175	256	64	0	0	35	1	203	0	1	120	66	36	Flurry=230 Bearer=262 Team=120 Block=47 Attack=2 Reinforced=1
+ProdigalSon	15	Lt	basic	64	100	12	0	16	836	2.274	4	0	0	402	32	0	0	75	5.742	128	64	0	0	0	0	0	0	0	0	0	0	Block=402 Attack=434
+ProdigalSon	15	Lt	skills	64	100	12	0	15	770	0.588	4	1170	903	370	30	0	0	75	6.234	128	64	0	0	0	0	0	0	0	0	0	0	Bearer=370 Flurry=400
+ProdigalSon	15	Lt	sword	64	100	12	0	16	781	1.495	4	64	64	375	31	0	0	75	6.146	128	64	0	0	64	0	220	0	0	0	126	64	Block=375 Attack=406
+ProdigalSon	15	Lt	shield	64	100	12	0	16	837	0.454	4	64	64	403	31	0	0	75	5.735	128	64	0	0	0	64	0	0	637	0	139	64	Block=403 Attack=434
+ProdigalSon	15	Lt	both	64	100	12	0	16	781	0.919	4	124	124	375	31	0	0	75	6.146	128	64	0	0	64	60	220	0	270	0	146	124	Block=375 Attack=406
+ProdigalSon	15	Lt	combo	64	100	9	0	14	643	0.499	4	1284	767	304	35	0	0	75	7.465	128	64	0	0	57	2	315	0	3	150	50	59	Bearer=253 Flurry=186 Team=150 Block=51 Attack=3
+ProdigalSon	15	Sub	basic	64	34.375	35	35	38	2240	3.273	7	0	0	1119	18	0	0	64.625	1.846	88	22	0	0	0	0	0	0	0	0	0	0	Block=1119 Attack=1121
+ProdigalSon	15	Sub	skills	64	100	38	0	44	2482	1.504	7	3591	2890	1222	38	0	0	188	4.848	256	64	19	0	0	0	0	0	0	0	0	0	Bearer=1199 Flurry=1196 Attack=64 Block=23
+ProdigalSon	15	Sub	sword	64	100	30	0	35	1925	1.681	7	64	64	947	31	0	0	188	6.25	256	64	2	0	60	0	664	0	0	0	392	64	Block=947 Attack=978
+ProdigalSon	15	Sub	shield	64	100	38	0	44	2488	0.511	6	64	64	1228	32	0	0	188	4.836	256	64	19	0	0	15	0	0	1886	0	479	64	Block=1228 Attack=1260
+ProdigalSon	15	Sub	both	64	100	30	0	34	1915	0.479	6	128	128	943	29	0	0	188	6.283	256	64	2	0	63	64	674	0	1017	0	509	128	Block=943 Attack=972
+ProdigalSon	15	Sub	combo	64	100	28	0	33	1765	0.628	6	2924	2063	867	31	0	0	188	6.817	256	64	2	0	64	46	533	0	196	378	340	110	Bearer=440 Flurry=389 Team=378 Block=385 Attack=131 Reinforced=42
+ProdigalSon	15	Boss	basic	64	100	9	0	12	585	2.786	6	0	0	276	33	0	0	300	32.821	384	64	0	0	0	0	0	0	0	0	0	0	Block=276 Attack=309
+ProdigalSon	15	Boss	skills	64	100	6	0	9	430	1.138	6	662	509	198	34	0	0	300	44.651	384	64	0	0	0	0	0	0	0	0	0	0	Bearer=198 Flurry=232
+ProdigalSon	15	Boss	sword	64	100	6	0	9	431	2.146	6	64	64	198	35	0	0	300	44.548	384	64	0	0	64	0	246	0	0	0	43	64	Block=198 Attack=233
+ProdigalSon	15	Boss	shield	64	100	9	0	12	586	0.877	6	64	64	277	32	0	0	300	32.765	384	64	0	0	0	64	0	0	462	0	72	64	Block=277 Attack=309
+ProdigalSon	15	Boss	both	64	100	6	0	9	431	1.931	6	102	102	198	35	0	0	300	44.548	384	64	0	0	64	38	246	0	60	0	45	102	Block=198 Attack=233
+ProdigalSon	15	Boss	combo	64	100	6	0	9	430	1.108	6	843	514	198	34	0	0	300	44.651	384	64	0	0	42	0	192	0	0	77	15	42	Bearer=183 Flurry=155 Team=77 Block=15
+ProdigalSon	15	Finale	basic	64	100	16	0	21	1092	2.35	9	0	0	865	140	0	0	413	24.205	512	64	0	0	0	0	0	0	0	0	0	0	Attack=626 Block=466
+ProdigalSon	15	Finale	skills	64	100	9	0	12	587	1.068	7	896	685	538	159	0	0	413	45.029	512	64	0	0	0	0	0	0	0	0	0	0	Flurry=309 Bearer=278
+ProdigalSon	15	Finale	sword	64	100	13	0	15	805	1.692	8	63	63	639	100	0	0	413	32.835	512	64	0	0	63	0	626	0	0	0	126	63	Attack=452 Block=353
+ProdigalSon	15	Finale	shield	64	100	16	0	21	1086	0.519	8	63	63	860	145	0	0	413	24.339	512	64	0	0	0	63	0	0	797	0	212	63	Attack=626 Block=460
+ProdigalSon	15	Finale	both	64	100	13	0	15	805	1.192	8	121	121	639	100	0	0	413	32.835	512	64	0	0	63	58	626	0	233	0	142	121	Attack=452 Block=353
+ProdigalSon	15	Finale	combo	64	100	9	0	13	631	0.806	7	1274	769	533	144	0	0	413	41.889	512	64	0	0	47	5	418	0	1	153	58	52	Flurry=183 Bearer=240 Block=49 Team=152 Attack=5 Reinforced=1 Triple=1
+ProdigalSon	15	SoloLive	basic	64	100	9	0	12	588	2.405	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	n/a
+ProdigalSon	15	Covenant	basic	64	100	14	0	17	898	2.051	5	0	0	796	89	46	160	131	9.336	192	64	0	0	0	0	0	0	0	0	0	0	Attack=467 Block=431
+ProdigalSon	15	Covenant	skills	64	100	6	0	9	434	0.522	4	664	504	432	67	105	68	131	19.318	192	64	0	0	0	0	0	0	0	0	0	0	Flurry=232 Bearer=200 Block=2
+ProdigalSon	15	Covenant	sword	64	100	9	0	12	568	1.442	4	63	63	531	86	24	136	131	14.761	192	64	0	0	63	0	330	0	0	0	65	63	Attack=303 Block=265
+ProdigalSon	15	Covenant	shield	64	100	14	0	17	906	0.512	4	63	63	794	89	48	156	131	9.254	192	64	0	0	0	63	0	0	633	0	155	63	Attack=467 Block=439
+ProdigalSon	15	Covenant	both	64	100	9	0	12	568	1.251	4	102	102	531	86	24	136	131	14.761	192	64	0	0	63	39	330	0	76	0	69	102	Attack=303 Block=265
+ProdigalSon	15	Covenant	combo	64	100	7	0	11	495	0.45	4	902	580	488	78	105	88	131	16.937	192	64	0	0	24	1	218	0	1	83	45	25	Flurry=174 Bearer=195 Team=83 Block=37 Attack=5 Reinforced=1

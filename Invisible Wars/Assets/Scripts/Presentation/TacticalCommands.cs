@@ -1,0 +1,198 @@
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using TMPro;
+using T=InvisibleWars.TriviaBattle.Tactical;
+using S=InvisibleWars.TriviaBattle.Tactical.Skill;
+using U=InvisibleWars.TriviaBattle.Tactical.Unit;
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private void Commands()
+        {
+            var t=tactics;
+            string phase=t.Defense?t.NeedQuestion?"SHARED DEFENSE":"SUPPORT":"YOUR ATTACK";
+            ShopText(control,phase+"    /    "+Describe(t.Focus),.02f,.747f,.98f,.98f,22,RpgUi.Gold);
+            var options=t.Options().ToArray();
+            for(int i=0;i<options.Length;i++)
+            {
+                var s=options[i];float w=.97f/options.Length;
+                var btn=TacButton(control,t.Label(s)+(t.Cost(s)>0?"  ·  "+t.Cost(s):""),.015f+i*w,.51f,.009f+(i+1)*w,.735f,
+                    ()=>{tactic=s;DisplayTactics();},tactic==s);
+                btn.interactable=t.Faith>=t.Cost(s)&&t.NeedQuestion&&t.Affected(s).Any();
+            }
+            if(t.NeedQuestion)
+            {
+                for(int i=0;i<4;i++)
+                {
+                    int v=i+1;
+                    string label=new[]{"Easy","Medium","Hard","Very Hard"}[i];
+                    if(!t.Defense)
+                    {
+                        int strike=t.Strike(v,tactic);
+                        label+="\n"+(strike<t.Focus.Guard?"Miss":strike>=2*t.Focus.Guard?"Critical":"Hit")+"   ·   STR "+strike;
+                    }
+                    TacButton(control,label,.015f+i*.244f,.227f,.25f+i*.244f,.49f,()=>AskTactics(v)).interactable=tacticalDeck==null||tacticalDeck.CountAt((QuestionDifficulty)i)>0;
+                }
+            }
+            else TacButton(control,"Resolve support",.25f,.23f,.75f,.49f,()=>AnswerTactics(true));
+            if(t.CanCall(true)||t.CanCall(false))
+            {
+                foreach(bool sword in new[]{true,false})
+                {
+                    float x=sword?.02f:.51f;
+                    if(!t.CanCall(sword))continue;
+                    bool plus=t.Enhanced(sword);
+                    TacButton(control,(sword?"Call Sword":"Call Shield")+" · "+t.B.aid,x,.024f,x+(plus?.223f:.46f),.203f,()=>Summon(sword,false),true);
+                    if(plus)TacButton(control,(sword?"Press":"Hold")+" · "+(t.B.aid+1),x+.23f,.024f,x+.46f,.203f,()=>Summon(sword,true));
+                }
+            }
+            else ShopText(control,tactic==S.Flurry?"Select another foe to split strikes":tactic==S.Triple?"Bash, blade, punch   ·   Forfeit next cover":
+                t.Friends.Count>1?"Click an angel’s bar to change orders    ·    Click a foe to focus":
+                t.Defense?"One answer covers the formation    ·    Choose a foe for focused reactions":"Choose a target, action and difficulty",.02f,.02f,.98f,.2f,19,RpgUi.Ivory);
+        }
+        private void Summon(bool sword,bool enhanced)
+        {
+            tactics.Call(sword,enhanced);
+            if(!tactics.Options().Contains(tactic)||tactics.Cost(tactic)>tactics.Faith)tactic=tactics.Defense?S.Block:S.Attack;
+            DisplayTactics();
+        }
+        private int chosenValue;
+        private void AskTactics(int v)
+        {
+            chosenValue=v;
+            var tier=(QuestionDifficulty)(v-1);
+            cardQuestion=tacticalDeck==null?SimulatedQuestion(tier):tacticalDeck.Draw(tier);
+            if(!cardQuestion)return;
+            if(tacticalDeck!=null){timed=new TriviaAttempt(cardQuestion,TriviaAttempt.TimeLimitSeconds-tactics.Delay);clock=0;timed.StartTimer(0);}
+            DisplayTactics();
+        }
+        private void ShowTacticalQuestion()
+        {
+            var q=cardQuestion;
+            ShopText(control,(tactics.Defense?"SHARED DEFENSE":"OFFENSE")+"    /    "+tactics.Label(tactic)+"    /    "+q.Difficulty,.025f,.815f,.805f,.98f,26,RpgUi.Gold);
+            timeLabel=ShopText(control,"",.81f,.815f,.98f,.98f,25,RpgUi.Ivory);
+            ShopText(control,q.Prompt,.04f,.56f,.96f,.80f,25,RpgUi.Ivory);
+            int rows=(q.Choices.Count+1)/2;
+            for(int i=0;i<q.Choices.Count;i++)
+            {
+                var c=q.Choices[i];float x=.023f+.485f*(i%2),y=.55f-.51f/rows*(i/2+1);
+                TacButton(control,c.Text,x,y,x+.466f,y+.48f/rows,()=>{if(timed==null)AnswerTactics(c.Id==q.CorrectAnswerId);else if(timed.TrySubmit(c.Id,clock))AnswerTactics(timed.IsCorrect);});
+            }
+        }
+        private void AnswerTactics(bool correct)
+        {
+            if(playingMoves)return;
+            timed=null;
+            feedback=!cardQuestion?"Support":(correct?"Correct":"Missed")+(tacticalDeck==null?"":"   ·   "+cardQuestion.Choices.First(x=>x.Id==cardQuestion.CorrectAnswerId).Text+"   /   "+cardQuestion.ScriptureReference);
+            cardQuestion=null;
+            tactics.Resolve(tactic,tactics.NeedQuestion?chosenValue:1,correct);
+            StartCoroutine(PlayTactics());
+        }
+        private System.Collections.IEnumerator PlayTactics()
+        {
+            playingMoves=true;
+            var t=tactics;
+            control.gameObject.SetActive(false);
+            if(detail)detail.gameObject.SetActive(false);
+            tagLayer.gameObject.SetActive(false);
+            foreach(var e in t.Events)
+            {
+                if(!cast.TryGetValue(e.to,out var target))continue;
+                var actor=cast[e.from];
+                bool cover=e.text.StartsWith("Intercept");
+                if(cover)target=cast[t.Protect==1?t.Sword:t.Hero];
+                var start=actor.Foot;
+                var end=target.Foot;
+                end.x+=e.from.Id<4?-.092f:.092f;
+                if(cover)end.x+=.16f;
+                bool travel=cover||actor!=target&&(e.text.Contains("−")||e.text.Contains("Miss")||e.text.Contains(" · 0"))&&!e.text.StartsWith("Shot");
+                var flash=GearPanel(layoutScreen,"Impact",.26f,.105f,.74f,.189f,Leather);
+                ShopText(flash,e.from.Name+"   /   "+e.text+"   ›   "+e.to.Name,0,0,1,1,25,RpgUi.Gold);
+                actor.Image.transform.SetAsLastSibling();
+                var number=GearPanel(layoutScreen,"Impact number",0,0,0,0,Color.clear);
+                ShopText(number,e.text,0,0,1,1,26,Color.white);
+                float elapsed=0;
+                while(elapsed<.82f)
+                {
+                    if(MenuIsOpen){yield return null;continue;}
+                    float u=elapsed/.82f;
+                    float rise=target.Foot.y+.15f+.13f*u;
+                    RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
+                    number.gameObject.SetActive(u>.36f);
+                    var point=Vector3.Lerp(start,end,travel?Mathf.SmoothStep(0,1,Mathf.Sin(Mathf.PI*u)*1.2f):0);
+                    if(e.from==t.Sword)point.y+=.08f*Mathf.Sin(Mathf.PI*2*Mathf.Min(.5f,u));
+                    var frames=actor.Attack;
+                    actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))]??actor.Idle;
+                    Position(actor,point);
+                    RpgUi.Place(actor.Shade.rectTransform,point.x-.066f,point.y-.016f,point.x+.066f,point.y+.017f);
+                    if(u>.42f&&u<.77f)
+                    {
+                        target.Image.color=e.text.Contains("−")?new Color(1,.53f,.43f):new Color(.7f,1,.9f);
+                        if(actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
+                    }
+                    elapsed+=Time.deltaTime;yield return null;
+                }
+                Destroy(number.gameObject);Destroy(flash.gameObject);actor.Image.texture=actor.Idle;target.Image.color=Color.white;target.Image.texture=target.Idle;
+                RpgUi.Place(actor.Shade.rectTransform,start.x-.066f,start.y-.016f,start.x+.066f,start.y+.017f);
+                Position(actor,start);Position(target,target.Foot);
+                if(e.text.Contains("Fallen")&&e.to.Id is not (1 or 2))
+                {
+                    foreach(var pose in target.Fall){target.Image.texture=pose??target.Idle;yield return new WaitForSeconds(.065f);}
+                    target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);
+                }
+            }
+            foreach(var angel in t.Friends.Skip(1).Where(x=>!x.Alive||t.Finished))
+            {
+                var f=cast[angel];
+                if(!f.Image.gameObject.activeSelf)continue;
+                var sparks=Enumerable.Range(0,24).Select(i=>GearPanel(theater,"Grace",0,0,0,0,RpgUi.Gold)).ToArray();
+                for(float u=0;u<1;u+=Time.deltaTime/.68f)
+                {
+                    for(int i=0;i<sparks.Length;i++)
+                    {
+                        float x=f.Foot.x+.073f*Mathf.Sin(i*7f)*u,y=f.Foot.y+.012f*i+.115f*u;
+                        RpgUi.Place(sparks[i],x,y,x+.004f*(1-u),y+.008f*(1-u));
+                    }
+                    f.Image.color=new Color(1,1,.7f,1-u);yield return null;
+                }
+                foreach(var spark in sparks)Destroy(spark.gameObject);
+            }
+            playingMoves=false;reviewing=true;DisplayTactics();
+        }
+        private void ReviewTactics()
+        {
+            var t=tactics;
+            string result=t.Finished?t.Won?$"Victory    +{t.Score} score    +{t.Silver} silver    ·    {t.Loot} loot roll":"Defeat":feedback;
+            ShopText(control,result,.02f,.61f,.79f,.98f,22,RpgUi.Gold);
+            ShopText(control,t.Report,.02f,.045f,.79f,.62f,19,RpgUi.Ivory);
+            TacButton(control,t.Finished?"Finish":"Continue",.8f,.17f,.98f,.83f,AdvanceTactics,true);
+        }
+        private void AdvanceTactics()
+        {
+            if(tactics.Finished){ReturnToConstruct();return;}
+            tactics.Next();NewPhase();
+        }
+    }
+    public sealed partial class BattleStage
+    {
+        internal RectTransform CreateTacticalField()
+        {
+            ranks=new GameObject("Tactical formation",typeof(RectTransform));
+            ranks.transform.SetParent(cards.transform,false);
+            var panel=(RectTransform)ranks.transform;
+            RpgUi.Place(panel,0,0,1,1);
+            heroCardArt.gameObject.SetActive(false);enemyCardArt.gameObject.SetActive(false);
+            foreach(var img in new[]{playerShade,foeShade,supportShade,heroAura,enemyAura})if(img)img.gameObject.SetActive(false);
+            return panel;
+        }
+        internal RawImage TacticalArt(string title,Texture texture)=>Illustration(ranks.transform,title,texture?texture:contactShade);
+    }
+}
+#endif

@@ -242,6 +242,9 @@ namespace InvisibleWars
 
         private void LateUpdate()
         {
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+            if(tactics!=null){TacticalTick();return;}
+#endif
             if (boardCamera != null && boardCamera.orthographic &&
                 (edenTiles == null || !boardPanel.activeInHierarchy || storyRunning || onBattleStage))
                 boardCamera.orthographicSize = chapter == BoardChapter.Wilderness ? Mathf.Max(3.65f,5.6f/boardCamera.aspect) : Mathf.Max(5f, 8.15f / boardCamera.aspect);

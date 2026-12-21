@@ -79,6 +79,15 @@ namespace InvisibleWars.Editor
                 var summary = BuildPipeline.BuildPlayer(options).summary;
                 if (summary.result != BuildResult.Succeeded)
                     throw new InvalidOperationException(executable + " build failed: " + summary.result);
+                if (construct)
+                {
+                    string repo = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
+                    string output = Path.Combine(root, folder, "Tactical");
+                    Directory.CreateDirectory(output);
+                    foreach(string file in Directory.GetFiles(Path.Combine(repo,"art","tactical"), "*.png"))
+                        File.Copy(file, Path.Combine(output,Path.GetFileName(file)), true);
+                    File.Copy(Path.Combine(repo,"planning","TacticalBalance.json"),Path.Combine(root,folder,"TacticalBalance.json"),true);
+                }
                 Debug.Log(executable + " built successfully. v" + PlayerSettings.bundleVersion);
             }
             finally

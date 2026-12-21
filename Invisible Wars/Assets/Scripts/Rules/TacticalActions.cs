@@ -1,0 +1,325 @@
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = System.Random;
+using H = InvisibleWars.HeroOccupation;
+
+namespace InvisibleWars
+{
+    public sealed partial class TriviaBattle
+    {
+        internal sealed partial class Tactical
+        {
+            internal bool CanCall(bool sword)=>Boxer&&Ready&&!Called&&Faith>=B.aid&&(sword?Sword:Shield)==null;
+            internal bool Enhanced(bool sword)=>Faith>=B.aid+1 && (Level>=10||Level>=5&&Learned==(sword?AdvancedSkill.PressTheAttack:AdvancedSkill.HoldTheLine));
+            internal bool Call(bool sword,bool enhanced=false)
+            {
+                if(!CanCall(sword)||enhanced&&!Enhanced(sword))return false;
+                var unit=Actor(sword?1:2,sword?"Sword":"Shield",Scale(Hero.Max,sword?B.swordHP:B.shieldHP),Level);
+                unit.Bonus=sword?B.swordStrike:B.shieldParry;
+                unit.Guard=1+unit.Bonus;
+                if(sword){Sword=unit;bonusSword=enhanced?1:0;}
+                else {Shield=unit;if(enhanced){if(Defense||First)budget++;else bonusCover++;}}
+                Friends.Add(unit);Pay(B.aid+(enhanced?1:0));Calls++;Called=true;Ready=false;
+                return true;
+            }
+            void Pay(int n){Faith-=n;Spent+=n;}
+            internal int Cost(Skill s)=>s switch {
+                Skill.Team or Skill.Truth=>HeroOccupations.Action(Class,1,Level).Cost,
+                Skill.Triple or Skill.Darkness or Skill.Rebuke=>HeroOccupations.Action(Class,2,Level).Cost,
+                Skill.Reinforced=>Focus.Card.PowerDefense.Cost,
+                Skill.Fire=>8, Skill.Trap=>B.trap, Skill.Flurry=>B.flurry, Skill.Cleave=>B.cleave,
+                Skill.Light or Skill.Bearer=>1, Skill.Miracle=>12,Skill.Fieldcraft=>HeroOccupations.FieldcraftCost,
+                _=>0};
+            internal string Label(Skill s)=>s switch {
+                Skill.Reinforced=>Focus.Card.PowerDefense.Name,Skill.Block when Class==H.Minister=>"Take hit",
+                Skill.Team=>"Team Up",Skill.Triple=>"Triple Team Up",Skill.Truth=>"Sword of Truth",Skill.Light=>"Light Shield",
+                Skill.Fire=>"Call Fire Down",Skill.Rebuke=>"Scriptural Rebuke",Skill.Darkness=>"Rebuke Darkness",
+                Skill.Bearer=>"Shield Bearer",Skill.Parry when Class==H.Archaeologist=>"Disarm",
+                Skill.Miracle=>"Working of Miracles",_=>s.ToString()};
+            internal IEnumerable<Skill> Options()
+            {
+                if(!Defense)
+                {
+                    yield return Skill.Attack;
+                    if(Class==H.FutureWarrior){yield return Skill.Truth;yield return Skill.Cleave;}
+                    if(Class==H.BibleScholar&&Level>=4)yield return Skill.Fire;
+                    if(Class==H.Minister&&Level>=2&&Living.Any(a=>a.Dark))yield return Skill.Darkness;
+                    if(Class==H.Archaeologist&&Living.Any(x=>x.Data.Rank<3))yield return Skill.Trap;
+                    if(Boxer)
+                    {
+                        yield return Skill.Flurry;
+                        if(Level>=2&&Sword?.Alive==true)
+                        {
+                            yield return Skill.Team;
+                            if(Level>=4&&Shield?.Alive==true)yield return Skill.Triple;
+                        }
+                    }
+                    yield break;
+                }
+                yield return Skill.Block;
+                if(Pending.Any(x=>x.Direct&&x.Card.CanTableDodge))yield return Skill.Dodge;
+                bool direct=Focus.Pending&&Focus.Direct&&Focus.Target==Hero;
+                if(direct&&Focus.Card.CanTableParry&&!Focus.Prepared)yield return Skill.Parry;
+                if(Level>=Focus.Card.PowerDefenseLevel&&(Class is not (H.ProdigalSon or H.Archaeologist)||direct&&Focus.Card.CanTableParry&&!Focus.Prepared))
+                    yield return Skill.Reinforced;
+                if(direct)yield return Skill.Counter;
+                if(direct&&Boxer&&Shield==null)yield return Skill.Bearer;
+                if(Class==H.Minister)yield return Skill.Light;
+                if(Class==H.Archaeologist&&!field)yield return Skill.Fieldcraft;
+                if(Class==H.BibleScholar&&Level>=2&&Focus.Pending&&Focus.Cost>0&&(Focus.Power==FearSpecial.None||FearSpecials.CanInterrupt(Focus.Power)))yield return Skill.Rebuke;
+                if(Gift==SpiritGift.WorkingOfMiracles&&!MiracleUsed&&direct)yield return Skill.Miracle;
+            }
+            internal Unit Second,Objective;
+            internal IEnumerable<Unit> Targets(Aim mode,Unit target,Unit other=null)
+            {
+                var live=Living.ToArray();
+                return mode switch {
+                    Aim.All=>live, Aim.Self=>new[]{Hero},Aim.Allies=>Friends.Where(x=>x.Alive),
+                    Aim.Ally=>Friends.Where(x=>x.Alive&&x==target),
+                    Aim.Objective=>new[]{Objective}.Where(x=>x?.Alive==true),
+                    Aim.Random=>live.Length==0?live:new[]{live[rng.Next(live.Length)]},
+                    Aim.Selected=>live.Where(x=>x==target||x==other),
+                    Aim.Adjacent=>new[]{target,live.FirstOrDefault(x=>x.Id==target.Id+1)??live.FirstOrDefault(x=>x.Id==target.Id-1)}.Where(x=>x?.Alive==true),
+                    _=>live.Where(x=>x==target)};
+            }
+            internal IEnumerable<Unit> Affected(Skill s)=>s switch {
+                Skill.Cleave=>Targets(Aim.Adjacent,Focus),
+                Skill.Fire=>Targets(Aim.All,Focus),Skill.Darkness=>Living.Where(x=>x.Dark),
+                Skill.Trap=>Living.Where(x=>x.Data.Rank<3),
+                Skill.Flurry=>Targets(Aim.Selected,Focus,Second),
+                _=>Targets(Aim.Single,Focus)};
+            internal int Strike(int v,Skill s)=>v+TrainingAt(Level)+(s is Skill.Team or Skill.Triple?B.comboStrike:0);
+            internal int SwordDamage=>Math.Max(1,(BaseDamage*B.swordDamage+99)/100);
+            int Damage(Unit x,int strike,int weapon,int bonus=0,int lowered=0)
+            {
+                int guard=Math.Max(1,x.Guard-lowered);
+                return strike<guard?0:Math.Max(0,weapon*(strike>=2*guard?2:1)+bonus-x.Soak);
+            }
+            internal int Preview(Unit x,Skill s,int v)=>Damage(x,Strike(v,s),BaseDamage,
+                s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):s==Skill.Darkness?2:0);
+            void Log(Unit a,Unit b,string text)=>Events.Add((a,b,text));
+            void Cancel(Unit x)
+            {
+                if(x.Pending&&x.Plan!=Move.Hold)Interrupted++;
+                x.Done=true;x.Prepared=false;
+            }
+            int Hit(Unit a,Unit x,int amount,string caption,bool cover=true)
+            {
+                if(!x.Alive)return 0;
+                if(cover&&x.ProtectedBy?.Alive==true&&amount>0)
+                {
+                    var g=x.ProtectedBy;x.ProtectedBy=null;
+                    int n=Math.Min(2,Math.Min(g.HP,amount));Covered+=n;amount-=n;
+                    Hit(g,g,n,"Cover",false);
+                }
+                int dealt=Math.Min(amount,x.HP);
+                if(dealt==x.HP)Cancel(x);
+                x.HP-=dealt;
+                Log(a,x,caption+(dealt>0?" −"+dealt:" · 0")+(x.Alive?"":" · Fallen"));
+                if(a==Hero&&dealt>0&&x.Alive)aidHit=true;
+                if(a==Sword)SwordHits+=dealt;
+                if(a==Shield&&a!=x)BashHits+=dealt;
+                return dealt;
+            }
+            void Offense(Skill s,int v,bool correct)
+            {
+                bool team=s is Skill.Team or Skill.Triple;
+                if(team)Combos++;
+                if(s==Skill.Triple)LostCover=true;
+                if(!correct){Log(Hero,Focus,"Miss");if(Sword?.Alive==true&&(!Hold||team))Log(Sword,team?Focus:Pin??Focus,"Miss");return;}
+                int weapon=BaseDamage+(rng.Next(100)<UpgradeChance(Level,Faith)?Weapon:0);
+                int strike=Strike(v,s),lower=0;
+                if(s==Skill.Triple)
+                {
+                    int bash=Damage(Focus,v+B.comboStrike,1);
+                    if(Hit(Shield,Focus,bash,"Bash")>0)lower=1;
+                }
+                int angel=0;
+                if(team&&Focus.Alive)
+                {
+                    angel=Damage(Focus,v+Sword.Bonus+B.comboStrike,SwordDamage,bonusSword,lower);
+                    Hit(Sword,Focus,angel,"Descending blade");bonusSword=0;
+                }
+                int fire=s==Skill.Fire?(rng.Next(100)<Focus.Card.HeroChance("CallFireDown",25)?3:2):1;
+                var affected=Affected(s).ToArray();
+                foreach(var x in affected)
+                {
+                    int extra=s==Skill.Darkness?2:s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):0;
+                    int n=Damage(x,strike,weapon,extra,lower);
+                    if(s==Skill.Fire&&n>0)
+                    {
+                        n*=fire;
+                        if(x.Data.Type is BasicEnemy.Firebrand or BasicEnemy.PitchBearer)n=(n+1)/2;
+                        else if(x.Dark)n++;
+                    }
+                    if(s==Skill.Flurry&&affected.Length==1)n+=Damage(x,strike,1);
+                    if(s==Skill.Team&&angel>0&&n>0)n+=Scale(n+angel,B.teamBonus);
+                    if(x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded");continue;}
+                    bool landed=Hit(Hero,x,n,team?"Finisher":Label(s))>0;
+                    if(landed&&x.Alive)
+                    {
+                        if(s==Skill.Trap||s==Skill.Fire&&x.Data.Rank<3)
+                        {
+                            if(!x.Done)Cancel(x);else x.Stun=1;
+                            if(s==Skill.Fire)x.Stun+=rng.Next(4);
+                        }
+                        else if(x.Prepared||x.Plan==Move.Prepare){Cancel(x);x.Wait=2;Log(Hero,x,"Interrupted");}
+                    }
+                }
+                if(!team&&Sword?.Alive==true&&!Hold)
+                {
+                    var t=Pin??Focus;
+                    if(t.Alive){Hit(Sword,t,Damage(t,v+Sword.Bonus,SwordDamage,bonusSword),"Sword");bonusSword=0;}
+                }
+                int gain=Math.Min(MaxFaith-Faith,Math.Max(0,v-1-(Hero.Curse>0?1:0)));
+                Faith+=gain;Recovered+=gain;
+            }
+            bool field,resurrectionAttempted;
+            internal TreasureInventory Pack=new();
+            void IncomingHit(Unit x,Skill s,int v,bool correct,ref int pool)
+            {
+                var t=x.Target;
+                if(t!=Hero)Targeted++;
+                var c=x.Card;c.EnemyStrike=x.Strike;c.IncomingWeapon=x.Damage;
+                bool chosen=x==Focus,parry=chosen&&(s==Skill.Parry||s==Skill.Reinforced&&Class is H.ProdigalSon or H.Archaeologist),counter=chosen&&s==Skill.Counter;
+                bool dodge=s==Skill.Dodge&&c.CanTableDodge;
+                int n=t==Hero?c.BasicBlockLoss(v,correct,dodge):DefenseLoss(x.Strike,x.Damage,v+(t==Shield?Shield.Bonus:0),correct,false,0);
+                if(counter)n=x.Damage;
+                if(parry)
+                {
+                    c.poweredDefense=s==Skill.Reinforced;
+                    n=correct&&!c.Disarming?Math.Max(1,x.Damage-c.ParryProtection):x.Damage;
+                    if(correct&&rng.Next(100)<c.ReactionChance)
+                    {
+                        if(c.Disarming)n=Math.Min(n,2+x.Level/4);
+                        else Hit(Hero,x,c.ParryWeaponDamage-(c.poweredDefense?1:0),"Riposte");
+                        initiative=Math.Max(0,v-2);
+                    }
+                }
+                if(t==Hero)
+                {
+                    if(s is Skill.Light or Skill.Reinforced||chosen&&s==Skill.Bearer)
+                    {
+                        int saved=Math.Min(n,pool);pool-=saved;n-=saved;
+                    }
+                    if(field&&rng.Next(100)<c.HeroChance("Fieldcraft",HeroOccupations.FieldcraftChance))n=Math.Max(0,n-2);
+                    if(chosen&&s==Skill.Miracle&&correct&&n>0){Hit(Hero,x,n,"Miracle");n=0;}
+                }
+                if(n>0&&!LostCover&&Shield?.Alive==true&&t!=Shield&&t.Id==Protect&&budget>0)
+                {
+                    int saved=Math.Min(Shield.HP,Math.Min(budget,n));
+                    n-=saved;budget-=saved;Intercepted+=saved;
+                    Hit(Shield,Shield,saved,"Intercept",false);
+                }
+                if(t==Hero)
+                {
+                    int saved=Armor.Protection(n,ChestResistance.None);Armor.wear+=saved;n-=saved;
+                    if(n>=Hero.HP&&Boxer&&Level==15&&B.faithfulServants&&!Servants&&Sword?.Alive==true&&Shield?.Alive==true)
+                    {
+                        Servants=true;n=Hero.HP-1;Log(Shield,Hero,"Faithful Servants · Psalm 91:11");
+                        Hit(Sword,x,SwordDamage,"Retaliate");Sword.HP=Shield.HP=0;
+                    }
+                    else if(n>=Hero.HP&&Class==H.Minister&&!Revived&&Faith>=HeroOccupations.InterventionCost)
+                    {Pay(HeroOccupations.InterventionCost);Revived=true;n=Hero.HP-1;Log(Hero,Hero,"Divine Intervention");}
+                    roundDamage+=n;
+                }
+                if(t==Hero&&n>=t.HP&&Class==H.Minister&&Level>=6&&!resurrectionAttempted)
+                {
+                    resurrectionAttempted=true;
+                    if(rng.Next(100)<c.HeroChance("Resurrection",Pack.ResurrectionChance(Gift),learned:6,cap:100))
+                    {
+                        Pack.LoseInventory();Faith=0;t.HP=t.Max;n=0;Log(Hero,Hero,"Resurrection");
+                    }
+                }
+                Hit(x,t,n,x.Major?"Fear":x.Card.EnemyUsesRangedWeapon?"Shot":"Strike");
+                if(counter&&correct&&Hero.Alive)Hit(Hero,x,Damage(x,v+TrainingAt(Level),BaseDamage),"Counter");
+                if(!correct)x.Fear=Math.Min(x.Cap,x.Fear+1);
+            }
+            void Enemies(Skill s,int v,bool correct)
+            {
+                int pool=!correct?0:s==Skill.Light?2+(v+1)/2+TrainingAt(Level):s==Skill.Bearer?2:0;
+                if(s==Skill.Reinforced)
+                {
+                    if(correct)pool=Focus.Card.PowerProtection(v);
+                    if(Class==H.FutureWarrior)Delay=5;
+                }
+                if(s==Skill.Fieldcraft)field=true;
+                if(s==Skill.Miracle)MiracleUsed=true;
+                foreach(var x in Pending.ToArray())
+                {
+                    if(!Hero.Alive)break;
+                    if(!x.Pending)continue;
+                    if(s==Skill.Rebuke&&correct&&x==Focus&&rng.Next(100)<x.Card.RebukeChance)
+                    {
+                        if(!x.Direct){Cancel(x);Log(Hero,x,"Rebuked");continue;}
+                        x.Damage=Math.Min(x.Damage,x.Ordinary);x.Power=x.Card.TableMove=FearSpecial.None;
+                        x.Cost=0;x.Prepared=false;Interrupted++;Log(Hero,x,"Rebuked");
+                    }
+                    x.Done=true;x.Fear-=x.Cost;
+                    if(x.Cost>0)x.Wait=3;
+                    Actions++;
+                    var t=x.Target;
+                    switch(x.Plan)
+                    {
+                        case Move.Strike:IncomingHit(x,s,v,correct,ref pool);x.Prepared=false;break;
+                        case Move.Mend:
+                            int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Mend +"+heal);break;
+                        case Move.Protect:t.ProtectedBy=x;Log(x,t,"Covered");break;
+                        case Move.Prepare:x.Prepared=true;Log(x,x,"Gathering");break;
+                        case Move.Rally:t.Buff=2;Log(x,t,"Rally +1");break;
+                        case Move.Reinforce:
+                            if(!reinforced&&Foes.Count<4){reinforced=x.Used=true;Log(x,Spawn(new Spec(x.Data.Type,x.Level,0,Role.Brute)),"Reinforcement");}
+                            break;
+                        case Move.Curse:if(!correct)t.Curse=2;Log(x,t,correct?"Resisted":"Curse −1 Faith gain");break;
+                        case Move.Drain:if(!correct&&Faith>0)Faith--;Log(x,t,correct?"Resisted":"Sabotage");break;
+                    }
+                }
+                LostCover=false;
+                Incoming+=roundDamage;Worst=Math.Max(Worst,roundDamage);
+            }
+            internal void Resolve(Skill s,int v,bool correct)
+            {
+                if(Finished||!Options().Contains(s)||Cost(s)>Faith||v<1||v>4)throw new InvalidOperationException("Invalid tactical action "+s);
+                Events.Clear();aidHit=false;
+                if(NeedQuestion)Delay=0;
+                if(NeedQuestion)
+                {
+                    Questions++;Pay(Cost(s));Usage.TryGetValue(s,out int count);Usage[s]=count+1;
+                }
+                if(Defense)Enemies(s,v,correct);
+                else
+                {
+                    Offense(s,v,correct);
+                    foreach(var x in Foes)x.ProtectedBy=null;
+                }
+                if(!Defense)
+                {
+                    foreach(var x in Living.Where(x=>x.Plan==Move.Gather))
+                    {
+                        int gain=Math.Min(World,Math.Min(x.Cap-x.Fear,DrawLimit(correct,(QuestionDifficulty)(v-1))));
+                        World-=gain;x.Fear+=gain;x.Wait=2;Log(x,x,"Gather Dread +"+gain);
+                    }
+                }
+                if(Boxer&&correct&&Level>=6&&NeedQuestion)foreach(var x in Foes)x.Card.steadfast=Math.Min(15,x.Card.steadfast+2*(v-1));
+                bool eligible=Defense?roundDamage>0&&(s==Skill.Block&&correct||s==Skill.Dodge&&!correct):correct&&aidHit&&s is not (Skill.Team or Skill.Triple);
+                if(Boxer&&NeedQuestion&&eligible&&Faith>=B.aid&&!Ready&&(Sword==null||Shield==null))
+                {
+                    int chance=Defense&&correct&&s==Skill.Block?Focus.Card.BlockAidChance((QuestionDifficulty)(v-1)):Focus.Card.CallChance;
+                    Ready=rng.Next(100)<chance;
+                }
+                Report=string.Join("    ·    ",Events.Select(e=>e.to.Name+" "+e.text));
+                Finished=!Hero.Alive||!Living.Any();
+                if(Finished)
+                {
+                    Won=Hero.Alive;
+                    if(Won){Score=CampaignLoot.VictoryPoints(B.budgets[Tier]);Silver=B.budgets[Tier];Loot=1;}
+                    Ready=false;
+                }
+            }
+        }
+    }
+}
+#endif

@@ -1,0 +1,275 @@
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Random = System.Random;
+using H = InvisibleWars.HeroOccupation;
+
+namespace InvisibleWars
+{
+    public sealed partial class TriviaBattle
+    {
+        internal sealed partial class Tactical
+        {
+            internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
+            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather }
+            internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
+            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced }
+            [Serializable] internal sealed class Balance
+            {
+                public int[] budgets = {1,2,3,4,5,6,8}, costs = {1,2,4,6}, caps = {4,2,1,1};
+                public int[] hp = {100,65,45,35, 100,85,75,65, 100,95,90,85, 100,100,100,100};
+                public int[] damage = {5,5,6,7,8,10,12}, attackers = {1,2,2,2};
+                public int secondary = 50, swordHP = 50, shieldHP = 75, swordDamage = 50, swordStrike = 1, shieldParry = 1;
+                public int[] intercept = {1,2,3,4,5}, rankHealth = {100,135,180,100};
+                public int teamBonus = 25, comboStrike = 1, cleave = 2, trap = 3, flurry = 2, aid = 1;
+                public bool faithfulServants = true;
+                public void Validate()
+                {
+                    if (budgets?.Length!=7 || costs?.Length!=4 || caps?.Length!=4 || hp?.Length!=16 ||
+                        damage?.Length!=7 || attackers?.Length!=4 || rankHealth?.Length!=4 || intercept?.Length!=5 ||
+                        new[]{budgets,costs,caps,hp,damage,attackers,rankHealth}.Any(a=>a.Any(x=>x<1 || x>1000)) ||
+                        attackers.Any(x=>x>2) || intercept.Any(x=>x<0) ||
+                        new[]{secondary,swordHP,shieldHP,swordDamage,swordStrike,shieldParry,teamBonus,comboStrike,cleave,trap,flurry,aid}.Any(x=>x<0||x>200))
+                        throw new ArgumentException("Invalid Tactical balance table");
+                }
+            }
+            internal sealed class Spec
+            {
+                public BasicEnemy Type;
+                public Role Job;
+                public int Level, Rank;
+                public Spec(BasicEnemy type,int level,int rank=0,Role? role=null)
+                {
+                    Type=type; Level=level; Rank=rank;
+                    Job=role ?? type switch {
+                        BasicEnemy.Bowman => Role.Archer,
+                        BasicEnemy.Warrior or BasicEnemy.ArmedInfiltrator => Role.Guardian,
+                        BasicEnemy.FalseProphet or BasicEnemy.FalseMessenger or BasicEnemy.FalseGuide => Role.Corruptor,
+                        BasicEnemy.Firebrand or BasicEnemy.PitchBearer => Role.Invoker,
+                        BasicEnemy.RopeCutter or BasicEnemy.ScaffoldWrecker => Role.Saboteur,
+                        BasicEnemy.Overseer => Role.Commander,
+                        BasicEnemy.FutureThug or BasicEnemy.Hewer => Role.Brute,
+                        _ => Role.Skirmisher };
+                }
+            }
+            internal static readonly string[] Themes={"Hunting Party","Unholy Covenant","Ambush","Desecrators","Fallen Host","Brotherhood of Lies"};
+            internal static Spec[] Formation(int index,int level)
+            {
+                Spec W(Role role=Role.Brute)=>new(BasicEnemy.Warrior,level,0,role);
+                Spec P(Role role=Role.Corruptor)=>new(BasicEnemy.FalseProphet,level,0,role);
+                Spec S()=>new(BasicEnemy.FutureThug,level,0,Role.Skirmisher);
+                return index switch {
+                    0=>new[]{W(),W(),new Spec(BasicEnemy.Bowman,level)},
+                    1=>new[]{W(Role.Guardian),P(Role.Mender),P()},
+                    2=>new[]{S(),S(),S()},
+                    3=>new[]{W(Role.Saboteur),W(Role.Saboteur),W(Role.Guardian)},
+                    4=>new[]{new Spec(BasicEnemy.Warrior,level,3,Role.Invoker),W(),P()},
+                    _=>new[]{P(),P(),P(Role.Invoker)} };
+            }
+            internal static int Limit(int level)=>level<3?2:level<5?3:4;
+            internal static Spec[] Generate(BoardChapter chapter,int level,int tier,int seed,Balance b)
+            {
+                var roster=BoardEncounters.RosterFor(chapter);
+                var random=new Random(seed);
+                var result=new List<Spec>();
+                int budget=b.budgets[tier];
+                while(result.Count<Limit(level) && budget>=b.costs[0])
+                {
+                    int rank=budget>=b.costs[1] && result.Count(x=>x.Rank==1)<Math.Min(2,b.caps[1]) &&
+                        (budget>Limit(level)-result.Count || random.Next(4)==0)?1:0;
+                    if(result.Count(x=>x.Rank==rank)>=b.caps[rank]) break;
+                    result.Add(new Spec(roster[random.Next(roster.Count)],level,rank));
+                    budget-=b.costs[rank];
+                }
+                return result.ToArray();
+            }
+            internal sealed class Unit
+            {
+                public int Id,HP,Max,Guard,Soak,Bonus,Fear,Cap,Level,Order,Strike,Ordinary,Damage,Cost,Wait,Stun,Curse,Buff;
+                public bool Prepared,Used,Done,Evade;
+                public string Name;
+                public Spec Data;
+                public TriviaBattle Card;
+                public Unit Target,ProtectedBy;
+                public Move Plan;
+                public FearSpecial Power;
+                public bool Alive=>HP>0;
+                public bool Dark=>Data!=null && (Data.Rank>=2 || Data.Job is Role.Invoker or Role.Corruptor || Data.Type==BasicEnemy.FalseProphet);
+                public bool Direct=>Plan==Move.Strike;
+                public bool Pending=>Alive&&!Done&&Target?.Alive==true;
+                public bool Major=>Cost>0&&Direct;
+                public string State=>
+                    (Stun>0?" Stunned":"")+(Curse>0?" Cursed":"")+(Buff>0?" Rally":"")+(ProtectedBy?.Alive==true?" Covered":"")+(Evade?" Evasive":"");
+                public string Intent=>Done?"Spent":Target!=null&&!Target.Alive?"Canceled":
+                    (Direct?(Major?(Power==FearSpecial.None?"Dread":Power.ToString()):Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+Damage:Plan.ToString())+
+                    (Target==null?"":" › "+Target.Name);
+            }
+            internal readonly List<Unit> Foes=new(),Friends=new();
+            internal readonly List<(Unit from, Unit to,string text)> Events=new();
+            internal Unit Hero=>Friends[0];
+            internal Unit Sword,Shield,Focus,Pin;
+            internal bool Hold,Ready,Called,Servants,LostCover,Finished,Won,Defense,First,NeedQuestion,MiracleUsed,Revived;
+            internal int Protect,Round,HeroRoll,GroupRoll,Faith,MaxFaith,World,Questions,Spent,Recovered,Actions,Interrupted,Healing,Covered,Incoming,Worst,Combos,Intercepted,SwordHits,BashHits,Targeted,Calls;
+            internal int Score,Silver,Loot;
+            internal string Report;
+            internal readonly Dictionary<Skill,int> Usage=new();
+            internal readonly H Class;
+            internal readonly int Level,Weapon,Tier;
+            internal readonly Balance B;
+            internal SpiritGift Gift;
+            internal AdvancedSkill Learned;
+            internal GearPiece Armor;
+            readonly BoardChapter chapter;
+            readonly Random rng;
+            readonly int initial;
+            bool aidHit;
+            int initiative,rotation,budget,roundDamage,bonusCover,bonusSword;
+            bool reinforced;
+            internal int Delay;
+            internal bool Boxer=>Class==H.ProdigalSon;
+            internal int BaseDamage=>2+TrainingAt(Level);
+            internal IEnumerable<Unit> Living=>Foes.Where(x=>x.Alive);
+            internal IEnumerable<Unit> Pending=>Foes.Where(x=>x.Pending).OrderByDescending(x=>x.Order);
+            [Serializable] sealed class Stats { public int health=12; }
+            static readonly Dictionary<string,int> health=new();
+            static int ReadHP(string name)
+            {
+                if(!health.TryGetValue(name,out int n))
+                {
+                    var json=Resources.Load<TextAsset>("Encounters/"+name);
+                    health[name]=n=json?JsonUtility.FromJson<Stats>(json.text).health:12;
+                }
+                return n;
+            }
+            static int Scale(int n,int pct)=>Math.Max(1,(n*pct+50)/100);
+            static Unit Actor(int id,string name,int hp,int level)=>new(){Id=id,Name=name,HP=hp,Max=hp,Level=level};
+            internal Tactical(H hero,int level,BoardChapter board,Spec[] group,int tier,int seed,Balance settings,
+                int hp=-1,int faith=-1,int world=0,int weapon=0,int armor=0,ChestResistance resistance=0)
+            {
+                B=settings; Class=hero; Level=level; chapter=board; Tier=tier; rng=new Random(seed);
+                initial=group.Length;
+                if(initial<1 || initial>4 || group.Any(x=>x.Rank==2)&&group.Any(x=>x.Rank==3) || group.GroupBy(x=>x.Rank).Any(g=>g.Count()>Math.Min(B.caps[g.Key],new[]{4,2,1,1}[g.Key])))
+                    throw new ArgumentException("Invalid formation");
+                Weapon=weapon; Armor=new GearPiece{rank=armor,resistance=resistance}; World=world;
+                Friends.Add(Actor(0,"Hero",HeroOccupations.MaxHealth(hero,level),level));
+                if(hp>0) Hero.HP=Math.Min(hp,Hero.Max);
+                MaxFaith=HeroOccupations.MaxFaith(hero,level);
+                Faith=faith<0?MaxFaith:Math.Min(MaxFaith,faith);
+                foreach(var data in group) Spawn(data);
+                Focus=Foes[0];
+                Begin();
+            }
+            Unit Spawn(Spec data)
+            {
+                bool boss=data.Rank==3;
+                string name=boss?"FallenAngel":data.Type.ToString();
+                int raw=(!boss && chapter==BoardChapter.Genesis && data.Type==BasicEnemy.Warrior && data.Level==1?16:ReadHP(name))+2*(data.Level-1);
+                int hp=boss?BossStartingHealth:Scale(Scale(raw,B.rankHealth[data.Rank]),B.hp[4*data.Rank+initial-1]);
+                var unit=Actor(4+Foes.Count,name,hp,data.Level);
+                unit.Name=(Foes.Count+1)+" "+name;
+                unit.Data=data;
+                var card=unit.Card=new TriviaBattle(boss,hp,Hero.Max,Faith,Class,data.Level){Tabletop=true,Playtest=true};
+                card.ConfigureHero(Level,0,false,0);
+                card.ConfigureFearRank((FearRank)data.Rank);
+                card.AssignFearMoves(data.Type,chapter,rng.Next());
+                card.EnemyUsesRangedWeapon=data.Job==Role.Archer;
+                card.WeaponUpgrade=Weapon;
+                unit.Guard=card.TableGuard; unit.Soak=card.EnemySoak;
+                unit.Bonus=card.EnemyAccuracyBonus+card.VeteranAim;
+                unit.Fear=card.localFear; unit.Cap=card.fearCapacity;
+                Foes.Add(unit);
+                return unit;
+            }
+            bool bossDebris(Unit a,FearSpecial move)=>a.Data.Rank==3&&chapter==BoardChapter.Genesis&&move==FearSpecial.FallingDebris;
+            void Begin()
+            {
+                Round++; First=true; Called=false; roundDamage=0;
+                budget=B.intercept[(Level-1)/3]+bonusCover; bonusCover=0;
+                do {HeroRoll=rng.Next(1,7)+initiative;GroupRoll=rng.Next(1,7);} while(HeroRoll==GroupRoll);
+                initiative=0; Defense=GroupRoll>HeroRoll;
+                var live=Living.ToList();
+                foreach(var x in live)
+                {
+                    x.Order=rng.Next(1,7); x.Done=false; x.Plan=Move.Hold; x.Target=null;
+                    x.Damage=x.Cost=0; x.Card.TableMove=x.Power=FearSpecial.None;
+                    x.Evade=x.Data.Job==Role.Skirmisher&&rng.Next(5)==0;
+                    if(x.Wait>0)x.Wait--;
+                    if(x.Stun>0){x.Stun--;x.Done=true;}
+                }
+                var queue=live.Skip(rotation%live.Count).Concat(live.Take(rotation%live.Count)).Where(x=>!x.Done).ToList();
+                rotation++;
+                bool heal=false,status=false,major=false,rally=false,protect=false;
+                int slots=B.attackers[live.Count-1], remaining=B.damage[Tier];
+                foreach(var x in queue)
+                {
+                    var role=x.Data.Job;
+                    var hurt=live.Where(a=>a!=x&&a.HP<a.Max).OrderBy(a=>a.HP).FirstOrDefault();
+                    var ally=live.Where(a=>a!=x).OrderBy(a=>a.HP).FirstOrDefault();
+                    if(x.Data.Rank==3&&x.Wait==0&&World>0&&x.Fear<x.Cap&&rng.Next(100)<75*(x.Cap-x.Fear)/x.Cap)
+                    {x.Plan=Move.Gather;x.Target=x;continue;}
+                    if(x.Wait==0 && live.Count>1)
+                    {
+                        if(role==Role.Mender&&!heal&&hurt!=null&&x.Fear>0)
+                        {heal=true;x.Plan=Move.Mend;x.Target=hurt;x.Cost=1;continue;}
+                        if(role==Role.Guardian&&!protect&&Round%2==1)
+                        {protect=true;x.Plan=Move.Protect;x.Target=ally;continue;}
+                        if(role==Role.Commander&&!rally&&ally.Buff==0)
+                        {rally=true;x.Plan=Move.Rally;x.Target=ally;continue;}
+                        if(!status&&role is Role.Corruptor or Role.Saboteur && x.Fear>0)
+                        {status=true;x.Plan=role==Role.Corruptor?Move.Curse:Move.Drain;x.Target=Hero;x.Cost=1;continue;}
+                    }
+                    if(role==Role.Summoner&&!reinforced&&Foes.Count<4&&!x.Used)
+                    {x.Plan=Move.Reinforce;x.Target=x;continue;}
+                    if(role==Role.Invoker&&!x.Prepared&&x.Fear>=2&&x.Wait==0)
+                    {x.Plan=Move.Prepare;x.Target=x;continue;}
+                    if(slots==0 || remaining<=0) continue;
+                    var targets=Friends.Where(a=>a.Alive).ToList();
+                    x.Target=role==Role.Archer?targets.OrderBy(a=>a.HP).First():targets[rng.Next(targets.Count)];
+                    x.Plan=Move.Strike;
+                    x.Strike=rng.Next(1,5)+x.Bonus+(x.Buff>0?1:0);
+                    int dmg=2+x.Level/4+(rng.Next(100)<x.Card.GuardCriticalChance?1:0);
+                    x.Ordinary=slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary);
+                    if(!major && x.Wait==0)
+                    {
+                        if(x.Prepared){x.Cost=2;dmg+=3;}
+                        else if(role!=Role.Invoker && rng.Next(100)<(x.Data.Rank==0?MinionSpecialChance(x.Level)+x.Card.VeteranSpecial:50))
+                        {
+                            var move=x.Card.assignedFear.FirstOrDefault(m=>IsTableWeapon(m)&&x.Card.GiftFearCost(m)<=x.Fear);
+                            if(move!=FearSpecial.None)
+                            {
+                                x.Card.TableMove=x.Power=move;x.Cost=x.Card.GiftFearCost(move);
+                                dmg=bossDebris(x,move)?4:dmg+FearSpecials.StrikeAmount(move);
+                            }
+                        }
+                        major=x.Major;
+                    }
+                    x.Damage=Math.Min(remaining,slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary));
+                    slots--;remaining-=x.Damage;
+                }
+                Phase();
+            }
+            void Phase()
+            {
+                if(!Focus.Alive)Focus=Living.First();
+                foreach(var a in Foes)a.Card.FirstAdvancedSkill=Learned;
+                if(Pin?.Alive!=true)Pin=null;
+                if(Protect==1&&Sword?.Alive!=true)Protect=0;
+                NeedQuestion=!Defense||Pending.Any(x=>x.Direct||x.Plan is Move.Curse or Move.Drain);
+                if(Defense)Focus=Pending.FirstOrDefault(x=>x.Direct)??Focus;
+            }
+            internal void Next()
+            {
+                if(Finished)return;
+                if(!First)
+                {
+                    foreach(var a in Friends.Concat(Foes)){a.Curse=Math.Max(0,a.Curse-1);a.Buff=Math.Max(0,a.Buff-1);}
+                    Begin();
+                }
+                else {First=false;Defense=!Defense;Phase();}
+            }
+        }
+    }
+}
+#endif

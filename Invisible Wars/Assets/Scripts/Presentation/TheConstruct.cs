@@ -74,8 +74,8 @@ namespace InvisibleWars
                 ? "Oil and Wine x" + (packItem - TreasureInventory.Pool.Length + 1)
                 : TreasureInventory.Name(TreasureInventory.Pool[packItem - 1]), d => packItem = Cycle(packItem, d, TreasureInventory.Pool.Length + 5));
             Row(1, 5, "Shield style", () => constructHero == HeroOccupation.FutureWarrior ? (shieldStyle == 0 ? "Kite" : "Round") : "Class defense", d => shieldStyle = Cycle(shieldStyle, d, 2));
-            var rules = AddButton("Rules", constructMenu, .33f, .61f, () => { constructRules = Cycle(constructRules, 1, 4); foreach (var refresh in constructRefresh) refresh(); }, .035f, .13f);
-            constructRefresh.Add(() => rules.GetComponentInChildren<TMPro.TMP_Text>().text = new[] { "Rules: Legacy", "Rules: Tabletop", "Tabletop: board-only Faith", "Tabletop Playtest" }[constructRules]);
+            var rules = AddButton("Rules", constructMenu, .33f, .61f, () => { constructRules = Cycle(constructRules, 1, 5); foreach (var refresh in constructRefresh) refresh(); }, .035f, .13f);
+            constructRefresh.Add(() => rules.GetComponentInChildren<TMPro.TMP_Text>().text = new[] { "Rules: Legacy", "Rules: Tabletop", "Tabletop: board-only Faith", "Tabletop Playtest", "Tabletop — Tactical Encounters" }[constructRules]);
             var seed = AddButton("Fixture seed", constructMenu, .03f, .28f, () => {
                 fixtureSeedIndex = Cycle(fixtureSeedIndex, 1, 4);
                 foreach (var refresh in constructRefresh) refresh();
@@ -89,11 +89,11 @@ namespace InvisibleWars
                 foreach (var refresh in constructRefresh) refresh();
             }, .885f, .97f);
             constructRefresh.Add(() => {
-                questions.gameObject.SetActive(constructRules == PlaytestRules);
+                questions.gameObject.SetActive(constructRules >= PlaytestRules);
                 questions.GetComponentInChildren<TMPro.TMP_Text>().text = playtestQuestions ? "Questions: Real" : "Questions: Simulated";
             });
             AddButton("Exit", constructMenu, .08f, .32f, QuitGame, .035f, .13f);
-            constructStart = AddButton("Start mock battle", constructMenu, .62f, .92f, LaunchConstruct, .035f, .13f);
+            constructStart = AddButton("Start mock battle", constructMenu, .62f, .92f, () => { if(constructRules==4) OpenTacticalSetup(); else LaunchConstruct(); }, .035f, .13f);
             constructMenu.gameObject.SetActive(false);
         }
 #endif
@@ -147,6 +147,9 @@ namespace InvisibleWars
             gear = new HeroGear(weaponRank, armorRank, 0, new EquipmentLoadout { roundShield = shieldStyle == 1 }, new GearStorage { chestResistance = (ChestResistance)resistanceIndex });
             warriorHealth = HeroMaxHealth;
             warriorFaith = BaseBoardFaith;
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+            if(constructRules==4){BeginTactics();return;}
+#endif
             string name = constructOpponent;
             if (name == "Altar Siege") { run.RaiseAltar(); OpenSiege(); return; }
             if (name == ConstructBosses[(int)chapter]) { StartBattle(null); return; }

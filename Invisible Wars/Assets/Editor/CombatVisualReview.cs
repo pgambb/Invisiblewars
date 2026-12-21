@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -82,6 +83,82 @@ namespace InvisibleWars.Editor
             Capture(c,"noah-rescued",1280,720);
             Debug.Log("PASS Noah Hewer lighting, active and cancelled Fear, rescue and victory");
         }
+        const string TacKey="IW.TacticalFilm";
+        static UnityEditor.Media.MediaEncoder movie;
+        public static void TacticalSmoke()
+        {
+            SessionState.SetBool("InvisibleWars.PlayConstruct",true);
+            SessionState.SetBool("IW.TacticalSmoke",true);
+            Tactical();
+        }
+        public static void Tactical(){SessionState.SetBool(TacKey,true);Run();}
+        static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
+        {
+            int last=Time.frameCount;
+            if(SessionState.GetBool("IW.TacticalSmoke",false))
+            {
+                SessionState.EraseBool("IW.TacticalSmoke");
+                Set(c,"constructRules",4);
+                Set(c,"constructHero",HeroOccupation.ProdigalSon);
+                Set(c,"constructLevel",6);
+                Set(c,"playtestQuestions",true);
+                Call(c,"OpenConstructMenu");
+                ((Button)Get(c,"constructStart")).onClick.Invoke();
+                while(Time.frameCount<=last+4)yield return null;
+                Capture(c,"tactical-planner",1280,720);
+                Set(c,"constructFighting",true);
+                Call(c,"StartConstructBattle");
+                last=Time.frameCount;
+                while(Time.frameCount<=last+4)yield return null;
+                Call(c,"AskTactics",3);
+                last=Time.frameCount;
+                while(Time.frameCount<=last+4)yield return null;
+                var q=(BibleQuestion)Get(c,"cardQuestion");
+                if(!q||q.Choices.Count is not (4 or 6)||q.Difficulty!=QuestionDifficulty.Hard)
+                    throw new Exception("Hard deck "+(q?q.Choices.Count+" "+q.Difficulty:"no question"));
+                Capture(c,"tactical-trivia",1280,720);
+                var answer=((RectTransform)Get(c,"control")).GetComponentsInChildren<Button>()
+                    .First(b=>b.name==q.Choices.First(x=>x.Id==q.CorrectAnswerId).Text);
+                answer.onClick.Invoke();
+                while(!(bool)Get(c,"reviewing"))yield return null;
+                Capture(c,"tactical-result",1280,720);
+                Debug.Log("PASS real tactical setup, trivia and review");
+                SessionState.EraseBool("InvisibleWars.PlayConstruct");
+                yield break;
+            }
+            for(int n=1;n<=4;n++)
+            {
+                Call(c,"ReviewFormation",n);
+                while(Time.frameCount<=last+4)yield return null;
+                last=Time.frameCount;
+                Capture(c,"tactics-"+n,1280,720);
+            }
+            // Record the complete fixture, including the final consolidated review.
+            Time.captureFramerate=20;
+            using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,"Tactical.mp4"),
+                new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false}))
+            {
+                int delay=12;
+                bool ask=false,paused=false;
+                for(int i=0;i<3000;i++)
+                {
+                    while(Time.frameCount==last)yield return null;
+                    last=Time.frameCount;
+                    Capture(c,"tactical-film",1280,720);
+                    if(i%120==0)Capture(c,"tac-frame-"+i,1280,720);
+                    if((bool)Get(c,"reviewing")&&!paused){paused=true;delay=18;}
+                    if(!(bool)Get(c,"reviewing"))paused=false;
+                    if(--delay>0)continue;
+                    if(ask){Call(c,"AskTactics",4);ask=false;delay=13;continue;}
+                    delay=(int)Call(c,"ReviewStep");
+                    if(delay<0)yield break;
+                    ask=delay==10;
+                    if(delay==0)delay=(bool)Get(c,"reviewing")?15:1;
+                    if((bool)Get(c,"reviewing"))delay=18;
+                }
+                throw new Exception("Film limit");
+            }
+        }
         public static void Run()
         {
             Directory.CreateDirectory(Folder);
@@ -115,10 +192,16 @@ namespace InvisibleWars.Editor
             try
             {
                 if(started==0)started=EditorApplication.timeSinceStartup;
-                if(EditorApplication.timeSinceStartup-started>180)throw new Exception("Visual review timeout");
+                if(EditorApplication.timeSinceStartup-started>(SessionState.GetBool(TacKey,false)?650:180))throw new Exception("Visual review timeout");
                 var c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
                 if(c==null||Get(c,"boardActors")==null)return;
                 AudioListener.pause=true;
+                if(SessionState.GetBool(TacKey,false))
+                {
+                    playbackCheck??=TacticalFilm(c);
+                    if(playbackCheck.MoveNext())return;
+                    SessionState.EraseBool(TacKey);SessionState.EraseBool(Key);EditorApplication.Exit(0);return;
+                }
                 if(SessionState.GetBool(ShopKey,false))
                 {
                     playbackCheck??=CheckShop(c);
@@ -583,9 +666,10 @@ namespace InvisibleWars.Editor
                 Call(Get(c,"battleStage"),"RefreshField");
                 camera.Render();
                 var active=RenderTexture.active;RenderTexture.active=target;
-                var image=new Texture2D(width,height,TextureFormat.RGB24,false);
+                var image=new Texture2D(width,height,name=="tactical-film"?TextureFormat.RGBA32:TextureFormat.RGB24,false);
                 image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();RenderTexture.active=active;
-                File.WriteAllBytes(Path.Combine(Folder,$"{name}-{width}.png"),image.EncodeToPNG());
+                if(name=="tactical-film"){if(!movie.AddFrame(image))throw new Exception("Frame rejected");}
+                else File.WriteAllBytes(Path.Combine(Folder,$"{name}-{width}.png"),image.EncodeToPNG());
                 UnityEngine.Object.DestroyImmediate(image);
             }
             finally

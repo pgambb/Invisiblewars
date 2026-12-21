@@ -1,0 +1,82 @@
+{
+    "budgets": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8
+    ],
+    "costs": [
+        1,
+        2,
+        4,
+        6
+    ],
+    "caps": [
+        4,
+        2,
+        1,
+        1
+    ],
+    "hp": [
+        100,
+        65,
+        45,
+        35,
+        100,
+        85,
+        75,
+        65,
+        100,
+        95,
+        90,
+        85,
+        100,
+        100,
+        100,
+        100
+    ],
+    "damage": [
+        5,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12
+    ],
+    "attackers": [
+        1,
+        2,
+        2,
+        2
+    ],
+    "secondary": 50,
+    "swordHP": 50,
+    "shieldHP": 75,
+    "swordDamage": 50,
+    "swordStrike": 1,
+    "shieldParry": 1,
+    "intercept": [
+        1,
+        2,
+        3,
+        4,
+        5
+    ],
+    "rankHealth": [
+        100,
+        135,
+        180,
+        100
+    ],
+    "teamBonus": 25,
+    "comboStrike": 1,
+    "cleave": 2,
+    "trap": 3,
+    "flurry": 2,
+    "aid": 1,
+    "faithfulServants": true
+}
