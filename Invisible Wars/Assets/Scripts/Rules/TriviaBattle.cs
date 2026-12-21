@@ -1423,7 +1423,7 @@ namespace InvisibleWars
                 default: UseNewTreasure(item, run, random ?? new System.Random(), healingRoll); break;
             }
             if (Tabletop && !CostsAttack(item)) Turn = previousTurn;
-            FinishItemAction(item, run);
+            if(!formationActive)FinishItemAction(item, run);
             return true;
         }
 

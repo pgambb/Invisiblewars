@@ -79,7 +79,7 @@ namespace InvisibleWars.Editor
                 var summary = BuildPipeline.BuildPlayer(options).summary;
                 if (summary.result != BuildResult.Succeeded)
                     throw new InvalidOperationException(executable + " build failed: " + summary.result);
-                if (construct)
+                if (construct || main)
                 {
                     string repo = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
                     string output = Path.Combine(root, folder, "Tactical");

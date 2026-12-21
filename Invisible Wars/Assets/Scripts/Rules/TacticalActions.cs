@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -322,4 +321,3 @@ namespace InvisibleWars
         }
     }
 }
-#endif

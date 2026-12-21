@@ -95,7 +95,6 @@ namespace InvisibleWars
             float center=point.y+(player?.099f:celestialIdle!=null?.167f:.104f);
             RpgUi.Place(card,point.x-.169f,center-.312f,point.x+.169f,center+.214f);
         }
-#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
         private GameObject ranks;
         internal bool Previewing => ranks && ranks.activeSelf;
         private void PreviewRanks(int count)
@@ -123,13 +122,10 @@ namespace InvisibleWars
                 if(left)sprite.uvRect=new Rect(1,0,-1,1);
             }
         }
-#else
-        internal bool Previewing => false;
-#endif
+
         private void ClearField()
         {
             if(!depthField)return;
-#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
             if(ranks)
             {
                 ranks.SetActive(false);
@@ -137,7 +133,7 @@ namespace InvisibleWars
                 heroCardArt.gameObject.SetActive(true);
                 enemyCardArt.gameObject.SetActive(true);
             }
-#endif
+
             depthField=false;
             enemy.material=null;
             if(blessing && hero.material==blessing)hero.material=null;

@@ -52,6 +52,74 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private System.Collections.IEnumerator CampaignHudCheck(bool boxer)
+        {
+            Time.captureFramerate=20;
+            saveId=null;
+            constructFighting=false;
+            occupation=boxer?HeroOccupation.ProdigalSon:HeroOccupation.Minister;
+            if(boxer)run.SimulationLevel=6;
+            occupationBackdrop?.SetActive(false);
+            warriorHealth=HeroMaxHealth;
+            warriorFaith=BoardMaxFaith;
+            var foe=run.Encounters.All.First(e=>!e.Defeated&&e!=run.Idol?.Bearer);
+            int count=run.Encounters.All.Count(x=>x.Defeated);
+            StartBattle(foe);
+            if(!CanFightFormation||!enemyIntroPanel.activeSelf)throw new Exception("Expected campaign offer");
+            BeginBattle();
+            if(tactics?.Foes.Count!=(boxer?4:2))throw new Exception("Wrong group");
+            var t=tactics;
+            int prev=Time.frameCount;
+            while(Time.frameCount<prev+6)yield return null;
+            Debug.Log("Campaign HUD deployed");
+            if(boxer){t.Ready=true;Summon(true,false);}
+            for(int turn=0;turn<40&&!t.Finished;turn++)
+            {
+                if(boxer&&t.Sword!=null&&t.Shield==null&&!t.Called&&t.Faith>0)
+                {
+                    t.Ready=true;Summon(false,false);
+                }
+                if(!t.NeedQuestion)AnswerTactics(true);
+                else
+                {
+                    if(!t.Defense)
+                    {
+                        FormationItems();
+                        if(!pouchPanel.activeSelf)throw new Exception("Items missing");
+                        ClosePouch();
+                    }
+                    else if(t.Options().Contains(S.Light)&&t.Faith>=t.Cost(S.Light))tactic=S.Light;
+                    AskTactics(4);
+                    if(trivia==null)throw new Exception("No campaign question");
+                    prev=Time.frameCount;
+                    while(Time.frameCount<prev+8||!answerButtons.Any(b=>b.interactable&&b.gameObject.activeInHierarchy))yield return null;
+                    if(activeQuestion.Format==QuestionFormat.CompleteVerse)
+                    {
+                        int blank=0;
+                        foreach(string id in activeQuestion.WordOrder.ToArray())
+                        {
+                            SelectVerseWord(Array.FindIndex(displayedChoices,c=>c.Id==id));
+                            PlaceVerseWord(blank++);
+                        }
+                        SubmitVerse();
+                    }
+                    else SubmitAnswer(Array.FindIndex(displayedChoices,c=>c.Id==activeQuestion.CorrectAnswerId));
+                    if(trivia!=null)throw new Exception("Answer did not resolve");
+                }
+                prev=Time.frameCount;
+                while(playingMoves)
+                {
+                    if(Time.frameCount>prev+1500)throw new Exception($"Stalled action menu={MenuIsOpen} dt={Time.deltaTime} scale={Time.timeScale} story={storyRunning} round={t.Round} {t.Report}");
+                    yield return null;
+                }
+                AdvanceTactics();
+            }
+            if(boxer&&t.Calls!=2)throw new Exception("Companion test");
+            if(!t.Won||tactics!=null||battle!=null||!foe.Defeated||run.Encounters.All.Count(x=>x.Defeated)!=count+1||
+               warriorHealth!=t.Hero.HP||warriorFaith!=t.Faith||gear.Worn(false).HP!=t.Armor.HP)
+                throw new Exception("Campaign settlement failed "+t.Report);
+            Debug.Log("PASS campaign tactical victory, HP, Faith, wear and one map contact. Questions "+t.Questions);
+        }
         private void HudCase(string key)
         {
             ReviewFormation(key=="duel"?1:4);

@@ -242,9 +242,7 @@ namespace InvisibleWars
 
         private void LateUpdate()
         {
-#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
             if(tactics!=null){TacticalTick();return;}
-#endif
             if (boardCamera != null && boardCamera.orthographic &&
                 (edenTiles == null || !boardPanel.activeInHierarchy || storyRunning || onBattleStage))
                 boardCamera.orthographicSize = chapter == BoardChapter.Wilderness ? Mathf.Max(3.65f,5.6f/boardCamera.aspect) : Mathf.Max(5f, 8.15f / boardCamera.aspect);
@@ -625,6 +623,7 @@ namespace InvisibleWars
             if (moving || ItemRollInProgress || trivia != null || innStay != null || (battle != null && !battle.IsFinished && !NeedsQuestions))
                 return;
             if (run != null && !TryRestartQuestionHistory()) return;
+            if(tactics!=null)ClearFormation();
             StopItemRecovery();
             CancelHeldRoll();
             slowedPreview = null;
@@ -1495,7 +1494,7 @@ namespace InvisibleWars
             ResetDoubtLabels();
             HighlightResolvedAnswers(attempt);
 
-            if (battle != null && !attempt.IsCorrect)
+            if (tactics==null && battle != null && !attempt.IsCorrect)
             {
                 battleStage.ClearPowerUp();
                 if (!apronResolved && treasures.Count(Treasure.PaulApron) > 0 && battle.CanReactWithApron(run))
@@ -1507,7 +1506,7 @@ namespace InvisibleWars
                 }
             }
 
-            if (!aidChecked && battle?.Tabletop == true && battle.OfferAidRescue(attempt.IsCorrect, wisdomOriginalTier ?? activeQuestion.Difficulty))
+            if (tactics==null && !aidChecked && battle?.Tabletop == true && battle.OfferAidRescue(attempt.IsCorrect, wisdomOriginalTier ?? activeQuestion.Difficulty))
             {
                 OpenRescueAidOffer(() => ShowQuestionResult(attempt, true, followUp, true));
                 return;
@@ -1532,6 +1531,11 @@ namespace InvisibleWars
             else
                 questionPoints.text = "<b>0</b> pts";
             LogTriviaCoverage("resolved", activeQuestion, $"{(attempt.HasTimedOut ? "timeout" : attempt.IsCorrect ? "correct" : "wrong")} | {questionPoints.text}");
+            if(tactics!=null)
+            {
+                ResolveFormationAnswer(attempt,result);
+                return;
+            }
             trapCorrect = trapQuestion != null && attempt.IsCorrect;
             int priorHeroHp = battle?.WarriorHealth ?? 0;
             int priorEnemyHp = battle?.EnemyHealth ?? 0;
@@ -2337,6 +2341,8 @@ namespace InvisibleWars
                 enemyPortrait.GetComponent<AspectRatioFitter>().aspectRatio =
                     (float)enemyPortrait.texture.width / enemyPortrait.texture.height;
             enemyPortrait.gameObject.SetActive(enemyPortrait.texture != null);
+            classicBattle.gameObject.SetActive(CanFightFormation);
+            beginBattleButton.GetComponentInChildren<TMP_Text>().text=CanFightFormation?$"Tactical ({FormationSize})":"Begin Battle";
             enemyIntroPanel.SetActive(true);
             if (battle.ScanMatchup != ScanMatchup.Neutral)
                 enemyTaunt.text += $"\n{(battle.ScanMatchup == ScanMatchup.Weak ? "Vulnerable to" : battle.ScanMatchup == ScanMatchup.Resistant ? "Resistant to" : "Immune to")} Scan Weakness.";
@@ -2349,7 +2355,7 @@ namespace InvisibleWars
                 return;
 
             enemyIntroPanel.SetActive(false);
-            OpenBattleView();
+            if(CanFightFormation)BeginFormation();else OpenBattleView();
         }
 
         private void UseSafePassage()
@@ -3290,6 +3296,7 @@ namespace InvisibleWars
 
         private void UseTreasure(Treasure item)
         {
+            if(tactics!=null&&!FormationSupply(item))return;
             if (arranging && !MenuIsOpen && battle == null)
             {
                 if (swapSource.HasValue) { treasures.MoveStack(swapSource.Value, item); swapSource = null; }
@@ -3340,6 +3347,14 @@ namespace InvisibleWars
             bool doused = item == Treasure.TravelersCloak && battle.Burning;
             if (!treasures.TryUse(item, battle, run, healingRoll))
                 return;
+            if(tactics!=null)
+            {
+                tactics.Hero.HP=battle.WarriorHealth;
+                tactics.Faith=battle.Faith;
+                if(battle.CostsAttack(item))tactics.AfterSupply();
+                ClosePouch();
+                return;
+            }
             if (battle.HarmfulStatuses(run).Count < oldStatusCount)
                 battle.NoteStatusCured();
             if (doused && !battle.Burning)
@@ -3375,6 +3390,7 @@ namespace InvisibleWars
             openedFromItems=false;
             arranging = false; swapSource = null;
             pouchPanel.SetActive(false);
+            if(tactics!=null){NewPhase();return;}
             if (battle != null)
                 ShowBattleTurn();
             else
@@ -3594,6 +3610,11 @@ namespace InvisibleWars
             enemyTaunt = DockText("Enemy Taunt", panel, 0.38f, 0.37f, 0.95f, 0.59f, 16f, RpgUi.Muted);
             beginBattleButton = AddButton("Begin Battle", panel, 0.38f, 0.65f, BeginBattle, 0.09f, 0.23f);
             RpgUi.StyleButton(beginBattleButton, primary: true);
+            classicBattle=AddButton("Classic",panel,.045f,.335f,()=>{
+                if(ItemRollInProgress || !enemyIntroPanel.activeSelf)return;
+                enemyIntroPanel.SetActive(false);
+                OpenBattleView();
+            },.09f,.23f);
             aaronIntroButton = AddButton("Serpent Rod · 6 Faith", panel, .38f, .57f, WeakenEnemy, .24f, .35f);
             netIntroButton = AddButton("Fishing Net", panel, .58f, .75f, () => TryEscape(false), .24f, .35f);
             shoesIntroButton = AddButton("Run · 8 Faith", panel, .76f, .96f, () => TryEscape(true), .24f, .35f);

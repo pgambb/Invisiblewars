@@ -108,6 +108,16 @@ namespace InvisibleWars.Editor
             Call(c,"HudArrange",true);
             PlayerPrefs.DeleteKey(ReviewPrefs);SessionState.EraseBool(LayoutTest);
         }
+        public static void CampaignCompanions()
+        {
+            SessionState.SetBool("IW.CompanionTest",true);
+            CampaignTactical();
+        }
+        public static void CampaignTactical()
+        {
+            SessionState.SetBool("IW.CampaignTactical",true);
+            Tactical();
+        }
         public static void TacticalSmoke()
         {
             SessionState.SetBool("InvisibleWars.PlayConstruct",true);
@@ -118,6 +128,20 @@ namespace InvisibleWars.Editor
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.CampaignTactical",false))
+            {
+                SessionState.EraseBool("IW.CampaignTactical");
+                bool boxer=SessionState.GetBool("IW.CompanionTest",false);
+                SessionState.EraseBool("IW.CompanionTest");
+                var test=(System.Collections.IEnumerator)Call(c,"CampaignHudCheck",boxer);
+                bool seen=false;
+                while(test.MoveNext())
+                {
+                    if(!seen&&Get(c,"tactics")!=null&&Time.frameCount>last+3){Capture(c,boxer?"hud-campaign-four":"hud-campaign-formation",1920,1080);seen=true;}
+                    yield return null;
+                }
+                yield break;
+            }
             if(SessionState.GetBool("IW.TacticalSmoke",false))
             {
                 SessionState.EraseBool("IW.TacticalSmoke");

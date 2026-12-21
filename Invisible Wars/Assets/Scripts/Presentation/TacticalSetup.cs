@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -29,6 +28,7 @@ namespace InvisibleWars
             if(selected)button.image.color=Patina;
             return button;
         }
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
         private void OpenTacticalSetup()
         {
             #if UNITY_EDITOR
@@ -99,6 +99,6 @@ namespace InvisibleWars
             ShopText(p,"Select a field to cycle its value",.22f,.03f,.68f,.12f,19,RpgUi.Ivory);
             TacButton(p,"Begin encounter",.71f,.03f,.97f,.12f,LaunchConstruct,true).interactable=!invalid&&!customChapter;
         }
+#endif
     }
 }
-#endif

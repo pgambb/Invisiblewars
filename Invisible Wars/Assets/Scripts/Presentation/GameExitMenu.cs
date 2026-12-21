@@ -210,6 +210,7 @@ namespace InvisibleWars
             if (constructFighting) titleButton.GetComponentInChildren<TMP_Text>().text = "Return to Construct";
             characterButton.gameObject.SetActive(!atTitle && run != null);
             bool resetAvailable = !constructFighting && !atTitle && (chapter == BoardChapter.Wilderness ||
+                tactics!=null && !playingMoves && !reviewing && trivia==null && NeedsQuestions ||
                 !ItemRollInProgress && ((boardPanel.activeInHierarchy && !moving && battle == null && innStay == null) ||
                 (battlePanel != null && battlePanel.activeInHierarchy && (battle?.IsFinished == true || NeedsQuestions))));
             menuResetButton.gameObject.SetActive(resetAvailable);

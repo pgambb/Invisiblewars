@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -116,7 +115,8 @@ namespace InvisibleWars
             internal string Report;
             internal readonly Dictionary<Skill,int> Usage=new();
             internal readonly H Class;
-            internal readonly int Level,Weapon,Tier;
+            internal int Level;
+            internal readonly int Weapon,Tier;
             internal readonly Balance B;
             internal SpiritGift Gift;
             internal AdvancedSkill Learned;
@@ -272,4 +272,3 @@ namespace InvisibleWars
         }
     }
 }
-#endif

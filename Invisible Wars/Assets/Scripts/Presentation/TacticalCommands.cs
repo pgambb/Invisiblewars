@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -16,7 +15,9 @@ namespace InvisibleWars
     {
         private void Summon(bool sword,bool enhanced)
         {
+            int before=tactics.Spent;
             tactics.Call(sword,enhanced);
+            if(!constructFighting && tactics.Spent>before)RecordFaithPaid(tactics.Spent-before);
             if(!tactics.Options().Contains(tactic)||tactics.Cost(tactic)>tactics.Faith)tactic=tactics.Defense?S.Block:S.Attack;
             DisplayTactics();
         }
@@ -25,6 +26,7 @@ namespace InvisibleWars
         {
             chosenValue=v;
             var tier=(QuestionDifficulty)(v-1);
+            if(!constructFighting){AskFormation(tier);return;}
             cardQuestion=tacticalDeck==null?SimulatedQuestion(tier):tacticalDeck.Draw(tier);
             if(!cardQuestion)return;
             if(tacticalDeck!=null){timed=new TriviaAttempt(cardQuestion,TriviaAttempt.TimeLimitSeconds-tactics.Delay);clock=0;timed.StartTimer(0);}
@@ -45,22 +47,23 @@ namespace InvisibleWars
         }
         private void AnswerTactics(bool correct)
         {
-            if(playingMoves)return;
+            if(playingMoves||reviewing)return;
             timed=null;
             feedback=!cardQuestion?"Support":(correct?"Correct":"Missed")+(tacticalDeck==null?"":"   ·   "+cardQuestion.Choices.First(x=>x.Id==cardQuestion.CorrectAnswerId).Text+"   /   "+cardQuestion.ScriptureReference);
             cardQuestion=null;
-            tactics.Resolve(tactic,tactics.NeedQuestion?chosenValue:1,correct);
+            if(constructFighting)tactics.Resolve(tactic,tactics.NeedQuestion?chosenValue:1,correct);
+            else ResolveFormation(false,correct);
             StartCoroutine(PlayTactics());
         }
         private System.Collections.IEnumerator PlayTactics()
         {
             playingMoves=true;
             var t=tactics;
-            control.gameObject.SetActive(false);
+            if(control)control.gameObject.SetActive(false);
             if(partyDock)partyDock.gameObject.SetActive(false);
             if(intentDock)intentDock.gameObject.SetActive(false);
             if(detail)detail.gameObject.SetActive(false);
-            tagLayer.gameObject.SetActive(false);
+            if(tagLayer)tagLayer.gameObject.SetActive(false);
             foreach(var e in t.Events)
             {
                 if(!cast.TryGetValue(e.to,out var target))continue;
@@ -128,14 +131,14 @@ namespace InvisibleWars
         private void ReviewTactics()
         {
             var t=tactics;
-            string result=t.Finished?t.Won?$"Victory    +{t.Score} score    +{t.Silver} silver    ·    {t.Loot} loot roll":"Defeat":feedback;
+            string result=!constructFighting?feedback:t.Finished?t.Won?$"Victory    +{t.Score} score    +{t.Silver} silver    ·    {t.Loot} loot roll":"Defeat":feedback;
             ShopText(control,result,.02f,.61f,.79f,.98f,22,RpgUi.Gold);
-            ShopText(control,t.Report,.02f,.045f,.79f,.62f,19,RpgUi.Ivory);
+            ShopText(control,string.Join("   ·   ",t.Events.Select(e=>Title(e.to)+" "+e.text)),.02f,.045f,.79f,.62f,19,RpgUi.Ivory);
             TacButton(control,t.Finished?"Finish":"Continue",.8f,.17f,.98f,.83f,AdvanceTactics,true);
         }
         private void AdvanceTactics()
         {
-            if(tactics.Finished){ReturnToConstruct();return;}
+            if(tactics.Finished){if(constructFighting)ReturnToConstruct();else FinishFormation();return;}
             tactics.Next();NewPhase();
         }
     }
@@ -154,4 +157,3 @@ namespace InvisibleWars
         internal RawImage TacticalArt(string title,Texture texture)=>Illustration(ranks.transform,title,texture?texture:contactShade);
     }
 }
-#endif

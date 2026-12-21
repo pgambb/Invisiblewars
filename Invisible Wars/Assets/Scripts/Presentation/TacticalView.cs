@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -33,6 +32,7 @@ namespace InvisibleWars
             public BattleStage.GuardLoop Guard;
             public Vector3 Foot;
         }
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
         private void BeginTactics()
         {
             tactics=new T(occupation,constructLevel,chapter,squad,testTier,testSeed,ruleset,testHealth,testFaith,testWorld,weaponRank,armorRank,(ChestResistance)resistanceIndex)
@@ -45,6 +45,7 @@ namespace InvisibleWars
             theater=battleStage.CreateTacticalField();
             NewPhase();
         }
+#endif
         private void NewPhase()
         {
             commandPage=0;reviewing=false;feedback="";tactic=tactics.Defense?S.Block:S.Attack;
@@ -89,7 +90,7 @@ namespace InvisibleWars
                         f.Hit=SwordFrames("Hit",3);f.IdleCycle=SwordFrames("Guard",16);f.Idle=f.IdleCycle[0];
                     }
                     if(a==t.Shield)f.Hit=PrototypeArt.ReadFrames("AidOverhead",3);
-                    f.Hit=PrototypeArt.ReadFrames(prefix+"Hit",3);
+                    f.Hit??=PrototypeArt.ReadFrames(prefix+"Hit",3);
                     f.Fall=PrototypeArt.ReadFrames(prefix+(ally||boss?"Fall":"Defeat"),ally||boss?6:5);
                     if(Resources.Load<Texture2D>("CombatGuard/"+prefix+"Stance_00")&&a!=t.Shield&&a!=t.Sword)
                         f.Guard=new BattleStage.GuardLoop(prefix,a==t.Hero&&t.Boxer?45:prefix=="BoardWarrior"?66:44);
@@ -119,6 +120,7 @@ namespace InvisibleWars
             UpdateLayoutSettings();
             MaintainExitMenuFocus();
             if(MenuIsOpen){exitMenu.transform.SetAsLastSibling();return;}
+            if(!constructFighting && pouchPanel.activeSelf)return;
             if(control)PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
             if(tagLayer&&previousView!=layoutScreen.rect.size)
             {
@@ -158,7 +160,9 @@ namespace InvisibleWars
             var ribbon=GearPanel(tagLayer,"Round",.014f,.928f,.24f,.988f,Coffee);
             RpgUi.Frame(ribbon,Brass);
             ShopText(ribbon,$"Round {t.Round}      ·      World Fear {t.World}",.02f,0,.98f,1,25,Parchment);
-            TacButton(tagLayer,"Leave",.802f,.932f,.885f,.986f,ReturnToConstruct);
+            if(!constructFighting && !reviewing && NeedsQuestions)TacButton(tagLayer,"Reset board",.77f,.932f,.89f,.986f,OpenResetFromBattle);
+            else if(constructFighting)TacButton(tagLayer,"Leave",.802f,.932f,.885f,.986f,ReturnToConstruct);
+            else if(!reviewing&&trivia==null)TacButton(tagLayer,"Items",.802f,.932f,.885f,.986f,FormationItems);
             control=GearPanel(layoutScreen,"Tactics",0,0,1,1,Coffee);
             RpgUi.Frame(control,Brass);
             PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
@@ -185,4 +189,3 @@ namespace InvisibleWars
         }
     }
 }
-#endif

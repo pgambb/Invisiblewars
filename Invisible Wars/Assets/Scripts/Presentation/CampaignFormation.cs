@@ -1,0 +1,117 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+using T=InvisibleWars.TriviaBattle.Tactical;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private Button classicBattle;
+        private bool CanFightFormation => !constructFighting && activeEncounter!=null &&
+            BoardRun.UsesExploration(chapter) && chapter!=BoardChapter.Moses && !altarDefense && !nightOpponent &&
+            !battle.IsBoss && !battle.IsPickpocket && !battle.GroveSpirit && !battle.IsAngelTrial &&
+            activeEncounter!=run.Idol?.Bearer && battle.Frogs==null && race==null && crossingSpirit<0;
+        private int FormationSize => T.Limit(run.HeroLevel);
+
+        private void BeginFormation()
+        {
+            var leader=activeEncounter;
+            int seed=EnemyLoadoutSeed(leader,0);
+            var random=new System.Random(seed);
+            var roster=BoardEncounters.RosterFor(chapter);
+            var specs=new T.Spec[FormationSize];
+            specs[0]=new T.Spec(leader.Enemy,leader.Level);
+            // Additional fighters belong to this contact only. Never consume another map token.
+            for(int i=1;i<specs.Length;i++)
+                specs[i]=new T.Spec(roster[random.Next(roster.Count)],Math.Max(1,leader.Level-1));
+            var balance=new T.Balance();
+            var t=new T(occupation,run.HeroLevel,chapter,specs,specs.Length-1,seed,balance,
+                battle.WarriorHealth,battle.Faith,run.Fear,gear.Weapon,gear.Armor,gear.Storage.chestResistance)
+                {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill,Armor=gear.Worn(false)};
+            t.Hero.Max=battle.HeroMaxHealth;
+            t.Hero.HP=battle.WarriorHealth;
+            t.MaxFaith=battle.MaxFaith;
+            t.Faith=battle.Faith;
+            t.Foes[0].HP=t.Foes[0].Max=Math.Max(1,(battle.EnemyHealth*balance.hp[specs.Length-1]+50)/100);
+            tactics=t;
+            battle.SyncFormation(t);
+            leader.Fought=true;
+            HideBoardRenderers();
+            boardPanel.SetActive(false);
+            battlePanel.SetActive(false);
+            SetBattleStageLayout(true);
+            battleStage.Show(run.Position,occupation,leader.Enemy,chapter,equipmentClip:EquippedCombatClip);
+            battleStage.SetField(chapter,run.AtNight);
+            prototypeAudio.SetCombat(true,false,false);
+            theater=battleStage.CreateTacticalField();
+            LogGenesis("formation",string.Join(", ",t.Foes.Select(Title)));
+            NewPhase();
+        }
+        private static bool FormationSupply(Treasure item)=>item is Treasure.HearthCake or Treasure.ElijahWater
+            or Treasure.OilAndWine or Treasure.ElijahGirdle or Treasure.ScribesBookmark or Treasure.LampOil;
+        private void FormationItems()
+        {
+            if(PouchCovered||playingMoves||reviewing||trivia!=null)return;
+            battle.SyncFormation(tactics);
+            ShowPouch();
+            if(pouchPanel.activeSelf)ClearTacticalUI();
+        }
+        private void AskFormation(QuestionDifficulty tier)
+        {
+            if(trivia!=null||playingMoves||reviewing)return;
+            battle.SyncFormation(tactics);
+            var q=DrawCombatQuestion(tier);
+            if(!q){DisplayTactics();return;}
+            ClearTacticalUI();
+            nextQuestionSeconds=Math.Max(1,(q.Format==QuestionFormat.CompleteVerse?30d:TriviaAttempt.TimeLimitSeconds)
+                -tactics.Delay-battle.TimerPenalty-BoardQuestionPenalty()+battle.BonusTreasureSeconds);
+            OpenQuestion(q);
+            questionHeading.text=(tactics.Defense?"Shared defense":"Attack")+"   ·   "+tactics.Label(tactic)+"   ·   "+DifficultyName(tier);
+        }
+        private void ResolveFormationAnswer(TriviaAttempt attempt,string result)
+        {
+            chosenValue=(int)(wisdomOriginalTier??activeQuestion.Difficulty)+1;
+            feedback=result+"   ·   "+activeQuestion.ScriptureReference;
+            if(!attempt.IsCorrect && activeQuestion.Format!=QuestionFormat.CompleteVerse)
+                feedback+="   ·   "+activeQuestion.Choices.First(c=>c.Id==activeQuestion.CorrectAnswerId).Text;
+            tactics.Hero.HP=battle.WarriorHealth;
+            tactics.Hero.Max=battle.HeroMaxHealth;
+            tactics.MaxFaith=battle.MaxFaith;
+            tactics.Level=tactics.Hero.Level=run.HeroLevel;
+            ResolveFormation(true,attempt.IsCorrect);
+            LogGenesis("answer",$"{tactics.Round} | {tactic} | {activeQuestion.Difficulty} | {activeQuestion.Id} | {result} | {tactics.Report}");
+            questionPanel.SetActive(false);
+            trivia=null;activeQuestion=null;
+            combatView=CombatView.Commands;
+            StartCoroutine(PlayTactics());
+        }
+        private void ResolveFormation(bool question,bool correct)
+        {
+            var t=tactics;
+            int hp=t.Hero.HP,paid=t.Spent;
+            t.Resolve(tactic,question?chosenValue:1,correct);
+            if(t.Spent>paid)RecordFaithPaid(t.Spent-paid);
+            run.RecordWarriorDamage(Math.Max(0,hp-t.Hero.HP));
+            gear=gear.WithWear(t.Armor.wear);
+            battle.SyncFormation(t,question);
+            if(t.Finished)feedback=(t.Won?"Victory":"Defeat")+"   ·   "+feedback;
+        }
+        private void FinishFormation()
+        {
+            bool won=tactics.Won;
+            ClearFormation();
+            if(won)ContinueAfterVictory();
+            else ShowBattleTurn();
+        }
+        private void ClearFormation()
+        {
+            ClearTacticalUI();
+            foreach(var f in cast.Values.Where(f=>f.IdleCycle!=null))
+                foreach(var frame in f.IdleCycle.Concat(f.Attack).Concat(f.Hit))if(frame)Destroy(frame);
+            cast.Clear();
+            tactics=null;reviewing=false;
+        }
+    }
+}

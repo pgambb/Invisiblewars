@@ -124,6 +124,7 @@ namespace InvisibleWars
 
         private string UseBlocked(Treasure item)
         {
+            if(tactics!=null && !FormationSupply(item))return "Available in classic combat only.";
             if (treasures.Count(item) <= 0) return "No copies remaining.";
             if (item == Treasure.Fieldstone) return "Choose Improvised Weapon in an encounter to throw this stone.";
             if (battle != null && !battle.CanSpendItemAction(item) && PouchContext(item) != "Map")

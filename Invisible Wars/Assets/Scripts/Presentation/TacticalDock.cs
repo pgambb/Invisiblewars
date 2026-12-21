@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -147,9 +146,8 @@ namespace InvisibleWars
                     int strike=t.Strike(v,tactic);
                     label+="\n"+(strike<t.Focus.Guard?"Miss":strike>=2*t.Focus.Guard?"Critical":"Hit")+" · "+strike;
                 }
-                TacButton(control,label,.027f+i*.238f,.065f,.255f+i*.238f,.398f,()=>AskTactics(v)).interactable=tacticalDeck==null||tacticalDeck.CountAt((QuestionDifficulty)i)>0;
+                TacButton(control,label,.027f+i*.238f,.065f,.255f+i*.238f,.398f,()=>AskTactics(v)).interactable=!constructFighting?CombatCountAt((QuestionDifficulty)i)>0:tacticalDeck==null||tacticalDeck.CountAt((QuestionDifficulty)i)>0;
             }
         }
     }
 }
-#endif
