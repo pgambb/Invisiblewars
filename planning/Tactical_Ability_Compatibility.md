@@ -1,5 +1,7 @@
 # Campaign tactical ability audit
 
+> **Campaign update through v0.0.0.63.** Eligible map contacts enter tactical combat directly. Chapter encounters retain their own resolution rules and share the command flyout. The Classic selector and paginated skills drawer were retired. Trap costs 6 Faith and requires an eligible non-boss target in tactical combat.
+
 Baseline c42ff8c6 and 759f1426. Compared CombatActionBar, CombatAbilityControls, TabletopCombat, TabletopPowers, HeroOccupation, AdvancedHeroSkills, SpiritGifts, TabletopAid and TriviaBattle against TacticalActions.Options, Resolve and the tactical dock. Costs below are Faith. Unless specified, abilities have no separate cooldown and require a living eligible target. The normal action and shared defense each resolve once per phase.
 
 ## Before correction
@@ -8,7 +10,7 @@ The Scholar's first two actions were absent from the offensive list. The only of
 
 | Class | Working in tactical combat | Missing, filtered or requiring an adapter |
 |---|---|---|
-| Future Knight | Sword of Truth 2, adjacent Cleave 2, shield Block, Parry, Brace 3 at 5 with next timer penalty | Lay on Hands 4 at 3 once per board, Double Strike 8 at 2 sustained then readiness at 6, Sword of Truth II 7 at 5, Riposte and Driving Strike |
+| Future Knight | Sword of Truth 2, adjacent Cleave 4, shield Block, Parry, Brace 3 at 5 with next timer penalty | Lay on Hands 4 at 3 once per board, Double Strike 8 at 2 sustained then readiness at 6, Sword of Truth II 7 at 5, Riposte and Driving Strike |
 | Bible Scholar | Staff Block, Steady Mind 2 then 3 at 2, defensive Rebuke 3 filtered, Call Fire Down 8 at 4 | Discernment 3 on either question, Scriptural Rebuke 3 on offense or incoming interruptible Fear, Discernment II 4 at 3 once per encounter, Scan Weakness, Cross-Reference, Word of Power 8 at 5 |
 | Minister | Take hit, Dodge, Light Shield 1, Greater Shield 6 at 5, Rebuke Darkness 3 against dark foes, automatic lethal intervention and resurrection check | Healing Prayer 4 then 6 at 3, Blessed 4 at 3 once per fight, armed Divine Intervention 4 once, Deliverance, Offering, Prayers of the Righteous 12 at 10 once per fight |
 | Archaeologist | Trap 6, melee Disarm, Fieldcraft 3, Whip Guard 4 at 5 | Guided Survey 2, Expose Weakness 3 and ready II 5 at 6, Summon Treasure 4 at 3 once per board, Improved Fieldcraft 6 at 4, Fault Line, Improvised Weapon, Shattering Lash 7 at 5 |
@@ -32,11 +34,17 @@ The dock now has two rows regardless of skill count. Attack or the ordinary defe
 |---|---|
 | Bible Scholar | Discernment and II modify a single question. Both use an eye emblem. Rebuke resolves against the chosen opponent. Fire affects the formation. Word of Power is single target. Scan is offered on readiness and Cross-Reference remains passive. |
 | Future Knight | Sword of Truth and its power upgrade target one foe. Cleave adds an adjacent foe. Sustain Double Strike at early levels or accept a readied follow-up at later levels. Lay on Hands targets self. Brace modifies shared defense. Driving Strike and passive Riposte use the learned progression. |
-| Archaeologist | Survey adjusts difficulty. Expose Weakness and its upgrade target one enemy. Trap costs 6 Faith once per question and targets eligible non-bosses. Damage cancels a pending action or stuns an enemy that already acted. The usual Faith reward applies once. Fieldcraft and its upgrade use the sustained controls. Summon Treasure uses campaign loot. Improvised Weapon consumes selected ammunition when starting the question. Fault Line, Disarm, Whip Guard and Shattering Lash retain their distinct windows. |
+| Archaeologist | Survey adjusts difficulty. Expose Weakness and its upgrade target one enemy. Trap costs 6 Faith once per question and targets eligible non-bosses. Damage cancels a pending action or stuns an enemy that already acted. The usual Faith reward applies once. Fieldcraft deploys a 6 HP decoy. A direct strike can be diverted at the usual adjusted 45% chance (65% on correct Block). At level 4 the same button offers a steel plate from the next round, reducing damage by 1 to a minimum of 1. Destruction releases the reservation. Two full rounds must pass before rebuilding. Summon Treasure uses campaign loot. Improvised Weapon consumes selected ammunition when starting the question. Fault Line costs 3 Faith once per tactical encounter. A correct answer rolls the displayed chance to make one non-boss target miss its next action. It deals no direct damage. Disarm, Whip Guard and Shattering Lash retain their distinct windows. |
 | Minister | Prayer heals on a correct attack. Blessed grants temporary health. Intervention can be armed. Deliverance selects a condition. Offering spends earned Faith. Rebuke Darkness prioritizes dark enemies. Prayers of the Righteous targets one enemy. Light Shield and Greater Shield are defensive choices. |
 | Prodigal Son | Call for Aid remains a passive trigger. Normal and upgraded offers appear in the skill list. Orders assign Sword and Shield. Team attacks require live companions. Flurry can split. Breaking Strike, Redirect and Disrupting Blow use the class paths. Faithful Servants remains automatic. |
 
 The Gifts flyout uses the chosen gift. Wisdom is activated on an open campaign question. Discerning Spirits selects from the targeted combatant's loadout. Captures use the readied move. The plate shows locked Faith separately from usable Faith. Gift availability and ordinary costs come from the existing rules.
+
+## Board checkpoints and tactical tests in v0.0.0.63
+
+Loading a board-start save clears only that board's interrupted attempt before creating the question decks. Completed boards retain their exclusions. Joseph's post-battle epilogue checkpoint resumes without a reset. Cleanup runs on load even after an abnormal exit.
+
+Fault Line starts at 40%, 55%, 70% or 85% by tier. Add three percentage points per hero level above the target or subtract three per level below it. Apply enemy role and rank modifiers and clamp to 10–95%. Construct checks covered both initiative orders across 40 seeds. Campaign pacing still needs player review.
 
 ## Verification
 

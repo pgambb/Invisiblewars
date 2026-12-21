@@ -1,5 +1,7 @@
 # Tactical Encounters | Construct review
 
+> **Construct reference.** The early test profile and results below predate campaign integration. See [campaign coverage](Tactical_Ability_Compatibility.md) for current routing.
+
 This is a single-player test profile. The campaign, saves, bank, equipment records and other Construct profiles keep their original combat paths. Local checkpoint `checkpoint/pre-tactical-9e3ffe56` precedes this experiment.
 
 ## Play
