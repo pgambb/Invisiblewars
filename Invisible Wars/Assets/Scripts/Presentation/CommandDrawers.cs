@@ -10,13 +10,8 @@ namespace InvisibleWars
     {
         private RectTransform mapDrawer;
         private readonly System.Collections.Generic.List<Button> mapCommands = new();
-        private Button mapActions, attackTab, skillsTab, useSkill, previousSkills, nextSkills;
-        private TMP_Text skillInfo;
-        private CombatSlot inspected;
-        private bool skillsOpen;
-        private readonly bool[] visibleTiers = new bool[4];
-        private int skillPage;
-        private const int SkillsPerPage = 3;
+        private Button mapActions, attackTab, skillsTab;
+        private bool skillsOpen => flyout && tactics==null;
 
         private static void Position(Button button, float x, float y, float right, float top)
             => RpgUi.Place((RectTransform)button.transform, x, y, right, top);
@@ -77,10 +72,6 @@ namespace InvisibleWars
         {
             attackTab = AddButton("Attack", panel,.02f,.19f, () => SwitchSkillDrawer(false),.48f,.70f);
             skillsTab = AddButton("Skills", panel,.02f,.19f, () => SwitchSkillDrawer(!skillsOpen),.25f,.46f);
-            skillInfo = DockText("Selected ability", combatBar,.49f,.30f,.98f,.99f,16f,RpgUi.Ivory);
-            useSkill = AddButton("Use skill", combatBar,.53f,.94f, UseInspectedSkill,.02f,.28f);
-            previousSkills = AddButton("Previous", combatBar,.015f,.222f, () => PageSkills(-1),.01f,.22f);
-            nextSkills = AddButton("Next", combatBar,.233f,.44f, () => PageSkills(1),.01f,.22f);
         }
 
         private void SelectTableDefense(bool dodge)
@@ -114,8 +105,7 @@ namespace InvisibleWars
 
         private void ApplyCommandLayout(bool choosing)
         {
-            skillsOpen = false;
-            combatBar.gameObject.SetActive(false);
+            if(skillsOpen) CloseFlyout();
             bool hero = choosing && !(battle.Tabletop && battle.EnemyAction && !battle.CounterCommitted);
             attackTab.gameObject.SetActive(hero);
             skillsTab.gameObject.SetActive(hero && !battle.CounterCommitted);
@@ -151,89 +141,8 @@ namespace InvisibleWars
 
         private void SwitchSkillDrawer(bool open)
         {
-            if(bossCompact)
-            {
-                if(open)ChapterList(1);else CloseFlyout();
-                return;
-            }
-            if (!open)
-            {
-                if (skillsOpen)
-                {
-                    skillsOpen = false;
-                    if (battle.Tabletop) commandDetails.gameObject.SetActive(true);
-                    combatBar.gameObject.SetActive(false);
-                    for (int i=0; i<difficultyButtons.Length; i++)
-                        difficultyButtons[i].gameObject.SetActive(visibleTiers[i]);
-                    attackTab.image.color = RpgUi.Faith;
-                    skillsTab.image.color = RpgUi.Deep;
-                }
-                attackTab.Select();
-                return;
-            }
-            skillsOpen = true;
-            if (battle.Tabletop) commandDetails.gameObject.SetActive(false);
-            skillPage = 0;
-            for (int i=0; i<difficultyButtons.Length; i++)
-            {
-                visibleTiers[i] = difficultyButtons[i].gameObject.activeSelf;
-                difficultyButtons[i].gameObject.SetActive(false);
-            }
-            RpgUi.Place(combatBar,.202f,.025f,.985f,.715f);
-            combatBar.gameObject.SetActive(true);
-            attackTab.image.color = RpgUi.Deep;
-            skillsTab.image.color = RpgUi.Faith;
-            PageSkills(0);
-        }
-
-        private void PageSkills(int direction)
-        {
-            var learned = combatSlots.Take(combatSlotCount).Where(s => s.Learned).ToArray();
-            int lastPage = Mathf.Max(0,(learned.Length-1)/SkillsPerPage);
-            skillPage = Mathf.Clamp(skillPage+direction,0,lastPage);
-            foreach (var slot in combatSlots) slot.Button.gameObject.SetActive(false);
-            var page = learned.Skip(skillPage*SkillsPerPage).Take(SkillsPerPage).ToArray();
-            for (int i=0; i<page.Length; i++)
-            {
-                var slot = page[i];
-                float top = .99f - .25f*i;
-                slot.Button.gameObject.SetActive(true);
-                if (nativeSkillList) slot.Button.transform.SetSiblingIndex(i);
-                Position(slot.Button,.01f,top-.235f,.45f,top);
-                slot.Label.text = slot.Title;
-                slot.Chains.SetActive(false);
-                RpgUi.Place(slot.Label.rectTransform,.09f,.01f,.99f,.99f);
-            }
-            previousSkills.gameObject.SetActive(lastPage>0);
-            nextSkills.gameObject.SetActive(lastPage>0);
-            previousSkills.interactable = skillPage>0;
-            nextSkills.interactable = skillPage<lastPage;
-            InspectCombatSlot(page.FirstOrDefault());
-            inspected?.Button.Select();
-        }
-
-        private void InspectCombatSlot(CombatSlot slot)
-        {
-            inspected = slot;
-            skillInfo.text = slot?.Details ?? "No skills learned.";
-            for (int i=0; i<combatSlotCount; i++)
-            {
-                var row = combatSlots[i];
-                if (row.Button.gameObject.activeSelf)
-                    row.Button.image.color = row == slot ? new Color32(46,80,72,255)
-                        : row.Glowing ? new Color32(123,91,46,255) : RpgUi.Deep;
-            }
-            useSkill.interactable = slot?.Use != null;
-        }
-
-        private void UseInspectedSkill()
-        {
-            if (!skillsOpen || inspected?.Use == null || MenuIsOpen || AdvancementOpen ||
-                pouchPanel.activeSelf || trivia != null || !battlePanel.activeInHierarchy) return;
-            var action = inspected.Use;
-            combatPickerSource = skillsTab;
-            SwitchSkillDrawer(false);
-            action();
+            if(open) ChapterList(1);
+            else CloseFlyout();
         }
 
         private bool CloseCommandDrawer()

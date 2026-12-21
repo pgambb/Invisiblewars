@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using S=InvisibleWars.TriviaBattle.Tactical.Skill;
+using T=InvisibleWars.TriviaBattle.Tactical;
 
 namespace InvisibleWars
 {
@@ -21,6 +23,15 @@ namespace InvisibleWars
             bossStrip.gameObject.AddComponent<LayoutElement>().ignoreLayout=true;
             var party=GearPanel(bossStrip,"Party",.016f,.04f,.222f,.96f,Color.clear);
             var target=GearPanel(bossStrip,"Target",.24f,.04f,.445f,.96f,Color.clear);
+            var info=GearPanel(bossStrip,"Encounter details",.195f,1.02f,.58f,2.36f,Coffee);
+            RpgUi.Frame(info,Brass);
+            var infoText=ShopText(info,"",.035f,.04f,.965f,.96f,20,Parchment,TextAlignmentOptions.Left);
+            info.gameObject.SetActive(false);
+            target.GetComponent<Image>().raycastTarget=true;
+            target.gameObject.AddComponent<CommandHover>().Show=over=>{
+                info.gameObject.SetActive(over && !flyout);
+                if(over && tabletopHelp.TryGetValue(tabletopDetails,out var hint)) infoText.text=hint;
+            };
             foreach(float x in new[]{.23f,.453f})GearPanel(bossStrip,"Rule",x,.09f,x+.001f,.91f,Brass);
             TMP_Text Line(RectTransform r,float y,int size=23)=>ShopText(r,"",0,y,1,y+.238f,size,Parchment,TextAlignmentOptions.Left);
             chapterHero=Line(party,.75f,25);
@@ -58,8 +69,11 @@ namespace InvisibleWars
             chapterCaptions[0].text=Reacting?battle.BasicBlockName:"Attack";
             chapterCaptions[1].text=Reacting?(battle.TableDodge?"Dodge":battle.TableParry?battle.ParryLabel:chosen?battle.ReactionName:"Reactions"):"Skills";
             if(!Reacting && chosen && battle.CommittedActionSlot>0)
-                chapterCaptions[1].text=battlePrompt.text.Split('|').Last().Trim();
+                chapterCaptions[1].text=(battle.CommittedActionSlot<=3
+                    ?HeroOccupations.Action(occupation,battle.CommittedActionSlot,run.HeroLevel)
+                    :HeroOccupations.MasterAbility(occupation)).Name;
             chapterCaptions[2].text="Gifts";chapterCaptions[3].text="Items";
+            chapterKeys[1].interactable=Reacting||!battle.CounterCommitted;
             chapterKeys[0].interactable=!Reacting||tabletopReaction.interactable;
             chapterKeys[3].interactable=pouchButton.gameObject.activeSelf && !battle.ItemsDisabled;
             for(int i=0;i<4;i++)
@@ -74,15 +88,16 @@ namespace InvisibleWars
         {
             "Guided Survey" or "Discernment" or "Expose Weakness"=>16,
             "Discernment II" or "Expose Weakness II"=>17,
-            "Summon Treasure"=>5,"Call Fire Down"=>3,"Scriptural Rebuke" or "Shield Bearer"=>9,
-            "Word of Power"=>24,"Dodge"=>19,"Disarm"=>22,"Parry" or "Counter"=>13,
+            "Summon Treasure"=>32,"Call Fire Down"=>3,"Scriptural Rebuke" or "Shield Bearer"=>9,
+            "Trap"=>5,"Cleave"=>28,"Flurry"=>20,"Word of Power"=>24,"Dodge"=>19,"Disarm"=>22,"Parry" or "Counter"=>13,
             _=>15
         };
 
         private void ChapterList(int index)
         {
-            if(!bossCompact||MenuIsOpen||AdvancementOpen||pouchPanel.activeSelf||trivia!=null)return;
-            bool same=flyButton==chapterKeys[index].transform;
+            if(!battlePanel.activeInHierarchy||MenuIsOpen||AdvancementOpen||pouchPanel.activeSelf||trivia!=null)return;
+            var origin=bossCompact?chapterKeys[index]:skillsTab;
+            bool same=flyButton==origin.transform;
             CloseFlyout();
             if(same)return;
             if(index==0)
@@ -90,14 +105,26 @@ namespace InvisibleWars
                 if(Reacting && tabletopReaction.interactable)tabletopReaction.onClick.Invoke();
                 return;
             }
+            combatPickerSource=origin;
             string key=index==3?"Items":index==2?"Gifts":Reacting?"Reactions":"Skills";
             var entries=new List<Choice>();
+            if(index==1 && !Reacting && battle.Tabletop && !battle.CounterCommitted)
+            {
+                var balance=new T.Balance();
+                foreach(var skill in FormationTechniques(occupation))
+                {
+                    var reason=skill==S.Trap && battle.IsBoss?"Bosses cannot be trapped. Requires an ordinary enemy.":
+                        "Requires a tactical formation encounter.";
+                    entries.Add(new Choice{Name=skill.ToString(),Hint=FormationHint(skill),Reason=reason,
+                        Cost=balance.TechniqueCost(skill),Icon=ChapterIcon(skill.ToString())});
+                }
+            }
             if(index==3)
             {
                 foreach(var item in TreasureInventory.Pool.Where(x=>treasures.Count(x)>0))
                     entries.Add(new Choice{Name=TreasureInventory.Name(item)+" ×"+treasures.Count(item),Item=item,
                         Cost=PouchCost(item),Hint=TreasureInventory.Description(item),Reason=UseBlocked(item),
-                        Run=()=>{if(UseBlocked(item).Length==0){ShowPouch();PressPouchUse(item);}}});
+                        Run=()=>{if(UseBlocked(item).Length==0){ShowPouch();if(pouchPanel.activeSelf)InspectStack(item);}}});
             }
             else if(index==1 && Reacting)
             {
@@ -114,14 +141,14 @@ namespace InvisibleWars
                 Offer(tabletopClassReaction,occupation==HeroOccupation.BibleScholar?HeroOccupations.Action(occupation,2,run.HeroLevel).Cost:1);
                 Offer(tabletopPower,battle.PowerDefense.Cost);Offer(tabletopDiscernment,3);
             }
-            else foreach(var slot in combatSlots.Take(combatSlotCount).Where(x=>x.Learned&&x.Gift==(index==2)))
+            else foreach(var slot in combatSlots.Take(combatSlotCount).Where(x=>x.Learned&&(!bossCompact||x.Gift==(index==2))))
             {
                 var ability=slot.Ability;
-                entries.Add(new Choice{Name=ability.Name,Cost=ability.Cost,Hint=slot.Details,Icon=ChapterIcon(ability.Name),
+                entries.Add(new Choice{Name=ability.Name,Cost=slot.Cost,Hint=slot.Details,Icon=ChapterIcon(ability.Name),
                     Reason=slot.Use!=null?null:string.IsNullOrEmpty(slot.Reason)?"Unavailable this turn.":slot.Reason,
                     Run=slot.Use});
             }
-            categories[key]=chapterKeys[index];
+            categories[key]=origin;
             OpenList(key,index==1?HeroOccupations.Name(occupation)+" "+key:key,entries);
         }
     }

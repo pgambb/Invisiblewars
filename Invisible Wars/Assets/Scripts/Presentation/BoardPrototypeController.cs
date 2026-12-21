@@ -2314,7 +2314,7 @@ namespace InvisibleWars
             prototypeAudio.PlayEncounter(isBoss || spirit);
             if (siege || thiefFight || constructFighting || intro == null)
             {
-                OpenBattleView();
+                EnterCampaignBattle();
                 return;
             }
 
@@ -2346,8 +2346,7 @@ namespace InvisibleWars
                 enemyPortrait.GetComponent<AspectRatioFitter>().aspectRatio =
                     (float)enemyPortrait.texture.width / enemyPortrait.texture.height;
             enemyPortrait.gameObject.SetActive(enemyPortrait.texture != null);
-            classicBattle.gameObject.SetActive(CanFightFormation);
-            beginBattleButton.GetComponentInChildren<TMP_Text>().text=CanFightFormation?$"Tactical ({FormationSize})":"Begin Battle";
+            beginBattleButton.GetComponentInChildren<TMP_Text>().text=CanFightFormation && FormationSize>1?$"Begin Battle ({FormationSize})":"Begin Battle";
             enemyIntroPanel.SetActive(true);
             if (battle.ScanMatchup != ScanMatchup.Neutral)
                 enemyTaunt.text += $"\n{(battle.ScanMatchup == ScanMatchup.Weak ? "Vulnerable to" : battle.ScanMatchup == ScanMatchup.Resistant ? "Resistant to" : "Immune to")} Scan Weakness.";
@@ -2360,7 +2359,13 @@ namespace InvisibleWars
                 return;
 
             enemyIntroPanel.SetActive(false);
-            if(CanFightFormation)BeginFormation();else OpenBattleView();
+            EnterCampaignBattle();
+        }
+
+        private void EnterCampaignBattle()
+        {
+            if(CanFightFormation) BeginFormation();
+            else OpenBattleView();
         }
 
         private void UseSafePassage()
@@ -2557,7 +2562,7 @@ namespace InvisibleWars
             if (battle.CounterCommitted) battlePrompt.text = $"Counterattack \u00b7 Round {battle.RoundNumber}";
             saveFaithButton.gameObject.SetActive(false);
             commandReminder.gameObject.SetActive(false);
-            if (battle.EnemyAction) combatBar.gameObject.SetActive(false);
+
             if (tabletopReaction == null)
                 tabletopReaction = AddButton("Block", (RectTransform)battlePanel.transform, 0,.2f, () => SelectTableDefense(false));
             if (!tabletopDodge)
@@ -2660,7 +2665,7 @@ namespace InvisibleWars
                     string aid = battle.CalledAllyBonus > 0 ? $" · Aid +{battle.CalledAllyBonus} before soak" : "";
                     preview = canHit ? $"{hit}  \u00b7  {damage} base DMG{aid}\n+{faith} Faith" : "Cannot Hit  \u00b7  0 DMG\n+0 Faith";
                 }
-                if(battle.IsBoss && !battle.IsAngelTrial && !InMosesQuiz && battleStage.HasDepth)
+                if(UsesChapterDock)
                 {
                     if(!reaction)preview=(canHit?(crit?"Crit":"Hit"):"Miss")+" · Strike "+(i+1+battle.HitBonus);
                     button.image.color=RpgUi.Deep;
@@ -3299,7 +3304,7 @@ namespace InvisibleWars
             takeHitButton.GetComponentInChildren<TMP_Text>().text = "Take the hit\nKeep your Faith";
             pouchButton = AddButton("Treasure pouch", panel, .886f, .976f, ShowPouch, .045f, .34f);
             SetCommand(pouchButton, "Items", "Open the treasure pouch.", "pouch");
-            CreateCombatBar(panel);
+
             CreateCommandTabs(panel);
             BuildNativeBattleLayout();
             battlePanel.SetActive(false);
@@ -3621,11 +3626,6 @@ namespace InvisibleWars
             enemyTaunt = DockText("Enemy Taunt", panel, 0.38f, 0.37f, 0.95f, 0.59f, 16f, RpgUi.Muted);
             beginBattleButton = AddButton("Begin Battle", panel, 0.38f, 0.65f, BeginBattle, 0.09f, 0.23f);
             RpgUi.StyleButton(beginBattleButton, primary: true);
-            classicBattle=AddButton("Classic",panel,.045f,.335f,()=>{
-                if(ItemRollInProgress || !enemyIntroPanel.activeSelf)return;
-                enemyIntroPanel.SetActive(false);
-                OpenBattleView();
-            },.09f,.23f);
             aaronIntroButton = AddButton("Serpent Rod · 6 Faith", panel, .38f, .57f, WeakenEnemy, .24f, .35f);
             netIntroButton = AddButton("Fishing Net", panel, .58f, .75f, () => TryEscape(false), .24f, .35f);
             shoesIntroButton = AddButton("Run · 8 Faith", panel, .76f, .96f, () => TryEscape(true), .24f, .35f);

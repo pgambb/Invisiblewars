@@ -13,6 +13,21 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
+        private static IEnumerable<S> FormationTechniques(H hero)
+        {
+            if(hero==H.Archaeologist)yield return S.Trap;
+            if(hero==H.FutureWarrior)yield return S.Cleave;
+            if(hero==H.ProdigalSon)yield return S.Flurry;
+        }
+
+        private static string FormationHint(S skill)=>skill switch
+        {
+            S.Trap=>"Strike all ordinary enemies and interrupt their actions on a hit.",
+            S.Cleave=>"Strike the selected foe and an adjacent enemy.",
+            S.Flurry=>"Strike twice or pick a second enemy to split the blows.",
+            _=>throw new ArgumentOutOfRangeException(nameof(skill))
+        };
+
         private List<Choice> Choices(string key)
         {
             var t=tactics;var b=t.Book;
@@ -77,7 +92,8 @@ namespace InvisibleWars
                 Learn(S.Reinforced,t.Level>=t.Focus.Card.PowerDefenseLevel);
             }else{
                 Learn(S.Team,t.Boxer&&t.Level>=2);Learn(S.Triple,t.Boxer&&t.Level>=4);
-                Learn(S.Trap,occupation==H.Archaeologist);Learn(S.ExposeII,t.HasExpose);
+                foreach(var technique in FormationTechniques(occupation))Learn(technique);
+                Learn(S.ExposeII,t.HasExpose);
                 Learn(S.Power,t.HasPower);Learn(S.Disrupt,t.HasDisrupt);
                 Learn(S.Drive,t.Known(A.DrivingStrike));Learn(S.Offer,t.Known(A.Offering));Learn(S.Throw,t.Known(A.ImprovisedWeapon));
             }
@@ -99,8 +115,7 @@ namespace InvisibleWars
                     S.Throw=>"Consume a selected supply for 3 damage with a possible whip follow-up.",
                     S.Light or S.Bearer=>HeroOccupations.Defense(occupation,t.Level).Description,
                     S.Fire=>"Strike all enemies for double or triple damage. Fire-resistant targets take less.",
-                    S.Cleave=>"Strike the selected foe and an adjacent enemy.",S.Flurry=>"Strike twice or pick a second enemy to split the blows.",
-                    S.Trap=>"Target all ordinary enemies.",S.ExposeII=>"Ignore Guard and add 4 damage.",
+                    S.Cleave or S.Flurry or S.Trap=>FormationHint(s),S.ExposeII=>"Ignore Guard and add 4 damage.",
                     S.Dodge=>"Evade eligible incoming strikes.",S.Counter=>"Take the incoming hit and counterattack.",
                     S.Parry=>occupation==H.Archaeologist?"Disarm a melee attacker.":"Deflect a melee strike with a chance to retaliate.",
                     S.Disrupt=>"Remove 2 Fear on a hit.",S.Power=>b.PowerStrike.Description,S.Reinforced=>t.Focus.Card.PowerDefense.Description,

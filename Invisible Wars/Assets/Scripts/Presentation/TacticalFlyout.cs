@@ -156,7 +156,8 @@ namespace InvisibleWars
                     var icon=Stamp(r,Resources.Load<Texture2D>("StatusAtlas"),.025f,.12f,.12f,.88f);
                     icon.uvRect=new Rect(n%4*.25f,(3-n/4)*.25f,.25f,.25f);
                     if(n is 16 or 17){icon.texture=DiscernmentIcon(n-16);icon.uvRect=new Rect(0,0,1,1);}
-                    if(n>=20){int k=n-20;icon.texture=Resources.Load<Texture2D>("GearAtlas");icon.uvRect=new Rect(k%4*.25f,(2-k/4)/3f,.25f,1f/3);}
+                    if(n==32)SupplyArt(icon,Treasure.ProvisionBasket);
+                    else if(n>=20){int k=n-20;icon.texture=Resources.Load<Texture2D>("GearAtlas");icon.uvRect=new Rect(k%4*.25f,(2-k/4)/3f,.25f,1f/3);}
                     if(n==18)SupplyArt(icon,Treasure.HealingScroll);
                     if(n==19)SupplyArt(icon,Treasure.RunningShoes);
                     icon.color=enabled?Color.white:Color.gray;

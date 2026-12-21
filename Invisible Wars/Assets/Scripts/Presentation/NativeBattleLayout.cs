@@ -6,7 +6,7 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
-        private RectTransform nativeCommands, nativeTiers, nativeOutcomes, nativeSkillList;
+        private RectTransform nativeCommands, nativeTiers, nativeOutcomes;
 
         private static T LayoutComponent<T>(Component target) where T : Component =>
             target.GetComponent<T>() ?? target.gameObject.AddComponent<T>();
@@ -131,19 +131,6 @@ namespace InvisibleWars
             foreach (var button in new[] { battleResetButton, defeatTitleButton, defeatQuitButton, continueBoardButton, storyEndingButton })
                 NativeButton(button, nativeOutcomes);
 
-            // A two-column skill drawer; the parent controls width, each column controls its own rows.
-            combatBar.SetAsLastSibling();
-            Stack(combatBar, true);
-            nativeSkillList = LayoutRow("Learned skills", combatBar, false);
-            var skillDetails = LayoutRow("Skill description and use", combatBar, false);
-            LayoutSize(nativeSkillList, 380, 320);
-            LayoutSize(skillDetails, 600, 320, true);
-            skillInfo.transform.SetParent(skillDetails, false);
-            LayoutSize(skillInfo.rectTransform, 600, 168, true);
-            NativeButton(useSkill, skillDetails);
-            var paging = LayoutRow("Skill pages", nativeSkillList, true);
-            NativeButton(previousSkills, paging, 48);
-            NativeButton(nextSkills, paging, 48);
             NativeFighterCard((RectTransform)heroHealthLabel.transform.parent, Vector2.zero);
             NativeFighterCard((RectTransform)enemyHealthLabel.transform.parent, new Vector2(.5f, 1));
             // Keep Battle Vitals directly under the banner: existing visibility code owns that parent.
@@ -192,7 +179,7 @@ namespace InvisibleWars
             bool compact = CompactCommands;
             battlePrompt.fontSizeMax = BoardTextSize(18);
             commandDetails.fontSizeMax = BoardTextSize(13);
-            skillInfo.fontSizeMax = BoardTextSize(14);
+
             heroHealthLabel.fontSizeMax = enemyHealthLabel.fontSizeMax = BoardTextSize(18);
             heroHealthNumber.fontSizeMax = enemyHealthNumber.fontSizeMax = BoardTextSize(14);
             fighterFaith.fontSizeMax = fighterFear.fontSizeMax = BoardTextSize(14);

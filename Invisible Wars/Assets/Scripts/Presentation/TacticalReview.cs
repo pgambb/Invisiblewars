@@ -176,11 +176,7 @@ namespace InvisibleWars
                 throw new Exception("Night shadow formation");
             yield return "hud-night-shadow";
             ClearFormation();CloseBattleView();
-            StartBattle(shadow);
-            enemyIntroPanel.SetActive(false);
-            OpenBattleView();
-            yield return "night-shadow-classic";
-            Debug.Log("PASS solo night shadow, health, tint, ground contacts and classic transition");
+            Debug.Log("PASS solo night shadow, health, tint and ground contacts");
         }
 
         private System.Collections.IEnumerator CampaignHudCheck(bool boxer)

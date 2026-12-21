@@ -14,60 +14,28 @@ namespace InvisibleWars
     {
         private sealed class CombatSlot
         {
-            public Button Button;
-            public TMP_Text Label;
-            public GameObject Chains;
             public Action Use;
             public string Details;
-            public bool Glowing;
-            public string Title,Reason;
+            public string Reason;
+            public int Cost;
             public HeroAbility Ability;
             public bool Gift;
             public bool Learned;
         }
 
         private readonly List<CombatSlot> combatSlots = new();
-        private RectTransform combatBar;
+
         private int combatSlotCount;
         private readonly Dictionary<Button,string> tabletopHelp = new();
         private bool pointerTooltips;
         private Button combatPickerSource;
-
-        private void CreateCombatBar(RectTransform panel)
-        {
-            combatBar = new GameObject("Combat abilities", typeof(RectTransform)).GetComponent<RectTransform>();
-            combatBar.SetParent(panel, false);
-            RpgUi.Place(combatBar, .025f, .035f, .765f, .35f);
-        }
-
-        private void AddCombatSlot()
-        {
-            var slot = new CombatSlot();
-            slot.Button = AddButton("Ability", combatBar, 0f, 1f, () =>
-            {
-                if (!MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf && trivia == null &&
-                    slot.Button.gameObject.activeInHierarchy && skillsOpen)
-                {
-                    InspectCombatSlot(slot);
-                }
-            });
-            slot.Label = slot.Button.GetComponentInChildren<TMP_Text>(true);
-            slot.Chains = DifficultyLockArt.CreateOverlay(slot.Button.transform);
-            slot.Chains.SetActive(false);
-            combatSlots.Add(slot);
-            if (nativeSkillList)
-            {
-                NativeButton(slot.Button, nativeSkillList, 64);
-                slot.Button.transform.SetAsFirstSibling();
-            }
-        }
 
         private void RefreshCombatBar(bool choosingAction, bool choosingDifficulty)
         {
             combatSlotCount = 0;
             tabletopHelp.Clear();
             bool show = choosingAction || choosingDifficulty;
-            combatBar.gameObject.SetActive(show);
+
             if (!show)
                 return;
 
@@ -268,43 +236,16 @@ namespace InvisibleWars
         private void PutCombatAbility(HeroAbility ability, string icon, bool ready, Action action,
             int unlock, string state, string note, bool hardLock = false, bool canDismiss = false, bool learned = true)
         {
-            if (combatSlotCount == combatSlots.Count) AddCombatSlot();
+            if (combatSlotCount == combatSlots.Count) combatSlots.Add(new CombatSlot());
             var slot = combatSlots[combatSlotCount++];
             bool levelLocked = run.HeroLevel < unlock;
             bool fearLocked = !canDismiss && battle.IsFaithAbilityLocked(ability.Name);
             bool locked = hardLock || levelLocked || fearLocked;
-            slot.Glowing = state == "Ready" && !locked;
+            slot.Cost=canDismiss?0:ability.Cost;
             slot.Use = ready && !locked && !battle.Defending ? action : null;
-            bool dimmed = locked || slot.Use == null && (state == null || state == "Used");
-            slot.Button.image.color = dimmed ? RpgUi.Deep :
-                state != null ? new Color32(85, 76, 48, 255) : new Color32(101, 72, 44, 255);
-            slot.Label.color = dimmed ? RpgUi.Muted : RpgUi.Ivory;
-            slot.Label.fontSizeMin = 16f;
-            slot.Label.fontSizeMax = 28f;
             string cost = ability.Name == battle.DefenseName ? (occupation == HeroOccupation.Minister ? (FearSpecials.IsDirect(battle.ArmedSpecial) ? "Free brace" : "1 Faith to ready") : occupation == HeroOccupation.BibleScholar ? "0-2 Faith" : "0 Faith") : canDismiss ? "Free to end" : ability.Cost > 0 ? $"{ability.Cost} Faith" : "";
             if (occupation == HeroOccupation.BibleScholar && ability.Name == "Scriptural Rebuke")
                 cost += battle.Tabletop ? $" / {battle.RebukeChance}% interrupt" : $" / {battle.RebukeChance}%";
-            string sublabel = state == "Ready" && cost.Length > 0 ? $"Ready - {cost}" : state ?? cost;
-            slot.Label.text = ability.Name + (locked ? "" : $"\n{sublabel}");
-            RpgUi.Icon(slot.Button, icon);
-            if (nativeSkillList) NativeButton(slot.Button, nativeSkillList, 64);
-            var symbol = slot.Button.transform.Find("Control icon").GetComponent<Image>();
-            if (!nativeSkillList) symbol.rectTransform.sizeDelta = Vector2.one * 19f;
-            symbol.color = dimmed ? new Color32(116, 107, 94, 255) : RpgUi.Gold;
-            if (locked)
-                RpgUi.Place(slot.Label.rectTransform, .035f, .67f, .965f, .99f);
-            else
-            {
-                RpgUi.Place(slot.Label.rectTransform, 0f, .02f, 1f, .98f);
-                if (!nativeSkillList)
-                {
-                    slot.Label.rectTransform.offsetMin = new Vector2(23f, 0f);
-                    slot.Label.rectTransform.offsetMax = new Vector2(-4f, 0f);
-                }
-            }
-            slot.Chains.transform.SetAsLastSibling();
-            slot.Chains.SetActive(locked);
-            slot.Chains.GetComponent<FearLockPulse>().Set(fearLocked && !levelLocked, reduceStoryMotion);
             string reason = levelLocked ? $"Unlocks at level {unlock}." : fearLocked ? "Locked by enemy Fear." :
                 hardLock ? "This target is immune." : slot.Use == null && state == null && battle.Faith < ability.Cost ?
                 $"Needs {ability.Cost} Faith. You have {battle.Faith}." :
@@ -313,7 +254,6 @@ namespace InvisibleWars
             slot.Reason=reason;
             slot.Gift=icon!=null && icon.StartsWith("gift-");
             slot.Learned = !levelLocked && learned;
-            slot.Title = ability.Name + "  \u00b7  " + (ability.Cost == 0 ? "0 Faith" : $"{ability.Cost} Faith");
             slot.Details = $"<b>{ability.Name}</b>{(cost.Length > 0 ? $" · {cost} (you have {battle.Faith})" : "")}   {state}\n{ability.Description}" +
                 (string.IsNullOrEmpty(note) ? "" : $" {note}") + (reason.Length == 0 ? "" : $" {reason}");
         }

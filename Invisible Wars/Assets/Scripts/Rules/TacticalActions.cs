@@ -33,7 +33,7 @@ namespace InvisibleWars
                 Skill.Expose=>HeroOccupations.Action(Class,2,Level).Cost,Skill.ExposeII=>5,
                 Skill.DiscernII=>HeroOccupations.MasterAbilityCost,
                 Skill.Power=>Book.PowerStrike.Cost,Skill.Disrupt=>Book.Disruption.Cost,
-                Skill.Fire=>8, Skill.Trap=>B.trap, Skill.Flurry=>B.flurry, Skill.Cleave=>B.cleave,
+                Skill.Fire=>8, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
                 Skill.Light or Skill.Bearer=>1, Skill.Miracle=>12,Skill.Fieldcraft=>HeroOccupations.FieldcraftCost,
                 _=>0};
             internal string Label(Skill s)=>s switch {

@@ -87,8 +87,8 @@ namespace InvisibleWars.Editor
                 Set("battle",ParryAndAidQA.CreateAidFixture(true));
                 Call("CreateBattlePanel",root.transform);
                 Call("RefreshCombatBar",true,false);
-                var skills=Get<RectTransform>("combatBar");
-                var captions=skills.GetComponentsInChildren<Button>(true).SelectMany(b=>b.GetComponentsInChildren<TMP_Text>(true)).Select(t=>t.text);
+                var skills=Get<System.Collections.IEnumerable>("combatSlots");
+                var captions=skills.Cast<object>().Select(s=>(string)s.GetType().GetField("Details").GetValue(s));
                 Check(!captions.Any(t=>t.Contains("Call for Aid") || t.Contains("Press the Attack") || t.Contains("Hold the Line")),"Passive and contextual orders absent from tabletop skill buttons");
                 Debug.Log("PASS AidPromptQA: actual attack/rescue order buttons, total costs, repeated clicks, declines, affordability, ordinary-modal reset, native readability, and no passive/contextual hotbar buttons. Preview scene only; saves untouched.");
             }

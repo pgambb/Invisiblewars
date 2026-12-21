@@ -8,7 +8,7 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
-        private Button classicBattle;
+
         private bool CanFightFormation => !constructFighting && activeEncounter!=null &&
             BoardRun.UsesExploration(chapter) && chapter!=BoardChapter.Moses && !altarDefense &&
             !battle.IsBoss && !battle.IsPickpocket && !battle.GroveSpirit && !battle.IsAngelTrial &&

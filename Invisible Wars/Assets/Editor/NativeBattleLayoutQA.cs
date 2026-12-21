@@ -35,7 +35,7 @@ namespace InvisibleWars.Editor
                     tier.gameObject.SetActive(true);
                     tier.GetComponentInChildren<TMP_Text>(true).text = "Very Hard\nTake 12 HP on correct\n3 Faith at impact";
                 }
-                ((RectTransform)type.GetField("combatBar", flags).GetValue(controller)).gameObject.SetActive(false);
+
                 foreach (string field in new[] { "tabletopReaction", "tabletopDodge", "tabletopParry", "tabletopCounter", "tabletopClassReaction", "tabletopDiscernment", "tabletopDetails" })
                 {
                     var go = new GameObject(field, typeof(RectTransform), typeof(Image), typeof(Button));
@@ -93,27 +93,7 @@ namespace InvisibleWars.Editor
                     }
                 }
                 Check(menu.pivot==Vector2.right && hero.pivot==Vector2.zero && enemy.pivot==new Vector2(.5f,1),"Anchor presets");
-                // Exercise the actual lazily-created skills, pagination and description column.
-                foreach(var tier in tiers) tier.gameObject.SetActive(false);
-                var skills=(RectTransform)type.GetField("combatBar",flags).GetValue(controller);
-                skills.gameObject.SetActive(true);
-                for(int i=0;i<3;i++) type.GetMethod("AddCombatSlot",flags).Invoke(controller,null);
-                var skillList=(RectTransform)type.GetField("nativeSkillList",flags).GetValue(controller);
-                foreach(var button in skillList.GetComponentsInChildren<Button>(true))
-                {
-                    button.gameObject.SetActive(true);
-                    if(button.name=="Ability") button.GetComponentInChildren<TMP_Text>(true).text="Guided Deflection | 3 Faith";
-                }
-                ((Button)type.GetField("useSkill",flags).GetValue(controller)).gameObject.SetActive(true);
-                var description=(TMP_Text)type.GetField("skillInfo",flags).GetValue(controller);
-                description.text="Reinforce your guard against the next incoming strike. This longer description explains the cost, protection, duration, and why a skill may be unavailable without hiding its requirements.";
-                for(int pass=0;pass<3;pass++) { Canvas.ForceUpdateCanvases(); LayoutRebuilder.ForceRebuildLayoutImmediate(menu); }
-                foreach(var text in skills.GetComponentsInChildren<TMP_Text>())
-                {
-                    text.ForceMeshUpdate();
-                    Check(!text.isTextOverflowing,"Skill text overflow: "+text.transform.parent.name+" / "+text.text);
-                }
-                Check(skillList.rect.height>=LayoutUtility.GetPreferredHeight(skillList.GetChild(0).GetComponent<RectTransform>()),"Skill list height");
+                Check(!menu.Find("Combat abilities"),"Obsolete paginated skill drawer");
                 Debug.Log("PASS NativeBattleLayout: actual runtime builder; dense reaction menu, long labels, separated HUDs and non-overlapping controls at 16:9, 4:3 and ultrawide canvas proportions. Isolated preview scene; no saves accessed.");
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }

@@ -32,7 +32,7 @@ namespace InvisibleWars
                 if(!compact)
                 {
                     bossStrip.gameObject.SetActive(false);
-                    nativeCommands.localScale=nativeTiers.localScale=combatBar.localScale=Vector3.one;
+                    nativeCommands.localScale=nativeTiers.localScale=Vector3.one;
                     CloseFlyout();
                     LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
                     PlaceCombatFrame(panel,LayoutPart.Commands);
@@ -79,6 +79,8 @@ namespace InvisibleWars
                 r.anchoredPosition=Vector2.up*Mathf.Min(room,offset);
             }
             PositionPlate(bossHero,true);
+            // Siege already provides three individually targetable spirit plates.
+            bossFoe.gameObject.SetActive(battle.Frogs==null);
             PositionPlate(bossFoe,false);
             SetBarFill(heroMeter.Health,(float)battle.WarriorHealth/battle.HeroMaxHealth);
             SetBarFill(foeMeter.Health,(float)battle.EnemyHealth/battle.EnemyMaxHealth);
@@ -91,13 +93,13 @@ namespace InvisibleWars
             bool Over(RectTransform r)=>mouse!=null && !MenuIsOpen && RectTransformUtility.RectangleContainsScreenPoint(r,mouse.position.ReadValue(),layoutCanvas.worldCamera);
             bossRound.text=Over(bossHero)?$"{battle.WarriorHealth}/{battle.HeroMaxHealth} HP    Faith {battle.Faith}/{battle.MaxFaith}"+
                 (capacity>battle.MaxFaith?$"   {capacity-battle.MaxFaith} locked":""):
-                Over(bossFoe)?$"{battle.EnemyHealth}/{battle.EnemyMaxHealth} HP    Fear {battle.PersonalFear}/{battle.BossFearCapacity}":
+                battle.Frogs==null && Over(bossFoe)?$"{battle.EnemyHealth}/{battle.EnemyMaxHealth} HP    Fear {battle.PersonalFear}/{battle.BossFearCapacity}":
                 $"Round {battle.RoundNumber}    ·    World Fear {run.Fear}";
             if(!compact)return;
             if(!bossStrip)BuildChapterDock(panel);
             bossStrip.gameObject.SetActive(true);
             RefreshChapterDock();
-            TrackFlyout();
+
             PlaceTacticalPanel(panel,LayoutPart.ActionDock);
             static void Fit(RectTransform r,float l,float b,float right,float top,float scale=1)
             {

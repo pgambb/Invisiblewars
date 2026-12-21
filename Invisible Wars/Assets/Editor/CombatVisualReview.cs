@@ -188,12 +188,21 @@ namespace InvisibleWars.Editor
                         last=Time.frameCount;
                         while(Time.frameCount<last+14)yield return null;
                         if(!((RectTransform)Get(c,"flyout")))throw new Exception("Missing shared skill menu");
+                        var trap=((RectTransform)Get(c,"flyout")).GetComponentsInChildren<Button>(true).Single(b=>b.name=="Trap");
+                        if(trap.interactable)throw new Exception("Trap allowed against boss");
+                        Debug.Log("PASS Trap visible and boss immune");
                         Capture(c,"boss-skills",1280,720);
                         Call(c,"SwitchSkillDrawer",false);
                         yield return null;
                     }
                     Capture(c,shot,1280,720);
                     Capture(c,shot,1920,1080);
+                    for(int index=defense?1:2;index<=3;index++)
+                    {
+                        Call(c,"ChapterList",index);
+                        if(!((RectTransform)Get(c,"flyout")))throw new Exception("Missing command list "+index);
+                        Call(c,"CloseFlyout");
+                    }
                     if(turn==1) break;
                     Call(c,"NextBossHud");
                     last=Time.frameCount;
@@ -818,7 +827,7 @@ namespace InvisibleWars.Editor
                 canvas.scaleFactor=Mathf.Sqrt((width/1920f)*(height/1080f));
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
-                if(name=="campaign-whip")Call(Get(c,"battleStage"),"RefitLash");
+                if(name=="campaign-whip"){Call(c,"ArrangePlates");Call(Get(c,"battleStage"),"RefitLash");}
                 if(name=="boss-skills")Call(c,"TrackFlyout");
                 if(name.StartsWith("hud-"))Call(c,"CheckHud",name.Substring(4));
                 if(name.StartsWith("status-"))Call(c,"UpdateEffectRows");
