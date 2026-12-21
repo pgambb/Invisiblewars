@@ -93,6 +93,11 @@ namespace InvisibleWars.Editor
             SessionState.SetBool("IW.Feedback",true);
             Tactical();
         }
+        public static void BowReview()
+        {
+            SessionState.SetBool("IW.BowReview",true);
+            Tactical();
+        }
         public static void BossHud()
         {
             SessionState.SetBool("IW.BossHud",true);
@@ -155,6 +160,19 @@ namespace InvisibleWars.Editor
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.BowReview",false))
+            {
+                SessionState.EraseBool("IW.BowReview");
+                Time.captureFramerate=30;
+                var check=(System.Collections.IEnumerator)Call(c,"CheckBow");
+                while(check.MoveNext())
+                {
+                    if(check.Current is string shot)Capture(c,shot,1280,720);
+                    yield return null;
+                }
+                Time.captureFramerate=0;
+                yield break;
+            }
             if(SessionState.GetBool("IW.BossHud",false))
             {
                 SessionState.EraseBool("IW.BossHud");

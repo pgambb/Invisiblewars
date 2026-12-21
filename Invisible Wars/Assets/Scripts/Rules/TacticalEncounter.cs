@@ -174,7 +174,7 @@ namespace InvisibleWars
                 var card=unit.Card=new TriviaBattle(boss,hp,Hero.Max,Faith,Class,data.Level){Tabletop=true,Playtest=true};
                 card.ConfigureHero(Level,0,false,0);
                 card.ConfigureFearRank((FearRank)data.Rank);
-                card.AssignFearMoves(data.Type,chapter,rng.Next());
+                card.AssignFearMoves(data.Type,chapter,rng.Next(),data.Type==BasicEnemy.Bowman && data.Job==Role.Archer);
                 card.EnemyUsesRangedWeapon=data.Job==Role.Archer;
                 card.WeaponUpgrade=Weapon;
                 unit.Guard=card.TableGuard; unit.Soak=card.EnemySoak;

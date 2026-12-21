@@ -31,7 +31,7 @@ namespace InvisibleWars
             public bool Knight;
             public Color Tint=Color.white;
             public Texture2D Idle;
-            public Texture2D[] Attack,Hit,Fall,IdleCycle,StaffGuard;
+            public Texture2D[] Attack,Hit,Fall,IdleCycle,StaffGuard,DrawBow,SkyBow;
             public BattleStage.GuardLoop Guard;
             public Vector3 Foot;
         }
@@ -108,6 +108,11 @@ namespace InvisibleWars
                     f.Idle=boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
                     if(a==t.Hero)
                         f.StaffGuard=PrototypeArt.ReadFrames(prefix+"Guard",7);
+                    if(!ally && !boss && a.Data.Type==BasicEnemy.Bowman && a.Card.EnemyUsesRangedWeapon)
+                    {
+                        f.DrawBow=PrototypeArt.ReadFrames(prefix+"AttackReady",2);
+                        f.SkyBow=PrototypeArt.ReadFrames(prefix+"SkyAttack",6);
+                    }
                     if(a==t.Shield){f.Attack=PrototypeArt.ReadFrames("AidShield",6);f.Idle=f.Attack[0];}
                     if(a==t.Sword)
                     {

@@ -11,7 +11,7 @@ namespace InvisibleWars
         internal IReadOnlyList<FearSpecial> AssignedMoves => assignedFear;
         private bool HasFearMove(FearSpecial move) => assignedFear == null || Array.IndexOf(assignedFear, move) >= 0;
 
-        internal void AssignFearMoves(BasicEnemy type, BoardChapter chapter, int seed)
+        internal void AssignFearMoves(BasicEnemy type, BoardChapter chapter, int seed, bool tacticalArcher=false)
         {
             enemyChapter = chapter;
             opponentType = type;
@@ -65,6 +65,9 @@ namespace InvisibleWars
                 BasicEnemy.Firebrand or BasicEnemy.PitchBearer => new[]{ PitchToss, PitchMark, FirebrandCharge, CinderHaste, Intimidation, Ambush },
                 BasicEnemy.RopeCutter or BasicEnemy.CampInfiltrator or BasicEnemy.PossessedScout or BasicEnemy.FutureThug => new[]{ DirtyTricks, CheapShot, Ambush, CutTheSeconds, Shakedown, ReadTheRhythm },
                 _ => new[]{ ShieldParry, CounterStrike, SplinteringBlow, Intimidation, FerociousTaunt, DirtyTricks, Ambush, ReadTheRhythm } };
+            // Keep the signature volley first when fully charged. A starting Bowman
+            // has only two Fear and needs an affordable shot in the four slots.
+            if (tacticalArcher && fearRank==FearRank.Minion) Add(RangingShot);
             foreach (var move in pool.OrderBy(_ => random.Next())) Add(move);
             assignedFear = moves.ToArray();
             special = moves[0];

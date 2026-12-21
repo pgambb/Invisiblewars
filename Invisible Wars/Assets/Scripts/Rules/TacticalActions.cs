@@ -309,7 +309,7 @@ namespace InvisibleWars
                         Pack.LoseInventory();Faith=0;t.HP=t.Max;n=0;Log(Hero,Hero,"Resurrection",Cue.Rescue);
                     }
                 }
-                Hit(x,t,n,x.Major?"Fear":x.Card.EnemyUsesRangedWeapon?"Shot":"Strike",cue:cue);
+                Hit(x,t,n,x.Major && x.Card.EnemyUsesRangedWeapon && x.Power!=FearSpecial.None ? FearSpecials.Name(x.Power) : x.Major?"Fear":x.Card.EnemyUsesRangedWeapon?"Shot":"Strike",cue:cue);
                 if(counter&&correct&&Hero.Alive)Hit(Hero,x,Damage(x,v+TrainingAt(Level),BaseDamage),"Counter");
                 if(!correct)x.Fear=Math.Min(x.Cap,x.Fear+1);
             }

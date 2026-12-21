@@ -127,7 +127,9 @@ namespace InvisibleWars
                 var end=target.Foot;
                 end.x+=e.from.Id<4?-.092f:.092f;
                 if(cover)end.x+=.16f;
-                bool travel=cover||e.cue!=T.Cue.Rebuke&&!(e.from==t.Hero&&tactic is S.Rebuke or S.Fire)&&actor!=target&&(e.text.Contains("−")||e.text.Contains("Miss")||e.text.Contains(" · 0"))&&!e.text.StartsWith("Shot");
+                bool bow=actor.DrawBow!=null && e.from.Direct && e.to.Id<4 && !cover &&
+                    e.cue is (T.Cue.Attack or T.Cue.Block or T.Cue.Shield or T.Cue.Parry);
+                bool travel=cover||!bow&&e.cue!=T.Cue.Rebuke&&!(e.from==t.Hero&&tactic is S.Rebuke or S.Fire)&&actor!=target&&(e.text.Contains("−")||e.text.Contains("Miss")||e.text.Contains(" · 0"))&&!e.text.StartsWith("Shot");
                 bool reaction=t.Defense&&e.to==t.Hero&&e.from.Data!=null&&e.from.Direct
                     && e.cue is (T.Cue.Block or T.Cue.Attack or T.Cue.Parry or T.Cue.Shield)
                     && tactic is (S.Block or S.Light or S.Reinforced or S.Dodge or S.Parry or S.Bearer);
@@ -157,12 +159,18 @@ namespace InvisibleWars
                 bool swing=e.from.Data!=null && e.from!=e.to && e.cue is T.Cue.Parry or T.Cue.Block or T.Cue.Shield;
                 if(reaction)target.Image.transform.SetAsLastSibling();
                 if(guarded)defender.Image.transform.SetAsLastSibling();
+                bool volley=bow && e.from.Power==FearSpecial.RainingArrows;
+                bool powered=bow && e.from.Power!=FearSpecial.None;
+                var shafts=bow?MakeArrows(volley, powered):null;
+                if(powered)prototypeAudio.PlayFearCharge();
                 bool heard=false;
+                bool released=false;
                 float elapsed=0;
-                while(elapsed<.82f)
+                float duration=volley?1.85f:bow?1.42f:.82f;
+                while(elapsed<duration)
                 {
                     if(MenuIsOpen){yield return null;continue;}
-                    float u=elapsed/.82f;
+                    float u=elapsed/duration;
                     float brace=Mathf.SmoothStep(0,1,u<.42f?u/.35f:(1-u)/.38f);
                     if(guarded)
                     {
@@ -173,7 +181,7 @@ namespace InvisibleWars
                     if(reaction)
                     {
                         float beat=deflect?.32f:evade?.29f:.42f;
-                        target.Image.texture=BattleStage.StaffGuardFrame(target.StaffGuard,elapsed,beat*.82f,reduceStoryMotion);
+                        target.Image.texture=BattleStage.StaffGuardFrame(target.StaffGuard,u*.82f,beat*.82f,reduceStoryMotion);
                         var step=target.Foot;
                         if(!reduceStoryMotion)
                         {
@@ -182,9 +190,9 @@ namespace InvisibleWars
                         }
                         Position(target,step);
                     }
-                    if(swing && u>=.24f)
+                    if((bow||swing) && !released && u>=(bow?.21f:.24f))
                     {
-                        swing=false;
+                        released=true;
                         PlayTacticalCue(e.from,T.Cue.Attack);
                     }
                     if(!heard && u>=.42f)
@@ -197,7 +205,7 @@ namespace InvisibleWars
                             SetFear(absorbed.to,absorbed.fear);
                             if(absorbed.hp<=0&&plates.TryGetValue(absorbed.to,out var guardPlate))guardPlate.gameObject.SetActive(false);
                         }
-                        PlayTacticalCue(e.from,e.cue);
+                        if(!bow||e.cue!=T.Cue.Attack)PlayTacticalCue(e.from,e.cue);
                         SetHealth(e.to,e.hp);
                         SetFear(e.from,e.from.Fear);
                         if(e.to!=e.from&&e.to.Id>=4)SetFear(e.to,e.to.Fear);
@@ -210,7 +218,7 @@ namespace InvisibleWars
                     if(e.cue==T.Cue.Cast)battleStage.TacticalTechnique(tactic==S.Fire?CombatTechnique.CallFireDown:CombatTechnique.SwordOfTruth,target.Image,u,reduceStoryMotion);
                     float rise=target.Foot.y+(staffContact?.005f:.07f)+.09f*u;
                     RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
-                    number.gameObject.SetActive(u>.36f);
+                    number.gameObject.SetActive(bow?heard:u>.36f);
                     if(saved)
                     {
                         RpgUi.Place(saved,screen.x-.12f,rise+.064f,screen.x+.092f,rise+.129f);
@@ -219,7 +227,12 @@ namespace InvisibleWars
                     var point=Vector3.Lerp(start,end,travel?Mathf.SmoothStep(0,1,Mathf.Sin(Mathf.PI*u)*1.2f):0);
                     if(e.from==t.Sword)point.y+=.08f*Mathf.Sin(Mathf.PI*2*Mathf.Min(.5f,u));
                     var frames=actor.Attack;
-                    if(protect){point=Vector3.Lerp(start,screen,brace);actor.Image.texture=actor.Idle;}
+                    if(bow)
+                    {
+                        actor.Image.texture=BowPose(actor,volley,u);
+                        FlyArrows(shafts,actor,target,u,volley);
+                    }
+                    else if(protect){point=Vector3.Lerp(start,screen,brace);actor.Image.texture=actor.Idle;}
                     else if(e.cue!=T.Cue.Rebuke)actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))]??actor.Idle;
                     Position(actor,point);
                     if(u>.42f&&u<.77f)
@@ -229,6 +242,7 @@ namespace InvisibleWars
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }
+                if(bow)foreach(var shaft in shafts)Destroy(shaft.gameObject);
                 if(e.cue is T.Cue.Cast or T.Cue.Rescue or T.Cue.Support)battleStage.EndTacticalTechnique();
                 if(guarded)
                 {

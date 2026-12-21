@@ -53,6 +53,63 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private System.Collections.IEnumerator CheckBow()
+        {
+            saveId=null;constructFighting=false;
+            occupation=HeroOccupation.BibleScholar;occupationBackdrop?.SetActive(false);
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+            var balance=new T.Balance();
+            var archers=new[]{new T.Spec(BasicEnemy.Bowman,1)};
+            int specials=0;
+            for(int seed=1;seed<=1000;seed++)
+            {
+                var unit=new T(occupation,1,BoardChapter.Genesis,archers,0,seed,balance).Foes[0];
+                if(!unit.Card.AssignedMoves.Contains(FearSpecial.RangingShot)||unit.Cost>unit.Fear)
+                    throw new Exception("Bowman loadout "+seed);
+                if(unit.Major)specials++;
+            }
+            if(specials==0||specials==1000)throw new Exception("Shot selection");
+            Debug.Log("PASS L1 Bowman opening specials "+specials+"/1000");
+            StartBattle(new BoardEncounter(run.Position,BasicEnemy.Bowman,1,FearSpecial.RangingShot,false));
+            if(enemyIntroPanel.activeSelf)BeginBattle();
+            var t=tactics;
+            var a=t.Foes[0];
+            foreach(var power in new[]{FearSpecial.None,FearSpecial.RangingShot,FearSpecial.RainingArrows})
+            {
+                foreach(var other in t.Foes)other.Done=other!=a;
+                a.Plan=T.Move.Strike;a.Target=t.Hero;a.Done=false;a.Wait=0;
+                a.Power=a.Card.TableMove=power;a.Fear=a.Cap;a.Cost=a.Card.GiftFearCost(power);
+                a.Damage=2;a.Strike=1;
+                t.Defense=t.NeedQuestion=true;t.Focus=a;
+                NewPhase();
+                var f=cast[a];
+                int start=Time.frameCount;
+                while(Time.frameCount<start+5)yield return null;
+                t.SetQuestion(S.Block);t.Resolve(S.Block,4,true);
+                StartCoroutine(PlayTactics());
+                bool drew=false,flew=false;
+                while(playingMoves)
+                {
+                    if(Time.frameCount>start+160)throw new Exception("Bow stalled");
+                    if((f.Image.texture==f.DrawBow[1] || f.Image.texture==f.SkyBow[2])&&!drew)
+                    {
+                        drew=true;
+                        yield return "bow-draw-"+power;
+                    }
+                    var arrows=theater.Cast<Transform>().Where(x=>x.name=="Bow flight"&&x.gameObject.activeInHierarchy).ToArray();
+                    if(!flew && (power==FearSpecial.RainingArrows?arrows.Length>=4 && arrows.All(x=>((RectTransform)x).anchorMin.y<.93f):
+                        arrows.Any(x=>Mathf.Abs(((RectTransform)x).anchorMin.x-.5f)<.08f)))
+                    {
+                        flew=true;
+                        yield return "bow-flight-"+power;
+                    }
+                    yield return null;
+                }
+                if(!drew||!flew||a.Fear!=a.Cap-a.Cost)throw new Exception($"Bow {power}: draw {drew}, flight {flew}, Fear {a.Fear}");
+                Debug.Log("PASS campaign Bowman "+power+" "+t.Report);
+            }
+        }
+
         private void CheckBossHud()
         {
             saveId=null;
