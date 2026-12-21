@@ -142,6 +142,7 @@ namespace InvisibleWars
         private bool enemyIsRanged;
         internal bool EnemyUsesRangedWeapon => enemyIsRanged;
         private CampaignAttackContact attackContact, weaponTip, shieldFace;
+        internal bool HasLashContact => weaponTip!=null;
         private static readonly AttackFrameTiming EquipmentSwing = new(430,0,65,80,100,95,90,72,105,85,100,85);
         private AttackFrameTiming? equippedStrike;
         private static readonly AttackFrameTiming HewerChop = new(405, 0, 65, 85, 120, 75, 60, 65, 85, 85, 90, 55);

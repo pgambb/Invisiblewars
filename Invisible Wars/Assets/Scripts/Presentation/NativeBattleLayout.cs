@@ -211,12 +211,12 @@ namespace InvisibleWars
                 var rect = (RectTransform)button.transform;
                 bool locked = rect.Find("Difficulty lock reason").gameObject.activeSelf;
                 bool boss=battle?.IsBoss==true && battle.Tabletop && !battle.IsAngelTrial && !battle.IsFinished && !InMosesQuiz;
-                float height = boss ? 100 : compact && !locked ? CompactTierHeight : 176;
+                float height = boss ? (locked?100:76) : compact && !locked ? CompactTierHeight : 176;
                 Height(rect, height);
                 var label = button.GetComponentInChildren<TMP_Text>(true);
                 label.fontSizeMax = locked ? 16 : compact ? BoardTextSize(18) : 20;
                 Height(label.rectTransform, boss && locked ? 52 : height == 176 ? 112 : height - 8);
-                if(boss && !locked)label.fontSizeMax=22;
+                if(boss && !locked)label.fontSizeMax=26;
             }
         }
 

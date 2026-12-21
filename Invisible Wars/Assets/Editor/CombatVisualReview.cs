@@ -185,7 +185,9 @@ namespace InvisibleWars.Editor
                     if(!defense)
                     {
                         Call(c,"SwitchSkillDrawer",true);
-                        yield return null;
+                        last=Time.frameCount;
+                        while(Time.frameCount<last+14)yield return null;
+                        if(!((RectTransform)Get(c,"flyout")))throw new Exception("Missing shared skill menu");
                         Capture(c,"boss-skills",1280,720);
                         Call(c,"SwitchSkillDrawer",false);
                         yield return null;
@@ -201,6 +203,12 @@ namespace InvisibleWars.Editor
                 foreach(string name in new[]{"playerShade","foeShade"})
                     if(!((RawImage)Get(Get(c,"battleStage"),name)).isActiveAndEnabled)throw new Exception("Hidden "+name);
                 Debug.Log("PASS chapter boss dock, action transition and both shadows");
+                var lash=(System.Collections.IEnumerator)Call(c,"CheckCampaignWhip");
+                while(lash.MoveNext())
+                {
+                    if(lash.Current is string shot)Capture(c,shot,1280,720);
+                    yield return null;
+                }
                 yield break;
             }
             if(SessionState.GetBool("IW.NightShadow",false))
@@ -810,6 +818,8 @@ namespace InvisibleWars.Editor
                 canvas.scaleFactor=Mathf.Sqrt((width/1920f)*(height/1080f));
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
+                if(name=="campaign-whip")Call(Get(c,"battleStage"),"RefitLash");
+                if(name=="boss-skills")Call(c,"TrackFlyout");
                 if(name.StartsWith("hud-"))Call(c,"CheckHud",name.Substring(4));
                 if(name.StartsWith("status-"))Call(c,"UpdateEffectRows");
                 if(name=="inventory-arrange" || name.EndsWith("-arrange"))

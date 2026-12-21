@@ -2660,7 +2660,12 @@ namespace InvisibleWars
                     string aid = battle.CalledAllyBonus > 0 ? $" · Aid +{battle.CalledAllyBonus} before soak" : "";
                     preview = canHit ? $"{hit}  \u00b7  {damage} base DMG{aid}\n+{faith} Faith" : "Cannot Hit  \u00b7  0 DMG\n+0 Faith";
                 }
-                button.image.color = reaction ? new Color32(65,51,40,255) : !canHit ? RpgUi.Deep :
+                if(battle.IsBoss && !battle.IsAngelTrial && !InMosesQuiz && battleStage.HasDepth)
+                {
+                    if(!reaction)preview=(canHit?(crit?"Crit":"Hit"):"Miss")+" · Strike "+(i+1+battle.HitBonus);
+                    button.image.color=RpgUi.Deep;
+                }
+                else button.image.color = reaction ? new Color32(65,51,40,255) : !canHit ? RpgUi.Deep :
                     crit ? new Color32(104,77,38,255) : new Color32(66,80,64,255);
                 button.GetComponentInChildren<TMP_Text>().text = DifficultyName(tier) + (preview.Length > 0 ? "\n" + preview : "");
             }

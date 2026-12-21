@@ -57,6 +57,7 @@ namespace InvisibleWars
         }
         internal int PersonalFear => localFear;
         internal int BossFearCapacity => fearCapacity;
+        internal int BossLevel => level;
         internal float FearIntensity => (float)localFear / Math.Max(1, fearCapacity);
         private bool TableMinion => Tabletop && fearRank == FearRank.Minion;
         internal int AvailableFear(BoardRun run) => Tabletop ? localFear : localFear + run.Fear;

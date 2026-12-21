@@ -114,7 +114,8 @@ namespace InvisibleWars
         {
             saveId=null;
             constructFighting=false;
-            occupation=HeroOccupation.ProdigalSon;
+            occupation=HeroOccupation.Archaeologist;
+            run.SimulationLevel=3;
             occupationBackdrop?.SetActive(false);
             warriorHealth=HeroMaxHealth;
             warriorFaith=BoardMaxFaith;
@@ -122,6 +123,30 @@ namespace InvisibleWars
             StartBattle(null);
             if(enemyIntroPanel.activeSelf) BeginBattle();
             if(!battle.IsBoss || battle.GroveSpirit || tactics!=null)throw new Exception("Expected a chapter boss");
+        }
+
+        private System.Collections.IEnumerator CheckCampaignWhip()
+        {
+            battleVitals.transform.parent.gameObject.SetActive(false);
+            battlePanel.SetActive(false);
+            CloseBattleView();
+            StartBattle(new BoardEncounter(run.Position,BasicEnemy.Bowman,1,FearSpecial.RangingShot,false));
+            if(enemyIntroPanel.activeSelf)BeginBattle();
+            var t=tactics;
+            t.Defense=false;t.NeedQuestion=true;t.Focus=t.Foes[0];
+            NewPhase();
+            t.SetQuestion(S.Attack);t.Resolve(S.Attack,4,true);
+            Time.captureFramerate=30;
+            StartCoroutine(PlayTactics());
+            int spans=0;
+            while(playingMoves)
+            {
+                if(battleStage.LashVisible && ++spans==5)yield return "campaign-whip";
+                yield return null;
+            }
+            if(spans<5 || battleStage.LashVisible)throw new Exception("Whip span "+spans);
+            Debug.Log("PASS tactical campaign whip and recovery "+spans);
+            Time.captureFramerate=0;
         }
 
         private void NextBossHud()

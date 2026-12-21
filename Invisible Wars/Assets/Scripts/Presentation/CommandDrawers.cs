@@ -151,6 +151,11 @@ namespace InvisibleWars
 
         private void SwitchSkillDrawer(bool open)
         {
+            if(bossCompact)
+            {
+                if(open)ChapterList(1);else CloseFlyout();
+                return;
+            }
             if (!open)
             {
                 if (skillsOpen)

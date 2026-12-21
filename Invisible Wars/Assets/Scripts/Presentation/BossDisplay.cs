@@ -6,9 +6,9 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
-        private RectTransform bossSkills, bossStrip, bossOverlay, bossHero, bossFoe;
+        private RectTransform bossStrip, bossOverlay, bossHero, bossFoe;
         private PlateMeters heroMeter, foeMeter;
-        private TMP_Text bossParty, bossInfo, bossRound;
+        private TMP_Text bossRound;
         private TriviaBattle bossShown;
         private bool bossCompact;
 
@@ -21,13 +21,19 @@ namespace InvisibleWars
             if(compact!=bossCompact)
             {
                 bossCompact=compact;
+                foreach(var rect in new[]{nativeCommands,battlePrompt.rectTransform,commandDetails.rectTransform})
+                {
+                    if(!rect.TryGetComponent(out CanvasGroup group)) group=rect.gameObject.AddComponent<CanvasGroup>();
+                    group.alpha=compact?0:1;
+                    group.interactable=group.blocksRaycasts=!compact;
+                }
                 panel.GetComponent<ContentSizeFitter>().enabled=!compact;
                 panel.GetComponent<VerticalLayoutGroup>().enabled=!compact;
                 if(!compact)
                 {
                     bossStrip.gameObject.SetActive(false);
                     nativeCommands.localScale=nativeTiers.localScale=combatBar.localScale=Vector3.one;
-                    if(bossSkills)bossSkills.gameObject.SetActive(false);
+                    CloseFlyout();
                     LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
                     PlaceCombatFrame(panel,LayoutPart.Commands);
                 }
@@ -88,17 +94,10 @@ namespace InvisibleWars
                 Over(bossFoe)?$"{battle.EnemyHealth}/{battle.EnemyMaxHealth} HP    Fear {battle.PersonalFear}/{battle.BossFearCapacity}":
                 $"Round {battle.RoundNumber}    ·    World Fear {run.Fear}";
             if(!compact)return;
-            if(!bossStrip)
-            {
-                bossStrip=GearPanel(panel,"Boss dock",0,0,1,1,Color.clear);
-                bossStrip.gameObject.AddComponent<LayoutElement>().ignoreLayout=true;
-                bossParty=ShopText(bossStrip,"",.012f,.08f,.20f,.92f,24,Parchment);
-                bossInfo=ShopText(bossStrip,"",.219f,.70f,.443f,.97f,22,RpgUi.Gold);
-                foreach(var x in new[]{.207f,.45f})GearPanel(bossStrip,"Divider",x,.1f,x+.001f,.9f,Brass);
-            }
+            if(!bossStrip)BuildChapterDock(panel);
             bossStrip.gameObject.SetActive(true);
-            bossParty.text=heroHealthLabel.text+"\n"+heroHealthNumber.text+"\n"+fighterFaith.text+"    Armor "+gear.Worn(false).HP;
-            bossInfo.text=battleEnemyName+"   "+enemyHealthNumber.text+"   "+(battle.HasEmberMantle?mantleBadge.text:"Fear "+battle.PersonalFear);
+            RefreshChapterDock();
+            TrackFlyout();
             PlaceTacticalPanel(panel,LayoutPart.ActionDock);
             static void Fit(RectTransform r,float l,float b,float right,float top,float scale=1)
             {
@@ -108,27 +107,8 @@ namespace InvisibleWars
                 r.offsetMin=r.offsetMax=Vector2.zero;
                 r.localScale=Vector3.one*scale;
             }
-            Fit(battlePrompt.rectTransform,.214f,.415f,.445f,.735f);
-            Fit(commandDetails.rectTransform,.214f,.01f,.445f,.45f);
-            Fit(nativeCommands,.46f,.535f,.992f,.965f,.77f);
-            Fit(nativeTiers,.46f,.042f,.992f,.49f,.77f);
-            if(combatBar.gameObject.activeSelf)
-            {
-                if(!bossSkills)
-                {
-                    bossSkills=GearPanel(panel,"Chapter skills",0,0,1,1,Coffee);
-                    bossSkills.gameObject.AddComponent<LayoutElement>().ignoreLayout=true;
-                    RpgUi.Frame(bossSkills,Brass);
-                    combatBar.SetAsLastSibling();
-                }
-                bossSkills.gameObject.SetActive(true);
-                // Open below a top-docked panel when there is more free space there.
-                float height=Mathf.Max(360,LayoutUtility.GetPreferredHeight(combatBar))*.83f/174;
-                float y=layout.positions[(int)LayoutPart.ActionDock].y>.5f?-height-.09f:1.09f;
-                Fit(bossSkills,.45f,y-.075f,1,y+height+.075f);
-                Fit(combatBar,.46f,y,.99f,y+height,.83f);
-            }
-            else if(bossSkills)bossSkills.gameObject.SetActive(false);
+            bool locked=System.Array.Exists(difficultyButtons,b=>b.transform.Find("Difficulty lock reason").gameObject.activeSelf);
+            Fit(nativeTiers,.464f,.075f,.984f,.455f,locked?.66f:.87f);
         }
     }
 }

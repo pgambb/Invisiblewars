@@ -142,6 +142,9 @@ namespace InvisibleWars
                 var screen=target.Foot;
                 screen.x-=.074f*screen.z;screen.y-=.012f;
                 if(guarded&&travel)end.x=screen.x-.092f;
+                bool lash=e.from==t.Hero && occupation==HeroOccupation.Archaeologist && e.to.Id>=4 &&
+                    e.cue is (T.Cue.Attack or T.Cue.Swing) && (tactic!=S.Throw || follow) && battleStage.HasLashContact;
+                if(lash)end=Vector3.Lerp(start,end,.12f);
                 string response=evade?"Dodge":deflect?(occupation==HeroOccupation.Archaeologist?"Disarm":"Parry"):
                     staffContact?"Staff Block":reaction?"Block":"";
                 string label=guarded?Title(absorbed.to)+"   /   "+absorbed.text+"   ·   ":response==""?"":response+"   ·   ";
@@ -234,7 +237,14 @@ namespace InvisibleWars
                     }
                     else if(protect){point=Vector3.Lerp(start,screen,brace);actor.Image.texture=actor.Idle;}
                     else if(e.cue!=T.Cue.Rebuke)actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))]??actor.Idle;
+                    float extension=Mathf.Min(Mathf.InverseLerp(.27f,.42f,u),1-Mathf.InverseLerp(.48f,.68f,u));
+                    if(lash && extension>0)actor.Image.texture=frames[5];
                     Position(actor,point);
+                    if(lash)
+                    {
+                        var aim=(guarded?defender:target).Image.rectTransform;
+                        battleStage.TrackLash(actor.Image,aim,extension,reduceStoryMotion);
+                    }
                     if(u>.42f&&u<.77f)
                     {
                         target.Image.color=e.text.Contains("−")?new Color(1,.53f,.43f):new Color(.7f,1,.9f);
@@ -242,6 +252,7 @@ namespace InvisibleWars
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }
+                if(lash)battleStage.HideExtendedWhip();
                 if(bow)foreach(var shaft in shafts)Destroy(shaft.gameObject);
                 if(e.cue is T.Cue.Cast or T.Cue.Rescue or T.Cue.Support)battleStage.EndTacticalTechnique();
                 if(guarded)

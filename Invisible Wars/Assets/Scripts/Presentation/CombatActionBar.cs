@@ -20,7 +20,9 @@ namespace InvisibleWars
             public Action Use;
             public string Details;
             public bool Glowing;
-            public string Title;
+            public string Title,Reason;
+            public HeroAbility Ability;
+            public bool Gift;
             public bool Learned;
         }
 
@@ -307,6 +309,9 @@ namespace InvisibleWars
                 hardLock ? "This target is immune." : slot.Use == null && state == null && battle.Faith < ability.Cost ?
                 $"Needs {ability.Cost} Faith. You have {battle.Faith}." :
                 slot.Use == null && string.IsNullOrEmpty(note) && state == null ? "Unavailable at this point in the turn." : "";
+            slot.Ability=ability;
+            slot.Reason=reason;
+            slot.Gift=icon!=null && icon.StartsWith("gift-");
             slot.Learned = !levelLocked && learned;
             slot.Title = ability.Name + "  \u00b7  " + (ability.Cost == 0 ? "0 Faith" : $"{ability.Cost} Faith");
             slot.Details = $"<b>{ability.Name}</b>{(cost.Length > 0 ? $" · {cost} (you have {battle.Faith})" : "")}   {state}\n{ability.Description}" +

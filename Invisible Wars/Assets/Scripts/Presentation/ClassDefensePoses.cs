@@ -224,17 +224,39 @@ namespace InvisibleWars
 
         private readonly RectTransform[] extendedLash = new RectTransform[12];
 
-        private void HideExtendedWhip()
+#if UNITY_EDITOR
+        internal bool LashVisible => extendedLash[0] && extendedLash[0].gameObject.activeInHierarchy;
+#endif
+        private RawImage activeWielder;
+        private RectTransform activeAim;
+        private float activeExtension;
+        private bool activeReduced;
+
+        internal void TrackLash(RawImage source,RectTransform target,float strength,bool reduced)
         {
+            activeWielder=source;activeAim=target;activeExtension=strength;activeReduced=reduced;
+            RefitLash();
+        }
+
+        internal void RefitLash()
+        {
+            if(activeWielder && activeAim)
+                DrawExtendedWhip(activeAim.TransformPoint(activeAim.rect.center),activeExtension,activeReduced,activeWielder);
+        }
+
+        internal void HideExtendedWhip()
+        {
+            activeWielder=null;activeAim=null;
             foreach (var segment in extendedLash)
                 if (segment != null) segment.gameObject.SetActive(false);
         }
 
-        private void DrawExtendedWhip(Vector3 worldTarget, float extension, bool reduced)
+        internal void DrawExtendedWhip(Vector3 worldTarget, float extension, bool reduced, RawImage wielder=null)
         {
             if (extension <= 0) { HideExtendedWhip(); return; }
             var stage = (RectTransform)cards.transform;
-            Vector2 start = stage.InverseTransformPoint(weaponTip.WorldPoint(hero.rectTransform,true));
+            var source=(wielder?wielder:hero).rectTransform;
+            Vector2 start = stage.InverseTransformPoint(weaponTip.WorldPoint(source,true));
             Vector2 end = Vector2.Lerp(start,stage.InverseTransformPoint(worldTarget),extension);
             Vector2 previous = start;
             float bow = Vector2.Distance(start,end)*(reduced ? .09f : .14f + .12f*(1-extension));
@@ -252,9 +274,10 @@ namespace InvisibleWars
                     line = extendedLash[i] = image.rectTransform;
                 }
                 line.gameObject.SetActive(true);
+                if(wielder)line.SetAsLastSibling();
                 Vector2 span = next-previous;
                 line.localPosition = (next+previous)*.5f;
-                line.sizeDelta = new Vector2(span.magnitude+1,Mathf.Max(1.4f,hero.rectTransform.rect.height*Mathf.Lerp(.010f,.004f,t)));
+                line.sizeDelta = new Vector2(span.magnitude+1,Mathf.Max(1.4f,source.rect.height*Mathf.Lerp(.010f,.004f,t)));
                 line.localRotation = Quaternion.Euler(0,0,Mathf.Atan2(span.y,span.x)*Mathf.Rad2Deg);
                 previous = next;
             }

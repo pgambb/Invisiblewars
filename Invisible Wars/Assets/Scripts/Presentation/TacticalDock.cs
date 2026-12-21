@@ -64,10 +64,10 @@ namespace InvisibleWars
                 ShopText(r,new[]{"Attack","Skills","Gifts","Items","Easy","Medium","Hard","Very Hard"}[i],0,0,1,1,24,Parchment);
             }
         }
-        private void DockBar(RectTransform p,float x,float y,float end,int value,int max,bool faith=false)
+        private RectTransform DockBar(RectTransform p,float x,float y,float end,int value,int max,bool faith=false)
         {
             var r=GearPanel(p,"Track",x,y,end,y+.09f,Color.black);
-            GearPanel(r,"Value",0,.08f,Mathf.Clamp01((float)value/Math.Max(1,max)),.92f,faith?new Color32(45,216,204,255):new Color32(220,61,65,255));
+            return GearPanel(r,"Value",0,.08f,Mathf.Clamp01((float)value/Math.Max(1,max)),.92f,faith?new Color32(45,216,204,255):new Color32(220,61,65,255));
         }
         private S Basic=>tactics.Defense?S.Block:S.Attack;
         private Treasure? projectile;
