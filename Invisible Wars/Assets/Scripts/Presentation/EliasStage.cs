@@ -50,7 +50,8 @@ namespace InvisibleWars
             bool paused = menuIsOpen?.Invoke() == true || Time.timeScale == 0;
             if (!paused && !reducedElements) armorClock += Time.unscaledDeltaTime;
             if (!paused && !striking && !charging && !techniqueEffects.gameObject.activeSelf &&
-                (hero.texture == heroIdle || System.Array.IndexOf<Texture>(knightRest,hero.texture)>=0 ||
+                (heroGuard==null || celebrating) &&
+                (heroGuard?.Showing(hero.texture)==true || hero.texture == heroIdle || System.Array.IndexOf<Texture>(knightRest,hero.texture)>=0 ||
                  System.Array.IndexOf<Texture>(knightVictory,hero.texture)>=0))
             {
                 if (celebrating) victoryClock += Time.unscaledDeltaTime;
@@ -59,7 +60,11 @@ namespace InvisibleWars
                     : reducedElements ? heroIdle : knightRest[(int)(armorClock*3.4f)%6];
             }
             if (!faithArmor || !hero.texture) return;
-            faithMasks.TryGetValue(hero.texture,out var mask);
+            if(!faithMasks.TryGetValue(hero.texture,out var mask) && heroGuard?.Showing(hero.texture)==true)
+            {
+                mask=Resources.Load<Texture2D>("Elias/"+hero.texture.name);
+                faithMasks[hero.texture]=mask;
+            }
             faithArmor.SetTexture("_Zones",mask ? mask : Texture2D.blackTexture);
             faithArmor.SetFloat("_Faith",faithFraction);
             faithArmor.SetFloat("_Clock",armorClock);

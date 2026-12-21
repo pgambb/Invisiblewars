@@ -303,6 +303,7 @@ namespace InvisibleWars
             shieldFace = CampaignAttackContact.Find(clip + "Guard");
             heroIdle = heroShield[0];
             EquipElias(clip);
+            EquipGuard();
             if (!striking) hero.texture = heroIdle;
         }
 
@@ -311,6 +312,8 @@ namespace InvisibleWars
         {
             EndWarning();
             ClearField();
+            HideSwarmStandIn(false);
+            heroGuard=foeGuard=null;
             heroOccupation = occupation;
             opponent = enemyType;
             equippedStrike = chapter == BoardChapter.Noah ? enemyType switch
@@ -406,6 +409,7 @@ namespace InvisibleWars
             activeChapter = chapter;
             attackContact = CampaignAttackContact.Find(attackClip);
             LoadCelestial(!enemyType.HasValue && !groveSpirit && !angelTrial && crossingSpirit < 0,chapter);
+            EquipFoeGuard();
             enemyIsRanged = attackContact?.style == "bow" || (attackContact == null && enemyType == BasicEnemy.Bowman);
             borrowedFace = !groveSpirit && chapter == BoardChapter.Abraham && !enemyType.HasValue
                 ? PrototypeArt.ReadTexture("BoardAbrahamDisguiseIdle") : null;
@@ -841,10 +845,12 @@ namespace InvisibleWars
 
             if(captorGuard!=null && guardStarted>=0)
                 enemy.texture=captorGuard[Mathf.Min(7,(int)((Time.unscaledTime-guardStarted)*16))];
-            boxerLoop?.Tick(hero,heroIdle,Time.unscaledDeltaTime,reducedElements);
-            idleElapsed += Time.unscaledDeltaTime;
+            // Editor frame recording can take longer than the simulated frame.
+            float dt=Time.captureDeltaTime>0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
+            if(!celebrating)heroGuard?.Tick(hero,heroIdle,dt,reducedElements);
+            idleElapsed += dt;
             if(!warningActive && !smashPose)
-                warriorLoop?.Tick(enemy,enemyIdle,Time.unscaledDeltaTime,reducedElements);
+                foeGuard?.Tick(enemy,enemyIdle,dt,reducedElements);
         }
 
         private void LateUpdate()
@@ -1280,7 +1286,7 @@ namespace InvisibleWars
                     ? attacks[Mathf.Min(timing.Frame(artTime), attacks.Length - 1)] ?? idle : idle;
                 if(!heldPose && !reduced && artTime>=0 && artTime<.084f && timing.Frame(artTime)==0 && elapsed<impactTime)
                 {
-                    var loop=playerAttacks?boxerLoop:warriorLoop;
+                    var loop=playerAttacks?heroGuard:foeGuard;
                     if(loop!=null)attacker.texture=loop.WindUp(artTime,attacker.texture);
                 }
                 if (fire && rebukePoses?.Length == 3)

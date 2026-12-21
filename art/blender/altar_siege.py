@@ -152,6 +152,31 @@ def altar(k):
     o=b.context.object;col.objects.link(o);s.collection.objects.unlink(o)
     o.data.energy=120;o.data.color=(1,.42,.03)
 s.render.use_persistent_data=True
+import sys
+if '--guard' in sys.argv:
+    # Anchor each digit. Bend haunches and forelimbs against the planted toes.
+    s.cycles.samples=2
+    for kind,name in enumerate(('Dragon','Beast','Prophet')):
+        for i in range(28):
+            col=b.data.collections.new(name+str(i))
+            s.collection.children.link(col)
+            t=m.tau*i/28
+            frog(kind,.13*(1-m.cos(t-.42)))
+            for o in col.objects:
+                for v in o.data.vertices:
+                    p=o.matrix_basis@v.co
+                    k=max(0,min(1,(p.z-.3)/1.08))
+                    if k==0:continue
+                    step=m.sin(t+.6*(p.x>0))
+                    twitch=.084*max(0,m.cos(2*t+p.x))**6 if o.name.startswith(('Haunch','Hock','Arm')) else 0
+                    p.x+=k*(.05*step+twitch*(1 if p.x>0 else -1))
+                    p.y+=k*.07*m.sin(t-.24)
+                    p.z+=k*(.065*m.cos(t)+twitch)
+                    v.co=o.matrix_basis.inverted()@p
+            s.render.filepath=str(out/f'{name}Idle_{i:02}.png')
+            b.ops.render.render(write_still=True)
+            col.hide_render=col.hide_viewport=True
+    sys.exit(0)
 for kind,name in enumerate(('Dragon','Beast','Prophet','Altar')):
     if kind==3:cam.data.ortho_scale=4.72
     for i in range(5):

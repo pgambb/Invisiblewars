@@ -345,6 +345,13 @@ def make(index,mode):
     body();face()
     for d in (-1,1):wing(d);arm(d)
     actor=rig()
+    if mode=='guard':
+        camera(.36,8.52*span,3.17)
+        for i in range(35):
+            pose('Idle',i/35,i+1)
+            s.frame_set(i+1)
+            render(root/'Invisible Wars/Assets/Resources/Celestial'/title/f'Watch_{i:02}.png',448)
+        return
     n=0;frames=[]
     for clip,count in [('Idle',5),('Ready',6),('Strike',6),('Heavy',6),('Lunge',6),('Guard',5),('Hit',3),('Gather',5),('Fall',6)]:
         s.timeline_markers.new(clip,frame=n+1)

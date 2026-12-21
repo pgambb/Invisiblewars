@@ -5,54 +5,61 @@ namespace InvisibleWars
 {
     public sealed partial class BattleStage
     {
-        // Use presentation-only randomness. Never advance the battle or Unity RNG.
+        // Animation never consumes battle RNG.
         private static readonly System.Random PhaseSource = new System.Random();
-        private GuardLoop boxerLoop, warriorLoop;
-
+        internal static float GuardPhase() => (float)PhaseSource.NextDouble();
+        private GuardLoop heroGuard, foeGuard;
         private sealed class GuardLoop
         {
             private readonly Texture2D[] frames;
-            private float frame;
             private readonly int cycle;
+            private readonly float speed;
+            private float frame;
             private Texture last;
-            internal GuardLoop(string prefix,int count)
+            internal GuardLoop(string prefix,int count=44)
             {
                 cycle=count;
-                frames=new Texture2D[count+5];
-                frame=(float)PhaseSource.NextDouble()*count;
+                speed=count==44?20:30;
+                frames=new Texture2D[count+(count==44?0:5)];
+                frame=Mathf.Min(GuardPhase()*cycle,cycle-.001f);
                 for(int i=0;i<frames.Length;i++)
-                    frames[i]=Resources.Load<Texture2D>($"CombatGuard/{prefix}Stance_{i:00}");
+                {
+                    var path=$"CombatGuard/{prefix}Stance_{i:00}";
+                    frames[i]=Resources.Load<Texture2D>(path);
+                    if(!frames[i]) Debug.LogError("Missing stance "+path);
+                }
             }
-
             internal Texture WindUp(float elapsed,Texture fallback)
             {
                 int index=4-(int)(elapsed*60f);
-                return index>=0 ? frames[cycle+index] ?? fallback : fallback;
+                return index>=0 && frames.Length>cycle ? frames[cycle+index] ?? fallback : fallback;
             }
-
+            internal bool Showing(Texture texture) => last && texture==last;
             internal void Tick(RawImage actor,Texture neutral,float dt,bool still)
             {
-                if(!actor.isActiveAndEnabled || actor.color.a<=0 || !neutral) return;
-                // Hits, blocks, warnings, death and skills own any other texture.
-                if(actor.texture!=neutral && actor.texture!=last) return;
-                // Neutral was restored by an action. Ease back through five
-                // authored samples without adding time to the combat turn.
-                if(last && last!=neutral && actor.texture==neutral) frame=-5;
-                int sample=frame<0 ? cycle+5+Mathf.FloorToInt(frame) : (int)frame;
+                if(!actor.isActiveAndEnabled || actor.color.a<=0 || !neutral)return;
+                if(actor.texture!=neutral && !Showing(actor.texture))return;
+                if(last && last!=neutral && actor.texture==neutral && frames.Length>cycle)frame=-5;
+                int sample=frame<0 ? frames.Length+Mathf.FloorToInt(frame) : (int)frame;
                 last=still ? neutral : frames[sample] ?? neutral;
-                if(!still)frame=(frame+30f*dt)%cycle;
+                if(!still)frame=(frame+speed*dt)%cycle;
                 actor.texture=last;
             }
         }
 
-        internal void ConfigureGuards(bool construct)
+        private void EquipGuard()
         {
-            boxerLoop=warriorLoop=null;
-            if(!construct)return;
-            if(heroOccupation==HeroOccupation.ProdigalSon && heroIdle && heroIdle.name.EndsWith("Guard_00"))
-                boxerLoop=new GuardLoop(heroIdle.name.Substring(0,heroIdle.name.Length-8),36);
-            if(opponent==BasicEnemy.Warrior && enemyIdle && enemyIdle.name=="BoardWarrior")
-                warriorLoop=new GuardLoop("BoardWarrior",48);
+            heroGuard=null;
+            if(!heroIdle || !heroIdle.name.EndsWith("Guard_00"))return;
+            var prefix=heroIdle.name.Substring(0,heroIdle.name.Length-8);
+            heroGuard=new GuardLoop(prefix,heroOccupation==HeroOccupation.ProdigalSon?45:44);
+        }
+        private void EquipFoeGuard()
+        {
+            foeGuard=null;
+            if(!enemyIdle || celestialIdle!=null)return;
+            var prefix=enemyIdle.name;
+            foeGuard=new GuardLoop(prefix,prefix=="BoardWarrior"?66:44);
         }
     }
 }

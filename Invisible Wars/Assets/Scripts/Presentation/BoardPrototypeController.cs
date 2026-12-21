@@ -2365,7 +2365,6 @@ namespace InvisibleWars
             HideBoardRenderers();
             battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, EquippedCombatClip, battle.GroveSpirit, crossingSpirit);
             battleStage.SetField(chapter,run.AtNight);
-            battleStage.ConfigureGuards(constructFighting);
             battle.EnemyUsesRangedWeapon = battleStage.EnemyUsesRangedWeapon;
             battle.NormalizeTableReaction();
             if (nightOpponent) battleStage.ShadeNightEnemy();

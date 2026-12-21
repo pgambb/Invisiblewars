@@ -4,7 +4,7 @@ import math
 import sys
 from pathlib import Path
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 from bpy_extras.object_utils import world_to_camera_view
 
 here = Path(__file__).resolve().parent
@@ -49,10 +49,29 @@ skin = art.material("Warm skin",(.53,.28,.15))
 lips = art.box("Speaking mouth",(0,-.235,.066),(.14,.043,.068),ink,.014,head)
 chin = objects["Weathered beard"]
 finger = art.box("Extended index finger",(-.136,-.04,.027),(.27,.072,.071),skin,.025,arms[1][2])
-book = pivot("Bible spine",body)
+book = pivot("Bible hand socket",body)
+assembly = pivot("Bible spine",book)
+def orient_book(opened,frame):
+    # The negative-X leaf faces the camera. Apply one half turn to the
+    # common parent of both leaves in the current front-cover plane.
+    front=leaves[0]
+    basis=front.rotation_euler.to_matrix()
+    normal=basis @ Vector((0,0,-1))
+    center=front.location+basis @ Vector((-.17,0,-.018))
+    # With the leaves spread, keep the binding over the supporting palm.
+    center*=1-opened
+    turn=Matrix.Rotation(math.pi,3,normal)
+    assembly.rotation_mode='QUATERNION'
+    assembly.rotation_quaternion=(0,*normal)
+    # Seat the newly reversed binding on top of the fixed palm as it opens.
+    seat=opened*(2-opened)*(.82+.35*(1-opened))
+    assembly.location=center-turn@center+Vector((.077,-.055,.135))*seat
+    for path in ('rotation_quaternion','location'):
+        assembly.keyframe_insert(data_path=path,frame=frame)
+
 leaves, covers, gilding = [],[],[]
 for side in (-1,1):
-    leaf = pivot("Hinged cover",book)
+    leaf = pivot("Hinged cover",assembly)
     leaf.location.x = side*.035
     leaves.append(leaf)
     covers.append(art.box("Leather cover",(side*.17,0,-.018),(.35,.49,.045),leather,.015,leaf))
@@ -92,6 +111,7 @@ for clip,poses in clips.items():
         for side,leaf in zip((-1,1),leaves):
             leaf.rotation_euler.y=rad(-side*(86-72*opened))
             key(leaf,frame)
+        orient_book(opened,frame)
         book_hand=book.location+Vector((.016,.042,-.025))
         pointing_hand=Vector((-.28-.54*point,-.32-.16*point,1.09+.50*point))
         for n,(shoulder,elbow,hand) in enumerate(arms):
@@ -124,6 +144,7 @@ for i in range(6):
     scene.frame_set(1)
     for o in (body,head,book,lips,chin,finger,*leaves,*(part for arm in arms for part in arm)):
         key(o,walk_frame)
+    orient_book(0,walk_frame)
     phase=i*math.tau/6
     body.location.z=.05*abs(math.sin(phase))
     key(body,walk_frame)

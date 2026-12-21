@@ -103,6 +103,19 @@ namespace InvisibleWars
             }
             return frames[spirit,frame];
         }
+        private readonly Sprite[,] frogIdle=new Sprite[3,28];
+        private readonly float[] frogPhase=new float[3];
+        private float frogClock;
+        private Sprite RestingSpirit(int spirit)
+        {
+            int frame=(int)(frogClock*20+frogPhase[spirit]*28)%28;
+            if(!frogIdle[spirit,frame])
+            {
+                var tex=Resources.Load<Texture2D>($"Siege/{styles[spirit]}Idle_{frame:00}");
+                frogIdle[spirit,frame]=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),Vector2.one*.5f,tex.width);
+            }
+            return frogIdle[spirit,frame];
+        }
         private Image altarModel, altarGlow;
         private readonly Image[] shadows=new Image[4];
         private readonly Image[] actors=new Image[3];
@@ -275,9 +288,14 @@ namespace InvisibleWars
             }
             if (shownFight!=battle || shownRound!=battle.RoundNumber)
             {
-                if (shownFight!=battle) lastChant=0;
+                if (shownFight!=battle)
+                {
+                    lastChant=0;
+                    for(int j=0;j<3;j++) frogPhase[j]=BattleStage.GuardPhase();
+                }
                 shownFight=battle; shownRound=battle.RoundNumber; sparkTime=Time.time;
             }
+            if(!MenuIsOpen && !reduceStoryMotion)frogClock+=Time.deltaTime;
             float elapsed=Time.time-sparkTime;
             spark.gameObject.SetActive(elapsed<.85f && run.AltarStanding && !battle.BlessingDimmed);
             if (!reduceStoryMotion) spark.position=Vector3.Lerp(stones.transform.position,battleStage.HeroCentre,elapsed/.85f);
@@ -305,10 +323,10 @@ namespace InvisibleWars
                 bool focus=i==battle.Target;
                 int pose=!f.Charged?0:!battle.EnemyAction?1:reduceStoryMotion?4:Mathf.Clamp(1+(int)((Time.time-chargeStart)*4),1,4);
                 shadows[i].gameObject.SetActive(f.Hp>0);
-                actors[i].sprite=SiegeFrame(i,pose);
+                actors[i].sprite=pose==0 && !reduceStoryMotion ? RestingSpirit(i) : SiegeFrame(i,pose);
                 bodies[i].gameObject.SetActive(f.Hp>0);
                 frogButtons[i].gameObject.SetActive(f.Hp>0);
-                bodies[i].localScale=Vector3.one*((focus?1.02f:.95f)+(reduceStoryMotion?0:.035f*Mathf.Sin(Time.time*5+i)));
+                bodies[i].localScale=Vector3.one*(focus?1.02f:.95f);
                 var bar=life[i].rectTransform;
                 bar.anchorMax=new Vector2(bar.anchorMin.x+.147f*f.Hp/4,bar.anchorMin.y+.009f);
                 life[i].gameObject.SetActive(f.Hp>0);

@@ -10,8 +10,8 @@ out=c.root/'art/blender/Elias'
 out.mkdir(exist_ok=True)
 unity=c.root/'Invisible Wars/Assets/Content/Resources/PrototypeArt'
 batch=sys.argv[-1]
-if batch not in ('proof','full0','full1'):raise ValueError('Choose proof, full0 or full1')
-full=batch.startswith('full')
+if batch not in ('proof','full0','full1','guard'):raise ValueError('Choose proof, full0 or full1')
+full=batch.startswith('full') or batch=='guard'
 c.setup_scene()
 s=c.s;cam=c.cam;c.bound=[];c.joints={};c.title='Elias Vale'
 steel,silver,teal,cloth,gold,dark,ivory,black,hide,shadow,light,edge=[material(h) for h in '44566B A2ADBD 175C60 197477 C99A50 242532 F5F1DE 090F18 39292B 273747 406678 D4E1EE'.split()]
@@ -122,6 +122,9 @@ for d in [-1,1]:
             option(4,rnd,start)
         for w,z1,z2 in [(.086,-.61,.641),(.418,.136,.302)]:
             facet(shield,ivory,[r+V((x,-.476,z)) for x,z in [(-w,z1),(w,z1),(w,z2),(-w,z2)]],.071,'Cross',.014)
+if batch=='guard':
+    import elias_guard
+    elias_guard.prepare(c)
 actor=c.rig()
 def equip(mask):
     for o,bit,on in variants:o.hide_render=o.hide_viewport=(bool(mask&bit)!=on)
@@ -191,6 +194,9 @@ masks=c.root/'Invisible Wars/Assets/Resources/Elias'
 masks.mkdir(exist_ok=True)
 def prefix(mask):
     return ('KnightTempered' if mask&1 else 'KnightBlade')+('Bronze' if mask&2 else '')+('Round' if mask&4 else '')
+if batch=='guard':
+    elias_guard.bake(c,actor,equip,prefix,(ice,white,silver,ivory,gold))
+    sys.exit(0)
 def pass_frames(mask,matte):
     equip(mask);pre=prefix(mask)
     for (clip,i),frame in frames.items():

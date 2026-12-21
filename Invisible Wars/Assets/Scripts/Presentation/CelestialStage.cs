@@ -11,6 +11,7 @@ namespace InvisibleWars
         private CampaignAttackContact[] bladeContacts;
         private float chargeClock, pulse;
         private bool wasDrawing;
+        private float wingPhase;
         internal static Texture2D CelestialArt(BoardChapter chapter,string take,int frame) =>
             Resources.Load<Texture2D>("Celestial/"+CelestialNames[(int)chapter]+"/"+take+"_"+frame.ToString("00"));
         private void LoadCelestial(bool boss, BoardChapter chapter)
@@ -35,7 +36,8 @@ namespace InvisibleWars
                 return textures;
             }
             bladeContacts=JsonUtility.FromJson<BladeContacts>(Resources.Load<TextAsset>(path+"Contacts").text).attacks;
-            celestialIdle=Frames("Idle",5);
+            celestialIdle=Frames("Watch",35);
+            wingPhase=GuardPhase();
             enemyIdle=celestialIdle[0];
             readyFrames=Frames("Ready",6);
             enemyHit=Frames("Hit",3);
@@ -72,7 +74,7 @@ namespace InvisibleWars
                 enemy.texture=converge[frame];
             }
             else if (wasDrawing || Array.IndexOf(celestialIdle,enemy.texture as Texture2D)>=0)
-                enemy.texture=celestialIdle[reduced?0:(int)(idleElapsed*2.6f)%4];
+                enemy.texture=celestialIdle[reduced?0:(int)(idleElapsed*10+wingPhase*35)%35];
             wasDrawing=draw;
         }
         internal float CrystalPulse => .5f+.5f*Mathf.Sin(pulse);

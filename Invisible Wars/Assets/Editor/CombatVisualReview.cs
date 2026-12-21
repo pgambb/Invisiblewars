@@ -65,6 +65,7 @@ namespace InvisibleWars.Editor
                 var c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
                 if(c==null||Get(c,"boardActors")==null)return;
                 AudioListener.pause=true;
+                if(SessionState.GetBool(CastKey,false)){RecordCast(c);return;}
                 if(SessionState.GetBool(GuardKey,false)){RecordGuard(c);return;}
                 if(index>=Cases.Length)
                 {
@@ -117,7 +118,7 @@ namespace InvisibleWars.Editor
                 }
                 index++;prepared=false;
             }
-            catch(Exception ex){Debug.LogException(ex);SessionState.EraseBool(GuardKey);SessionState.EraseBool(Key);EditorApplication.Exit(1);}
+            catch(Exception ex){Debug.LogException(ex);SessionState.EraseBool(CastKey);SessionState.EraseBool(GuardKey);SessionState.EraseBool(Key);EditorApplication.Exit(1);}
         }
         static System.Collections.IEnumerator CheckKnightSlash(BoardPrototypeController c)
         {
@@ -281,6 +282,11 @@ namespace InvisibleWars.Editor
             {
                 stage.Show(BoardSpace.Warrior,HeroOccupation.FutureWarrior,foe,chapter,angel,patrol,level,0,null,grove,spirit);
                 var enemy=(RawImage)Get(stage,"enemy");
+                if(Get(stage,"celestialIdle")==null)
+                {
+                    var loop=Get(stage,"foeGuard");
+                    if(loop==null || Array.Exists((Texture2D[])Get(loop,"frames"),x=>!x)) throw new Exception("No guard for "+enemy.texture.name);
+                }
                 var mark=(Graphic)Get(stage,"warningMark");
                 var normal=(bool)Get(stage,"enemyIsRanged")?"Projectile":"Melee";
                 var kind=typeof(TriviaBattle).Assembly.GetType("InvisibleWars.TableAttackKind");
@@ -344,7 +350,7 @@ namespace InvisibleWars.Editor
             Set(c,"constructHero",hero);Set(c,"constructLevel",name.EndsWith("-power")?10:4);Set(c,"constructEnemyLevel",4);
             Set(c,"constructRules",3);Set(c,"skillChoice",1);Set(c,"constructFighting",true);
             var roster=(string[])Call(c,"ConstructRoster");
-            Set(c,"opponentIndex",Array.IndexOf(roster,(name=="gather-attack" || name.StartsWith("knight-angel"))?"Fallen Angel":name.StartsWith("altar-")?"Altar Siege":name=="scholar-projectile"?"Bowman":"Warrior"));
+            Set(c,"opponentIndex",Array.IndexOf(roster,(name=="gather-attack" || name=="knight-boss-ready" || name.StartsWith("knight-angel"))?"Fallen Angel":name.StartsWith("altar-")?"Altar Siege":name is "scholar-projectile" or "scholar-ready"?"Bowman":name=="minister-ready"?"FalseProphet":name=="archaeologist-ready"?"FutureThug":"Warrior"));
             Call(c,"StartConstructBattle");
             Set(c,"constructFighting",false);
             Hide(Get(c,"constructConsole"));Hide(Get(c,"consoleOpener"));
@@ -396,7 +402,7 @@ namespace InvisibleWars.Editor
             }
             if(name=="prodigal-power" && (battle.Faith!=12 || battle.MaxFaith!=12))
                 throw new Exception("Previous fixture carried into Prodigal's Faith");
-            bool attack=name is "prodigal-attack" or "prodigal-skills" or "aid-attack";
+            bool attack=name.EndsWith("-ready") || name is "prodigal-attack" or "prodigal-skills" or "aid-attack";
             Set(battle,"EnemyAction",!attack);Set(battle,"Turn",attack?BattleTurn.ChooseAction:BattleTurn.AttackQuestion);
             Set(battle,"TableMove",name=="scholar-projectile"?FearSpecial.RangingShot:name=="archaeologist-power"?FearSpecial.TwinCut:FearSpecial.None);
             Set(battle,"EnemyStrike",3);Set(battle,"IncomingWeapon",6);Set(battle,"TableDodge",false);

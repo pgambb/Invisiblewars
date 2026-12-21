@@ -286,6 +286,10 @@ if group=='kick':
     for row in data['attacks']:
         if row['clip'].endswith('Kick'):row.update(x=round(edge.x,5),y=round(edge.y,5))
     p.write_text(json.dumps(data,indent=2)+chr(10))
+if group in ('bible','bibleZones'):
+    if group=='bibleZones':group='zones'
+    execute('minister_equipment','MinisterEquipment')
+    sys.exit(0)
 if group=='heroes':
     execute('prodigal_brawler','ProdigalBrawler')
     execute('prodigal_son','ManOfValour','--ally-only')
