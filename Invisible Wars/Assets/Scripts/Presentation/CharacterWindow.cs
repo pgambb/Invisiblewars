@@ -10,10 +10,9 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
         private bool openedFromItems;
-        private Button parcelButton, weaponSlot, armorSlot;
-        private readonly string[] characterTabNames = { "Stats", "Abilities", "Equipment", "Status Effects", "Pouch" };
-        private readonly Button[] characterTabs = new Button[5];
-        private readonly float[] characterScrollPositions = { 1f, 1f, 1f, 1f, 1f };
+        private RectTransform characterSheet;
+        private readonly Button[] characterTabs = new Button[3];
+        private float characterScrollPosition = 1;
         private GameObject characterWindow;
         private readonly Button[] equipmentButtons = new Button[3];
         private Button characterButton, characterBack;
@@ -27,14 +26,17 @@ namespace InvisibleWars
 
         private void CreateCharacterWindow(RectTransform overlay)
         {
-            var panel = AddPanel("Character window", overlay, Vector2.one * .5f, Vector2.one * .5f);
-            panel.sizeDelta = new Vector2(768f, 478f);
-            var backing = panel.GetComponent<Image>();
-            backing.sprite = null;
-            backing.type = Image.Type.Simple;
-            backing.color = new Color32(31, 24, 20, 255);
-            RpgUi.Frame(panel, RpgUi.Gold);
-            characterWindow = panel.gameObject;
+            var shell = AddPanel("Character window", overlay, Vector2.zero, Vector2.one);
+            characterWindow = shell.gameObject;
+            shell.GetComponent<Image>().color = new Color32(36,25,17,255);
+            RpgUi.Frame(shell,RpgUi.Gold);
+            characterTabs[0] = AddButton("Character",shell,.05f,.245f,()=>SelectCharacterTab(0),.897f,.975f);
+            characterTabs[1] = AddButton("Pouch",shell,.26f,.455f,()=>SelectCharacterTab(1),.897f,.975f);
+            characterTabs[2] = AddButton("Equipment",shell,.47f,.695f,()=>SelectCharacterTab(2),.897f,.975f);
+            characterBack = AddButton("Close",shell,.84f,.967f,CloseCharacterWindow,.897f,.975f);
+            var panel = characterSheet = AddPanel("Character summary",shell,Vector2.zero,new Vector2(1,.873f));
+            panel.GetComponent<Image>().color = Color.clear;
+            CreateEquipment(shell);
 
             var portraitFrame = AddPanel("Character portrait frame", panel, new Vector2(.037f, .745f), new Vector2(.169f, .959f));
             portraitFrame.GetComponent<Image>().color = RpgUi.Deep;
@@ -52,22 +54,10 @@ namespace InvisibleWars
             characterFaith = DockText("Character faith", panel, .566f, .813f, .96f, .875f, 17, new Color32(150, 214, 201, 255));
             characterProgress = DockText("Character score progress", panel, .196f, .748f, .96f, .811f, 16, RpgUi.Ivory);
 
-            for (int i = 0; i < characterTabs.Length; i++)
-            {
-                int tab = i;
-                float left = .037f + .187f * i;
-                characterTabs[i] = AddButton(characterTabNames[i], panel, left, left + .178f, () => SelectCharacterTab(tab), .635f, .719f);
-            }
+            var appearance = DockText("Cosmetic changes",panel,.037f,.636f,.965f,.716f,17,RpgUi.Gold);
+            appearance.text = "Appearance only";
 
-            weaponSlot = AddButton("Weapon",panel,.037f,.32f,()=> EquipParcel(true),.475f,.615f);
-            armorSlot = AddButton("Armor",panel,.33f,.61f,()=> EquipParcel(false),.475f,.615f);
-            parcelButton = AddButton("Carried",panel,.62f,.963f,()=> EquipParcel(gear.Storage.parcel.weapon),.475f,.615f);
-            var drag = parcelButton.gameObject.AddComponent<ParcelDrag>();
-            drag.Weapon = weaponSlot;
-            drag.Armor = armorSlot;
-            drag.Equip = EquipParcel;
-
-            var frame = AddPanel("Character detail area", panel, new Vector2(.037f, .142f), new Vector2(.963f, .62f));
+            var frame = AddPanel("Character detail area", panel, new Vector2(.037f, .041f), new Vector2(.963f, .62f));
             frame.GetComponent<Image>().color = new Color32(26, 21, 17, 224);
             RpgUi.Frame(frame, new Color32(147, 108, 60, 180));
             characterScroll = frame.gameObject.AddComponent<ScrollRect>();
@@ -91,7 +81,7 @@ namespace InvisibleWars
             characterDetails = AddText("Character details", characterContent, Vector2.zero, Vector2.one);
             characterDetails.alignment = TextAlignmentOptions.TopLeft;
             characterDetails.enableAutoSizing = false;
-            characterDetails.fontSize = 17f;
+            characterDetails.fontSize = 21f;
             characterDetails.lineSpacing = 5f;
             characterDetails.raycastTarget = false;
 
@@ -105,88 +95,82 @@ namespace InvisibleWars
             scrollbar.targetGraphic = handle.GetComponent<Image>();
             characterScroll.verticalScrollbar = scrollbar;
 
-            characterBack = AddButton("Back to menu", panel, .036f, .31f, CloseCharacterWindow, .042f, .117f);
             for (int i = 0; i < equipmentButtons.Length; i++)
             {
                 int slot = i;
-                float left = .325f + .215f * i;
-                equipmentButtons[i] = AddButton("Equip", panel, left, left + .205f,
-                    () => SwapEquipment(slot), .042f, .117f);
+                float left = .32f + .215f * i;
+                equipmentButtons[i] = AddButton("Appearance", panel, left, left + .205f,
+                    () => SwapEquipment(slot), .64f, .712f);
             }
-            var hint = DockText("Character keyboard help", panel, .36f, .052f, .963f, .108f, 13, RpgUi.Muted);
-            hint.alignment = TextAlignmentOptions.MidlineRight;
-            hint.text = "Esc  Back";
-            for (int i = 0; i < characterTabs.Length; i++)
-                SetExitNavigation(characterTabs[i], characterBack, scrollbar,
-                    characterTabs[(i + characterTabs.Length - 1) % characterTabs.Length], characterTabs[(i + 1) % characterTabs.Length]);
-            SetExitNavigation(scrollbar, null, null, characterBack, null);
-            SetExitNavigation(characterBack, characterTabs[0], characterTabs[0], null, scrollbar);
             characterWindow.SetActive(false);
-        }
-
-        private bool CanEquipParcel => battle == null && !moving && !betweenBoards &&
-            gear.Storage.carrying && (boardPanel.activeSelf || pouchPanel.activeSelf || visitingSanctuary);
-
-        private void EquipParcel(bool weapon)
-        {
-            if (!CanEquipParcel || gear.Storage.parcel.weapon != weapon) return;
-            gear = gear.SwapParcel();
-            boardActors?.SetOccupation(occupation, EquippedCombatClip);
-            RefreshCharacter();
-            if (visitingSanctuary && sanctuary.activeSelf) RefreshSanctuary();
         }
 
         private void InspectItemsTab(int tab)
         {
             if (PouchCovered || arranging) return;
             openedFromItems = true;
-            characterTab = tab;
-            OpenExitMenu();
-            OpenCharacterWindow();
+            pouchWindow.gameObject.SetActive(false);
+            characterWindow.transform.SetParent(pouchPanel.transform,false);
+            DisplaySheet(tab);
         }
 
         private void OpenCharacterWindow()
         {
-            if (!MenuIsOpen || !menuOptions.activeSelf || run == null)
+            if (!MenuIsOpen || !menuOptions.activeSelf || run == null) return;
+            if (pouchPanel && pouchPanel.activeSelf && !ItemRollInProgress && !statusPicker.activeSelf && !boardEffectPrompt.activeSelf)
+            {
+                CloseExitMenu();
+                arranging=false;
+                swapSource=null;
+                InspectItemsTab(0);
                 return;
+            }
+            openedFromItems = false;
             menuOptions.SetActive(false);
+            characterWindow.transform.SetParent(exitMenu.transform,false);
+            DisplaySheet(0);
+        }
+
+        private void DisplaySheet(int tab)
+        {
+            characterTab = tab;
             characterWindow.SetActive(true);
             RefreshCharacter();
-            EventSystem.current?.SetSelectedGameObject(characterTabs[characterTab].gameObject);
+            EventSystem.current?.SetSelectedGameObject(characterTabs[tab].gameObject);
         }
 
         private void CloseCharacterWindow()
         {
-            if (!CharacterIsOpen)
-                return;
-            characterScrollPositions[characterTab] = Mathf.Clamp01(characterScroll.verticalNormalizedPosition);
+            if (!CharacterIsOpen) return;
+            HideSheet();
+            if (openedFromItems) ClosePouch();
+            else CloseExitMenu();
+            openedFromItems=false;
+        }
+
+        private void HideSheet()
+        {
+            if (characterTab == 0) characterScrollPosition = Mathf.Clamp01(characterScroll.verticalNormalizedPosition);
+            CancelGearDrag();
             characterWindow.SetActive(false);
-            menuOptions.SetActive(true);
-            if (openedFromItems)
-            {
-                openedFromItems = false;
-                CloseExitMenu();
-                ShowPouch();
-                return;
-            }
-            EventSystem.current?.SetSelectedGameObject(characterButton.gameObject);
+            if (pouchWindow) pouchWindow.gameObject.SetActive(true);
+            if (!openedFromItems) menuOptions.SetActive(true);
         }
 
         private void SelectCharacterTab(int tab)
         {
-            if (tab == 4)
+            if (tab == 1)
             {
-                bool fromItems = openedFromItems;
-                CloseCharacterWindow();
-                if (!fromItems) { CloseExitMenu(); ShowPouch(); }
+                if (!characterTabs[1].interactable) return;
+                HideSheet();
+                if (!openedFromItems) CloseExitMenu();
+                openedFromItems=false;
+                ShowPouch();
                 return;
             }
-            if (tab == characterTab)
-                return;
-            characterScrollPositions[characterTab] = Mathf.Clamp01(characterScroll.verticalNormalizedPosition);
-            characterTab = tab;
-            EventSystem.current?.SetSelectedGameObject(characterTabs[tab].gameObject);
-            RefreshCharacter();
+            if (characterTab == 0) characterScrollPosition = Mathf.Clamp01(characterScroll.verticalNormalizedPosition);
+            CancelGearDrag();
+            DisplaySheet(tab);
         }
 
         private int InspectedFaith => battle?.Faith ?? warriorFaith;
@@ -200,31 +184,27 @@ namespace InvisibleWars
         {
             int level = run.HeroLevel;
             bool archaeologist = occupation == HeroOccupation.Archaeologist;
-            characterTabs[4].interactable = openedFromItems || pouchPanel.activeSelf && !ItemRollInProgress &&
+            characterTabs[1].interactable = openedFromItems || pouchPanel && pouchPanel.activeSelf && !ItemRollInProgress &&
                 !statusPicker.activeSelf && !boardEffectPrompt.activeSelf ||
                 (battle == null ? boardPouchButton && boardPouchButton.isActiveAndEnabled && boardPanel.activeInHierarchy :
                  trivia == null && pouchButton && pouchButton.isActiveAndEnabled && pouchButton.interactable);
-            characterBack.GetComponentInChildren<TMP_Text>().text = openedFromItems ? "Back to Items" : "Back to menu";
             bool equipment = characterTab == 2;
-            bool equipping = equipment && battle == null && EquipmentLoadout.Supports(occupation);
-            var frame = (RectTransform)characterScroll.transform;
-            frame.anchorMax = new Vector2(.963f, equipment ? .463f : .62f);
-            foreach (var b in new[] { weaponSlot, armorSlot, parcelButton }) b.gameObject.SetActive(equipment);
-            if (equipment)
+            var shell = (RectTransform)characterWindow.transform;
+            float inset = equipment ? .068f : .21f;
+            shell.anchorMin = new Vector2(inset,.107f);
+            shell.anchorMax = Vector2.one-shell.anchorMin;
+            shell.offsetMin=shell.offsetMax=Vector2.zero;
+            characterSheet.gameObject.SetActive(!equipment);
+            gearPage.gameObject.SetActive(equipment);
+            for (int i=0;i<3;i++)
             {
-                var parcel = gear.Storage.parcel;
-                weaponSlot.GetComponentInChildren<TMP_Text>().text = gear.Worn(true).Label(occupation);
-                armorSlot.GetComponentInChildren<TMP_Text>().text = gear.Worn(false).Label(occupation) + $"  {gear.Worn(false).HP} HP";
-                parcelButton.GetComponentInChildren<TMP_Text>().text = gear.Storage.carrying ?
-                    (CanEquipParcel ? "Equip " : "Carried ") + parcel.Label(occupation) : "No carried gear";
-                parcelButton.interactable = CanEquipParcel;
-                weaponSlot.interactable = CanEquipParcel && parcel.weapon;
-                armorSlot.interactable = CanEquipParcel && !parcel.weapon;
+                RpgUi.StyleButton(characterTabs[i], primary:i==characterTab);
+                characterTabs[i].GetComponentInChildren<TMP_Text>().fontSizeMax=30;
             }
-            SetExitNavigation(characterTabs[2], characterBack, equipment && CanEquipParcel ? parcelButton : characterScroll.verticalScrollbar, characterTabs[1], characterTabs[3]);
-            SetExitNavigation(parcelButton, characterTabs[2], characterBack, gear.Storage.parcel.weapon ? weaponSlot : armorSlot, characterBack);
+            characterBack.GetComponentInChildren<TMP_Text>().fontSizeMax=28;
+            if (equipment) { RefreshGear(); return; }
+            bool equipping = battle == null && EquipmentLoadout.Supports(occupation);
             int slotCount = occupation == HeroOccupation.FutureWarrior ? 3 : 2;
-            characterWindow.transform.Find("Character keyboard help").gameObject.SetActive(!equipping);
             for (int i = 0; i < equipmentButtons.Length; i++)
             {
                 equipmentButtons[i].gameObject.SetActive(equipping && i < slotCount);
@@ -244,14 +224,8 @@ namespace InvisibleWars
                     _ => gear.Loadout.roundShield ? "Round shield" : "Kite shield"
                 };
                 equipmentButtons[i].GetComponentInChildren<TMP_Text>().text = piece;
-                SetExitNavigation(equipmentButtons[i], characterTabs[2], characterTabs[2],
-                    i == 0 ? characterBack : equipmentButtons[i-1], i == slotCount - 1 ? characterBack : equipmentButtons[i+1]);
             }
-            SetExitNavigation(characterBack, characterTabs[0], characterTabs[0],
-                equipping ? equipmentButtons[slotCount - 1] : null, equipping ? equipmentButtons[0] : characterScroll.verticalScrollbar);
-            characterPortrait.texture = equipping
-                ? PrototypeArt.ReadTexture(EquippedCombatClip + "Guard_00")
-                : boardHeroPortrait.texture;
+            characterPortrait.texture = PrototypeArt.ReadTexture(EquippedCombatClip + "Guard_00") ?? boardHeroPortrait.texture;
             if (characterPortrait.texture != null)
                 characterPortrait.GetComponent<AspectRatioFitter>().aspectRatio =
                     (float)characterPortrait.texture.width / characterPortrait.texture.height;
@@ -264,22 +238,14 @@ namespace InvisibleWars
             characterProgress.text = next > 0
                 ? $"Score  {run.Score:N0} / {next:N0}   ·   {next - run.Score:N0} to level {level + 1}"
                 : $"Score  {run.Score:N0}   ·   Maximum level in this build";
-            for (int i = 0; i < characterTabs.Length; i++)
-                RpgUi.StyleButton(characterTabs[i], primary: i == characterTab);
-
-            characterDetails.text = characterTab switch
-            {
-                1 => CharacterAbilities(),
-                2 => CharacterEquipment(),
-                3 => CharacterStatuses(),
-                _ => CharacterStats()
-            };
+            characterDetails.text = "<b>Stats</b>\n" + CharacterStats() + "\n<b>Abilities and passives</b>\n" +
+                CharacterAbilities() + "\n<b>Status effects</b>\n" + CharacterStatuses();
             Canvas.ForceUpdateCanvases();
             float width = Mathf.Max(1f, characterScroll.viewport.rect.width);
             characterContent.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
                 Mathf.Max(characterScroll.viewport.rect.height, characterDetails.GetPreferredValues(characterDetails.text, width, 0f).y + 14f));
             characterScroll.StopMovement();
-            characterScroll.verticalNormalizedPosition = characterScrollPositions[characterTab];
+            characterScroll.verticalNormalizedPosition = characterScrollPosition;
         }
 
         private static void CharacterRow(StringBuilder text, string title, string detail)
@@ -426,39 +392,12 @@ namespace InvisibleWars
                 default: return;
             }
             gear = gear.WithLoadout(loadout);
-            if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            boardActors?.SetOccupation(occupation, EquippedCombatClip);
             if (chapterEntry != null) chapterEntry.Gear = chapterEntry.Gear.WithLoadout(loadout);
             try { SaveStore.UpdateEquipmentLoadout(saveId, chapter, loadout); }
             catch (System.Exception ex) when (ex is System.IO.IOException or System.UnauthorizedAccessException)
             { Debug.LogWarning("Could not save equipment selection: " + ex.Message); }
             RefreshCharacter();
-        }
-
-        private string CharacterEquipment()
-        {
-            var text = new StringBuilder();
-            if (battle != null) text.AppendLine("Equipment locked in battle.");
-            else if (gear.Storage.carrying)
-            {
-                var piece = gear.Storage.parcel;
-                text.AppendLine($"Drag carried gear to its slot or select Equip. Rank change {piece.rank - gear.Worn(piece.weapon).rank:+0;-0;0}." +
-                    (piece.weapon ? "" : $" Carried armor {piece.HP}/{piece.MaxHP} HP."));
-            }
-            if (EquipmentLoadout.Supports(occupation) && battle == null)
-                text.AppendLine("Bottom buttons change appearance only.");
-            CharacterRow(text, $"{HeroOccupations.WeaponName(occupation)} +{gear.Weapon}",
-                gear.Weapon > 0 ? $"+{gear.Weapon} damage when the weapon upgrade triggers." : "Base weapon.");
-            CharacterRow(text, "Armor HP", $"{gear.Worn(false).HP}/{gear.Worn(false).MaxHP} ({(gear.Storage.chestResistance == ChestResistance.None ? "Normal" : gear.Storage.chestResistance.ToString())})");
-            CharacterRow(text, gear.Worn(false).Label(occupation),
-                gear.Storage.chestResistance == ChestResistance.None ? "Absorbs 1 damage while Armor HP remains." :
-                    $"Absorbs up to 2 {gear.Storage.chestResistance} damage or 1 physical damage.");
-            if (occupation == HeroOccupation.FutureWarrior)
-                CharacterRow(text, "Shield", $"Shield of Faith · {HeroOccupations.Defense(occupation, run.HeroLevel).Description}.");
-            CharacterRow(text, "Pouch", $"Normal items {treasures.ItemCount}/{treasures.ItemCapacity} · Treasures {treasures.TreasureCount}/{treasures.TreasureCapacity}");
-            foreach (var item in TreasureInventory.Pool)
-                if ((TreasureInventory.IsTreasure(item) || treasures.InBackpack(item)) && treasures.Count(item) > 0)
-                    CharacterRow(text, $"{TreasureInventory.Name(item)} ×{treasures.Count(item)}{(treasures.InBackpack(item) ? " (backpack)" : "")}", TreasureInventory.Label(item).Split('·', 2)[1].Trim());
-            return text.ToString();
         }
 
         private string CharacterStatuses()

@@ -96,7 +96,7 @@ namespace InvisibleWars
                 }
 #endif
                 if (Arranging) CloseLayoutEditor();
-                else if (CharacterIsOpen)
+                else if (CharacterIsOpen && (!openedFromItems || !MenuIsOpen))
                     CloseCharacterWindow();
                 else if (MenuIsOpen && resetConfirmation.activeSelf)
                     CancelReset();
@@ -238,12 +238,12 @@ namespace InvisibleWars
             if (!MenuIsOpen || EventSystem.current == null)
                 return;
             var selected = EventSystem.current.currentSelectedGameObject;
-            var activeWindow = Arranging ? layoutEditor.gameObject : CharacterIsOpen ? characterWindow : exitMenu;
+            var activeWindow = Arranging ? layoutEditor.gameObject : CharacterIsOpen && !openedFromItems ? characterWindow : exitMenu;
             if (selected == null || !selected.activeInHierarchy || !selected.transform.IsChildOf(activeWindow.transform))
             {
                 if (selected != null && selected.activeInHierarchy && !selected.transform.IsChildOf(exitMenu.transform))
                     preMenuSelection = selected;
-                EventSystem.current.SetSelectedGameObject((Arranging ? lockButton : CharacterIsOpen ? characterTabs[characterTab] : resetConfirmation.activeSelf ? cancelResetButton : resumeButton).gameObject);
+                EventSystem.current.SetSelectedGameObject((Arranging ? lockButton : CharacterIsOpen && !openedFromItems ? characterTabs[characterTab] : resetConfirmation.activeSelf ? cancelResetButton : resumeButton).gameObject);
             }
         }
 
@@ -292,7 +292,7 @@ namespace InvisibleWars
 
         private void CloseExitMenu()
         {
-            if (CharacterIsOpen)
+            if (CharacterIsOpen && !openedFromItems)
             {
                 CloseCharacterWindow();
                 return;

@@ -65,6 +65,7 @@ namespace InvisibleWars.Editor
                 var c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
                 if(c==null||Get(c,"boardActors")==null)return;
                 AudioListener.pause=true;
+                if(SessionState.GetBool(InventoryKey,false)){ReviewInventory(c);return;}
                 if(SessionState.GetBool(CastKey,false)){RecordCast(c);return;}
                 if(SessionState.GetBool(GuardKey,false)){RecordGuard(c);return;}
                 if(index>=Cases.Length)

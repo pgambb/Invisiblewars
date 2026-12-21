@@ -2149,6 +2149,15 @@ namespace InvisibleWars
             return battleThanks;
         }
 
+        private void ApplyBattleGear()
+        {
+            battle.WeaponUpgrade = gear.Weapon;
+            battle.AbsorbArmor = AbsorbWithArmor;
+            battle.PreviewArmor = damage => gear.Worn(false).Protection(damage, ChestResistance.None);
+            battle.ArmorUpgrade = gear.Armor;
+            battle.Resistance = gear.Storage.chestResistance;
+        }
+
         private void StartBattle(BoardEncounter encounter)
         {
             if (BoardRun.UsesExploration(chapter) && encounter != null && encounter == run.Encounters.NightThief && pendingThief == null && BeginNightTheft(run.Position)) return;
@@ -2284,11 +2293,7 @@ namespace InvisibleWars
             battle.FirstStrikeBonus = jawboneHit ? 4 : 0;
             jawboneHit = enemyWeakened = false;
             pendingTrialHealth = 0;
-            battle.WeaponUpgrade = gear.Weapon;
-            battle.AbsorbArmor = AbsorbWithArmor;
-            battle.PreviewArmor = damage => gear.Worn(false).Protection(damage, ChestResistance.None);
-            battle.ArmorUpgrade = gear.Armor;
-            battle.Resistance = gear.Storage.chestResistance;
+            ApplyBattleGear();
             if (siege) battle.StartSiege();
             if (isBoss && run.Waves > 0) battle.DeductSummons(run.Waves);
             if (siege || !constructFighting || constructRules != 0)

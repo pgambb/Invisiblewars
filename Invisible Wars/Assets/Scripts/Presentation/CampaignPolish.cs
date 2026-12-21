@@ -95,7 +95,7 @@ namespace InvisibleWars
             rewardHeadline.fontSizeMax = 36;
             rewardDetails = AddText("Reward details", panel, new Vector2(0.06f, 0.29f), new Vector2(0.94f, 0.71f));
             equipWeapon = AddButton("Equip", panel, .05f, .48f, () => AcceptGear(true), .17f, .28f);
-            keepForInn = AddButton("Take to inn", panel, .52f, .95f, () => AcceptGear(false), .17f, .28f);
+            keepForInn = AddButton("Carry", panel, .52f, .95f, () => AcceptGear(false), .17f, .28f);
             rewardContinue = AddButton("Continue", panel, 0.30f, 0.70f, ContinueReward, 0.035f, 0.145f);
             rewardPanel.SetActive(false);
         }
@@ -114,11 +114,11 @@ namespace InvisibleWars
             if (worn.Equals(foundGear)) return false;
             rewardNext = next;
             acknowledgeReward = () => next("You passed up the equipment.");
-            bool saveOld = !gear.Storage.carrying && worn.rank > 0;
-            string outcome = saveOld ? "Equip sends your old piece to the inn parcel." :
-                "Equip replaces your current piece. The old piece is left behind.";
-            if (gear.Storage.carrying) outcome += " Your inn parcel is full.";
-            keepForInn.interactable = !gear.Storage.carrying;
+            bool room = gear.Storage.FreeSlot() >= 0;
+            bool keep = HeroGear.Removable(worn);
+            string outcome = !room ? "Carried gear is full." : keep ? "Your current piece will move to carried gear." : "Replaces your starting gear.";
+            keepForInn.interactable = room;
+            equipWeapon.interactable = room || !keep;
             ShowReward("Equipment found", $"Found: {foundGear.Label(occupation)}\nWearing: {worn.Label(occupation)}\n{outcome}", true);
             return true;
         }
@@ -166,7 +166,7 @@ namespace InvisibleWars
             equipWeapon.gameObject.SetActive(upgrade);
             keepForInn.gameObject.SetActive(upgrade);
             rewardContinue.GetComponentInChildren<TMP_Text>(true).text = upgrade ? "Pass" : "Continue";
-            StartCoroutine(BurstReward(upgrade ? equipWeapon : rewardContinue));
+            StartCoroutine(BurstReward(upgrade && equipWeapon.interactable ? equipWeapon : rewardContinue));
         }
 
         private IEnumerator BurstReward(Button focus)
@@ -201,21 +201,21 @@ namespace InvisibleWars
             if (MenuIsOpen || !rewardPanel.activeSelf || rewardNext == null) return;
             var storage = gear.Storage;
             var worn = gear.Worn(foundGear.weapon);
-            if (!equip && storage.carrying) return;
-            if (!equip || !storage.carrying && worn.rank > 0)
+            if (!equip || HeroGear.Removable(worn))
             {
-                storage.parcel = equip ? worn : foundGear;
-                storage.carrying = true;
+                int free = storage.FreeSlot();
+                if (free < 0) return;
+                storage.Put(free,equip ? worn : foundGear);
                 gear = gear.WithStorage(storage);
             }
             if (equip)
             {
                 gear = gear.Equip(foundGear);
-                if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+                boardActors?.SetOccupation(occupation, EquippedCombatClip);
             }
             var next = rewardNext;
             CloseReward();
-            next((equip ? "Equipped " : "Packed for the inn: ") + foundGear.Label(occupation) + ".");
+            next((equip ? "Equipped " : "Packed: ") + foundGear.Label(occupation) + ".");
         }
 
         private void ContinueReward()

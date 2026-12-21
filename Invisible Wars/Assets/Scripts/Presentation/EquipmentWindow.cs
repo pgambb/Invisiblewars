@@ -1,0 +1,355 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using static InvisibleWars.HeroGear;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private sealed class GearCell
+        {
+            internal Button button;
+            internal RawImage icon;
+            internal Image rim;
+            internal TMP_Text label;
+        }
+
+        private const int NoGear = -3;
+        private readonly GearCell[] gearCells = new GearCell[GearStorage.CarryCapacity+2];
+        private RectTransform gearPage, heroDrop, hpMeter, faithMeter;
+        private TMP_Text gearTitle, gearHP, gearFaith, gearInfo, gearHint;
+        private Button gearAction;
+        private EquipmentPreview gearPreview;
+        private RawImage gearGhost;
+        private Image heroGlow;
+        private int selectedGear = NoGear, draggedGear = NoGear;
+        private static readonly Color Brass = new Color32(159,115,68,255);
+        private static readonly Color Highlight = new Color32(255,208,97,255);
+        private bool GearUnlocked => battle == null && !moving && !betweenBoards &&
+            (boardPanel.activeSelf || pouchPanel.activeSelf || visitingSanctuary);
+        private GearCell Cell(int slot) => gearCells[slot+2];
+
+        private static RectTransform GearPanel(Transform parent,string title,float x,float y,float right,float top,Color tint)
+        {
+            var rect=AddPanel(title,parent,new Vector2(x,y),new Vector2(right,top));
+            var image=rect.GetComponent<Image>();
+            image.color=tint;
+            image.raycastTarget=false;
+            return rect;
+        }
+
+        private TMP_Text GearText(RectTransform parent,string title,float x,float y,float right,float top,int size)
+        {
+            var label=AddText(title,parent,new Vector2(x,y),new Vector2(right,top));
+            label.fontSizeMax=size;
+            label.fontSizeMin=16;
+            return label;
+        }
+
+        private void GearHeading(string title,float left,float right,out TMP_Text label)
+        {
+            label=GearText(gearPage,title,left,.887f,right,.98f,34);
+            label.text=title;
+            label.fontStyle=FontStyles.Bold;
+            GearPanel(gearPage,"Rule",left,.87f,right,.873f,Brass);
+            var diamond=GearPanel(gearPage,"Diamond",(left+right)/2,.871f,(left+right)/2,.871f,RpgUi.Gold);
+            diamond.sizeDelta=new Vector2(12,12);
+            diamond.localRotation=Quaternion.Euler(0,0,45);
+        }
+
+        private RectTransform GearMeter(string title,float y,Color color,out TMP_Text label)
+        {
+            label=GearText(gearPage,title,.033f,y,.134f,y+.06f,26);
+            label.alignment=TextAlignmentOptions.MidlineLeft;
+            var rail=GearPanel(gearPage,title+" rail",.135f,y+.016f,.276f,y+.04f,RpgUi.Deep);
+            RpgUi.Frame(rail,Brass);
+            return GearPanel(rail,title+" fill",.01f,.12f,.99f,.88f,color);
+        }
+
+        private static RawImage GearImage(Transform parent,string title)
+        {
+            var icon=new GameObject(title,typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+            icon.transform.SetParent(parent,false);
+            icon.raycastTarget=false;
+            return icon;
+        }
+
+        private void CreateEquipment(RectTransform shell)
+        {
+            gearPage=GearPanel(shell,"Equipment",0,0,1,.875f,Color.clear);
+            void TabIcon(Button b,string icon)
+            {
+                RpgUi.Icon(b,icon);
+                var symbol=(RectTransform)b.transform.Find("Control icon");
+                symbol.anchorMin=symbol.anchorMax=new Vector2(.145f,.5f);
+                symbol.anchoredPosition=Vector2.zero;
+                symbol.sizeDelta=Vector2.one*32;
+                RpgUi.Place(b.GetComponentInChildren<TMP_Text>().rectTransform,.22f,.02f,.96f,.98f);
+            }
+            TabIcon(characterTabs[0],"profile");
+            TabIcon(characterTabs[1],"satchel");
+            TabIcon(characterTabs[2],"swords");
+            TabIcon(characterBack,"dismiss");
+            GearPanel(shell,"Tabs rule",.016f,.873f,.984f,.876f,Brass);
+            foreach(float x in new[]{.302f,.624f}) GearPanel(gearPage,"Column divider",x,.12f,x+.001f,.967f,Brass);
+            GearHeading("Hero",.045f,.266f,out gearTitle);
+            GearHeading("Equipped",.33f,.596f,out _);
+            GearHeading("Carried Gear",.652f,.966f,out _);
+            heroDrop=GearPanel(gearPage,"Hero drop target",.016f,.242f,.295f,.855f,Color.clear);
+            heroGlow=RpgUi.InterruptGlow(heroDrop);
+            heroGlow.gameObject.SetActive(true);
+            heroGlow.color=Color.clear;
+            void Light(float y,float radius,Color color)
+            {
+                var glow=GearImage(heroDrop,"Portrait lighting");
+                glow.texture=PrototypeArt.ReadTexture("MinisterRadiance");
+                glow.color=color;
+                RpgUi.Place(glow.rectTransform,0,y-radius,1,y+radius);
+            }
+            Light(.44f,.55f,new Color(1,.68f,.31f,.23f));
+            Light(.10f,.12f,new Color(1,.67f,.22f,.65f));
+            Light(.09f,.061f,new Color(0,0,0,.94f));
+            gearPreview=heroDrop.gameObject.AddComponent<EquipmentPreview>();
+            var actor=gearPreview.Actor=GearImage(heroDrop,"Hero stance");
+            actor.uvRect=new Rect(1,0,-1,1);
+            actor.gameObject.AddComponent<AspectRatioFitter>().aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+            hpMeter=GearMeter("HP",.178f,RpgUi.Health,out gearHP);
+            faithMeter=GearMeter("Faith",.111f,RpgUi.Faith,out gearFaith);
+            CreateCell(gearPage,WeaponSlot,.316f,.534f,.61f,.812f);
+            CreateCell(gearPage,ArmorSlot,.316f,.196f,.61f,.502f);
+
+            var area=GearPanel(gearPage,"Carried slots",.64f,.396f,.98f,.829f,Color.clear);
+            var grid=GearPanel(area,"Grid",0,0,1,1,Color.clear);
+            var fit=grid.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectRatio=2;
+            fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+            for(int i=0;i<GearStorage.CarryCapacity;i++)
+            {
+                float x=(i%4)*.25f, y=i<4 ? .5f : 0;
+                CreateCell(grid,i,x+.01f,y+.02f,x+.24f,y+.48f);
+            }
+            GearPanel(gearPage,"Comparison rule",.651f,.371f,.967f,.374f,Brass);
+            gearInfo=GearText(gearPage,"Comparison",.65f,.115f,.853f,.36f,24);
+            gearInfo.alignment=TextAlignmentOptions.MidlineLeft;
+            gearAction=AddButton("Equip",gearPage,.858f,.98f,UseSelectedGear,.19f,.285f);
+            gearAction.GetComponentInChildren<TMP_Text>().fontSizeMax=28;
+            RpgUi.StyleButton(gearAction,true);
+            GearPanel(gearPage,"Footer rule",.026f,.091f,.974f,.094f,Brass);
+            gearHint=GearText(gearPage,"Gear hint",.028f,.009f,.972f,.084f,23);
+            gearHint.fontStyle=FontStyles.Italic;
+            gearHint.color=RpgUi.Muted;
+            gearGhost=GearImage(gearPage,"Dragged gear");
+            gearGhost.rectTransform.sizeDelta=Vector2.one*118;
+            gearGhost.color=new Color(1,1,1,.8f);
+            gearGhost.enabled=false;
+        }
+
+        private void CreateCell(RectTransform parent,int slot,float x,float y,float right,float top)
+        {
+            var cell=gearCells[slot+2]=new GearCell();
+            var button=cell.button=AddButton("",parent,x,right,()=>SelectGear(slot),y,top);
+            button.name=slot==WeaponSlot ? "Weapon" : slot==ArmorSlot ? "Armor" : "Carried "+(slot+1);
+            button.image.color=slot<0 ? new Color32(54,38,26,255) : new Color32(41,30,22,255);
+            var rect=(RectTransform)button.transform;
+            cell.rim=RpgUi.InterruptGlow(rect);
+            cell.rim.gameObject.SetActive(true);
+            cell.icon=GearImage(rect,"Illustration");
+            cell.icon.texture=Resources.Load<Texture2D>("GearAtlas");
+            var frame=GearPanel(rect,"Icon bounds",.036f,.08f,slot<0?.388f:.94f,.92f,Color.clear);
+            cell.icon.transform.SetParent(frame,false);
+            cell.icon.color=Color.white;
+            cell.icon.gameObject.AddComponent<AspectRatioFitter>().aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+            cell.label=button.GetComponentInChildren<TMP_Text>();
+            cell.label.transform.SetAsLastSibling();
+            cell.label.fontSizeMax=slot<0?27:21;
+            if (slot<0)
+            {
+                GearPanel(rect,"Inset rule",.408f,.135f,.411f,.865f,Brass);
+                RpgUi.Place(cell.label.rectTransform,.446f,.048f,.978f,.952f);
+                cell.label.alignment=TextAlignmentOptions.MidlineLeft;
+            }
+            else
+            {
+                RpgUi.Place(cell.label.rectTransform,.53f,.035f,.932f,.34f);
+                cell.label.alignment=TextAlignmentOptions.BottomRight;
+                cell.label.fontStyle=FontStyles.Bold;
+                var shadow=cell.label.gameObject.AddComponent<Shadow>();
+                shadow.effectDistance=new Vector2(2,-2);
+            }
+            var drag=button.gameObject.AddComponent<ParcelDrag>();
+            drag.Begin=e=>BeginGearDrag(slot,e);
+            drag.Move=MoveGearGhost;
+            drag.End=e=>EndGearDrag(slot,e);
+            drag.Hover=over=>
+            {
+                if (draggedGear==NoGear) CompareGear(over && gear.Piece(slot).HasValue ? slot : selectedGear);
+            };
+        }
+
+        private Rect GearUV(GearPiece piece)
+        {
+            int first=occupation switch
+            {
+                HeroOccupation.ProdigalSon=>0, HeroOccupation.Archaeologist=>2,
+                HeroOccupation.BibleScholar=>4, HeroOccupation.Minister=>6, _=>8
+            };
+            int index=piece.weapon ? first : piece.resistance switch
+            {
+                ChestResistance.Burn=>10, ChestResistance.Poison=>11, _=>first+1
+            };
+            return new Rect(index%4*.25f,(2-index/4)/3f,.25f,1f/3);
+        }
+
+        private void RefreshGear()
+        {
+            gearTitle.text=$"{HeroOccupations.Name(occupation)}  ·  Lv {run.HeroLevel}";
+            gearTitle.textWrappingMode=TextWrappingModes.NoWrap;
+            bool boxer=occupation==HeroOccupation.ProdigalSon;
+            // The combat sprites include different amounts of clear space for weapon swings.
+            // Crop the fixed texture canvas, keeping the same framing through the full idle.
+            var crop=occupation switch
+            {
+                HeroOccupation.ProdigalSon=>new Vector3(.5f,.442f,.70f),
+                HeroOccupation.Archaeologist=>new Vector3(.348f,.453f,.60f),
+                HeroOccupation.Minister=>new Vector3(.5f,.43f,.81f),
+                HeroOccupation.BibleScholar=>new Vector3(.46f,.43f,.68f),
+                _=>new Vector3(.51f,.484f,.72f)
+            };
+            gearPreview.Actor.uvRect=new Rect(1-crop.x+crop.z*.5f,crop.y-crop.z*.5f,-crop.z,crop.z);
+            gearPreview.Still=reduceStoryMotion;
+            gearPreview.Show(EquippedCombatClip,boxer);
+            gearHP.text=$"HP   {InspectedHealth}/{InspectedMaxHealth}";
+            gearFaith.text=$"Faith   {InspectedFaith}/{InspectedMaxFaith}";
+            hpMeter.anchorMax=new Vector2(.01f+.98f*Mathf.Clamp01((float)InspectedHealth/Mathf.Max(1,InspectedMaxHealth)),.88f);
+            faithMeter.anchorMax=new Vector2(.01f+.98f*Mathf.Clamp01((float)InspectedFaith/Mathf.Max(1,InspectedMaxFaith)),.88f);
+            int first=NoGear;
+            for(int i=ArmorSlot;i<GearStorage.CarryCapacity;i++)
+            {
+                var cell=Cell(i);
+                var piece=gear.Piece(i);
+                cell.icon.enabled=piece.HasValue;
+                cell.label.text="";
+                if (piece is not GearPiece p) continue;
+                if (first==NoGear && i>=0) first=i;
+                cell.icon.uvRect=GearUV(p);
+                string type=p.weapon?"Weapon":"Armor";
+                cell.label.text=i>=0 ? $"<mark=#241609EE> +{p.rank} </mark>" :
+                    $"<color=#93DFD1><size=85%>{type}</size></color>\n<b>{GearName(p)}</b>" +
+                    (p.weapon ? "" : $"\n<size=82%>Durability  {p.HP}/{p.MaxHP}</size>");
+            }
+            SelectGear(selectedGear==NoGear || !gear.Piece(selectedGear).HasValue ? first : selectedGear);
+        }
+
+        private string GearName(GearPiece piece) => piece.Label(occupation).Split('(')[0].TrimEnd();
+
+        private void SelectGear(int slot)
+        {
+            if (slot!=NoGear && !gear.Piece(slot).HasValue) return;
+            selectedGear=slot;
+            for(int i=ArmorSlot;i<GearStorage.CarryCapacity;i++)
+            {
+                var rim=Cell(i).rim;
+                rim.color=i==slot ? Highlight : new Color32(144,102,56,110);
+                rim.rectTransform.offsetMin=Vector2.one*(i==slot?-2:0);
+                rim.rectTransform.offsetMax=-rim.rectTransform.offsetMin;
+            }
+            var item=slot==NoGear ? null : gear.Piece(slot);
+            gearAction.gameObject.SetActive(item.HasValue);
+            gearAction.GetComponentInChildren<TMP_Text>(true).text=slot<0?"Unequip":"Equip";
+            gearAction.interactable=GearUnlocked && item.HasValue && (slot>=0 ||
+                Removable(item.Value) && gear.Storage.FreeSlot()>=0);
+            gearHint.text=!GearUnlocked ? "Equipment changes are unavailable during this encounter." :
+                slot<0 && item.HasValue && !Removable(item.Value) ? "Starting equipment must stay equipped until replaced." :
+                gear.Storage.FreeSlot()<0 ? "Carried gear is full. Swap a piece with its matching slot." :
+                "Drag gear to your hero or an equipment slot.";
+            CompareGear(slot);
+        }
+        private void CompareGear(int slot)
+        {
+            if (slot==NoGear) { gearInfo.text="No carried gear"; return; }
+            var item=gear.Piece(slot).Value;
+            var old=gear.Worn(item.weapon);
+            string Stat(string name,int value,int before,string suffix="")
+            {
+                string color=value>before ? "8DE39F" : value<before ? "FC9087" : "F5E7CF";
+                string delta=value==before ? "" : $"  ({value-before:+0;-0})";
+                return $"<color=#{color}>{name} {value}{suffix}{delta}</color>";
+            }
+            string result=$"<b>{GearName(item)}</b>\n";
+            if (item.weapon) result+="<color=#93DFD1>Weapon</color>\n"+Stat("Damage on trigger",item.rank,old.rank);
+            else
+            {
+                string Soak(string name,ChestResistance kind) => Stat(name,item.Protection(2,kind),old.Protection(2,kind));
+                result+=Stat("Durability",item.HP,old.HP,"/"+item.MaxHP)+"\n"+Soak("Physical",ChestResistance.None)+
+                    "\n"+Soak("Burn",ChestResistance.Burn)+"   "+Soak("Poison",ChestResistance.Poison);
+            }
+            gearInfo.text=result;
+        }
+
+        private void UseSelectedGear()
+        {
+            if (!gearAction.interactable || selectedGear==NoGear) return;
+            int target=selectedGear<0 ? gear.Storage.FreeSlot() : gear.Piece(selectedGear).Value.weapon ? WeaponSlot : ArmorSlot;
+            TransferGear(selectedGear,target);
+        }
+
+        private void TransferGear(int source,int target)
+        {
+            if (!GearUnlocked || !gear.CanMove(source,target)) return;
+            gear=gear.Move(source,target);
+            selectedGear=target;
+            if (source<0 || target<0) boardActors?.SetOccupation(occupation,EquippedCombatClip);
+            if (visitingSanctuary && sanctuary.activeSelf) RefreshSanctuary();
+            RefreshGear();
+        }
+
+        private void BeginGearDrag(int source,PointerEventData e)
+        {
+            if (!GearUnlocked || gear.Piece(source) is not GearPiece item || source<0 && !Removable(item)) return;
+            e.eligibleForClick=false;
+            SelectGear(source);
+            draggedGear=source;
+            gearGhost.texture=Cell(source).icon.texture;
+            gearGhost.uvRect=Cell(source).icon.uvRect;
+            gearGhost.enabled=true;
+            MoveGearGhost(e);
+            var mutedRed=new Color32(175,87,75,255);
+            heroGlow.color=source>=0 ? Highlight : mutedRed;
+            for(int i=ArmorSlot;i<GearStorage.CarryCapacity;i++)
+                Cell(i).rim.color=gear.CanMove(source,i) ? i<0 || source<0 ? Highlight : Brass : mutedRed;
+            gearHint.text="Drop on gold to change equipment. Drop in the grid to rearrange.";
+        }
+
+        private void MoveGearGhost(PointerEventData e)
+        {
+            if (draggedGear==NoGear) return;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(gearPage,e.position,e.pressEventCamera,out var point))
+                gearGhost.rectTransform.localPosition=point;
+        }
+
+        private void EndGearDrag(int source,PointerEventData e)
+        {
+            if (draggedGear!=source) return;
+            CancelGearDrag();
+            bool Contains(RectTransform rect) => RectTransformUtility.RectangleContainsScreenPoint(rect,e.position,e.pressEventCamera);
+            if (source>=0 && Contains(heroDrop))
+            {
+                TransferGear(source,gear.Piece(source).Value.weapon ? WeaponSlot : ArmorSlot);
+                return;
+            }
+            for(int i=ArmorSlot;i<GearStorage.CarryCapacity;i++)
+                if (Contains((RectTransform)Cell(i).button.transform)) { TransferGear(source,i); return; }
+        }
+
+        private void CancelGearDrag()
+        {
+            if (draggedGear==NoGear) return;
+            draggedGear=NoGear;
+            gearGhost.enabled=false;
+            heroGlow.color=Color.clear;
+            SelectGear(selectedGear);
+        }
+    }
+}

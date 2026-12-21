@@ -1,0 +1,1209 @@
+fileFormatVersion: 2
+guid: 4ba83d5829d8cbe49b4dd9b9f2a32db4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1780390445174787083
+    second: GearAtlas_0
+  - first:
+      213: -19268856664899836
+    second: GearAtlas_1
+  - first:
+      213: -6802138812266324913
+    second: GearAtlas_2
+  - first:
+      213: 705677411223994742
+    second: GearAtlas_3
+  - first:
+      213: -4233935318133386228
+    second: GearAtlas_4
+  - first:
+      213: -5685889355170574410
+    second: GearAtlas_5
+  - first:
+      213: -179573195251135966
+    second: GearAtlas_6
+  - first:
+      213: -1516422313098800523
+    second: GearAtlas_7
+  - first:
+      213: 1702060852529669608
+    second: GearAtlas_8
+  - first:
+      213: 5586833790418946408
+    second: GearAtlas_9
+  - first:
+      213: 7365494582518223261
+    second: GearAtlas_10
+  - first:
+      213: 3694624005509804687
+    second: GearAtlas_11
+  - first:
+      213: 699902212414508179
+    second: GearAtlas_12
+  - first:
+      213: 737933828599371378
+    second: GearAtlas_13
+  - first:
+      213: -6153882929814177213
+    second: GearAtlas_14
+  - first:
+      213: 3156929296559044463
+    second: GearAtlas_15
+  - first:
+      213: 7072894853376533231
+    second: GearAtlas_16
+  - first:
+      213: -7728407512054630017
+    second: GearAtlas_17
+  - first:
+      213: 4985352853544956624
+    second: GearAtlas_18
+  - first:
+      213: 1778372073693348941
+    second: GearAtlas_19
+  - first:
+      213: -5588820577596557991
+    second: GearAtlas_20
+  - first:
+      213: 3362499825631962084
+    second: GearAtlas_21
+  - first:
+      213: -7020688631204017102
+    second: GearAtlas_22
+  - first:
+      213: 8517190744991049059
+    second: GearAtlas_23
+  - first:
+      213: 5167118119727128975
+    second: GearAtlas_24
+  - first:
+      213: 8271258008875924877
+    second: GearAtlas_25
+  - first:
+      213: 3070979012905440557
+    second: GearAtlas_26
+  - first:
+      213: 2116319471267248645
+    second: GearAtlas_27
+  - first:
+      213: 3684464752173317983
+    second: GearAtlas_28
+  - first:
+      213: -3052788687923710170
+    second: GearAtlas_29
+  - first:
+      213: 2798412993114315048
+    second: GearAtlas_30
+  - first:
+      213: -8878184948853272453
+    second: GearAtlas_31
+  - first:
+      213: 1696317790426064990
+    second: GearAtlas_32
+  - first:
+      213: -780721066960040443
+    second: GearAtlas_33
+  - first:
+      213: 4115115855945906525
+    second: GearAtlas_34
+  - first:
+      213: 4835292233664151673
+    second: GearAtlas_35
+  - first:
+      213: 8833710154038350486
+    second: GearAtlas_36
+  - first:
+      213: -857908594403029840
+    second: GearAtlas_37
+  - first:
+      213: -7773480193795349960
+    second: GearAtlas_38
+  - first:
+      213: -8044381476245790634
+    second: GearAtlas_39
+  - first:
+      213: 2685860459581437276
+    second: GearAtlas_40
+  - first:
+      213: 7317123944774877554
+    second: GearAtlas_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GearAtlas_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 718
+        width: 357
+        height: 360
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f37bd1b258ca47e0800000000000000
+      internalID: -1780390445174787083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 1061
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40fb243b31b8bbff0800000000000000
+      internalID: -19268856664899836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_2
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 707
+        width: 363
+        height: 379
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4cd7fd1ac2f991a0800000000000000
+      internalID: -6802138812266324913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_3
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 720
+        width: 361
+        height: 352
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 671060eddd11bc900800000000000000
+      internalID: 705677411223994742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_4
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 722
+        width: 361
+        height: 364
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c04dda0b24a0e35c0800000000000000
+      internalID: -4233935318133386228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 973
+        width: 9
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bf02e0b1c9a711b0800000000000000
+      internalID: -5685889355170574410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_6
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 915
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22acfdd5127028df0800000000000000
+      internalID: -179573195251135966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_7
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 865
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 572154ac0f594fae0800000000000000
+      internalID: -1516422313098800523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_8
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 817
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e52125d35fee9710800000000000000
+      internalID: 1702060852529669608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_9
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 732
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86902196bbb688d40800000000000000
+      internalID: 5586833790418946408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_10
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 733
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d91101a7c4e773660800000000000000
+      internalID: 7365494582518223261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_11
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 720
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f82fa0345f0f54330800000000000000
+      internalID: 3694624005509804687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_12
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 720
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39c0a7c9a5d86b900800000000000000
+      internalID: 699902212414508179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_13
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 0
+        width: 397
+        height: 721
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 276d86948eaad3a00800000000000000
+      internalID: 737933828599371378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_14
+      rect:
+        serializedVersion: 2
+        x: 1070
+        y: 0
+        width: 361
+        height: 727
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34af51b7414099aa0800000000000000
+      internalID: -6153882929814177213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_15
+      rect:
+        serializedVersion: 2
+        x: 1074
+        y: 696
+        width: 47
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f67fc66187aafcb20800000000000000
+      internalID: 3156929296559044463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_16
+      rect:
+        serializedVersion: 2
+        x: 1116
+        y: 716
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe262353568f72260800000000000000
+      internalID: 7072894853376533231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_17
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 362
+        width: 329
+        height: 356
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f79f58c805e2fb490800000000000000
+      internalID: -7728407512054630017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_18
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 702
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d2f68bb1088f2540800000000000000
+      internalID: 4985352853544956624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_19
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 362
+        width: 317
+        height: 353
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4487f29afb0ea810800000000000000
+      internalID: 1778372073693348941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_20
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 663
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 955b6f6ab458072b0800000000000000
+      internalID: -5588820577596557991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_21
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 619
+        width: 53
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e32b10b6cff9ae20800000000000000
+      internalID: 3362499825631962084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_22
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 668
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23c067a13e0819e90800000000000000
+      internalID: -7020688631204017102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_23
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 635
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 365af674bd3233670800000000000000
+      internalID: 8517190744991049059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_24
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 580
+        width: 21
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f81e1d6ad8a45b740800000000000000
+      internalID: 5167118119727128975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_25
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 588
+        width: 25
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8d77a8065969c270800000000000000
+      internalID: 8271258008875924877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_26
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 562
+        width: 15
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2598e8342f4e9a20800000000000000
+      internalID: 3070979012905440557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_27
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 562
+        width: 23
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50a702ca85dae5d10800000000000000
+      internalID: 2116319471267248645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_28
+      rect:
+        serializedVersion: 2
+        x: 1100
+        y: 597
+        width: 19
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5ffcb4cb29d12330800000000000000
+      internalID: 3684464752173317983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_29
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 575
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 627f9f9dcd052a5d0800000000000000
+      internalID: -3052788687923710170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_30
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 556
+        width: 17
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8299a656ac5f5d620800000000000000
+      internalID: 2798412993114315048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_31
+      rect:
+        serializedVersion: 2
+        x: 1424
+        y: 566
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b709161e3d95ac480800000000000000
+      internalID: -8878184948853272453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_32
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 400
+        width: 55
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e58658cfa088a8710800000000000000
+      internalID: 1696317790426064990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_33
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 420
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50ece2773525a25f0800000000000000
+      internalID: -780721066960040443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_34
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 345
+        height: 361
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d59bb337114db1930800000000000000
+      internalID: 4115115855945906525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_35
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 339
+        width: 33
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 970c1c40ba86a1340800000000000000
+      internalID: 4835292233664151673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_36
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 0
+        width: 335
+        height: 367
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69297340594a79a70800000000000000
+      internalID: 8833710154038350486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_37
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 307
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bc4ad4cda81814f0800000000000000
+      internalID: -857908594403029840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_38
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 323
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8322b4c03fc0f1490800000000000000
+      internalID: -7773480193795349960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_39
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 299
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65023a61bad9c5090800000000000000
+      internalID: -8044381476245790634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_40
+      rect:
+        serializedVersion: 2
+        x: 1100
+        y: 283
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c557e919bd7164520800000000000000
+      internalID: 2685860459581437276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GearAtlas_41
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 257
+        width: 16
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 271cfc1c575ab8560800000000000000
+      internalID: 7317123944774877554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GearAtlas_0: -1780390445174787083
+      GearAtlas_1: -19268856664899836
+      GearAtlas_10: 7365494582518223261
+      GearAtlas_11: 3694624005509804687
+      GearAtlas_12: 699902212414508179
+      GearAtlas_13: 737933828599371378
+      GearAtlas_14: -6153882929814177213
+      GearAtlas_15: 3156929296559044463
+      GearAtlas_16: 7072894853376533231
+      GearAtlas_17: -7728407512054630017
+      GearAtlas_18: 4985352853544956624
+      GearAtlas_19: 1778372073693348941
+      GearAtlas_2: -6802138812266324913
+      GearAtlas_20: -5588820577596557991
+      GearAtlas_21: 3362499825631962084
+      GearAtlas_22: -7020688631204017102
+      GearAtlas_23: 8517190744991049059
+      GearAtlas_24: 5167118119727128975
+      GearAtlas_25: 8271258008875924877
+      GearAtlas_26: 3070979012905440557
+      GearAtlas_27: 2116319471267248645
+      GearAtlas_28: 3684464752173317983
+      GearAtlas_29: -3052788687923710170
+      GearAtlas_3: 705677411223994742
+      GearAtlas_30: 2798412993114315048
+      GearAtlas_31: -8878184948853272453
+      GearAtlas_32: 1696317790426064990
+      GearAtlas_33: -780721066960040443
+      GearAtlas_34: 4115115855945906525
+      GearAtlas_35: 4835292233664151673
+      GearAtlas_36: 8833710154038350486
+      GearAtlas_37: -857908594403029840
+      GearAtlas_38: -7773480193795349960
+      GearAtlas_39: -8044381476245790634
+      GearAtlas_4: -4233935318133386228
+      GearAtlas_40: 2685860459581437276
+      GearAtlas_41: 7317123944774877554
+      GearAtlas_5: -5685889355170574410
+      GearAtlas_6: -179573195251135966
+      GearAtlas_7: -1516422313098800523
+      GearAtlas_8: 1702060852529669608
+      GearAtlas_9: 5586833790418946408
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

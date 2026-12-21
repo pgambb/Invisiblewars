@@ -64,7 +64,7 @@ namespace InvisibleWars
         }
 
         private GearPiece RepairTarget(int index) => index == -2 ? gear.Worn(false) :
-            index == -1 ? gear.Storage.parcel : gear.Storage.vault[index];
+            index < 0 ? gear.Storage.At(-3-index).Value : gear.Storage.vault[index];
 
         private void RefreshSanctuary()
         {
@@ -74,14 +74,15 @@ namespace InvisibleWars
                 (run.InnWaitMinutes > 0 ? InnWaitMessage : "Rest costs 4 silver. Shopping takes no time.");
             repairChoices.Clear();
             repairChoices.Add(-2);
-            if (gear.Storage.carrying && !gear.Storage.parcel.weapon) repairChoices.Add(-1);
+            for (int i=0;i<GearStorage.CarryCapacity;i++)
+                if (gear.Storage.At(i) is GearPiece carried && !carried.weapon) repairChoices.Add(-3-i);
             if (VaultRented)
                 for (int i=0; i<(gear.Storage.vault?.Length ?? 0); i++)
                     if (!gear.Storage.vault[i].weapon) repairChoices.Add(i);
             repairSlot %= repairChoices.Count;
             int slot = repairChoices[repairSlot];
             var piece = RepairTarget(slot);
-            string where = slot == -2 ? "Worn" : slot == -1 ? "Carried" : $"Vault {slot+1}";
+            string where = slot == -2 ? "Worn" : slot < 0 ? $"Carried {-2-slot}" : $"Vault {slot+1}";
             sanctuaryRepair.GetComponentInChildren<TMP_Text>().text =
                 $"{where} {piece.Label(occupation)} {piece.HP}/{piece.MaxHP}  |  Repair 2 HP for 1 silver";
             sanctuaryRepair.interactable = piece.wear > 0 && campaignLoot.Silver >= 1;
@@ -96,10 +97,10 @@ namespace InvisibleWars
             if (piece.wear <= 0 || !campaignLoot.TrySpendSilver(1)) return;
             piece.wear = Mathf.Max(0,piece.wear-2);
             var storage = gear.Storage;
-            if (slot == -2) gear = gear.Equip(piece);
+            if (slot == -2) gear = gear.WithWear(piece.wear);
             else
             {
-                if (slot == -1) storage.parcel = piece;
+                if (slot < 0) storage.Put(-3-slot,piece);
                 else { storage.vault = (GearPiece[])storage.vault.Clone(); storage.vault[slot] = piece; }
                 gear = gear.WithStorage(storage);
             }
@@ -157,9 +158,10 @@ namespace InvisibleWars
             vaultNext = AddButton(">",panel,.44f,.51f,() => {vaultSelected = ++vaultPage * vaultSlots.Length; RefreshVault();},.215f,.305f);
             retireParcel = AddButton("Leave parcel", panel, .04f,.29f, () => {
                 var storage = gear.Storage;
-                if (MenuIsOpen || !gearVault.activeSelf || !storage.carrying) return;
-                if (confirmRetire) { storage.carrying = false; gear = gear.WithStorage(storage); }
-                confirmRetire = !confirmRetire && storage.carrying;
+                int carried=storage.FirstCarried();
+                if (MenuIsOpen || !gearVault.activeSelf || carried<0) return;
+                if (confirmRetire) { storage.Put(carried,null); gear = gear.WithStorage(storage); }
+                confirmRetire = !confirmRetire;
                 RefreshVault();
             }, .06f,.16f);
             vaultDeposit = AddButton("Deposit parcel", panel, .30f,.69f, UseVault, .07f,.19f);
@@ -189,7 +191,8 @@ namespace InvisibleWars
         {
             var storage = gear.Storage;
             int count = storage.vault?.Length ?? 0;
-            retireParcel.gameObject.SetActive(storage.carrying);
+            int carried=storage.FirstCarried();
+            retireParcel.gameObject.SetActive(carried>=0);
             retireParcel.GetComponentInChildren<TMP_Text>().text = confirmRetire ? "Confirm discard" : "Discard parcel";
             vaultPouch.Clear();
             foreach (var item in TreasureInventory.Pool)
@@ -204,9 +207,9 @@ namespace InvisibleWars
             string view = viewingWorn ? "Equipped" : pouchVaultTab ? "Pouch" : "Stored";
             vaultInfo.text = $"Inn vault  {storage.Count}/{GearStorage.Capacity}  |  {campaignLoot.Silver} silver  |  {view}";
             vaultDeposit.GetComponentInChildren<TMP_Text>().text = VaultRented ? "Deposit parcel" : $"Rent ({VaultRent} silver)";
-            vaultDeposit.interactable = VaultRented ? storage.carrying && storage.Count < GearStorage.Capacity : campaignLoot.Silver >= VaultRent;
+            vaultDeposit.interactable = VaultRented ? carried>=0 && storage.Count < GearStorage.Capacity : campaignLoot.Silver >= VaultRent;
             vaultDetail.text = rows == 0 ? $"The {view.ToLowerInvariant()} list is empty." : "";
-            if (storage.carrying) vaultDeposit.GetComponentInChildren<TMP_Text>().text += "\n" + storage.parcel.Label(occupation);
+            if (carried>=0) vaultDeposit.GetComponentInChildren<TMP_Text>().text += $"\n#{carried+1}  " + storage.At(carried).Value.Label(occupation);
             vaultPrimary.gameObject.SetActive(rows > 0);
             vaultSecondary.gameObject.SetActive(false);
             vaultIcon.enabled = false;
@@ -229,7 +232,7 @@ namespace InvisibleWars
                             (viewingWorn ? "\n\nCurrently equipped." : "\n\nReplaces " + gear.Worn(piece.weapon).Label(occupation));
                         SetVaultAction(vaultPrimary,viewingWorn ? "Unequip to vault" : CanStoreWorn(gear.Worn(piece.weapon)) ? "Swap equipped" : "Equip", VaultRented &&
                             (!viewingWorn || (CanStoreWorn(piece) && storage.Count < GearStorage.Capacity)));
-                        if (!viewingWorn && storage.carrying) SetVaultAction(vaultSecondary,"Swap parcel",VaultRented);
+                        if (!viewingWorn && carried>=0) SetVaultAction(vaultSecondary,"Swap parcel",VaultRented);
                     }
                 }
                 else
@@ -268,7 +271,7 @@ namespace InvisibleWars
             RefreshVault();
         }
 
-        private static bool CanStoreWorn(GearPiece piece) => piece.rank > 0 || piece.resistance != ChestResistance.None;
+        private static bool CanStoreWorn(GearPiece piece) => HeroGear.Removable(piece);
 
         private void ActivateVaultSelection()
         {
@@ -279,7 +282,7 @@ namespace InvisibleWars
             if (!CanStoreWorn(piece) || storage.Count >= GearStorage.Capacity) return;
             var pieces = new List<GearPiece>(storage.vault ?? System.Array.Empty<GearPiece>()) { piece };
             storage.vault = pieces.ToArray();
-            gear = gear.WithStorage(storage).Equip(new GearPiece { weapon = piece.weapon });
+            gear = gear.WithStorage(storage).WithStarter(piece.weapon);
             if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             RefreshVault();
         }
@@ -337,10 +340,11 @@ namespace InvisibleWars
             }
             else
             {
-                if (!storage.carrying || storage.Count >= GearStorage.Capacity) return;
-                var pieces = new List<GearPiece>(storage.vault ?? System.Array.Empty<GearPiece>()) { storage.parcel };
+                int carried=storage.FirstCarried();
+                if (carried<0 || storage.Count >= GearStorage.Capacity) return;
+                var pieces = new List<GearPiece>(storage.vault ?? System.Array.Empty<GearPiece>()) { storage.At(carried).Value };
                 storage.vault = pieces.ToArray();
-                storage.carrying = false;
+                storage.Put(carried,null);
             }
             gear = gear.WithStorage(storage);
             RefreshVault();
@@ -349,11 +353,14 @@ namespace InvisibleWars
         private void ExchangeParcel(int index)
         {
             var storage = gear.Storage;
-            if (MenuIsOpen || !gearVault.activeSelf || !VaultRented || !storage.carrying ||
+            int carried=storage.FirstCarried();
+            if (MenuIsOpen || !gearVault.activeSelf || !VaultRented || carried<0 ||
                 storage.vault == null || index < 0 || index >= storage.vault.Length) return;
             confirmRetire = false;
             storage.vault = (GearPiece[])storage.vault.Clone();
-            (storage.parcel, storage.vault[index]) = (storage.vault[index], storage.parcel);
+            var incoming=storage.vault[index];
+            storage.vault[index]=storage.At(carried).Value;
+            storage.Put(carried,incoming);
             gear = gear.WithStorage(storage);
             RefreshVault();
         }
@@ -366,7 +373,7 @@ namespace InvisibleWars
             var pieces = new List<GearPiece>(storage.vault);
             var piece = pieces[index];
             var old = gear.Worn(piece.weapon);
-            if (!CanStoreWorn(old) && old.wear == 0) pieces.RemoveAt(index);
+            if (!CanStoreWorn(old) && (old.wear == 0 || storage.loanArmor)) pieces.RemoveAt(index);
             else pieces[index] = old;
             storage.vault = pieces.ToArray();
             gear = gear.WithStorage(storage).Equip(piece);

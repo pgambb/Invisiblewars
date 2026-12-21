@@ -90,9 +90,13 @@ namespace InvisibleWars.Editor
                 Call("CreateCharacterWindow",root.transform);
                 Call("ShowPouch");
                 Check(Get<Button>("equipmentTab").interactable,"equipment link");
-                Get<GameObject>("characterWindow").SetActive(true);
-                Call("SelectCharacterTab",2);
-                Check(Get<Button>("weaponSlot").isActiveAndEnabled && Get<Button>("armorSlot").isActiveAndEnabled,"gear slots");
+                Get<Button>("equipmentTab").onClick.Invoke();
+                Button Cell(int i)
+                {
+                    var cell=Call("Cell",i);
+                    return (Button)cell.GetType().GetField("button",flags).GetValue(cell);
+                }
+                Check(Cell(-1).isActiveAndEnabled && Cell(-2).isActiveAndEnabled,"gear slots");
                 var gearField=type.GetField("gear",flags);
                 var gearType=gearField.FieldType;
                 var storageType=gearType.GetField("Storage").FieldType;
@@ -102,28 +106,32 @@ namespace InvisibleWars.Editor
                 int Wear()=>(int)storageType.GetField("armorWear").GetValue(Storage());
                 Set("gear",gearType.GetMethod("WithStorage").Invoke(Gear(),new[]{data}));
                 Call("RefreshCharacter");
-                Get<Button>("weaponSlot").onClick.Invoke();
+                Cell(-1).onClick.Invoke();
+                Check(!Get<Button>("gearAction").interactable,"starter locked");
                 Check(Wear()==5,"incompatible slot");
-                Get<Button>("parcelButton").onClick.Invoke();
+                Cell(0).onClick.Invoke();
+                Get<Button>("gearAction").onClick.Invoke();
                 Check(Wear()==3,"equip carried armor");
                 Canvas.ForceUpdateCanvases();
-                var parcel = Get<Button>("parcelButton");
+                var parcel = Cell(0);
                 var pointer = new UnityEngine.EventSystems.PointerEventData(null);
-                void Drop(string target)
+                void Drop(int target)
                 {
-                    var rect=(RectTransform)Get<Button>(target).transform;
+                    var rect=(RectTransform)Cell(target).transform;
                     pointer.position=RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));
                     parcel.GetComponent<UnityEngine.EventSystems.IBeginDragHandler>().OnBeginDrag(pointer);
                     parcel.GetComponent<UnityEngine.EventSystems.IEndDragHandler>().OnEndDrag(pointer);
                 }
-                Drop("weaponSlot");
+                Drop(-1);
                 Check(Wear()==3,"wrong drop ignored");
-                Drop("armorSlot");
+                Drop(-2);
                 Check(Wear()==5,"drop equips armor");
-                Get<Button>("parcelButton").onClick.Invoke();
+                Cell(0).onClick.Invoke();
+                Get<Button>("gearAction").onClick.Invoke();
+                Cell(0).onClick.Invoke();
                 Set("battle",new TriviaBattle(false,10,10,1,HeroOccupation.ProdigalSon,1,FearSpecial.None));
                 Call("RefreshCharacter");
-                Check(!Get<Button>("parcelButton").interactable,"combat swap disabled");
+                Check(!Get<Button>("gearAction").interactable,"combat swap disabled");
                 Set("battle",null);
                 Get<GameObject>("characterWindow").SetActive(false);
                 Get<GameObject>("pouchPanel").SetActive(false);

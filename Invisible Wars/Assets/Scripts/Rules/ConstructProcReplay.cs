@@ -119,9 +119,12 @@ namespace InvisibleWars
                     {
                         Require(step<250,"fight stalled");
                         bool defend=b.EnemyAction;
+                        bool usedOpening=b.Gathering;
                         if(!defend && b.WarriorHealth<=max/2 && bag.TryUse(Treasure.OilAndWine,b,run))
                         {
-                            Require(b.EnemyAction && !b.CanUseTreasure(Treasure.OilAndWine,run),"defend after healing");
+                            if (usedOpening) Require(!b.Gathering && b.LastGather,"healing consumed the Gather opening");
+                            else if (b.Gathering) Require(!b.EnemyAction && b.Turn==BattleTurn.ChooseAction,"boss spent its action gathering");
+                            else Require(b.EnemyAction && !b.CanUseTreasure(Treasure.OilAndWine,run),"defend after healing");
                             uses++; used++; continue;
                         }
                         if(defend)
@@ -143,7 +146,7 @@ namespace InvisibleWars
                 output.Add(string.Join("\t",perfect?"Hard-correct":"profile",lvl,prepared?"prepared":"depleted",oils,1000,wins,uses,blocked));
             }
             Require(used>0,"no healing tested");
-            File.WriteAllLines(Path.Combine(dir,"Construct_Sanctuary.tsv"),output);
+            File.WriteAllLines(Path.Combine(System.Environment.GetEnvironmentVariable("IW_SANCTUARY_OUTPUT") ?? dir,"Construct_Sanctuary.tsv"),output);
             Debug.Log("PASS Sanctuary trials");
         }
 

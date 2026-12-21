@@ -342,7 +342,7 @@ namespace InvisibleWars
             var armor = gear.Worn(false);
             int repaired = Mathf.Min(hp, armor.wear);
             armor.wear -= repaired;
-            gear = gear.Equip(armor);
+            gear = gear.WithWear(armor.wear);
             return repaired;
         }
 
@@ -351,7 +351,7 @@ namespace InvisibleWars
             var armor = gear.Worn(false);
             int blocked = armor.Protection(damage,type);
             armor.wear += blocked;
-            gear = gear.Equip(armor);
+            gear = gear.WithWear(armor.wear);
             return blocked;
         }
 

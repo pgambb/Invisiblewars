@@ -9,7 +9,7 @@ namespace InvisibleWars
         private static readonly System.Random PhaseSource = new System.Random();
         internal static float GuardPhase() => (float)PhaseSource.NextDouble();
         private GuardLoop heroGuard, foeGuard;
-        private sealed class GuardLoop
+        internal sealed class GuardLoop
         {
             private readonly Texture2D[] frames;
             private readonly int cycle;

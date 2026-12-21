@@ -4,40 +4,32 @@ using UnityEngine.UI;
 
 namespace InvisibleWars
 {
-    internal sealed class ParcelDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+    internal sealed class ParcelDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler,
+        IPointerEnterHandler, IPointerExitHandler
     {
-        internal Button Weapon, Armor;
-        internal System.Action<bool> Equip;
-        private Button source;
-        private Vector2 home;
+        internal System.Action<PointerEventData> Begin, Move, End;
+        internal System.Action<bool> Hover;
+        public void OnBeginDrag(PointerEventData e) => Begin(e);
+        public void OnDrag(PointerEventData e) => Move(e);
+        public void OnEndDrag(PointerEventData e) => End(e);
+        public void OnPointerEnter(PointerEventData e) => Hover(true);
+        public void OnPointerExit(PointerEventData e) => Hover(false);
+    }
 
-        public void OnBeginDrag(PointerEventData e)
+    internal sealed class EquipmentPreview : MonoBehaviour
+    {
+        internal RawImage Actor;
+        internal bool Still;
+        private BattleStage.GuardLoop loop;
+        private Texture neutral;
+        private string clip;
+        internal void Show(string prefix, bool boxer)
         {
-            source = GetComponent<Button>();
-            if (!source.interactable) { source = null; return; }
-            home = source.image.rectTransform.anchoredPosition;
-            e.eligibleForClick = false;
+            if (clip == prefix) return;
+            clip=prefix;
+            loop=new BattleStage.GuardLoop(prefix,boxer ? 45 : 44);
+            Actor.texture=neutral=Resources.Load<Texture2D>($"CombatGuard/{prefix}Stance_00");
         }
-
-        public void OnDrag(PointerEventData e)
-        {
-            if (source) source.image.rectTransform.anchoredPosition += e.delta / source.image.canvas.scaleFactor;
-        }
-
-        private void OnDisable() => Restore();
-        private void Restore()
-        {
-            if (source) source.image.rectTransform.anchoredPosition = home;
-            source = null;
-        }
-
-        public void OnEndDrag(PointerEventData e)
-        {
-            if (!source) return;
-            Restore();
-            foreach (var slot in new[] { Weapon, Armor })
-                if (slot.interactable && RectTransformUtility.RectangleContainsScreenPoint(
-                    (RectTransform)slot.transform, e.position, e.pressEventCamera)) Equip(slot == Weapon);
-        }
+        private void Update() => loop?.Tick(Actor,neutral,Time.unscaledDeltaTime,Still);
     }
 }

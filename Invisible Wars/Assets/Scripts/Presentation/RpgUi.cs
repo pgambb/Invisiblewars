@@ -118,6 +118,12 @@ namespace InvisibleWars
                 {
                     bool mark = name switch
                     {
+                        "profile" => (x-6)*(x-6)+(y-9)*(y-9)<=5 || y>=1 && y<=5 && Mathf.Abs(x-6)<=Mathf.Min(5,8-y),
+                        "satchel" => y>=10 && y<=11 && Mathf.Abs(x-6)<=2 || y==8 && Mathf.Abs(x-6)<=1 ||
+                            y>=1 && y<=7 && Mathf.Abs(x-6)<=Mathf.Min(9-y,y+2),
+                        "dismiss" => x>=2 && x<=10 && (Mathf.Abs(x-y)<=1 || Mathf.Abs(12-x-y)<=1),
+                        "swords" => y>=1 && y<=11 && (Mathf.Abs(x-y)<=1 || Mathf.Abs(12-x-y)<=1 ||
+                            y>=2 && y<=5 && (x+y==7 || x-y==5)),
                         "die" => (((x is 1 or 11) && y >= 2 && y <= 10) || ((y is 1 or 11) && x >= 2 && x <= 10)) ||
                             ((x is 4 or 8) && (y is 4 or 8)) || (x == 6 && y == 6),
                         "pouch" => (y == 11 && x >= 4 && x <= 8) ||
