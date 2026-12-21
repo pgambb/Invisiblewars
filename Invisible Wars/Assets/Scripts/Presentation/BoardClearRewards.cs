@@ -39,7 +39,7 @@ namespace InvisibleWars
             clearPanel.SetActive(false);
         }
 
-        private void VictoryFrame(RectTransform panel)
+        private void VictoryFrame(RectTransform panel,bool exchange=false)
         {
             RpgUi.Skin(panel.GetComponent<Image>(),new Color32(42,25,14,253));
             RpgUi.Frame(panel,Highlight);
@@ -55,6 +55,7 @@ namespace InvisibleWars
                 GearPanel(panel,"Filigree",.026f,y,.974f,y+.002f,Brass);
                 GearPanel(panel,"Diamond",.495f,y-.007f,.505f,y+.009f,Highlight).localRotation=Quaternion.Euler(0,0,45);
             }
+            if(exchange)return;
             var title=ShopText(panel,"Victory!",.217f,.882f,.962f,.988f,64,Highlight);
             title.fontStyle=FontStyles.Bold;
             ShopText(panel,VictoryVerses[(int)chapter%VictoryVerses.Length].Replace("   —   ","\n— "),.217f,.808f,.962f,.88f,21,RpgUi.Ivory).fontStyle=FontStyles.Italic;

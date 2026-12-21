@@ -31,7 +31,7 @@ namespace InvisibleWars
             if(a.Done)return "Spent";
             if(a.Target!=null&&!a.Target.Alive)return "Canceled";
             if(a.Direct)return (a.Major?(a.Power==FearSpecial.None?"Dread":FearSpecials.Name(a.Power)):a.Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+a.Damage;
-            return a.Plan switch {T.Move.Prepare=>"Prepare Dread",T.Move.Gather=>"Gather Dread",_=>a.Plan.ToString()};
+            return a.Plan switch {T.Move.Mend=>"Heal Other",T.Move.Cleanse=>"Cleanse",T.Move.Empower=>"Dark Empowerment",T.Move.Prepare=>"Prepare Dread",T.Move.Gather=>"Gather Dread",_=>a.Plan.ToString()};
         }
         private void PlaceTacticalPanel(RectTransform frame,LayoutPart part)
         {

@@ -121,6 +121,25 @@ namespace InvisibleWars
             return true;
         }
 
+        internal static int GearSalePrice(GearPiece piece)
+        {
+            int price=1+2*piece.rank+(piece.resistance==ChestResistance.None?0:1);
+            return System.Math.Max(1,price-(piece.wear+1)/2);
+        }
+
+        internal bool TrySellGear(ref HeroGear gear,int slot,GearPiece expected)
+        {
+            if(slot<0 || slot>=GearStorage.CarryCapacity || !expected.Valid) return false;
+            var storage=gear.Storage;
+            if(storage.At(slot) is not GearPiece current || !current.Equals(expected))return false;
+            int price=GearSalePrice(current);
+            if(Silver>int.MaxValue-price)return false;
+            storage.Put(slot,null);
+            gear=gear.WithStorage(storage);
+            ChangeSilver(price);
+            return true;
+        }
+
         internal void ChangeSilver(int amount)
         {
             var state = Progress;

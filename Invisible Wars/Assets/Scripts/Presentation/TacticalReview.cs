@@ -50,6 +50,7 @@ namespace InvisibleWars
             if(n==1)testSeed=FindFixture();
             if(tactics!=null){ClearTacticalUI();cast.Clear();}
             squad=ReviewGroup(n);
+            if(reviewSupportCaster)squad[0]=new T.Spec(BasicEnemy.FalseProphet,9);
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
@@ -260,18 +261,121 @@ namespace InvisibleWars
                 throw new Exception("Campaign settlement failed "+t.Report);
             Debug.Log("PASS campaign tactical victory, HP, Faith, wear and one map contact. Questions "+t.Questions);
         }
+        private System.Collections.IEnumerator TradeSupportReview()
+        {
+            saveId=null;
+            occupationBackdrop?.SetActive(false);
+            treasures=new TreasureInventory();
+            treasures.TryAdd(Treasure.ProvisionBasket);
+            treasures.TryAdd(Treasure.PaulHandkerchief);
+            int calls=0;
+            OfferLoot(Treasure.PiercingSpear,"Review",_=>calls++,true);
+            if(!lootPanel.activeSelf)throw new Exception("Expected full pouch");
+            replaceButtons[(int)Treasure.PaulHandkerchief].onClick.Invoke();
+            if(calls!=0||treasures.Count(Treasure.PiercingSpear)>0)throw new Exception("Preview mutated inventory");
+            yield return null;
+            yield return "loot-compare";
+            confirmLoot.onClick.Invoke();
+            confirmLoot.onClick.Invoke();
+            if(calls!=1||treasures.Count(Treasure.PiercingSpear)==0||treasures.Count(Treasure.PaulHandkerchief)!=0)throw new Exception("Exchange failed");
+            OfferLoot(Treasure.PaulHandkerchief,"Review",_=>calls++,true);
+            FinishLoot("Pass");
+            if(calls!=2||treasures.Count(Treasure.PiercingSpear)==0)throw new Exception("Pass failed");
+            Debug.Log("PASS loot preview, confirmation, repeat and pass");
+            var storage=new GearStorage{vault=new[]{new GearPiece{weapon=true,rank=2}}};
+            storage.Put(0,new GearPiece{weapon=true,rank=1});
+            storage.Put(5,new GearPiece{rank=2,wear=3,resistance=ChestResistance.Burn});
+            gear=new HeroGear(2,2,3,default,storage);
+            visitingSanctuary=true;sanctuary.SetActive(true);
+            OpenMerchant();SelectTradeTab(TradeTab.Sell);
+            int silver=campaignLoot.Silver;
+            InspectMerchantItem(merchantHeld.Count+1,false);
+            TradeMerchantSelection();
+            if(campaignLoot.Silver!=silver||!gear.Storage.At(5).HasValue)throw new Exception("Premature sale");
+            yield return null;
+            yield return "sell-armor";
+            TradeMerchantSelection();
+            if(campaignLoot.Silver!=silver+4 || gear.Storage.At(5).HasValue || gear.Storage.vault.Length!=1 || gear.Armor!=2)
+                throw new Exception("Wrong armor sale");
+            InspectMerchantItem(merchantHeld.Count,false);TradeMerchantSelection();TradeMerchantSelection();
+            if(campaignLoot.Silver!=silver+7||gear.Storage.At(0).HasValue||gear.Weapon!=2)throw new Exception("Weapon sale");
+            merchantPanel.SetActive(false);visitingSanctuary=false;
+            Debug.Log("PASS confirmed gear sales and slot isolation");
+            var oldRun=run;
+            var oldChapter=chapter;
+            chapter=BoardChapter.Noah;
+            occupation=HeroOccupation.FutureWarrior;
+            constructFighting=false;
+            betweenBoards=false;
+            campaignLoot.ChangeSilver(8);
+            int before=campaignLoot.Silver;
+            foreach(bool pass in new[]{false,true})
+            {
+                run=new BoardRun(17,chapter,30517);
+                typeof(BoardRun).GetProperty("Position").SetValue(run,BoardSpace.Inn);
+                warriorHealth=24;warriorFaith=11;
+                PromptEdenInn();LeaveSanctuary(true);FinishBoardConfirmation(true);
+                for(int i=0;i<4;i++)
+                {
+                    if(!questionPanel.activeInHierarchy || trivia==null || innStay?.Answered!=i ||
+                       (int)activeQuestion.Difficulty!=i || campaignLoot.Silver!=before)throw new Exception("Noah quiz "+i);
+                    if(i==0 && pass)yield return "noah-inn";
+                    trivia=null;questionPanel.SetActive(false);
+                    ResolveInnQuestion(pass);
+                    if(i<3)OpenInnQuestion();
+                }
+                ShowInnResult();AdvanceInn();AdvanceInn();
+                if(campaignLoot.Silver!=before-(pass?4:0)||warriorHealth!=(pass?HeroMaxHealth:24)||
+                    warriorFaith!=(pass?BoardMaxFaith:11)||run.InnWaitMinutes!=(pass?960:0))
+                    throw new Exception("Noah checkout "+pass);
+                Debug.Log("PASS Noah four questions, checkout "+pass);
+            }
+            run=oldRun;chapter=oldChapter;boardPanel.SetActive(false);
+            var trial=new T.Balance();
+            if(trial.cleave!=6)throw new Exception("Cleave price");
+            T Fight()=>new T(HeroOccupation.FutureWarrior,2,0,new[]{new T.Spec(BasicEnemy.FalseProphet,1),new T.Spec(BasicEnemy.FutureThug,1)},1,43,trial);
+            foreach(var move in new[]{T.Move.Mend,T.Move.Cleanse,T.Move.Empower})
+            {
+                var fight=Fight();
+                var caster=fight.Foes[0];var friend=fight.Foes[1];
+                if(move==T.Move.Mend)friend.HP-=4;
+                if(move==T.Move.Cleanse)friend.Stun=1;
+                if(move!=T.Move.Empower){fight.First=false;fight.Next();}
+                if(caster.Plan!=move||caster.Target!=friend||caster.Cost!=1)throw new Exception("Bad plan "+move);
+                fight.Defense=true;fight.NeedQuestion=true;
+                fight.Resolve(S.Block,3,true);
+                if(caster.Fear!=1||move==T.Move.Mend&&friend.HP!=friend.Max-1||
+                    move==T.Move.Cleanse&&(friend.NeedsCleanse||!friend.Done)||
+                    move==T.Move.Empower&&!friend.Empowered)throw new Exception("Bad result "+move);
+                if(move==T.Move.Empower)
+                {
+                    fight.First=false;fight.Next();fight.Defense=true;fight.NeedQuestion=true;
+                    if(friend.Damage<4||friend.Damage>trial.damage[1])throw new Exception("Buff preview");
+                    fight.Resolve(S.Block,3,true);
+                    if(friend.Empowered)throw new Exception("Buff not spent");
+                }
+                Debug.Log("PASS campaign plan and resolution "+move);
+            }
+            var support=SupportPhaseCheck();
+            while(support.MoveNext())yield return support.Current;
+        }
+
+        private bool reviewSupportCaster;
         private System.Collections.IEnumerator SupportPhaseCheck()
         {
             Time.captureFramerate=20;
             reviewHero=HeroOccupation.BibleScholar;
             testSeed=37;
-            foreach(string scenario in new[]{"fallen","protect","mixed","mend","reinforce"})
+            foreach(string scenario in new[]{"fallen","protect","mixed","mend","cleanse","empower","reinforce"})
             {
+                reviewSupportCaster=scenario is "mend" or "cleanse" or "empower";
                 ReviewFormation(2);
+                reviewSupportCaster=false;
                 var t=tactics;
                 var guard=t.Foes[0];var ally=t.Foes[1];
-                guard.Plan=scenario switch{"mend"=>T.Move.Mend,"reinforce"=>T.Move.Reinforce,_=>T.Move.Protect};
+                guard.Plan=scenario switch{"mend"=>T.Move.Mend,"cleanse"=>T.Move.Cleanse,"empower"=>T.Move.Empower,"reinforce"=>T.Move.Reinforce,_=>T.Move.Protect};
                 guard.Done=false;guard.Cost=0;
+                if(scenario=="cleanse")ally.Stun=1;
                 guard.Target=scenario=="reinforce"?guard:ally;
                 ally.Done=scenario!="mixed";ally.Plan=T.Move.Strike;ally.Target=t.Hero;
                 ally.HP=scenario=="fallen"?0:ally.Max-3;
@@ -287,7 +391,10 @@ namespace InvisibleWars
                 }else{
                     if(scenario!="fallen"&&!playingMoves)throw new Exception("Missing support playback");
                     int start=Time.frameCount;
+                    bool captured=false;
                     while(playingMoves){
+                        if(!captured && Time.frameCount-start>=14 && scenario is "mend" or "cleanse" or "empower")
+                        {captured=true;yield return "fear-"+scenario;}
                         if(Time.frameCount>start+100)throw new Exception($"Support playback stalled {scenario} menu={MenuIsOpen} dt={Time.deltaTime} scale={Time.timeScale}");
                         yield return null;
                     }

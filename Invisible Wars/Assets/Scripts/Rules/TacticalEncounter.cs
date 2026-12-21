@@ -12,7 +12,7 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
-            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather }
+            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
             internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw }
             [Serializable] internal sealed class Balance
@@ -22,7 +22,7 @@ namespace InvisibleWars
                 public int[] damage = {5,5,6,7,8,10,12}, attackers = {1,2,2,2};
                 public int secondary = 50, swordHP = 50, shieldHP = 75, swordDamage = 50, swordStrike = 1, shieldParry = 1;
                 public int[] intercept = {1,2,3,4,5}, rankHealth = {100,135,180,100};
-                public int teamBonus = 25, comboStrike = 1, cleave = 2, trap = 6, flurry = 2, aid = 1;
+                public int teamBonus = 25, comboStrike = 1, cleave = 6, trap = 6, flurry = 2, aid = 1;
                 internal int TechniqueCost(Skill skill)=>skill switch
                 {
                     Skill.Trap=>trap, Skill.Cleave=>cleave, Skill.Flurry=>flurry,
@@ -92,6 +92,7 @@ namespace InvisibleWars
             internal sealed class Unit
             {
                 public int before,Id,HP,Max,Guard,Soak,Bonus,Fear,Cap,Level,Order,Strike,Ordinary,Damage,Cost,Wait,Stun,Curse,Buff;
+                public bool Empowered,NeedsCleanse;
                 public bool Prepared,Used,Done,Evade;
                 public string Name;
                 public Spec Data;
@@ -105,7 +106,7 @@ namespace InvisibleWars
                 public bool Pending=>Alive&&!Done&&Target?.Alive==true;
                 public bool Major=>Cost>0&&Direct;
                 public string State=>
-                    (Stun>0?" Stunned":"")+(Curse>0?" Cursed":"")+(Buff>0?" Rally":"")+(ProtectedBy?.Alive==true?" Covered":"")+(Evade?" Evasive":"");
+                    (NeedsCleanse||Stun>0?" Stunned":"")+(Empowered?" +2 damage":"")+(Curse>0?" Cursed":"")+(Buff>0?" Rally":"")+(ProtectedBy?.Alive==true?" Covered":"")+(Evade?" Evasive":"");
                 public string Intent=>Done?"Spent":Target!=null&&!Target.Alive?"Canceled":
                     (Direct?(Major?(Power==FearSpecial.None?"Dread":Power.ToString()):Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+Damage:Plan.ToString())+
                     (Target==null?"":" › "+Target.Name);
@@ -196,8 +197,10 @@ namespace InvisibleWars
                 do {HeroRoll=rng.Next(1,7)+initiative;GroupRoll=rng.Next(1,7);} while(HeroRoll==GroupRoll);
                 initiative=0; Defense=GroupRoll>HeroRoll;
                 var live=Living.ToList();
+                var stunned=live.Where(a=>a.Stun>0).OrderByDescending(a=>a.Stun).ToList();
                 foreach(var x in live)
                 {
+                    x.NeedsCleanse=false;
                     x.Order=rng.Next(1,7); x.Done=false; x.Plan=Move.Hold; x.Target=null;
                     x.Damage=x.Cost=0; x.Card.TableMove=x.Power=FearSpecial.None;
                     x.Evade=x.Data.Job==Role.Skirmisher&&rng.Next(5)==0;
@@ -206,19 +209,44 @@ namespace InvisibleWars
                 }
                 var queue=live.Skip(rotation%live.Count).Concat(live.Take(rotation%live.Count)).Where(x=>!x.Done).ToList();
                 rotation++;
-                bool heal=false,status=false,major=false,rally=false,protect=false;
+                // Reserve one ordinary strike inside the usual budget. It depends on a successful cleanse.
+                bool support=false;
+                static bool CanSupport(Unit unit)=>unit.Data.Job is Role.Mender or Role.Corruptor;
+                var healer=queue.FirstOrDefault(a=>CanSupport(a)&&a.Wait==0&&a.Fear>0);
+                if(healer!=null && stunned.Count>0)
+                {
+                    var patient=stunned[0];
+                    healer.Plan=Move.Cleanse;healer.Target=patient;healer.Cost=1;healer.Order=7;
+                    queue.Remove(healer);
+                    patient.Done=false;patient.NeedsCleanse=true;
+                    queue.Insert(0,patient);
+                    support=true;
+                }
+                bool status=false,major=false,rally=false,protect=false;
                 int slots=B.attackers[live.Count-1], remaining=B.damage[Tier];
                 foreach(var x in queue)
                 {
                     var role=x.Data.Job;
                     var hurt=live.Where(a=>a!=x&&a.HP<a.Max).OrderBy(a=>a.HP).FirstOrDefault();
                     var ally=live.Where(a=>a!=x).OrderBy(a=>a.HP).FirstOrDefault();
-                    if(x.Data.Rank==3&&x.Wait==0&&World>0&&x.Fear<x.Cap&&rng.Next(100)<75*(x.Cap-x.Fear)/x.Cap)
+                    if(!x.NeedsCleanse&&x.Data.Rank==3&&x.Wait==0&&World>0&&x.Fear<x.Cap&&rng.Next(100)<75*(x.Cap-x.Fear)/x.Cap)
                     {x.Plan=Move.Gather;x.Target=x;continue;}
-                    if(x.Wait==0 && live.Count>1)
+                    if(!x.NeedsCleanse && x.Wait==0 && live.Count>1)
                     {
-                        if(role==Role.Mender&&!heal&&hurt!=null&&x.Fear>0)
-                        {heal=true;x.Plan=Move.Mend;x.Target=hurt;x.Cost=1;continue;}
+                        if(CanSupport(x)&&!support&&x.Fear>0)
+                        {
+                            var striker=live.FirstOrDefault(a=>a!=x&&!a.Empowered&&
+                                a.Data.Job is Role.Brute or Role.Archer or Role.Skirmisher or Role.Guardian);
+                            if(hurt!=null || striker!=null && Round%2==1)
+                            {
+                                support=true;
+                                x.Plan=hurt!=null?Move.Mend:Move.Empower;
+                                x.Target=hurt??striker;x.Cost=1;
+                                // Apply empowerment after announced attacks so previews stay accurate.
+                                if(x.Plan==Move.Empower)x.Order=0;
+                                continue;
+                            }
+                        }
                         if(role==Role.Guardian&&!protect&&Round%2==1)
                         {protect=true;x.Plan=Move.Protect;x.Target=ally;continue;}
                         if(role==Role.Commander&&!rally&&ally.Buff==0)
@@ -226,9 +254,9 @@ namespace InvisibleWars
                         if(!status&&role is Role.Corruptor or Role.Saboteur && x.Fear>0)
                         {status=true;x.Plan=role==Role.Corruptor?Move.Curse:Move.Drain;x.Target=Hero;x.Cost=1;continue;}
                     }
-                    if(role==Role.Summoner&&!reinforced&&Foes.Count<4&&!x.Used)
+                    if(!x.NeedsCleanse&&role==Role.Summoner&&!reinforced&&Foes.Count<4&&!x.Used)
                     {x.Plan=Move.Reinforce;x.Target=x;continue;}
-                    if(role==Role.Invoker&&!x.Prepared&&x.Fear>=2&&x.Wait==0)
+                    if(!x.NeedsCleanse&&role==Role.Invoker&&!x.Prepared&&x.Fear>=2&&x.Wait==0)
                     {x.Plan=Move.Prepare;x.Target=x;continue;}
                     if(slots==0 || remaining<=0) continue;
                     var targets=Friends.Where(a=>a.Alive).ToList();
@@ -237,7 +265,7 @@ namespace InvisibleWars
                     x.Strike=rng.Next(1,5)+x.Bonus+(x.Buff>0?1:0);
                     int dmg=2+x.Level/4+(rng.Next(100)<x.Card.GuardCriticalChance?1:0);
                     x.Ordinary=slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary);
-                    if(!major && x.Wait==0)
+                    if(!x.NeedsCleanse && !major && x.Wait==0)
                     {
                         if(x.Prepared){x.Cost=2;dmg+=3;}
                         else if(role!=Role.Invoker && rng.Next(100)<(x.Data.Rank==0?MinionSpecialChance(x.Level)+x.Card.VeteranSpecial:50))
@@ -251,7 +279,9 @@ namespace InvisibleWars
                         }
                         major=x.Major;
                     }
-                    x.Damage=Math.Min(remaining,slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary));
+                    int extra=x.Empowered?2:0;
+                    x.Ordinary=Math.Min(remaining,x.Ordinary+extra);
+                    x.Damage=Math.Min(remaining,extra+(slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary)));
                     slots--;remaining-=x.Damage;
                 }
                 Phase();

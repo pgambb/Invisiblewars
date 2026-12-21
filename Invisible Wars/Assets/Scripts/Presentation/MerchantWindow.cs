@@ -29,6 +29,11 @@ namespace InvisibleWars
         }
         private RawImage shopArt;
         private Button fewer, more;
+        private readonly System.Collections.Generic.List<int> saleSlots=new();
+        private int saleSlot=-1;
+        private bool awaitingSaleSelection;
+        private GearPiece salePiece;
+        private bool confirmGear;
         private int sellCount=1, repairIndex;
         private readonly Button[] tradeTabs=new Button[3];
         private readonly List<int> shopArmor=new();
@@ -154,7 +159,8 @@ namespace InvisibleWars
         private void SelectTradeTab(TradeTab tab,string feedback="")
         {
             if(MenuIsOpen || !merchantPanel.activeSelf)return;
-            tradeTab=tab;
+            saleSlot=-1;confirmGear=false;
+            tradeTab=tab;awaitingSaleSelection=false;
             merchantSelection=null;
             repairIndex=0;
             sellCount=1;
@@ -166,8 +172,19 @@ namespace InvisibleWars
 
         private void InspectMerchantItem(int slot,bool buying)
         {
+            awaitingSaleSelection=false;
             var items=buying?merchantRows:merchantHeld;
-            if(MenuIsOpen || !merchantPanel.activeSelf || slot<0 || slot>=items.Count)return;
+            if(MenuIsOpen || !merchantPanel.activeSelf || slot<0)return;
+            saleSlot=-1;confirmGear=false;
+            if(slot>=items.Count)
+            {
+                if(buying || tradeTab!=TradeTab.Sell || slot-items.Count>=saleSlots.Count)return;
+                saleSlot=saleSlots[slot-items.Count];
+                salePiece=gear.Storage.At(saleSlot).Value;
+                merchantSelection=null;
+                RefreshMerchant("");
+                return;
+            }
             tradeTab=buying?TradeTab.Buy:TradeTab.Sell;
             merchantSelection=items[slot];
             sellCount=1;
@@ -200,6 +217,14 @@ namespace InvisibleWars
                 int slot=shopArmor[repairIndex];
                 int restored=TryRepairPiece(slot);
                 RefreshMerchant(restored>0?$"Restored {restored} durability.":"");
+                return;
+            }
+            if(tradeTab==TradeTab.Sell && saleSlot>=0)
+            {
+                if(!confirmGear){confirmGear=true;RefreshMerchant("");return;}
+                bool soldPiece=campaignLoot.TrySellGear(ref gear,saleSlot,salePiece);
+                saleSlot=-1;confirmGear=false;awaitingSaleSelection=true;
+                RefreshMerchant(soldPiece?$"Sold {GearName(salePiece)} for {CampaignLoot.GearSalePrice(salePiece)} silver.":"Gear changed. Select again.");
                 return;
             }
             if(merchantSelection is not Treasure item)return;
@@ -278,7 +303,11 @@ namespace InvisibleWars
             merchantBalance.text=$"{campaignLoot.Silver:N0} Silver";
             shopCapacity.text=$"Items  {treasures.ItemCount}/{treasures.ItemCapacity}      Treasures  {treasures.TreasureCount}/{treasures.TreasureCapacity}";
             var items=buying?merchantRows:merchantHeld;
-            int count=repair?shopArmor.Count:items.Count;
+            saleSlots.Clear();
+            if(tradeTab==TradeTab.Sell)
+                for(int i=0;i<GearStorage.CarryCapacity;i++)
+                    if(gear.Storage.At(i).HasValue)saleSlots.Add(i);
+            int count=repair?shopArmor.Count:items.Count+saleSlots.Count;
             shopContent.sizeDelta=new Vector2(0,Mathf.Max(0,count*90-7));
             for(int i=count;i<offers.Count;i++)offers[i].Button.gameObject.SetActive(false);
             bool empty=count==0;
@@ -317,7 +346,9 @@ namespace InvisibleWars
             }
             else
             {
-                if(!merchantSelection.HasValue || !items.Contains(merchantSelection.Value))
+                if(saleSlot>=0 && (!saleSlots.Contains(saleSlot) || !salePiece.Equals(gear.Storage.At(saleSlot).Value)))
+                {saleSlot=-1;confirmGear=false;}
+                if(!awaitingSaleSelection && items.Count>0 && saleSlot<0 && (!merchantSelection.HasValue || !items.Contains(merchantSelection.Value)))
                 {merchantSelection=items[0];sellCount=1;}
                 for(int i=0;i<items.Count;i++)
                 {
@@ -325,6 +356,32 @@ namespace InvisibleWars
                     int copies=buying?merchantStock.FindAll(x=>x==item).Count:treasures.Count(item);
                     string suffix=buying?(copies>1?$"  ×{copies}":""):"  "+TreasureInventory.Quantity(item,copies);
                     DrawOffer(i,TreasureInventory.Name(item)+suffix,(buying?CampaignLoot.BuyPrice(item):CampaignLoot.SellPrice(item)).ToString(),item==merchantSelection,item,default);
+                }
+                for(int i=0;i<saleSlots.Count;i++)
+                {
+                    int slot=saleSlots[i];
+                    var piece=gear.Storage.At(slot).Value;
+                    string condition=piece.weapon?"Weapon":$"Armor {piece.HP}/{piece.MaxHP}";
+                    DrawOffer(items.Count+i,$"{GearName(piece)}\n<size=80%>Slot {slot+1}   ·   {condition}</size>",
+                        CampaignLoot.GearSalePrice(piece).ToString(),slot==saleSlot,null,piece);
+                }
+                if(saleSlot>=0)
+                {
+                    int price=CampaignLoot.GearSalePrice(salePiece);
+                    merchantDetailName.text=GearName(salePiece);
+                    merchantDetailEffect.text=$"Carried slot {saleSlot+1}\n"+(salePiece.weapon?$"Weapon bonus +{salePiece.rank}":
+                        $"Durability {salePiece.HP}/{salePiece.MaxHP}   ·   Resistance {salePiece.resistance}");
+                    shopReason.text=confirmGear?"This sale is permanent. Select another row to cancel.":"";
+                    merchantTradeLabel.text=(confirmGear?"Confirm sale":"Sell")+$" for {price} Silver";
+                    merchantTrade.interactable=true;
+                    return;
+                }
+                if(!merchantSelection.HasValue)
+                {
+                    shopArt.enabled=false;
+                    merchantDetailName.text="Select an item or gear";
+                    merchantTrade.gameObject.SetActive(false);
+                    return;
                 }
                 var entry=merchantSelection.Value;
                 merchantDetailName.text=TreasureInventory.Name(entry);

@@ -71,6 +71,8 @@ namespace InvisibleWars
         {
             T.Move.Protect=>CombatTechnique.ShieldOfFaith,
             T.Move.Mend=>CombatTechnique.DivineIntervention,
+            T.Move.Cleanse=>CombatTechnique.ScripturalRebuke,
+            T.Move.Empower=>CombatTechnique.SwordOfTruth,
             T.Move.Reinforce=>CombatTechnique.Fieldcraft,
             _=>CombatTechnique.SteadyMind
         };
@@ -169,7 +171,16 @@ namespace InvisibleWars
                 bool heard=false;
                 bool released=false;
                 float elapsed=0;
-                float duration=volley?1.85f:bow?1.42f:.82f;
+                DarkSupport spell=null;
+                if(e.cue==T.Cue.Support && e.from.Plan is T.Move.Mend or T.Move.Cleanse or T.Move.Empower)
+                {
+                    spell=new GameObject("Dark support",typeof(RectTransform),typeof(CanvasRenderer),typeof(DarkSupport)).GetComponent<DarkSupport>();
+                    spell.rectTransform.SetParent(layoutScreen,false);
+                    RpgUi.Place(spell.rectTransform,0,0,1,1);
+                    spell.raycastTarget=false;
+                    prototypeAudio.PlayFearCharge();
+                }
+                float duration=spell?1.38f:volley?1.85f:bow?1.42f:.82f;
                 while(elapsed<duration)
                 {
                     if(MenuIsOpen){yield return null;continue;}
@@ -216,10 +227,11 @@ namespace InvisibleWars
                         if(e.hp<=0&&plates.TryGetValue(e.to,out var plate))plate.gameObject.SetActive(false);
                         if(detail)detail.gameObject.SetActive(false);
                     }
-                    if(e.cue==T.Cue.Support)battleStage.TacticalTechnique(SupportTechnique(e.from.Plan),target.Image,u,reduceStoryMotion);
+                    if(spell)spell.Draw(e.from.Plan,start,target.Foot,u,reduceStoryMotion);
+                    else if(e.cue==T.Cue.Support)battleStage.TacticalTechnique(SupportTechnique(e.from.Plan),target.Image,u,reduceStoryMotion);
                     if(e.cue==T.Cue.Rescue)battleStage.TacticalTechnique(CombatTechnique.DivineIntervention,target.Image,u,reduceStoryMotion);
                     if(e.cue==T.Cue.Cast)battleStage.TacticalTechnique(tactic==S.Fire?CombatTechnique.CallFireDown:CombatTechnique.SwordOfTruth,target.Image,u,reduceStoryMotion);
-                    float rise=target.Foot.y+(staffContact?.005f:.07f)+.09f*u;
+                    float rise=target.Foot.y+(spell?.169f:staffContact?.005f:.07f)+.09f*u;
                     RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
                     number.gameObject.SetActive(bow?heard:u>.36f);
                     if(saved)
@@ -235,6 +247,7 @@ namespace InvisibleWars
                         actor.Image.texture=BowPose(actor,volley,u);
                         FlyArrows(shafts,actor,target,u,volley);
                     }
+                    else if(spell)actor.Image.texture=actor.Idle;
                     else if(protect){point=Vector3.Lerp(start,screen,brace);actor.Image.texture=actor.Idle;}
                     else if(e.cue!=T.Cue.Rebuke)actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))]??actor.Idle;
                     float extension=Mathf.Min(Mathf.InverseLerp(.27f,.42f,u),1-Mathf.InverseLerp(.48f,.68f,u));
@@ -252,6 +265,7 @@ namespace InvisibleWars
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }
+                if(spell)Destroy(spell.gameObject);
                 if(lash)battleStage.HideExtendedWhip();
                 if(bow)foreach(var shaft in shafts)Destroy(shaft.gameObject);
                 if(e.cue is T.Cue.Cast or T.Cue.Rescue or T.Cue.Support)battleStage.EndTacticalTechnique();

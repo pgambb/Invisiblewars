@@ -327,6 +327,8 @@ namespace InvisibleWars
                 {
                     if(!Hero.Alive)break;
                     if(!x.Pending)continue;
+                    if(x.NeedsCleanse || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower)
+                    {Cancel(x);continue;}
                     if(s==Skill.Rebuke&&correct&&x==Focus&&rng.Next(100)<x.Card.RebukeChance)
                     {
                         Rebuke=RebukeResult.Interrupted;
@@ -340,9 +342,14 @@ namespace InvisibleWars
                     var t=x.Target;
                     switch(x.Plan)
                     {
-                        case Move.Strike:IncomingHit(x,s,v,correct,ref pool);x.Prepared=false;break;
+                        case Move.Strike:x.Empowered=false;IncomingHit(x,s,v,correct,ref pool);x.Prepared=false;break;
+                        case Move.Cleanse:
+                            t.NeedsCleanse=false;t.Stun=0;
+                            Log(x,t,"Stun removed",Cue.Support);break;
+                        case Move.Empower:
+                            t.Empowered=true;Log(x,t,"Dark Empowerment +2",Cue.Support);break;
                         case Move.Mend:
-                            int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Mend +"+heal,Cue.Support);break;
+                            int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Heal Other +"+heal,Cue.Support);break;
                         case Move.Protect:t.ProtectedBy=x;Log(x,t,"Covered",Cue.Support);break;
                         case Move.Prepare:x.Prepared=true;Log(x,x,"Gathering",Cue.Charge);break;
                         case Move.Rally:t.Buff=2;Log(x,t,"Rally +1",Cue.Support);break;

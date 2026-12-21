@@ -224,6 +224,7 @@ namespace InvisibleWars
 
         private void RefreshBattleFrames()
         {
+            if (lootWindow && lootPanel.activeSelf) PlaceCombatFrame(lootWindow,LayoutPart.Victory);
             if (victoryWindow && clearPanel.activeSelf) PlaceCombatFrame(victoryWindow,LayoutPart.Victory);
             if (merchantWindow && merchantPanel.activeSelf) PlaceCombatFrame(merchantWindow,LayoutPart.Merchant);
             if (layoutScreen && vaultWindow && gearVault.activeSelf) PlaceCombatFrame(vaultWindow, LayoutPart.Pouch);

@@ -1968,11 +1968,32 @@ namespace InvisibleWars
             boardPanel.SetActive(false);
             skipWaystationButton.gameObject.SetActive(false);
             innBackdrop.SetActive(true);
-            StartCoroutine(RevealInnkeeper());
+            if (edenPaidStay && offerQuiz && !betweenBoards && treasures.Count(Treasure.FishCoin) == 0)
+                OpenInnQuestion();
+            else
+                StartCoroutine(RevealInnkeeper());
         }
 
-        private void OpenInnQuestion() => OpenQuestion(
-            itemQuestionDeck.Draw((QuestionDifficulty)innStay.Answered));
+        private void OpenInnQuestion()
+        {
+            var tier = (QuestionDifficulty)innStay.Answered;
+            var card = itemQuestionDeck.Draw(tier);
+            if (card == null)
+            {
+                innStay = null;
+                LogGenesis("inn-unavailable", tier.ToString());
+                if (healingScroll)
+                {
+                    healingScroll = false;
+                    ResumeBoard("No unused question remains for this scroll.");
+                    return;
+                }
+                ShowInnPanel("No unused question remains. No silver charged.", RestContinueLabel);
+                return;
+            }
+            OpenQuestion(card);
+            LogGenesis("inn-question", $"{tier} | {card.Id}");
+        }
 
         private IEnumerator WaitWhilePlaying(float seconds)
         {
@@ -2099,26 +2120,25 @@ namespace InvisibleWars
                 ShowInnPanel($"The game could not load {ChapterScene(next)}. Check that the full game folder was extracted together, then retry.", RestContinueLabel, allowTravel: true);
                 return;
             }
-            warriorHealth += innStay?.Healing ?? 0;
-            warriorFaith += innStay?.FaithRecovered ?? 0;
-            string result = innPaidWithCoin ? "You rested at the inn." : innStay == null ? "The keeper shared a passage of Scripture."
-                : innStay.CanStay ? "You rested." : "The keeper turned you away.";
+            bool granted = innPaidWithCoin || (innStay?.CanStay ?? (edenPaidStay && edenTimeOnlyStay));
+            bool stayed = false;
+            if (!betweenBoards && granted && (!edenPaidStay || campaignLoot.Silver >= EdenInnPrice))
+            {
+                stayed = run.TryCompleteInnStay();
+                if (stayed && edenPaidStay) campaignLoot.TrySpendSilver(EdenInnPrice);
+            }
+            if (betweenBoards || stayed)
+            {
+                warriorHealth += innStay?.Healing ?? 0;
+                warriorFaith += innStay?.FaithRecovered ?? 0;
+            }
+            string result = stayed
+                ? "You rested camouflaged at the inn for 8 hours. You can stay again in 16 hours."
+                : "No stay. No silver charged.";
             if (!betweenBoards)
             {
-
-                if (!innPaidWithCoin && (innStay != null ? !innStay.CanStay : edenPaidStay && !edenTimeOnlyStay))
-                {
-                    if (edenPaidStay)
-                    {
-                        campaignLoot.ChangeSilver(EdenInnPrice);
-                        result += " Your 4 silver was returned.";
-                    }
-                }
-                else if (run.TryCompleteInnStay())
-                {
-                    result = "You rested camouflaged at the inn for 8 hours. You can stay again in 16 hours.";
-                }
-                edenPaidStay = false;
+                LogGenesis("inn-finish", $"stayed={stayed} questions={innStay?.Answered ?? 0} correct={innStay?.CorrectAnswers ?? 0} coin={innPaidWithCoin} timeOnly={edenTimeOnlyStay} silver={campaignLoot.Silver}");
+                edenPaidStay = edenTimeOnlyStay = false;
             }
             innStay = null;
             innPanel.SetActive(false);
@@ -3427,25 +3447,69 @@ namespace InvisibleWars
             return HasRestQuestions(itemQuestionDeck);
         }
 
-        private void PlaceLootRow(Button button, int slot)
-        {
-            var rect = (RectTransform)button.transform;
-            float step = Mathf.Min(.093f, .65f / Mathf.Max(1, treasures.UniqueCount));
-            float top = .82f - step * slot;
-            rect.anchorMin = new Vector2(0.07f, top - .92f * step);
-            rect.anchorMax = new Vector2(0.93f, top);
-        }
+        private RectTransform lootWindow;
+        private Treasure? outgoingLoot;
+        private Button confirmLoot;
+        private TMP_Text incomingName,outgoingName,incomingInfo,outgoingInfo,lootCapacity;
+        private RawImage incomingArt,outgoingArt;
 
         private void CreateLootPanel(Transform screen)
         {
-            var panel = AddPanel("Inventory Full", screen, new Vector2(0.13f, 0.17f), new Vector2(0.87f, 0.83f));
-            lootPanel = panel.gameObject;
-            lootMessage = AddText("Loot choice", panel, new Vector2(0.04f, 0.82f), new Vector2(0.96f, 0.98f));
-            replaceButtons = new Button[TreasureInventory.Pool.Length];
-            foreach (Treasure item in TreasureInventory.Pool)
-                replaceButtons[(int)item] = AddButton("Drop " + item, panel, 0.07f, 0.93f, () => ReplaceLoot(item));
-            AddButton("Pass", panel, 0.32f, 0.68f, () => FinishLoot("You left the item behind."), 0.04f, 0.15f);
+            var shade=AddPanel("Inventory Full",screen,Vector2.zero,Vector2.one);
+            shade.GetComponent<Image>().color=new Color32(14,8,4,115);
+            lootPanel=shade.gameObject;
+            var panel=lootWindow=AddPanel("Compare loot",shade,Vector2.zero,Vector2.one);
+            VictoryFrame(panel,true);
+            ShopText(panel,"New discovery",.035f,.853f,.46f,.97f,48,Highlight).fontStyle=FontStyles.Bold;
+            lootCapacity=ShopText(panel,"",.04f,.762f,.46f,.852f,24,Parchment);
+            ShopText(panel,"Choose a stack to replace",.47f,.905f,.96f,.977f,25,RpgUi.Gold);
+            GearPanel(panel,"Divider",.499f,.23f,.501f,.71f,Brass);
+            void Card(float x,string title,out RawImage art,out TMP_Text name,out TMP_Text info)
+            {
+                ShopText(panel,title,x,.65f,x+.44f,.728f,28,Highlight).fontStyle=FontStyles.Bold;
+                art=PouchIcon(panel,x+.22f,.55f,147);
+                name=ShopText(panel,"",x,.374f,x+.44f,.46f,30,Parchment);
+                name.fontStyle=FontStyles.Bold;
+                info=ShopText(panel,"",x,.22f,x+.44f,.373f,23,Parchment);
+            }
+            Card(.031f,"Take",out incomingArt,out incomingName,out incomingInfo);
+            Card(.529f,"Leave behind",out outgoingArt,out outgoingName,out outgoingInfo);
+            replaceButtons=new Button[TreasureInventory.Pool.Length];
+            foreach(Treasure held in TreasureInventory.Pool)
+            {
+                var button=replaceButtons[(int)held]=AddButton("",panel,0,1,()=>InspectReplacement(held));
+                var art=PouchIcon((RectTransform)button.transform,.5f,.5f,76);
+                art.raycastTarget=false;
+                SupplyArt(art,held);
+                button.gameObject.SetActive(false);
+            }
+            lootMessage=ShopText(panel,"",.033f,.124f,.967f,.198f,23,RpgUi.Gold);
+            AddButton("Keep current pouch",panel,.102f,.473f,()=>FinishLoot("You left the item behind."),.031f,.118f);
+            confirmLoot=AddButton("Confirm swap",panel,.527f,.898f,()=>{
+                if(!MenuIsOpen && outgoingLoot is Treasure selected)ReplaceLoot(selected);
+            },.031f,.118f);
+            RpgUi.StyleButton(confirmLoot,true);
             lootPanel.SetActive(false);
+        }
+
+        private string LootInfo(Treasure item,int count)
+        {
+            string description=TreasureInventory.Description(item);
+            string prefix=$"{PouchCost(item)} Faith · ";
+            if(description.StartsWith(prefix,System.StringComparison.Ordinal))description=description.Substring(prefix.Length);
+            return $"<color=#91DED1>{PouchContext(item)}   ·   {TreasureInventory.Quantity(item,count)}   ·   {PouchCost(item)} Faith</color>\n{description}";
+        }
+
+        private void InspectReplacement(Treasure held)
+        {
+            if(offeredLoot is not Treasure found || !replaceButtons[(int)held].gameObject.activeSelf)return;
+            outgoingLoot=held;
+            foreach(var button in replaceButtons)
+                if(button.gameObject.activeSelf)RpgUi.StyleButton(button,button==replaceButtons[(int)held]);
+            outgoingName.text=TreasureInventory.Name(held);
+            outgoingInfo.text=LootInfo(held,treasures.Count(held));
+            SupplyArt(outgoingArt,held);
+            lootMessage.text=$"Leave {VictoryDraft.Stack(held,treasures.Count(held))} and take {VictoryDraft.Stack(found,TreasureInventory.StartingCharges(found))}?";
         }
 
         private void OfferLoot(Treasure item, string source, System.Action<string> continueAfterLoot = null, bool announced = false)
@@ -3469,21 +3533,38 @@ namespace InvisibleWars
             LogGenesis("item-replacement-choice", $"{item} | {run.Position}");
             offeredLoot = item;
             lootContinuation = next;
-            lootMessage.text = $"Found {name}. Drop one entire stack or pass.";
-            int slot = 0;
-            foreach (Treasure held in TreasureInventory.Pool)
+            bool rare=TreasureInventory.IsTreasure(item);
+            lootCapacity.text=rare?$"Treasures   {treasures.TreasureCount}/{treasures.TreasureCapacity}":$"Items   {treasures.ItemCount}/{treasures.ItemCapacity}";
+            incomingName.text=name;
+            incomingInfo.text=LootInfo(item,TreasureInventory.StartingCharges(item));
+            SupplyArt(incomingArt,item);
+            var candidates=TreasureInventory.Pool.Where(x=>x!=Treasure.Fieldstone && treasures.Count(x)>0 &&
+                TreasureInventory.IsTreasure(x)==rare).ToArray();
+            foreach(var button in replaceButtons)button.gameObject.SetActive(false);
+            float width=Mathf.Min(.105f,.49f/Mathf.Max(1,candidates.Length));
+            for(int i=0;i<candidates.Length;i++)
             {
-                var button = replaceButtons[(int)held];
-                int count = held != Treasure.Fieldstone && TreasureInventory.IsTreasure(held) == TreasureInventory.IsTreasure(item) ? treasures.Count(held) : 0;
-                button.gameObject.SetActive(count > 0);
-                if (count == 0)
-                    continue;
-                PlaceLootRow(button, slot++);
-                button.GetComponentInChildren<TMP_Text>(true).text = $"Drop {TreasureInventory.Name(held)} ×{count}";
+                var button=replaceButtons[(int)candidates[i]];
+                button.gameObject.SetActive(true);
+                float left=.715f+(i-candidates.Length*.5f)*width;
+                RpgUi.Place((RectTransform)button.transform,left+.002f,.766f,left+width-.002f,.896f);
+                button.GetComponentInChildren<RawImage>().rectTransform.sizeDelta=Vector2.one*Mathf.Min(76,width*1010);
             }
             boardPanel.SetActive(false);
             lootPanel.SetActive(true);
-            EventSystem.current?.SetSelectedGameObject(System.Array.Find(replaceButtons, button => button.gameObject.activeSelf).gameObject);
+            PlaceCombatFrame(lootWindow,LayoutPart.Victory);
+            confirmLoot.interactable=candidates.Length>0;
+            if(candidates.Length>0)
+            {
+                InspectReplacement(candidates[0]);
+                EventSystem.current?.SetSelectedGameObject(replaceButtons[(int)candidates[0]].gameObject);
+            }
+            else
+            {
+                outgoingName.text=outgoingInfo.text="";
+                outgoingArt.texture=null;
+                lootMessage.text="No compatible stack available.";
+            }
         }
 
         private void ReplaceLoot(Treasure oldItem)
@@ -3496,6 +3577,7 @@ namespace InvisibleWars
         {
             var next = lootContinuation;
             lootContinuation = null;
+            outgoingLoot=null;
             offeredLoot = null;
             lootPanel.SetActive(false);
             next?.Invoke(result);

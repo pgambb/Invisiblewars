@@ -50,13 +50,13 @@ namespace InvisibleWars
                 return;
             }
             string offer = offerQuiz ? "Each of four correct answers restores 25% of maximum HP and Faith."
-                : wounded ? "No full quiz remains. Use a Fish Coin inside to recover, or leave for a refund."
-                : "Your HP is full. This is a time-only stay.";
+                : wounded ? "No full quiz remains. Use a Fish Coin inside to recover, or leave without paying."
+                : "HP and Faith are full. This stay advances time without questions.";
             boardPanel.SetActive(false);
             OpenBoardConfirmation($"{offer} Stay camouflaged for 8 hours for {EdenInnPrice} silver and end your turn? This inn allows one stay per 24 hours. You have {campaignLoot.Silver} silver.",
                 () =>
                 {
-                    if (!campaignLoot.TrySpendSilver(EdenInnPrice))
+                    if (campaignLoot.Silver < EdenInnPrice)
                     {
                         PassEdenStop("A stay costs 4 silver.");
                         return;
@@ -66,8 +66,9 @@ namespace InvisibleWars
                     edenTimeOnlyStay = !wounded;
 
                     run.FinishMovement();
+                    LogGenesis("inn-start", $"quiz={offerQuiz} timeOnly={edenTimeOnlyStay} silver={campaignLoot.Silver}");
                     OpenRestStop(offerQuiz);
-                }, () => PassEdenStop("Passed the inn."), "Stay · 4 silver", "Pass");
+                }, () => PassEdenStop("Passed the inn."), offerQuiz ? "Start quiz" : wounded ? "Fish Coin options" : "Time only · 4 silver", "Pass");
         }
         private bool HasInnQuestions() => HasRestQuestions(itemQuestionDeck);
 

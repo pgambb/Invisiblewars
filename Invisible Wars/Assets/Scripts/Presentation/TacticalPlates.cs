@@ -175,7 +175,7 @@ namespace InvisibleWars
             if(a.Done)return 4;
             if(a.Major||a.Plan==T.Move.Gather)return 3;
             return a.Plan switch {
-                T.Move.Strike=>a.Card.EnemyUsesRangedWeapon?-1:13,T.Move.Protect=>9,T.Move.Mend=>7,
+                T.Move.Strike=>a.Card.EnemyUsesRangedWeapon?-1:13,T.Move.Protect=>9,T.Move.Mend=>7,T.Move.Cleanse=>17,T.Move.Empower=>13,
                 T.Move.Curse or T.Move.Drain=>2,T.Move.Prepare=>8,T.Move.Rally or T.Move.Reinforce=>14,_=>12};
         }
         private void SelectUnit(U a)
@@ -241,7 +241,8 @@ namespace InvisibleWars
             string stat=a.Id>=4?$"Strike {(a.Direct?a.Strike:"+"+a.Bonus)}    Guard {a.Guard}    Soak {a.Soak}    Fear {a.Fear}/{a.Cap}":
                 a==t.Hero?$"Strike +{TriviaBattle.TrainingAt(t.Level)}    Faith {t.Faith}/{t.MaxFaith}    Armor {t.Armor.HP}":a==t.Shield?$"Parry +{a.Bonus}    Guard {a.Guard}":$"Strike +{a.Bonus}    Guard {a.Guard}";
             string explanation=a.Id<4?"":a.Plan switch {
-                T.Move.Mend=>"Restore up to 3 HP",T.Move.Protect=>"Intercept up to 2 HP",T.Move.Rally=>"+1 Strike next round",
+                T.Move.Mend=>"1 Fear · Restore up to 3 HP",T.Move.Cleanse=>"1 Fear · Free ally from stun",
+                T.Move.Empower=>"1 Fear · +2 damage on next strike, up to group cap",T.Move.Protect=>"Intercept up to 2 HP",T.Move.Rally=>"+1 Strike next round",
                 T.Move.Curse=>"On failure, lose 1 Faith gain",T.Move.Drain=>"On failure, drain 1 Faith",
                 T.Move.Prepare=>"Charge an interruptible attack",T.Move.Gather=>"Draw from World Fear",
                 T.Move.Reinforce=>"Call one reinforcement",T.Move.Hold=>"No attack this phase",
