@@ -136,6 +136,8 @@ namespace InvisibleWars
             Treasure.RepairKit => 4,
             Treasure.SafePassage => 9,
             Treasure.CampingGear or Treasure.TravelersCloak => 8,
+            Treasure.MediumCampingGear => 12,
+            Treasure.LargeCampingGear => 16,
             Treasure.OilAndWine or Treasure.HealingScroll or Treasure.CakeAndWater => 4,
             _ => 3
         };
@@ -148,7 +150,16 @@ namespace InvisibleWars
                 Treasure.LampOil, Treasure.Remedy, Treasure.RepairKit, Treasure.CakeAndWater };
             var artifacts = Array.FindAll(TreasureInventory.Pool, TreasureInventory.IsTreasure);
             stock.Add(artifacts[new Random(seed).Next(artifacts.Length)]);
+            AddTents(stock);
             return stock;
+        }
+
+        private static void AddTents(List<Treasure> stock)
+        {
+            stock.Remove(Treasure.CampingGear);
+            stock.Add(Treasure.CampingGear);
+            stock.Add(Treasure.MediumCampingGear);
+            stock.Add(Treasure.LargeCampingGear);
         }
 
         public static List<Treasure> MerchantStock(int seed)
@@ -162,6 +173,7 @@ namespace InvisibleWars
             var stock = new List<Treasure> { Treasure.RepairKit, Treasure.Remedy, Treasure.PilgrimsSalve };
             Pick(special, random.Next(1, 3));
             Pick(standard, 3);
+            AddTents(stock);
             return stock;
 
             void Pick(List<Treasure> pool, int count)

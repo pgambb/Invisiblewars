@@ -140,59 +140,6 @@ namespace InvisibleWars
             faithCueSeconds = 2f;
         }
 
-        private void RefreshHeroStatusPanel()
-        {
-            var names = new System.Collections.Generic.List<string>();
-            var lines = new System.Collections.Generic.List<string>();
-            void Add(string name, string detail)
-            {
-                names.Add(name);
-                lines.Add(string.IsNullOrEmpty(detail) ? name : $"{name}  {detail}");
-            }
-
-            if (battle.ShakenQuestions > 0) Add("Shaken", $"{battle.ShakenQuestions} questions left");
-            if (battle.Burning) Add("Burning", $"Douse: {DifficultyName(battle.BurningTier)}+");
-            if (battle.Poisoned) Add("Poisoned", $"+{battle.PoisonDamage} damage on a miss");
-            if (run.PitchMarked) Add("Pitch Mark", "+1 damage on next fire hit");
-            if (battle.LockedFaithAbility != null) Add(battle.LockedFaithAbility + " locked", "1 question");
-            if (battle.FaithSkillsDisabled) Add("Faith skills stunned", QuestionsLeft(battle.FaithLockTurns));
-            if (battle.ItemsDisabled) Add("Items stunned", QuestionsLeft(battle.ItemLockTurns));
-            if (battle.BlessedAttacks) Add("Blessed attacks", "+1 damage · pierces spirit resistance");
-            if (battle.ScanActive) Add("Scan active", battle.ScholarScan ? $"1.5x damage for {battle.ScanPrepaid} more actions" : $"{battle.ScanPrepaid} prepaid · −{battle.ScanRequirement} max Faith");
-            if (battle.QuestionEffect != FearSpecial.None)
-                Add(FearSpecials.Name(battle.QuestionEffect), battle.TimerPenalty > 0
-                    ? $"-{battle.TimerPenalty}s, 1 question" : "1 question");
-
-            heroStatusPlate.gameObject.SetActive(names.Count > 0);
-            if (UsesCombatFrames && names.Count == 0) PlaceCombatFrame((RectTransform)heroHealthLabel.transform.parent, LayoutPart.Hero);
-            var added = names.FindAll(name => !activeStatusNames.Contains(name));
-            activeStatusNames.Clear();
-            activeStatusNames.UnionWith(names);
-            if (names.Count == 0)
-            {
-                statusCueSeconds = 0f;
-                return;
-            }
-            if (added.Count > 0)
-            {
-                heroStatusHeading.text = "Applied: " + string.Join(", ", added);
-                statusCueSeconds = 2.5f;
-            }
-            else if (statusCueSeconds <= 0f || heroStatusList.text != string.Join("\n", lines))
-            {
-                heroStatusHeading.text = "Active effects";
-                statusCueSeconds = 0f;
-            }
-            heroStatusList.text = string.Join("\n", lines);
-            float rows = names.Count + 1f;
-            RpgUi.Place(heroStatusPlate, 0f, -.052f * rows, 1f, 0f);
-            if (UsesCombatFrames) PlaceCombatFrame((RectTransform)heroHealthLabel.transform.parent, LayoutPart.Hero);
-            RpgUi.Place(heroStatusHeading.rectTransform, .04f, 1f - 1f / rows, .96f, .98f);
-            RpgUi.Place(heroStatusList.rectTransform, .04f, .02f, .96f, 1f - 1f / rows);
-
-            static string QuestionsLeft(int count) => count == 1 ? "1 question" : $"{count} questions";
-        }
-
         private void UpdateVitalsCues()
         {
             if (MenuIsOpen || battle == null || !battleVitals.gameObject.activeInHierarchy) return;
@@ -201,8 +148,6 @@ namespace InvisibleWars
                 faithChange.gameObject.SetActive(false);
                 RpgUi.Place(heroHealthLabel.rectTransform, .05f, .13f, .95f, .195f);
             }
-            if (statusCueSeconds > 0f && (statusCueSeconds -= Time.unscaledDeltaTime) <= 0f)
-                heroStatusHeading.text = "Active effects";
         }
 
         private void LayoutCombatDock(bool choosingDifficulty)

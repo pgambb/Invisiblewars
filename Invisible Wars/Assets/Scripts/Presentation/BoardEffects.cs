@@ -16,7 +16,7 @@ namespace InvisibleWars
         private int clothSteps, clothHeals;
         private BoardEncounter activeEncounter;
         private GameObject boardEffectPrompt, boardDefeatPanel;
-        private TMP_Text effectText, boardStatusText;
+        private TMP_Text effectText, objectiveNotice;
         private Button effectOrder;
         private Action alternateBoardEffect;
         private GameObject statusPicker;
@@ -47,12 +47,10 @@ namespace InvisibleWars
                 effectDots[i] = dot;
             }
             effectLayer.gameObject.SetActive(false);
-            var status = AddPanel("Board effect", screen, new Vector2(.02f, .88f), new Vector2(.48f, .97f));
-            status.GetComponent<Image>().raycastTarget = false;
-            boardStatusText = AddText("Board effect label", status, new Vector2(.03f, .02f), new Vector2(.97f, .98f));
-            boardStatusText.fontSizeMax = 19;
-            boardStatusText.raycastTarget = false;
-            status.gameObject.SetActive(false);
+            var notice=GearPanel(screen,"Objective notices",.025f,.90f,.29f,.965f,RpgUi.Deep);
+            objectiveNotice=GearText(notice,"Objective",.03f,.04f,.97f,.96f,18);
+            notice.gameObject.SetActive(false);
+            CreateEffectRows(screen);
 
             var panel = AddPanel("Board effect confirmation", screen, new Vector2(.24f, .32f), new Vector2(.76f, .67f));
             RpgUi.Frame(panel, RpgUi.Gold);
@@ -118,7 +116,7 @@ namespace InvisibleWars
             BoardBane.Fear => $"Fear · {run.WorldChance(20)}% chance a passed enemy stops you",
             BoardBane.PoisonCloud => "Poison Cloud · lose 1 HP and become poisoned every 6 spaces",
             BoardBane.Doubt => "Doubt · lose 1 Faith every 6 spaces",
-            BoardBane.Slowed => $"Slowed · {run.WorldChance(30)}% chance to take the lower of two dice",
+            BoardBane.Slowed => $"Slowed · {run.WorldChance(30)}% chance to roll two movement dice and take the lower result",
             BoardBane.Ashfall => "Ashfall · first battle question loses 2 seconds",
             BoardBane.TangledTrails => "Tangled Trails · searches add a d4 voucher",
             _ => boardEffects.Boon switch
@@ -133,25 +131,18 @@ namespace InvisibleWars
 
         private void RefreshBoardEffects()
         {
-            if (boardStatusText == null)
-                return;
-            string status = ActiveBoardEffect;
+            if(!objectiveNotice)return;
+            string status="";
             if (run?.Idol?.Bearer is BoardEncounter bearer && !bearer.Defeated)
                 status += (status.Length > 0 ? "\n" : "") + (run.Idol.Standing
                     ? $"Idol bearer · {run.Idol.Visits} allies visited"
                     : $"Idol under construction · {run.Idol.Days}/4 days");
             if (idolDefeatNotice > Time.unscaledTime) status += "\nThe idol has fallen.";
-            if (run?.AltarStanding == true) status += "\nAltar standing · +4 Faith per square · World Fear effects suspended";
             if (altarLossNoticeUntil > Time.unscaledTime) status += "\nA patrol knocked down your altar.";
-            if (boardPoison) status += (status.Length > 0 ? "\n" : "") + "Poisoned";
-            if (treasures != null && clothHeals < 2 && treasures.Count(Treasure.TravelersPrayerCloth) > 0)
-                status += (status.Length > 0 ? "\n" : "") + $"Prayer Cloth · {clothSteps % 8}/8 spaces";
-            if (freezeNextPatrols) status += (status.Length > 0 ? "\n" : "") + "Patrols frozen for the next roll";
-            bool visible = boardPanel.activeSelf && !storyRunning && status.Length > 0;
-            boardStatusText.transform.parent.gameObject.SetActive(visible);
-            boardStatusText.text = status;
-            boardStatusText.color = boardEffects.Bane == BoardBane.None ? RpgUi.Gold : new Color32(240, 193, 234, 255);
-            effectLayer.gameObject.SetActive(visible && !reduceStoryMotion && !MenuIsOpen);
+            bool visible=boardPanel.activeSelf && !storyRunning;
+            objectiveNotice.transform.parent.gameObject.SetActive(visible && status.Length>0);
+            objectiveNotice.text=status.Trim();
+            effectLayer.gameObject.SetActive(visible && (boardEffects.Boon!=BoardBoon.None || boardEffects.Bane!=BoardBane.None) && !reduceStoryMotion && !MenuIsOpen);
         }
 
         private void AnimateMapEffect()

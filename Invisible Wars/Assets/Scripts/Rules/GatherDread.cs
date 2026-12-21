@@ -6,6 +6,7 @@ namespace InvisibleWars
         internal bool Gathering, LastGather;
         internal int Drawn;
         private int gatherAfter;
+        internal int GatherAvailable(BoardRun run) => Math.Min(run.Fear,Math.Min(fearCapacity-localFear,DrawLimit(false,QuestionDifficulty.Easy)));
         private bool BeginGather(BoardRun run)
         {
             if (fearRank != FearRank.ChapterBoss || nextTableMove != FearSpecial.None ||

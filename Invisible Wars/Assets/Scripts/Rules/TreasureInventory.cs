@@ -7,7 +7,8 @@ namespace InvisibleWars
         BronzeSerpent, JordanStone, OilAndWine, MannaJar, SmoothStone,
         HealingScroll, HedgeOfProtection, SafePassage, LampOil, TravelersCloak, CampingGear, Camouflage, CakeAndWater, ScribesBookmark, GideonsTrumpet, OliveLeaf, GideonsFleece, ProvisionBasket, AlabasterBox, FishCoin, FigPoultice, BoardManna, WidowOil, WidowMeal, BuddingRod, ElijahMantle, TravelersPrayerCloth,
         HearthCake, ElijahWater, RavensBread, ElishaOil, FiveLoaves, CanaWaterpot, HemToken,
-        PrayerCloth, BrassSerpent, PaulHandkerchief, SeamlessCoat, JosephCoat, ElijahGirdle, GoliathSword, PiercingSpear, ScarletCord, MosesRod, DavidSling, JerichoHorn, SamsonJawbone, AaronSerpentRod, JonathanRobe, FishingNet, RunningShoes, FloatingAxe, PaulApron, HolyOil, Fieldstone, RepairKit, Remedy, PilgrimsSalve
+        PrayerCloth, BrassSerpent, PaulHandkerchief, SeamlessCoat, JosephCoat, ElijahGirdle, GoliathSword, PiercingSpear, ScarletCord, MosesRod, DavidSling, JerichoHorn, SamsonJawbone, AaronSerpentRod, JonathanRobe, FishingNet, RunningShoes, FloatingAxe, PaulApron, HolyOil, Fieldstone, RepairKit, Remedy, PilgrimsSalve,
+        MediumCampingGear, LargeCampingGear
     }
 
     public sealed class TreasureInventory
@@ -110,6 +111,21 @@ namespace InvisibleWars
                 TryRestoreStack(item, 3);
         }
 
+        internal static int CampPercent(Treasure item) => item switch
+        {
+            Treasure.CampingGear=>25, Treasure.MediumCampingGear=>50, Treasure.LargeCampingGear=>85, _=>0
+        };
+
+        internal static int CampRecovery(Treasure? tent,int maximum,int elapsed=8,int hours=8)
+        {
+            int percent=tent.HasValue ? CampPercent(tent.Value) : 0;
+            int amount=percent==0 ? 1 : Math.Max(1,(maximum*percent+50)/100);
+            return Math.Min(maximum,amount)*elapsed/hours;
+        }
+
+        internal bool CanAddSupply(Treasure item) => item!=Treasure.Fieldstone &&
+            (!IsTreasure(item) || Count(item)==0) && Count(item)<StackLimit(item) && (Count(item)>0 || HasSlot(item));
+
         public bool TryAdd(Treasure item)
         {
             if (item == Treasure.Fieldstone)
@@ -118,8 +134,7 @@ namespace InvisibleWars
                 counts[(int)item]++;
                 return true;
             }
-            if ((IsTreasure(item) && Count(item) > 0) || Count(item) >= StackLimit(item) ||
-                (Count(item) == 0 && !HasSlot(item)))
+            if (!CanAddSupply(item))
                 return false;
             if (Count(item) == 0) packed[(int)item] = !Room(item,false);
             counts[(int)item] += Math.Min(StartingCharges(item), StackLimit(item) - Count(item));
@@ -238,6 +253,8 @@ namespace InvisibleWars
             Treasure.SafePassage => "Safe Passage",
             Treasure.LampOil => "Lamp Oil",
             Treasure.CampingGear => "Camping Gear",
+            Treasure.MediumCampingGear => "Medium Camping Gear",
+            Treasure.LargeCampingGear => "Large Camping Gear",
             Treasure.Camouflage => "Camouflage",
             Treasure.CakeAndWater => "Cake and Cruse of Water",
             Treasure.ScribesBookmark => "Scribe’s Bookmark",
@@ -292,7 +309,7 @@ namespace InvisibleWars
             Treasure.HearthCake or Treasure.ElijahWater or Treasure.HedgeOfProtection or Treasure.SmoothStone or Treasure.JordanStone or Treasure.TravelersCloak => "Map or battle",
             Treasure.PrayerCloth or Treasure.BrassSerpent or Treasure.PaulHandkerchief => "Battle only",
             Treasure.SafePassage or Treasure.AaronSerpentRod or Treasure.FishingNet or Treasure.RunningShoes => "Before battle",
-            Treasure.CampingGear or Treasure.Camouflage => "During a map rest",
+            Treasure.CampingGear or Treasure.MediumCampingGear or Treasure.LargeCampingGear or Treasure.Camouflage => "During a map rest",
             Treasure.FishCoin => "Inn only",
             Treasure.Fieldstone or Treasure.HolyOil or Treasure.ElishaOil or Treasure.BronzeSerpent or Treasure.OilAndWine or Treasure.MannaJar
                 or Treasure.LampOil or Treasure.ScribesBookmark or Treasure.FigPoultice
@@ -316,7 +333,8 @@ namespace InvisibleWars
             Treasure.HedgeOfProtection => "Encounter: block 1 damage on your next miss. Map: after a failed patrol-trap question, choose Hedge on the damage prompt to spend one copy and block 1 damage. Once per trap.",
             Treasure.SafePassage => "Skip one regular encounter",
             Treasure.LampOil => "Add 3 seconds before or during a question",
-            Treasure.CampingGear => "Adds 1 HP and 1 Faith to one successful rest per landing",
+            Treasure.CampingGear or Treasure.MediumCampingGear or Treasure.LargeCampingGear =>
+                $"Restores {CampPercent(item)}% of maximum HP and Faith in an 8-hour rest. Reusable once per landing. Patrols can interrupt.",
             Treasure.Camouflage => "Keeps patrols still for one rest",
             Treasure.CakeAndWater => "Recover 1d4 HP and 2 Faith before moving",
             Treasure.ScribesBookmark => "Remove one wrong answer from the next battle question",

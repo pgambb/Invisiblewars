@@ -52,6 +52,23 @@ namespace InvisibleWars
                 oldBag.Count(Treasure.BuddingRod)==1 && legacy.gearStorage.Count==0 && legacy.lootProgress.silver==7,
                 "legacy overflow and duplicates");
             Require(legacy.TryRead(out _,out _,out _) && legacy.lootProgress.silver==7,"load twice");
+            var campBag=new TreasureInventory();
+            var campLoot=new CampaignLoot(HeroOccupation.Minister,new LootProgress{silver=36});
+            var campShop=CampaignLoot.MerchantStock(1);
+            var inn=CampaignLoot.SanctuaryStock(1);
+            foreach(var (tent,expected) in new[]{(Treasure.CampingGear,5),(Treasure.MediumCampingGear,10),(Treasure.LargeCampingGear,17)})
+            {
+                Require(campShop.Contains(tent) && inn.Contains(tent) && campLoot.TryBuy(tent,campBag),"tent purchase");
+                Require(TreasureInventory.CampRecovery(tent,20)==expected &&
+                    TreasureInventory.CampRecovery(tent,20,4)==expected/2 &&
+                    TreasureInventory.CampRecovery(tent,1)==1 && !AdvancedSkills.CanImprovise(tent),"tent recovery and interruption");
+            }
+            Require(campLoot.Silver==0 && TreasureInventory.CampRecovery(null,20)==1 &&
+                TreasureInventory.CampRecovery(Treasure.LargeCampingGear,10)==9,"tent prices, rounding, unassisted rest");
+            legacy.inventory=Array.ConvertAll(new[]{"CampingGear","MediumCampingGear","LargeCampingGear"},
+                x=>new CampaignCheckpoint.ItemStack{item=x,count=1});
+            Require(legacy.TryRead(out _,out _,out var tents) && tents.Count(Treasure.LargeCampingGear)==1 &&
+                tents.Count(Treasure.MediumCampingGear)==1 && tents.Count(Treasure.CampingGear)==1,"tent checkpoint");
             var inventory = new TreasureInventory();
             for (int i=0;i<5;i++) Require(inventory.TryAdd(Treasure.OilAndWine),"five oils");
             Require(!inventory.TryAdd(Treasure.OilAndWine),"sixth oil");

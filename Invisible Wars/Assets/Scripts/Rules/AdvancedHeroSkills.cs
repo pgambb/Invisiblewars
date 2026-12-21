@@ -64,7 +64,7 @@ namespace InvisibleWars
         };
 
         public static bool CanImprovise(Treasure item) => !TreasureInventory.IsTreasure(item) &&
-            item is not (Treasure.TravelersCloak or Treasure.CampingGear);
+            item is not (Treasure.TravelersCloak or Treasure.CampingGear or Treasure.MediumCampingGear or Treasure.LargeCampingGear);
     }
 
     public enum ScanMatchup { Neutral, Weak, Resistant, Immune }

@@ -29,6 +29,11 @@ namespace InvisibleWars
             hero.canvas.worldCamera, hero.rectTransform.TransformPoint(hero.rectTransform.rect.center));
         internal Vector2 DiscoveryPosition => RectTransformUtility.WorldToScreenPoint(hero.canvas.worldCamera,
             hero.rectTransform.TransformPoint(new Vector2(hero.rectTransform.rect.center.x, hero.rectTransform.rect.yMax)));
+        internal Vector3 EffectTop(bool forEnemy)
+        {
+            var portrait=forEnemy ? enemy.rectTransform : hero.rectTransform;
+            return portrait.TransformPoint(new Vector2(portrait.rect.center.x,portrait.rect.yMax));
+        }
         internal Vector3 DamageCuePosition(bool forEnemy)
         {
             var portrait = forEnemy ? enemy.rectTransform : hero.rectTransform;

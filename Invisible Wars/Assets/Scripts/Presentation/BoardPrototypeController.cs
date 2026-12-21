@@ -74,12 +74,11 @@ namespace InvisibleWars
         private TMP_Text battleVitals;
         private TMP_Text enemyHealthLabel, mantleBadge;
         private TMP_Text heroHealthLabel;
-        private RectTransform heroStatusPlate, combatFaithFill;
-        private TMP_Text heroStatusHeading, heroStatusList, faithChange;
-        private readonly HashSet<string> activeStatusNames = new();
+        private RectTransform combatFaithFill;
+        private TMP_Text faithChange;
         private TriviaBattle displayedBattle;
         private int displayedFaith;
-        private float faithCueSeconds, statusCueSeconds;
+        private float faithCueSeconds;
         private TMP_Text heroHealthNumber;
         private TMP_Text enemyHealthNumber;
         private RectTransform enemyHealthFill;
@@ -254,6 +253,7 @@ namespace InvisibleWars
             MaintainAdvancementFocus();
             AnnouncePendingAdvancement();
             RefreshSiege();
+            UpdateEffectRows();
             UpdateHeldRoll();
             RefreshMapActions();
             UpdateCombatTooltip();
@@ -3185,12 +3185,11 @@ namespace InvisibleWars
             {
                 displayedBattle = battle;
                 displayedFaith = battle.Faith;
-                faithCueSeconds = statusCueSeconds = 0f;
+                faithCueSeconds = 0f;
                 faithChange.gameObject.SetActive(false);
                 RpgUi.Place(heroHealthLabel.rectTransform, .05f, .13f, .95f, .195f);
-                activeStatusNames.Clear();
             }
-            RefreshHeroStatusPanel();
+            if(UsesCombatFrames) PlaceCombatFrame((RectTransform)heroHealthLabel.transform.parent,LayoutPart.Hero);
             battleStage.SetChainSnare(battle.ChainSnared, reduceStoryMotion);
             battleStage.heroShocked = battle.ShockRank > 0;
             battleStage.heroChilled = battle.ChillRate > 0;
@@ -3235,14 +3234,6 @@ namespace InvisibleWars
                 0.54f, 0.02f, 0.95f, 0.079f, 13f, RpgUi.Faith);
             fighterFear = DockText("Combat Fear", (RectTransform)enemyHealthLabel.transform.parent,
                 0.54f, 0.02f, 0.95f, 0.079f, 13f, RpgUi.Fear);
-            heroStatusPlate = AddPanel("Combat status panel", heroCard, Vector2.zero, Vector2.one);
-            heroStatusPlate.GetComponent<Image>().color = RpgUi.Deep;
-            heroStatusPlate.GetComponent<Image>().raycastTarget = false;
-            RpgUi.Frame(heroStatusPlate, RpgUi.Gold);
-            heroStatusHeading = DockText("Status heading", heroStatusPlate, .05f, 0f, .95f, 1f, 15f, RpgUi.Gold);
-            heroStatusHeading.fontStyle = FontStyles.Bold;
-            heroStatusList = DockText("Status effects", heroStatusPlate, .05f, 0f, .95f, 1f, 14f, RpgUi.Ivory);
-            heroStatusPlate.gameObject.SetActive(false);
             battleVitals = AddText("Battle Vitals", banner, new Vector2(.32f,.95f), new Vector2(.65f,.99f));
             battleVitals.fontSizeMax = 17f;
             battleVitals.outlineWidth=.26f;

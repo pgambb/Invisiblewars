@@ -119,6 +119,13 @@ namespace InvisibleWars.Editor
                 var c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
                 if(c==null||Get(c,"boardActors")==null)return;
                 AudioListener.pause=true;
+                if(SessionState.GetBool(ShopKey,false))
+                {
+                    playbackCheck??=CheckShop(c);
+                    if(playbackCheck.MoveNext())return;
+                    SessionState.EraseBool(ShopKey);SessionState.EraseBool(LayoutTest);
+                    SessionState.EraseBool(Key);EditorApplication.Exit(0);return;
+                }
                 if(SessionState.GetBool(FearKey,false))
                 {
                     playbackCheck??=CheckFearLighting(c);
@@ -524,7 +531,8 @@ namespace InvisibleWars.Editor
                 canvas.scaleFactor=Mathf.Sqrt((width/1920f)*(height/1080f));
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
-                if(name=="inventory-arrange")
+                if(name.StartsWith("status-"))Call(c,"UpdateEffectRows");
+                if(name=="inventory-arrange" || name.EndsWith("-arrange"))
                 {
                     Call(c,"RefreshLayoutEditor");
                     Canvas.ForceUpdateCanvases();

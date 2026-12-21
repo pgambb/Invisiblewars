@@ -75,7 +75,7 @@ namespace InvisibleWars
                 var rect = (RectTransform)row.transform;
                 var name = row.GetComponentInChildren<TMP_Text>();
                 var icon = PouchIcon(rect,.074f,.5f,42);
-                icon.texture = PrototypeArt.ReadTexture(item == Treasure.HolyOil ? "HolyOil" : "Improvised" + BattleStage.ImprovisedProp(item));
+                SupplyArt(icon,item);
                 RpgUi.Place(name.rectTransform,.15f,.05f,.605f,.95f);
                 name.fontSizeMax=18;
                 name.alignment=TextAlignmentOptions.MidlineLeft;
@@ -145,7 +145,7 @@ namespace InvisibleWars
                 Treasure.Remedy or Treasure.PilgrimsSalve => "No eligible harmful condition to remove.",
                 Treasure.HolyOil when battle?.BlessedAttacks == true => "Your attacks are already Blessed.",
                 Treasure.ElishaOil when battle?.BlessedAttacks == true => "Your attacks are Blessed and Faith is full.",
-                Treasure.Camouflage or Treasure.CampingGear => "Offered when resting.",
+                Treasure.Camouflage or Treasure.CampingGear or Treasure.MediumCampingGear or Treasure.LargeCampingGear => "Offered when resting.",
                 Treasure.FishCoin => "Offered at the inn.",
                 Treasure.HedgeOfProtection when battle == null => "Offered when a patrol trap would deal damage.",
                 Treasure.TravelersPrayerCloth => "Recovery applies automatically as you travel.",
@@ -231,7 +231,7 @@ namespace InvisibleWars
             string storage = TreasureInventory.StartingCharges(item) > 1 && TreasureInventory.IsTreasure(item) ? "Charges" :
                 item == Treasure.Fieldstone ? "Fieldstones (max 5)" : treasures.InBackpack(item) ? "In backpack" : "In pouch";
             pouchItemName.text = TreasureInventory.Name(item);
-            pouchIcon.texture = pouchRows[(int)item].GetComponentInChildren<RawImage>().texture;
+            SupplyArt(pouchIcon,item);
             pouchIcon.enabled = true;
             pouchDetails.text=$"<color=#93DFD1>{kind} · {PouchContext(item)} · Faith {PouchCost(item)}</color>\n{storage}  ×{treasures.Count(item)}\n{TreasureInventory.Description(item)}";
             string blocked=UseBlocked(item);

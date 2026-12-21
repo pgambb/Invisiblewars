@@ -7,6 +7,8 @@ namespace InvisibleWars
     {
         private bool josephWard, usedJoseph, usedSeamless, usedGirdle, girdleReady, piercingSpear;
         private int bleedQuestions;
+        internal int EnemyBleedRemaining => bleedQuestions;
+        internal int PoulticeRemaining => poulticeQuestions;
         internal int FirstStrikeBonus { get; set; }
         internal Func<bool> LethalTreasure { get; set; }
         internal bool StatusWard { get; set; }
@@ -145,8 +147,8 @@ namespace InvisibleWars
         internal IEnumerable<(string Name, string Detail)> DescribeHeroEffects()
         {
             if (ShakenQuestions > 0) yield return ("Shaken", $"Faith drains into enemy Fear for {ShakenQuestions} more questions.");
-            if (Burning) yield return ("Burning", $"Lose 1 HP on a round when it stays lit. A correct {(BurningTier == QuestionDifficulty.VeryHard ? "Very Hard" : BurningTier.ToString())} or higher answer can extinguish it.");
-            if (Poisoned) yield return ("Poisoned", "Adds 1 HP of damage on a miss. A status cure can remove it.");
+            if (Burning) yield return ("Burning", $"Lose {activeBurnDamage} HP on a round when it stays lit. A correct {(BurningTier == QuestionDifficulty.VeryHard ? "Very Hard" : BurningTier.ToString())} or higher answer can extinguish it.");
+            if (Poisoned) yield return ("Poisoned", $"Adds {PoisonDamage} HP of damage on a miss. A status cure can remove it.");
             if (LockedFaithAbility != null) yield return ("Faith ability locked", $"{LockedFaithAbility} is locked for the current turn.");
             if (QuestionEffect != FearSpecial.None)
                 yield return (FearSpecials.Name(QuestionEffect), "Enemy Fear effect affecting the current or next question.");

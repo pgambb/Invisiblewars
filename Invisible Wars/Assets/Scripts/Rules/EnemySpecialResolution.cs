@@ -36,6 +36,7 @@ namespace InvisibleWars
         private int mantleQuestions;
         private bool mantleCool;
         internal int WallIgnitionChance => EnemyChance(FearSpecials.WallBurnChance(ActivePitchWall));
+        internal int MantleRemaining => mantleQuestions;
         internal bool MantleHot => HasEmberMantle && !mantleCool;
         internal bool LastMantleIgnited { get; private set; }
 

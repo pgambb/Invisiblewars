@@ -77,6 +77,7 @@ namespace InvisibleWars
         internal EnvironmentalFear WorldEffects { get; } = new EnvironmentalFear();
         private int unnaturalNightEnd;
         private int nightRollChecked = -1;
+        internal int NightHoursRemaining => UnnaturalNight ? (unnaturalNightEnd-EdenMinutes+59)/60 : 0;
         internal bool UnnaturalNight => WorldEffects.Bane == BoardBane.UnnaturalNight && EdenMinutes < unnaturalNightEnd;
         internal int WorldChance(int basis, int cap = 95) =>
             TriviaBattle.SkillOdds(basis, (int)Chapter, 1 + (int)Chapter - HeroLevel, 2, cap);
@@ -100,7 +101,7 @@ namespace InvisibleWars
             Encounters.SetNightWatch(true, Position);
             RefreshEdenSight(false);
         }
-        internal string BoardTime => UnnaturalNight ? $"{EdenHour:00}:{EdenMinutes%60:00} · Unnatural Night · {(unnaturalNightEnd-EdenMinutes+59)/60}h left" : Explores ? $"{EdenHour:00}:{EdenMinutes%60:00} {PhaseName}" : PhaseName;
+        internal string BoardTime => UnnaturalNight ? $"{EdenHour:00}:{EdenMinutes%60:00} · Unnatural Night · {NightHoursRemaining}h left" : Explores ? $"{EdenHour:00}:{EdenMinutes%60:00} {PhaseName}" : PhaseName;
         internal const int InnStayHours = 8;
         private int nextInnCheckIn;
         private int innPhaseSteps;

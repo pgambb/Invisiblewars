@@ -1,0 +1,1677 @@
+fileFormatVersion: 2
+guid: 3603aad4fc320144ba0ca4994f6f1c79
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2082217053466383130
+    second: TravelAtlas_0
+  - first:
+      213: 7487305655691831670
+    second: TravelAtlas_1
+  - first:
+      213: 6078585716180604782
+    second: TravelAtlas_2
+  - first:
+      213: 5213395949095094181
+    second: TravelAtlas_3
+  - first:
+      213: -4545097461105273357
+    second: TravelAtlas_4
+  - first:
+      213: 6227540257009588775
+    second: TravelAtlas_5
+  - first:
+      213: -6885366341239353470
+    second: TravelAtlas_6
+  - first:
+      213: -7391373261934141902
+    second: TravelAtlas_7
+  - first:
+      213: -2079391474547365766
+    second: TravelAtlas_8
+  - first:
+      213: 7513038733146858820
+    second: TravelAtlas_9
+  - first:
+      213: -5963958049202804657
+    second: TravelAtlas_10
+  - first:
+      213: -190073211709103106
+    second: TravelAtlas_11
+  - first:
+      213: 3528550972394566989
+    second: TravelAtlas_12
+  - first:
+      213: 8567066635465802453
+    second: TravelAtlas_13
+  - first:
+      213: -6612786972598251791
+    second: TravelAtlas_14
+  - first:
+      213: 5276132181983713011
+    second: TravelAtlas_15
+  - first:
+      213: 244834233361648130
+    second: TravelAtlas_16
+  - first:
+      213: -726157598617131677
+    second: TravelAtlas_17
+  - first:
+      213: -7206466112471221518
+    second: TravelAtlas_18
+  - first:
+      213: -5472460377835846856
+    second: TravelAtlas_19
+  - first:
+      213: 2923836107644320167
+    second: TravelAtlas_20
+  - first:
+      213: 720405072577820389
+    second: TravelAtlas_21
+  - first:
+      213: 1477359378483330381
+    second: TravelAtlas_22
+  - first:
+      213: -8262220258949798657
+    second: TravelAtlas_23
+  - first:
+      213: 3594824336763154784
+    second: TravelAtlas_24
+  - first:
+      213: 6371023035025651296
+    second: TravelAtlas_25
+  - first:
+      213: 3132486878629594859
+    second: TravelAtlas_26
+  - first:
+      213: -7847645209337885780
+    second: TravelAtlas_27
+  - first:
+      213: -8791974067210650709
+    second: TravelAtlas_28
+  - first:
+      213: 34754159205105785
+    second: TravelAtlas_29
+  - first:
+      213: 3557330564789695614
+    second: TravelAtlas_30
+  - first:
+      213: -6475400434268662616
+    second: TravelAtlas_31
+  - first:
+      213: 3789341267771122114
+    second: TravelAtlas_32
+  - first:
+      213: -3768278850456141521
+    second: TravelAtlas_33
+  - first:
+      213: 5980048933601498104
+    second: TravelAtlas_34
+  - first:
+      213: 5915970707079567199
+    second: TravelAtlas_35
+  - first:
+      213: 1612497537966482671
+    second: TravelAtlas_36
+  - first:
+      213: 3916435053283604251
+    second: TravelAtlas_37
+  - first:
+      213: -2873162483175917232
+    second: TravelAtlas_38
+  - first:
+      213: 6843727281735959871
+    second: TravelAtlas_39
+  - first:
+      213: -6683240787246789624
+    second: TravelAtlas_40
+  - first:
+      213: -2786807920642875024
+    second: TravelAtlas_41
+  - first:
+      213: 8518897771148119293
+    second: TravelAtlas_42
+  - first:
+      213: 7947882137176025637
+    second: TravelAtlas_43
+  - first:
+      213: -6569760827966638536
+    second: TravelAtlas_44
+  - first:
+      213: -5675497219690658222
+    second: TravelAtlas_45
+  - first:
+      213: -6333123592373512294
+    second: TravelAtlas_46
+  - first:
+      213: 4863467774904927943
+    second: TravelAtlas_47
+  - first:
+      213: 5152297639781700900
+    second: TravelAtlas_48
+  - first:
+      213: 8387959263058388079
+    second: TravelAtlas_49
+  - first:
+      213: -4619980135487807065
+    second: TravelAtlas_50
+  - first:
+      213: -2341176394350498492
+    second: TravelAtlas_51
+  - first:
+      213: -6301917653092824310
+    second: TravelAtlas_52
+  - first:
+      213: 3494235999958659328
+    second: TravelAtlas_53
+  - first:
+      213: 1944033821871682757
+    second: TravelAtlas_54
+  - first:
+      213: 221066792807302824
+    second: TravelAtlas_55
+  - first:
+      213: -2280567280764431970
+    second: TravelAtlas_56
+  - first:
+      213: 1569360773749337461
+    second: TravelAtlas_57
+  - first:
+      213: 5724545754825200785
+    second: TravelAtlas_58
+  - first:
+      213: 3573658130028132153
+    second: TravelAtlas_59
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: TravelAtlas_0
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 951
+        width: 297
+        height: 269
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ec20e63f9a7a13e0800000000000000
+      internalID: -2082217053466383130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_1
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 1211
+        width: 16
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 679e84c03d048e760800000000000000
+      internalID: 7487305655691831670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_2
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 1219
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6755bdc0897b5450800000000000000
+      internalID: 6078585716180604782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_3
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 921
+        width: 707
+        height: 333
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a706437ef3b95840800000000000000
+      internalID: 5213395949095094181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_4
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 1154
+        width: 91
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f55a49a0f19ce0c0800000000000000
+      internalID: -4545097461105273357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_5
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 905
+        width: 253
+        height: 321
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72a508b6edaac6650800000000000000
+      internalID: 6227540257009588775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_6
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 1197
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28f4ff9fac34270a0800000000000000
+      internalID: -6885366341239353470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_7
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 1152
+        width: 76
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23e5810fd219c6990800000000000000
+      internalID: -7391373261934141902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_8
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 1199
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a78e0a298748423e0800000000000000
+      internalID: -2079391474547365766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_9
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 1126
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44528f80ceca34860800000000000000
+      internalID: 7513038733146858820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_10
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 626
+        width: 265
+        height: 309
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f486feda0c3cb3da0800000000000000
+      internalID: -5963958049202804657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_11
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 612
+        width: 657
+        height: 341
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef3e2c6cb69bc5df0800000000000000
+      internalID: -190073211709103106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_12
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 570
+        width: 316
+        height: 335
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d45ff611a6ee7f030800000000000000
+      internalID: 3528550972394566989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_13
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 871
+        width: 75
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d24a06f6b554e670800000000000000
+      internalID: 8567066635465802453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_14
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 781
+        width: 9
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fe43f2d849aa34a0800000000000000
+      internalID: -6612786972598251791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_15
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 724
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f6552fe346983940800000000000000
+      internalID: 5276132181983713011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_16
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 674
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20a40642073d56300800000000000000
+      internalID: 244834233361648130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_17
+      rect:
+        serializedVersion: 2
+        x: 1147
+        y: 664
+        width: 28
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 365a97be28b2ce5f0800000000000000
+      internalID: -726157598617131677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_18
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 655
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fa3340904d7dfb90800000000000000
+      internalID: -7206466112471221518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_19
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 635
+        width: 21
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 833c1bbd74aed04b0800000000000000
+      internalID: -5472460377835846856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_20
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 628
+        width: 9
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a9b991e27d839820800000000000000
+      internalID: 2923836107644320167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_21
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 318
+        width: 268
+        height: 316
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e6f36db8946ff900800000000000000
+      internalID: 720405072577820389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_22
+      rect:
+        serializedVersion: 2
+        x: 1202
+        y: 626
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4d37100782a08410800000000000000
+      internalID: 1477359378483330381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_23
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 630
+        width: 7
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff4e2491372b65d80800000000000000
+      internalID: -8262220258949798657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_24
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 308
+        width: 303
+        height: 311
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06172b620b163e130800000000000000
+      internalID: 3594824336763154784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_25
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 588
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 066f88af1bb6a6850800000000000000
+      internalID: 6371023035025651296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_26
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 292
+        width: 345
+        height: 322
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be60a403834d87b20800000000000000
+      internalID: 3132486878629594859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_27
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 604
+        width: 22
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cab8e1eb240971390800000000000000
+      internalID: -7847645209337885780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_28
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 315
+        width: 282
+        height: 314
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bab7671fa22acf580800000000000000
+      internalID: -8791974067210650709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_29
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 566
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97043e149b87b7000800000000000000
+      internalID: 34754159205105785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_30
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 562
+        width: 33
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e74fde61d4d2e5130800000000000000
+      internalID: 3557330564789695614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_31
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 574
+        width: 19
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a49109fc91c226a0800000000000000
+      internalID: -6475400434268662616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_32
+      rect:
+        serializedVersion: 2
+        x: 1204
+        y: 570
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c1e9366ec1769430800000000000000
+      internalID: 3789341267771122114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_33
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 540
+        width: 24
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f21c1f7c95264bbc0800000000000000
+      internalID: -3768278850456141521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_34
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 546
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f355ca42d66df250800000000000000
+      internalID: 5980048933601498104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_35
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 532
+        width: 21
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5718119300c91250800000000000000
+      internalID: 5915970707079567199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_36
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 535
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe42fa7a7fdb06610800000000000000
+      internalID: 1612497537966482671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_37
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 401
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b177bd84ee8f95630800000000000000
+      internalID: 3916435053283604251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_38
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 399
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 059f158b1f97028d0800000000000000
+      internalID: -2873162483175917232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_39
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 403
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f35858ff3bdc9fe50800000000000000
+      internalID: 6843727281735959871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_40
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 323
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80cc0cfc9eb5043a0800000000000000
+      internalID: -6683240787246789624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_41
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 15
+        width: 313
+        height: 315
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07126d816f44359d0800000000000000
+      internalID: -2786807920642875024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_42
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 302
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfc86274364393670800000000000000
+      internalID: 8518897771148119293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_43
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 318
+        width: 38
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52aac0fa1bc8c4e60800000000000000
+      internalID: 7947882137176025637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_44
+      rect:
+        serializedVersion: 2
+        x: 1242
+        y: 317
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 836b5c5c55583d4a0800000000000000
+      internalID: -6569760827966638536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_45
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 14
+        width: 315
+        height: 295
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2560f9849559c31b0800000000000000
+      internalID: -5675497219690658222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_46
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 294
+        width: 25
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a975ee5a5a93c18a0800000000000000
+      internalID: -6333123592373512294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_47
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 298
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c684cb6c228e7340800000000000000
+      internalID: 4863467774904927943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_48
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 304
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4259544c763a08740800000000000000
+      internalID: 5152297639781700900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_49
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 294
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f64ea092284086470800000000000000
+      internalID: 8387959263058388079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_50
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 296
+        width: 19
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a163e26b8882efb0800000000000000
+      internalID: -4619980135487807065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_51
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 292
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44d65323978728fd0800000000000000
+      internalID: -2341176394350498492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_52
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 13
+        width: 300
+        height: 303
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0b83a398471b88a0800000000000000
+      internalID: -6301917653092824310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_53
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 30
+        width: 309
+        height: 264
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 001fae2f0250e7030800000000000000
+      internalID: 3494235999958659328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_54
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 282
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c4b10806789afa10800000000000000
+      internalID: 1944033821871682757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_55
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 256
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a60ae8a313611300800000000000000
+      internalID: 221066792807302824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_56
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 265
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9158af142cc950e0800000000000000
+      internalID: -2280567280764431970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_57
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 218
+        width: 7
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57de2c31f4d77c510800000000000000
+      internalID: 1569360773749337461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_58
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 103
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19493d8b80ca17f40800000000000000
+      internalID: 5724545754825200785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TravelAtlas_59
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 107
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 937730d922f289130800000000000000
+      internalID: 3573658130028132153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      TravelAtlas_0: -2082217053466383130
+      TravelAtlas_1: 7487305655691831670
+      TravelAtlas_10: -5963958049202804657
+      TravelAtlas_11: -190073211709103106
+      TravelAtlas_12: 3528550972394566989
+      TravelAtlas_13: 8567066635465802453
+      TravelAtlas_14: -6612786972598251791
+      TravelAtlas_15: 5276132181983713011
+      TravelAtlas_16: 244834233361648130
+      TravelAtlas_17: -726157598617131677
+      TravelAtlas_18: -7206466112471221518
+      TravelAtlas_19: -5472460377835846856
+      TravelAtlas_2: 6078585716180604782
+      TravelAtlas_20: 2923836107644320167
+      TravelAtlas_21: 720405072577820389
+      TravelAtlas_22: 1477359378483330381
+      TravelAtlas_23: -8262220258949798657
+      TravelAtlas_24: 3594824336763154784
+      TravelAtlas_25: 6371023035025651296
+      TravelAtlas_26: 3132486878629594859
+      TravelAtlas_27: -7847645209337885780
+      TravelAtlas_28: -8791974067210650709
+      TravelAtlas_29: 34754159205105785
+      TravelAtlas_3: 5213395949095094181
+      TravelAtlas_30: 3557330564789695614
+      TravelAtlas_31: -6475400434268662616
+      TravelAtlas_32: 3789341267771122114
+      TravelAtlas_33: -3768278850456141521
+      TravelAtlas_34: 5980048933601498104
+      TravelAtlas_35: 5915970707079567199
+      TravelAtlas_36: 1612497537966482671
+      TravelAtlas_37: 3916435053283604251
+      TravelAtlas_38: -2873162483175917232
+      TravelAtlas_39: 6843727281735959871
+      TravelAtlas_4: -4545097461105273357
+      TravelAtlas_40: -6683240787246789624
+      TravelAtlas_41: -2786807920642875024
+      TravelAtlas_42: 8518897771148119293
+      TravelAtlas_43: 7947882137176025637
+      TravelAtlas_44: -6569760827966638536
+      TravelAtlas_45: -5675497219690658222
+      TravelAtlas_46: -6333123592373512294
+      TravelAtlas_47: 4863467774904927943
+      TravelAtlas_48: 5152297639781700900
+      TravelAtlas_49: 8387959263058388079
+      TravelAtlas_5: 6227540257009588775
+      TravelAtlas_50: -4619980135487807065
+      TravelAtlas_51: -2341176394350498492
+      TravelAtlas_52: -6301917653092824310
+      TravelAtlas_53: 3494235999958659328
+      TravelAtlas_54: 1944033821871682757
+      TravelAtlas_55: 221066792807302824
+      TravelAtlas_56: -2280567280764431970
+      TravelAtlas_57: 1569360773749337461
+      TravelAtlas_58: 5724545754825200785
+      TravelAtlas_59: 3573658130028132153
+      TravelAtlas_6: -6885366341239353470
+      TravelAtlas_7: -7391373261934141902
+      TravelAtlas_8: -2079391474547365766
+      TravelAtlas_9: 7513038733146858820
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
