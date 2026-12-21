@@ -22,7 +22,7 @@ namespace InvisibleWars
                 public int[] damage = {5,5,6,7,8,10,12}, attackers = {1,2,2,2};
                 public int secondary = 50, swordHP = 50, shieldHP = 75, swordDamage = 50, swordStrike = 1, shieldParry = 1;
                 public int[] intercept = {1,2,3,4,5}, rankHealth = {100,135,180,100};
-                public int teamBonus = 25, comboStrike = 1, cleave = 2, trap = 3, flurry = 2, aid = 1;
+                public int teamBonus = 25, comboStrike = 1, cleave = 2, trap = 6, flurry = 2, aid = 1;
                 internal int TechniqueCost(Skill skill)=>skill switch
                 {
                     Skill.Trap=>trap, Skill.Cleave=>cleave, Skill.Flurry=>flurry,

@@ -22,7 +22,7 @@ namespace InvisibleWars
 
         private static string FormationHint(S skill)=>skill switch
         {
-            S.Trap=>"Strike all ordinary enemies and interrupt their actions on a hit.",
+            S.Trap=>"Strike all ordinary enemies. Damage interrupts their action or stuns them next round if they already acted.",
             S.Cleave=>"Strike the selected foe and an adjacent enemy.",
             S.Flurry=>"Strike twice or pick a second enemy to split the blows.",
             _=>throw new ArgumentOutOfRangeException(nameof(skill))
