@@ -53,6 +53,28 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private void CheckBossHud()
+        {
+            saveId=null;
+            constructFighting=false;
+            occupation=HeroOccupation.ProdigalSon;
+            occupationBackdrop?.SetActive(false);
+            warriorHealth=HeroMaxHealth;
+            warriorFaith=BoardMaxFaith;
+            groveSummoned=false;
+            StartBattle(null);
+            if(enemyIntroPanel.activeSelf) BeginBattle();
+            if(!battle.IsBoss || battle.GroveSpirit || tactics!=null)throw new Exception("Expected a chapter boss");
+        }
+
+        private void NextBossHud()
+        {
+            if(!battle.EnemyAction) battle.TryCommitFaith(0);
+            // A miss avoids a random Call for Aid prompt between the two HUD captures.
+            battle.ResolveTabletop(battle.EnemyAction,QuestionDifficulty.VeryHard,run);
+            ShowBattleTurn();
+        }
+
         private System.Collections.IEnumerator CheckNightShadow()
         {
             saveId=null;

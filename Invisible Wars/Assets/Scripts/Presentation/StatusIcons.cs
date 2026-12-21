@@ -115,6 +115,7 @@ namespace InvisibleWars
             var root=sample?sampleScreen:layoutScreen;
             RectTransform hud=map?(RectTransform)boardPanel.transform:
                 sample?samples[(int)(foe?LayoutPart.Enemy:LayoutPart.Hero)]:
+                bossShown!=null?(foe?bossFoe:bossHero):
                 foe && nameTag && nameTag.gameObject.activeInHierarchy?(RectTransform)nameTag.transform:
                 (RectTransform)(foe?enemyHealthLabel:heroHealthLabel).transform.parent;
             Vector2 edge=(Vector2)(map?layoutScreen:root).InverseTransformPoint(hud.TransformPoint(hud.rect.min))-(map?layoutScreen:root).rect.min;
@@ -173,8 +174,8 @@ namespace InvisibleWars
             bool read=Time.unscaledTime>=nextEffectRead;
             if(read)nextEffectRead=Time.unscaledTime+.1f;
             UpdateStrip(mapRow,ready && !onBattleStage && boardPanel.activeInHierarchy,run,read);
-            UpdateStrip(heroRow,combat && heroHealthLabel.gameObject.activeInHierarchy,battle,read);
-            UpdateStrip(enemyRow,combat && (nameTag && nameTag.gameObject.activeInHierarchy ||
+            UpdateStrip(heroRow,combat && (bossShown!=null || heroHealthLabel.gameObject.activeInHierarchy),battle,read);
+            UpdateStrip(enemyRow,combat && (bossShown!=null || nameTag && nameTag.gameObject.activeInHierarchy ||
                 (!battleStage.HasDepth && enemyHealthLabel.gameObject.activeInHierarchy)),battle,read);
             if(hoveredEffect!=null && hoveredEffect.Frame && hoveredEffect.Frame.gameObject.activeInHierarchy && hoveredEffect.End<0)
                 ShowEffectTip(hoveredEffect);

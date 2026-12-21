@@ -26,7 +26,9 @@ namespace InvisibleWars
                 nameLife=Motif(nameTag.GetComponent<RectTransform>(),.04f,0,.96f,.11f,new Color32(219,82,100,255));
             }
             if(inspectedEncounter!=battle){inspectedEncounter=battle;pinned=false;}
-            bool visible=active && !battleStage.Previewing && battle.Frogs==null && !MenuIsOpen && !battle.IsFinished && !questionPanel.activeInHierarchy;
+            bool chapter=active && battle.Tabletop && battle.IsBoss && !battle.IsAngelTrial && !battleStage.Previewing;
+            BossDisplay(chapter);
+            bool visible=!chapter && active && !battleStage.Previewing && battle.Frogs==null && !MenuIsOpen && !battle.IsFinished && !questionPanel.activeInHierarchy;
             nameTag.gameObject.SetActive(visible);
             bool hover=visible && UnityEngine.InputSystem.Mouse.current!=null &&
                 RectTransformUtility.RectangleContainsScreenPoint((RectTransform)nameTag.transform,

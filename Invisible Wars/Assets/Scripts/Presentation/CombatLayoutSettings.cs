@@ -190,6 +190,7 @@ namespace InvisibleWars
         private void PlaceCombatFrame(RectTransform rect, LayoutPart part, bool sample = false)
         {
             if (!rect || !layoutScreen) return;
+            if(bossCompact && part==LayoutPart.Commands && !sample){PlaceTacticalPanel(rect,LayoutPart.ActionDock);return;}
             Vector2 screen = layoutScreen.rect.size;
             if (screen.x <= 0 || screen.y <= 0) return;
             if(part is >=LayoutPart.PartyDock and <=LayoutPart.Plates){PlaceTacticalPanel(rect,part);return;}

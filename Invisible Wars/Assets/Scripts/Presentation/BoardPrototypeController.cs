@@ -2424,6 +2424,7 @@ namespace InvisibleWars
         private void SetBattleStageLayout(bool visible)
         {
             var questionRect = (RectTransform)questionPanel.transform;
+            if (!visible && bossShown!=null) BossDisplay(false);
             onBattleStage = visible;
             if (visible) RefreshBattleFrames();
             else

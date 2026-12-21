@@ -93,6 +93,11 @@ namespace InvisibleWars.Editor
             SessionState.SetBool("IW.Feedback",true);
             Tactical();
         }
+        public static void BossHud()
+        {
+            SessionState.SetBool("IW.BossHud",true);
+            Tactical();
+        }
         public static void NightShadow()
         {
             SessionState.SetBool("IW.NightShadow",true);
@@ -150,6 +155,36 @@ namespace InvisibleWars.Editor
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.BossHud",false))
+            {
+                SessionState.EraseBool("IW.BossHud");
+                Call(c,"CheckBossHud");
+                while(Time.frameCount<last+40)yield return null;
+                for(int turn=0;turn<2;turn++)
+                {
+                    bool defense=(bool)Get(Get(c,"battle"),"EnemyAction");
+                    string shot=defense?"boss-defense":"boss-attack";
+                    if(!defense)
+                    {
+                        Call(c,"SwitchSkillDrawer",true);
+                        yield return null;
+                        Capture(c,"boss-skills",1280,720);
+                        Call(c,"SwitchSkillDrawer",false);
+                        yield return null;
+                    }
+                    Capture(c,shot,1280,720);
+                    Capture(c,shot,1920,1080);
+                    if(turn==1) break;
+                    Call(c,"NextBossHud");
+                    last=Time.frameCount;
+                    while(Time.frameCount<last+35)yield return null;
+                }
+                if(!(bool)Get(c,"bossCompact"))throw new Exception("Missing boss dock");
+                foreach(string name in new[]{"playerShade","foeShade"})
+                    if(!((RawImage)Get(Get(c,"battleStage"),name)).isActiveAndEnabled)throw new Exception("Hidden "+name);
+                Debug.Log("PASS chapter boss dock, action transition and both shadows");
+                yield break;
+            }
             if(SessionState.GetBool("IW.NightShadow",false))
             {
                 SessionState.EraseBool("IW.NightShadow");
