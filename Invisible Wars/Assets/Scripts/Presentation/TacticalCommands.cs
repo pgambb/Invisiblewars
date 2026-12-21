@@ -241,7 +241,7 @@ namespace InvisibleWars
                     }
                     Position(defender,defender.Foot);
                 }
-                Destroy(number.gameObject);Destroy(flash.gameObject);actor.Image.texture=actor.Idle;target.Image.color=Color.white;target.Image.texture=target.Idle;
+                Destroy(number.gameObject);Destroy(flash.gameObject);actor.Image.texture=actor.Idle;target.Image.color=target.Tint;target.Image.texture=target.Idle;
                 Position(actor,start);Position(target,target.Foot);
                 if(e.text.Contains("Fallen")&&e.to.Id is not (1 or 2))
                 {

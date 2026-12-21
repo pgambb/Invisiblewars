@@ -93,6 +93,11 @@ namespace InvisibleWars.Editor
             SessionState.SetBool("IW.Feedback",true);
             Tactical();
         }
+        public static void NightShadow()
+        {
+            SessionState.SetBool("IW.NightShadow",true);
+            CampaignTactical();
+        }
         public static void TacticalHud()
         {
             PlayerPrefs.DeleteKey(ReviewPrefs);
@@ -145,6 +150,36 @@ namespace InvisibleWars.Editor
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.NightShadow",false))
+            {
+                SessionState.EraseBool("IW.NightShadow");
+                var board=(BoardRun)Get(c,"run");
+                Set(board,"EdenMinutes",21*60);
+                Set(board,"SimulationLevel",2);
+                Call(c,"UpdateNightLight");
+                var watchers=Get(board,"Encounters");
+                var wanderer=Get(watchers,"NightShadow");
+                Set(wanderer,"<Enemy>k__BackingField",BasicEnemy.FutureThug);
+                var test=(System.Collections.IEnumerator)Call(c,"CheckNightShadow");
+                while(test.MoveNext())
+                {
+                    if(test.Current is string shot)
+                    {
+                        last=Time.frameCount;
+                        while(Time.frameCount<last+6)yield return null;
+                        if(shot.StartsWith("hud-"))Capture(c,shot,2560,1440);
+                        else
+                        {
+                            var stage=Get(c,"battleStage");
+                            foreach(string name in new[]{"playerShade","foeShade"})
+                                if(!((RawImage)Get(stage,name)).isActiveAndEnabled)throw new Exception("Hidden "+name);
+                        }
+                        Capture(c,shot,1920,1080);
+                    }
+                    yield return null;
+                }
+                yield break;
+            }
             if(SessionState.GetBool("IW.Feedback",false))
             {
                 Time.captureFramerate=20;

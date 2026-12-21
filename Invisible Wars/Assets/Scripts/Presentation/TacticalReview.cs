@@ -53,6 +53,32 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private System.Collections.IEnumerator CheckNightShadow()
+        {
+            saveId=null;
+            constructFighting=false;
+            occupation=HeroOccupation.ProdigalSon;
+            occupationBackdrop?.SetActive(false);
+            warriorHealth=HeroMaxHealth;
+            warriorFaith=BoardMaxFaith;
+            var shadow=run.Encounters.NightShadow;
+            if(shadow==null)throw new Exception("Night watch missing");
+            StartBattle(shadow);
+            int health=battle.EnemyHealth;
+            if(!nightOpponent||!CanFightFormation||!enemyIntroPanel.activeSelf)throw new Exception("Shadow did not offer tactics");
+            BeginBattle();
+            if(tactics.Foes.Count!=1||tactics.Focus.HP!=health||!cast[tactics.Hero].Shade.isActiveAndEnabled||
+                !cast[tactics.Focus].Shade.isActiveAndEnabled||cast[tactics.Focus].Tint!=BattleStage.NightTint)
+                throw new Exception("Night shadow formation");
+            yield return "hud-night-shadow";
+            ClearFormation();CloseBattleView();
+            StartBattle(shadow);
+            enemyIntroPanel.SetActive(false);
+            OpenBattleView();
+            yield return "night-shadow-classic";
+            Debug.Log("PASS solo night shadow, health, tint, ground contacts and classic transition");
+        }
+
         private System.Collections.IEnumerator CampaignHudCheck(bool boxer)
         {
             Time.captureFramerate=20;

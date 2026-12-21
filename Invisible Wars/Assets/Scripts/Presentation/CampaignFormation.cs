@@ -10,10 +10,11 @@ namespace InvisibleWars
     {
         private Button classicBattle;
         private bool CanFightFormation => !constructFighting && activeEncounter!=null &&
-            BoardRun.UsesExploration(chapter) && chapter!=BoardChapter.Moses && !altarDefense && !nightOpponent &&
+            BoardRun.UsesExploration(chapter) && chapter!=BoardChapter.Moses && !altarDefense &&
             !battle.IsBoss && !battle.IsPickpocket && !battle.GroveSpirit && !battle.IsAngelTrial &&
             activeEncounter!=run.Idol?.Bearer && battle.Frogs==null && race==null && crossingSpirit<0;
-        private int FormationSize => T.Limit(run.HeroLevel);
+        // A roaming shadow is a single contact. Theft still follows the pickpocket sequence.
+        private int FormationSize => nightOpponent ? 1 : T.Limit(run.HeroLevel);
 
         private void BeginFormation()
         {

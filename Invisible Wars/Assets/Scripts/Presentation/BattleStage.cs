@@ -40,7 +40,8 @@ namespace InvisibleWars
             return portrait.TransformPoint(portrait.rect.center);
         }
         private RawImage enemy;
-        internal void ShadeNightEnemy() => enemy.color = new Color(.45f,.39f,.54f);
+        internal static readonly Color NightTint=new Color(.45f,.39f,.54f);
+        internal void ShadeNightEnemy() => enemy.color = NightTint;
         private RawImage mosesLedge;
         private RawImage heroAura;
         private RawImage enemyAura, mantleAura;

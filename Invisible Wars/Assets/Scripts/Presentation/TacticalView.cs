@@ -29,6 +29,7 @@ namespace InvisibleWars
             public RawImage Image,Shade;
             public TacticalLight Light;
             public bool Knight;
+            public Color Tint=Color.white;
             public Texture2D Idle;
             public Texture2D[] Attack,Hit,Fall,IdleCycle,StaffGuard;
             public BattleStage.GuardLoop Guard;
@@ -120,6 +121,7 @@ namespace InvisibleWars
                         f.Guard=new BattleStage.GuardLoop(prefix,a==t.Hero&&t.Boxer?45:prefix=="BoardWarrior"?66:44);
                     f.Shade=battleStage.TacticalArt("Shadow",null);
                     f.Image=battleStage.TacticalArt(a.Name,f.Idle);
+                    if(!ally&&nightOpponent&&!constructFighting)f.Image.color=f.Tint=BattleStage.NightTint;
                     if(a==t.Hero||!ally)
                     {
                         f.Light=f.Image.gameObject.AddComponent<TacticalLight>();

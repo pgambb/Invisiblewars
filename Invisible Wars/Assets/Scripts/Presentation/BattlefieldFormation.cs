@@ -130,6 +130,9 @@ namespace InvisibleWars
             {
                 ranks.SetActive(false);
                 Destroy(ranks);
+                // Tactical formations hide these objects, while Ground only toggles the renderer.
+                foreach(var shade in new[]{playerShade,foeShade,supportShade})
+                    if(shade)shade.gameObject.SetActive(true);
                 heroCardArt.gameObject.SetActive(true);
                 enemyCardArt.gameObject.SetActive(true);
             }
