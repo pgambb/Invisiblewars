@@ -101,6 +101,11 @@ namespace InvisibleWars
             if(a.Cap<=0||a.Id<4||!meters.TryGetValue(a,out var m))return;
             m.Value=value;m.Max=a.Cap;
             SetBarFill(m.Resource,(float)value/a.Cap);
+            // A full store alone is not a warning. Keep a visible minimum for
+            // gathering at zero Fear, and retire the cue when the move resolves.
+            bool active=!tactics.Finished&&a.Alive&&(a.Prepared||a.Pending&&
+                (a.Cost>0||a.Plan==T.Move.Prepare||a.Plan==T.Move.Gather&&a.Wait==0));
+            cast[a].Light.SetLevel(Mathf.Lerp(.64f,1f,(float)value/a.Cap),active);
         }
         private void SetFaith(int value)
         {
@@ -113,6 +118,7 @@ namespace InvisibleWars
             int capacity=Math.Max(1,t.MaxFaith+reserved);
             m.Value=value;m.Max=t.MaxFaith;m.Reserved=reserved;m.Committed=committed;
             SetBarFill(m.Resource,(float)(value-committed)/capacity);
+            cast[t.Hero].Light.SetLevel((float)(value-committed)/capacity);
             m.Lock.gameObject.SetActive(reserved+committed>0);
             if(reserved+committed>0)
             {

@@ -21,11 +21,7 @@ namespace InvisibleWars
             if(heroOccupation!=HeroOccupation.FutureWarrior)
             {
                 hero.material=blessing;
-                blessing.SetColor("_Tint",heroOccupation switch {
-                    HeroOccupation.BibleScholar=>new Color(.67f,.87f,1),
-                    HeroOccupation.Minister=>new Color(1,.91f,.61f),
-                    HeroOccupation.Archaeologist=>new Color(1,.63f,.23f),
-                    _=>new Color(1,.76f,.28f)});
+                blessing.SetColor("_Tint",FaithTint(heroOccupation));
                 blessing.SetFloat("_Power",(float)fight.Faith/Mathf.Max(1,fight.MaxFaith));
             }
             // Stored Fear controls intensity only while an actual move is being telegraphed.
@@ -42,6 +38,12 @@ namespace InvisibleWars
             enemy.material=corruption;
             corruption.SetFloat("_Power",fight.FearIntensity);
         }
+        internal static Color FaithTint(HeroOccupation occupation)=>occupation switch {
+            HeroOccupation.BibleScholar=>new Color(.67f,.87f,1),
+            HeroOccupation.Minister=>new Color(1,.91f,.61f),
+            HeroOccupation.Archaeologist=>new Color(1,.63f,.23f),
+            _=>new Color(1,.76f,.28f)};
+
         private void ClearEnemyLight()
         {
             if(corruption && enemy.material==corruption) enemy.material=null;

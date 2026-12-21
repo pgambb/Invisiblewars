@@ -177,6 +177,83 @@ namespace InvisibleWars
             }
             Time.captureFramerate=0;
         }
+        private System.Collections.IEnumerator ReactionReview()
+        {
+            Time.captureFramerate=24;
+            testSeed=37;
+            foreach(HeroOccupation hero in Enum.GetValues(typeof(HeroOccupation)))
+            foreach(var move in new[]{S.Block,S.Dodge,S.Parry,S.Cleave,S.Attack})
+            {
+                bool attack=move is S.Cleave or S.Attack;
+                if(attack&&hero!=HeroOccupation.FutureWarrior||move==S.Parry&&hero==HeroOccupation.Minister)continue;
+                reviewHero=hero;ReviewFormation(2);
+                var t=tactics;
+                var guard=t.Foes[0];var friend=t.Foes[1];
+                foreach(var a in t.Foes)
+                {
+                    a.Done=a!=guard;a.Prepared=false;a.Target=t.Hero;a.Plan=T.Move.Strike;
+                    a.Strike=2;a.Damage=2;a.Cost=0;a.Power=FearSpecial.None;a.Fear=a.Cap;
+                }
+                guard.Card.TableMove=guard.Power=hero==HeroOccupation.Archaeologist&&move==S.Parry?FearSpecial.DreadBlade:FearSpecial.None;
+                t.Faith=t.MaxFaith;t.Defense=!attack;t.NeedQuestion=true;
+                t.Focus=move==S.Attack?friend:guard;
+                if(move==S.Attack){friend.ProtectedBy=guard;friend.Guard=1;friend.Soak=0;friend.Evade=false;}
+                NewPhase();tactic=move;
+                var f=cast[t.Hero];var g=cast[guard];
+                if(f.StaffGuard.Any(x=>!x))throw new Exception("Missing guard "+hero);
+                int ready=Time.frameCount+10;
+                while(Time.frameCount<ready)yield return null;
+                t.SetQuestion(move);t.Resolve(move,4,true);feedback="Correct";
+                StartCoroutine(PlayTactics());
+                int limit=Time.frameCount+3000;
+                bool braced=false,covered=false;
+                while(playingMoves)
+                {
+                    if(Time.frameCount>limit)throw new Exception($"Reaction stalled {hero} {move} dt={Time.deltaTime} unscaled={Time.unscaledDeltaTime} menu={MenuIsOpen} pose={f.Image.texture?.name} story={storyRunning} events={t.Events.Count} scale={Time.timeScale}");
+                    if(!braced&&f.Image.texture==f.StaffGuard[3])
+                    {
+                        braced=true;
+                        if(!reduceStoryMotion&&move is (S.Dodge or S.Parry))
+                        {
+                            float displacement=f.Shade.rectTransform.anchorMin.x+f.Shade.rectTransform.anchorMax.x-2*f.Foot.x;
+                            if(move==S.Dodge?displacement>=0:displacement<=0)throw new Exception("Missing footwork "+hero+move);
+                        }
+                        if(hero==HeroOccupation.FutureWarrior)yield return "elias-"+move;
+                    }
+                    if(move==S.Attack&&Mathf.Abs(g.Shade.rectTransform.anchorMin.y+.016f-cast[friend].Foot.y+.012f)<.002f)
+                    {
+                        if(g.Attack.Contains(g.Image.texture))throw new Exception("Cover swung a sword");
+                        if(!covered)yield return "elias-cover";
+                        covered=true;
+                    }
+                    yield return null;
+                }
+                if((!attack&&!braced)||(move==S.Attack&&!covered))throw new Exception("Missing pose "+hero+" "+move+" "+t.Report);
+                if(Mathf.Abs(g.Shade.rectTransform.anchorMin.y+.016f-g.Foot.y)>.001f)throw new Exception("Guard did not return");
+                int until=Time.frameCount+5;
+                while(Time.frameCount<until)yield return null;
+                if(move==S.Cleave)
+                {
+                    var r=f.Image.rectTransform;
+                    var foot=r.TransformPoint(Rect.NormalizedToPoint(r.rect,new Vector2(.479f,.233f)));
+                    var mat=f.Image.material;
+                    if(Vector3.Distance(foot,f.Shade.rectTransform.position)>.005f*r.rect.height||
+                        mat.GetFloat("_Faith")<.999f||mat.GetTexture("_Zones").name!=f.Image.texture.name)
+                        throw new Exception("Elias contact or light "+mat.GetFloat("_Faith")+" "+f.Image.texture.name+" "+mat.GetTexture("_Zones").name+" "+foot+" "+f.Shade.rectTransform.position);
+                    yield return "elias-cleave";
+                    foreach(bool warning in new[]{true,false})
+                    {
+                        t.Defense=true;t.Faith=0;guard.Done=false;guard.Cost=warning?2:0;
+                        NewPhase();yield return null;yield return null;
+                        if((g.Image.material.shader.name=="InvisibleWars/SpiritLight")!=warning||f.Image.material.GetFloat("_Faith")!=0)
+                            throw new Exception("Wrong warning state "+warning);
+                        yield return warning?"elias-fear":"elias-empty";
+                    }
+                }
+                Debug.Log("PASS tactical reaction "+hero+" "+move);
+            }
+            Time.captureFramerate=0;
+        }
         private System.Collections.IEnumerator ScholarBlockCheck()
         {
             reviewHero=HeroOccupation.BibleScholar;

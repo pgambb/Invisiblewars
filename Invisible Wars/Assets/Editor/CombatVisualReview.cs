@@ -102,6 +102,13 @@ namespace InvisibleWars.Editor
         }
         private static System.Collections.IEnumerator HudReview(BoardPrototypeController c)
         {
+            var reactions=(System.Collections.IEnumerator)Call(c,"ReactionReview");
+            while(reactions.MoveNext())
+            {
+                if(reactions.Current is string shot)
+                    foreach(int width in new[]{1280,1920})Capture(c,shot,width,width*9/16);
+                yield return null;
+            }
             foreach(var key in new[]{"duel","four","companions","eight","hover","selected","defense","attack","scholar","minister","knight","archaeologist","prodigal","gifts","orders","reactions"})
             {
                 Call(c,"HudCase",key);

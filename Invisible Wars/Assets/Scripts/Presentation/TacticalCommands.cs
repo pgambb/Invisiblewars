@@ -110,9 +110,15 @@ namespace InvisibleWars
             OnlyPlates();
             if(follow)prototypeAudio.PlayTechnique(t.ThrowFollow?CombatTechnique.Fieldcraft:CombatTechnique.DoubleStrike);
             else if(t.NeedQuestion)yield return PlayCommandCue();
-            int index=0;
-            foreach(var e in t.Events)
+            for(int index=0;index<t.Events.Count;index++)
             {
+                // Hit logs the absorbed portion immediately before the protected hit.
+                // Play one incoming swing with two recipients, never a self-attack.
+                var absorbed=t.Events[index];
+                bool guarded=absorbed.cue==T.Cue.Guard&&index+1<t.Events.Count;
+                if(guarded)index++;
+                var e=t.Events[index];
+                Figure defender=guarded?cast[absorbed.to]:null;
                 if(!cast.TryGetValue(e.to,out var target))continue;
                 var actor=cast[e.from];
                 bool cover=e.text.StartsWith("Intercept");
@@ -122,24 +128,60 @@ namespace InvisibleWars
                 end.x+=e.from.Id<4?-.092f:.092f;
                 if(cover)end.x+=.16f;
                 bool travel=cover||e.cue!=T.Cue.Rebuke&&!(e.from==t.Hero&&tactic is S.Rebuke or S.Fire)&&actor!=target&&(e.text.Contains("−")||e.text.Contains("Miss")||e.text.Contains(" · 0"))&&!e.text.StartsWith("Shot");
-                bool staff=t.Defense && e.to==t.Hero && target.StaffGuard!=null && e.from.Data!=null
-                    && tactic is (S.Block or S.Reinforced) && e.cue is (T.Cue.Block or T.Cue.Attack);
+                bool reaction=t.Defense&&e.to==t.Hero&&e.from.Data!=null&&e.from.Direct
+                    && e.cue is (T.Cue.Block or T.Cue.Attack or T.Cue.Parry or T.Cue.Shield)
+                    && tactic is (S.Block or S.Light or S.Reinforced or S.Dodge or S.Parry or S.Bearer);
+                bool evade=reaction&&tactic==S.Dodge&&e.from.Card.CanTableDodge;
+                bool deflect=reaction&&e.from==t.Focus&&(tactic==S.Parry||
+                    tactic==S.Reinforced&&occupation is (HeroOccupation.ProdigalSon or HeroOccupation.Archaeologist));
+                bool staff=reaction&&occupation==HeroOccupation.BibleScholar&&!evade&&!deflect;
                 bool staffContact=staff&&e.cue==T.Cue.Block;
+                bool protect=e.cue==T.Cue.Support&&e.from.Plan==T.Move.Protect;
+                var screen=target.Foot;
+                screen.x-=.074f*screen.z;screen.y-=.012f;
+                if(guarded&&travel)end.x=screen.x-.092f;
+                string response=evade?"Dodge":deflect?(occupation==HeroOccupation.Archaeologist?"Disarm":"Parry"):
+                    staffContact?"Staff Block":reaction?"Block":"";
+                string label=guarded?Title(absorbed.to)+"   /   "+absorbed.text+"   ·   ":response==""?"":response+"   ·   ";
                 var flash=GearPanel(layoutScreen,"Impact",.26f,.105f,.74f,.189f,Leather);
-                ShopText(flash,(staffContact?"Staff Block   ·   ":"")+Title(e.from)+"   /   "+e.text+"   ›   "+Title(e.to),0,0,1,1,25,RpgUi.Gold);
+                ShopText(flash,label+Title(e.from)+"   /   "+e.text+"   ›   "+Title(e.to),0,0,1,1,25,RpgUi.Gold);
                 actor.Image.transform.SetAsLastSibling();
                 var number=GearPanel(layoutScreen,"Impact number",0,0,0,0,Color.clear);
                 ShopText(number,e.text,0,0,1,1,26,Color.white);
+                RectTransform saved=null;
+                if(guarded)
+                {
+                    saved=GearPanel(layoutScreen,"Cover absorbed",0,0,0,0,Color.clear);
+                    ShopText(saved,absorbed.text,0,0,1,1,26,RpgUi.Gold);
+                }
                 bool swing=e.from.Data!=null && e.from!=e.to && e.cue is T.Cue.Parry or T.Cue.Block or T.Cue.Shield;
-                if(staff)target.Image.transform.SetAsLastSibling();
+                if(reaction)target.Image.transform.SetAsLastSibling();
+                if(guarded)defender.Image.transform.SetAsLastSibling();
                 bool heard=false;
                 float elapsed=0;
                 while(elapsed<.82f)
                 {
                     if(MenuIsOpen){yield return null;continue;}
                     float u=elapsed/.82f;
-                    if(staff)
-                        target.Image.texture=BattleStage.StaffGuardFrame(target.StaffGuard,elapsed,.42f*.82f,reduceStoryMotion);
+                    float brace=Mathf.SmoothStep(0,1,u<.42f?u/.35f:(1-u)/.38f);
+                    if(guarded)
+                    {
+                        Position(defender,Vector3.Lerp(defender.Foot,screen,absorbed.hp==0&&u>.42f?1:brace));
+                        defender.Image.texture=defender.Idle;
+                        defender.Image.color=u>=.42f&&u<.60f?new Color(1,.72f,.49f):Color.white;
+                    }
+                    if(reaction)
+                    {
+                        float beat=deflect?.32f:evade?.29f:.42f;
+                        target.Image.texture=BattleStage.StaffGuardFrame(target.StaffGuard,elapsed,beat*.82f,reduceStoryMotion);
+                        var step=target.Foot;
+                        if(!reduceStoryMotion)
+                        {
+                            if(evade)step.x-=.062f*brace;
+                            if(deflect)step.x+=.025f*brace;
+                        }
+                        Position(target,step);
+                    }
                     if(swing && u>=.24f)
                     {
                         swing=false;
@@ -148,9 +190,17 @@ namespace InvisibleWars
                     if(!heard && u>=.42f)
                     {
                         heard=true;
+                        if(guarded)
+                        {
+                            PlayTacticalCue(absorbed.to,T.Cue.Guard);
+                            SetHealth(absorbed.to,absorbed.hp);
+                            SetFear(absorbed.to,absorbed.fear);
+                            if(absorbed.hp<=0&&plates.TryGetValue(absorbed.to,out var guardPlate))guardPlate.gameObject.SetActive(false);
+                        }
                         PlayTacticalCue(e.from,e.cue);
                         SetHealth(e.to,e.hp);
                         SetFear(e.from,e.from.Fear);
+                        if(e.to!=e.from&&e.to.Id>=4)SetFear(e.to,e.to.Fear);
                         SetFaith(index==t.Events.Count-1?t.Faith:e.faith);
                         if(e.hp<=0&&plates.TryGetValue(e.to,out var plate))plate.gameObject.SetActive(false);
                         if(detail)detail.gameObject.SetActive(false);
@@ -161,23 +211,37 @@ namespace InvisibleWars
                     float rise=target.Foot.y+(staffContact?.005f:.07f)+.09f*u;
                     RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
                     number.gameObject.SetActive(u>.36f);
+                    if(saved)
+                    {
+                        RpgUi.Place(saved,screen.x-.12f,rise+.064f,screen.x+.092f,rise+.129f);
+                        saved.gameObject.SetActive(u>.36f);
+                    }
                     var point=Vector3.Lerp(start,end,travel?Mathf.SmoothStep(0,1,Mathf.Sin(Mathf.PI*u)*1.2f):0);
                     if(e.from==t.Sword)point.y+=.08f*Mathf.Sin(Mathf.PI*2*Mathf.Min(.5f,u));
                     var frames=actor.Attack;
-                    if(e.cue!=T.Cue.Rebuke)actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))]??actor.Idle;
+                    if(protect){point=Vector3.Lerp(start,screen,brace);actor.Image.texture=actor.Idle;}
+                    else if(e.cue!=T.Cue.Rebuke)actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))]??actor.Idle;
                     Position(actor,point);
-                    RpgUi.Place(actor.Shade.rectTransform,point.x-.066f,point.y-.016f,point.x+.066f,point.y+.017f);
                     if(u>.42f&&u<.77f)
                     {
                         target.Image.color=e.text.Contains("−")?new Color(1,.53f,.43f):new Color(.7f,1,.9f);
-                        if((!staff||u>.57f)&&actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
+                        if((!reaction||!t.Correct&&u>.57f)&&actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }
                 if(e.cue is T.Cue.Cast or T.Cue.Rescue or T.Cue.Support)battleStage.EndTacticalTechnique();
-                index++;
+                if(guarded)
+                {
+                    Destroy(saved.gameObject);
+                    defender.Image.color=Color.white;
+                    if(absorbed.hp==0)
+                    {
+                        foreach(var pose in defender.Fall){defender.Image.texture=pose??defender.Idle;yield return new WaitForSeconds(.065f);}
+                        defender.Image.gameObject.SetActive(false);defender.Shade.gameObject.SetActive(false);
+                    }
+                    Position(defender,defender.Foot);
+                }
                 Destroy(number.gameObject);Destroy(flash.gameObject);actor.Image.texture=actor.Idle;target.Image.color=Color.white;target.Image.texture=target.Idle;
-                RpgUi.Place(actor.Shade.rectTransform,start.x-.066f,start.y-.016f,start.x+.066f,start.y+.017f);
                 Position(actor,start);Position(target,target.Foot);
                 if(e.text.Contains("Fallen")&&e.to.Id is not (1 or 2))
                 {
@@ -242,6 +306,17 @@ namespace InvisibleWars
             heroCardArt.gameObject.SetActive(false);enemyCardArt.gameObject.SetActive(false);
             foreach(var img in new[]{playerShade,foeShade,supportShade,heroAura,enemyAura})if(img)img.gameObject.SetActive(false);
             return panel;
+        }
+        internal void KnightContacts(RawImage shade)
+        {
+            shade.color=new Color(1,1,1,.62f);
+            foreach(float side in new[]{-1f,1f})
+            {
+                var contact=Illustration(shade.transform,"Boot contact",contactShade);
+                float x=.5f+side*.14f,y=.5f+side*.17f;
+                RpgUi.Place(contact.rectTransform,x-.165f,y-.23f,x+.165f,y+.23f);
+                contact.color=new Color(1,1,1,.87f);
+            }
         }
         internal RawImage TacticalArt(string title,Texture texture)=>Illustration(ranks.transform,title,texture?texture:contactShade);
     }

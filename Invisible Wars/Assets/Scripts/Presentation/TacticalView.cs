@@ -27,6 +27,8 @@ namespace InvisibleWars
         private sealed class Figure
         {
             public RawImage Image,Shade;
+            public TacticalLight Light;
+            public bool Knight;
             public Texture2D Idle;
             public Texture2D[] Attack,Hit,Fall,IdleCycle,StaffGuard;
             public BattleStage.GuardLoop Guard;
@@ -103,7 +105,7 @@ namespace InvisibleWars
                         boss?"EarthSentinel":BoardActors.EnemyArtPrefix(a.Data.Type);
                     f.Attack=PrototypeArt.ReadFrames(prefix+(boss?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
                     f.Idle=boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
-                    if(a==t.Hero&&occupation==HeroOccupation.BibleScholar)
+                    if(a==t.Hero)
                         f.StaffGuard=PrototypeArt.ReadFrames(prefix+"Guard",7);
                     if(a==t.Shield){f.Attack=PrototypeArt.ReadFrames("AidShield",6);f.Idle=f.Attack[0];}
                     if(a==t.Sword)
@@ -118,13 +120,19 @@ namespace InvisibleWars
                         f.Guard=new BattleStage.GuardLoop(prefix,a==t.Hero&&t.Boxer?45:prefix=="BoardWarrior"?66:44);
                     f.Shade=battleStage.TacticalArt("Shadow",null);
                     f.Image=battleStage.TacticalArt(a.Name,f.Idle);
+                    if(a==t.Hero||!ally)
+                    {
+                        f.Light=f.Image.gameObject.AddComponent<TacticalLight>();
+                        f.Light.Bind(f.Image,occupation,!ally,reduceStoryMotion);
+                    }
+                    f.Knight=a==t.Hero&&occupation==HeroOccupation.FutureWarrior;
+                    if(f.Knight)battleStage.KnightContacts(f.Shade);
                     // Source combat frames face left. Mirror the whole friendly sequence, including hit and recovery.
                     if(ally)f.Image.uvRect=new Rect(1,0,-1,1);
                 }
                 f.Foot=FormationPoint(a);
                 if(boss)f.Foot.z*=1.19f;
                 var pos=f.Foot;
-                RpgUi.Place(f.Shade.rectTransform,pos.x-.066f,pos.y-.016f,pos.x+.066f,pos.y+.017f);
                 bool show=a.Alive&&!(t.Finished&&a!=t.Hero&&ally);
                 f.Shade.gameObject.SetActive(show);f.Image.gameObject.SetActive(show);
                 Position(f,pos);
@@ -135,7 +143,15 @@ namespace InvisibleWars
         {
             if(!f.Image.texture)return;
             float h=.338f*foot.z,w=h*f.Image.texture.width/f.Image.texture.height*theater.rect.height/Mathf.Max(1,theater.rect.width);
-            RpgUi.Place(f.Image.rectTransform,foot.x-w/2,foot.y-.068f*foot.z,foot.x+w/2,foot.y+h-.068f*foot.z);
+            // The Knight's mirrored boot centers are (.409,.216) and (.549,.250)
+            // in every equipment set. Keep their midpoint on the formation anchor.
+            float x=foot.x+(f.Knight?.021f*w:0);
+            float bottom=foot.y-(f.Knight?.233f*h:.068f*foot.z);
+            RpgUi.Place(f.Image.rectTransform,x-w/2,bottom,x+w/2,bottom+h);
+            if(f.Knight)
+                RpgUi.Place(f.Shade.rectTransform,foot.x-.25f*w,foot.y-.05f*h,foot.x+.25f*w,foot.y+.05f*h);
+            else
+                RpgUi.Place(f.Shade.rectTransform,foot.x-.066f,foot.y-.016f,foot.x+.066f,foot.y+.017f);
         }
         private void TacticalTick()
         {
