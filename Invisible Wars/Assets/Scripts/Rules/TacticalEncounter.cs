@@ -14,7 +14,7 @@ namespace InvisibleWars
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
             internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
-            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced }
+            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw }
             [Serializable] internal sealed class Balance
             {
                 public int[] budgets = {1,2,3,4,5,6,8}, costs = {1,2,4,6}, caps = {4,2,1,1};
@@ -86,7 +86,7 @@ namespace InvisibleWars
             }
             internal sealed class Unit
             {
-                public int Id,HP,Max,Guard,Soak,Bonus,Fear,Cap,Level,Order,Strike,Ordinary,Damage,Cost,Wait,Stun,Curse,Buff;
+                public int before,Id,HP,Max,Guard,Soak,Bonus,Fear,Cap,Level,Order,Strike,Ordinary,Damage,Cost,Wait,Stun,Curse,Buff;
                 public bool Prepared,Used,Done,Evade;
                 public string Name;
                 public Spec Data;
@@ -107,7 +107,7 @@ namespace InvisibleWars
             }
             internal readonly List<Unit> Foes=new(),Friends=new();
             internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing }
-            internal readonly List<(Unit from, Unit to,string text,Cue cue)> Events=new();
+            internal readonly List<(Unit from, Unit to,string text,Cue cue,int hp,int fear,int faith)> Events=new();
             internal Unit Hero=>Friends[0];
             internal Unit Sword,Shield,Focus,Pin;
             internal bool Hold,Ready,Called,Servants,LostCover,Finished,Won,Defense,First,NeedQuestion,MiracleUsed,Revived;

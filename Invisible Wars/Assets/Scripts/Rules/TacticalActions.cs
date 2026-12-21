@@ -12,7 +12,7 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             internal bool CanCall(bool sword)=>Boxer&&Ready&&!Called&&Faith>=B.aid&&(sword?Sword:Shield)==null;
-            internal bool Enhanced(bool sword)=>Faith>=B.aid+1 && (Level>=10||Level>=5&&Learned==(sword?AdvancedSkill.PressTheAttack:AdvancedSkill.HoldTheLine));
+            internal bool Enhanced(bool sword)=>Faith>=B.aid+1 && Known(sword?AdvancedSkill.PressTheAttack:AdvancedSkill.HoldTheLine);
             internal bool Call(bool sword,bool enhanced=false)
             {
                 if(!CanCall(sword)||enhanced&&!Enhanced(sword))return false;
@@ -29,6 +29,10 @@ namespace InvisibleWars
                 Skill.Team or Skill.Truth=>HeroOccupations.Action(Class,1,Level).Cost,
                 Skill.Triple or Skill.Darkness or Skill.Rebuke=>HeroOccupations.Action(Class,2,Level).Cost,
                 Skill.Reinforced=>Focus.Card.PowerDefense.Cost,
+                Skill.Discern or Skill.Survey or Skill.Prayer=>HeroOccupations.Action(Class,1,Level).Cost,
+                Skill.Expose=>HeroOccupations.Action(Class,2,Level).Cost,Skill.ExposeII=>5,
+                Skill.DiscernII=>HeroOccupations.MasterAbilityCost,
+                Skill.Power=>Book.PowerStrike.Cost,Skill.Disrupt=>Book.Disruption.Cost,
                 Skill.Fire=>8, Skill.Trap=>B.trap, Skill.Flurry=>B.flurry, Skill.Cleave=>B.cleave,
                 Skill.Light or Skill.Bearer=>1, Skill.Miracle=>12,Skill.Fieldcraft=>HeroOccupations.FieldcraftCost,
                 _=>0};
@@ -37,15 +41,42 @@ namespace InvisibleWars
                 Skill.Team=>"Team Up",Skill.Triple=>"Triple Team Up",Skill.Truth=>"Sword of Truth",Skill.Light=>"Light Shield",
                 Skill.Fire=>"Call Fire Down",Skill.Rebuke=>"Scriptural Rebuke",Skill.Darkness=>"Rebuke Darkness",
                 Skill.Bearer=>"Shield Bearer",Skill.Parry when Class==H.Archaeologist=>"Disarm",
+                Skill.Discern or Skill.Survey or Skill.Prayer=>HeroOccupations.Action(Class,1,Level).Name,
+                Skill.DiscernII=>"Discernment II",Skill.Expose=>"Expose Weakness",Skill.ExposeII=>"Expose Weakness II",
+                Skill.Power=>Book.PowerStrike.Name,Skill.Disrupt=>Book.Disruption.Name,
+                Skill.Drive=>"Driving Strike",Skill.Offer=>"Offering",Skill.Throw=>"Improvised Weapon",
                 Skill.Miracle=>"Working of Miracles",_=>s.ToString()};
             internal IEnumerable<Skill> Options()
             {
+                if(Book!=null)
+                {
+                    if(Class==H.BibleScholar)
+                    {
+                        yield return Skill.Discern;
+                        if(Level>=3&&!Book.encounterAbilityUsed)yield return Skill.DiscernII;
+                        if(!Defense)yield return Skill.Rebuke;
+                    }
+                    if(!Defense)
+                    {
+                        if(Class==H.Minister)yield return Skill.Prayer;
+                        if(Class==H.Archaeologist)
+                        {
+                            yield return Skill.Survey;yield return Skill.Expose;
+                            if(HasExpose&&Book.Readied)yield return Skill.ExposeII;
+                        }
+                        if(HasPower&&ReadyPower)yield return Skill.Power;
+                        if(HasDisrupt&&Focus.Fear>0)yield return Skill.Disrupt;
+                        if(Book.CanArmAdvanced(AdvancedSkill.DrivingStrike))yield return Skill.Drive;
+                        if(Book.CanArmAdvanced(AdvancedSkill.Offering))yield return Skill.Offer;
+                        if(Book.CanArmAdvanced(AdvancedSkill.ImprovisedWeapon))yield return Skill.Throw;
+                    }
+                }
                 if(!Defense)
                 {
                     yield return Skill.Attack;
                     if(Class==H.FutureWarrior){yield return Skill.Truth;yield return Skill.Cleave;}
                     if(Class==H.BibleScholar&&Level>=4)yield return Skill.Fire;
-                    if(Class==H.Minister&&Level>=2&&Living.Any(a=>a.Dark))yield return Skill.Darkness;
+                    if(Class==H.Minister&&(Book!=null||Level>=2&&Living.Any(a=>a.Dark)))yield return Skill.Darkness;
                     if(Class==H.Archaeologist&&Living.Any(x=>x.Data.Rank<3))yield return Skill.Trap;
                     if(Boxer)
                     {
@@ -68,8 +99,8 @@ namespace InvisibleWars
                 if(direct&&Boxer&&Shield==null)yield return Skill.Bearer;
                 if(Class==H.Minister)yield return Skill.Light;
                 if(Class==H.Archaeologist&&!field)yield return Skill.Fieldcraft;
-                if(Class==H.BibleScholar&&Level>=2&&Focus.Pending&&Focus.Cost>0&&(Focus.Power==FearSpecial.None||FearSpecials.CanInterrupt(Focus.Power)))yield return Skill.Rebuke;
-                if(Gift==SpiritGift.WorkingOfMiracles&&!MiracleUsed&&direct)yield return Skill.Miracle;
+                if(Class==H.BibleScholar&&Focus.Pending&&Focus.Cost>0&&(Focus.Power==FearSpecial.None||FearSpecials.CanInterrupt(Focus.Power)))yield return Skill.Rebuke;
+                if(Book==null&&Gift==SpiritGift.WorkingOfMiracles&&!MiracleUsed&&direct)yield return Skill.Miracle;
             }
             internal Unit Second,Objective;
             internal IEnumerable<Unit> Targets(Aim mode,Unit target,Unit other=null)
@@ -86,11 +117,11 @@ namespace InvisibleWars
             }
             internal IEnumerable<Unit> Affected(Skill s)=>s switch {
                 Skill.Cleave=>Targets(Aim.Adjacent,Focus),
-                Skill.Fire=>Targets(Aim.All,Focus),Skill.Darkness=>Living.Where(x=>x.Dark),
+                Skill.Fire=>Targets(Aim.All,Focus),Skill.Darkness=>Living.Any(x=>x.Dark)?Living.Where(x=>x.Dark):Targets(Aim.Single,Focus),
                 Skill.Trap=>Living.Where(x=>x.Data.Rank<3),
                 Skill.Flurry=>Targets(Aim.Selected,Focus,Second),
                 _=>Targets(Aim.Single,Focus)};
-            internal int Strike(int v,Skill s)=>v+TrainingAt(Level)+(s is Skill.Team or Skill.Triple?B.comboStrike:0);
+            internal int Strike(int v,Skill s)=>v+TrainingAt(Level)+(s==Skill.Power?3:0)+(s is Skill.Team or Skill.Triple?B.comboStrike:0);
             internal int SwordDamage=>Math.Max(1,(BaseDamage*B.swordDamage+99)/100);
             int Damage(Unit x,int strike,int weapon,int bonus=0,int lowered=0)
             {
@@ -99,7 +130,7 @@ namespace InvisibleWars
             }
             internal int Preview(Unit x,Skill s,int v)=>Damage(x,Strike(v,s),BaseDamage,
                 s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):s==Skill.Darkness?2:0);
-            void Log(Unit a,Unit b,string text,Cue cue=Cue.None)=>Events.Add((a,b,text,cue));
+            void Log(Unit a,Unit b,string text,Cue cue=Cue.None)=>Events.Add((a,b,text,cue,b.HP,a.Fear,Faith));
             void Cancel(Unit x)
             {
                 if(x.Pending&&x.Plan!=Move.Hold)Interrupted++;
@@ -125,6 +156,12 @@ namespace InvisibleWars
             }
             void Offense(Skill s,int v,bool correct)
             {
+                if(!correct&&s==Skill.Drive)Hit(Focus,Hero,1,"Driving risk");
+                if(correct&&s==Skill.Prayer)
+                {
+                    Hero.HP=Math.Min(Hero.Max,Hero.HP+HeroOccupations.HealingPrayerRecovery(Level));
+                    Log(Hero,Hero,"Healing Prayer",Cue.Rescue);
+                }
                 bool team=s is Skill.Team or Skill.Triple;
                 if(team)Combos++;
                 if(s==Skill.Triple)LostCover=true;
@@ -143,11 +180,17 @@ namespace InvisibleWars
                     Hit(Sword,Focus,angel,"Descending blade");bonusSword=0;
                 }
                 int fire=s==Skill.Fire?(rng.Next(100)<Focus.Card.HeroChance("CallFireDown",25)?3:2):1;
+                int reward=Math.Max(0,v-1-(Hero.Curse>0?1:0));
+                int ability=AbilityBonus(s,v,ref reward);
                 var affected=Affected(s).ToArray();
                 foreach(var x in affected)
                 {
                     int extra=s==Skill.Darkness?2:s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):0;
                     int n=Damage(x,strike,weapon,extra,lower);
+                    if(s is Skill.Expose or Skill.ExposeII)n=Math.Max(0,weapon*(strike>=2*x.Guard?2:1)+(s==Skill.Expose?2:4)-x.Soak);
+                    if(s==Skill.Power&&strike>=x.Guard)n=Math.Max(0,weapon*(strike>=2*x.Guard?2:1)+ability-(Class is H.Archaeologist or H.ProdigalSon?0:x.Soak));
+                    else if(n>0&&x==Focus)n+=ability;
+                    if(s==Skill.Throw)n=3;
                     if(s==Skill.Fire&&n>0)
                     {
                         n*=fire;
@@ -157,9 +200,18 @@ namespace InvisibleWars
                     if(s==Skill.Flurry&&affected.Length==1)n+=Damage(x,strike,1);
                     if(s==Skill.Team&&angel>0&&n>0)n+=Scale(n+angel,B.teamBonus);
                     if(x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded",Cue.Swing);continue;}
+                    if(n>0&&Book!=null)
+                    {
+                        if(Book.ScholarScan&&Scanned==x&&Book.ScanActive)n=(3*n+1)/2;
+                        if(Book.TableDoubleStrikePrimed&&rng.Next(100)<Book.HeroChance("DoubleStrike",HeroOccupations.DoubleStrikeChance))n*=2;
+                        if(Book.interpretation==3)Book.interpretation=0;
+                    }
                     bool landed=Hit(Hero,x,n,team?"Finisher":Label(s),cue:s is Skill.Fire or Skill.Truth?Cue.Cast:Cue.Attack)>0;
                     if(landed&&x.Alive)
                     {
+                        if(s==Skill.Disrupt)x.Fear=Math.Max(0,x.Fear-2);
+                        if(x==Focus&&(s==Skill.Throw||KnowsDouble&&Level>=6&&Book?.Readied==true))
+                        {FollowTarget=x;ThrowFollow=s==Skill.Throw;FollowDamage=ThrowFollow?Damage(x,strike,weapon):n;}
                         if(s==Skill.Trap||s==Skill.Fire&&x.Data.Rank<3)
                         {
                             if(!x.Done)Cancel(x);else x.Stun=1;
@@ -173,7 +225,7 @@ namespace InvisibleWars
                     var t=Pin??Focus;
                     if(t.Alive){Hit(Sword,t,Damage(t,v+Sword.Bonus,SwordDamage,bonusSword),"Sword");bonusSword=0;}
                 }
-                int gain=Math.Min(MaxFaith-Faith,Math.Max(0,v-1-(Hero.Curse>0?1:0)));
+                int gain=Math.Min(MaxFaith-Faith,reward);
                 Faith+=gain;Recovered+=gain;
             }
             bool field,resurrectionAttempted;
@@ -204,7 +256,7 @@ namespace InvisibleWars
                     {
                         int saved=Math.Min(n,pool);pool-=saved;n-=saved;
                     }
-                    if(field&&rng.Next(100)<c.HeroChance("Fieldcraft",HeroOccupations.FieldcraftChance))n=Math.Max(0,n-2);
+                    if(HasField&&rng.Next(100)<c.HeroChance("Fieldcraft",HeroOccupations.FieldcraftChance))n=Math.Max(0,n-(Book?.FieldcraftImproved==true?3:2));
                     if(chosen&&s==Skill.Miracle&&correct&&n>0){Hit(Hero,x,n,"Miracle");n=0;}
                 }
                 var cue=Cue.Attack;
@@ -222,8 +274,25 @@ namespace InvisibleWars
                 }
                 if(t==Hero)
                 {
+                    if(Book!=null)
+                    {
+                        if(Class==H.FutureWarrior&&correct&&!dodge&&!counter&&n<x.Damage&&Known(AdvancedSkill.Riposte))
+                            Book.NoteShieldBlock(x.Damage-n,rng.Next(100));
+                        int temp=Math.Min(n,Book.TemporaryHealth);
+                        Book.TemporaryHealth-=temp;n-=temp;
+                    }
                     int saved=Armor.Protection(n,ChestResistance.None);Armor.wear+=saved;n-=saved;
-                    if(n>=Hero.HP&&Boxer&&Level==15&&B.faithfulServants&&!Servants&&Sword?.Alive==true&&Shield?.Alive==true)
+                    if(n>0&&Book?.miracleActive==true)
+                    {
+                        Book.miracleActive=false;MiracleUsed=true;
+                        Hit(Hero,x,n,"Miracle");n=0;
+                    }
+                    if(n>=Hero.HP&&ArmedIntervention)
+                    {
+                        Book.InterventionActive=false;Book.interventionUsed=Revived=true;n=Hero.HP-1;
+                        Log(Hero,Hero,"Divine Intervention",Cue.Rescue);
+                    }
+                    else if(n>=Hero.HP&&Boxer&&Level==15&&B.faithfulServants&&!Servants&&Sword?.Alive==true&&Shield?.Alive==true)
                     {
                         Servants=true;n=Hero.HP-1;Log(Shield,Hero,"Faithful Servants · Psalm 91:11");
                         Hit(Sword,x,SwordDamage,"Retaliate");Sword.HP=Shield.HP=0;
@@ -290,6 +359,17 @@ namespace InvisibleWars
             {
                 if(Finished||!Options().Contains(s)||Cost(s)>Faith||v<1||v>4)throw new InvalidOperationException("Invalid tactical action "+s);
                 Events.Clear();aidHit=false;
+                foreach(var x in Foes)x.before=x.HP;
+                if(Book!=null&&NeedQuestion)
+                {
+                    if(s==Skill.Power&&Class==H.Minister)Book.prayerUsed=true;
+                    if(s==Skill.DiscernII)Book.encounterAbilityUsed=true;
+                    if(s is Skill.Drive or Skill.Offer or Skill.Throw)
+                    {
+                        Book.committedAdvanced=s==Skill.Drive?AdvancedSkill.DrivingStrike:s==Skill.Offer?AdvancedSkill.Offering:AdvancedSkill.ImprovisedWeapon;
+                        Book.advancedUsed.Add(Book.committedAdvanced);
+                    }
+                }
                 if(NeedQuestion)Delay=0;
                 if(NeedQuestion)
                 {
@@ -309,6 +389,7 @@ namespace InvisibleWars
                         World-=gain;x.Fear+=gain;x.Wait=2;Log(x,x,"Gather Dread +"+gain);
                     }
                 }
+                FinishBook(s,v,correct);
                 if(Boxer&&correct&&Level>=6&&NeedQuestion)foreach(var x in Foes)x.Card.steadfast=Math.Min(15,x.Card.steadfast+2*(v-1));
                 bool eligible=Defense?roundDamage>0&&(s==Skill.Block&&correct||s==Skill.Dodge&&!correct):correct&&aidHit&&s is not (Skill.Team or Skill.Triple);
                 if(Boxer&&NeedQuestion&&eligible&&Faith>=B.aid&&!Ready&&(Sword==null||Shield==null))

@@ -14,7 +14,6 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
         private RectTransform partyDock,intentDock;
-        private int commandPage;
         private static readonly Color Coffee=new Color32(32,20,12,252);
         private static readonly Color Parchment=new Color32(255,236,206,255);
         private static string Clean(string s)=>System.Text.RegularExpressions.Regex.Replace(s,"(?<=[a-z])(?=[A-Z])"," ");
@@ -43,111 +42,90 @@ namespace InvisibleWars
             if(part==LayoutPart.Plates)
             {
                 frame.anchorMin=frame.anchorMax=frame.pivot=new Vector2(.5f,.5f);
-                frame.sizeDelta=new Vector2(156,44);frame.localScale=Vector3.one*scale;
+                frame.sizeDelta=new Vector2(156,PlateHeight);frame.localScale=Vector3.one*scale;
                 frame.anchoredPosition=new Vector2(0,(pos.y-.5f)*144+274);
                 return;
             }
-            float width=part==LayoutPart.PartyDock?.268f:part==LayoutPart.IntentDock?.318f:.386f;
             frame.anchorMin=frame.anchorMax=frame.pivot=Vector2.zero;
-            frame.sizeDelta=new Vector2(1920*width,256);
-            float sx=size.x/1920,sy=size.y/1080;
-            frame.localScale=new Vector3(sx*scale,sy*scale,1);
+            frame.sizeDelta=new Vector2(1900,174);
+            frame.localScale=new Vector3(size.x/1920*Mathf.Min(1,scale),size.y/1080*scale,1);
             frame.anchoredPosition=Vector2.Scale(size-Vector2.Scale(frame.rect.size,frame.localScale),new Vector2(Mathf.Clamp01(pos.x),Mathf.Clamp01(pos.y)));
         }
-        private void Heading(RectTransform p,string name)
+        private void TacticalSample(RectTransform frame,LayoutPart part)
         {
-            var label=ShopText(p,name,.19f,.792f,.81f,.983f,29,Parchment);
-            label.fontStyle=FontStyles.Bold;
-            GearPanel(p,"Fillet",.046f,.884f,.19f,.89f,Brass);
-            GearPanel(p,"Fillet",.81f,.884f,.954f,.89f,Brass);
-        }
-        private void TacticalSample(RectTransform frame, LayoutPart part)
-        {
-            frame.GetComponent<Image>().color=Coffee;
-            if(part==LayoutPart.Plates)
-            {
-                frame.GetComponent<Image>().color=Color.clear;
-                PlateArt(frame,"Warrior",false,.8f,13);
-                return;
+            frame.GetComponent<Image>().color=part==LayoutPart.Plates?Color.clear:Coffee;
+            if(part==LayoutPart.Plates){PlateArt(frame,"Warrior",null,13);return;}
+            ShopText(frame,"Bible Scholar\nHP 10/10     Faith 8/12\nArmor 8/8",.01f,.05f,.22f,.95f,26,Parchment);
+            ShopText(frame,"Bowman 1    7/7 HP\nGuard 1     Soak 0\nShot 2",.23f,.05f,.44f,.95f,26,Parchment);
+            for(int i=0;i<8;i++){
+                float x=.46f+.134f*(i%4),y=i<4?.53f:.07f;
+                var r=GearPanel(frame,"Sample",x,y,x+.127f,y+.39f,Leather);
+                RpgUi.Frame(r,Brass);
+                ShopText(r,new[]{"Attack","Skills","Gifts","Items","Easy","Medium","Hard","Very Hard"}[i],0,0,1,1,24,Parchment);
             }
-            Heading(frame,part==LayoutPart.PartyDock?"Party":part==LayoutPart.IntentDock?"Shared Defense":"Commands");
-            string[] rows=part==LayoutPart.PartyDock?new[]{"Prodigal Son      28 / 28 HP","Shield      7 / 24 HP","Faith 8 / 8      Armor 7"}:
-                part==LayoutPart.IntentDock?new[]{"Warrior   ›   Hero      Strike 5","Bowman   ›   Shield      Shot 2","Guardian       Protect"}:
-                    new[]{"Block          Dodge          Parry","Counter       Shield Bearer","Easy      Medium      Hard      Very Hard"};
-            for(int i=0;i<3;i++)ShopText(frame,rows[i],.04f,.55f-.23f*i,.96f,.76f-.23f*i,24,Parchment);
         }
-        private RectTransform Section(LayoutPart part)
+        private void DockBar(RectTransform p,float x,float y,float end,int value,int max,bool faith=false)
         {
-            var p=GearPanel(layoutScreen,PartNames[(int)part],0,0,1,1,Coffee);
-            RpgUi.Frame(p,RpgUi.Gold);PlaceTacticalPanel(p,part);return p;
+            var r=GearPanel(p,"Track",x,y,end,y+.09f,Color.black);
+            GearPanel(r,"Value",0,.08f,Mathf.Clamp01((float)value/Math.Max(1,max)),.92f,faith?new Color32(45,216,204,255):new Color32(220,61,65,255));
+        }
+        private S Basic=>tactics.Defense?S.Block:S.Attack;
+        private Treasure? projectile;
+        private void ChooseSkill(S skill,Treasure? item=null)
+        {
+            tactic=skill;projectile=item;tactics.Second=null;DisplayTactics();
         }
         private void Commands()
         {
-            var t=tactics;
-            partyDock=Section(LayoutPart.PartyDock);intentDock=Section(LayoutPart.IntentDock);
-            Heading(partyDock,"Party");Heading(intentDock,t.Defense?"Shared Defense":"Your Attack");
-            var allies=t.Friends.Where(a=>a.Alive).OrderBy(a=>a.Id).ToArray();
-            float h=Mathf.Min(.232f,.615f/allies.Length);
-            for(int i=0;i<allies.Length;i++)
+            var t=tactics;var hero=t.Hero;var enemy=t.Focus;
+            partyDock=GearPanel(control,"Party",.016f,.04f,.222f,.96f,Color.clear);
+            intentDock=GearPanel(control,"Target",.24f,.04f,.445f,.96f,Color.clear);
+            foreach(float x in new[]{.23f,.453f})GearPanel(control,"Rule",x,.09f,x+.001f,.91f,Brass);
+            void Line(RectTransform r,string text,float y,int size=23)=>ShopText(r,text,0,y,1,y+.238f,size,Parchment,TextAlignmentOptions.Left);
+            Line(partyDock,Title(hero)+"     Armor "+t.Armor.HP+"/"+t.Armor.MaxHP,.75f,25);
+            Line(partyDock,$"HP      {hero.HP}/{hero.Max}",.5f);DockBar(partyDock,.44f,.575f,.99f,hero.HP,hero.Max);
+            Line(partyDock,$"Faith   {t.Faith}/{t.MaxFaith}",.25f);DockBar(partyDock,.44f,.325f,.99f,t.Faith,t.MaxFaith,true);
+            Line(partyDock,string.Join("    ",t.Friends.Skip(1).Where(x=>x.Alive).Select(x=>$"{Title(x)} {x.HP}/{x.Max}")),0,21);
+            if(!t.Defense)
             {
-                var a=allies[i];float y=.79f-(i+1)*h;
-                var row=TacButton(partyDock,"",.036f,y,.964f,y+h-.012f,()=>SelectUnit(a));
-                var r=(RectTransform)row.transform;
-                string order=a==t.Sword?(t.Hold?"Hold":t.Pin==null?"Follow":Title(t.Pin)):a==t.Shield?(t.LostCover?"Bash":t.Protect==0?"Hero":t.Protect==1?"Sword":"Self"):"";
-                ShopText(r,Title(a)+(order==""?"":"  ›  "+order),.05f,0,.655f,1,22,Parchment,TextAlignmentOptions.Left);
-                ShopText(r,$"{a.HP}/{a.Max} HP",.66f,0,.95f,1,22,Parchment,TextAlignmentOptions.Right);
+                Line(intentDock,$"{Title(enemy)}      {enemy.HP}/{enemy.Max} HP",.75f,26);
+                DockBar(intentDock,0,.57f,.99f,enemy.HP,enemy.Max);
+                Line(intentDock,$"Guard {enemy.Guard}      Soak {enemy.Soak}      Lv {enemy.Level}",.25f);
+                Line(intentDock,PlanName(enemy)+enemy.State,0);
             }
-            ShopText(partyDock,$"Faith   {t.Faith}/{t.MaxFaith}         Armor   {t.Armor.HP}/{t.Armor.MaxHP}",.02f,.01f,.98f,.179f,23,Parchment);
-            var foes=t.Living.OrderByDescending(a=>a.Order).ToArray();
-            float rowH=Mathf.Min(.25f,(t.Defense?.74f:.594f)/foes.Length);
-            for(int i=0;i<foes.Length;i++)
+            else
             {
-                var a=foes[i];float y=.79f-rowH*(i+1);
-                var row=TacButton(intentDock,"",.035f,y,.965f,y+rowH-.012f,()=>SelectUnit(a));
-                var r=(RectTransform)row.transform;
-                if(a==t.Focus){row.image.color=new Color32(152,91,31,255);RpgUi.Frame(r,new Color32(255,192,71,255));}
-                else if(!t.Defense&&t.Affected(tactic).Contains(a))row.image.color=Patina;
-                string target=a.Target==null||a.Target==a?"":"   ›   "+(a.Target==t.Hero?"Hero":Title(a.Target));
-                ShopText(r,Title(a)+(t.Defense?target:$"    {a.HP}/{a.Max} HP"),.04f,0,.63f,1,22,Parchment,TextAlignmentOptions.Left);
-                ShopText(r,t.Defense?PlanName(a):$"Guard {a.Guard}    Soak {a.Soak}",.636f,0,.96f,1,21,Parchment,TextAlignmentOptions.Right);
+                int i=0;
+                foreach(var a in t.Living.OrderByDescending(x=>x.Order)){
+                    float y=.754f-.249f*i++;
+                    string target=a.Target==null||a.Target==a?"":" > "+(a.Target==hero?"Hero":Title(a.Target));
+                    TacButton(intentDock,Title(a)+target+"    "+PlanName(a),0,y,1,y+.235f,()=>SelectUnit(a),a==enemy);
+                }
             }
-            if(!t.Defense)ShopText(intentDock,$"{Title(t.Focus)}   ·   Lv {t.Focus.Level}   ·   {PlanName(t.Focus)}"+t.Focus.State,.03f,.025f,.97f,.182f,20,RpgUi.Gold);
-            var actions=new List<(string name,Action click,bool selected,bool available)>();
-            foreach(var s in t.Options())
+            categories.Clear();
+            var names=new List<string>{t.Label(Basic),t.Defense?"Reactions":"Skills","Gifts","Items"};
+            if(t.Sword?.Alive==true||t.Shield?.Alive==true)names.Add("Orders");
+            float dx=.526f/names.Count;
+            for(int i=0;i<names.Count;i++)
             {
-                actions.Add((t.Label(s)+(t.Cost(s)>0?"  ·  "+t.Cost(s):""),()=>{tactic=s;DisplayTactics();},s==tactic,t.Faith>=t.Cost(s)&&t.Affected(s).Any()));
+                string key=names[i];float x=.464f+i*dx;
+                bool basic=i==0,selected=tactic!=Basic;
+                string caption=basic&&selected?"Cancel":i==1&&selected?t.Label(tactic)+" · "+t.Cost(tactic):key;
+                var btn=TacButton(control,caption,x,.53f,x+dx-.006f,.92f,()=>{if(basic)ChooseSkill(Basic);else ToggleList(key);},basic?!selected:i==1&&selected);
+                btn.name=key;
+                categories[key]=btn;
             }
-            foreach(bool sword in new[]{true,false})if(t.CanCall(sword))
-            {
-                actions.Add(((sword?"Call Sword":"Call Shield")+" · "+t.B.aid,()=>Summon(sword,false),false,true));
-                if(t.Enhanced(sword))actions.Add(((sword?"Press":"Hold")+" · "+(t.B.aid+1),()=>Summon(sword,true),false,true));
-            }
-            bool pages=actions.Count>6;
-            if(!pages)commandPage=0;
-            var displayed=actions.Skip(commandPage*5).Take(pages?5:6).ToList();
-            if(pages)displayed.Add((commandPage==0?"More ›":"‹ Back",()=>{commandPage=1-commandPage;DisplayTactics();},false,true));
-            int cols=displayed.Count<=3?displayed.Count:(displayed.Count+1)/2;
-            for(int i=0;i<displayed.Count;i++)
-            {
-                var entry=displayed[i];float dx=.95f/cols,x=.027f+i%cols*dx;
-                float y=displayed.Count<=3?.443f:.698f-i/cols*.26f;
-                var btn=TacButton(control,entry.name,x,y,x+dx-.008f,displayed.Count<=3?.923f:y+.238f,entry.click,entry.selected);
-                btn.interactable=entry.available&&t.NeedQuestion;
-                if(entry.selected)RpgUi.Frame((RectTransform)btn.transform,RpgUi.Gold);
-                var label=btn.GetComponentInChildren<TMP_Text>();label.fontStyle=FontStyles.Bold;label.fontSizeMax=26;
-            }
-            if(!t.NeedQuestion){TacButton(control,"Resolve support",.18f,.075f,.82f,.392f,()=>AnswerTactics(true));return;}
+            if(!t.NeedQuestion){TacButton(control,"Resolve support",.464f,.075f,.984f,.445f,()=>AnswerTactics(true));return;}
             for(int i=0;i<4;i++)
             {
-                int v=i+1;
+                int v=i+1;float x=.464f+i*.1315f;
+                var tier=QuestionTier(v);
                 string label=new[]{"Easy","Medium","Hard","Very Hard"}[i];
-                if(!t.Defense)
-                {
-                    int strike=t.Strike(v,tactic);
-                    label+="\n"+(strike<t.Focus.Guard?"Miss":strike>=2*t.Focus.Guard?"Critical":"Hit")+" · "+strike;
-                }
-                TacButton(control,label,.027f+i*.238f,.065f,.255f+i*.238f,.398f,()=>AskTactics(v)).interactable=!constructFighting?CombatCountAt((QuestionDifficulty)i)>0:tacticalDeck==null||tacticalDeck.CountAt((QuestionDifficulty)i)>0;
+                if(!t.Defense)label+="\n"+t.Forecast(tactic,(int)tier+1);
+                var btn=TacButton(control,label,x,.075f,x+.1255f,.455f,()=>AskTactics(v));
+                btn.interactable=(tactic!=S.Drive||v>=3)&&t.Faith>=t.Cost(tactic)&&(!constructFighting?CombatCountAt(tier)>0:tacticalDeck==null||tacticalDeck.CountAt(tier)>0);
             }
         }
+        private QuestionDifficulty QuestionTier(int v)=>(QuestionDifficulty)Math.Max(0,v-1-(tactic==S.Survey||tactics.Survey?1:0));
     }
 }

@@ -61,12 +61,13 @@ namespace InvisibleWars
         private void AskFormation(QuestionDifficulty tier)
         {
             if(trivia!=null||playingMoves||reviewing)return;
-            battle.SyncFormation(tactics);
+            tactics.SetQuestion(tactic);
             var q=DrawCombatQuestion(tier);
             if(!q){DisplayTactics();return;}
-            ClearTacticalUI();
+            if(tactic==T.Skill.Throw)treasures.TryConsume(projectile.Value);
+            OnlyPlates();
             nextQuestionSeconds=Math.Max(1,(q.Format==QuestionFormat.CompleteVerse?30d:TriviaAttempt.TimeLimitSeconds)
-                -tactics.Delay-battle.TimerPenalty-BoardQuestionPenalty()+battle.BonusTreasureSeconds);
+                -tactics.Delay-battle.TimerPenalty-BoardQuestionPenalty()+battle.BonusTreasureSeconds+battle.ConsumeGiftTime());
             OpenQuestion(q);
             questionHeading.text=(tactics.Defense?"Shared defense":"Attack")+"   ·   "+tactics.Label(tactic)+"   ·   "+DifficultyName(tier);
         }

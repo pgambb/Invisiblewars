@@ -1,0 +1,172 @@
+using System;
+using System.Linq;
+using H=InvisibleWars.HeroOccupation;
+using A=InvisibleWars.AdvancedSkill;
+namespace InvisibleWars
+{
+    public sealed partial class TriviaBattle
+    {
+        internal sealed partial class Tactical
+        {
+            internal TriviaBattle Book;
+            internal BoardRun Board;
+            internal Unit Scanned,Suppressed,FollowTarget;
+            internal int FollowDamage;
+            internal bool ThrowFollow;
+            internal int Reserved=>Book==null?0:Math.Max(0,HeroOccupations.MaxFaith(Class,Level)+Book.faithBlessing-MaxFaith);
+            internal bool Locked(Skill s)=>Book!=null&&Cost(s)>0&&Book.IsFaithAbilityLocked(Label(s));
+            internal string Forecast(Skill s,int v)
+            {
+                if(s==Skill.Throw)return "3 damage";
+                int strike=Strike(v,s);
+                string grade=strike>=2*Focus.Guard?"Crit":strike>=Focus.Guard||s is Skill.Expose or Skill.ExposeII?"Hit":"Miss";
+                string effect=s switch{
+                    Skill.Power=>"+"+(v-1+(Class switch{H.Minister=>7,H.FutureWarrior=>4,H.Archaeologist=>3,_=>5}))+" dmg",Skill.Fire=>"All ×2–3",Skill.Trap=>"Trap",Skill.Prayer=>"Heal "+HeroOccupations.HealingPrayerRecovery(Level),
+                    Skill.Disrupt=>"−2 Fear",Skill.Discern or Skill.DiscernII=>"Hints",Skill.Survey=>"Tier "+v,
+                    Skill.Cleave=>"Adjacent",Skill.Flurry=>"Flurry",Skill.Team or Skill.Triple=>"Combo",
+                    Skill.Truth=>"+"+HeroOccupations.ActionDamageBonus(Class,1,Level)+" dmg",
+                    Skill.Expose=>"+2 dmg",Skill.ExposeII=>"+4 dmg",Skill.Darkness=>"+2 dmg",
+                    Skill.Drive when v<3=>"Hard required",_=>"Strike "+strike};
+                return grade+" · "+effect;
+            }
+            internal bool Known(A skill)=>AdvancedSkills.LearnedAt(Class,Learned,skill,Level)>0;
+            internal bool HasPower=>Level>=Book.PowerLevel;
+            internal bool HasDisrupt=>Boxer&&Level>=(Book.OffensivePath?5:10);
+            internal bool HasExpose=>Class==H.Archaeologist&&Level>=6;
+            internal bool KnowsDouble=>Class==H.FutureWarrior&&Level>=2;
+            internal bool ArmedIntervention=>Book?.InterventionActive==true;
+            internal bool Survey=>Book?.interpretation==4;
+            internal bool CanSuppress=>Book.blockedMove==FearSpecial.None&&!Book.FaithSkillsDisabled;
+            internal bool ReadyScan=>Book.scanReady&&!Book.ScanUsed;
+            internal bool ReadyPower=>!Book.prayerUsed;
+            internal bool HasField=>field||Book?.FieldcraftActive==true;
+            internal void Connect(TriviaBattle book,BoardRun board)
+            {
+                Board=board;
+                Book=book??new TriviaBattle(false,Focus.Max,Hero.HP,Faith,Class,Focus.Level){Tabletop=true,Playtest=true};
+                if(book==null)
+                {
+                    Book.ConfigureHero(Level,0,false,0);
+                    Book.RandomIndex=new Random(137+Level).Next;
+                    Book.Inventory=Pack;
+                    Book.ConsumeImprovisedItem=i=>Pack.TryConsume(i);
+                }
+                Book.ChosenGift=Gift;Book.FirstAdvancedSkill=Learned;
+                PrepareBook();
+            }
+            internal void PrepareBook()
+            {
+                if(Book==null||Finished)return;
+                Book.SyncFormation(this);
+                var scanTarget=Scanned??Focus;
+                Book.FormationScanCost=scanTarget.Card.IsBoss?11:scanTarget.Level+6;
+                Book.PrepareReadiness();
+                foreach(var x in Living)
+                {
+                    x.Card.FirstAdvancedSkill=Learned;
+                    if(x.Pending&&x.Power!=FearSpecial.None&&((x==Suppressed&&x.Power==Book.blockedMove)||
+                       Book.faithGiftActive&&!x.Card.IsBoss&&!Book.IsGuard(x.Power)))Interrupt(x);
+                }
+            }
+            internal void ReadBook()
+            {
+                Faith=Book.Faith;MaxFaith=Book.MaxFaith;Hero.HP=Book.WarriorHealth;
+                if(!Book.ScanActive)Scanned=null;
+            }
+            internal void SetQuestion(Skill s)
+            {
+                Book.SyncFormation(this);
+                Book.Turn=BattleTurn.AttackQuestion;
+                Book.action=s is Skill.Discern or Skill.Survey?1:s==Skill.DiscernII?4:0;
+                Book.defenseDiscernment=s==Skill.Discern&&Defense;
+                Book.defenseDiscernment &= Class==H.BibleScholar;
+            }
+            internal void ArmSpecial(Unit target)
+            {
+                Book.armed=target.Pending&&target.Power!=FearSpecial.None;
+                Book.special=target.Power;Book.sharedCounter=FearSpecial.None;
+            }
+            void Interrupt(Unit x)
+            {
+                if(x.Direct){x.Damage=Math.Min(x.Damage,x.Ordinary);x.Power=x.Card.TableMove=FearSpecial.None;x.Cost=0;x.Prepared=false;}
+                else Cancel(x);
+            }
+            internal string ActivateGift(FearSpecial choice)
+            {
+                ArmSpecial(Focus);
+                if(Gift==SpiritGift.DiscerningSpirits)
+                {
+                    if(!Focus.Card.assignedFear.Contains(choice)||Book.blockedMove!=FearSpecial.None||Faith<12)return null;
+                    Book.SpendTreasureFaith(SpiritGifts.Cost(Gift));
+                    Book.blockedMove=choice;Suppressed=Focus;
+                    if(Focus.Power==choice)Interrupt(Focus);
+                    ReadBook();
+                    return FearSpecials.Name(choice)+" blocked on "+Focus.Name;
+                }
+                string msg=Book.UseGift(rng.Next(1,5));
+                if(msg==null)return null;
+                if(Gift==SpiritGift.DiversKindsOfTongues)Interrupt(Focus);
+                ReadBook();PrepareBook();return msg;
+            }
+            internal bool Armed(A a)=>Book.committedAdvanced==a;
+            internal void ResolveFollow(bool accept)
+            {
+                var target=FollowTarget;FollowTarget=null;
+                if(!accept||target?.Alive!=true)return;
+                Events.Clear();
+                if(!ThrowFollow)Pay(HeroOccupations.DoubleStrikeCost);
+                Hit(Hero,target,FollowDamage,ThrowFollow?"Whip":"Double Strike");
+                Finished=Won=!Living.Any();
+                if(Won){Score=CampaignLoot.VictoryPoints(B.budgets[Tier]);Silver=B.budgets[Tier];Loot=1;}
+            }
+            int AbilityBonus(Skill s,int v,ref int gain)
+            {
+                if(Book==null)return 0;
+                var tier=(QuestionDifficulty)(v-1);
+                ArmSpecial(Focus);
+                int extra=Book.AdvancedAttackBonus(tier,rng.Next(100),Board,ref gain);
+                if(Book.capturedMove!=FearSpecial.None)
+                {
+                    extra+=Book.CaptureBaseDamage(tier,rng.Next(100))-QuestionDamage(tier)+Book.CaptureFlatDamage(tier);
+                    gain=Book.CaptureFaith(gain);
+                }
+                if(s==Skill.Power)
+                {
+                    Book.poweredAttack=true;
+                    extra+=Book.StrikePower(tier);
+                    Book.poweredAttack=false;
+                }
+                if(s==Skill.Rebuke&&rng.Next(100)<Focus.Card.RebukeChance)
+                {
+                    extra+=HeroOccupations.ActionDamageBonus(Class,2,Level);
+                    if(Focus.Pending&&Focus.Cost>0)Interrupt(Focus);
+                }
+                return extra;
+            }
+            void FinishBook(Skill s,int v,bool correct)
+            {
+                var b=Book;
+                if(b==null||!NeedQuestion)return;
+                var tier=(QuestionDifficulty)(v-1);
+                b.WarriorHealth=Hero.HP;b.Faith=Faith;
+                if(!Defense&&correct)
+                {
+                    int worldBefore=Board?.Fear??0;
+                    int loss=Events.Where(e=>e.from==Hero&&e.to.Id>=4).Select(e=>e.to).Distinct().Sum(x=>Math.Max(0,x.before-x.HP));
+                    if(loss>0)b.ResolveGiftHit(b.Playtest?null:Board,tier,loss);
+                    World=Math.Max(0,World+(Board?.Fear??0)-worldBefore);
+                }
+                if(!correct)b.crossTiers=0;
+                b.armed=false;b.special=FearSpecial.None;
+                b.immediateFaithSpent=0;
+                b.CompleteGiftQuestion(tier);
+                b.CompleteScanTurn();
+                b.scanRollMade=b.readinessRolled=b.Readied=false;
+                b.action=0;b.defenseDiscernment=false;b.CommittedFaith=0;
+                b.committedAdvanced=A.None;
+                ReadBook();
+
+            }
+        }
+    }
+}

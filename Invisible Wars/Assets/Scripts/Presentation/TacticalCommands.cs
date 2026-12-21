@@ -24,12 +24,18 @@ namespace InvisibleWars
         private int chosenValue;
         private void AskTactics(int v)
         {
-            chosenValue=v;
-            var tier=(QuestionDifficulty)(v-1);
+            var t=tactics;
+            if(playingMoves||reviewing||cardQuestion||trivia!=null||!t.Options().Contains(tactic)||t.Locked(tactic)||t.Faith<t.Cost(tactic)||tactic==S.Drive&&v<3)return;
+            CloseFlyout();
+            var tier=QuestionTier(v);
+            chosenValue=(int)tier+1;
+            if(tactic==S.Throw&&(!projectile.HasValue||treasures.Count(projectile.Value)<1))return;
+            t.SetQuestion(tactic);
             if(!constructFighting){AskFormation(tier);return;}
             cardQuestion=tacticalDeck==null?SimulatedQuestion(tier):tacticalDeck.Draw(tier);
             if(!cardQuestion)return;
-            if(tacticalDeck!=null){timed=new TriviaAttempt(cardQuestion,TriviaAttempt.TimeLimitSeconds-tactics.Delay);clock=0;timed.StartTimer(0);}
+            if(tactic==S.Throw)treasures.TryConsume(projectile.Value);
+            if(tacticalDeck!=null){timed=new TriviaAttempt(cardQuestion,TriviaAttempt.TimeLimitSeconds-tactics.Delay+tactics.Book.ConsumeGiftTime());clock=0;timed.StartTimer(0);}
             DisplayTactics();
         }
         private void ShowTacticalQuestion()
@@ -38,10 +44,16 @@ namespace InvisibleWars
             ShopText(control,(tactics.Defense?"SHARED DEFENSE":"OFFENSE")+"    /    "+tactics.Label(tactic)+"    /    "+q.Difficulty,.025f,.815f,.805f,.98f,26,RpgUi.Gold);
             timeLabel=ShopText(control,"",.81f,.815f,.98f,.98f,25,RpgUi.Ivory);
             ShopText(control,q.Prompt,.04f,.56f,.96f,.80f,25,RpgUi.Ivory);
-            int rows=(q.Choices.Count+1)/2;
-            for(int i=0;i<q.Choices.Count;i++)
+            var choices=q.Choices.ToList();
+            if(tacticalDeck!=null){
+                var b=tactics.Book;
+                int remove=Math.Min(choices.Count-2,b.HalvesChoices?choices.Count-2:b.WrongChoicesToRemove);
+                foreach(var wrong in choices.Where(x=>x.Id!=q.CorrectAnswerId).OrderBy(_=>Guid.NewGuid()).Take(remove).ToArray())choices.Remove(wrong);
+            }
+            int rows=(choices.Count+1)/2;
+            for(int i=0;i<choices.Count;i++)
             {
-                var c=q.Choices[i];float x=.023f+.485f*(i%2),y=.55f-.51f/rows*(i/2+1);
+                var c=choices[i];float x=.023f+.485f*(i%2),y=.55f-.51f/rows*(i/2+1);
                 TacButton(control,c.Text,x,y,x+.466f,y+.48f/rows,()=>{if(timed==null)AnswerTactics(c.Id==q.CorrectAnswerId);else if(timed.TrySubmit(c.Id,clock))AnswerTactics(timed.IsCorrect);});
             }
         }
@@ -85,11 +97,8 @@ namespace InvisibleWars
         {
             playingMoves=true;
             var t=tactics;
-            if(control)control.gameObject.SetActive(false);
-            if(partyDock)partyDock.gameObject.SetActive(false);
-            if(intentDock)intentDock.gameObject.SetActive(false);
-            if(detail)detail.gameObject.SetActive(false);
-            if(tagLayer)tagLayer.gameObject.SetActive(false);
+            OnlyPlates();
+            int index=0;
             foreach(var e in t.Events)
             {
                 if(!cast.TryGetValue(e.to,out var target))continue;
@@ -122,8 +131,13 @@ namespace InvisibleWars
                     {
                         heard=true;
                         PlayTacticalCue(e.from,e.cue);
+                        SetHealth(e.to,e.hp);
+                        SetFear(e.from,e.from.Fear);
+                        SetFaith(index==t.Events.Count-1?t.Faith:e.faith);
+                        if(e.hp<=0&&plates.TryGetValue(e.to,out var plate))plate.gameObject.SetActive(false);
+                        if(detail)detail.gameObject.SetActive(false);
                     }
-                    float rise=target.Foot.y+.15f+.13f*u;
+                    float rise=target.Foot.y+.07f+.09f*u;
                     RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
                     number.gameObject.SetActive(u>.36f);
                     var point=Vector3.Lerp(start,end,travel?Mathf.SmoothStep(0,1,Mathf.Sin(Mathf.PI*u)*1.2f):0);
@@ -139,6 +153,7 @@ namespace InvisibleWars
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }
+                index++;
                 Destroy(number.gameObject);Destroy(flash.gameObject);actor.Image.texture=actor.Idle;target.Image.color=Color.white;target.Image.texture=target.Idle;
                 RpgUi.Place(actor.Shade.rectTransform,start.x-.066f,start.y-.016f,start.x+.066f,start.y+.017f);
                 Position(actor,start);Position(target,target.Foot);
@@ -173,12 +188,23 @@ namespace InvisibleWars
             string result=!constructFighting?feedback:t.Finished?t.Won?$"Victory    +{t.Score} score    +{t.Silver} silver    ·    {t.Loot} loot roll":"Defeat":feedback;
             ShopText(control,result,.02f,.61f,.79f,.98f,22,RpgUi.Gold);
             ShopText(control,string.Join("   ·   ",t.Events.Select(e=>Title(e.to)+" "+e.text)),.02f,.045f,.79f,.62f,19,RpgUi.Ivory);
+            if(t.FollowTarget?.Alive==true&&!t.Finished&&(t.ThrowFollow||t.Faith>=HeroOccupations.DoubleStrikeCost))
+            {
+                TacButton(control,t.ThrowFollow?"Whip":"Double Strike · "+HeroOccupations.DoubleStrikeCost,.8f,.52f,.98f,.93f,()=>{
+                    int before=t.Spent;
+                    t.ResolveFollow(true);
+                    if(!constructFighting){RecordFaithPaid(t.Spent-before);battle.SyncFormation(t);}
+                    reviewing=false;StartCoroutine(PlayTactics());
+                });
+                TacButton(control,"Decline",.8f,.07f,.98f,.47f,()=>{t.ResolveFollow(false);AdvanceTactics();});
+                return;
+            }
             TacButton(control,t.Finished?"Finish":"Continue",.8f,.17f,.98f,.83f,AdvanceTactics,true);
         }
         private void AdvanceTactics()
         {
             if(tactics.Finished){if(constructFighting)ReturnToConstruct();else FinishFormation();return;}
-            tactics.Next();NewPhase();
+            tactics.ResolveFollow(false);tactics.Next();NewPhase();
         }
     }
     public sealed partial class BattleStage

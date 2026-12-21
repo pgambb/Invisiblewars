@@ -50,8 +50,97 @@ namespace InvisibleWars
             var img=PouchIcon(p,0,0,0);img.texture=tex;
             RpgUi.Place(img.rectTransform,x,y,r,top);return img;
         }
-        private void PlateArt(RectTransform r,string name,bool friendly,float hp,int icon)
+        private sealed class PlateMeters
         {
+            internal RectTransform Health,Resource,Lock;
+            internal int Hp,Value,Max,Reserved,Committed;
+        }
+        private readonly Dictionary<U,PlateMeters> meters=new();
+        private const float PlateHeight=54;
+        private static readonly Color CyanFaith=new Color32(21,235,225,255);
+        private static readonly Color VioletFear=new Color32(189,92,255,255);
+
+        private static RectTransform Meter(RectTransform root,string label,float bottom,float height,Color tint)
+        {
+            var track=GearPanel(root,label,.242f,bottom/PlateHeight,1,(bottom+height)/PlateHeight,new Color32(9,7,12,255));
+            var well=GearPanel(track,"Well",.017f,.16f,.983f,.84f,new Color32(46,37,43,255));
+            var fill=GearPanel(well,"Remaining",0,0,1,1,tint);
+            GearPanel(fill,"Edge",0,.65f,1,1,new Color(1,1,1,.32f));
+            return fill;
+        }
+
+        private void BuildMeters(RectTransform root,U unit)
+        {
+            bool hero=unit!=null && unit==tactics.Hero;
+            bool fear=unit==null || unit.Id>=4 && unit.Cap>0;
+            bool secondary=hero||fear;
+            var bars=new PlateMeters();
+            bars.Health=Meter(root,"Health",secondary?9.8f:0,13,
+                secondary?new Color32(231,47,46,255):new Color32(19,192,161,255));
+            if(secondary)bars.Resource=Meter(root,hero?"Faith":"Fear",0,7.8f,hero?CyanFaith:VioletFear);
+            if(hero)
+            {
+                bars.Lock=GearPanel(bars.Resource.parent,"Locked Faith",0,0,1,1,new Color32(15,77,84,255));
+                GearPanel(bars.Lock,"Binding",0,.7f,1,1,new Color32(54,147,153,255));
+                GearPanel(bars.Lock,"Divider",0,0,.045f,1,new Color32(221,177,89,255));
+            }
+            if(unit==null){SetBarFill(bars.Health,.8f);SetBarFill(bars.Resource,.55f);return;}
+            meters[unit]=bars;
+            SetHealth(unit,unit.HP);
+            if(hero)SetFaith(tactics.Faith);
+            else if(fear)SetFear(unit,unit.Fear);
+        }
+        private void SetHealth(U a,int hp)
+        {
+            if(!meters.TryGetValue(a,out var m))return;
+            m.Hp=hp;
+            SetBarFill(m.Health,(float)hp/Math.Max(1,a.Max));
+        }
+        private void SetFear(U a,int value)
+        {
+            if(a.Cap<=0||a.Id<4||!meters.TryGetValue(a,out var m))return;
+            m.Value=value;m.Max=a.Cap;
+            SetBarFill(m.Resource,(float)value/a.Cap);
+        }
+        private void SetFaith(int value)
+        {
+            var t=tactics;
+            if(!meters.TryGetValue(t.Hero,out var m))return;
+            // Campaign reservations already reduce usable capacity. A queued action instead
+            // commits existing Faith until resolution, without changing the underlying balance.
+            int reserved=t.Reserved;
+            int committed=!playingMoves&&!reviewing&&t.NeedQuestion?Math.Min(value,t.Cost(tactic)):0;
+            int capacity=Math.Max(1,t.MaxFaith+reserved);
+            m.Value=value;m.Max=t.MaxFaith;m.Reserved=reserved;m.Committed=committed;
+            SetBarFill(m.Resource,(float)(value-committed)/capacity);
+            m.Lock.gameObject.SetActive(reserved+committed>0);
+            if(reserved+committed>0)
+            {
+                float end=reserved>0?1f:(float)value/capacity;
+                RpgUi.Place(m.Lock,end-(float)(reserved+committed)/capacity,0,end,1);
+            }
+        }
+        private string MeterText(U a)
+        {
+            var m=meters[a];
+            string hp=$"{m.Hp}/{a.Max} HP";
+            if(!m.Resource)return hp;
+            if(!m.Lock)return hp+$"   ·   Fear {m.Value}/{m.Max}";
+            return hp+$"   ·   Faith {m.Value}/{m.Max}"+
+                (m.Reserved>0?$"   ·   {m.Reserved} reserved":"")+
+                (m.Committed>0?$"   ·   {m.Committed} committed":"");
+        }
+        private void OnlyPlates()
+        {
+            if(detail)detail.gameObject.SetActive(false);
+            hovered=null;
+            foreach(Transform child in tagLayer)
+                if(!plates.ContainsValue((RectTransform)child))child.gameObject.SetActive(false);
+            foreach(var r in new[]{control,partyDock,intentDock})if(r)r.gameObject.SetActive(false);
+        }
+        private void PlateArt(RectTransform root,string name,U unit,int icon)
+        {
+            var r=GearPanel(root,"Name",0,unit==null||unit==tactics.Hero||unit.Cap>0?10f/PlateHeight:0,1,unit==null||unit==tactics.Hero||unit.Cap>0?1:44f/PlateHeight,Color.clear);
             // Offset silhouettes keep the stroke on low-contrast skies, including fallback font shaders.
             TMP_Text Copy(float dx,float dy,Color color)
             {
@@ -66,10 +155,7 @@ namespace InvisibleWars
                 Copy(Mathf.Cos(angle)*.0105f,Mathf.Sin(angle)*.04f-.007f,Color.black);
             }
             Copy(0,0,Color.white);
-            var track=GearPanel(r,"Health",.242f,.014f,1,.314f,new Color32(15,10,9,255));
-            GearPanel(track,"Well",.017f,.175f,.983f,.83f,new Color32(52,40,34,255));
-            var fill=GearPanel(track,"Remaining",.017f,.175f,.017f+.966f*hp,.83f,friendly?new Color32(19,192,161,255):new Color32(227,48,43,255));
-            GearPanel(fill,"Edge",0,.62f,1,1,new Color(1,1,1,.33f));
+            BuildMeters(root,unit);
             var artwork=Stamp(r,icon<0?bow??=Marker(2):Resources.Load<Texture2D>("StatusAtlas"),-.025f,.065f,.223f,.945f);
             if(icon>=0)artwork.uvRect=new Rect(icon%4*.25f,(3-icon/4)*.25f,.25f,.25f);
             var ink=artwork.gameObject.AddComponent<Outline>();ink.effectColor=Color.black;ink.effectDistance=Vector2.one*1.45f;
@@ -87,7 +173,7 @@ namespace InvisibleWars
         }
         private void SelectUnit(U a)
         {
-            if(reviewing||cardQuestion||playingMoves||!a.Alive||MenuIsOpen)return;
+            if(reviewing||cardQuestion||trivia!=null||playingMoves||!a.Alive||MenuIsOpen)return;
             var t=tactics;
             if(a.Id>=4)
             {
@@ -102,7 +188,7 @@ namespace InvisibleWars
             }
             else if(a==t.Shield)t.Protect=t.Protect==0&&t.Sword?.Alive!=true?2:(t.Protect+1)%3;
             else return;
-            commandPage=0;DisplayTactics();
+            DisplayTactics();
         }
         private void BindUnit(RectTransform r,U a)
         {
@@ -120,9 +206,15 @@ namespace InvisibleWars
         {
             if(!on&&hovered!=a||!tagLayer||!tagLayer.gameObject.activeSelf)return;
             if(detail){detail.gameObject.SetActive(false);Destroy(detail.gameObject);}
-            if(hovered!=null&&rings.TryGetValue(hovered,out var old))old.gameObject.SetActive(Highlighted(hovered));
+            if(!playingMoves&&trivia==null&&hovered!=null&&rings.TryGetValue(hovered,out var old))old.gameObject.SetActive(Highlighted(hovered));
             hovered=on?a:null;
-            if(!on||MenuIsOpen||playingMoves)return;
+            if(!on||MenuIsOpen)return;
+            if(playingMoves||trivia!=null||cardQuestion)
+            {
+                detail=GearPanel(tagLayer,"Resource details",.375f,.91f,.625f,.99f,Coffee);
+                ShopText(detail,MeterText(a),.02f,0,.98f,1,21,Parchment);
+                return;
+            }
             rings[a].gameObject.SetActive(true);
             var t=tactics;
             var target=a.Id>=4?a.Target:a==t.Sword?t.Hold?null:t.Pin??t.Focus:a==t.Shield?t.Friends.Find(x=>x.Id==t.Protect):t.Focus;
@@ -148,14 +240,14 @@ namespace InvisibleWars
                 T.Move.Reinforce=>"Call one reinforcement",T.Move.Hold=>"No attack this phase",
                 _=>a.Card.IncomingAttackKind+"   ·   "+a.Damage+" incoming damage"};
             string known=a.Card?.ScanActive==true?(a.Data.Type is BasicEnemy.Firebrand or BasicEnemy.PitchBearer?"   ·   Fire resistant":a.Dark?"   ·   Weak to fire":""):"";
-            ShopText(box,$"{Title(a)}   ·   Lv {a.Level}    {a.HP}/{a.Max} HP",.04f,.689f,.96f,.97f,23,Parchment,TextAlignmentOptions.Left);
+            ShopText(box,$"{Title(a)}   ·   Lv {a.Level}    {MeterText(a)}",.04f,.689f,.96f,.97f,23,Parchment,TextAlignmentOptions.Left);
             ShopText(box,role+"\n"+stat+"\n"+plan+(target==null||target==a||a.Done?"":"   ›   "+Title(target))+a.State+known+(a.Done||explanation==""?"":"\n"+explanation),.04f,.036f,.96f,.709f,21,RpgUi.Ivory,TextAlignmentOptions.Left);
         }
         private bool Highlighted(U a)=>a==tactics.Focus||!tactics.Defense&&a.Id>=4&&tactics.Affected(tactic).Contains(a);
         private void MakePlates()
         {
             var t=tactics;
-            plates.Clear();rings.Clear();hovered=null;
+            plates.Clear();meters.Clear();rings.Clear();hovered=null;
             foreach(var a in t.Foes.Concat(t.Friends).Where(a=>a.Alive))
             {
                 if(t.Finished&&a.Id is 1 or 2)continue;
@@ -165,8 +257,8 @@ namespace InvisibleWars
                 rings[a]=ring.rectTransform;ring.gameObject.SetActive(Highlighted(a));
                 var hit=GearPanel(tagLayer,"Model "+Title(a),f.x-.052f*f.z,f.y,f.x+.052f*f.z,f.y+.205f*f.z,Color.clear);BindUnit(hit,a);
                 var r=plates[a]=GearPanel(tagLayer,"Nameplate "+Title(a),0,0,1,1,Color.clear);
-                PlateArt(r,Title(a),a.Id<4,(float)a.HP/a.Max,IntentArt(a));
-                if(a==t.Focus)Stamp(r,triangle??=Marker(1),.51f,1.05f,.716f,1.69f);
+                PlateArt(r,Title(a),a,IntentArt(a));
+                if(a==t.Focus)Stamp(r,triangle??=Marker(1),.51f,1.04f,.716f,1.55f);
                 BindUnit(r,a);
             }
             ArrangePlates();
@@ -187,7 +279,7 @@ namespace InvisibleWars
             foreach(var a in plates.Keys.OrderByDescending(x=>cast[x].Foot.y))
             {
                 var f=cast[a].Foot;
-                float w=156*scale, h=44*scale, head=(f.y+.225f*f.z)*size.y, arrow=a==tactics.Focus?31*scale:0;
+                float w=156*scale, h=PlateHeight*scale, head=(f.y+.225f*f.z)*size.y, arrow=a==tactics.Focus?31*scale:0;
                 float y=Mathf.Max(head-9*scale,head+12*scale+dy);
                 Rect best=default;float min=float.MaxValue;
                 for(int i=-10;i<=10;i++)for(int j=-8;j<=10;j++)
@@ -203,7 +295,7 @@ namespace InvisibleWars
                 if(min==float.MaxValue)best=new Rect(f.x*size.x-w/2,y,w,h);
                 plateBounds[a]=best;obstacles.Add(best);
                 var r=plates[a];r.anchorMin=r.anchorMax=r.pivot=Vector2.zero;
-                r.sizeDelta=new Vector2(156,44);r.localScale=Vector3.one*scale;
+                r.sizeDelta=new Vector2(156,PlateHeight);r.localScale=Vector3.one*scale;
                 r.anchoredPosition=best.position+new Vector2(8,6)*scale;r.SetAsLastSibling();
             }
         }

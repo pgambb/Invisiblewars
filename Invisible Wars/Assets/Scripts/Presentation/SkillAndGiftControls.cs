@@ -286,7 +286,9 @@ namespace InvisibleWars
             var lowerTier = (QuestionDifficulty)((int)activeQuestion.Difficulty - 1);
             if (WisdomCount(lowerTier) == 0) return;
             var question = DrawWisdom(lowerTier);
+            if (tactics!=null && battle.Faith<tactics.Cost(tactic)+SpiritGifts.Cost(SpiritGift.WordOfWisdom))return;
             if (question == null || !battle.TryUseWisdom()) return;
+            if(tactics!=null){tactics.Faith=battle.Faith;SetFaith(tactics.Faith);}
             wisdomOriginalTier = activeQuestion.Difficulty;
             wisdomAddedSeconds = run.HeroLevel;
             nextQuestionSeconds = seconds + wisdomAddedSeconds;

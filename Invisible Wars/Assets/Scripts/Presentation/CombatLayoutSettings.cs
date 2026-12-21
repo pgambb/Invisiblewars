@@ -37,7 +37,7 @@ namespace InvisibleWars
 
             public bool locked = true, linked = true;
             public Vector2[] positions = { new(1,0), new(1,0), new(1,0), new(0,0), new(.5f,1), new(.5f,.5f), new(.5f,.5f), new(.29f,.5f), -Vector2.one, -Vector2.one, -Vector2.one
-                , new(.008f,.011f), new(.41f,.011f), new(.99f,.011f), new(.5f,.5f)
+                , new(.008f,.011f), new(.41f,.011f), new(.5f,.011f), new(.5f,.5f)
 
             };
         }
@@ -326,7 +326,7 @@ namespace InvisibleWars
                     ()=>click(),y,y+.065f);
             sizeButton = Control("Size",0,6,.095f,()=>{ if(editingPart>=LayoutPart.Inventory) Steps(editingPart)--; else layout.size=(layout.size+1)%4; RefreshLayoutEditor(); });
             lockButton = Control("Lock",1,6,.095f,()=>{ layout.locked=!layout.locked; RefreshLayoutEditor(); });
-            partButton = Control("Panel",2,6,.095f,()=>{ editingPart=(LayoutPart)(((int)editingPart+1)%samples.Length); RefreshLayoutEditor(); });
+            partButton = Control("Panel",2,6,.095f,()=>{ editingPart=(LayoutPart)(((int)editingPart+1)%samples.Length); if(editingPart==LayoutPart.PartyDock)editingPart=LayoutPart.ActionDock; RefreshLayoutEditor(); });
             linkButton = Control("Link",3,6,.095f,()=>{
                 if(editingPart>=LayoutPart.Inventory) { Steps(editingPart)++; RefreshLayoutEditor(); return; }
                 if (layout.linked) layout.positions[1]=layout.positions[2]=layout.positions[0];
@@ -493,7 +493,7 @@ namespace InvisibleWars
             for(var p=LayoutPart.Merchant;p<=LayoutPart.EnemyEffects;p++)
                 samples[(int)p].gameObject.SetActive(previewStarted<0 && editingPart==p);
             bool tacticsPage=editingPart>=LayoutPart.PartyDock&&previewStarted<0;
-            for(var p=LayoutPart.PartyDock;p<=LayoutPart.Plates;p++)samples[(int)p].gameObject.SetActive(tacticsPage);
+            for(var p=LayoutPart.PartyDock;p<=LayoutPart.Plates;p++)samples[(int)p].gameObject.SetActive(tacticsPage&&p>=LayoutPart.ActionDock);
             if(tacticsPage)
             {
                 samples[(int)LayoutPart.Hero].gameObject.SetActive(false);

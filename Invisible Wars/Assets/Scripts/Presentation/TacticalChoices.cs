@@ -1,0 +1,161 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using TMPro;
+using T=InvisibleWars.TriviaBattle.Tactical;
+using S=InvisibleWars.TriviaBattle.Tactical.Skill;
+using A=InvisibleWars.AdvancedSkill;
+using H=InvisibleWars.HeroOccupation;
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        private List<Choice> Choices(string key)
+        {
+            var t=tactics;var b=t.Book;
+            t.PrepareBook();
+            var entries=new List<Choice>();
+            void Add(string name,int price,string hint,int icon,Action runChoice,string reason=null,Treasure? item=null)
+            {
+                if(price>t.Faith&&item==null)reason="Requires "+price+" Faith. Available: "+t.Faith+".";
+                entries.Add(new Choice{Name=name,Cost=price,Hint=hint,Icon=icon,Run=runChoice,Reason=reason,Item=item});
+            }
+            void Done(){
+                if(!constructFighting&&b.Faith<t.Faith)RecordFaithPaid(t.Faith-b.Faith);
+                t.ReadBook();NewPhase();
+            }
+            if(key=="Orders")
+            {
+                void Sword(string name,T.Unit pin,bool hold=false)=>Add(name,0,"Set Sword's attack assignment.",28,()=>{
+                    t.Hold=hold;t.Pin=pin;DisplayTactics();});
+                if(t.Sword?.Alive==true){
+                    Sword("Follow hero",null);Sword("Hold position",null,true);
+                    foreach(var a in t.Living)Sword("Attack "+Title(a),a);
+                }
+                if(t.Shield?.Alive==true)
+                foreach(var a in new[]{t.Hero,t.Sword,t.Shield}.Where(x=>x?.Alive==true))
+                    Add("Protect "+Title(a),0,"Assign Shield to this ally.",9,()=>{t.Protect=a.Id;DisplayTactics();},t.LostCover?"Shield committed to bash.":null);
+                return entries;
+            }
+            if(key=="Items")
+            {
+                Add("Open Pouch",0,"Inspect supplies and confirm use in the Pouch.",4,FormationItems,constructFighting?"Campaign inventory only.":null);
+                if(!constructFighting)
+                foreach(var item in TreasureInventory.Pool.Where(x=>treasures.Count(x)>0))
+                    Add(TreasureInventory.Name(item)+" ×"+treasures.Count(item),PouchCost(item),TreasureInventory.Description(item),0,
+                        ()=>{FormationItems();if(pouchPanel.activeSelf)InspectStack(item);},UseBlocked(item),item);
+                return entries;
+            }
+            if(key=="Gifts")
+            {
+                if(t.Level<5||t.Gift==SpiritGift.None)return entries;
+                t.ArmSpecial(t.Focus);
+                var g=t.Gift;
+                bool block=g==SpiritGift.DiscerningSpirits;
+                var moves=t.Focus.Card.AssignedMoves??Array.Empty<FearSpecial>();
+                string reason=g==SpiritGift.WordOfWisdom?"Use during an open question.":t.Defense?"Use on offense.":
+                    block?t.CanSuppress&&moves.Count>0?null:"No eligible Fear move or already used.":
+                    b.CanUseGift?null:g==SpiritGift.DiversKindsOfTongues?"Requires an eligible readied Fear action and an unused capture.":"Already active, used or disabled.";
+                void Gift(FearSpecial move){t.ActivateGift(move);Done();}
+                int cost=b.MiracleActive?0:SpiritGifts.Cost(g);
+                Add((b.MiracleActive?"Release ":"")+SpiritGifts.Name(g)+(string.IsNullOrEmpty(b.GiftActiveCue)?"":" · "+b.GiftActiveCue),cost,SpiritGifts.Description(g),g==SpiritGift.DiscerningSpirits?16:26,()=>{
+                    if(!block){Gift(FearSpecial.None);return;}
+                    OpenList(key,"Suppress on "+Title(t.Focus),moves.Select(m=>new Choice{Name=FearSpecials.Name(m),Icon=9,Cost=cost,Hint="Block this move for the encounter.",Run=()=>Gift(m)}).ToList());
+                },reason);
+                return entries;
+            }
+            var learned=t.Options().Where(s=>s!=Basic&&s!=S.Fieldcraft).ToList();
+            void Learn(S s,bool yes=true){if(yes&&!learned.Contains(s))learned.Add(s);}
+            if(t.Defense){
+                Learn(S.Dodge);Learn(S.Counter);Learn(S.Parry,occupation!=H.Minister);
+                Learn(S.Bearer,t.Boxer);Learn(S.Rebuke,occupation==H.BibleScholar);
+                Learn(S.Reinforced,t.Level>=t.Focus.Card.PowerDefenseLevel);
+            }else{
+                Learn(S.Team,t.Boxer&&t.Level>=2);Learn(S.Triple,t.Boxer&&t.Level>=4);
+                Learn(S.Trap,occupation==H.Archaeologist);Learn(S.ExposeII,t.HasExpose);
+                Learn(S.Power,t.HasPower);Learn(S.Disrupt,t.HasDisrupt);
+                Learn(S.Drive,t.Known(A.DrivingStrike));Learn(S.Offer,t.Known(A.Offering));Learn(S.Throw,t.Known(A.ImprovisedWeapon));
+            }
+            Learn(S.DiscernII,occupation==H.BibleScholar&&t.Level>=3);
+            foreach(var s in learned)
+            {
+                var ammo=TreasureInventory.Pool.Where(x=>AdvancedSkills.CanImprovise(x)&&treasures.Count(x)>0).ToArray();
+                string reason=t.Locked(s)?"Faith ability locked.":!t.NeedQuestion?"No incoming attack.":s==S.Throw&&ammo.Length==0?"No throwable supplies.":
+                    t.Options().Contains(s)?null:s switch {
+                        S.Team=>"Requires Sword.",S.Triple=>"Requires Sword and Shield.",S.Dodge=>"No dodgeable strike.",
+                        S.Parry=>"Select an eligible melee strike targeting you.",S.Rebuke=>"Select an interruptible Fear action.",
+                        S.ExposeII=>"Readiness roll failed.",S.Disrupt=>"Target has no Fear.",S.Power or S.DiscernII or S.Drive or S.Throw or S.Offer=>"Used or disabled this encounter.",
+                        S.Bearer=>"Requires an incoming attack without a summoned Shield.",_=>"Select an eligible attack or target."};
+                string desc=s switch{
+                    S.DiscernII=>HeroOccupations.MasterAbility(occupation).Description,
+                    S.Discern or S.Prayer or S.Survey or S.Truth or S.Team=>HeroOccupations.Action(occupation,1,t.Level).Description,
+                    S.Expose or S.Rebuke or S.Darkness or S.Triple=>HeroOccupations.Action(occupation,2,t.Level).Description,
+                    S.Drive=>AdvancedSkills.Description(A.DrivingStrike),S.Offer=>AdvancedSkills.Description(A.Offering),
+                    S.Throw=>"Consume a selected supply for 3 damage with a possible whip follow-up.",
+                    S.Light or S.Bearer=>HeroOccupations.Defense(occupation,t.Level).Description,
+                    S.Fire=>"Strike all enemies for double or triple damage. Fire-resistant targets take less.",
+                    S.Cleave=>"Strike the selected foe and an adjacent enemy.",S.Flurry=>"Strike twice or pick a second enemy to split the blows.",
+                    S.Trap=>"Target all ordinary enemies.",S.ExposeII=>"Ignore Guard and add 4 damage.",
+                    S.Dodge=>"Evade eligible incoming strikes.",S.Counter=>"Take the incoming hit and counterattack.",
+                    S.Parry=>occupation==H.Archaeologist?"Disarm a melee attacker.":"Deflect a melee strike with a chance to retaliate.",
+                    S.Disrupt=>"Remove 2 Fear on a hit.",S.Power=>b.PowerStrike.Description,S.Reinforced=>t.Focus.Card.PowerDefense.Description,
+                    _=>t.Label(s)};
+                Add(t.Label(s),t.Cost(s),desc,s switch{S.Fire=>3,S.Discern=>16,S.DiscernII=>17,S.Prayer=>18,S.Reinforced or S.Light or S.Bearer=>9,
+                    S.Dodge=>19,S.Rebuke=>9,S.Trap=>5,S.Expose or S.ExposeII or S.Survey=>16,
+                    _=>occupation switch{H.BibleScholar=>24,H.Minister=>26,H.Archaeologist=>22,H.ProdigalSon=>20,_=>28}},()=>{
+                    if(s!=S.Throw){ChooseSkill(s);return;}
+                    OpenList(key,"Choose ammunition",ammo.Select(x=>new Choice{Name=TreasureInventory.Name(x),Item=x,Hint="Spent when you start the question.",Run=()=>ChooseSkill(s,x)}).ToList());
+                },reason);
+            }
+            if(t.Boxer)
+            foreach(bool sword in new[]{true,false})
+            foreach(bool upgrade in new[]{false,true}){
+                var a=sword?A.PressTheAttack:A.HoldTheLine;
+                if(upgrade&&!t.Known(a))continue;
+                Add(upgrade?AdvancedSkills.Name(a):sword?"Call Sword":"Call Shield",t.B.aid+(upgrade?1:0),
+                    upgrade?AdvancedSkills.Description(a):"Accept Call for Aid to summon a companion.",sword?28:9,()=>Summon(sword,upgrade),
+                    (sword?t.Sword:t.Shield)!=null?"Already summoned.":t.Called?"Already called this round.":!t.Ready?"Waiting for Call for Aid.":null);
+            }
+            void Sustain(CombatTechnique tech){
+                var a=HeroOccupations.SustainedAbility(tech);
+                Add(a.Name,a.Cost,a.Description,tech==CombatTechnique.DoubleStrike?28:9,()=>{b.TryActivateSustained(tech);Done();},b.CanActivateSustained(tech)?null:"Already active, used or missing prerequisite.");
+            }
+            if(t.KnowsDouble&&t.Level<6)Sustain(CombatTechnique.DoubleStrike);
+            if(occupation==H.Minister)Sustain(CombatTechnique.DivineIntervention);
+            if(occupation==H.Archaeologist){
+                if(!b.FieldcraftActive)Sustain(CombatTechnique.Fieldcraft);
+                else Add("Release Fieldcraft",0,"End the current protection.",5,()=>{b.TryDeactivateFieldcraft();Done();});
+                if(t.Level>=4)Sustain(CombatTechnique.ImprovedFieldcraft);
+            }
+            if(t.Level>=3&&occupation is not (H.BibleScholar or H.ProdigalSon)){
+                var a=HeroOccupations.MasterAbility(occupation);
+                Add(a.Name,a.Cost,a.Description,18,()=>{
+                    if(!b.TryUseMasterAbility(run))return;
+                    Done();
+                    if(occupation==H.Archaeologist&&!constructFighting){ClearTacticalUI();OfferLoot(RandomTreasure(),"Summon Treasure.",_=>NewPhase());}
+                },b.CanUseMasterAbility(run)?null:t.Hero.HP==t.Hero.Max&&occupation==H.FutureWarrior?"Health is full.":"Already used or disabled.");
+            }
+            if(b.ScanVisible)
+                Add(b.ScanActive?"End Scan":"Scan Weakness",b.ScanActive?0:b.ScanRequirement,AdvancedSkills.Description(A.ScanWeakness),16,
+                    ()=>{b.UseScan();t.Scanned=b.ScanActive?t.Focus:null;Done();},b.CanScan?null:t.Defense?"Use on offense.":b.ScanUsed?"Already used.":"Scan is not ready.");
+            if(t.Known(A.Deliverance)){
+                var harms=b.HarmfulStatuses(run);
+                if(t.Hero.Curse>0)harms.Add(("Curse",()=>t.Hero.Curse=0));
+                bool can=b.CanCleanseExposure||(!t.Defense&&!b.FaithSkillsDisabled&&harms.Count>0);
+                Add("Deliverance",4,AdvancedSkills.Description(A.Deliverance),18,()=>{
+                    if(harms.Count==0){b.DeliverFromExposure();Done();return;}
+                    OpenList(key,"Remove a condition",harms.Select(h=>new Choice{Name=h.Name,Icon=18,Cost=4,Hint="Remove this condition.",Run=()=>{
+                        b.SpendTreasureFaith(4);h.Clear();b.NoteStatusCured();Done();
+                    }}).ToList());
+                },can?null:t.Defense?"Use on offense.":"No removable condition.");
+            }
+            if(t.Known(A.FaultLine))
+                Add("Fault Line",3,AdvancedSkills.Description(A.FaultLine),13,()=>{b.TryArmAdvanced(A.FaultLine);Done();},
+                    b.CanArmAdvanced(A.FaultLine)&&t.Questions==0?null:"Before the first question only, once against non-boss enemies.");
+            return entries;
+        }
+    }
+}

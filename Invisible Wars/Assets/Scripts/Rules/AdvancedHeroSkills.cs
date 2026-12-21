@@ -88,7 +88,8 @@ namespace InvisibleWars
         public int ScanPrepaid => scanPrepaid;
         public bool ScanVisible => ScanMatchup != ScanMatchup.Immune &&
             (Knows(AdvancedSkill.ScanWeakness) || ChosenGift == SpiritGift.DiscerningSpirits);
-        public int ScanRequirement => (IsBoss ? 7 : level + 2) + 4;
+        internal int? FormationScanCost;
+        public int ScanRequirement => FormationScanCost ?? ((IsBoss ? 7 : level + 2) + 4);
         private bool CanUseCombatUtility => !IsAngelTrial && !Defending && Turn is BattleTurn.ChooseAction or BattleTurn.AttackQuestion;
         public bool Knows(AdvancedSkill skill) => AdvancedSkills.LearnedAt(Occupation, FirstAdvancedSkill, skill, heroLevel) > 0;
         public int AdvancedChance(AdvancedSkill skill)

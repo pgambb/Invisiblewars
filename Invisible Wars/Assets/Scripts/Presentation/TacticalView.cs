@@ -48,7 +48,9 @@ namespace InvisibleWars
 #endif
         private void NewPhase()
         {
-            commandPage=0;reviewing=false;feedback="";tactic=tactics.Defense?S.Block:S.Attack;
+            if(tactics.Book==null)tactics.Connect(constructFighting?null:battle,run);
+            else tactics.PrepareBook();
+            projectile=null;reviewing=false;feedback="";tactic=tactics.Defense?S.Block:S.Attack;
             tactics.Second=null;
             DisplayTactics();
         }
@@ -119,14 +121,13 @@ namespace InvisibleWars
         {
             UpdateLayoutSettings();
             MaintainExitMenuFocus();
+            TrackFlyout();
             if(MenuIsOpen){exitMenu.transform.SetAsLastSibling();return;}
             if(!constructFighting && pouchPanel.activeSelf)return;
             if(control)PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
             if(tagLayer&&previousView!=layoutScreen.rect.size)
             {
                 ArrangePlates();
-                PlaceTacticalPanel(partyDock,LayoutPart.PartyDock);
-                PlaceTacticalPanel(intentDock,LayoutPart.IntentDock);
             }
             if(!playingMoves)
             {
@@ -149,7 +150,8 @@ namespace InvisibleWars
         }
         private void ClearTacticalUI()
         {
-            foreach(var r in new[]{tagLayer,control,detail,partyDock,intentDock})if(r){r.gameObject.SetActive(false);Destroy(r.gameObject);}
+            CloseFlyout();
+            foreach(var r in new[]{tagLayer,control,detail})if(r){r.gameObject.SetActive(false);Destroy(r.gameObject);}
         }
         private void DisplayTactics()
         {
@@ -162,7 +164,7 @@ namespace InvisibleWars
             ShopText(ribbon,$"Round {t.Round}      ·      World Fear {t.World}",.02f,0,.98f,1,25,Parchment);
             if(!constructFighting && !reviewing && NeedsQuestions)TacButton(tagLayer,"Reset board",.77f,.932f,.89f,.986f,OpenResetFromBattle);
             else if(constructFighting)TacButton(tagLayer,"Leave",.802f,.932f,.885f,.986f,ReturnToConstruct);
-            else if(!reviewing&&trivia==null)TacButton(tagLayer,"Items",.802f,.932f,.885f,.986f,FormationItems);
+
             control=GearPanel(layoutScreen,"Tactics",0,0,1,1,Coffee);
             RpgUi.Frame(control,Brass);
             PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);

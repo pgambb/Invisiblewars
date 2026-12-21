@@ -42,9 +42,10 @@ namespace InvisibleWars
             }
             throw new Exception("No demo seed");
         }
+        private HeroOccupation reviewHero=HeroOccupation.ProdigalSon;
         private void ReviewFormation(int n)
         {
-            constructFighting=true;constructRules=4;constructLevel=6;constructHero=HeroOccupation.ProdigalSon;
+            constructFighting=true;constructRules=4;constructLevel=6;constructHero=reviewHero;
             constructChapter=0;testTier=4;readyFixture=true;playtestQuestions=false;
             if(n==1)testSeed=FindFixture();
             if(tactics!=null){ClearTacticalUI();cast.Clear();}
@@ -69,6 +70,7 @@ namespace InvisibleWars
             BeginBattle();
             if(tactics?.Foes.Count!=(boxer?4:2))throw new Exception("Wrong group");
             var t=tactics;
+            bool demonstrated=false;
             int prev=Time.frameCount;
             while(Time.frameCount<prev+6)yield return null;
             Debug.Log("Campaign HUD deployed");
@@ -84,15 +86,27 @@ namespace InvisibleWars
                 {
                     if(!t.Defense)
                     {
-                        FormationItems();
+                        categories["Items"].onClick.Invoke();
+                        flyout.GetComponentsInChildren<UnityEngine.UI.Button>().First(x=>x.name=="Open Pouch").onClick.Invoke();
                         if(!pouchPanel.activeSelf)throw new Exception("Items missing");
                         ClosePouch();
+                        if(!boxer&&!demonstrated){
+                            prev=Time.frameCount;while(Time.frameCount<prev+13)yield return null;
+                            categories["Skills"].onClick.Invoke();
+                            prev=Time.frameCount;while(Time.frameCount<prev+26)yield return null;
+                            flyout.GetComponentsInChildren<UnityEngine.UI.Button>().First(x=>x.name==t.Label(S.Prayer)&&x.interactable).onClick.Invoke();
+                            int before=t.Faith;
+                            SelectUnit(t.Living.Last());
+                            prev=Time.frameCount;while(Time.frameCount<prev+22)yield return null;
+                            if(t.Faith!=before||tactic!=S.Prayer)throw new Exception("Preview changed Faith");
+                            demonstrated=true;
+                        }
                     }
                     else if(t.Options().Contains(S.Light)&&t.Faith>=t.Cost(S.Light))tactic=S.Light;
                     AskTactics(4);
                     if(trivia==null)throw new Exception("No campaign question");
                     prev=Time.frameCount;
-                    while(Time.frameCount<prev+8||!answerButtons.Any(b=>b.interactable&&b.gameObject.activeInHierarchy))yield return null;
+                    while(Time.frameCount<prev+22||!answerButtons.Any(b=>b.interactable&&b.gameObject.activeInHierarchy))yield return null;
                     if(activeQuestion.Format==QuestionFormat.CompleteVerse)
                     {
                         int blank=0;
@@ -112,19 +126,50 @@ namespace InvisibleWars
                     if(Time.frameCount>prev+1500)throw new Exception($"Stalled action menu={MenuIsOpen} dt={Time.deltaTime} scale={Time.timeScale} story={storyRunning} round={t.Round} {t.Report}");
                     yield return null;
                 }
+                prev=Time.frameCount;while(Time.frameCount<prev+12)yield return null;
                 AdvanceTactics();
             }
+            if(!boxer&&!demonstrated)throw new Exception("No skill selected");
             if(boxer&&t.Calls!=2)throw new Exception("Companion test");
             if(!t.Won||tactics!=null||battle!=null||!foe.Defeated||run.Encounters.All.Count(x=>x.Defeated)!=count+1||
                warriorHealth!=t.Hero.HP||warriorFaith!=t.Faith||gear.Worn(false).HP!=t.Armor.HP)
                 throw new Exception("Campaign settlement failed "+t.Report);
             Debug.Log("PASS campaign tactical victory, HP, Faith, wear and one map contact. Questions "+t.Questions);
         }
+        private void VerifyTacticalAbilities()
+        {
+            foreach(var entry in new[]{
+                (HeroOccupation.BibleScholar,S.Fire),(HeroOccupation.BibleScholar,S.Discern),(HeroOccupation.BibleScholar,S.DiscernII),
+                (HeroOccupation.FutureWarrior,S.Truth),(HeroOccupation.FutureWarrior,S.Cleave),
+                (HeroOccupation.ProdigalSon,S.Flurry),(HeroOccupation.Archaeologist,S.Expose),
+                (HeroOccupation.Minister,S.Prayer),(HeroOccupation.Minister,S.Darkness)})
+            {
+                var t=new T(entry.Item1,6,0,ReviewGroup(4),4,142,ruleset){Defense=false,NeedQuestion=true};
+                t.Focus=t.Foes[0];t.Connect(null,run);
+                var skill=entry.Item2;
+                int faith=t.Faith,price=t.Cost(skill);
+                t.SetQuestion(skill);
+                if(skill==S.Discern&&!t.Book.NarrowsChoices||skill==S.DiscernII&&!t.Book.HalvesChoices)
+                    throw new Exception("Missing question modifier "+skill);
+                t.Resolve(skill,4,true);
+                if(t.Spent!=price||t.Faith!=Math.Min(t.MaxFaith,faith-price+3)||t.Questions!=1)
+                    throw new Exception("Incorrect payment or reward "+skill);
+                if(skill==S.Fire&&t.Foes.Any(x=>x.HP==x.Max))throw new Exception("Area attack missed a target");
+                if(skill==S.Truth&&t.Foes.Skip(1).Any(x=>x.HP!=x.Max))throw new Exception("Single strike hit another target");
+            }
+            var m=new T(HeroOccupation.BibleScholar,6,0,ReviewGroup(2),2,243,ruleset){Defense=false,NeedQuestion=true,Gift=SpiritGift.WorkingOfMiracles};
+            m.Connect(null,run);
+            int cap=m.MaxFaith;
+            if(m.ActivateGift(FearSpecial.None)==null||m.Reserved!=12||m.MaxFaith!=cap-12)throw new Exception("Reservation missing");
+            if(m.ActivateGift(FearSpecial.None)==null||m.Reserved!=0||m.MaxFaith!=cap)throw new Exception("Reservation not released");
+            Debug.Log("PASS five-class payments, single and area targets, question modifiers, Miracle reservation");
+        }
         private void HudCase(string key)
         {
+            reviewHero=key switch{"scholar" or "gifts"=>HeroOccupation.BibleScholar,"knight"=>HeroOccupation.FutureWarrior,"minister"=>HeroOccupation.Minister,"archaeologist"=>HeroOccupation.Archaeologist,_=>HeroOccupation.ProdigalSon};
             ReviewFormation(key=="duel"?1:4);
             var t=tactics;
-            if(key is "companions" or "eight" or "hover" or "defense" or "attack" or "selected")
+            if(key is "orders" or "companions" or "eight" or "hover" or "defense" or "attack" or "selected")
             {
                 t.Call(false);t.Called=false;t.Ready=true;t.Call(true);
             }
@@ -134,10 +179,39 @@ namespace InvisibleWars
                 t.Foes[3].Name="4 Warrior";t.Foes[3].Data.Type=BasicEnemy.Warrior;
                 cast[t.Foes[3]].Image.gameObject.SetActive(false);cast[t.Foes[3]].Shade.gameObject.SetActive(false);cast.Remove(t.Foes[3]);
             }
-            t.Defense=key is not ("attack" or "selected" or "duel");
+            t.Defense=key is "defense" or "companions" or "eight" or "hover" or "four" or "reactions";
+            t.Gift=t.Book.ChosenGift=SpiritGift.WorkingOfMiracles;
+            t.Learned=t.Book.FirstAdvancedSkill=AdvancedSkills.For(occupation).First;
             t.NeedQuestion=true;
             t.Focus=t.Foes[0];
             NewPhase();
+            string menu=key switch{"orders"=>"Orders","gifts"=>"Gifts","reactions"=>"Reactions","scholar" or "minister" or "knight" or "archaeologist" or "prodigal"=>"Skills",_=>null};
+            if(menu!=null){
+                categories[menu].onClick.Invoke();
+                if(!flyout)throw new Exception("No flyout "+menu);
+                if(key=="scholar"){
+                    var scroll=flyout.GetComponentInChildren<UnityEngine.UI.ScrollRect>();
+                    Canvas.ForceUpdateCanvases();
+                    scroll.OnScroll(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){scrollDelta=new Vector2(0,-2)});
+                    if(scroll.content.anchoredPosition.y<=0)throw new Exception("Wheel did not move");
+                    categories[menu].onClick.Invoke();
+                    if(flyout)throw new Exception("Toggle failed");
+                    categories["Gifts"].onClick.Invoke();categories[menu].onClick.Invoke();
+                    if(flyButton!=categories[menu].transform)throw new Exception("Menu switching failed");
+                    var saved=layout.positions[(int)LayoutPart.ActionDock];
+                    int steps=layout.actionSize;
+                    foreach(var p in new[]{Vector2.zero,Vector2.one}){
+                        layout.positions[(int)LayoutPart.ActionDock]=p;layout.actionSize=-2;
+                        PlaceTacticalPanel(control,LayoutPart.ActionDock);TrackFlyout();
+                        var corner=flyout.anchoredPosition;
+                        var end=corner+Vector2.Scale(flyout.rect.size,flyout.localScale);
+                        if(corner.x<0||corner.y<0||end.x>layoutScreen.rect.width||end.y>layoutScreen.rect.height)throw new Exception("Offscreen menu");
+                    }
+                    layout.positions[(int)LayoutPart.ActionDock]=saved;layout.actionSize=steps;
+                    Debug.Log("PASS flyout wheel, toggle, category replacement and dock edges");
+                }
+            }
+            if(key=="duel")VerifyTacticalAbilities();
             if(key=="selected")
             {
                 var unit=t.Foes[1];
@@ -159,7 +233,7 @@ namespace InvisibleWars
             if(!save)
             {
                 OpenExitMenu();OpenLayoutEditor();layout.locked=false;
-                foreach(var p in new[]{LayoutPart.PartyDock,LayoutPart.IntentDock,LayoutPart.ActionDock,LayoutPart.Plates})
+                foreach(var p in new[]{LayoutPart.ActionDock,LayoutPart.Plates})
                 {
                     Steps(p)=-1;
                     MovePart(p,new Vector2(0,16));
@@ -175,8 +249,7 @@ namespace InvisibleWars
         {
             ArrangePlates();
             PlaceTacticalPanel(control,LayoutPart.ActionDock);
-            PlaceTacticalPanel(partyDock,LayoutPart.PartyDock);
-            PlaceTacticalPanel(intentDock,LayoutPart.IntentDock);
+            TrackFlyout();
             Canvas.ForceUpdateCanvases();
             var view=layoutScreen.rect.size;
             if(plates.Count!=tactics.Friends.Count+tactics.Foes.Count||key=="eight"&&plates.Count!=8)throw new Exception("Missing nameplate");
@@ -192,15 +265,15 @@ namespace InvisibleWars
                     if(rect.Overlaps(face))throw new Exception("Face collision "+key+" "+a.Name);
                 }
             }
-            var docks=new[]{partyDock,intentDock,control};
+            var docks=new[]{control};
             for(int i=0;i<docks.Length;i++)
             {
                 var dock=docks[i];
                 var top=dock.anchoredPosition+Vector2.Scale(dock.rect.size,dock.localScale);
-                if(top.x>view.x||top.y>view.y*.25f||i<2&&top.x>docks[i+1].anchoredPosition.x)
+                if(top.x>view.x||top.y>view.y*.25f)
                     throw new Exception("Dock bounds "+dock.name+" "+top+" "+view);
             }
-            foreach(var p in docks)
+            foreach(var p in flyout?new[]{control,flyout}:docks)
             foreach(var label in p.GetComponentsInChildren<TMPro.TMP_Text>())
             {
                 label.ForceMeshUpdate();

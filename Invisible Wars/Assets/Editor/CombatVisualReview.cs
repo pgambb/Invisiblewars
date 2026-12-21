@@ -94,12 +94,12 @@ namespace InvisibleWars.Editor
         }
         private static System.Collections.IEnumerator HudReview(BoardPrototypeController c)
         {
-            foreach(var key in new[]{"duel","four","companions","eight","hover","selected","defense","attack"})
+            foreach(var key in new[]{"duel","four","companions","eight","hover","selected","defense","attack","scholar","minister","knight","archaeologist","prodigal","gifts","orders","reactions"})
             {
                 Call(c,"HudCase",key);
                 int now=Time.frameCount;
                 while(Time.frameCount<=now+3)yield return null;
-                foreach(int width in new[]{1280,1920})Capture(c,"hud-"+key,width,width*9/16);
+                foreach(int width in new[]{1280,1920,2560})Capture(c,"hud-"+key,width,width*9/16);
             }
             Call(c,"HudArrange",false);
             int start=Time.frameCount;
@@ -135,8 +135,12 @@ namespace InvisibleWars.Editor
                 SessionState.EraseBool("IW.CompanionTest");
                 var test=(System.Collections.IEnumerator)Call(c,"CampaignHudCheck",boxer);
                 bool seen=false;
+                int filmed=-1;
+                using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,boxer?"CompanionSkills.mp4":"TacticalSkills.mp4"),
+                    new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false}))
                 while(test.MoveNext())
                 {
+                    if(filmed!=Time.frameCount){Capture(c,"tactical-film",1280,720);filmed=Time.frameCount;}
                     if(!seen&&Get(c,"tactics")!=null&&Time.frameCount>last+3){Capture(c,boxer?"hud-campaign-four":"hud-campaign-formation",1920,1080);seen=true;}
                     yield return null;
                 }
@@ -693,7 +697,7 @@ namespace InvisibleWars.Editor
                         if(label.isTextOverflowing)throw new Exception("Question text overflow: "+label.name+" at "+width);
                     }
                 }
-                if(width==2560 && !name.StartsWith("aid-"))
+                if(width==2560 && !name.StartsWith("aid-") && !name.StartsWith("hud-"))
                 {
                     var frame=(RectTransform)((GameObject)Get(c,name.StartsWith("question")?"questionPanel":"battlePanel")).transform;
                     Vector2 pixels=frame.rect.size*frame.localScale.x*canvas.scaleFactor;
