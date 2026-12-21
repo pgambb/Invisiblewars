@@ -1076,10 +1076,27 @@ namespace InvisibleWars
             ally.gameObject.SetActive(false);
         }
 
+        internal RectTransform DecoyStage=>(RectTransform)cards.transform;
+        private RawImage decoyAim;
+        private RawImage DecoyAim()
+        {
+            if(!decoyAim)
+            {
+                var frame=new GameObject("Decoy contact",typeof(RectTransform),typeof(CanvasGroup)).GetComponent<RectTransform>();
+                frame.SetParent(DecoyStage,false);
+                RpgUi.Place(frame,.37f,.47f,.46f,.725f);
+                frame.GetComponent<CanvasGroup>().alpha=0;
+                decoyAim=new GameObject("Aim",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+                decoyAim.rectTransform.SetParent(frame,false);decoyAim.raycastTarget=false;
+                RpgUi.Place(decoyAim.rectTransform,0,0,1,1);
+            }
+            return decoyAim;
+        }
+
         public IEnumerator Strike(bool playerAttacks, bool blocked, bool defeated, Action onImpact,
             FearSpecial special = FearSpecial.None, CombatTechnique technique = CombatTechnique.None, int multiplier = 1,
             bool allyResponds = false, bool reduced = false, int teamSize = 0, Treasure? improvisedItem = null,
-            bool stance = false, bool stanceBlocked = false, bool scanDodge = false, bool improvedCover = false)
+            bool stance = false, bool stanceBlocked = false, bool scanDodge = false, bool improvedCover = false, bool decoyHit=false)
         {
             // Carry the wind-up into playback. Do not lower a drawn bow or raised
             // weapon and replay its anticipation before the actual contact frame.
@@ -1088,7 +1105,7 @@ namespace InvisibleWars
             if (!playerAttacks && FearSpecials.IsOverhead(special)) sound.PlayOverhead(special);
             bool fieldBlock = !playerAttacks && technique is (CombatTechnique.Fieldcraft or CombatTechnique.ImprovedFieldcraft);
             bool bearerDeployed = !playerAttacks && heroOccupation == HeroOccupation.ProdigalSon && allyResponds;
-            bool showDefense = !playerAttacks && (bearerDeployed || stance || fieldBlock || blocked && (technique == CombatTechnique.SteadyMind || technique == CombatTechnique.ShieldOfFaith));
+            bool showDefense = !decoyHit && !playerAttacks && (bearerDeployed || stance || fieldBlock || blocked && (technique == CombatTechnique.SteadyMind || technique == CombatTechnique.ShieldOfFaith));
             bool caught = bearerDeployed || (stance ? stanceBlocked || fieldBlock : fieldBlock || blocked);
             if (showDefense)
             {
@@ -1177,7 +1194,7 @@ namespace InvisibleWars
                 yield break;
             }
             var attacker = playerAttacks ? hero : enemy;
-            var defender = playerAttacks ? enemy : hero;
+            var defender = playerAttacks ? enemy : decoyHit ? DecoyAim() : hero;
             bool throwing = playerAttacks && heroOccupation == HeroOccupation.Archaeologist && improvisedItem.HasValue;
             if (!playerAttacks) SelectCelestialStrike(special);
             var attacks = throwing ? throwFrames : playerAttacks ? heroSwing : enemySwing;

@@ -98,6 +98,17 @@ namespace InvisibleWars.Editor
             SessionState.SetBool("IW.BowReview",true);
             Tactical();
         }
+        public static void SoloDecoy()
+        {
+            SessionState.SetBool("IW.SoloDecoy",true);
+            Tactical();
+        }
+        public static void Decoy()
+        {
+            SessionState.SetBool("IW.Decoy",true);
+            SessionState.SetBool("IW.Feedback",true);
+            Tactical();
+        }
         public static void TradeSupport()
         {
             SessionState.SetBool("IW.TradeSupport",true);
@@ -189,6 +200,21 @@ namespace InvisibleWars.Editor
                 Time.captureFramerate=0;
                 yield break;
             }
+            if(SessionState.GetBool("IW.SoloDecoy",false))
+            {
+                SessionState.EraseBool("IW.SoloDecoy");
+                Time.captureFramerate=20;
+                var test=(System.Collections.IEnumerator)Call(c,"CheckSoloDecoy");
+                while(true)
+                {
+                    while(last==Time.frameCount)yield return null;
+                    last=Time.frameCount;
+                    if(!test.MoveNext())break;
+                    if(test.Current is string shot)Capture(c,shot,1280,720);
+                    yield return null;
+                }
+                yield break;
+            }
             if(SessionState.GetBool("IW.BossHud",false))
             {
                 SessionState.EraseBool("IW.BossHud");
@@ -271,23 +297,30 @@ namespace InvisibleWars.Editor
                 Time.captureFramerate=20;
                 bool guard=SessionState.GetBool("IW.ScholarBlock",false);
                 SessionState.EraseBool("IW.ScholarBlock");
-                var test=(System.Collections.IEnumerator)Call(c,guard?"ScholarBlockCheck":"CommandFeedbackCheck");
+                bool decoy=SessionState.GetBool("IW.Decoy",false);
+                SessionState.EraseBool("IW.Decoy");
+                var test=(System.Collections.IEnumerator)Call(c,decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
                 var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(AudioSettings.outputSampleRate),channelCount=2,language="eng"};
                 foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
                     if(source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
                 float peak=0;
                 int recorded=0;
+                float decayPeak=0;
+                using var audition=decoy?new BinaryWriter(File.Create(Path.Combine(Folder,"DecoyMix.pcm"))):null;
                 AudioRenderer.Start();
                 try{
-                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,guard?"StaffBlock.mp4":"Rebuke.mp4"),
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
                         new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false},format))
-                    while(test.MoveNext()){
+                    while(true){
+                        while(last==Time.frameCount)yield return null;
+                        if(!test.MoveNext())break;
                         if(last!=Time.frameCount){
                             last=Time.frameCount;
                             Capture(c,"tactical-film",1280,720);
                             recorded++;
                             if(guard&&recorded==23)Capture(c,"staff-block",1280,720);
-                            if(!guard&&recorded==12){
+                            if(decoy&&test.Current is string frame)Capture(c,frame,1280,720);
+                            if(!decoy&&!guard&&recorded==12){
                                 if(!GameObject.Find("Spectral hand"))throw new Exception("Spectral hand missing during cast");
                                 Capture(c,"spectral-hand",1280,720);
                             }
@@ -295,6 +328,10 @@ namespace InvisibleWars.Editor
                             if(samples>0)using(var buffer=new Unity.Collections.NativeArray<float>(samples,Unity.Collections.Allocator.Temp)){
                                 AudioRenderer.Render(buffer);
                                 for(int i=0;i<samples;i++)peak=Mathf.Max(peak,Mathf.Abs(buffer[i]));
+                                if(decoy && recorded>=102 && recorded<=109)
+                                    for(int i=0;i<samples;i++)decayPeak=Mathf.Max(decayPeak,Mathf.Abs(buffer[i]));
+                                if(decoy && recorded>=87 && recorded<127)
+                                    for(int i=0;i<samples;i+=2)audition.Write((short)(Mathf.Clamp(buffer[i],-1,1)*32767));
                                 movie.AddSamples(buffer);
                             }
                         }
@@ -302,7 +339,7 @@ namespace InvisibleWars.Editor
                     }
                 }
                 finally{AudioRenderer.Stop();SessionState.EraseBool("IW.Feedback");}
-                Debug.Log("Command audio peak "+peak);
+                Debug.Log("Command audio peak "+peak+" recoil tail "+decayPeak+" sample rate "+AudioSettings.outputSampleRate);
                 if(peak<.001f)throw new Exception("Silent recording");
                 yield break;
             }

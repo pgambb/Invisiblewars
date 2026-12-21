@@ -646,6 +646,38 @@ namespace InvisibleWars
 
         private static AudioClip Load(string name) => Resources.Load<AudioClip>("PrototypeAudio/" + name);
 
+        private readonly System.Random decoyPitch=new System.Random();
+        private readonly AudioClip[] springSounds = new AudioClip[4];
+        internal void DecoySound(int force)
+        {
+            int variant=decoyPitch.Next(4);
+            if(!springSounds[variant])
+            {
+                const int rate=24000;
+                var samples=new float[rate*2];
+                var noise=new System.Random(77+variant);
+                for(int i=0;i<samples.Length;i++)
+                {
+                    float t=i*(.94f+.04f*variant)/rate;
+                    float Tone(float f)=>Mathf.Sin(6.283185f*f);
+                    float r=(float)noise.NextDouble()*2-1;
+                    float wood=(.41f*Tone(149*t)+.21f*Tone(337*t)+.39f*r)*Mathf.Exp(-32*t);
+                    float spring=.28f*Tone(122*t+10*(1-Mathf.Exp(-14*t))+1.65f*Tone(3.1f*t))*Mathf.Exp(-3*t);
+                    float k=t-.095f;
+                    float bell=k<0?0:(.15f*Tone(932*k)+.09f*Tone(1563*k))*Mathf.Exp(-9*k);
+                    float sparkle=0;
+                    for(int j=0;j<4;j++){
+                        float s=t-.25f-.142f*j;
+                        if(s>0)sparkle+=.067f*Tone((1319+j*220)*s)*Mathf.Exp(-9*s);
+                    }
+                    samples[i]=wood+spring+bell+sparkle+.025f*(r+Tone(640*t+.7f*Tone(6*t)))*Mathf.Exp(-2*t)*Mathf.Abs(Tone(2.6f*t));
+                }
+                var clip=AudioClip.Create("Decoy recoil",samples.Length,1,rate,false);
+                clip.SetData(samples,0);springSounds[variant]=clip;
+            }
+            Play(springSounds[variant],.55f+.08f*Mathf.Min(3,force));
+        }
+
         private void Play(AudioClip clip, float volume) => Play(effects, clip, volume);
 
         private static void Play(AudioSource source, AudioClip clip, float volume)

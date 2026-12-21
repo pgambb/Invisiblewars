@@ -110,10 +110,10 @@ namespace InvisibleWars
                         PutCombatAbility(new HeroAbility("Expose Weakness II", 5, "Add 4 damage and ignore enemy guard. Earth Rampart absorbs damage first."),
                             CombatIcons.Action(occupation, 2), choosingAction && battle.Readied && battle.CanAffordAction(2) && battle.Faith >= 5,
                             () => CommitAttack(2, true), 6, battle.Readied ? "Ready" : null, null);
-                    PutSustained(CombatTechnique.Fieldcraft, "field", 1,
-                        battle.FieldcraftActive ? "Active" : null, battle.FieldcraftActive);
-                    PutSustained(CombatTechnique.ImprovedFieldcraft, "field-plus", 4,
-                        battle.FieldcraftImproved ? "Active" : null, unavailable: !battle.FieldcraftActive ? "Activate Fieldcraft first." : null);
+                    if(battle.OfferPlate)
+                        PutSustained(CombatTechnique.ImprovedFieldcraft,"field-plus",4,battle.FieldcraftImproved?"Armored":null);
+                    else PutSustained(CombatTechnique.Fieldcraft,"field",1,
+                        battle.FieldcraftActive?"Deployed":battle.FieldWait>0?$"Cooldown {battle.FieldWait}":null);
                     break;
                 case HeroOccupation.Minister:
                     PutSustained(CombatTechnique.DivineIntervention, "intervene", 1,
@@ -228,7 +228,7 @@ namespace InvisibleWars
         {
             HeroOccupation.Minister => "Requires 1 Faith. Block half the question damage, rounded up. Remaining damage can spend 25% of starting Faith, rounded up, up to 3.",
             HeroOccupation.BibleScholar => "Avoid half the question damage, rounded up. Scan adds 2. Spend up to 2 Faith on the remainder.",
-            HeroOccupation.Archaeologist => $"Take cover: {battle.HeroChance("Fieldcraft", HeroOccupations.FieldcraftChance + 20)}% chance to block 2 HP, or 3 with Improved Fieldcraft.",
+            HeroOccupation.Archaeologist => $"A deployed decoy has a {battle.HeroChance("Fieldcraft", HeroOccupations.FieldcraftChance + 20)}% chance to attract the strike on a correct Block.",
             HeroOccupation.ProdigalSon => "Your shield bearer blocks 1 / 2 / 2 / 3 damage by question difficulty.",
             _ => "Brace your shield and block damage equal to the question tier."
         };

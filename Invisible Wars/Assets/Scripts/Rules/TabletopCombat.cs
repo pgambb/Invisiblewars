@@ -7,6 +7,9 @@ namespace InvisibleWars
     {
         internal bool Tabletop { get; private set; }
         internal bool EarnCombatFaith { get; private set; }
+        internal int LastDecoyLoss;
+        internal bool LastDecoyCritical;
+        private bool incomingCritical;
         internal int RoundNumber, HeroInitiative, EnemyInitiative, EnemyStrike, IncomingWeapon;
         internal bool EnemyAction, TableDodge, LastTableDefense, LastTableAvoided, LastTableDodged;
         internal FearSpecial TableMove, LastTableMove;
@@ -181,7 +184,8 @@ namespace InvisibleWars
             if (Frogs != null) { FrogAttack(); return; }
             if (BeginGather(run)) return;
             EnemyStrike = RollDie(4) + Math.Min(2, level / 6) + VeteranAim;
-            IncomingWeapon = 2 + level / 4 + (RollEnemyCritical() ? 1 : 0);
+            incomingCritical=RollEnemyCritical();
+            IncomingWeapon = 2 + level / 4 + (incomingCritical ? 1 : 0);
             if (ChapterTrial && enemyChapter is BoardChapter.Genesis or BoardChapter.Noah)
                 EnemyStrike = Math.Min(3, EnemyStrike);
             ordinaryEnemyStrike = EnemyStrike;
@@ -407,6 +411,18 @@ namespace InvisibleWars
         private string ResolveTableImpact(int value, bool correct)
         {
             LastDefended = true;
+            LastDecoyLoss=0;
+            if(FieldcraftActive && FieldHealth>0 && !CounterCommitted && IncomingWeapon>0 &&
+                RollDie(100)<=HeroChance("Fieldcraft",HeroOccupations.FieldcraftChance+(correct&&!TableDodge&&!TableParry?20:0)))
+            {
+                LastDecoyLoss=Math.Min(FieldHealth,DecoyLoss(IncomingWeapon,FieldcraftImproved));
+                FieldHealth-=LastDecoyLoss;
+                LastDecoyCritical=incomingCritical;
+                LastArmorBlocked=LastHeroHitDamage=0;
+                LastTableParryAttempt=LastTableDodged=false;
+                if(FieldHealth==0){fieldcraftRank=0;brokenFieldRound=RoundNumber;}
+                return $"Decoy lost {LastDecoyLoss} HP. "+(FieldHealth>0?$"{FieldHealth}/6 remaining.":"Destroyed.");
+            }
             ResolveDisarm(correct);
             int loss = TableLoss(value, correct, TableDodge, out int paid, out int protection);
             int afterBlock = BasicBlockLoss(value, correct, TableDodge);
@@ -470,6 +486,7 @@ namespace InvisibleWars
             LastTableParryAttempt = EnemyAction && !CounterCommitted && TableParry;
             int value = (int)tier + 1;
             LastTableBearer = EnemyAction && !CounterCommitted && Occupation == HeroOccupation.ProdigalSon && ((bearerCommitted && correct) || rescueAccepted);
+            LastDecoyLoss=0;
             LastTableDefense = EnemyAction && !CounterCommitted;
             LastShieldCast = classReaction && Occupation == HeroOccupation.Minister;
             LastTableMove = CounterCommitted ? FearSpecial.None : TableMove;

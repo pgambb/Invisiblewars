@@ -159,7 +159,7 @@ namespace InvisibleWars
             if (CommittedFaith > 0) yield return ("Faith committed", $"{CommittedFaith} Faith spent on the current attack.");
             if (DoubleStrikeActive) yield return ("Double Strike", "Reserves 8 maximum Faith until it triggers or combat ends.");
             if (FieldcraftActive) yield return (FieldcraftImproved ? "Improved Fieldcraft" : "Fieldcraft",
-                $"Reserves {(FieldcraftImproved ? 9 : 3)} maximum Faith. Can be switched off.");
+                $"Reserves {(FieldcraftImproved ? 9 : 3)} maximum Faith until destroyed or combat ends.");
             if (InterventionActive) yield return ("Divine Intervention", "Reserves 4 maximum Faith. Lasts until a lethal hit or combat ends.");
             if (hedgeReady) yield return ("Hedge of Protection", "Blocks up to 1 HP on the next eligible hit.");
             if (stoneReady) yield return ("David’s Smooth Stone", "Adds 2 damage on the next correct answer.");

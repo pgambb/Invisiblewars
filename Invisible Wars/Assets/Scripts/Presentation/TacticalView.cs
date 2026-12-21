@@ -68,7 +68,7 @@ namespace InvisibleWars
                 else ResolveFormation(false,true);
                 if(t.Events.Count!=0)
                 {
-                    if(t.Events.Any(e=>!cast.ContainsKey(e.to)))SyncCast();
+                    if(t.Events.Any(e=>e.to!=t.Decoy&&!cast.ContainsKey(e.to)))SyncCast();
                     StartCoroutine(PlayTactics());
                     return;
                 }
@@ -198,7 +198,7 @@ namespace InvisibleWars
         }
         private void DisplayTactics()
         {
-            ClearTacticalUI();SyncCast();
+            ClearTacticalUI();SyncCast();SyncDummy();
             var t=tactics;
             tagLayer=GearPanel(layoutScreen,"Intentions",0,0,1,1,Color.clear);
             MakePlates();

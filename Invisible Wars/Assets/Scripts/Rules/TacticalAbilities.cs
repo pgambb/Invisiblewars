@@ -48,7 +48,36 @@ namespace InvisibleWars
             internal bool CanSuppress=>Book.blockedMove==FearSpecial.None&&!Book.FaithSkillsDisabled;
             internal bool ReadyScan=>Book.scanReady&&!Book.ScanUsed;
             internal bool ReadyPower=>!Book.prayerUsed;
-            internal bool HasField=>field||Book?.FieldcraftActive==true;
+            internal readonly Unit Decoy=new Unit{Id=3,Name="Decoy",Max=6};
+            internal bool HasField=>Decoy.Alive;
+            int deployedRound,brokenRound=-10;
+            internal int RebuildIn=>Math.Max(0,brokenRound+3-Round);
+            internal bool ShowPlate=>HasField&&Level>=4&&Round>deployedRound;
+            internal string FieldReason=>!HasField?(RebuildIn>0?$"Rebuild after {RebuildIn} more rounds.":null):
+                Book?.FieldcraftImproved==true?"Steel plate equipped.":Level<4?"Decoy already deployed.":
+                Round==deployedRound?"Upgrade next round.":null;
+            internal bool DeployField()
+            {
+                if(Class!=H.Archaeologist||FieldReason!=null||Book==null)return false;
+                bool upgrading=ShowPlate;
+                if(!Book.TryActivateSustained(upgrading?CombatTechnique.ImprovedFieldcraft:CombatTechnique.Fieldcraft))return false;
+                if(!upgrading){Decoy.HP=Decoy.Max;deployedRound=Round;}
+                return true;
+            }
+            internal bool Divert(Unit attacker,bool cover,int roll)
+            {
+                if(!HasField||attacker.Target!=Hero||!attacker.Direct||
+                   roll>=attacker.Card.HeroChance("Fieldcraft",HeroOccupations.FieldcraftChance+(cover?20:0)))return false;
+                attacker.Target=Decoy;
+                int damage=DecoyLoss(attacker.Damage,Book?.FieldcraftImproved==true);
+                Hit(attacker,Decoy,damage,attacker.Card.EnemyUsesRangedWeapon?"Shot":"Strike");
+                if(!HasField)
+                {
+                    brokenRound=Round;
+                    if(Book!=null){Book.fieldcraftRank=0;MaxFaith=Book.MaxFaith;}
+                }
+                return true;
+            }
             internal void Connect(TriviaBattle book,BoardRun board)
             {
                 Board=board;

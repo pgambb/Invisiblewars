@@ -54,6 +54,54 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private System.Collections.IEnumerator DecoyCheck()
+        {
+            reviewHero=HeroOccupation.Archaeologist;testSeed=37;
+            ReviewFormation(2);
+            var t=tactics;
+            t.Defense=false;t.NeedQuestion=true;t.Faith=t.MaxFaith;NewPhase();
+            Choice Button()=>Choices("Skills").Single(c=>c.Name.Contains("Fieldcraft"));
+            void Check(bool ok,string why){if(!ok)throw new Exception("Decoy "+why);}
+            Check(Button().Reason==null,"available "+Button().Reason);
+            Button().Run();
+            Check(t.Decoy.HP==6 && Button().Reason!=null&&dummy,"single deployment");
+            for(int i=0;i<80;i++)yield return i==40?"decoy-idle":null;
+            var bow=t.Foes[1];
+            int old=t.Hero.HP;
+            for(int j=0;j<6;j++)
+            {
+                if(j==1)
+                {
+                    t.Round++;t.Defense=false;NewPhase();
+                    Check(Button().Name.Contains("Upgrade")&&Button().Reason==null,"upgrade "+Button().Reason);
+                    Button().Run();
+                    Check(t.Book.FieldcraftImproved&&t.Decoy.HP==4,"plate kept health");
+                    for(int k=0;k<22;k++)yield return k==18?"decoy-steel":null;
+                }
+                if(j>=2)bow=t.Foes[0];
+                t.Events.Clear();t.NeedQuestion=true;t.Defense=true;t.Focus=bow;tactic=S.Block;
+                bow.Plan=T.Move.Strike;bow.Damage=j==4?6:2;bow.Power=FearSpecial.None;
+                bow.Critical=j==1;bow.Target=t.Hero;
+                Check(!t.Divert(bow,false,99)&&t.Divert(bow,false,0),"lure");
+                StartCoroutine(PlayTactics());
+                int f=0;
+                while(playingMoves)
+                {
+                    f++;
+                    yield return f==(j>=2?10:15)?"decoy-hit"+j:null;
+                }
+                Check(t.Hero.HP==old,"hero hit");
+                if(j>0&&j<4)Check(t.Decoy.HP==4-j,"plate soak");
+                if(j==0||j==1||!t.HasField)
+                    for(int k=0;k<50;k++)yield return k==3?"decoy-recovery"+j:null;
+                if(!t.HasField)break;
+            }
+            Check(!t.HasField&&!t.Book.FieldcraftActive,"break");
+            t.Round+=2;Check(t.RebuildIn==1,"cooldown");t.Round++;
+            Check(t.RebuildIn==0,"rebuild");
+            Debug.Log("PASS Fieldcraft deploy, upgrade, direct hits, destruction and cooldown");
+        }
+
         private System.Collections.IEnumerator CheckBow()
         {
             saveId=null;constructFighting=false;
@@ -109,6 +157,39 @@ namespace InvisibleWars
                 if(!drew||!flew||a.Fear!=a.Cap-a.Cost)throw new Exception($"Bow {power}: draw {drew}, flight {flew}, Fear {a.Fear}");
                 Debug.Log("PASS campaign Bowman "+power+" "+t.Report);
             }
+        }
+
+        private System.Collections.IEnumerator CheckSoloDecoy()
+        {
+            CheckBossHud();
+            for(int i=0;i<40;i++)yield return null;
+            if(battle.EnemyAction)NextBossHud();
+            battle.EnemyAction=false;
+            ShowBattleTurn();
+            if(!battle.TryActivateSustained(CombatTechnique.Fieldcraft))throw new Exception("Boss deployment unavailable "+battle.Turn);
+            ShowBattleTurn();
+            for(int i=0;i<18;i++)yield return null;
+            yield return "decoy-boss";
+            var source=battle.RandomIndex;
+            battle.RandomIndex=n=>n==100?0:source?.Invoke(n)??UnityEngine.Random.Range(0,n);
+            battle.EnemyAction=true;
+            battle.IncomingWeapon=3;
+            int hp=battle.WarriorHealth;
+            battle.ResolveTabletop(false,QuestionDifficulty.Medium,run);
+            if(battle.FieldHealth!=3 || battle.WarriorHealth!=hp)throw new Exception("Boss failed to hit decoy");
+            bool contact=false;
+            StartCoroutine(battleStage.Strike(false,false,false,()=>{
+                contact=true;dummy.Strike(battle.FieldHealth,3,false);
+            },decoyHit:true));
+            int counter=0;
+            float stop=Time.realtimeSinceStartup+12;
+            while(counter<28 && Time.realtimeSinceStartup<stop)
+            {
+                if(contact&&++counter==3)yield return "decoy-boss-impact";
+                yield return null;
+            }
+            if(!contact)throw new Exception("No decoy contact");
+            Debug.Log("PASS chapter boss decoy");
         }
 
         private void CheckBossHud()
@@ -332,7 +413,7 @@ namespace InvisibleWars
             }
             run=oldRun;chapter=oldChapter;boardPanel.SetActive(false);
             var trial=new T.Balance();
-            if(trial.cleave!=6)throw new Exception("Cleave price");
+            if(trial.cleave!=4)throw new Exception("Cleave price");
             T Fight()=>new T(HeroOccupation.FutureWarrior,2,0,new[]{new T.Spec(BasicEnemy.FalseProphet,1),new T.Spec(BasicEnemy.FutureThug,1)},1,43,trial);
             foreach(var move in new[]{T.Move.Mend,T.Move.Cleanse,T.Move.Empower})
             {

@@ -112,6 +112,7 @@ namespace InvisibleWars
             ClearTacticalUI();
             foreach(var f in cast.Values.Where(f=>f.IdleCycle!=null))
                 foreach(var frame in f.IdleCycle.Concat(f.Attack).Concat(f.Hit))if(frame)Destroy(frame);
+            if(dummy)Destroy(dummy.gameObject);
             cast.Clear();
             tactics=null;reviewing=false;
         }

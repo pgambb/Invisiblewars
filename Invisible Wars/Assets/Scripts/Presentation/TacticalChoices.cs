@@ -143,9 +143,12 @@ namespace InvisibleWars
             if(t.KnowsDouble&&t.Level<6)Sustain(CombatTechnique.DoubleStrike);
             if(occupation==H.Minister)Sustain(CombatTechnique.DivineIntervention);
             if(occupation==H.Archaeologist){
-                if(!b.FieldcraftActive)Sustain(CombatTechnique.Fieldcraft);
-                else Add("Release Fieldcraft",0,"End the current protection.",5,()=>{if(b.TryDeactivateFieldcraft())Done("Fieldcraft released",CombatTechnique.Fieldcraft);});
-                if(t.Level>=4)Sustain(CombatTechnique.ImprovedFieldcraft);
+                var tech=t.ShowPlate?CombatTechnique.ImprovedFieldcraft:CombatTechnique.Fieldcraft;
+                var skill=HeroOccupations.SustainedAbility(tech);
+                string hint=t.ShowPlate?"Add a steel chest plate. Reduces incoming damage by 1 (minimum 1). Keeps current HP.":
+                    $"Deploy a 6 HP decoy. {t.Focus.Card.HeroChance("Fieldcraft",45)}% lure against this enemy, {t.Focus.Card.HeroChance("Fieldcraft",65)}% on a correct Block. Rebuild after two rounds.";
+                Add(skill.Name,skill.Cost,hint,5,()=>{if(t.DeployField())Done(skill.Name,tech);},
+                    t.FieldReason??(b.CanActivateSustained(tech)?null:"Fieldcraft is unavailable."));
             }
             if(t.Level>=3&&occupation is not (H.BibleScholar or H.ProdigalSon)){
                 var a=HeroOccupations.MasterAbility(occupation);

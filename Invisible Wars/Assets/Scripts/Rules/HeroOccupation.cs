@@ -182,7 +182,7 @@ namespace InvisibleWars
         {
             HeroOccupation.BibleScholar => new HeroAbility("Steady Mind", level >= 2 ? 3 : 2,
                 $"Block {(level >= 2 ? 2 : 1)} HP"),
-            HeroOccupation.Archaeologist => new HeroAbility("Fieldcraft", FieldcraftCost, "45% base chance to block 2 HP each hit"),
+            HeroOccupation.Archaeologist => new HeroAbility("Fieldcraft", FieldcraftCost, "Deploy a 6 HP decoy. 45% base chance to attract a strike, 65% on correct Block."),
             HeroOccupation.Minister => new HeroAbility("Divine Intervention", InterventionCost, "Survive one lethal hit at 1 HP"),
             _ => new HeroAbility("Shield of Faith", level >= 3 ? 3 : 2,
                 level >= 3 ? "Leave one-third of incoming damage, rounded down" : "Block half the damage, rounded down, at least 1 HP")
@@ -192,7 +192,7 @@ namespace InvisibleWars
         {
             CombatTechnique.DoubleStrike => new HeroAbility("Double Strike", DoubleStrikeCost, "35% base chance on a hit to deal double damage"),
             CombatTechnique.Fieldcraft => Defense(HeroOccupation.Archaeologist),
-            CombatTechnique.ImprovedFieldcraft => new HeroAbility("Upgrade Fieldcraft", FieldcraftUpgradeCost, "45% base chance to block 3 HP each hit"),
+            CombatTechnique.ImprovedFieldcraft => new HeroAbility("Upgrade Fieldcraft", FieldcraftUpgradeCost, "Fit a steel plate to the existing decoy. Soak 1 per hit, minimum 1 damage."),
             CombatTechnique.DivineIntervention => Defense(HeroOccupation.Minister),
             _ => throw new System.ArgumentOutOfRangeException(nameof(technique))
         };

@@ -98,7 +98,7 @@ namespace InvisibleWars
                 if(direct)yield return Skill.Counter;
                 if(direct&&Boxer&&Shield==null)yield return Skill.Bearer;
                 if(Class==H.Minister)yield return Skill.Light;
-                if(Class==H.Archaeologist&&!field)yield return Skill.Fieldcraft;
+                if(Class==H.Archaeologist&&!HasField&&RebuildIn==0)yield return Skill.Fieldcraft;
                 if(Class==H.BibleScholar&&Focus.Pending&&Focus.Cost>0&&(Focus.Power==FearSpecial.None||FearSpecials.CanInterrupt(Focus.Power)))yield return Skill.Rebuke;
                 if(Book==null&&Gift==SpiritGift.WorkingOfMiracles&&!MiracleUsed&&direct)yield return Skill.Miracle;
             }
@@ -228,10 +228,16 @@ namespace InvisibleWars
                 int gain=Math.Min(MaxFaith-Faith,reward);
                 Faith+=gain;Recovered+=gain;
             }
-            bool field,resurrectionAttempted;
+            bool resurrectionAttempted;
             internal TreasureInventory Pack=new();
             void IncomingHit(Unit x,Skill s,int v,bool correct,ref int pool)
             {
+                if(HasField && x.Target==Hero && Divert(x,correct&&s==Skill.Block,rng.Next(100)))
+                {
+                    Targeted++;
+                    if(!correct)x.Fear=Math.Min(x.Cap,x.Fear+1);
+                    return;
+                }
                 var t=x.Target;
                 if(t!=Hero)Targeted++;
                 var c=x.Card;c.EnemyStrike=x.Strike;c.IncomingWeapon=x.Damage;
@@ -256,7 +262,6 @@ namespace InvisibleWars
                     {
                         int saved=Math.Min(n,pool);pool-=saved;n-=saved;
                     }
-                    if(HasField&&rng.Next(100)<c.HeroChance("Fieldcraft",HeroOccupations.FieldcraftChance))n=Math.Max(0,n-(Book?.FieldcraftImproved==true?3:2));
                     if(chosen&&s==Skill.Miracle&&correct&&n>0){Hit(Hero,x,n,"Miracle");n=0;}
                 }
                 var cue=Cue.Attack;
@@ -321,7 +326,7 @@ namespace InvisibleWars
                     if(correct)pool=Focus.Card.PowerProtection(v);
                     if(Class==H.FutureWarrior)Delay=5;
                 }
-                if(s==Skill.Fieldcraft)field=true;
+                if(s==Skill.Fieldcraft&&!HasField&&RebuildIn==0){Decoy.HP=Decoy.Max;deployedRound=Round;}
                 if(s==Skill.Miracle)MiracleUsed=true;
                 foreach(var x in Pending.ToArray())
                 {

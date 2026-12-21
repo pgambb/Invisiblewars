@@ -22,7 +22,7 @@ namespace InvisibleWars
                 public int[] damage = {5,5,6,7,8,10,12}, attackers = {1,2,2,2};
                 public int secondary = 50, swordHP = 50, shieldHP = 75, swordDamage = 50, swordStrike = 1, shieldParry = 1;
                 public int[] intercept = {1,2,3,4,5}, rankHealth = {100,135,180,100};
-                public int teamBonus = 25, comboStrike = 1, cleave = 6, trap = 6, flurry = 2, aid = 1;
+                public int teamBonus = 25, comboStrike = 1, cleave = 4, trap = 6, flurry = 2, aid = 1;
                 internal int TechniqueCost(Skill skill)=>skill switch
                 {
                     Skill.Trap=>trap, Skill.Cleave=>cleave, Skill.Flurry=>flurry,
@@ -92,7 +92,7 @@ namespace InvisibleWars
             internal sealed class Unit
             {
                 public int before,Id,HP,Max,Guard,Soak,Bonus,Fear,Cap,Level,Order,Strike,Ordinary,Damage,Cost,Wait,Stun,Curse,Buff;
-                public bool Empowered,NeedsCleanse;
+                public bool Empowered,NeedsCleanse,Critical;
                 public bool Prepared,Used,Done,Evade;
                 public string Name;
                 public Spec Data;
@@ -263,7 +263,8 @@ namespace InvisibleWars
                     x.Target=role==Role.Archer?targets.OrderBy(a=>a.HP).First():targets[rng.Next(targets.Count)];
                     x.Plan=Move.Strike;
                     x.Strike=rng.Next(1,5)+x.Bonus+(x.Buff>0?1:0);
-                    int dmg=2+x.Level/4+(rng.Next(100)<x.Card.GuardCriticalChance?1:0);
+                    x.Critical=rng.Next(100)<x.Card.GuardCriticalChance;
+                    int dmg=2+x.Level/4+(x.Critical?1:0);
                     x.Ordinary=slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary);
                     if(!x.NeedsCleanse && !major && x.Wait==0)
                     {

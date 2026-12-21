@@ -121,7 +121,10 @@ namespace InvisibleWars
                 if(guarded)index++;
                 var e=t.Events[index];
                 Figure defender=guarded?cast[absorbed.to]:null;
-                if(!cast.TryGetValue(e.to,out var target))continue;
+                bool dummyHit=e.to==t.Decoy;
+                Figure target=dummyTarget;
+                if(!dummyHit&&!cast.TryGetValue(e.to,out target))continue;
+                if(dummyHit&&!dummy)continue;
                 var actor=cast[e.from];
                 bool cover=e.text.StartsWith("Intercept");
                 if(cover)target=cast[t.Protect==1?t.Sword:t.Hero];
@@ -220,7 +223,8 @@ namespace InvisibleWars
                             if(absorbed.hp<=0&&plates.TryGetValue(absorbed.to,out var guardPlate))guardPlate.gameObject.SetActive(false);
                         }
                         if(!bow||e.cue!=T.Cue.Attack)PlayTacticalCue(e.from,e.cue);
-                        SetHealth(e.to,e.hp);
+                        if(dummyHit)dummy.Strike(e.hp,e.from.Damage,e.from.Critical);
+                        else SetHealth(e.to,e.hp);
                         SetFear(e.from,e.from.Fear);
                         if(e.to!=e.from&&e.to.Id>=4)SetFear(e.to,e.to.Fear);
                         SetFaith(index==t.Events.Count-1?t.Faith:e.faith);
@@ -258,7 +262,7 @@ namespace InvisibleWars
                         var aim=(guarded?defender:target).Image.rectTransform;
                         battleStage.TrackLash(actor.Image,aim,extension,reduceStoryMotion);
                     }
-                    if(u>.42f&&u<.77f)
+                    if(!dummyHit&&u>.42f&&u<.77f)
                     {
                         target.Image.color=e.text.Contains("−")?new Color(1,.53f,.43f):new Color(.7f,1,.9f);
                         if((!reaction||!t.Correct&&u>.57f)&&actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
@@ -280,8 +284,11 @@ namespace InvisibleWars
                     }
                     Position(defender,defender.Foot);
                 }
-                Destroy(number.gameObject);Destroy(flash.gameObject);actor.Image.texture=actor.Idle;target.Image.color=target.Tint;target.Image.texture=target.Idle;
-                Position(actor,start);Position(target,target.Foot);
+                Destroy(number.gameObject);Destroy(flash.gameObject);actor.Image.texture=actor.Idle;
+                Position(actor,start);
+                if(dummyHit)continue;
+                target.Image.color=target.Tint;target.Image.texture=target.Idle;
+                Position(target,target.Foot);
                 if(e.text.Contains("Fallen")&&e.to.Id is not (1 or 2))
                 {
                     foreach(var pose in target.Fall){target.Image.texture=pose??target.Idle;yield return new WaitForSeconds(.065f);}

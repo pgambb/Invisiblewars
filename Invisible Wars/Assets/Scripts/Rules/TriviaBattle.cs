@@ -66,6 +66,11 @@ namespace InvisibleWars
         private int committedHealing;
         private int committedDamageBonus;
         private int fieldcraftRank;
+        private int fieldRound, brokenFieldRound=-10;
+        internal int FieldHealth {get;private set;}
+        internal int FieldWait=>Math.Max(0,brokenFieldRound+3-RoundNumber);
+        internal bool OfferPlate=>FieldcraftActive && heroLevel>=4 && RoundNumber>fieldRound;
+        internal static int DecoyLoss(int damage,bool plate)=>damage<=0?0:Math.Max(1,damage-(plate?1:0));
         private QuestionDifficulty incomingDifficulty;
         private bool interventionUsed;
         private bool stoneReady;
@@ -343,9 +348,9 @@ namespace InvisibleWars
             bool unlocked = technique switch
             {
                 CombatTechnique.DoubleStrike => Occupation == HeroOccupation.FutureWarrior && heroLevel >= 2 && heroLevel < 6 && !DoubleStrikeActive,
-                CombatTechnique.Fieldcraft => Occupation == HeroOccupation.Archaeologist && !FieldcraftActive,
+                CombatTechnique.Fieldcraft => Occupation == HeroOccupation.Archaeologist && !FieldcraftActive && (formationActive || FieldWait==0),
                 CombatTechnique.ImprovedFieldcraft => Occupation == HeroOccupation.Archaeologist && heroLevel >= 4 &&
-                    FieldcraftActive && !FieldcraftImproved,
+                    FieldcraftActive && !FieldcraftImproved && (formationActive || OfferPlate),
                 CombatTechnique.DivineIntervention => Occupation == HeroOccupation.Minister && !InterventionActive && !interventionUsed,
                 _ => false
             };
@@ -364,7 +369,7 @@ namespace InvisibleWars
             {
                 case CombatTechnique.DoubleStrike: DoubleStrikeActive = true; break;
                 case CombatTechnique.DivineIntervention: InterventionActive = true; break;
-                case CombatTechnique.Fieldcraft: fieldcraftRank = 1; break;
+                case CombatTechnique.Fieldcraft: fieldcraftRank = 1; fieldRound=RoundNumber; FieldHealth=6; break;
                 case CombatTechnique.ImprovedFieldcraft: fieldcraftRank = 2; break;
             }
             Turn = NextTurn();

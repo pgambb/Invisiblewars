@@ -1577,6 +1577,11 @@ namespace InvisibleWars
                     {
                         UpdateBattleVitals();
                         battleStage.BreakRebuke(reduceStoryMotion);
+                        if(battle.LastDecoyLoss>0 && dummy)
+                        {
+                            dummy.Strike(battle.FieldHealth,battle.LastDecoyLoss,battle.LastDecoyCritical);
+                            return;
+                        }
                         int lost = battle.LastTableDefense ? priorHeroHp - battle.WarriorHealth : priorEnemyHp - battle.EnemyHealth;
                         if (lost > 0) ShowDamageCue(lost, enemy: !battle.LastTableDefense);
                         else FloatCombatText(battle.LastTableDefense ? (battle.LastTableParried ? "Parried" : battle.LastTableDodged && battle.LastTableAvoided ? "Dodged" : "0 HP") :
@@ -1592,7 +1597,7 @@ namespace InvisibleWars
                     teamSize: battle.LastTableDefense || battle.LastTableAvoided ? 0 : battle.LastTeamSize,
                     allyResponds: battle.LastTableDefense ? battle.LastTableBearer : !battle.LastTableAvoided && battle.AllyFollowedUp,
                     reduced: reduceStoryMotion, stance: battle.LastTableDefense && !battle.LastTableDodged && !battle.LastTableParryAttempt,
-                    stanceBlocked: battle.LastTableDefense && battle.LastTableBlockAbsorbed > 0, scanDodge: battle.LastTableDodged && battle.LastTableAvoided)
+                    stanceBlocked: battle.LastTableDefense && battle.LastTableBlockAbsorbed > 0, scanDodge: battle.LastTableDodged && battle.LastTableAvoided,decoyHit:battle.LastDecoyLoss>0)
                     : battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt, followUp);
                 if (battle.Frogs != null && battle.LastTableDefense) action = SwarmVolley();
                 if (battle.LastGather && battle.EnemyHealth > 0) action = DrawDread(action);
@@ -2450,6 +2455,7 @@ namespace InvisibleWars
         {
             var questionRect = (RectTransform)questionPanel.transform;
             if (!visible && bossShown!=null) BossDisplay(false);
+            if (!visible && dummy)Destroy(dummy.gameObject);
             onBattleStage = visible;
             if (visible) RefreshBattleFrames();
             else
@@ -2983,6 +2989,8 @@ namespace InvisibleWars
 
         private void ShowBattleTurn(string defenseResult = null)
         {
+            if(battle.Tabletop && battle.FieldcraftActive && !battle.IsFinished)
+                SyncField(battleStage.DecoyStage,battle.FieldHealth,battle.FieldcraftImproved);
             if (constructFighting && battle.Turn == BattleTurn.Victory) { FinishConstructBattle(); return; }
             if (battle.GroveSpirit && battle.Turn == BattleTurn.Victory) { ContinueAfterVictory(); return; }
             if (HandleCombatSurvival(() => ShowBattleTurn(defenseResult))) return;

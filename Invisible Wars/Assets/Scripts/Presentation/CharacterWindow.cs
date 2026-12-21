@@ -308,9 +308,9 @@ namespace InvisibleWars
                 case HeroOccupation.Archaeologist:
                     if (level >= 6) CharacterRow(text, "Expose Weakness II", "35% base readiness. Spend 5 Faith for +4 damage through guard.");
                     AddSustained(CombatTechnique.Fieldcraft, true, battle?.FieldcraftActive == true,
-                        "Reserves 3 maximum Faith. Can be switched off.");
+                        "Reserves 3 maximum Faith until destroyed. Rebuild after two rounds.");
                     AddSustained(CombatTechnique.ImprovedFieldcraft, level >= 4, battle?.FieldcraftImproved == true,
-                        "Requires active Fieldcraft and reserves 6 more maximum Faith. Unlocks at level 4.");
+                        "Available the round after deployment at level 4. Reserves 6 more maximum Faith.");
                     break;
                 case HeroOccupation.Minister:
                     if (level >= 6) CharacterRow(text, "Resurrection", $"Once per encounter. Current chance {treasures.ResurrectionChance(spiritGift)}%. Rise at full HP, lose all carried items and Faith.");

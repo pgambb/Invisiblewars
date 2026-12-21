@@ -45,7 +45,7 @@ namespace InvisibleWars
                 {
                     for(int i=0;i<3;i++)
                     {
-                        var goal=battle.LastAltarTargets[i]?altarModel.transform.position:battleStage.HeroCentre;
+                        var goal=battle.LastAltarTargets[i]?altarModel.transform.position:battle.LastDecoyLoss>0&&dummy?dummy.Torso.rectTransform.TransformPoint(Vector3.up*66):battleStage.HeroCentre;
                         float travel=Mathf.Sin(Mathf.PI*t)*.84f;
                         shadows[i].transform.position=floor[i]+(goal-start[i])*travel;
                         shadows[i].transform.localScale=Vector3.one*(1-.28f*travel);
@@ -62,6 +62,7 @@ namespace InvisibleWars
                 shadows[i].transform.localScale=Vector3.one;
             }
             UpdateBattleVitals();
+            if(battle.LastDecoyLoss>0&&dummy)dummy.Strike(battle.FieldHealth,battle.LastDecoyLoss,battle.LastDecoyCritical);
             if (battle.LastHeroHitDamage>0) ShowDamageCue(battle.LastHeroHitDamage,enemy:false);
         }
 
