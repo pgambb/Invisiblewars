@@ -22,7 +22,7 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
         private enum LayoutPart { Commands, Question, Result, Hero, Enemy, Pouch, Inventory, Merchant, MapEffects, HeroEffects, EnemyEffects
-            , PartyDock, IntentDock, ActionDock, Plates
+            , PartyDock, IntentDock, ActionDock, Plates, Victory
 
         }
         private static string LayoutKey =>
@@ -33,11 +33,11 @@ namespace InvisibleWars
         [Serializable] private class LayoutSettings
         {
             public int size, inventorySteps, merchantSteps, mapSteps, heroSteps, enemySteps;
-            public int partySize, intentSize, actionSize, plateSize;
+            public int partySize, intentSize, actionSize, plateSize, victorySteps;
 
             public bool locked = true, linked = true;
             public Vector2[] positions = { new(1,0), new(1,0), new(1,0), new(0,0), new(.5f,1), new(.5f,.5f), new(.5f,.5f), new(.29f,.5f), -Vector2.one, -Vector2.one, -Vector2.one
-                , new(.008f,.011f), new(.41f,.011f), new(.5f,.011f), new(.5f,.5f)
+                , new(.008f,.011f), new(.41f,.011f), new(.5f,.011f), new(.5f,.5f), new(.5f,.5f)
 
             };
         }
@@ -63,7 +63,7 @@ namespace InvisibleWars
         private float LayoutScale => (layout.size == 2 ? 1.4f : layout.size == 1 ? 1.2f : layout.size == 3 ? SmallFrameScale : 1f)
             / Mathf.Max(1f, layoutCanvas.scaleFactor / 1.35f);
         private static readonly string[] PartNames = { "Commands", "Question", "Result", "Hero nameplate", "Enemy nameplate", "Inn vault", "Character & Inventory", "Merchant Window", "Map status icons", "Hero status icons", "Enemy status icons"
-            , "Party information", "Tactical information", "Combat command dock", "Combatant nameplates"
+            , "Party information", "Tactical information", "Combat command dock", "Combatant nameplates", "Victory Rewards"
 
         };
 
@@ -83,7 +83,7 @@ namespace InvisibleWars
                     Array.Resize(ref data.positions,7);
                     data.positions[6]=Vector2.one*.5f;
                 }
-                if(data?.positions?.Length==7 || data?.positions?.Length==11 && samples.Length>11)
+                if(data?.positions?.Length is 7 or 11 or 15)
                 {
                     var extended=new LayoutSettings().positions;
                     Array.Copy(data.positions,extended,data.positions.Length);
@@ -131,6 +131,7 @@ namespace InvisibleWars
         {
             switch(part)
             {
+                case LayoutPart.Victory:return ref layout.victorySteps;
                 case LayoutPart.Merchant:return ref layout.merchantSteps;
                 case LayoutPart.MapEffects:return ref layout.mapSteps;
                 case LayoutPart.HeroEffects:return ref layout.heroSteps;
@@ -146,6 +147,7 @@ namespace InvisibleWars
 
         private Vector2 SampleSize(LayoutPart part) => part switch
         {
+            LayoutPart.Victory => new(1260,826),
             LayoutPart.Merchant => new(998,734),
             >= LayoutPart.MapEffects => new(178,40),
             LayoutPart.Pouch => new(740,370),
@@ -190,9 +192,9 @@ namespace InvisibleWars
             if (!rect || !layoutScreen) return;
             Vector2 screen = layoutScreen.rect.size;
             if (screen.x <= 0 || screen.y <= 0) return;
-            if(part>=LayoutPart.PartyDock){PlaceTacticalPanel(rect,part);return;}
+            if(part is >=LayoutPart.PartyDock and <=LayoutPart.Plates){PlaceTacticalPanel(rect,part);return;}
 
-            if(part>=LayoutPart.MapEffects)
+            if(part is >=LayoutPart.MapEffects and <=LayoutPart.EnemyEffects)
             {
                 PlaceIcons(rect,part,4,true);
                 return;
@@ -221,6 +223,7 @@ namespace InvisibleWars
 
         private void RefreshBattleFrames()
         {
+            if (victoryWindow && clearPanel.activeSelf) PlaceCombatFrame(victoryWindow,LayoutPart.Victory);
             if (merchantWindow && merchantPanel.activeSelf) PlaceCombatFrame(merchantWindow,LayoutPart.Merchant);
             if (layoutScreen && vaultWindow && gearVault.activeSelf) PlaceCombatFrame(vaultWindow, LayoutPart.Pouch);
             if (characterWindow) PlaceCombatFrame((RectTransform)characterWindow.transform,LayoutPart.Inventory);
@@ -383,6 +386,7 @@ namespace InvisibleWars
                 var label=DockText(title,parent,boxed?.04f:x,boxed?.04f:y,boxed?.96f:right,boxed?.96f:top,size,RpgUi.Ivory);
                 label.text=title;
             }
+            if(part==LayoutPart.Victory){VictorySample(frame);return;}
             if(part>=LayoutPart.PartyDock){TacticalSample(frame,part);return;}
 
             if(part==LayoutPart.Inventory) return;
@@ -434,7 +438,7 @@ namespace InvisibleWars
         {
             if (!Arranging || layout.locked || previewStarted>=0) return;
             editingPart=part;
-            if(part>=LayoutPart.PartyDock)
+            if(part is >=LayoutPart.PartyDock and <=LayoutPart.Plates)
             {
                 var point=layout.positions[(int)part];
                 var available=layoutScreen.rect.size-Vector2.Scale(samples[(int)part].rect.size,samples[(int)part].localScale);
@@ -492,7 +496,8 @@ namespace InvisibleWars
             samples[(int)LayoutPart.Inventory].gameObject.SetActive(previewStarted<0 && editingPart==LayoutPart.Inventory);
             for(var p=LayoutPart.Merchant;p<=LayoutPart.EnemyEffects;p++)
                 samples[(int)p].gameObject.SetActive(previewStarted<0 && editingPart==p);
-            bool tacticsPage=editingPart>=LayoutPart.PartyDock&&previewStarted<0;
+            samples[(int)LayoutPart.Victory].gameObject.SetActive(previewStarted<0&&editingPart==LayoutPart.Victory);
+            bool tacticsPage=editingPart is >=LayoutPart.PartyDock and <=LayoutPart.Plates&&previewStarted<0;
             for(var p=LayoutPart.PartyDock;p<=LayoutPart.Plates;p++)samples[(int)p].gameObject.SetActive(tacticsPage&&p>=LayoutPart.ActionDock);
             if(tacticsPage)
             {

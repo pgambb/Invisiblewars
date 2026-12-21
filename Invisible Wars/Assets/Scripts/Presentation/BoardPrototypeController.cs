@@ -650,6 +650,8 @@ namespace InvisibleWars
             RestoreJosephDialogue();
             campaignLoot = new CampaignLoot(occupation, chapterEntry?.LootProgress ?? default);
             bossRewardResolved = false;
+            victoryRolled = victoryClaimed = false;
+            if (clearPanel) clearPanel.SetActive(false);
             ResetBoardEffects();
             merchantStock = sanctuaryStock = waystationStock = null;
             visitingSanctuary = false;
@@ -1962,8 +1964,7 @@ namespace InvisibleWars
         {
             innPaidWithCoin = false;
             coinRecovery = default;
-            innStay = !offerQuiz ? null : betweenBoards ? new InnStay(warriorHealth, HeroMaxHealth)
-                : new InnStay(warriorHealth, HeroMaxHealth, warriorFaith, BoardMaxFaith);
+            innStay = !offerQuiz ? null : new InnStay(warriorHealth, HeroMaxHealth, warriorFaith, BoardMaxFaith);
             boardPanel.SetActive(false);
             skipWaystationButton.gameObject.SetActive(false);
             innBackdrop.SetActive(true);
@@ -1990,6 +1991,9 @@ namespace InvisibleWars
                 churchPrayerReceived = true;
                 int gift = Mathf.Clamp(BoardMaxFaith - warriorFaith, 0, 4);
                 warriorFaith += gift;
+                if (innStay != null)
+                    innStay = CanBenefitFromRest
+                        ? new InnStay(warriorHealth, HeroMaxHealth, warriorFaith, BoardMaxFaith) : null;
                 run.RemoveWorldFear(gift);
                 keeper += $" · Church prayer +{gift} Faith";
             }
@@ -2002,9 +2006,9 @@ namespace InvisibleWars
                 ShowInnPanel($"{keeper}\n{greetingLine}\n{PickRestScripture()}", RestContinueLabel);
                 yield break;
             }
-            string rule = betweenBoards ? "\nEach correct answer restores up to 1 HP." : "\nEach correct answer restores 25% of maximum HP and Faith.";
+            string rule = "\nEach correct answer restores 25% of maximum HP and Faith.";
             string greeting = betweenBoards
-                ? "Welcome to the church. Rest here is free between chapters, even if you stayed at a map inn today. Try four questions to recover HP, or travel onward."
+                ? "Welcome to the church. Rest here is free between chapters, even if you stayed at a map inn today. Try four questions to recover HP and Faith, or travel onward."
                 : chapter == BoardChapter.Noah
                     ? "There is shade and water here. Answer four questions for me. Get at least one right and you may rest."
                     : "Looking for a bed, traveler? Answer four questions for me. Get at least one right, and the room is yours.";
@@ -2018,7 +2022,7 @@ namespace InvisibleWars
             if (!correct)
                 return string.Empty;
 
-            if (!betweenBoards && !healingScroll)
+            if (!healingScroll)
                 return $"\nRest earned so far: {innStay.Healing} HP and {innStay.FaithRecovered} Faith.";
             return innStay.Healing > previousHealing ? "\nEarned 1 HP of rest." : "\nYour health is already full.";
         }
@@ -2027,8 +2031,7 @@ namespace InvisibleWars
         {
             if (betweenBoards)
             {
-                string outcome = innStay.Healing > 0 ? $"You recovered {innStay.Healing} HP."
-                    : "You recovered no HP. The gate is ready when you are.";
+                string outcome = $"You recovered {innStay.Healing} HP and {innStay.FaithRecovered} Faith.";
                 ShowInnPanel($"Pastor Silas Ward\n{outcome}", RestContinueLabel);
                 return;
             }
@@ -2089,6 +2092,7 @@ namespace InvisibleWars
 
         private void FinishRestStop()
         {
+            if (chapterLoading) return;
             if (betweenBoards && NextChapter is BoardChapter next &&
                 !Application.CanStreamedLevelBeLoaded(ChapterScene(next)))
             {
@@ -2118,7 +2122,7 @@ namespace InvisibleWars
             }
             innStay = null;
             innPanel.SetActive(false);
-            innBackdrop.SetActive(false);
+            if (!betweenBoards) innBackdrop.SetActive(false);
             innkeeperPortrait.SetActive(false);
             if (betweenBoards)
                 TravelToNextChapter();

@@ -1,218 +1,317 @@
 using System;
 using System.Linq;
+using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using Random = UnityEngine.Random;
+using Random=UnityEngine.Random;
 
 namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
         private GameObject clearPanel;
-        private TMP_Text clearTitle, clearMessage;
-        private RectTransform clearDetails;
-        private TMP_Text clearDetailName, clearDetailCategory, clearDetailEffect, clearDetailStack, clearPageLabel;
-        private Button clearPrevious, clearNext, clearConfirm;
-        private readonly Button[] clearRows = new Button[6];
-        private readonly Button[] clearNames = new Button[6];
-        private readonly TMP_Text[] clearRowTags = new TMP_Text[6];
-        private readonly Image[] clearInspectBorders = new Image[6];
-        private readonly int[] clearAvailable = new int[TreasureInventory.Pool.Length];
-        private readonly int[] clearOffers = new int[TreasureInventory.Pool.Length];
-        private TreasureInventory clearKeeping;
-        private Treasure[] clearItems;
-        private Treasure? inspectedClearItem;
-        private int clearPage;
-        private string clearSummary;
+        private RectTransform victoryWindow,victoryBody;
+        private TMP_Text victoryStats;
+        private VictoryDraft prize;
+        private Treasure? selectedPrize;
+        private bool victoryRolled,victoryClaimed,reviewLoss;
+        private int earnedSilver;
+        private RawImage prizeGhost,chest;
+        private readonly Dictionary<Treasure,RectTransform> prizeSlots=new();
+        private static readonly string[] VictoryVerses={
+            "“But thanks be to God, which giveth us the victory through our Lord Jesus Christ.”   —   1 Corinthians 15:57, KJV",
+            "“The LORD is my strength and song, and is become my salvation.”   —   Psalm 118:14, KJV",
+            "“Nay, in all these things we are more than conquerors through him that loved us.”   —   Romans 8:37, KJV"
+        };
 
         private void CreateClearPanel(Transform screen)
         {
-            var overlay = AddPanel("Board-clear rewards", screen, Vector2.zero, Vector2.one);
-            overlay.GetComponent<Image>().color = new Color32(15, 11, 9, 185);
-            clearPanel = overlay.gameObject;
-            var panel = AddPanel("Rewards", overlay, new Vector2(.09f, .1f), new Vector2(.91f, .9f));
-            RpgUi.Frame(panel, RpgUi.Gold);
-            clearTitle = AddText("Board-clear summary", panel, new Vector2(.06f, .87f), new Vector2(.94f, .98f));
-            clearMessage = AddText("Inventory selection", panel, new Vector2(.05f, .75f), new Vector2(.95f, .86f));
-            for (int i = 0; i < clearRows.Length; i++)
-            {
-                int row = i;
-                float top = .73f - .092f * row;
-                clearRows[row] = AddButton("Keep or leave stack", panel, .04f, .145f, () => ToggleClearItem(row), top - .08f, top);
-                clearNames[row] = AddButton("Inspect stack", panel, .155f, .59f, () => InspectClearItem(row), top - .08f, top);
-                var name = clearNames[row].GetComponentInChildren<TMP_Text>(true);
-                name.alignment = TextAlignmentOptions.MidlineLeft;
-                name.fontSizeMax = 17f;
-                RpgUi.Place(name.rectTransform, .035f, .42f, .97f, .99f);
-                clearRowTags[row] = AddText("Item type and location", (RectTransform)clearNames[row].transform,
-                    new Vector2(.035f, .03f), new Vector2(.97f, .46f));
-                clearRowTags[row].alignment = TextAlignmentOptions.MidlineLeft;
-                clearRowTags[row].fontSizeMax = 13f;
-                clearInspectBorders[row] = RpgUi.Frame((RectTransform)clearNames[row].transform, RpgUi.Gold);
-            }
-            clearDetails = AddPanel("Selected item details", panel, new Vector2(.61f, .19f), new Vector2(.96f, .73f));
-            clearDetails.GetComponent<Image>().color = RpgUi.Deep;
-            RpgUi.Frame(clearDetails, RpgUi.Gold);
-            clearDetailName = AddText("Inspected item name", clearDetails, new Vector2(.07f, .74f), new Vector2(.93f, .95f));
-            clearDetailName.fontSizeMax = 24f;
-            clearDetailName.alignment = TextAlignmentOptions.MidlineLeft;
-            clearDetailCategory = AddText("Inspected type and location", clearDetails, new Vector2(.07f, .60f), new Vector2(.93f, .73f));
-            clearDetailCategory.fontSizeMax = 16f;
-            clearDetailCategory.alignment = TextAlignmentOptions.MidlineLeft;
-            clearDetailEffect = AddText("Inspected effect", clearDetails, new Vector2(.07f, .18f), new Vector2(.93f, .57f));
-            clearDetailEffect.alignment = TextAlignmentOptions.TopLeft;
-            clearDetailEffect.fontSizeMax = 19f;
-            clearDetailStack = AddText("Inspected stack size", clearDetails, new Vector2(.07f, .05f), new Vector2(.93f, .16f));
-            clearDetailStack.alignment = TextAlignmentOptions.MidlineLeft;
-            clearDetailStack.fontSizeMax = 15f;
-            clearDetailStack.color = RpgUi.Muted;
-            clearPrevious = AddButton("Previous", panel, .04f, .20f, () => ChangeClearPage(-1), .045f, .13f);
-            clearNext = AddButton("Next", panel, .43f, .59f, () => ChangeClearPage(1), .045f, .13f);
-            clearPageLabel = AddText("Reward page", panel, new Vector2(.21f, .045f), new Vector2(.42f, .13f));
-            clearPageLabel.color = RpgUi.Muted;
-            clearConfirm = AddButton("Keep selected", panel, .61f, .96f, FinishClearReward, .045f, .13f);
-            RpgUi.StyleButton(clearConfirm, primary: true);
+            var overlay=AddPanel("Board-clear rewards",screen,Vector2.zero,Vector2.one);
+            overlay.GetComponent<Image>().color=new Color32(14,8,4,115);
+            clearPanel=overlay.gameObject;
+            victoryWindow=AddPanel("Victory Rewards",overlay,Vector2.zero,Vector2.one);
+            VictoryFrame(victoryWindow);
+            chest=PouchIcon(victoryWindow,.132f,.86f,201);
+            victoryStats=ShopText(victoryWindow,"",.227f,.748f,.961f,.812f,24,RpgUi.Ivory);
             clearPanel.SetActive(false);
+        }
+
+        private void VictoryFrame(RectTransform panel)
+        {
+            RpgUi.Skin(panel.GetComponent<Image>(),new Color32(42,25,14,253));
+            RpgUi.Frame(panel,Highlight);
+            RpgUi.Frame(GearPanel(panel,"Gilt inset",.006f,.009f,.994f,.991f,Color.clear),Brass);
+            foreach(float x in new[]{.019f,.981f})
+            foreach(float y in new[]{.028f,.972f})
+            {
+                var jewel=GearPanel(panel,"Corner",x-.006f,y-.009f,x+.006f,y+.009f,Highlight);
+                jewel.localRotation=Quaternion.Euler(0,0,45);
+            }
+            foreach(float y in new[]{.739f,.204f})
+            {
+                GearPanel(panel,"Filigree",.026f,y,.974f,y+.002f,Brass);
+                GearPanel(panel,"Diamond",.495f,y-.007f,.505f,y+.009f,Highlight).localRotation=Quaternion.Euler(0,0,45);
+            }
+            var title=ShopText(panel,"Victory!",.217f,.882f,.962f,.988f,64,Highlight);
+            title.fontStyle=FontStyles.Bold;
+            ShopText(panel,VictoryVerses[(int)chapter%VictoryVerses.Length].Replace("   —   ","\n— "),.217f,.808f,.962f,.88f,21,RpgUi.Ivory).fontStyle=FontStyles.Italic;
+        }
+
+        private void VictorySample(RectTransform panel)
+        {
+            VictoryFrame(panel);
+            PouchIcon(panel,.132f,.86f,201).texture=Resources.Load<Texture2D>("VictoryChest_4");
+            ShopText(panel,"Board cleared    ·    +4 Silver",.227f,.748f,.961f,.812f,24,RpgUi.Ivory);
+            ShopText(panel,"New rewards",.03f,.61f,.46f,.72f,34,Highlight);
+            SupplyArt(PouchIcon(panel,.245f,.434f,190),Treasure.CakeAndWater);
+            ShopText(panel,"Your pouch",.49f,.61f,.94f,.72f,34,Highlight);
+            for(int i=0;i<3;i++)SupplyArt(PouchIcon(panel,.565f+i*.153f,.44f,118),new[]{Treasure.OilAndWine,Treasure.HearthCake,Treasure.CampingGear}[i]);
+            ShopText(panel,"Collect all & continue",.25f,.04f,.75f,.175f,28,RpgUi.Gold);
         }
 
         private void ShowClearReward()
         {
-            Array.Clear(clearAvailable, 0, clearAvailable.Length);
-            Array.Clear(clearOffers, 0, clearOffers.Length);
-            clearKeeping = new TreasureInventory { LastConsumed = treasures.LastConsumed };
-            clearKeeping.Configure(run.HeroLevel, occupation);
-            if (treasures.Expanded)
-                clearKeeping.Expand();
-            foreach (var item in TreasureInventory.Pool)
-                clearAvailable[(int)item] = treasures.Count(item);
-
-            int untouched = run.Encounters.All.Count(enemy => enemy.Untouched);
-            var boss = campaignLoot.RollVictory(0, true, Random.Range(0, 100));
-            string bonus = "";
-            if (boss.Found)
-                AddClearOffer(CampaignLoot.Draw(LootSource.Enemy, Random.Range(0, 100), Random.Range(0, 100)));
-            clearSummary = $"Board cleared | {untouched} foes avoided | +4 silver {bonus}";
-            clearItems = TreasureInventory.Pool.Where(item => clearAvailable[(int)item] > 0).ToArray();
-            foreach (var item in clearItems.OrderByDescending(item => treasures.Count(item) > 0))
-                clearKeeping.TryRestoreStack(item, clearAvailable[(int)item], treasures.Count(item) > 0 ? treasures.InBackpack(item) : (bool?)null);
-            if (clearOffers.Any(count => count > 0)) SignalDiscovery();
-            clearPage = 0;
-            inspectedClearItem = null;
-            clearPanel.SetActive(true);
-            RefreshClear();
-            EventSystem.current?.SetSelectedGameObject((clearItems.Length > 0 ? clearNames[0] : clearConfirm).gameObject);
-
-            void AddClearOffer(Treasure item)
+            if(victoryClaimed)return;
+            bool first=!victoryRolled;
+            if(first)
             {
-                if (ConvertDuplicate(item, out bonus)) return;
-                clearOffers[(int)item]++;
-                clearAvailable[(int)item] = Math.Min(TreasureInventory.StackLimit(item), clearAvailable[(int)item] + TreasureInventory.StartingCharges(item));
+                victoryRolled=true;
+                prize=new VictoryDraft(treasures);
+                int before=campaignLoot.Silver;
+                var boss=campaignLoot.RollVictory(0,true,Random.Range(0,100));
+                if(boss.Found)
+                {
+                    var item=CampaignLoot.Draw(LootSource.Enemy,Random.Range(0,100),Random.Range(0,100));
+                    if(!ConvertDuplicate(item,out _))prize.Add(item);
+                }
+                earnedSilver=campaignLoot.Silver-before;
+                selectedPrize=prize.Found.Keys.Cast<Treasure?>().FirstOrDefault();
+                reviewLoss=false;
+                if(prize.Found.Count>0)SignalDiscovery();
             }
+            clearPanel.SetActive(true);
+            PlaceCombatFrame(victoryWindow,LayoutPart.Victory);
+            DrawVictory();
+            if(first)StartCoroutine(RevealVictory());
         }
 
-        private void ToggleClearItem(int row)
+        private string VictoryTotals(int silver)
         {
-            int index = clearPage * clearRows.Length + row;
-            if (MenuIsOpen || index >= clearItems.Length)
-                return;
-            var item = clearItems[index];
-            int count = clearKeeping.Count(item);
-            if (count == 0)
+            string boss=chapter==BoardChapter.Moses?"Lucifer":battleEnemyName;
+            string name=string.IsNullOrEmpty(boss)?"Board cleared":boss+" defeated";
+            return $"{name}   ·   {run.Encounters.All.Count(x=>x.Untouched)} foes avoided   ·   +{silver} Silver   ·   Score {run.Score:N0}";
+        }
+
+        private IEnumerator RevealVictory()
+        {
+            prototypeAudio.PlayOutcome(true);
+            var frames=Enumerable.Range(0,5).Select(i=>Resources.Load<Texture2D>("VictoryChest_"+i)).ToArray();
+            var burst=GearPanel(victoryWindow,"Golden light",.02f,.752f,.242f,.98f,Color.clear);
+            var motes=Enumerable.Range(0,28).Select(i=>GearPanel(burst,"Spark",0,0,0,0,Highlight)).ToArray();
+            for(float t=0;clearPanel.activeSelf&&t<1.65f;t+=Time.unscaledDeltaTime)
             {
-                if (!clearKeeping.TryRestoreStack(item, clearAvailable[(int)item]))
+                chest.texture=frames[reduceStoryMotion?4:Mathf.Min(4,(int)(t*10))];
+                victoryStats.text=VictoryTotals(reduceStoryMotion?earnedSilver:Mathf.RoundToInt(earnedSilver*Mathf.SmoothStep(0,1,t)));
+                if(reduceStoryMotion)break;
+                for(int i=0;i<motes.Length;i++)
                 {
-                    string type = TreasureInventory.IsTreasure(item) ? "treasure" : "item";
-                    RefreshClear($"Free a {type} slot before keeping this stack.");
-                    return;
+                    float u=Mathf.Clamp01((t-.17f-i%7*.058f)/1.03f);
+                    float x=.5f+Mathf.Sin(i*2.4f)*.44f*u,y=.43f+(.45f+.24f*Mathf.Cos(i*3.7f))*u-.2f*u*u;
+                    float s=.01f*Mathf.Sin(u*Mathf.PI);
+                    RpgUi.Place(motes[i],x-s,y-2*s,x+s,y+2*s);
+                    motes[i].localRotation=Quaternion.Euler(0,0,45+90*u);
+                }
+                yield return null;
+            }
+            Destroy(burst.gameObject);
+            chest.texture=frames[4];victoryStats.text=VictoryTotals(earnedSilver);
+        }
+
+        private RectTransform PrizeList(string name,float l,float b,float r,float t,int rows,int visible)
+        {
+            var view=AddPanel(name,victoryBody,new Vector2(l,b),new Vector2(r,t));
+            view.GetComponent<Image>().color=Color.clear;
+            view.gameObject.AddComponent<RectMask2D>();
+            var scroll=view.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal=false;scroll.scrollSensitivity=52;scroll.movementType=ScrollRect.MovementType.Clamped;
+            scroll.viewport=view;
+            var content=GearPanel(view,"Stacks",0,1,1,1,Color.clear);
+            content.pivot=Vector2.up;
+            content.sizeDelta=Vector2.up*(826*(t-b)*Mathf.Max(1,(float)rows/visible));
+            return scroll.content=content;
+        }
+
+        private Button PrizeButton(string text,float l,float r,Action action,bool primary=false)
+        {
+            var btn=AddButton(text,victoryBody,l,r,()=>{if(!MenuIsOpen)action();},.037f,.117f);
+            RpgUi.StyleButton(btn,primary);
+            btn.GetComponentInChildren<TMP_Text>().fontSizeMax=24;
+            return btn;
+        }
+
+        private void DrawVictory()
+        {
+            if(victoryBody){victoryBody.gameObject.SetActive(false);Destroy(victoryBody.gameObject);}
+            prizeSlots.Clear();
+            var page=victoryBody=GearPanel(victoryWindow,"Spoils",0,0,1,1,Color.clear);
+            var changes=prize.Changes().ToArray();
+            if(reviewLoss)
+            {
+                ShopText(page,"Confirm your rewards",.06f,.626f,.94f,.726f,35,Highlight);
+                var list=PrizeList("Review changes",.065f,.233f,.935f,.62f,changes.Length,5);
+                float row=1f/Math.Max(5,changes.Length);
+                for(int i=0;i<changes.Length;i++)
+                    ShopText(list,changes[i],.01f,1-(i+1)*row,.99f,1-i*row,24,RpgUi.Ivory);
+                ShopText(page,"Only the listed items will be left behind.",.05f,.124f,.95f,.193f,21,RpgUi.Muted);
+                var revise=PrizeButton("Revise selection",.18f,.48f,()=>{reviewLoss=false;DrawVictory();});
+                EventSystem.current?.SetSelectedGameObject(revise.gameObject);
+                PrizeButton("Confirm & continue",.52f,.82f,FinishClearReward,true);
+                return;
+            }
+            GearPanel(page,"Divider",.46f,.232f,.4615f,.705f,Brass);
+            ShopText(page,"New rewards",.027f,.647f,.448f,.727f,34,Highlight).fontStyle=FontStyles.Bold;
+            ShopText(page,"Your pouch",.484f,.647f,.703f,.727f,31,Highlight,TextAlignmentOptions.Left).fontStyle=FontStyles.Bold;
+            var bag=prize.Original;
+            ShopText(page,$"Items {bag.ItemCount}/{bag.ItemCapacity}   ·   Treasures {bag.TreasureCount}/{bag.TreasureCapacity}",.694f,.647f,.97f,.727f,19,RpgUi.Ivory);
+            var icon=PouchIcon(page,.238f,.513f,191);
+            var name=ShopText(page,"",.028f,.326f,.445f,.4f,28,RpgUi.Ivory);
+            var type=ShopText(page,"",.028f,.282f,.445f,.328f,19,Highlight);
+            var desc=ShopText(page,"",.028f,.214f,.445f,.282f,19,RpgUi.Muted);
+            var gained=ShopText(page,"",.325f,.453f,.442f,.563f,18,Highlight);
+            void Inspect(Treasure? item,bool owned)
+            {
+                if(item is Treasure x)
+                {
+                    SupplyArt(icon,x);
+                    gained.text=owned||prize.Found.Count<=1?"":prize.Excess.ContainsKey(x)?"Review":"Fits";
+                    name.text=TreasureInventory.Name(x);
+                    type.text=$"×{(owned?bag.Count(x):prize.Found[x])}   ·   {(TreasureInventory.IsTreasure(x)?"Treasure":"Item")}   ·   {TreasureInventory.UseLocation(x)}";
+                    desc.text=TreasureInventory.Description(x);
+                }
+                else
+                {
+                    MerchantArt(icon,0);name.text=$"+{earnedSilver} Silver";type.text="Board reward";desc.text="Added to your balance.";
                 }
             }
-            else
-                while (clearKeeping.RemoveCopy(item, track: false)) { }
-            RefreshClear();
-        }
-
-        private void ChangeClearPage(int direction)
-        {
-            int next = clearPage + direction;
-            if (MenuIsOpen || next < 0 || next * clearRows.Length >= clearItems.Length)
-                return;
-            clearPage = next;
-            inspectedClearItem = null;
-            RefreshClear();
-            EventSystem.current?.SetSelectedGameObject(clearNames[0].gameObject);
-        }
-
-        private void InspectClearItem(int row)
-        {
-            int index = clearPage * clearRows.Length + row;
-            if (MenuIsOpen || index >= clearItems.Length)
-                return;
-            inspectedClearItem = clearItems[index];
-            RefreshClear();
-        }
-
-        private void RefreshClear(string notice = null)
-        {
-            clearTitle.text = clearSummary;
-            clearMessage.text = $"Items {clearKeeping.ItemCount}/{clearKeeping.ItemCapacity}  |  " +
-                $"Treasures {clearKeeping.TreasureCount}/{clearKeeping.TreasureCapacity}\n" +
-                (notice ?? (clearItems.Length == 0 ? "No items to collect." : "Select a name to inspect it. Toggle Keeping or Leaving to choose your stacks."));
-            int first = clearPage * clearRows.Length;
-            if (first < clearItems.Length)
-                inspectedClearItem ??= clearItems[first];
-            clearDetails.gameObject.SetActive(inspectedClearItem.HasValue);
-            for (int row = 0; row < clearRows.Length; row++)
+            Inspect(selectedPrize,false);
+            var stacks=prize.Owned.OrderBy(TreasureInventory.IsTreasure).ToArray();
+            if(stacks.Length==0)ShopText(page,"Your pouch is empty.",.49f,.343f,.96f,.542f,25,RpgUi.Muted);
+            var held=PrizeList("Pouch",.48f,.226f,.971f,.645f,stacks.Length,5);
+            float step=1f/Math.Max(5,stacks.Length);
+            int slot=0;
+            foreach(var x in stacks)
             {
-                int index = first + row;
-                clearNames[row].gameObject.SetActive(index < clearItems.Length);
-                clearRows[row].gameObject.SetActive(index < clearItems.Length);
-                if (index >= clearItems.Length)
-                    continue;
-                var item = clearItems[index];
-                bool keeping = clearKeeping.Count(item) > 0;
-                var toggle = clearRows[row].GetComponentInChildren<TMP_Text>();
-                toggle.text = keeping ? clearKeeping.InBackpack(item) ? "Backpack" : "Keeping" : "Leaving";
-                toggle.color = keeping ? RpgUi.Ivory : RpgUi.Muted;
-                clearNames[row].GetComponentInChildren<TMP_Text>().text =
-                    $"{TreasureInventory.Name(item)} ×{clearAvailable[(int)item]}";
-                var (category, tint) = ClearItemCategory(item);
-                int found = clearOffers[(int)item];
-                clearRowTags[row].text = found > 0 ? $"{category}  ·  Found {found}" : category;
-                clearRowTags[row].color = tint;
-                clearInspectBorders[row].gameObject.SetActive(item == inspectedClearItem);
+                float top=1-step*slot++;
+                var button=AddButton("",held,.01f,.99f,()=>TradePrize(x),top-step+.004f,top-.004f);
+                var rect=(RectTransform)button.transform;
+                prizeSlots[x]=rect;
+                bool trading=prize.Swaps.ContainsValue(x);
+                bool possible=selectedPrize.HasValue&&prize.CanTrade(selectedPrize.Value,x);
+                RpgUi.Skin(button.image,trading?new Color32(21,70,68,255):new Color32(53,33,20,245));
+                RpgUi.Frame(rect,trading?Highlight:possible?RpgUi.Gold:Brass);
+                SupplyArt(PouchIcon(rect,.068f,.5f,63),x);
+                ShopText(rect,TreasureInventory.Name(x),.14f,.38f,.88f,.98f,22,RpgUi.Ivory,TextAlignmentOptions.Left);
+                string tag=trading?"Replace with "+TreasureInventory.Name(prize.Swaps.First(p=>p.Value==x).Key):
+                    (bag.InBackpack(x)?"Backpack  ·  ":"")+(TreasureInventory.IsTreasure(x)?"Treasure":"Item")+"  ·  "+TreasureInventory.UseLocation(x);
+                ShopText(rect,tag,.14f,.04f,.965f,.45f,16,trading?Highlight:RpgUi.Muted,TextAlignmentOptions.Left);
+                ShopText(rect,"×"+bag.Count(x),.875f,.36f,.985f,.97f,22,Highlight);
+                button.gameObject.AddComponent<CommandHover>().Show=over=>Inspect(over?x:selectedPrize,over);
             }
-
-            if (inspectedClearItem is Treasure selected)
+            if(selectedPrize is Treasure selected)
             {
-                var (category, tint) = ClearItemCategory(selected);
-                clearDetailName.text = TreasureInventory.Name(selected);
-                clearDetailCategory.text = category;
-                clearDetailCategory.color = tint;
-                clearDetailEffect.text = TreasureInventory.Description(selected);
-                int found = clearOffers[(int)selected];
-                clearDetailStack.text = $"Stack ×{clearAvailable[(int)selected]}" + (found > 0 ? $"  ·  Found {found}" : "");
+                var dragArea=GearPanel(page,"Reward art",.158f,.404f,.318f,.619f,Color.clear);
+                BindPrize(dragArea,selected);
+                if(prize.Found.Count>1)
+                {
+                    var choices=PrizeList("Rewards",.036f,.409f,.127f,.631f,prize.Found.Count,3);
+                    float unit=1f/Math.Max(3,prize.Found.Count);
+                    int n=0;
+                    foreach(var x in prize.Found.Keys)
+                    {
+                        float y=1-unit*n++;
+                        var choice=AddButton("",choices,.06f,.94f,()=>{selectedPrize=x;DrawVictory();},y-unit+.006f,y-.006f);
+                        var rect=(RectTransform)choice.transform;
+                        RpgUi.Frame(rect,x==selected?Highlight:Brass);
+                        if(x==selected)RpgUi.Skin(choice.image,new Color32(21,70,68,255));
+                        SupplyArt(PouchIcon(rect,.39f,.5f,50),x);
+                        ShopText(rect,"×"+prize.Found[x],.66f,.08f,.99f,.9f,16,RpgUi.Ivory);
+                        BindPrize(rect,x);
+                    }
+                }
             }
-            clearPrevious.interactable = clearPage > 0;
-            clearNext.interactable = (clearPage + 1) * clearRows.Length < clearItems.Length;
-            int pages = (clearItems.Length + clearRows.Length - 1) / clearRows.Length;
-            clearPageLabel.gameObject.SetActive(pages > 1);
-            clearPageLabel.text = $"{clearPage + 1} / {pages}";
+            string hint=changes.Length==0?prize.Found.Count==0?"Your reward is ready.":"All rewards fit in your pouch.":
+                selectedPrize is Treasure pick&&prize.Swaps.TryGetValue(pick,out var old)?
+                "Leave "+VictoryDraft.Stack(old,bag.Count(old))+" and take "+VictoryDraft.Stack(pick,prize.Result.Count(pick))+"?":
+                selectedPrize is Treasure extra&&prize.CanPrioritize(extra)?"The last slot is reserved for another reward. Change priority or swap a stack.":
+                selectedPrize is Treasure free&&stacks.Any(x=>prize.CanTrade(free,x))?
+                "Pouch full. Drag the reward or select a matching stack to replace.":
+                selectedPrize is Treasure capped&&prize.Excess.ContainsKey(capped)?"No room for "+VictoryDraft.Stack(capped,prize.Excess[capped])+". Review before continuing.":
+                "Review the remaining rewards before continuing.";
+            ShopText(page,hint,.024f,.124f,.976f,.194f,23,RpgUi.Ivory);
+            bool priority=selectedPrize.HasValue&&prize.CanPrioritize(selectedPrize.Value);
+            if(priority)PrizeButton("Take this reward first",.04f,.303f,()=>{prize.Prioritize(selectedPrize.Value);DrawVictory();});
+            if(prize.Swaps.Count>0)PrizeButton("Undo exchanges",priority?.318f:.175f,priority?.584f:.477f,()=>{prize.Reset();DrawVictory();});
+            var accept=PrizeButton(changes.Length>0?prize.Swaps.Count>0?"Review exchange":"Review what to leave":
+                prize.Found.Count>0?"Collect all & continue":"Continue",priority?.6f:prize.Swaps.Count>0?.521f:.32f,priority?.955f:prize.Swaps.Count>0?.86f:.68f,FinishClearReward,true);
+            EventSystem.current?.SetSelectedGameObject(accept.gameObject);
         }
 
-        private static (string Label, Color Tint) ClearItemCategory(Treasure item) =>
-            ($"{(TreasureInventory.IsTreasure(item) ? "Treasure" : "Item")}  ·  {TreasureInventory.UseLocation(item)}",
-                TreasureInventory.IsTreasure(item) ? RpgUi.Gold : RpgUi.Muted);
+        private void BindPrize(RectTransform rect,Treasure item)
+        {
+            rect.GetComponent<Image>().raycastTarget=true;
+            var drag=rect.gameObject.AddComponent<ParcelDrag>();
+            drag.Hover=_=>{};
+            drag.Begin=e=>{
+                if(MenuIsOpen)return;
+                e.eligibleForClick=false;
+                selectedPrize=item;
+                prizeGhost=PouchIcon(victoryWindow,.5f,.5f,86);
+                SupplyArt(prizeGhost,item);
+                foreach(var p in prizeSlots)
+                    p.Value.GetComponent<Image>().color=prize.CanTrade(item,p.Key)?new Color32(34,99,90,255):RpgUi.Deep;
+            };
+            drag.Move=e=>{
+                if(prizeGhost&&RectTransformUtility.ScreenPointToWorldPointInRectangle(victoryWindow,e.position,e.pressEventCamera,out var point))
+                    prizeGhost.rectTransform.position=point;
+            };
+            drag.End=e=>{
+                if(!prizeGhost)return;
+                Destroy(prizeGhost.gameObject);
+                if(!MenuIsOpen)
+                    foreach(var p in prizeSlots)
+                        if(RectTransformUtility.RectangleContainsScreenPoint(p.Value,e.position,e.pressEventCamera)
+                            &&RectTransformUtility.RectangleContainsScreenPoint((RectTransform)p.Value.parent.parent,e.position,e.pressEventCamera))
+                        {prize.Trade(item,p.Key);break;}
+                DrawVictory();
+            };
+        }
+
+        private void TradePrize(Treasure item)
+        {
+            if(MenuIsOpen||!selectedPrize.HasValue||!prize.CanTrade(selectedPrize.Value,item))return;
+            prize.Trade(selectedPrize.Value,item);
+            DrawVictory();
+        }
+
+        private bool CommitVictory()
+        {
+            if(MenuIsOpen||victoryClaimed||!victoryRolled||!clearPanel.activeSelf)return false;
+            if(!reviewLoss&&prize.Changes().Any()){reviewLoss=true;DrawVictory();return false;}
+            victoryClaimed=true;
+            treasures=prize.Result;
+            clearPanel.SetActive(false);
+            return true;
+        }
 
         private void FinishClearReward()
         {
-            if (MenuIsOpen || !clearPanel.activeSelf)
-                return;
-            treasures = clearKeeping;
-            clearPanel.SetActive(false);
+            if(!CommitVictory())return;
             HideBoardRenderers();
-            StartStory(epilogue: true);
+            StartStory(epilogue:true);
         }
     }
+
 }

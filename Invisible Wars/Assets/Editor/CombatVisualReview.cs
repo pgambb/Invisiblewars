@@ -312,7 +312,7 @@ namespace InvisibleWars.Editor
                 }
                 if(SessionState.GetBool(ShopKey,false))
                 {
-                    playbackCheck??=CheckShop(c);
+                    playbackCheck??=SessionState.GetBool("IW.VictoryReview",false)?CheckRewards(c):CheckShop(c);
                     if(playbackCheck.MoveNext())return;
                     SessionState.EraseBool(ShopKey);SessionState.EraseBool(LayoutTest);
                     SessionState.EraseBool(Key);EditorApplication.Exit(0);return;

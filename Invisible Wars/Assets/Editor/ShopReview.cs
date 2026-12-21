@@ -11,6 +11,43 @@ namespace InvisibleWars.Editor
     public static partial class CombatVisualReview
     {
         const string ShopKey="InvisibleWars.ShopReview";
+        public static void Victory()
+        {
+            SessionState.SetBool("IW.VictoryReview",true);
+            Shop();
+        }
+
+        static IEnumerator CheckRewards(BoardPrototypeController c)
+        {
+            var check=(IEnumerator)Call(c,"CheckVictory");
+            while(check.MoveNext())
+            {
+                if(check.Current is string name)
+                {
+                    int frame=Time.frameCount;
+                    while(Time.frameCount<=frame+2)yield return null;
+                    foreach(int w in new[]{1280,1920})Capture(c,"victory-"+name,w,w*9/16);
+                }
+                yield return null;
+            }
+            Call(c,"FinishRestStop");
+            var veil=GameObject.Find("Chapter travel");
+            if(!veil||!veil.GetComponentInChildren<RawImage>().texture)throw new Exception("Missing travel illustration");
+            while(c)
+            {
+                if(!veil)throw new Exception("Travel artwork disappeared before activation");
+                yield return null;
+            }
+            var next=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
+            while(veil)yield return null;
+            if(!next||(BoardChapter)Get(next,"chapter")!=BoardChapter.Noah||!(bool)Get(next,"storyRunning")||(bool)Get(next,"breadPlaying"))
+                throw new Exception("Expected Noah prologue");
+            Capture(next,"victory-noah",1920,1080);
+            Debug.Log("PASS illustrated Waystation transition to Noah");
+            SessionState.EraseBool("IW.VictoryReview");
+            PlayerPrefs.DeleteKey(ReviewPrefs);
+        }
+
         public static void Shop()
         {
             PlayerPrefs.DeleteKey(ReviewPrefs);

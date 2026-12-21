@@ -10,7 +10,7 @@ namespace InvisibleWars
         private int Recovery(int cap) => (cap * CorrectAnswers + QuestionCount / 2) / QuestionCount;
         public int FaithRecovered => Math.Min(missingFaith, Recovery(faithCap));
 
-        // Map inns only. Scrolls and the between-board church retain their own rules.
+        // Map inns and the Waystation use percentages. Scrolls retain flat healing.
         public InnStay(int health, int maxHealth, int faith, int maxFaith) : this(health, maxHealth)
         {
             healthCap = maxHealth;

@@ -205,8 +205,7 @@ namespace InvisibleWars
             if (illustration != null)
                 SetStoryImage(innBackdrop.GetComponent<RawImage>(), illustration);
 
-            bool wounded = warriorHealth < HeroMaxHealth;
-            OpenRestStop(wounded && HasRestQuestions(itemQuestionDeck));
+            OpenRestStop(CanBenefitFromRest && HasRestQuestions(itemQuestionDeck));
         }
 
         private string PickRestScripture()
@@ -244,9 +243,44 @@ namespace InvisibleWars
             _ => "Travel to Jacob’s camp"
         };
 
-        private void TravelToNextChapter() => EnterNextChapter();
+        private bool chapterLoading;
+        private void TravelToNextChapter()
+        {
+            if (chapterLoading) return;
+            chapterLoading = true;
+            // Keep the church artwork over the cleared board through scene activation.
+            var veil = new GameObject("Chapter travel",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+            var canvas=veil.GetComponent<Canvas>();
+            canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder=32000;
+            var scaler=veil.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
+            var background=AddPanel("Waystation",veil.transform,Vector2.zero,Vector2.one);
+            background.GetComponent<Image>().color=RpgUi.Deep;
+            var art=GearImage(background,"Church");
+            RpgUi.Place(art.rectTransform,0,0,1,1);
+            art.texture=innBackdrop.GetComponent<RawImage>().texture;
+            art.enabled=art.texture!=null;
+            if(art.texture)
+            {
+                var fit=art.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
+                fit.aspectRatio=(float)art.texture.width/art.texture.height;
+            }
+            var band=GearPanel(background,"Journey",0,0,1,.12f,RpgUi.Leather);
+            ShopText(band,NextChapterLabel+" …",.05f,.1f,.95f,.9f,32,RpgUi.Gold);
+            DontDestroyOnLoad(veil);
+            StartCoroutine(Depart(veil));
+        }
 
-        private void EnterNextChapter()
+        private System.Collections.IEnumerator Depart(GameObject veil)
+        {
+            yield return null;
+            EnterNextChapter(veil);
+        }
+
+        private void EnterNextChapter(GameObject veil)
         {
             if (NextChapter is not BoardChapter next)
                 return;
@@ -271,7 +305,8 @@ namespace InvisibleWars
                 LeadershipVictories = leadershipVictories.ToArray(),
                 HipInjury = hipInjury
             };
-            SceneManager.LoadScene(ChapterScene(next));
+            var loading=SceneManager.LoadSceneAsync(ChapterScene(next));
+            loading.completed += _ => Destroy(veil,.15f);
         }
 
         private void ShowChapterEpilogue()
