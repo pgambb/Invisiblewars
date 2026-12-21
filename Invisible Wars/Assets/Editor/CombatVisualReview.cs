@@ -28,6 +28,60 @@ namespace InvisibleWars.Editor
             if(SessionState.GetBool(Key,false)) Isolate();
             EditorApplication.update+=Tick;
         }
+        const string FearKey="InvisibleWars.FearLightingReview";
+        public static void FearLighting()
+        {
+            SessionState.SetBool(FearKey,true);
+            Run();
+        }
+        static System.Collections.IEnumerator CheckFearLighting(BoardPrototypeController c)
+        {
+            Set(c,"chapter",BoardChapter.Noah);
+            Set(c,"constructChapter",BoardChapter.Noah);
+            Prepare(c,"minister-hewer-ready");
+            var stage=(BattleStage)Get(c,"battleStage");
+            var fight=(TriviaBattle)Get(c,"battle");
+            if((BasicEnemy)Get(c,"battleOpponent")!=BasicEnemy.Hewer) throw new Exception("Expected Noah Hewer");
+            Set(fight,"localFear",Get(fight,"fearCapacity"));
+            var enemy=(RawImage)Get(stage,"enemy");
+            var aura=(RawImage)Get(stage,"enemyAura");
+            void Check(bool expected,string state)
+            {
+                Call(stage,"CastLighting",fight);
+                if(Get(stage,"corruption")==null || (enemy.material==(Material)Get(stage,"corruption"))!=expected ||
+                   aura.gameObject.activeSelf!=expected)throw new Exception("Fear lighting mismatch during "+state);
+            }
+            yield return null;
+            Check(false,"full Fear on hero turn");
+            Capture(c,"noah-idle",1280,720);
+            Set(fight,"EnemyAction",true);
+            Check(false,"normal enemy strike");
+            Set(fight,"TableMove",FearSpecial.TwinCut);
+            stage.ReadyFear(FearSpecial.TwinCut);
+            Check(true,"readied move");
+            Hide(Get(c,"battlePanel"));
+            Capture(c,"noah-charging",1280,720);
+            Set(fight,"TableMove",FearSpecial.None);
+            Check(false,"cancelled move");
+            Set(fight,"TableMove",FearSpecial.TwinCut);
+            stage.ReadyFear(FearSpecial.TwinCut);
+            Check(true,"second move");
+            Set(stage,"striking",true);
+            var freeing=(System.Collections.IEnumerator)Call(stage,"FreeVillager");
+            while(freeing.MoveNext())
+            {
+                Check(false,"rescue");
+                yield return null;
+            }
+            Set(fight,"Turn",BattleTurn.Victory);
+            Set(stage,"striking",false);
+            Check(false,"victory");
+            if(!enemy.texture || enemy.texture!=(Texture)Get(stage,"freedVillager"))throw new Exception("Villager absent");
+            Hide(Get(c,"battlePanel"));
+            Call(c,"RefreshSiege");
+            Capture(c,"noah-rescued",1280,720);
+            Debug.Log("PASS Noah Hewer lighting, active and cancelled Fear, rescue and victory");
+        }
         public static void Run()
         {
             Directory.CreateDirectory(Folder);
@@ -65,6 +119,12 @@ namespace InvisibleWars.Editor
                 var c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
                 if(c==null||Get(c,"boardActors")==null)return;
                 AudioListener.pause=true;
+                if(SessionState.GetBool(FearKey,false))
+                {
+                    playbackCheck??=CheckFearLighting(c);
+                    if(playbackCheck.MoveNext())return;
+                    SessionState.EraseBool(FearKey); SessionState.EraseBool(Key); EditorApplication.Exit(0); return;
+                }
                 if(SessionState.GetBool(InventoryKey,false)){ReviewInventory(c);return;}
                 if(SessionState.GetBool(CastKey,false)){RecordCast(c);return;}
                 if(SessionState.GetBool(GuardKey,false)){RecordGuard(c);return;}
@@ -348,10 +408,11 @@ namespace InvisibleWars.Editor
                 name.StartsWith("minister")?HeroOccupation.Minister:HeroOccupation.ProdigalSon;
             Hide(Get(c,"boardEffectPrompt"));Hide(Get(c,"questionPanel"));Hide(Get(c,"reviewDock"));
             Set(c,"trivia",null);Set(c,"saveId",null);
-            Set(c,"constructHero",hero);Set(c,"constructLevel",name.EndsWith("-power")?10:4);Set(c,"constructEnemyLevel",4);
+            bool hewer=name=="minister-hewer-ready";
+            Set(c,"constructHero",hero);Set(c,"constructLevel",hewer?3:name.EndsWith("-power")?10:4);Set(c,"constructEnemyLevel",hewer?3:4);
             Set(c,"constructRules",3);Set(c,"skillChoice",1);Set(c,"constructFighting",true);
             var roster=(string[])Call(c,"ConstructRoster");
-            Set(c,"opponentIndex",Array.IndexOf(roster,(name=="gather-attack" || name=="knight-boss-ready" || name.StartsWith("knight-angel"))?"Fallen Angel":name.StartsWith("altar-")?"Altar Siege":name is "scholar-projectile" or "scholar-ready"?"Bowman":name=="minister-ready"?"FalseProphet":name=="archaeologist-ready"?"FutureThug":"Warrior"));
+            Set(c,"opponentIndex",Array.IndexOf(roster,hewer?"Hewer":(name=="gather-attack" || name=="knight-boss-ready" || name.StartsWith("knight-angel"))?"Fallen Angel":name.StartsWith("altar-")?"Altar Siege":name is "scholar-projectile" or "scholar-ready"?"Bowman":name=="minister-ready"?"FalseProphet":name=="archaeologist-ready"?"FutureThug":"Warrior"));
             Call(c,"StartConstructBattle");
             Set(c,"constructFighting",false);
             Hide(Get(c,"constructConsole"));Hide(Get(c,"consoleOpener"));

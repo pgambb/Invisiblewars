@@ -7,7 +7,8 @@ namespace InvisibleWars
         private Texture lastBlessed;
         internal void CastLighting(TriviaBattle fight)
         {
-            if(!depthField || fight==null)return;
+            if(!depthField)return;
+            if(fight==null) { ClearEnemyLight(); return; }
             if(!corruption)
             {
                 var effect=Resources.Load<Shader>("SpiritLight");
@@ -27,12 +28,28 @@ namespace InvisibleWars
                     _=>new Color(1,.76f,.28f)});
                 blessing.SetFloat("_Power",(float)fight.Faith/Mathf.Max(1,fight.MaxFaith));
             }
-            if(fight.Frogs==null && !fight.IsAngelTrial && !fight.GroveSpirit)
+            // Stored Fear controls intensity only while an actual move is being telegraphed.
+            bool armed=fight.Tabletop
+                ? fight.EnemyAction && !fight.CounterCommitted && fight.TableMove!=FearSpecial.None
+                : fight.ArmedSpecial!=FearSpecial.None;
+            bool charging=fight.Gathering || armed && enemyAura.gameObject.activeSelf;
+            if(!charging || fight.IsFinished || fight.EnemyHealth<=0 || rescuingVillager ||
+                fight.Frogs!=null || fight.IsAngelTrial || fight.GroveSpirit)
             {
-                enemy.material=corruption;
-                corruption.SetFloat("_Power",fight.FearIntensity);
+                ClearEnemyLight();
+                return;
             }
+            enemy.material=corruption;
+            corruption.SetFloat("_Power",fight.FearIntensity);
         }
+        private void ClearEnemyLight()
+        {
+            if(corruption && enemy.material==corruption) enemy.material=null;
+            if(enemyAura.gameObject.activeSelf) enemyAura.gameObject.SetActive(false);
+            foreach(var orb in fearOrbs)
+                if(orb.gameObject.activeSelf) orb.gameObject.SetActive(false);
+        }
+
         private void PulseEquipment()
         {
             if(!blessing)return;

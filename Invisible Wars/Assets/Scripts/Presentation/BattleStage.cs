@@ -111,6 +111,7 @@ namespace InvisibleWars
         private bool overheadStones;
         private RawImage departingSpirit;
         private Texture2D freedVillager;
+        private bool rescuingVillager;
         private Texture2D borrowedFace;
         private Material auraMaterial;
         private Image[] chargeSparks;
@@ -310,6 +311,7 @@ namespace InvisibleWars
         public void Show(BoardSpace space, HeroOccupation occupation, BasicEnemy? enemyType,
             BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string equipmentClip = null, bool groveSpirit = false, int crossingSpirit = -1)
         {
+            rescuingVillager=false;
             EndWarning();
             ClearField();
             HideSwarmStandIn(false);
@@ -578,6 +580,7 @@ namespace InvisibleWars
 
         public void ReadyFear(FearSpecial move, bool reduced = false)
         {
+            if (move==FearSpecial.None || rescuingVillager) { ClearFear(); return; }
             CancelOverheadCue();
             overheadStones = edenLiftFrames != null && move is (FearSpecial.HailOfStones or FearSpecial.FallingDebris);
             overheadBow = move == FearSpecial.RainingArrows && skyBowFrames != null && skyBowGrip != null;
@@ -695,9 +698,7 @@ namespace InvisibleWars
             EndWarning();
             CancelOverheadCue();
             if(guardStarted>=0 && captorGuard!=null){guardStarted=-1f;enemy.texture=enemyIdle;}
-            enemyAura.gameObject.SetActive(false);
-            foreach (var orb in fearOrbs)
-                orb.gameObject.SetActive(false);
+            ClearEnemyLight();
         }
 
         public IEnumerator PowerUp(bool defense, CombatTechnique technique = CombatTechnique.None)
@@ -1610,6 +1611,10 @@ namespace InvisibleWars
 
         private IEnumerator FreeVillager()
         {
+            rescuingVillager=true;
+            ClearFear();
+            SetEmberMantle(false);
+            SetPitchWeapon(false,false,reducedElements);
             var shadow = departingSpirit.rectTransform;
             shadow.anchoredPosition = Vector2.zero;
             shadow.localScale = Vector3.one * 0.55f;
