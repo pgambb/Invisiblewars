@@ -28,7 +28,7 @@ namespace InvisibleWars
         {
             public RawImage Image,Shade;
             public Texture2D Idle;
-            public Texture2D[] Attack,Hit,Fall,IdleCycle;
+            public Texture2D[] Attack,Hit,Fall,IdleCycle,StaffGuard;
             public BattleStage.GuardLoop Guard;
             public Vector3 Foot;
         }
@@ -85,6 +85,8 @@ namespace InvisibleWars
                         boss?"EarthSentinel":BoardActors.EnemyArtPrefix(a.Data.Type);
                     f.Attack=PrototypeArt.ReadFrames(prefix+(boss?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
                     f.Idle=boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
+                    if(a==t.Hero&&occupation==HeroOccupation.BibleScholar)
+                        f.StaffGuard=PrototypeArt.ReadFrames(prefix+"Guard",7);
                     if(a==t.Shield){f.Attack=PrototypeArt.ReadFrames("AidShield",6);f.Idle=f.Attack[0];}
                     if(a==t.Sword)
                     {

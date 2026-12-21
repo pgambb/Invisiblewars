@@ -136,6 +136,46 @@ namespace InvisibleWars
                 throw new Exception("Campaign settlement failed "+t.Report);
             Debug.Log("PASS campaign tactical victory, HP, Faith, wear and one map contact. Questions "+t.Questions);
         }
+        private System.Collections.IEnumerator ScholarBlockCheck()
+        {
+            reviewHero=HeroOccupation.BibleScholar;
+            testSeed=37;
+            foreach(int attacker in new[]{0,1,2})
+            {
+                ReviewFormation(2);
+                var t=tactics;
+                var source=t.Foes[attacker%2];
+                foreach(var foe in t.Foes)foe.Done=foe!=source;
+                source.Target=t.Hero;source.Plan=T.Move.Strike;source.Cost=0;
+                source.Power=FearSpecial.None;source.Strike=attacker==2?6:2;source.Damage=attacker==2?6:1;
+                t.Defense=t.NeedQuestion=true;t.Focus=source;
+                NewPhase();
+                var f=cast[t.Hero];
+                if(f.StaffGuard.Any(x=>!x)||f.StaffGuard.Length!=7)throw new Exception("Missing guard frames");
+                int start=Time.frameCount;
+                while(Time.frameCount<start+15)yield return null;
+                t.SetQuestion(S.Block);
+                t.Resolve(S.Block,4,true);
+                if(!t.Events.Any(x=>x.cue==T.Cue.Block))throw new Exception("No staff contact");
+                StartCoroutine(PlayTactics());
+                bool raised=false,braced=false,recovered=false;
+                while(playingMoves){
+                    if(Time.frameCount>start+100)throw new Exception("Guard stalled");
+                    var pose=f.Image.texture;
+                    raised|=pose==f.StaffGuard[1]||pose==f.StaffGuard[2];
+                    braced|=pose==f.StaffGuard[3];
+                    recovered|=pose==f.StaffGuard[5]||pose==f.StaffGuard[6];
+                    yield return null;
+                }
+                bool idle=f.Image.texture==f.Idle||f.Guard?.Showing(f.Image.texture)==true;
+                if(!raised||!braced||!recovered||!idle)
+                    throw new Exception($"Guard playback incomplete {raised}/{braced}/{recovered} final={f.Image.texture.name}");
+                Debug.Log("PASS Scholar staff guard "+source.Name+" "+t.Report);
+                start=Time.frameCount;
+                while(Time.frameCount<start+10)yield return null;
+            }
+        }
+
         private System.Collections.IEnumerator CommandFeedbackCheck()
         {
             reviewHero=HeroOccupation.BibleScholar;

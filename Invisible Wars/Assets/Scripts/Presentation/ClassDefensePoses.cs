@@ -69,6 +69,16 @@ namespace InvisibleWars
             return prop;
         }
 
+        // The seven equipment-specific frames go from ready to braced and back.
+        // Keep frame 3 across contact so hit reactions cannot hide the catch.
+        internal static Texture2D StaffGuardFrame(Texture2D[] frames,float time,float impact,bool reduced)
+        {
+            int index=reduced?3:time<impact
+                ?Mathf.RoundToInt(3*Mathf.SmoothStep(0,1,time/Mathf.Max(.06f,impact)))
+                :3+Mathf.RoundToInt(3*Mathf.SmoothStep(0,1,(time-impact-.10f)/.31f));
+            return frames[Mathf.Min(index,frames.Length-1)]??frames[0];
+        }
+
         private void DrawDefensePose(float t, float impact, bool reduced, bool caught, bool improved, bool scan)
         {
             float lift = reduced ? 1 : Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / Mathf.Max(.06f,impact)));
@@ -80,7 +90,7 @@ namespace InvisibleWars
             if (basicGuardPose && heroOccupation is (HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon))
             {
                 // Reuse the guard art without dodge travel or summoning an unpaid guardian.
-                hero.texture = FrameAt(heroShield, .24f);
+                hero.texture = heroOccupation==HeroOccupation.BibleScholar ? StaffGuardFrame(heroShield,t,impact,reduced) : FrameAt(heroShield, .24f);
                 hero.rectTransform.anchoredPosition = defenderHome;
                 coverBraced = false;
                 return;

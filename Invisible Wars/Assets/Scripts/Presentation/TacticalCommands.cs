@@ -113,18 +113,24 @@ namespace InvisibleWars
                 end.x+=e.from.Id<4?-.092f:.092f;
                 if(cover)end.x+=.16f;
                 bool travel=cover||e.cue!=T.Cue.Rebuke&&!(e.from==t.Hero&&tactic is S.Rebuke or S.Fire)&&actor!=target&&(e.text.Contains("−")||e.text.Contains("Miss")||e.text.Contains(" · 0"))&&!e.text.StartsWith("Shot");
+                bool staff=t.Defense && e.to==t.Hero && target.StaffGuard!=null && e.from.Data!=null
+                    && tactic is (S.Block or S.Reinforced) && e.cue is (T.Cue.Block or T.Cue.Attack);
+                bool staffContact=staff&&e.cue==T.Cue.Block;
                 var flash=GearPanel(layoutScreen,"Impact",.26f,.105f,.74f,.189f,Leather);
-                ShopText(flash,Title(e.from)+"   /   "+e.text+"   ›   "+Title(e.to),0,0,1,1,25,RpgUi.Gold);
+                ShopText(flash,(staffContact?"Staff Block   ·   ":"")+Title(e.from)+"   /   "+e.text+"   ›   "+Title(e.to),0,0,1,1,25,RpgUi.Gold);
                 actor.Image.transform.SetAsLastSibling();
                 var number=GearPanel(layoutScreen,"Impact number",0,0,0,0,Color.clear);
                 ShopText(number,e.text,0,0,1,1,26,Color.white);
                 bool swing=e.from.Data!=null && e.from!=e.to && e.cue is T.Cue.Parry or T.Cue.Block or T.Cue.Shield;
+                if(staff)target.Image.transform.SetAsLastSibling();
                 bool heard=false;
                 float elapsed=0;
                 while(elapsed<.82f)
                 {
                     if(MenuIsOpen){yield return null;continue;}
                     float u=elapsed/.82f;
+                    if(staff)
+                        target.Image.texture=BattleStage.StaffGuardFrame(target.StaffGuard,elapsed,.42f*.82f,reduceStoryMotion);
                     if(swing && u>=.24f)
                     {
                         swing=false;
@@ -142,7 +148,7 @@ namespace InvisibleWars
                     }
                     if(e.cue==T.Cue.Rescue)battleStage.TacticalTechnique(CombatTechnique.DivineIntervention,target.Image,u,reduceStoryMotion);
                     if(e.cue==T.Cue.Cast)battleStage.TacticalTechnique(tactic==S.Fire?CombatTechnique.CallFireDown:CombatTechnique.SwordOfTruth,target.Image,u,reduceStoryMotion);
-                    float rise=target.Foot.y+.07f+.09f*u;
+                    float rise=target.Foot.y+(staffContact?.005f:.07f)+.09f*u;
                     RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
                     number.gameObject.SetActive(u>.36f);
                     var point=Vector3.Lerp(start,end,travel?Mathf.SmoothStep(0,1,Mathf.Sin(Mathf.PI*u)*1.2f):0);
@@ -154,7 +160,7 @@ namespace InvisibleWars
                     if(u>.42f&&u<.77f)
                     {
                         target.Image.color=e.text.Contains("−")?new Color(1,.53f,.43f):new Color(.7f,1,.9f);
-                        if(actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
+                        if((!staff||u>.57f)&&actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }

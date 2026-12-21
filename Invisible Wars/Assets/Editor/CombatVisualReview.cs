@@ -85,6 +85,10 @@ namespace InvisibleWars.Editor
         }
         const string TacKey="IW.TacticalFilm";
         static UnityEditor.Media.MediaEncoder movie;
+        public static void ScholarBlock(){
+            SessionState.SetBool("IW.ScholarBlock",true);
+            CommandFeedback();
+        }
         public static void CommandFeedback(){
             SessionState.SetBool("IW.Feedback",true);
             Tactical();
@@ -135,7 +139,9 @@ namespace InvisibleWars.Editor
             if(SessionState.GetBool("IW.Feedback",false))
             {
                 Time.captureFramerate=20;
-                var test=(System.Collections.IEnumerator)Call(c,"CommandFeedbackCheck");
+                bool guard=SessionState.GetBool("IW.ScholarBlock",false);
+                SessionState.EraseBool("IW.ScholarBlock");
+                var test=(System.Collections.IEnumerator)Call(c,guard?"ScholarBlockCheck":"CommandFeedbackCheck");
                 var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(AudioSettings.outputSampleRate),channelCount=2,language="eng"};
                 foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
                     if(source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
@@ -143,13 +149,15 @@ namespace InvisibleWars.Editor
                 int recorded=0;
                 AudioRenderer.Start();
                 try{
-                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,"Rebuke.mp4"),
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,guard?"StaffBlock.mp4":"Rebuke.mp4"),
                         new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false},format))
                     while(test.MoveNext()){
                         if(last!=Time.frameCount){
                             last=Time.frameCount;
                             Capture(c,"tactical-film",1280,720);
-                            if(++recorded==12){
+                            recorded++;
+                            if(guard&&recorded==23)Capture(c,"staff-block",1280,720);
+                            if(!guard&&recorded==12){
                                 if(!GameObject.Find("Spectral hand"))throw new Exception("Spectral hand missing during cast");
                                 Capture(c,"spectral-hand",1280,720);
                             }
