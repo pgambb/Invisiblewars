@@ -74,9 +74,9 @@ namespace InvisibleWars
             }
             else if(tactic!=Basic&&tactic!=S.FaultLine)
             {
-                bool self=t.Defense||tactic is S.Discern or S.DiscernII or S.Prayer or S.Offer or S.Team or S.Triple;
+                bool self=t.Defense||tactic is S.Prayer or S.Offer or S.Team or S.Triple;
                 string sheet=tactic switch{
-                    S.Discern or S.DiscernII=>"Discernment",S.Survey=>"GuidedSurvey",
+                    S.Survey=>"GuidedSurvey",
                     S.Expose or S.ExposeII=>"ExposeWeakness",S.Prayer=>"HealingPrayer",
                     S.Darkness=>"RebukeDarkness",S.Drive=>"DrivingStrike",S.Offer=>"Offering",
                     S.Throw=>"ImprovisedWeapon",S.Dodge=>"Dodge",S.Parry or S.Counter=>"Riposte",
@@ -87,7 +87,7 @@ namespace InvisibleWars
                     S.Light or S.Bearer=>C.ShieldOfFaith,
                     S.Reinforced=>occupation==HeroOccupation.BibleScholar?C.SteadyMind:C.ShieldOfFaith,
                     S.Prayer or S.Offer or S.Darkness=>C.DivineIntervention,
-                    S.Discern or S.DiscernII=>C.SteadyMind,_=>C.DoubleStrike};
+                    _=>C.DoubleStrike};
                 prototypeAudio.PlayTechnique(sound,casting:tactic is S.Fire or S.Truth);
                 var target=self?hero:foe;
                 if(sheet!=null)yield return battleStage.TacticalSheet(sheet,target,reduceStoryMotion);

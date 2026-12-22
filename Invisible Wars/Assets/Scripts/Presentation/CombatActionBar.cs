@@ -89,7 +89,7 @@ namespace InvisibleWars
                     battleStage.SignalForAid();
                 }, 1, battle.AidCalled ? "Called" : battle.CanCallAid ? "Ready" : null, null);
             }
-            if (occupation != HeroOccupation.ProdigalSon)
+            if (occupation is not (HeroOccupation.ProdigalSon or HeroOccupation.BibleScholar))
                 PutCombatAbility(HeroOccupations.MasterAbility(occupation), CombatIcons.Mastery(occupation),
                 choosingAction && battle.CanUseMasterAbility(run), UseBattleMasterAbility, 3,
                 battle.CommittedActionSlot == 4 ? "Committed" : null,

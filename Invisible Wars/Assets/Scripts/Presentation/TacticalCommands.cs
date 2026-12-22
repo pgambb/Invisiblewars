@@ -23,6 +23,7 @@ namespace InvisibleWars
             if(tactics.Spent>before)InstantCue(sword?tactics.Sword:tactics.Shield,enhanced?sword?"Press the Attack":"Hold the Line":sword?"Sword summoned":"Shield summoned",sword?CombatTechnique.SwordOfTruth:CombatTechnique.ShieldOfFaith);
         }
         private int chosenValue;
+        private int answerSeed;
         private void AskTactics(int v)
         {
             var t=tactics;
@@ -35,6 +36,9 @@ namespace InvisibleWars
             if(!constructFighting){AskFormation(tier);return;}
             cardQuestion=tacticalDeck==null?SimulatedQuestion(tier):tacticalDeck.Draw(tier);
             if(!cardQuestion)return;
+            answerSeed=Guid.NewGuid().GetHashCode();
+            int insight=t.Book.RollInsight(new object(),tier,cardQuestion.Choices.Count,cardQuestion.Format==QuestionFormat.MultipleChoice);
+            if(insight>0)InsightCue(insight);
             if(tactic==S.Throw)treasures.TryConsume(projectile.Value);
             if(tacticalDeck!=null){timed=new TriviaAttempt(cardQuestion,TriviaAttempt.TimeLimitSeconds-tactics.Delay+tactics.Book.ConsumeGiftTime());clock=0;timed.StartTimer(0);}
             DisplayTactics();
@@ -46,15 +50,17 @@ namespace InvisibleWars
             timeLabel=ShopText(control,"",.81f,.815f,.98f,.98f,25,RpgUi.Ivory);
             ShopText(control,q.Prompt,.04f,.56f,.96f,.80f,25,RpgUi.Ivory);
             var choices=q.Choices.ToList();
-            if(tacticalDeck!=null){
+            if(tacticalDeck!=null||tactics.Book.Insight>0){
                 var b=tactics.Book;
                 int remove=Math.Min(choices.Count-2,b.HalvesChoices?choices.Count-2:b.WrongChoicesToRemove);
-                foreach(var wrong in choices.Where(x=>x.Id!=q.CorrectAnswerId).OrderBy(_=>Guid.NewGuid()).Take(remove).ToArray())choices.Remove(wrong);
+                var shuffle=new System.Random(answerSeed);
+                foreach(var wrong in choices.Where(x=>x.Id!=q.CorrectAnswerId).OrderBy(_=>shuffle.Next()).Take(remove).ToArray())choices.Remove(wrong);
             }
-            int rows=(choices.Count+1)/2;
+            int rows=((tactics.Book.Insight>0?q.Choices.Count:choices.Count)+1)/2;
             for(int i=0;i<choices.Count;i++)
             {
-                var c=choices[i];float x=.023f+.485f*(i%2),y=.55f-.51f/rows*(i/2+1);
+                var c=choices[i];int cell=tactics.Book.Insight>0?q.Choices.ToList().IndexOf(c):i;
+                float x=.023f+.485f*(cell%2),y=.55f-.51f/rows*(cell/2+1);
                 TacButton(control,c.Text,x,y,x+.466f,y+.48f/rows,()=>{if(timed==null)AnswerTactics(c.Id==q.CorrectAnswerId);else if(timed.TrySubmit(c.Id,clock))AnswerTactics(timed.IsCorrect);});
             }
         }
@@ -99,7 +105,8 @@ namespace InvisibleWars
                     if(source==tactics.Hero && occupation==HeroOccupation.ProdigalSon)return;
                     break;
             }
-            if(source==tactics.Sword)prototypeAudio.PlayAttack(true,HeroOccupation.FutureWarrior,null);
+            if(source==tactics.Companion)prototypeAudio.PlayAttack(true,HeroOccupation.BibleScholar,null);
+            else if(source==tactics.Sword)prototypeAudio.PlayAttack(true,HeroOccupation.FutureWarrior,null);
             else if(source==tactics.Hero)prototypeAudio.PlayAttack(true,occupation,null);
             else if(source.Power==FearSpecial.RainingArrows)prototypeAudio.PlayAttack(false,occupation,BasicEnemy.Bowman);
             else if(FearSpecials.IsOverhead(source.Power))prototypeAudio.PlayOverhead(source.Power);
@@ -111,12 +118,21 @@ namespace InvisibleWars
             var t=tactics;
             OnlyPlates();
             if(follow)prototypeAudio.PlayTechnique(t.ThrowFollow?CombatTechnique.Fieldcraft:CombatTechnique.DoubleStrike);
+            else if(tactic==S.Serpent&&!t.Defense){
+                yield return SerpentCast(true);SetFaith(t.Faith);
+            }
+            else if(tactic==S.Fire&&!t.Defense){
+                yield return RainFire(true);
+                SetFaith(t.Faith);
+            }
             else if(t.NeedQuestion)yield return PlayCommandCue();
             for(int index=0;index<t.Events.Count;index++)
             {
                 // Hit logs the absorbed portion immediately before the protected hit.
                 // Play one incoming swing with two recipients, never a self-attack.
                 var absorbed=t.Events[index];
+                if(absorbed.cue==T.Cue.Coil)continue;
+                if(tactic==S.Fire&&absorbed.cue==T.Cue.Cast)continue;
                 bool guarded=absorbed.cue==T.Cue.Guard&&index+1<t.Events.Count;
                 if(guarded)index++;
                 var e=t.Events[index];
@@ -125,6 +141,35 @@ namespace InvisibleWars
                 Figure target=dummyTarget;
                 if(!dummyHit&&!cast.TryGetValue(e.to,out target))continue;
                 if(dummyHit&&!dummy)continue;
+                if(e.cue==T.Cue.Venom){
+                    yield return VenomPulse(target.Image.rectTransform,e.text);
+                    SetHealth(e.to,e.hp);
+                    if(e.hp==0){
+                        target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);
+                        if(plates.TryGetValue(e.to,out var defeated))defeated.gameObject.SetActive(false);
+                    }
+                    continue;
+                }
+                if(e.cue==T.Cue.Ignite){
+                    for(float f=0;f<.44f;){
+                        yield return null;
+                        if(MenuIsOpen)continue;
+                        f+=Time.deltaTime;
+                        battleStage.TacticalTechnique(CombatTechnique.CallFireDown,target.Image,Mathf.Clamp01(f/.44f),reduceStoryMotion);
+                    }
+                    battleStage.EndTacticalTechnique();
+                    SetHealth(e.to,e.hp);
+                    if(e.hp==0){
+                        target.Image.gameObject.SetActive(false);
+                        target.Shade.gameObject.SetActive(false);
+                        if(plates.TryGetValue(e.to,out var fallen))fallen.gameObject.SetActive(false);
+                    }
+                    continue;
+                }
+                if(e.cue is T.Cue.Renew or T.Cue.Manifest){
+                    yield return EliorMove(target.Image,e.cue==T.Cue.Manifest?"Rise":"Pray");
+                    continue;
+                }
                 if(e.cue is T.Cue.Pit or T.Cue.PitMiss)
                 {
                     yield return PitMotion(target,e.cue==T.Cue.Pit,false);
@@ -134,7 +179,10 @@ namespace InvisibleWars
                 bool cover=e.text.StartsWith("Intercept");
                 if(cover)target=cast[t.Protect==1?t.Sword:t.Hero];
                 var start=actor.Foot;
-                var end=target.Foot;
+                bool warding=target.Elior&&e.cue==T.Cue.Block;
+                bool intercept=warding&&e.text.StartsWith("Watchful Guard");
+                var meet=intercept?cast[t.Hero].Foot+new Vector3(.086f,.006f,-.08f):target.Foot;
+                var end=meet;
                 end.x+=e.from.Id<4?-.092f:.092f;
                 if(cover)end.x+=.16f;
                 bool bow=actor.DrawBow!=null && e.from.Direct && e.to.Id<4 && !cover &&
@@ -274,6 +322,11 @@ namespace InvisibleWars
                         target.Image.color=e.text.Contains("−")?new Color(1,.53f,.43f):new Color(.7f,1,.9f);
                         if((!reaction||!t.Correct&&u>.57f)&&actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
                     }
+                    if(warding){
+                        float guard=Mathf.SmoothStep(0,1,Mathf.Min(u/.32f,(1-u)/.34f));
+                        Position(target,Vector3.Lerp(target.Foot,meet,guard));
+                        target.Image.texture=EliorClip("Catch",12)[Mathf.Min(11,(int)(u*12))];
+                    }
                     elapsed+=Time.deltaTime;yield return null;
                 }
                 if(spell)Destroy(spell.gameObject);
@@ -306,17 +359,9 @@ namespace InvisibleWars
             {
                 var f=cast[angel];
                 if(!f.Image.gameObject.activeSelf)continue;
-                var sparks=Enumerable.Range(0,24).Select(i=>GearPanel(theater,"Grace",0,0,0,0,RpgUi.Gold)).ToArray();
-                for(float u=0;u<1;u+=Time.deltaTime/.68f)
-                {
-                    for(int i=0;i<sparks.Length;i++)
-                    {
-                        float x=f.Foot.x+.073f*Mathf.Sin(i*7f)*u,y=f.Foot.y+.012f*i+.115f*u;
-                        RpgUi.Place(sparks[i],x,y,x+.004f*(1-u),y+.008f*(1-u));
-                    }
-                    f.Image.color=new Color(1,1,.7f,1-u);yield return null;
-                }
-                foreach(var spark in sparks)Destroy(spark.gameObject);
+                if(f.Elior&&angel.Alive&&t.Guardian.Active)continue;
+                yield return Depart(f.Image);
+                f.Shade.gameObject.SetActive(false);
             }
             if(t.Finished)prototypeAudio.PlayOutcome(t.Won);
             playingMoves=false;

@@ -210,9 +210,9 @@ namespace InvisibleWars
         private void RefreshNativeBattleMenu()
         {
             if (!nativeCommands) return;
-            foreach (var button in new[] { tabletopReaction, tabletopDodge, tabletopParry, tabletopPower, tabletopCounter, tabletopClassReaction, tabletopDiscernment, tabletopDetails })
+            foreach (var button in new[] { tabletopReaction, tabletopDodge, tabletopParry, tabletopPower, tabletopCounter, tabletopClassReaction, tabletopDetails })
                 NativeButton(button, nativeCommands);
-            foreach (var button in new[] { attackTab, skillsTab, tabletopReaction, tabletopDodge, tabletopParry, tabletopPower, tabletopCounter, tabletopClassReaction, tabletopDiscernment, tabletopDetails, pouchButton, saveFaithButton, shieldButton, takeHitButton })
+            foreach (var button in new[] { attackTab, skillsTab, tabletopReaction, tabletopDodge, tabletopParry, tabletopPower, tabletopCounter, tabletopClassReaction, tabletopDetails, pouchButton, saveFaithButton, shieldButton, takeHitButton })
                 if (button) button.transform.SetAsLastSibling();
             RefreshCommandSizing();
             PlaceCombatFrame((RectTransform)battlePanel.transform, LayoutPart.Commands);

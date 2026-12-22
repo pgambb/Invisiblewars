@@ -14,7 +14,7 @@ namespace InvisibleWars
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
             internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
-            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine }
+            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine, Serpent }
             [Serializable] internal sealed class Balance
             {
                 public int[] budgets = {1,2,3,4,5,6,8}, costs = {1,2,4,6}, caps = {4,2,1,1};
@@ -109,14 +109,16 @@ namespace InvisibleWars
                 public bool Direct=>Plan==Move.Strike;
                 public bool Pending=>Alive&&!Done&&Target?.Alive==true;
                 public bool Major=>Cost>0&&Direct;
+                public readonly Venom Poison=new();
+                public int BurningTurns;
                 public string State=>
-                    WardLabel+(NeedsCleanse||Stun>0?" Stunned":"")+(Empowered?" +2 damage":"")+(Curse>0?" Cursed":"")+(Buff>0?" Rally":"")+(ProtectedBy?.Alive==true?" Covered":"")+(Evade?" Evasive":"");
+                    (Poison.Turns>0?" "+Poison.Hint:"")+(BurningTurns>0?" Ignited "+BurningTurns:"")+WardLabel+(NeedsCleanse||Stun>0?" Stunned":"")+(Empowered?" +2 damage":"")+(Curse>0?" Cursed":"")+(Buff>0?" Rally":"")+(ProtectedBy?.Alive==true?" Covered":"")+(Evade?" Evasive":"");
                 public string Intent=>PitRound>0?"Fault Line · skips action":Done?"Spent":Target!=null&&!Target.Alive?"Canceled":
                     (Direct?(Major?(Power==FearSpecial.None?"Dread":Power.ToString()):Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+Damage:Plan.ToString())+
                     (Target==null?"":" › "+Target.Name);
             }
             internal readonly List<Unit> Foes=new(),Friends=new();
-            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss }
+            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss, Renew, Manifest, Ignite, Coil, Venom }
             internal readonly List<(Unit from, Unit to,string text,Cue cue,int hp,int fear,int faith)> Events=new();
             internal Unit Hero=>Friends[0];
             internal Unit Sword,Shield,Focus,Pin;
@@ -172,7 +174,7 @@ namespace InvisibleWars
             static int Scale(int n,int pct)=>Math.Max(1,(n*pct+50)/100);
             static Unit Actor(int id,string name,int hp,int level)=>new(){Id=id,Name=name,HP=hp,Max=hp,Level=level};
             internal Tactical(H hero,int level,BoardChapter board,Spec[] group,int tier,int seed,Balance settings,
-                int hp=-1,int faith=-1,int world=0,int weapon=0,int armor=0,ChestResistance resistance=0)
+                int hp=-1,int faith=-1,int world=0,int weapon=0,int armor=0,ChestResistance resistance=0,EliorState guardian=null)
             {
                 B=settings; Class=hero; Level=level; chapter=board; Tier=tier; rng=new Random(seed);wardRoll=new Random(seed^0x6F33);
                 initial=group.Length;
@@ -183,6 +185,7 @@ namespace InvisibleWars
                 if(hp>0) Hero.HP=Math.Min(hp,Hero.Max);
                 MaxFaith=HeroOccupations.MaxFaith(hero,level);
                 Faith=faith<0?MaxFaith:Math.Min(MaxFaith,faith);
+                AddGuardian(guardian);
                 foreach(var data in group) Spawn(data);
                 Focus=Foes[0];
                 Begin();
@@ -197,6 +200,7 @@ namespace InvisibleWars
                 unit.Name=(Foes.Count+1)+" "+name;
                 unit.Data=data;
                 var card=unit.Card=new TriviaBattle(boss,hp,Hero.Max,Faith,Class,data.Level){Tabletop=true,Playtest=true};
+                card.ImmuneToPoison=PoisonProof(name);
                 card.ConfigureHero(Level,0,false,0);
                 card.ConfigureFearRank((FearRank)data.Rank);
                 card.AssignFearMoves(data.Type,chapter,rng.Next(),data.Type==BasicEnemy.Bowman && data.Job==Role.Archer);
@@ -259,6 +263,11 @@ namespace InvisibleWars
                     {
                         if(SupportCaster(x)&&!support&&x.Fear>0)
                         {
+                            var poisoned=live.FirstOrDefault(a=>a!=x&&a.Poison.Turns>0);
+                            if(poisoned!=null){
+                                x.Plan=Move.Cleanse;x.Target=poisoned;x.Cost=1;x.Order=7;
+                                support=true;continue;
+                            }
                             // A ward is paid and visible at planning time. Healing and cleansing take priority.
                             if(hurt==null&&x.Fear>=2&&wardRoll.Next(100)<35&&
                                 CastWard(x,live.Where(a=>a!=x&&a.WardTier==0&&!a.Done).OrderByDescending(a=>a.Bonus).FirstOrDefault()))
@@ -287,7 +296,7 @@ namespace InvisibleWars
                     if(!x.NeedsCleanse&&role==Role.Invoker&&!x.Prepared&&x.Fear>=2&&x.Wait==0)
                     {x.Plan=Move.Prepare;x.Target=x;continue;}
                     if(slots==0 || remaining<=0) continue;
-                    var targets=Friends.Where(a=>a.Alive).ToList();
+                    var targets=Friends.Where(a=>a.Alive&&(a!=Companion||Guardian.Active)).ToList();
                     x.Target=role==Role.Archer?targets.OrderBy(a=>a.HP).First():targets[rng.Next(targets.Count)];
                     x.Plan=Move.Strike;
                     x.Strike=rng.Next(1,5)+x.Bonus+(x.Buff>0?1:0);

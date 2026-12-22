@@ -60,6 +60,7 @@ namespace InvisibleWars
                     var r=GearPanel(bossOverlay,"Combatant",0,0,1,1,Color.clear);
                     bars=new PlateMeters();
                     PlateArt(r,hero?HeroOccupations.Name(occupation):battleEnemyName,null,hero?15:3,bars,hero);
+                    if(!hero)PoisonBadge(r,battle.Venoms[0]);
                     return r;
                 }
                 bossHero=Plate(true,out heroMeter);
@@ -93,7 +94,7 @@ namespace InvisibleWars
             bool Over(RectTransform r)=>mouse!=null && !MenuIsOpen && RectTransformUtility.RectangleContainsScreenPoint(r,mouse.position.ReadValue(),layoutCanvas.worldCamera);
             bossRound.text=Over(bossHero)?$"{battle.WarriorHealth}/{battle.HeroMaxHealth} HP    Faith {battle.Faith}/{battle.MaxFaith}"+
                 (capacity>battle.MaxFaith?$"   {capacity-battle.MaxFaith} locked":""):
-                battle.Frogs==null && Over(bossFoe)?$"{battle.EnemyHealth}/{battle.EnemyMaxHealth} HP    Fear {battle.PersonalFear}/{battle.BossFearCapacity}":
+                battle.Frogs==null && Over(bossFoe)?$"{battle.EnemyHealth}/{battle.EnemyMaxHealth} HP    Fear {battle.PersonalFear}/{battle.BossFearCapacity}"+(battle.Venoms[0].Turns>0?"  -  Poison "+battle.Venoms[0].Damage+" HP x "+battle.Venoms[0].Turns:""):
                 $"Round {battle.RoundNumber}    ·    World Fear {run.Fear}";
             if(!compact)return;
             if(!bossStrip)BuildChapterDock(panel);

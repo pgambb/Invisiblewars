@@ -107,6 +107,10 @@ namespace InvisibleWars
                 {
                     2 => 35, 3 => 40, 4 => 45, 5 => 48, 6 => 50, 7 => 52, 8 => 53, 9 => 54, _ => 55
                 };
+#if UNITY_EDITOR
+                if (trialScanGrowth && learned > 0 && ScholarScan && heroLevel > 10)
+                    cap = Math.Min(65,55 + 2 * (heroLevel - 10));
+#endif
                 int basis = learned == 0 ? 25 + Math.Max(0, heroLevel - 5)
                     : 20 + 4 * (heroLevel - learned) + (ChosenGift == SpiritGift.DiscerningSpirits ? 12 : 0);
                 int matchup = ScanMatchup == ScanMatchup.Weak ? 8 : ScanMatchup == ScanMatchup.Resistant ? -8 : 0;

@@ -82,7 +82,7 @@ namespace InvisibleWars
 
         private void LayoutTableReactions()
         {
-            var commands = new[] { tabletopReaction, tabletopDodge, tabletopParry, tabletopPower, tabletopCounter, tabletopClassReaction, tabletopDiscernment, pouchButton }
+            var commands = new[] { tabletopReaction, tabletopDodge, tabletopParry, tabletopPower, tabletopCounter, tabletopClassReaction, pouchButton }
                 .Where(button => button && button.gameObject.activeSelf).ToArray();
             foreach (var command in commands)
             {

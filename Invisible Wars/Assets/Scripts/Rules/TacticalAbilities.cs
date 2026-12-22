@@ -26,13 +26,15 @@ namespace InvisibleWars
             internal bool Locked(Skill s)=>Book!=null&&Cost(s)>0&&Book.IsFaithAbilityLocked(Label(s));
             internal string Forecast(Skill s,int v)
             {
+                if(s==Skill.Serpent)return SnakePreview(Focus,v).Forecast;
+                if(s==Skill.Fire)return Brimstone.Rules.Base(v,Level)+" DMG · All enemies"+(Level>=Brimstone.Rules.igniteLevel?" · "+Brimstone.Rules.Chance(Level,v)+"% ignite":"");
                 if(s==Skill.FaultLine)return PitChance(v)+"% pit";
                 if(s==Skill.Throw)return "3 damage";
                 int strike=Strike(v,s);
                 string grade=strike>=2*Focus.Guard?"Crit":strike>=Focus.Guard||s is Skill.Expose or Skill.ExposeII?"Hit":"Miss";
                 string effect=s switch{
-                    Skill.Power=>"+"+(v-1+(Class switch{H.Minister=>7,H.FutureWarrior=>4,H.Archaeologist=>3,_=>5}))+" dmg",Skill.Fire=>"All ×2–3",Skill.Trap=>"Trap",Skill.Prayer=>"Heal "+HeroOccupations.HealingPrayerRecovery(Level),
-                    Skill.Disrupt=>"−2 Fear",Skill.Discern or Skill.DiscernII=>"Hints",Skill.Survey=>"Tier "+v,
+                    Skill.Power=>"+"+(v-1+(Class switch{H.Minister=>7,H.FutureWarrior=>4,H.Archaeologist=>3,_=>5}))+" dmg",Skill.Trap=>"Trap",Skill.Prayer=>"Heal "+HeroOccupations.HealingPrayerRecovery(Level),
+                    Skill.Disrupt=>"−2 Fear",Skill.Survey=>"Tier "+v,
                     Skill.Cleave=>"Adjacent",Skill.Flurry=>"Flurry",Skill.Team or Skill.Triple=>"Combo",
                     Skill.Truth=>"+"+HeroOccupations.ActionDamageBonus(Class,1,Level)+" dmg",
                     Skill.Expose=>"+2 dmg",Skill.ExposeII=>"+4 dmg",Skill.Darkness=>"+2 dmg",
@@ -90,6 +92,7 @@ namespace InvisibleWars
                     Book.Inventory=Pack;
                     Book.ConsumeImprovisedItem=i=>Pack.TryConsume(i);
                 }
+                Book.Elior=Guardian;
                 Book.ChosenGift=Gift;Book.FirstAdvancedSkill=Learned;
                 PrepareBook();
             }
@@ -116,9 +119,7 @@ namespace InvisibleWars
             {
                 Book.SyncFormation(this);
                 Book.Turn=BattleTurn.AttackQuestion;
-                Book.action=s is Skill.Discern or Skill.Survey?1:s==Skill.DiscernII?4:0;
-                Book.defenseDiscernment=s==Skill.Discern&&Defense;
-                Book.defenseDiscernment &= Class==H.BibleScholar;
+                Book.action=s is Skill.Serpent or Skill.Survey?1:0;
             }
             internal void ArmSpecial(Unit target)
             {
@@ -202,7 +203,7 @@ namespace InvisibleWars
                 b.CompleteGiftQuestion(tier);
                 b.CompleteScanTurn();
                 b.scanRollMade=b.readinessRolled=b.Readied=false;
-                b.action=0;b.defenseDiscernment=false;b.CommittedFaith=0;
+                b.action=0;b.CommittedFaith=0;
                 b.committedAdvanced=A.None;
                 ReadBook();
 

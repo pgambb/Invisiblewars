@@ -34,7 +34,7 @@ namespace InvisibleWars
                 int payments = 0; b.FaithPaid = amount => payments += amount;
                 Check(b.CanTableBlock && b.CommitTableDefense() && b.CommitTableDefense(), hero + " can choose free Block repeatedly before opening a question");
                 int preview = b.PreviewTableLoss(tier, false);
-                int capacity = hero == HeroOccupation.FutureWarrior ? 4 : hero == HeroOccupation.Minister ? 0 : hero == HeroOccupation.Archaeologist ? 2 : 1;
+                int capacity = hero == HeroOccupation.FutureWarrior ? 3 : hero == HeroOccupation.Minister ? 0 : hero == HeroOccupation.Archaeologist ? 2 : 1;
                 b.ResolveTabletop(correct, (QuestionDifficulty)(tier - 1), run);
                 int caught = b.LastTableBlockAbsorbed;
                 Check(correct && capacity > 0 ? caught >= 1 && caught <= capacity : caught == 0, hero + " correct-only capped protection");

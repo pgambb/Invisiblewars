@@ -73,11 +73,12 @@ namespace InvisibleWars
         {
             bool hero=player || unit!=null && unit==tactics.Hero;
             bool fear=unit==null || unit.Id>=4 && unit.Cap>0;
-            bool secondary=hero||fear;
+            bool guardian=unit!=null&&unit==tactics?.Companion;
+            bool secondary=hero||fear||guardian;
             var bars=chapter??new PlateMeters();
             bars.Health=Meter(root,"Health",secondary?9.8f:0,13,
                 secondary?new Color32(231,47,46,255):new Color32(19,192,161,255));
-            if(secondary)bars.Resource=Meter(root,hero?"Faith":"Fear",0,7.8f,hero?CyanFaith:VioletFear);
+            if(secondary)bars.Resource=Meter(root,hero||guardian?"Faith":"Fear",0,7.8f,hero||guardian?CyanFaith:VioletFear);
             if(hero)
             {
                 bars.Lock=GearPanel(bars.Resource.parent,"Locked Faith",0,0,1,1,new Color32(15,77,84,255));
@@ -89,6 +90,7 @@ namespace InvisibleWars
             meters[unit]=bars;
             SetHealth(unit,unit.HP);
             if(hero)SetFaith(tactics.Faith);
+            else if(guardian){bars.Value=unit.Fear;bars.Max=unit.Cap;SetBarFill(bars.Resource,(float)unit.Fear/unit.Cap);}
             else if(fear)SetFear(unit,unit.Fear);
         }
         private void SetHealth(U a,int hp)
@@ -132,6 +134,7 @@ namespace InvisibleWars
             var m=meters[a];
             string hp=$"{m.Hp}/{a.Max} HP";
             if(!m.Resource)return hp;
+            if(a==tactics.Companion)return hp+$" · Faith {m.Value}/{m.Max}";
             if(!m.Lock)return hp+$"   ·   Fear {m.Value}/{m.Max}";
             return hp+$"   ·   Faith {m.Value}/{m.Max}"+
                 (m.Reserved>0?$"   ·   {m.Reserved} reserved":"")+
@@ -141,6 +144,10 @@ namespace InvisibleWars
         {
             if(detail)detail.gameObject.SetActive(false);
             hovered=null;
+            foreach(var plate in plates.Values){
+                var preview=plate.Find("Fire forecast");
+                if(preview)preview.gameObject.SetActive(false);
+            }
             foreach(Transform child in tagLayer)
                 if(!plates.ContainsValue((RectTransform)child))child.gameObject.SetActive(false);
             foreach(var r in new[]{control,partyDock,intentDock})if(r)r.gameObject.SetActive(false);
@@ -266,6 +273,13 @@ namespace InvisibleWars
                 var hit=GearPanel(tagLayer,"Model "+Title(a),f.x-.052f*f.z,f.y,f.x+.052f*f.z,f.y+.205f*f.z,Color.clear);BindUnit(hit,a);
                 var r=plates[a]=GearPanel(tagLayer,"Nameplate "+Title(a),0,0,1,1,Color.clear);
                 PlateArt(r,Title(a),a,IntentArt(a));
+                if(a.Poison!=null)PoisonBadge(r,a.Poison);
+                if(tactic==T.Skill.Fire&&!reviewing&&!playingMoves&&a.Id>=4&&t.Affected(tactic).Contains(a)){
+                    var fire=GearPanel(r,"Fire forecast",-.16f,a.WardTier>0?-1.33f:-.66f,1.16f,a.WardTier>0?-.7f:0,new Color(.16f,.046f,.014f,.94f));
+                    string forecast=t.FirePower(a,1)==0?"Immune":string.Join(" / ",Enumerable.Range(1,4).Select(v=>t.FirePreview(a,v)))+" HP";
+                    ShopText(fire,forecast,0,0,1,1,19,RpgUi.Gold);
+                    foreach(var graphic in fire.GetComponentsInChildren<Graphic>())graphic.raycastTarget=false;
+                }
                 if(a.WardTier>0)
                 {
                     var notice=GearPanel(r,"Dark Shield",-.05f,-.68f,1.05f,-.04f,new Color(.12f,.045f,.2f,.91f));
@@ -293,7 +307,7 @@ namespace InvisibleWars
             foreach(var a in plates.Keys.OrderByDescending(x=>cast[x].Foot.y))
             {
                 var f=cast[a].Foot;
-                float w=156*scale, h=PlateHeight*scale, head=(f.y+.225f*f.z)*size.y, arrow=a==tactics.Focus?31*scale:0;
+                float w=156*scale, h=PlateHeight*scale, head=(f.y+(a==tactics.Companion&&tactics.Guardian.Ghost?.333f:.225f)*f.z)*size.y, arrow=a==tactics.Focus?31*scale:0;
                 float y=Mathf.Max(head-9*scale,head+12*scale+dy);
                 Rect best=default;float min=float.MaxValue;
                 for(int i=-10;i<=10;i++)for(int j=-8;j<=10;j++)

@@ -116,7 +116,8 @@ namespace InvisibleWars
                 if (previous < 2 && level >= 2) skill += " Choose a Skill on the board.";
                 if (previous < 5 && level >= 5) skill += " Choose a Gift on the board.";
             }
-            if (previous < 3 && level >= 3)
+            if(previous<7&&level>=7&&occupation==HeroOccupation.BibleScholar)skill+=" Discernment II now leaves two answers.";
+            if (previous < 3 && level >= 3 && occupation!=HeroOccupation.BibleScholar)
                 skill += occupation == HeroOccupation.ProdigalSon ? " Ally strike increased to +2 damage." :
                     $" {HeroOccupations.MasterAbility(occupation).Name} unlocked.";
             if (previous < 4 && level >= 4)

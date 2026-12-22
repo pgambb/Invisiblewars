@@ -54,6 +54,165 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private System.Collections.IEnumerator ScholarCampaignCheck(){
+            saveId=null;
+            constructFighting=false;
+            occupation=HeroOccupation.BibleScholar;
+            occupationBackdrop?.SetActive(false);
+            run.SimulationLevel=7;
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+            groveSummoned=false;
+            StartBattle(null);
+            if(enemyIntroPanel.activeSelf)BeginBattle();
+            if(!battle.IsBoss||tactics!=null)throw new Exception("Expected solo boss");
+            if(battle.EnemyAction)NextBossHud();
+            ShowBattleTurn();
+            for(int i=0;i<20;i++)yield return null;
+            var menu=combatSlots.Take(combatSlotCount).Where(x=>x.Learned&&!x.Gift).ToArray();
+            Debug.Log("Scholar boss skills "+string.Join(", ",menu.Select(x=>x.Ability.Name)));
+            if(menu.Any(x=>x.Ability.Name.StartsWith("Discernment"))||!menu.Any(x=>x.Ability.Name=="Call Fire Down"&&x.Cost==8))throw new Exception("Boss skills");
+            var snake=menu.Single(x=>x.Ability.Name=="White Serpent"&&x.Cost==5);
+            ChapterList(1);
+            for(int i=0;i<12;i++)yield return i==10?"snake-campaign-boss":null;
+            CloseFlyout();
+            int faith=battle.Faith;
+            snake.Use();
+            for(int i=0;i<80&&!battlePanel.activeSelf;i++)yield return null;
+            if(battle.Faith!=faith-5)throw new Exception("Boss commit");
+            battle.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
+            if(battle.Serpent?.Success!=true||battle.SerpentWait<=0)throw new Exception("Boss resolution");
+            battlePanel.SetActive(false);
+            bool done=false;
+            System.Collections.IEnumerator Cast(){
+                yield return WithVenom(PresentCombatResult(null,null));
+                done=true;
+            }
+            StartCoroutine(Cast());
+            for(int i=0;!done&&i<150;i++)yield return i==46?"snake-campaign-coil":null;
+            if(!done)throw new Exception("Boss animation stalled");
+            battleVitals.transform.parent.gameObject.SetActive(false);
+            CloseBattleView();
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+            StartBattle(new BoardEncounter(run.Position,BasicEnemy.Bowman,1,FearSpecial.RangingShot,false));
+            if(enemyIntroPanel.activeSelf)BeginBattle();
+            var t=tactics;
+            t.Defense=false;t.NeedQuestion=true;t.Focus=t.Foes[0];
+            NewPhase();
+            var skills=Choices("Skills");
+            Debug.Log("Scholar formation skills "+string.Join(", ",skills.Select(x=>x.Name)));
+            if(skills.Any(x=>x.Name.StartsWith("Discernment"))||!skills.Any(x=>x.Name=="White Serpent"&&x.Cost==5))throw new Exception("Formation skills");
+            var fire=skills.Single(x=>x.Name=="Call Fire Down"&&x.Cost==8);
+            fire.Run();
+            if(tactic!=S.Fire)throw new Exception("Fire selection");
+            t.SetQuestion(tactic);t.Resolve(tactic,4,true);
+            if(t.FireLoss.Count!=t.Foes.Count||t.FireWait<=0)throw new Exception("Fire resolution");
+            feedback="Correct";StartCoroutine(PlayTactics());
+            for(int i=0;playingMoves&&i<240;i++)yield return i==46?"snake-campaign-fire":null;
+            if(playingMoves)throw new Exception("Fire stalled");
+            Debug.Log("PASS Scholar campaign boss and formation casts, costs, menus and cooldowns");
+        }
+
+        private System.Collections.IEnumerator SerpentCheck(){
+            reviewHero=HeroOccupation.BibleScholar;
+            foreach(int slot in new[]{2,0,-1}){
+                testSeed=31;
+                ReviewFormation(4);
+                var t=tactics;
+                t.Defense=false;t.NeedQuestion=true;t.Focus=t.Foes[Math.Max(0,slot)];t.First=true;
+                t.Focus.HP=t.Focus.Max=28;
+                tactic=S.Serpent;DisplayTactics();
+                for(int i=0;i<20;i++)yield return i==14&&slot==2?"snake-preview":null;
+                var caster=cast[t.Hero].Image;
+                if(slot==0)cast[t.Focus].Image.rectTransform.localScale*=1.15f;
+                var home=caster.rectTransform.anchoredPosition;
+                t.SetQuestion(tactic);t.Resolve(tactic,4,slot>=0);
+                if(t.Serpent==null||t.Serpent.Success!=(slot>=0))throw new Exception("Serpent cast");
+                feedback=slot>=0?"Correct":"Invocation Failed";
+                StartCoroutine(PlayTactics());
+                int frame=0;
+                while(playingMoves){
+                    frame++;
+                    yield return slot==2?frame switch{12=>"snake-staff",22=>"snake-approach",36=>"snake-coil",45=>"snake-bite",60=>"snake-crush",70=>"snake-return",_=>null}:slot<0&&frame==10?"snake-failed":slot==0&&frame==49?"snake-rear":null;
+                    if(frame>230)throw new Exception("Serpent stalled");
+                }
+                if(!caster.texture||caster.texture.name.EndsWith("Release")||(caster.rectTransform.anchoredPosition-home).sqrMagnitude>1)
+                    throw new Exception("Staff or stance did not return");
+                for(int i=0;i<20;i++)yield return null;
+                ClearFormation();
+            }
+            Debug.Log("PASS White Serpent cinematic and failure");
+        }
+
+        private System.Collections.IEnumerator FireRainCheck()
+        {
+            reviewHero=HeroOccupation.BibleScholar;
+            foreach(bool success in new[]{true,false}){
+                testSeed=31;
+                ReviewFormation(success?4:2);
+                var t=tactics;
+                t.Defense=false;t.NeedQuestion=true;t.Focus=t.Foes[0];t.First=true;
+                tactic=S.Fire;DisplayTactics();
+                for(int i=0;i<20;i++)yield return i==14&&success?"fire-preview":null;
+                t.SetQuestion(tactic);t.Resolve(tactic,4,success);
+                if(t.FireLoss.Count!=(success?4:0))throw new Exception("Rain target count");
+                feedback=success?"Correct":"Invocation Failed";
+                StartCoroutine(PlayTactics());
+                int index=0;
+                while(playingMoves){
+                    index++;
+                    yield return success?index switch{14=>"fire-staff",39=>"fire-rain",58=>"fire-impact",_=>null}:index==10?"fire-failed":null;
+                    if(index>230)throw new Exception("Rain stalled");
+                }
+                for(int i=0;i<20;i++)yield return null;
+                ClearFormation();
+            }
+            Debug.Log("PASS Call Fire Down cinematic and failure");
+        }
+
+        private System.Collections.IEnumerator EliorCheck()
+        {
+            reviewHero=HeroOccupation.BibleScholar;
+            testSeed=37;ReviewFormation(2);
+            var t=tactics;
+            var g=t.Guardian;
+            for(int i=0;i<32;i++)yield return i==21?"elior-human":null;
+            g.Hurt(100);t.SyncGuardian();
+            var depart=Depart(cast[t.Companion].Image);
+            while(depart.MoveNext())yield return null;
+            int before=t.Faith;
+            var summon=Choices("Orders").First(x=>x.Name=="Resummon Elior");
+            if(!string.IsNullOrEmpty(summon.Reason))throw new Exception(summon.Reason);
+            summon.Run();
+            if(before-t.Faith!=10||g.Active||!g.Ghost)throw new Exception("Summon");
+            DisplayTactics();
+            for(int i=0;i<76;i++)yield return i==17?"elior-summon":i==60?"elior-day":null;
+            battleStage.SetField(BoardChapter.Genesis,true);
+            for(int i=0;i<58;i++)yield return i==44?"elior-night":null;
+            var wall=new Texture2D(512,288);
+            for(int y=0;y<288;y++)for(int x=0;x<512;x++){
+                int row=y/28;
+                int col=(x+(row%2)*32)/64;
+                float light=.075f+.065f*Mathf.PerlinNoise(col*.71f,row*.59f)+.045f*Mathf.PerlinNoise(.08f*x,.08f*y);
+                if(y<98)light*=.62f;
+                else if(y%28<2||(x+row%2*32)%64<2)light*=.47f;
+                else if(y%28==2)light*=1.35f;
+                wall.SetPixel(x,y,new Color(.72f*light,.85f*light,light));
+            }
+            wall.Apply();
+            var dungeon=battleStage.TacticalArt("Dungeon lighting fixture",wall);
+            RpgUi.Place(dungeon.rectTransform,0,0,1,1);dungeon.transform.SetAsFirstSibling();
+            for(int i=0;i<52;i++)yield return i==30?"elior-dungeon":null;
+            Destroy(dungeon.gameObject);Destroy(wall);
+            if(g.Answer(3,true,false,true)||!g.Answer(3,true,true,false)||!g.Active)throw new Exception("Recovery");
+            t.SyncGuardian();DisplayTactics();
+            for(int i=0;i<30;i++)yield return i==21?"elior-return":null;
+            Debug.Log("PASS Elior summon and recovery");
+            ClearFormation();
+            HudCase("companions");
+            for(int i=0;i<70;i++)yield return i==60?"heavenly-companions":null;
+            if(!cast[tactics.Shield].Spirit||!cast[tactics.Sword].Spirit)throw new Exception("Missing aura");
+            Debug.Log("PASS Prodigal companion materials");
+        }
         private System.Collections.IEnumerator WardCheck()
         {
             reviewHero=HeroOccupation.FutureWarrior;
@@ -743,7 +902,7 @@ namespace InvisibleWars
         private void VerifyTacticalAbilities()
         {
             foreach(var entry in new[]{
-                (HeroOccupation.BibleScholar,S.Fire),(HeroOccupation.BibleScholar,S.Discern),(HeroOccupation.BibleScholar,S.DiscernII),
+                (HeroOccupation.BibleScholar,S.Fire),(HeroOccupation.BibleScholar,S.Serpent),
                 (HeroOccupation.FutureWarrior,S.Truth),(HeroOccupation.FutureWarrior,S.Cleave),
                 (HeroOccupation.ProdigalSon,S.Flurry),(HeroOccupation.Archaeologist,S.Expose),
                 (HeroOccupation.Minister,S.Prayer),(HeroOccupation.Minister,S.Darkness)})
@@ -753,8 +912,6 @@ namespace InvisibleWars
                 var skill=entry.Item2;
                 int faith=t.Faith,price=t.Cost(skill);
                 t.SetQuestion(skill);
-                if(skill==S.Discern&&!t.Book.NarrowsChoices||skill==S.DiscernII&&!t.Book.HalvesChoices)
-                    throw new Exception("Missing question modifier "+skill);
                 t.Resolve(skill,4,true);
                 if(t.Spent!=price||t.Faith!=Math.Min(t.MaxFaith,faith-price+3)||t.Questions!=1)
                     throw new Exception("Incorrect payment or reward "+skill);

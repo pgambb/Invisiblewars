@@ -161,6 +161,7 @@ namespace InvisibleWars
                 shadows[i]=Motif(siegeHud,x-.015f,y-.032f,x+.162f,y+.053f,new Color(0,0,0,.74f),glow);
                 shadows[i].preserveAspect=false;
                 actors[i]=Motif(siegeHud,x-.005f,y-.026f,x+.152f,y+h,Color.white,SiegeFrame(i,0));
+                AngelicSpirit.Set(actors[i],AngelicSpirit.Kind.Demon);
                 bodies[i]=actors[i].rectTransform;
                 bodies[i].GetComponent<Image>().raycastTarget=true;
                 bodies[i].gameObject.AddComponent<Button>().onClick.AddListener(()=>SelectFrog(index));
@@ -321,7 +322,8 @@ namespace InvisibleWars
             for(int i=0;i<3;i++)
             {
                 var f=battle.Frogs[i];
-                bool focus=i==battle.Target;
+                bool rain=!battle.EnemyAction&&battle.CommittedTechnique==CombatTechnique.CallFireDown;
+                bool focus=rain||i==battle.Target;
                 int pose=!f.Charged?0:!battle.EnemyAction?1:reduceStoryMotion?4:Mathf.Clamp(1+(int)((Time.time-chargeStart)*4),1,4);
                 shadows[i].gameObject.SetActive(f.Hp>0);
                 actors[i].sprite=pose==0 && !reduceStoryMotion ? RestingSpirit(i) : SiegeFrame(i,pose);
@@ -333,6 +335,10 @@ namespace InvisibleWars
                 life[i].gameObject.SetActive(f.Hp>0);
                 intents[i].color=focus?RpgUi.Gold:RpgUi.Ivory;
                 string title=i==2?"False Prophet":styles[i];
+                if(rain){
+                    intents[i].text=title+"   "+f.Hp+"/4 HP\n"+string.Join(" / ",System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(1,4),v=>Mathf.Min(f.Hp,battle.FirePreview(v))))+" DMG";
+                    continue;
+                }
                 intents[i].text=$"{(focus?"> ":"")}{title}   {f.Hp}/4 HP\nFear {f.Fear}/3 · {(f.Charged?chants[i]:"Bite")} → {(f.Altar?"Altar":"Hero")}";
             }
         }

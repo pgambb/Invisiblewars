@@ -94,7 +94,7 @@ namespace InvisibleWars
                 Check(!b.TrySelectTableReaction(TableReaction.Dodge) && !b.TrySelectTableReaction(TableReaction.Parry),"Projectile rejects illegal selections");
                 b.TableDodge=true; // Simulate a stale selection or direct Construct fixture assignment.
                 b.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
-                Check(!b.LastTableDodged && !b.LastTableParried && b.WarriorHealth==22,"Resolution enforces projectile restriction with free Block fallback");
+                Check(!b.LastTableDodged && !b.LastTableParried && b.WarriorHealth==21 && b.LastTableBlockAbsorbed==3,"Resolution enforces projectile restriction with free Block fallback");
             }
             var bow=Incoming(); bow.EnemyUsesRangedWeapon=true;
             Check(!bow.CanTableDodge && !bow.CanTableParry,"Ordinary bow strike is ranged without a Fear move");
@@ -104,7 +104,7 @@ namespace InvisibleWars
             Check(area.CanTableDodge && !area.CanTableParry,"Area hazard is not melee parry");
             var stale=Incoming(); stale.TrySelectTableReaction(TableReaction.Parry); stale.TableMove=FearSpecial.RangingShot;
             stale.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
-            Check(!stale.LastTableParryAttempt && stale.LastTableBlockAbsorbed==4,"Stale parry falls back to legal Block");
+            Check(!stale.LastTableParryAttempt && stale.LastTableBlockAbsorbed==3,"Stale parry falls back to legal Block");
             foreach(bool resisted in new[]{false,true})
             {
                 var b=new TriviaBattle(false,40,24,8,HeroOccupation.BibleScholar,4);

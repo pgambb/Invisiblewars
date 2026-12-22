@@ -198,6 +198,7 @@ namespace InvisibleWars
             ally = CreateImage("Man of Valour", cardsRect, new Vector2(.06f,.43f), new Vector2(.30f,.87f),
                 AspectRatioFitter.AspectMode.FitInParent);
             ally.uvRect = new Rect(1f,0f,-1f,1f);
+            AngelicSpirit.Set(ally,AngelicSpirit.Kind.Holy);
             ally.gameObject.SetActive(false);
             heroFrame = (RectTransform)hero.transform.parent;
             enemyFrame = (RectTransform)enemy.transform.parent;
@@ -419,6 +420,9 @@ namespace InvisibleWars
             attackContact = CampaignAttackContact.Find(attackClip);
             LoadCelestial(!enemyType.HasValue && !groveSpirit && !angelTrial && crossingSpirit < 0,chapter);
             EquipFoeGuard();
+            enemyIdentity=angelTrial?AngelicSpirit.Kind.Holy:celestialIdle!=null?AngelicSpirit.Kind.Fallen:
+                groveSpirit||crossingSpirit>=0?AngelicSpirit.Kind.Demon:AngelicSpirit.Enemy(enemyType);
+            AngelicSpirit.Set(enemy,enemyIdentity,angelTrial);
             enemyIsRanged = attackContact?.style == "bow" || (attackContact == null && enemyType == BasicEnemy.Bowman);
             borrowedFace = !groveSpirit && chapter == BoardChapter.Abraham && !enemyType.HasValue
                 ? PrototypeArt.ReadTexture("BoardAbrahamDisguiseIdle") : null;
@@ -1636,6 +1640,7 @@ namespace InvisibleWars
         private IEnumerator FreeVillager()
         {
             rescuingVillager=true;
+            AngelicSpirit.Set(enemy,AngelicSpirit.Kind.Human);
             ClearFear();
             SetEmberMantle(false);
             SetPitchWeapon(false,false,reducedElements);

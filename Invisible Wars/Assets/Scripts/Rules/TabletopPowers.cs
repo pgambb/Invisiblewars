@@ -77,7 +77,7 @@ namespace InvisibleWars
         private int StrikeSoak => poweredAttack && Occupation is (HeroOccupation.ProdigalSon or HeroOccupation.Archaeologist) ? 0 : EnemySoak;
 
         internal bool OffersPowerDefense => !Gathering && Tabletop && Playtest && !IsFinished && EnemyAction && !CounterCommitted &&
-            Turn == BattleTurn.AttackQuestion && heroLevel >= PowerDefenseLevel && !defenseDiscernment &&
+            Turn == BattleTurn.AttackQuestion && heroLevel >= PowerDefenseLevel &&
             (!classReaction || poweredDefense) &&
             (Occupation is not (HeroOccupation.ProdigalSon or HeroOccupation.Archaeologist) || CanTableParry);
         internal bool CanPowerDefend => OffersPowerDefense && !classReaction && Faith >= PowerDefense.Cost &&

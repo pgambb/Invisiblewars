@@ -184,6 +184,7 @@ namespace InvisibleWars
         {
             if (CompletedMoves == RollNumber) return;
             CompletedMoves = RollNumber;
+            Guardian?.Travel();
             if (Explores) SiegeTurn();
             
         }

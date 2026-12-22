@@ -29,7 +29,7 @@ namespace InvisibleWars
                 specs[i]=new T.Spec(roster[random.Next(roster.Count)],Math.Max(1,leader.Level-1));
             var balance=new T.Balance();
             var t=new T(occupation,run.HeroLevel,chapter,specs,specs.Length-1,seed,balance,
-                battle.WarriorHealth,battle.Faith,run.Fear,gear.Weapon,gear.Armor,gear.Storage.chestResistance)
+                battle.WarriorHealth,battle.Faith,run.Fear,gear.Weapon,gear.Armor,gear.Storage.chestResistance,occupation==HeroOccupation.BibleScholar?run.Companion(run.HeroLevel):null)
                 {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill,Armor=gear.Worn(false)};
             t.Hero.Max=battle.HeroMaxHealth;
             t.Hero.HP=battle.WarriorHealth;

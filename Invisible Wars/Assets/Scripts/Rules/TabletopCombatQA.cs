@@ -234,8 +234,7 @@ namespace InvisibleWars
             reader.TryCommitFaith(0);
             reader.ResolveTabletop(true, QuestionDifficulty.VeryHard, testRun);
             int faith = reader.Faith;
-            Check(reader.TryReadDefense() && !reader.TryReadDefense() && reader.Faith == faith - 3 &&
-                reader.WrongChoicesToRemove >= 1, "defensive Discernment spends once");
+            Check(reader.RollInsight(new object(),QuestionDifficulty.Easy,4,true)==0 && reader.Faith == faith, "no paid defense hint");
             foreach (BoardChapter chapter in Enum.GetValues(typeof(BoardChapter)))
             {
                 int intended = 1 + (int)chapter;
@@ -472,7 +471,7 @@ namespace InvisibleWars
             twin.EnemyStrike = 3;
             twin.IncomingWeapon = 6;
             for (int tier = 1; tier <= 4; tier++)
-                check(twin.PreviewTableLoss(tier, false) == (tier == 1 ? 3 : 2), "Twin Cut block preview at tier " + tier);
+                check(twin.PreviewTableLoss(tier, false) == 3, "Twin Cut block preview at tier " + tier);
             check(twin.CounterHpAtRisk == 6, "Twin Cut counter preview");
             var shield = Incoming(HeroOccupation.Minister);
             int paid = 0, faith = shield.Faith, hp = shield.WarriorHealth, strike = shield.EnemyStrike;
@@ -617,7 +616,8 @@ namespace InvisibleWars
                 check(team.Faith == before - cost + (lands && earn ? (int)tier : 0), "team cost once and existing Faith reward");
             }
             var sword = Setup();
-            check(sword.TryCommitFaith(1),"commit Sword of Truth");
+            int beforeSword = sword.Faith;
+            check(sword.TryCommitFaith(1) && sword.Faith == beforeSword - 3,"commit Sword of Truth for 3 Faith");
             check(!sword.PredictTableCritical(QuestionDifficulty.VeryHard),"paid preview");
             sword.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
             check(!sword.LastTableCritical && sword.LastEnemyHitDamage == 2 + HeroOccupations.ActionDamageBonus(HeroOccupation.FutureWarrior,1,1), "paid strike");
@@ -637,7 +637,7 @@ namespace InvisibleWars
             var scholar = Setup(4, hero:HeroOccupation.BibleScholar);
             check(scholar.TryCommitFaith(3),"commit Call Fire Down");
             scholar.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
-            check(!scholar.LastTableCritical && scholar.LastAttackMultiplier == 2,"Call Fire Down multiplier");
+            check(!scholar.LastTableCritical && scholar.LastAttackMultiplier == 1 && scholar.FireSucceeded && scholar.FireWait>0,"Call Fire Down ignores criticals");
             var knight = Setup(6,roll:0);
             knight.PrepareReadiness();
             knight.TryCommitFaith(0);

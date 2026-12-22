@@ -243,10 +243,10 @@ namespace InvisibleWars
         public FearSpecial LastSpecialUsed { get; private set; }
         public FearSpecial QuestionEffect { get; private set; }
         public bool CanDefend => Turn == BattleTurn.ChooseDefense && !defensePinned && CanProtect(PendingDamage);
-        public int WrongChoicesToRemove => (Occupation == HeroOccupation.BibleScholar && (action == 1 || defenseDiscernment) ? 1 : 0) +
-            (BookmarkReady ? 1 : 0) + (GiftRemovesChoice ? 1 : 0);
+        public int WrongChoicesToRemove => (Insight==1?1:0) +
+            (BookmarkReady ? 1 : 0) + (GiftRemovesChoice ? 1 : 0) + (Elior?.Counsel==true?1:0);
         public bool NarrowsChoices => WrongChoicesToRemove > 0;
-        public bool HalvesChoices => Occupation == HeroOccupation.BibleScholar && action == 4 || GiftHalvesChoices;
+        public bool HalvesChoices => Insight==2 || GiftHalvesChoices;
         public bool ExpandsChoices => QuestionEffect == FearSpecial.FalseTestimony;
         public bool ScramblesAnswers => (EnemyAction && Frogs != null && Frogs[2].Charged) || QuestionEffect is FearSpecial.FalseCounsel or FearSpecial.VeilOfDoubt or FearSpecial.Confusion;
         public int TimerPenalty => (QuestionEffect switch
@@ -299,7 +299,7 @@ namespace InvisibleWars
         internal void SetHeroLevel(int level) => heroLevel = level;
 
         public bool CanUseMasterAbility(BoardRun run) =>
-            Occupation != HeroOccupation.ProdigalSon && run.HeroLevel >= 3 && Faith >= HeroOccupations.MasterAbilityCost &&
+            Occupation is not (HeroOccupation.ProdigalSon or HeroOccupation.BibleScholar) && run.HeroLevel >= 3 && Faith >= HeroOccupations.MasterAbilityCost &&
             !IsFaithAbilityLocked(HeroOccupations.MasterAbility(Occupation).Name) &&
             Turn is (BattleTurn.ChooseAction or BattleTurn.AttackQuestion) && (Occupation switch
             {
@@ -547,8 +547,10 @@ namespace InvisibleWars
 
         public int HitDamage(QuestionDifficulty difficulty)
         {
+            if(CommittedTechnique==CombatTechnique.WhiteSerpent)return SnakePreview((int)difficulty+1).Direct;
+            if(CommittedTechnique==CombatTechnique.CallFireDown)return FirePreview((int)difficulty+1);
             int hit = Math.Max(ArmedSpecial==FearSpecial.CoveringGuard ? 1 : 0,
-                RawDamage(difficulty) * (CommittedTechnique == CombatTechnique.CallFireDown ? 2 : 1) +
+                RawDamage(difficulty) +
                 AttackTrainingBonus + (BlessedAttacks ? 1 : 0) - (BypassesGuard || piercingSpear || CanInterruptArmedSpecial(difficulty) ? 0 : FearSpecials.GuardAmount(ArmedSpecial)));
             int combined = (SpiritResists ? (hit + 1) / 2 : hit) + (committedAdvanced == AdvancedSkill.ImprovisedWeapon ? 3 : 0);
             return ChargingQuestions > 0 && !BypassesGuard && !piercingSpear ? Math.Max(0,combined-2) : combined;
@@ -738,6 +740,16 @@ namespace InvisibleWars
                 return true;
             }
 
+            Serpent=null;
+            if(!Defending&&CommittedTechnique==CombatTechnique.WhiteSerpent){
+                CoilTarget=Frogs==null?0:Target;
+                Serpent=SnakePreview((int)difficulty+1);Serpent.Success=correct;
+                nextSerpent=RoundNumber+3;
+            }
+            FireAttempt=!Defending&&CommittedTechnique==CombatTechnique.CallFireDown;
+            FireSucceeded=FireAttempt&&correct;
+            Array.Clear(FireLoss,0,FireLoss.Length);
+            if(FireAttempt)nextFire=RoundNumber+Brimstone.Rules.cooldown+1;
             SpiritResisted = 0;
             LastAllyDamage = LastAllyBlock = 0;
             AllyFollowedUp = false;
@@ -830,11 +842,7 @@ namespace InvisibleWars
             else if (correct)
             {
                 LastAttackTechnique = CommittedTechnique;
-                if (LastAttackTechnique == CombatTechnique.CallFireDown)
-                {
-                    LastAttackMultiplier = techniqueRoll >= 0 && techniqueRoll < HeroChance("CallFireDown", 25) ? 3 : 2;
-                }
-                else if ((DoubleStrikeActive || interpretation == 3) && techniqueRoll >= 0 && techniqueRoll < HeroChance("DoubleStrike", HeroOccupations.DoubleStrikeChance))
+                if (Serpent==null && !FireAttempt && (DoubleStrikeActive || interpretation == 3) && techniqueRoll >= 0 && techniqueRoll < HeroChance("DoubleStrike", HeroOccupations.DoubleStrikeChance))
                 {
                     LastAttackTechnique = CombatTechnique.DoubleStrike;
                     LastAttackMultiplier = 2;
@@ -856,7 +864,7 @@ namespace InvisibleWars
                     - teamBonus - rebukeAfterCrit) * LastAttackMultiplier + LastWeaponBonus + teamBonus + bonus + CaptureFlatDamage(difficulty);
                 hit += AttackTrainingBonus;
                 if (BlessedAttacks) hit++;
-                if (ScholarScan && scanActive)
+                if (Serpent==null && !FireAttempt && ScholarScan && scanActive)
                 {
                     if (ArmedSpecial == FearSpecial.CoverWeakSpot && PayForSpecial(run))
                         LastAdvancedEffect = "The enemy covered its scanned weak spot.";
@@ -874,7 +882,7 @@ namespace InvisibleWars
                 if (netOnAttack && !ReachAttack && !RangedAttack) hit = 0;
                 if (throwOnly) hit = LastWeaponBonus = 0;
                 int guard = FearSpecials.GuardAmount(ArmedSpecial);
-                if (EnemyHealth > 0 && !BypassesGuard && !piercingSpear && guard > 0 && hit > 0 && PayForSpecial(run))
+                if (Serpent==null && !FireAttempt && EnemyHealth > 0 && !BypassesGuard && !piercingSpear && guard > 0 && hit > 0 && PayForSpecial(run))
                     LastGuardBlocked = Math.Min(LastSpecialUsed == FearSpecial.CoveringGuard ? Math.Max(0,hit-1) : hit, guard);
                 int heroHit = hit - LastGuardBlocked;
                 AllyFollowedUp = aidCalled && LastTeamSize == 0 && heroHit > 0;
@@ -882,7 +890,7 @@ namespace InvisibleWars
                     LastAllyDamage = Math.Min(Math.Max(0, EnemyHealth - heroHit),
                         CalledAllyBonus);
                 int combined = heroHit + LastAllyDamage;
-                if (EnemyHealth > 0 && SpiritResists)
+                if (!FireAttempt && EnemyHealth > 0 && SpiritResists)
                 {
                     SpiritResisted = combined / 2;
                     combined -= SpiritResisted;
@@ -893,9 +901,16 @@ namespace InvisibleWars
                 int criticalExtra = LastTableCritical
                     ? Math.Max(0, combined - LastAllyDamage - (SpiritResists ? teamBonus - teamBonus / 2 : teamBonus)) * (Math.Max(1, HeroCriticalMultiplier) - 1) : 0;
                 int afterSoak = Math.Max(0, combined + criticalExtra + (throwOnly || (netOnAttack && !ReachAttack && !RangedAttack) ? 0 : rebukeAfterCrit) + (Tabletop ? StrikePower(difficulty) - StrikeSoak : 0));
-                int dealt = Math.Min(EnemyHealth, ThroughRampart(afterSoak));
+                int dealt;
+                if(Serpent!=null){LastGuardBlocked=LastWeaponBonus=0;dealt=ApplyCoil();}
+                else if(FireAttempt){
+                    LastGuardBlocked=LastWeaponBonus=0;
+                    dealt=ApplyFire(FirePower(1+(int)difficulty),1+(int)difficulty);
+                }else{
+                    dealt=Math.Min(EnemyHealth,ThroughRampart(afterSoak));
+                    EnemyHealth-=dealt;
+                }
                 LastEnemyHitDamage = dealt + LastThrowDamage;
-                EnemyHealth -= dealt;
                 SecondStrikePending = strikeReady && dealt > 0 && EnemyHealth > 0;
                 if (Tabletop && SecondStrikePending)
                     secondStrikeBaseDamage = Math.Max(0, LastEnemyHitDamage - criticalExtra);
@@ -980,11 +995,6 @@ namespace InvisibleWars
                 ResolveTreasureQuestion();
             }
             if (!Tabletop) EnemyStunTurns = Math.Max(0, EnemyStunTurns - 1);
-            if (LastAttackTechnique == CombatTechnique.CallFireDown && EnemyHealth > 0 && WarriorHealth > 0)
-            {
-                LastEnemyStunRoll = Math.Clamp(stunRoll, 1, 4);
-                EnemyStunTurns = Math.Max(EnemyStunTurns, LastEnemyStunRoll);
-            }
             ResolveEnvironment(coldWasActive, pitchWasActive);
             RecoverEnemyFear();
             lastSpentSpecial = LastSpecialUsed;
@@ -1228,6 +1238,8 @@ namespace InvisibleWars
         }
 
         public bool CanAffordAction(int slot) => (Occupation != HeroOccupation.ProdigalSon || LeadershipCombat) && Journey is not (JourneyQuiz.Volley or JourneyQuiz.Shore) && (!IsAngelTrial || Occupation != HeroOccupation.Archaeologist || slot != 1) && slot > 0 && slot <= HeroOccupations.ActionCount(Occupation, heroLevel)
+            && !(Occupation==HeroOccupation.BibleScholar&&slot==1&&(SerpentWait>0||IsAngelTrial))
+            && !(Occupation==HeroOccupation.BibleScholar&&slot==3&&(FireWait>0||IsAngelTrial))
             && !IsFaithAbilityLocked(HeroOccupations.Action(Occupation, slot, heroLevel).Name)
             && Faith >= HeroOccupations.Action(Occupation, slot, heroLevel).Cost;
 

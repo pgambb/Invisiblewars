@@ -11,8 +11,8 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
-        private readonly Button[] chapterKeys=new Button[4];
-        private readonly TMP_Text[] chapterCaptions=new TMP_Text[4];
+        private readonly Button[] chapterKeys=new Button[5];
+        private readonly TMP_Text[] chapterCaptions=new TMP_Text[5];
         private TMP_Text chapterHero,chapterHp,chapterFaith,chapterExtra,chapterEnemy,chapterStats,chapterIntent;
         private RectTransform chapterLife,chapterResource,chapterTargetLife;
 
@@ -43,7 +43,7 @@ namespace InvisibleWars
             chapterTargetLife=DockBar(target,0,.57f,.99f,1,1);
             chapterStats=Line(target,.25f);
             chapterIntent=Line(target,0,21);
-            for(int i=0;i<4;i++)
+            for(int i=0;i<chapterKeys.Length;i++)
             {
                 int id=i;float x=.464f+i*.1315f;
                 var key=chapterKeys[i]=TacButton(bossStrip,"",x,.53f,x+.1255f,.92f,()=>ChapterList(id));
@@ -76,9 +76,14 @@ namespace InvisibleWars
             chapterKeys[1].interactable=Reacting||!battle.CounterCommitted;
             chapterKeys[0].interactable=!Reacting||tabletopReaction.interactable;
             chapterKeys[3].interactable=pouchButton.gameObject.activeSelf && !battle.ItemsDisabled;
-            for(int i=0;i<4;i++)
+            chapterCaptions[4].text="Orders";
+            chapterKeys[4].gameObject.SetActive(battle.Elior!=null);
+            if(battle.Elior is EliorState g)chapterExtra.text=$"Elior {g.HP}/{g.Max} HP · {g.Faith}/{g.Cap} Faith";
+            int count=battle.Elior!=null?5:4;
+            for(int i=0;i<count;i++)
             {
                 var key=chapterKeys[i];
+                RpgUi.Place((RectTransform)key.transform,.464f+i*.526f/count,.53f,.458f+(i+1)*.526f/count,.92f);
                 key.name=chapterCaptions[i].text;
                 if(key.transform!=flyButton)key.image.color=i==(chosen?1:0)?Patina:RpgUi.Deep;
             }
@@ -88,7 +93,7 @@ namespace InvisibleWars
         {
             "Guided Survey" or "Discernment" or "Expose Weakness"=>16,
             "Discernment II" or "Expose Weakness II"=>17,
-            "Summon Treasure"=>32,"Call Fire Down"=>3,"Scriptural Rebuke" or "Shield Bearer"=>9,
+            "Summon Treasure"=>32,"White Serpent"=>33,"Call Fire Down"=>3,"Scriptural Rebuke" or "Shield Bearer"=>9,
             "Trap"=>5,"Cleave"=>28,"Flurry"=>20,"Word of Power"=>24,"Dodge"=>19,"Disarm"=>22,"Parry" or "Counter"=>13,
             _=>15
         };
@@ -106,6 +111,10 @@ namespace InvisibleWars
                 return;
             }
             combatPickerSource=origin;
+            if(index==4){
+                categories["Orders"]=origin;
+                OpenList("Orders","Elior",GuardianChoices(null,battle));return;
+            }
             string key=index==3?"Items":index==2?"Gifts":Reacting?"Reactions":"Skills";
             var entries=new List<Choice>();
             if(index==1 && !Reacting && battle.Tabletop && !battle.CounterCommitted)
@@ -139,13 +148,13 @@ namespace InvisibleWars
                 }
                 Offer(tabletopDodge);Offer(tabletopParry);Offer(tabletopCounter);
                 Offer(tabletopClassReaction,occupation==HeroOccupation.BibleScholar?HeroOccupations.Action(occupation,2,run.HeroLevel).Cost:1);
-                Offer(tabletopPower,battle.PowerDefense.Cost);Offer(tabletopDiscernment,3);
+                Offer(tabletopPower,battle.PowerDefense.Cost);
             }
             else foreach(var slot in combatSlots.Take(combatSlotCount).Where(x=>x.Learned&&(!bossCompact||x.Gift==(index==2))))
             {
                 var ability=slot.Ability;
                 entries.Add(new Choice{Name=ability.Name,Cost=slot.Cost,Hint=slot.Details,Icon=ChapterIcon(ability.Name),
-                    Reason=slot.Use!=null?null:string.IsNullOrEmpty(slot.Reason)?"Unavailable this turn.":slot.Reason,
+                    Reason=ability.Name=="White Serpent"&&battle.SerpentWait>0?$"Ready in {battle.SerpentWait} rounds.":ability.Name=="Call Fire Down"&&battle.FireWait>0?$"Ready in {battle.FireWait} rounds.":slot.Use!=null?null:string.IsNullOrEmpty(slot.Reason)?"Unavailable this turn.":slot.Reason,
                     Run=slot.Use});
             }
             categories[key]=origin;

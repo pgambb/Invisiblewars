@@ -159,7 +159,7 @@ namespace InvisibleWars
             shade.rectTransform.sizeDelta=new Vector2(w,h*.063f);
             shade.rectTransform.anchorMin=shade.rectTransform.anchorMax=Vector2.one*.5f;
             shade.rectTransform.localPosition=new Vector3(pos.x, pos.y-h*hover,0);
-            shade.color=new Color(1,1,1,actor.color.a*Mathf.Clamp(.76f-hover*4,.23f,.76f));
+            shade.color=new Color(1,1,1,actor.color.a*(actor==ally||actor==enemy&&enemyIdentity==AngelicSpirit.Kind.Holy?.085f:Mathf.Clamp(.76f-hover*4,.23f,.76f)));
         }
         private void RefreshField()
         {

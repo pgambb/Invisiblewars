@@ -17,18 +17,8 @@ namespace InvisibleWars
         private FearSpecial nextTableMove;
         private BoardChapter? enemyChapter;
         private int nextVeilRound = 1, ordinaryEnemyStrike, ordinaryWeaponDamage;
-        private bool defenseDiscernment;
         private bool ChapterTrial => Playtest && IsBoss && fearRank == FearRank.ChapterBoss;
         internal bool VeiledDefense => EnemyAction && !CounterCommitted && TableMove == FearSpecial.VeilOfConfusion;
-        internal bool CanReadDefense => Playtest && EnemyAction && !CounterCommitted && !classReaction &&
-            Occupation == HeroOccupation.BibleScholar && Turn == BattleTurn.AttackQuestion && !defenseDiscernment && CanAffordAction(1);
-        internal bool TryReadDefense()
-        {
-            if (!CanReadDefense) return false;
-            PayFaith(HeroOccupations.Action(Occupation, 1, heroLevel).Cost);
-            defenseDiscernment = true;
-            return true;
-        }
         private static bool IsTableWeapon(FearSpecial move) =>
             move != FearSpecial.DreadBlade && move != FearSpecial.CounterStrike &&
             (FearSpecials.StrikeAmount(move) > 0 || move == FearSpecial.VenomArrow);
@@ -97,13 +87,25 @@ namespace InvisibleWars
         internal bool PredictTableCritical(QuestionDifficulty tier) => Tabletop && (!EnemyAction || CounterCommitted) &&
             (action == 0 || TableRebukeStrike || CommittedTeamSize > 0) && committedAdvanced == AdvancedSkill.None && capturedMove == FearSpecial.None &&
             riposte == 0 && (int)tier + 1 + TableStrikeBonus >= 2 * TableGuard;
-        internal int BlockBonus => Occupation == HeroOccupation.FutureWarrior ? 1 : 0;
+#if UNITY_EDITOR
+        // Per-instance overrides used only by isolated Genesis replay trials.
+        private int? trialBlockBonus, trialBlockCapacity;
+#endif
+        internal int BlockBonus =>
+#if UNITY_EDITOR
+            trialBlockBonus ??
+#endif
+            (Occupation == HeroOccupation.FutureWarrior ? 1 : 0);
         internal static int DodgeFor(HeroOccupation hero) => hero == HeroOccupation.BibleScholar ? 1 : 0;
         internal int DodgeBonus => DodgeFor(Occupation);
         internal bool CanTableBlock => true;
         // Provisional equipment capacities, separate from armor and paid class protection.
-        internal int BasicBlockCapacity => Occupation switch {
-            HeroOccupation.FutureWarrior => 4,
+        internal int BasicBlockCapacity =>
+#if UNITY_EDITOR
+            trialBlockCapacity ??
+#endif
+            Occupation switch {
+            HeroOccupation.FutureWarrior => 3,
             HeroOccupation.Archaeologist => 2,
             HeroOccupation.Minister => 0,
             _ => 1
@@ -169,11 +171,13 @@ namespace InvisibleWars
             tableAidOrder = AdvancedSkill.None;
             poweredDefense = poweredAttack = disruptingBlow = false;
             classReaction = false;
-            defenseDiscernment = false;
             CounterCommitted = false;
             rebukedMove = FearSpecial.None;
             resistedRebuke = false;
             if (!EnemyAction) return;
+            PoisonBeforeAction();
+            BurnBeforeAction();
+            if(EnemyHealth<=0){Turn=NextTurn();return;}
             if (EnemyStunTurns > 0)
             {
                 EnemyStunTurns--;
@@ -242,7 +246,7 @@ namespace InvisibleWars
             Occupation == HeroOccupation.Minister ? "Shield of Faith" :
             Occupation == HeroOccupation.BibleScholar ? "Scriptural Rebuke" : DefenseName;
         private int RebukeCost => HeroOccupations.Action(Occupation, 2, heroLevel).Cost;
-        internal bool CanTableClassReaction => (!Gathering || Occupation == HeroOccupation.BibleScholar) && Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion && !classReaction && !CounterCommitted && !defenseDiscernment &&
+        internal bool CanTableClassReaction => (!Gathering || Occupation == HeroOccupation.BibleScholar) && Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion && !classReaction && !CounterCommitted &&
             (Occupation switch {
                 HeroOccupation.Minister => Faith >= 1 && !IsFaithAbilityLocked(DefenseName),
                 HeroOccupation.ProdigalSon => CanChooseBearer,
@@ -384,7 +388,7 @@ namespace InvisibleWars
 
         internal bool CounterCommitted { get; private set; }
         internal bool CanCounter => !Gathering && Frogs == null && Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion &&
-            !classReaction && !defenseDiscernment && !CounterCommitted && !IsFinished;
+            !classReaction && !CounterCommitted && !IsFinished;
         internal int UnopposedLoss => PhysicalLoss(IncomingWeapon);
         internal int CounterHpAtRisk => josephWard || miracleActive ? 0 :
             Math.Clamp(UnopposedLoss - TemporaryHealth - (hedgeReady ? 1 : 0), 0,
@@ -440,6 +444,7 @@ namespace InvisibleWars
             LastTableAvoided = correct && afterBlock - protection <= 0;
             LastTableParried = LastTableParryAttempt && correct && !Disarming;
             if (paid > 0) PayFaith(paid);
+            loss=GuardianBlock(loss,value,correct);
             int before = WarriorHealth;
             int absorbed = Math.Min(loss, TemporaryHealth);
             TemporaryHealth -= absorbed;
@@ -480,6 +485,8 @@ namespace InvisibleWars
         internal string ResolveTabletop(bool correct, QuestionDifficulty tier, BoardRun run)
         {
             if (IsFinished) return "Encounter finished.";
+            GuardianEvent=null;GuardianCaught=false;
+            bool aided=WrongChoicesToRemove>0||HalvesChoices;
             NormalizeTableReaction();
             ResetParryResult();
             braceDelay = poweredDefense && Occupation == HeroOccupation.FutureWarrior ? 5 : 0;
@@ -493,6 +500,8 @@ namespace InvisibleWars
             LastTableDodged = LastTableDefense && TableDodge;
             LastTableAvoided = false;
             LastTableBlockAbsorbed = 0;
+            FireAttempt=FireSucceeded=false;Serpent=null;Array.Clear(PoisonLoss,0,PoisonLoss.Length);
+            turnBurn=0;
             LastTableCritical = false;
             if (Playtest) ShockRank = 0; // The restriction applied to the question just answered.
             LastAllyBlock = 0;
@@ -504,6 +513,16 @@ namespace InvisibleWars
                 // Timeouts arrive as wrong answers. A deliberate counter skips this branch.
                 if (Frogs == null && fearRank.HasValue && !correct && localFear < fearCapacity) localFear++;
                 message = Frogs == null ? ResolveTableImpact(value, correct) : ResolveSwarm(value, correct, run);
+            }
+            else if(CommittedTechnique==CombatTechnique.WhiteSerpent){
+                LastTableAvoided=!correct;
+                TryResolveQuestion(correct,tier,run);
+                message=correct?$"White Serpent · {Serpent.Loss} damage"+(Serpent.Poisoned?" · Poisoned":"")+(Serpent.Stunned?" · Stunned":""):"White Serpent failed";
+            }
+            else if(CommittedTechnique==CombatTechnique.CallFireDown){
+                LastTableAvoided=!correct;
+                TryResolveQuestion(correct,tier,run);
+                message=correct?$"Call Fire Down · {LastEnemyHitDamage} damage":"Invocation Failed";
             }
             else if (!correct || !TableHits(value, HitBonus, TableGuard))
             {
@@ -527,12 +546,16 @@ namespace InvisibleWars
                 else Frogs[Target].Fear -= drained;
                 message += $" Drained {drained} Fear.";
             }
+            GuardianFinish(correct,value,aided||Insight>0);Insight=0;
+            if(GuardianEvent!=null)message+=" · Elior: "+GuardianEvent;
             if (Gathering) message += " " + ResolveGather(run, correct, tier);
             attackAidPending = LeadershipCombat && !LastTableDefense && correct && !LastTableAvoided &&
                 !CounterCommitted && (Frogs == null || Frogs[Target].Hp > 0) && LastTeamSize == 0 && LastEnemyHitDamage > 0 && EnemyHealth > 0 && WarriorHealth > 0 &&
                 Faith >= 1 && !IsFaithAbilityLocked("Call for Aid") && RollDie(100) <= CallChance;
             if (attackAidPending) aidRun = run;
             else AdvanceTableAction(run);
+            if(PoisonLoss.Sum()>0)message+=" · Poison −"+PoisonLoss.Sum();
+            if(turnBurn>0)message+=" · Consuming Fire −"+turnBurn;
             return message;
         }
         private void AdvanceTableAction(BoardRun run)

@@ -12,6 +12,7 @@ namespace InvisibleWars
         private Texture last;
         private Dictionary<Texture,Texture2D> masks;
         private bool knight,enemy,still;
+        internal AngelicSpirit.Kind Identity;
         private float clock;
 
         internal void Bind(RawImage image,HeroOccupation occupation,bool hostile,bool reduced)
@@ -38,7 +39,13 @@ namespace InvisibleWars
         internal void SetLevel(float ratio,bool active=true)
         {
             if(!lightMaterial)return;
-            if(enemy)sprite.material=active?lightMaterial:null;
+            if(enemy){
+                if(active)sprite.material=lightMaterial;
+                else {
+                    if(sprite.material==lightMaterial)sprite.material=null;
+                    AngelicSpirit.Set(sprite,Identity);
+                }
+            }
             lightMaterial.SetFloat(knight?"_Faith":"_Power",active?Mathf.Clamp01(ratio):0);
         }
 

@@ -105,7 +105,7 @@ namespace InvisibleWars
             }
             categories.Clear();
             var names=new List<string>{t.Label(Basic),t.Defense?"Reactions":"Skills","Gifts","Items"};
-            if(t.Sword?.Alive==true||t.Shield?.Alive==true)names.Add("Orders");
+            if(t.Guardian!=null||t.Sword?.Alive==true||t.Shield?.Alive==true)names.Add("Orders");
             float dx=.526f/names.Count;
             for(int i=0;i<names.Count;i++)
             {

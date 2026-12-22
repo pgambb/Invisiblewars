@@ -105,7 +105,7 @@ namespace InvisibleWars
                 if (f.Charged) { if (f.Altar) altar = true; else hero = true; }
             }
         }
-        internal bool CanRedirect => EnemyAction && !classReaction && !poweredDefense && !defenseDiscernment &&
+        internal bool CanRedirect => EnemyAction && !classReaction && !poweredDefense &&
             Frogs != null && Frogs.Any(f => f.Hp > 0 && f.Altar) && Frogs.Any(f => f.Hp > 0 && !f.Altar);
         private void FrogAttack()
         {

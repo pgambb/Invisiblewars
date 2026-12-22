@@ -456,6 +456,13 @@ namespace InvisibleWars
 
         public void PlayTimerTick() => Play(timerTick, 0.16f);
 
+        private AudioClip thunder,rumble;
+        internal void SerpentSound(string clip)=>Play(Resources.Load<AudioClip>("Serpent/"+clip),.66f);
+        internal void BrimstoneSound(bool success)
+        {
+            if(success)Play(thunder??=Resources.Load<AudioClip>("Brimstone/Thunder"),.68f);
+            else Play(rumble??=Resources.Load<AudioClip>("Brimstone/Rumble"),.53f);
+        }
         public void PlayTechnique(CombatTechnique technique, bool casting = false)
         {
             if (techniqueClips.TryGetValue(technique, out var clip))

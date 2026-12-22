@@ -3,6 +3,7 @@ namespace InvisibleWars
 {
     public sealed partial class BattleStage
     {
+        private AngelicSpirit.Kind enemyIdentity;
         private Material blessing,corruption;
         private Texture lastBlessed;
         internal void CastLighting(TriviaBattle fight)
@@ -47,6 +48,8 @@ namespace InvisibleWars
         private void ClearEnemyLight()
         {
             if(corruption && enemy.material==corruption) enemy.material=null;
+            if(!rescuingVillager&&enemy&&enemy.gameObject.activeInHierarchy&&enemyIdentity!=AngelicSpirit.Kind.Human)
+                AngelicSpirit.Set(enemy,enemyIdentity);
             if(enemyAura.gameObject.activeSelf) enemyAura.gameObject.SetActive(false);
             foreach(var orb in fearOrbs)
                 if(orb.gameObject.activeSelf) orb.gameObject.SetActive(false);

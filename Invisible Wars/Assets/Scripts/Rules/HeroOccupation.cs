@@ -5,7 +5,7 @@ namespace InvisibleWars
     public enum CombatTechnique
     {
         None, SwordOfTruth, ShieldOfFaith, SteadyMind, ScripturalRebuke, CallFireDown,
-        DoubleStrike, Fieldcraft, ImprovedFieldcraft, DivineIntervention
+        DoubleStrike, Fieldcraft, ImprovedFieldcraft, DivineIntervention, WhiteSerpent
     }
 
     public readonly struct HeroAbility
@@ -124,7 +124,7 @@ namespace InvisibleWars
         {
             HeroOccupation.FutureWarrior => new HeroAbility("Lay on Hands", MasterAbilityCost, "Restore up to 4 HP · once per board"),
             HeroOccupation.Minister => new HeroAbility("Blessed", MasterAbilityCost, "Gain 4 temporary HP · once per encounter"),
-            HeroOccupation.BibleScholar => new HeroAbility("Discernment II", MasterAbilityCost, "Leave two answers on the next question · once per encounter"),
+            HeroOccupation.BibleScholar => new HeroAbility("Discernment II", 0, "Passive at level 7. May leave two answers on Hard and Very Hard."),
             _ => new HeroAbility("Summon Treasure", MasterAbilityCost, "Conjure a random item · once per board")
         };
 
@@ -151,6 +151,7 @@ namespace InvisibleWars
         internal static CombatTechnique ActionTechnique(HeroOccupation hero, int slot) => (hero, slot) switch
         {
             (HeroOccupation.FutureWarrior, 1) => CombatTechnique.SwordOfTruth,
+            (HeroOccupation.BibleScholar, 1) => CombatTechnique.WhiteSerpent,
             (HeroOccupation.BibleScholar, 2) => CombatTechnique.ScripturalRebuke,
             (HeroOccupation.BibleScholar, 3) => CombatTechnique.CallFireDown,
             _ => CombatTechnique.None
@@ -164,17 +165,16 @@ namespace InvisibleWars
                 "Step in with a kick alongside the staff fighter. +2 damage on a hit. Called aid can shield a miss."),
             (HeroOccupation.ProdigalSon, 2) => new HeroAbility("Triple Team Up", 6,
                 "The shield bearer and staff fighter set up your finishing punch. +4 damage on a hit. Called aid can shield a miss."),
-            (HeroOccupation.BibleScholar, 1) => new HeroAbility("Discernment", 3, "Hide one wrong answer"),
+            (HeroOccupation.BibleScholar, 1) => new HeroAbility("White Serpent", TriviaBattle.Coil.Cost, TriviaBattle.Coil.Description),
             (HeroOccupation.BibleScholar, 2) => new HeroAbility("Scriptural Rebuke", 3,
                 $"+{ActionDamageBonus(hero, slot, level)} staff damage on a hit if Rebuke holds. Cast early or interrupt a readied Fear move before choosing difficulty. One attempt per question."),
-            (HeroOccupation.BibleScholar, 3) when level >= 4 => new HeroAbility("Call Fire Down", 8,
-                "Double damage on a hit, with a 25% base chance to triple it. Stun the enemy for 1d4 turns, blocking Fear."),
+            (HeroOccupation.BibleScholar, 3) when level >= 4 => new HeroAbility("Call Fire Down", Brimstone.Rules.faith, Brimstone.Rules.Description),
             (HeroOccupation.Archaeologist, 1) => new HeroAbility("Guided Survey", 2, "Offer a question one tier easier when available"),
             (HeroOccupation.Archaeologist, 2) => new HeroAbility("Expose Weakness", 3, "+2 damage on a hit. Ignores enemy guard. Earth Rampart absorbs damage first."),
             (HeroOccupation.Minister, 1) => new HeroAbility("Healing Prayer", level >= 3 ? 6 : 4,
                 $"Recover {HealingPrayerRecovery(level)} HP on a correct answer"),
             (HeroOccupation.Minister, 2) => new HeroAbility("Rebuke Darkness", 3, "+2 damage on a hit"),
-            (HeroOccupation.FutureWarrior, 1) => new HeroAbility("Sword of Truth", 2, $"+{ActionDamageBonus(hero, slot, level)} damage on a hit"),
+            (HeroOccupation.FutureWarrior, 1) => new HeroAbility("Sword of Truth", 3, $"+{ActionDamageBonus(hero, slot, level)} damage on a hit"),
             _ => throw new System.ArgumentOutOfRangeException(nameof(slot))
         };
 

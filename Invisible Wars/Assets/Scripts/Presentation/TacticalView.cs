@@ -28,7 +28,8 @@ namespace InvisibleWars
         {
             public RawImage Image,Shade,Pit,Ward;
             public TacticalLight Light;
-            public bool Knight;
+            public bool Knight,Elior;
+            public AngelicSpirit Spirit;
             public Color Tint=Color.white;
             public Texture2D Idle;
             public Texture2D[] Attack,Hit,Fall,IdleCycle,StaffGuard,DrawBow,SkyBow;
@@ -38,7 +39,7 @@ namespace InvisibleWars
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
         private void BeginTactics()
         {
-            tactics=new T(occupation,constructLevel,chapter,squad,testTier,testSeed,ruleset,testHealth,testFaith,testWorld,weaponRank,armorRank,(ChestResistance)resistanceIndex)
+            tactics=new T(occupation,constructLevel,chapter,squad,testTier,testSeed,ruleset,testHealth,testFaith,testWorld,weaponRank,armorRank,(ChestResistance)resistanceIndex,occupation==HeroOccupation.BibleScholar?new EliorState(constructLevel):null)
                 {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill,Ready=readyFixture&&occupation==HeroOccupation.ProdigalSon};
             if(playtestQuestions)tacticalDeck=new QuestionDeck(questions,new System.Random(testSeed),null,
                 (archiveQuestions??Array.Empty<BibleQuestion>()).Where(q=>q.Format==QuestionFormat.MultipleChoice&&q.Review==QuestionReview.Reviewed));
@@ -103,6 +104,13 @@ namespace InvisibleWars
                 if(!cast.TryGetValue(a,out var f))
                 {
                     f=cast[a]=new Figure();
+                    if(a==t.Companion){
+                        f.Elior=true;
+                        f.Idle=EliorFrame("Guard",0);
+                        f.Attack=EliorClip("Strike",16);
+                        f.Hit=EliorClip("Hurt",9);
+                        f.Fall=f.Hit;
+                    }else{
                     string prefix=ally?(a==t.Hero?EquippedCombatClip:a.Id==3?"LeatherBible":a==t.Shield?"KnightBladeBronze":"KnightBlade"):
                         boss?"EarthSentinel":BoardActors.EnemyArtPrefix(a.Data.Type);
                     f.Attack=PrototypeArt.ReadFrames(prefix+(boss?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
@@ -125,6 +133,7 @@ namespace InvisibleWars
                     f.Fall=PrototypeArt.ReadFrames(prefix+(ally||boss?"Fall":"Defeat"),ally||boss?6:5);
                     if(Resources.Load<Texture2D>("CombatGuard/"+prefix+"Stance_00")&&a!=t.Shield&&a!=t.Sword)
                         f.Guard=new BattleStage.GuardLoop(prefix,a==t.Hero&&t.Boxer?45:prefix=="BoardWarrior"?66:44);
+                     }
                     f.Shade=battleStage.TacticalArt("Shadow",null);
                     f.Image=battleStage.TacticalArt(a.Name,f.Idle);
                     if(!ally&&nightOpponent&&!constructFighting)f.Image.color=f.Tint=BattleStage.NightTint;
@@ -132,11 +141,19 @@ namespace InvisibleWars
                     {
                         f.Light=f.Image.gameObject.AddComponent<TacticalLight>();
                         f.Light.Bind(f.Image,occupation,!ally,reduceStoryMotion);
+                        if(!ally)f.Light.Identity=boss?AngelicSpirit.Kind.Fallen:AngelicSpirit.Enemy(a.Data.Type);
                     }
                     f.Knight=a==t.Hero&&occupation==HeroOccupation.FutureWarrior;
                     if(f.Knight)battleStage.KnightContacts(f.Shade);
                     // Source combat frames face left. Mirror the whole friendly sequence, including hit and recovery.
                     if(ally)f.Image.uvRect=new Rect(1,0,-1,1);
+                }
+                if(f.Elior||a==t.Sword||a==t.Shield){
+                    bool spirit=!f.Elior||t.Guardian.Ghost;
+                    f.Spirit=AngelicSpirit.Set(f.Image,spirit?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human,true);
+                    if(!spirit)f.Spirit=null;
+                    f.Shade.color=new Color(1,1,1,spirit?.09f:.73f);
+                    if(f.Elior)f.Image.texture=f.Idle=EliorPose(f.Spirit);
                 }
                 if(a.WardTier>0&&!f.Ward)
                 {
@@ -162,11 +179,12 @@ namespace InvisibleWars
         private void Position(Figure f,Vector3 foot)
         {
             if(!f.Image.texture)return;
-            float h=.338f*foot.z,w=h*f.Image.texture.width/f.Image.texture.height*theater.rect.height/Mathf.Max(1,theater.rect.width);
+            float h=(f.Elior?.405f:.338f)*foot.z,w=h*f.Image.texture.width/f.Image.texture.height*theater.rect.height/Mathf.Max(1,theater.rect.width);
             // The Knight's mirrored boot centers are (.409,.216) and (.549,.250)
             // in every equipment set. Keep their midpoint on the formation anchor.
             float x=foot.x+(f.Knight?.021f*w:0);
             float bottom=foot.y-(f.Knight?.233f*h:.068f*foot.z);
+            if(f.Elior&&f.Spirit)bottom+=h*(.068f+.014f*Mathf.Sin(Time.time*1.8f));
             RpgUi.Place(f.Image.rectTransform,x-w/2,bottom,x+w/2,bottom+h);
             if(f.Ward)
             {
@@ -197,7 +215,8 @@ namespace InvisibleWars
                 {
                     var f=pair.Value;
                     f.Guard?.Tick(f.Image,f.Idle,Time.deltaTime,false);
-                    if(f.IdleCycle!=null)f.Image.texture=f.IdleCycle[(int)(Time.time*9)%16];
+                    if(f.Elior&&praying!=f.Image)f.Image.texture=EliorPose(f.Spirit);
+                    else if(f.IdleCycle!=null)f.Image.texture=f.IdleCycle[(int)(Time.time*9)%16];
                     else if(pair.Key.Id==2)
                         f.Image.texture=f.Attack[(int)Mathf.PingPong(Time.time*3+pair.Key.Id,1.99f)]??f.Idle;
                     Position(f,f.Foot);
@@ -238,7 +257,7 @@ namespace InvisibleWars
         private Vector3 FormationPoint(U a)
         {
             if(a.Id<4&&tactics.Friends.Count<4)
-                return a==tactics.Hero?new Vector3(.218f,.414f,1.14f):a==tactics.Shield?new Vector3(.39f,.517f,.90f):new Vector3(.092f,.61f,.90f);
+                return a==tactics.Hero?new Vector3(.218f,.414f,1.14f):a==tactics.Shield||a==tactics.Companion?new Vector3(.39f,.517f,.90f):new Vector3(.092f,.61f,.90f);
             if(a.Id>=4&&tactics.Foes.Count<4)
             {
                 var pos=BattlefieldFormation.Slot(false,tactics.Foes.Count,a.Id-4);

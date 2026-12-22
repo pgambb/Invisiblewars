@@ -12,7 +12,22 @@ namespace InvisibleWars
         private readonly Dictionary<BoardEncounter, SpriteRenderer> markers = new Dictionary<BoardEncounter, SpriteRenderer>();
         private readonly Dictionary<BasicEnemy, Sprite> enemySprites = new Dictionary<BasicEnemy, Sprite>();
         private readonly Dictionary<BasicEnemy, Sprite[]> patrolWalks = new Dictionary<BasicEnemy, Sprite[]>();
-        private SpriteRenderer heroImage;
+        private SpriteRenderer heroImage,guardianMarker;
+        internal void ShowGuardian(bool visible,bool spirit)
+        {
+            if(!heroImage)return;
+            if(visible&&!guardianMarker){
+                guardianMarker=new GameObject("Elior").AddComponent<SpriteRenderer>();
+                guardianMarker.transform.SetParent(heroImage.transform,false);
+                guardianMarker.sortingOrder=heroImage.sortingOrder-1;
+                guardianMarker.sprite=CreateSprite(Resources.Load<Texture2D>("Elior/Guard_00"),.92f);
+            }
+            if(!guardianMarker)return;
+            guardianMarker.enabled=visible&&heroImage.enabled;
+            guardianMarker.flipX=heroImage.flipX;
+            guardianMarker.transform.localPosition=new Vector3(heroImage.flipX?-.37f:.37f,.075f,0);
+            guardianMarker.color=spirit?new Color(1,.86f,.54f,.45f):Color.white;
+        }
         private Sprite heroIdle;
         private string boardGear;
         private Sprite[] heroWalk;

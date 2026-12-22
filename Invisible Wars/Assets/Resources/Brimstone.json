@@ -1,0 +1,6 @@
+{
+  "igniteLevel": 12, "igniteChance": [10,20,35,50], "burnTurns": 2, "burnDamage": 1,
+  "faith": 8, "cooldown": 2, "damage": [3,4,5,6], "levelsPerBonus": 3,
+  "resistance": 0.5, "vulnerability": 1.5,
+  "immune": [], "resistant": ["Firebrand","PitchBearer"], "vulnerable": ["FalseProphet"]
+}
