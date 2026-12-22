@@ -53,6 +53,7 @@ namespace InvisibleWars
             public string SaveId;
             public string SaveName;
             public int? EncounterSeed;
+            public bool IdolPlaytest;
             public HeroGear Gear;
             public int FaithBlessing;
             public string[] LeadershipVictories;

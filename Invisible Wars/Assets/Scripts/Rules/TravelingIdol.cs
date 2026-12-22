@@ -55,6 +55,21 @@ namespace InvisibleWars
             return first;
         }
 
+        // Used only by explicitly marked, separate Genesis reproduction saves.
+        internal bool RaiseForPlaytest(BoardRun run)
+        {
+            if(run.Chapter!=BoardChapter.Genesis)return false;
+            if(Standing)return true;
+            Bearer=run.Encounters.All.FirstOrDefault(e=>e.IsPatrol&&!e.Defeated);
+            if(Bearer==null)return false;
+            Bearer.MoveTo(BoardRun.Roads(run.Chapter)[(int)BoardSpace.Start][0]);
+            Bearer.PromoteIdolBearer();
+            Days=4;Broken=false;visited.Clear();
+            run.Encounters.IdolBearer=Bearer;
+            Travel(run,false);
+            return true;
+        }
+
         internal void BuildDay(BoardRun run)
         {
             if (Days == 4 || Bearer?.Defeated == true) return;

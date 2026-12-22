@@ -358,7 +358,15 @@ namespace InvisibleWars
                     return;
                 }
             }
-            nextChapterEntry = new ChapterEntry
+            nextChapterEntry = EntryFromCheckpoint(save,hero,inventory);
+            resumeCheckpoint = true;
+            loadConfirm.interactable = false;
+            SceneManager.LoadScene(ChapterScene(board));
+        }
+
+        private static ChapterEntry EntryFromCheckpoint(CampaignCheckpoint save,HeroOccupation hero,TreasureInventory inventory)
+        {
+            return new ChapterEntry
             {
                 FirstAdvancedSkill = (AdvancedSkill)save.firstAdvancedSkill,
                 Angels = save.angels,
@@ -375,15 +383,13 @@ namespace InvisibleWars
                 SaveId = save.id,
                 SaveName = save.name,
                 EncounterSeed = save.encounterSeed,
+                IdolPlaytest = save.idolPlaytest && save.chapter == nameof(BoardChapter.Genesis),
                 FaithBlessing = save.faithBlessing,
                 LeadershipVictories = save.leadershipVictories,
                 HipInjury = save.hipInjury,
                 JosephProgress = save.josephDialogue,
                 Gear = new HeroGear(save.weaponUpgrade, save.armorUpgrade, save.lastUpgradeLevel, save.knightLoadout, save.gearStorage)
             };
-            resumeCheckpoint = true;
-            loadConfirm.interactable = false;
-            SceneManager.LoadScene(ChapterScene(board));
         }
 
         private void SaveBoardStart()
@@ -416,6 +422,7 @@ namespace InvisibleWars
                 lastConsumedTreasure = treasures.LastConsumed?.ToString(),
                 lootProgress = campaignLoot.Progress,
                 encounterSeed = encounterSeed,
+                idolPlaytest = chapter == BoardChapter.Genesis && chapterEntry?.IdolPlaytest == true,
                 savedUtcTicks = DateTime.UtcNow.Ticks,
                 usedQuestions = chapterEntry?.UsedQuestions?.ToArray() ?? System.Array.Empty<string>(),
                 questionHistory = questionHistory.ToArray(),

@@ -718,7 +718,7 @@ namespace InvisibleWars
                 livingBoard = scenery.AddComponent<LivingBoard>();
                 livingBoard.Setup(chapter, spaces, encounterSeed);
             }
-            message.text = "Roll the die to begin.";
+            message.text = RestoreIdolPlaytest() ? "Idol UI test: the idol is active. Roll to approach its bearer." : "Roll the die to begin.";
             UpdateControls();
         }
 

@@ -78,6 +78,17 @@ namespace InvisibleWars
             prototypeAudio.SetIdolMusic(false);
         }
 
+        private bool RestoreIdolPlaytest()
+        {
+            if(chapter!=BoardChapter.Genesis||chapterEntry?.IdolPlaytest!=true)return false;
+            if(run.Idol?.RaiseForPlaytest(run)!=true)throw new System.InvalidOperationException("Could not prepare idol test checkpoint.");
+            shownIdolDays=4;shownIdolVisits=0;mistStrength=1;
+            idolMist.SetFloat("_Strength",1);
+            boardActors.ShowIdol(run.Idol);
+            prototypeAudio.SetIdolMusic(true);
+            return true;
+        }
+
         private BoardEncounter groveOpponent;
         private bool groveSummoned;
 

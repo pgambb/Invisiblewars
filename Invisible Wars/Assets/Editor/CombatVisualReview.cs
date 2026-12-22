@@ -104,6 +104,7 @@ namespace InvisibleWars.Editor
             Tactical();
         }
         public static void ScholarCampaign(){SessionState.SetBool("IW.ScholarCampaign",true);Ward();}
+        public static void IdolSaveDemo(){SessionState.SetBool("IW.IdolSave",true);Tactical();}
         public static void TeamDemo(){SessionState.SetBool("IW.TeamDemo",true);Ward();}
         public static void FlurryDemo(){SessionState.SetBool("IW.FlurryDemo",true);Ward();}
         public static void WaveDemo(){SessionState.SetBool("IW.WaveDemo",true);Ward();}
@@ -198,6 +199,16 @@ namespace InvisibleWars.Editor
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.IdolSave",false))
+            {
+                SessionState.EraseBool("IW.IdolSave");
+                var check=(System.Collections.IEnumerator)Call(c,"IdolSaveCheck");
+                while(check.MoveNext()){
+                    if(check.Current is string shot)Capture(c,shot,1280,720);
+                    yield return null;
+                }
+                yield break;
+            }
             if(SessionState.GetBool("IW.TradeSupport",false))
             {
                 SessionState.EraseBool("IW.TradeSupport");

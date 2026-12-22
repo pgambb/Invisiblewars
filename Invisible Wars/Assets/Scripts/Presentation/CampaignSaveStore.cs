@@ -48,6 +48,8 @@ namespace InvisibleWars
             genesisSupplied=true;
             return true;
         }
+        // Explicitly marked reproduction copies only; ordinary checkpoints default to false.
+        public bool idolPlaytest;
         public string id;
         public string name;
         public string chapter;
