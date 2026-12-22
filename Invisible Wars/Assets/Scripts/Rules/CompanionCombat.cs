@@ -61,7 +61,17 @@ namespace InvisibleWars
                 CompanionRoll=new AllyRoll(rng.Next(1,5),tier,Level,target.Guard,Pressure(target),order==Command.Press?1:0);
                 Rolls[actor]=CompanionRoll;
                 if(!CompanionRoll.Hit){Log(actor,target,label+" Miss",Cue.Swing);return;}
-                if(Hit(actor,target,CompanionRoll.Damage(power,order==Command.Judgment?0:target.Soak,bonus),label+(CompanionRoll.Critical?" critical":""))>0)
+                int damage=CompanionRoll.Damage(power,order==Command.Judgment?0:target.Soak,bonus);
+                var chapterBattle=target.Card;
+                if(chapterBattle?.EscortFight==this){
+                    damage=Math.Min(target.HP,chapterBattle.ThroughRampart(chapterBattle.SpiritResists?(damage+1)/2:damage));
+                    chapterBattle.EnemyHealth-=damage;
+                    if(order==Command.Disrupt&&damage>0){
+                        if(chapterBattle.Frogs==null)chapterBattle.localFear=Math.Max(0,chapterBattle.localFear-2);
+                        else {var frog=chapterBattle.Frogs[chapterBattle.Target];frog.Fear=Math.Max(0,frog.Fear-2);}
+                    }
+                }
+                if(Hit(actor,target,damage,label+(CompanionRoll.Critical?" critical":""))>0)
                     Contact(actor,target);
             }
             static int GroupHit(Unit target,int strike,int power,bool critical,int bonus=0,int lower=0)=>

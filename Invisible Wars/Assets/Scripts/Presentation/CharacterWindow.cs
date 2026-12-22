@@ -324,9 +324,7 @@ namespace InvisibleWars
                 CharacterRow(text, "Dodge and backpack", "23% dodge. When defense is unavailable, sacrifice a random backpack item to avoid the hit.");
             if (occupation == HeroOccupation.ProdigalSon)
             {
-                CharacterRow(text, "Call for Aid (passive)", $"Call chance {battle?.CallChance ?? TriviaBattle.BaseCallChance(level)}%. Landed ordinary hits and failed Dodges can offer aid for 1 Faith. Correct Blocks with damage left add 5/10/20/30 percentage points from Easy to Very Hard. Learned Press the Attack / Hold the Line orders appear in the relevant prompt for 2 Faith total. Braced Block is free; selected Shield Bearer costs 1 Faith and requires a correct answer. No passive hotbar activation.");
-                CharacterRow(text, "Steadfast | Level 6", "Correct Medium, Hard and Very Hard answers add 2, 4 and 6 percentage points for this encounter, up to 55%.");
-                return text.ToString();
+                CharacterRow(text,"Traveling angels","Shamar can intercept one strike per volley. Azriel attacks with his sword. Each has separate HP and Faith. Correct answers restore spirit health until they can rejoin. Travel restores 4 HP per turn.");return text.ToString();
             }
             if(occupation==HeroOccupation.BibleScholar){
                 CharacterRow(text,TriviaBattle.InsightName(level)+" (passive)",TriviaBattle.InsightChance(level)+"% on Hard and Very Hard combat questions. "+(level>=7?"Leaves two answers.":"Removes one wrong answer. Upgrades at level 7."));

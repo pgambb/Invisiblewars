@@ -7,7 +7,8 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
         private RectTransform bossStrip, bossOverlay, bossHero, bossFoe;
-        private PlateMeters heroMeter, foeMeter;
+        private PlateMeters heroMeter, foeMeter, bladeMeters, shieldMeters;
+        private RectTransform bladePlate, shieldPlate;
         private TMP_Text bossRound;
         private TriviaBattle bossShown;
         private bool bossCompact;
@@ -65,6 +66,16 @@ namespace InvisibleWars
                 }
                 bossHero=Plate(true,out heroMeter);
                 bossFoe=Plate(false,out foeMeter);
+                if(battle.EscortFight is TriviaBattle.Tactical party){
+                    RectTransform Ally(TriviaBattle.Tactical.Unit unit,int icon,out PlateMeters meters){
+                        var r=GearPanel(bossOverlay,unit.Name,0,0,1,1,Color.clear);
+                        meters=new PlateMeters();
+                        PlateArt(r,unit.Name,unit,icon,meters);
+                        return r;
+                    }
+                    bladePlate=Ally(party.Sword,13,out bladeMeters);
+                    shieldPlate=Ally(party.Shield,9,out shieldMeters);
+                }
                 heroHealthLabel.transform.parent.gameObject.SetActive(false);
                 battleVitals.gameObject.SetActive(false);
             }
@@ -96,6 +107,21 @@ namespace InvisibleWars
                 (capacity>battle.MaxFaith?$"   {capacity-battle.MaxFaith} locked":""):
                 battle.Frogs==null && Over(bossFoe)?$"{battle.EnemyHealth}/{battle.EnemyMaxHealth} HP    Fear {battle.PersonalFear}/{battle.BossFearCapacity}"+(battle.Venoms[0].Turns>0?"  -  Poison "+battle.Venoms[0].Damage+" HP x "+battle.Venoms[0].Turns:""):
                 $"Round {battle.RoundNumber}    ·    World Fear {run.Fear}";
+            if(battle.EscortFight is TriviaBattle.Tactical team){
+                void UpdateAlly(RectTransform plate,PlateMeters bars,TriviaBattle.Tactical.Unit unit,float x,float y){
+                    plate.gameObject.SetActive(!team.Servants);
+                    plate.anchorMin=plate.anchorMax=new Vector2(x,y);
+                    plate.pivot=new Vector2(.59f,0);
+                    plate.sizeDelta=new Vector2(175,PlateHeight);
+                    plate.localScale=bossHero.localScale;
+                    plate.anchoredPosition=bossHero.anchoredPosition;
+                    SetBarFill(bars.Health,(float)unit.HP/unit.Max);
+                    SetBarFill(bars.Resource,(float)unit.Fear/unit.Cap);
+                    if(Over(plate))bossRound.text=$"{unit.HP}/{unit.Max} HP    Faith {unit.Fear}/{unit.Cap}";
+                }
+                UpdateAlly(bladePlate,bladeMeters,team.Sword,.107f,.76f);
+                UpdateAlly(shieldPlate,shieldMeters,team.Shield,.377f,.69f);
+            }
             if(!compact)return;
             if(!bossStrip)BuildChapterDock(panel);
             bossStrip.gameObject.SetActive(true);

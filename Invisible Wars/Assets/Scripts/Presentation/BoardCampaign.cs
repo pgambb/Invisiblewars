@@ -96,6 +96,7 @@ namespace InvisibleWars
         private string ApplyPromotion(int previous)
         {
             int level = run.HeroLevel;
+            run.Angels?.Promote(level);
             treasures?.Configure(level, occupation);
             if (level == previous)
                 return string.Empty;

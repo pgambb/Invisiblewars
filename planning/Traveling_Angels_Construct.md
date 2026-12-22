@@ -1,10 +1,10 @@
 # Daniel and the traveling angels
 
-Construct prototype only. The campaign still uses Call for Aid. The approved story and voice directions identify a shield bearer and a staff-bearing guardian by role. The prototype names them Shamar and Azriel, keeping the existing sword fighter in combat. No story or narration edits.
+The campaign now uses the traveling party for Daniel in tactical formations and eligible tabletop battles, including chapter bosses. The Construct keeps classic Call for Aid as a comparison. The approved story and voice directions identify a shield bearer and a staff-bearing guardian by role. The prototype names them Shamar and Azriel, keeping the existing sword fighter in combat. No story or narration edits.
 
 ## Try it
 
-Choose Prodigal Son in tactical combat. Angels / Fresh starts with both allies. Angels / Continue carries HP, Faith and spirit recovery forward with one travel tick (+4 HP). Classic / Call for Aid gives the original comparison. This is an in-memory test party. Use Orders to assign targets or select Hold the Line before the defense question. The Construct defaults to learning Hold the Line first if no path was chosen.
+Choose Prodigal Son in tactical combat. Angels / Fresh starts with both allies. Angels / Continue carries HP, Faith and spirit recovery forward with one travel tick (+4 HP). Classic / Call for Aid gives the original comparison. These Construct choices are in-memory only. Campaign checkpoints store the two angels separately and default legacy saves to a full party. Each completed map turn restores 4 HP. Solo bosses keep their chapter attack targeting and Daniel's existing team skills. Scripted noncombat quizzes and angel trials remain separate. Use Orders to assign targets or select Hold the Line before the defense question. The Construct defaults to learning Hold the Line first if no path was chosen.
 
 - Shamar starts at 12 HP and 4 Faith, gains 2 HP per level, has one extra armor and deals one less base damage than Azriel. Catching an attack costs his next bash.
 - Azriel starts at 9 HP and 5 Faith and gains 1 HP per level. His guard is weaker. Both gain one Faith capacity every three levels and one protection at level 10. Independent attacks use their own dice. Team combinations retain their shared critical.
@@ -30,7 +30,7 @@ Unity entry points are TriviaBattle.EscortQA, TriviaBattle.EscortTrials and Edit
 | Pair with Hold the Line | 299 | 237 | 215 | 187 |
 | Pair with all available orders | 299 | 237 | 215 | 187 |
 
-Wins per 320. The two order policies coincide at these early levels. With the 20-point reduction, 309 reached the finale with Hold the Line. Companion falls were rare. Test later chapters and attrition before promoting this to campaign. Earlier guaranteed cover with split targeting produced 320/320 even at −25. The controlled 500-seed level 6 check got 201 normal catches and 276 boosted against a level 1 Guardian.
+Wins per 320. The two order policies coincide at these early levels. With the 20-point reduction, 309 reached the finale with Hold the Line. Companion falls were rare. Test later chapters and attrition in campaign. Earlier guaranteed cover with split targeting produced 320/320 even at −25. The controlled 500-seed level 6 check got 201 normal catches and 276 boosted against a level 1 Guardian.
 
 ## Future consideration only — enemy Fear area attacks
 

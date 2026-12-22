@@ -73,6 +73,7 @@ namespace InvisibleWars
         public int armorUpgrade;
         public int lastUpgradeLevel;
         public int firstAdvancedSkill;
+        public AngelCheckpoint angels;
         public int spiritGift;
         public JosephDialogueProgress josephDialogue;
 

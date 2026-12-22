@@ -315,7 +315,7 @@ namespace InvisibleWars
 
         private bool bearerCommitted, rescueAccepted, rescueOffered, rescueChecked, attackAidPending;
         private BoardRun aidRun;
-        internal bool CanChooseBearer => LeadershipCombat && Faith >= 1 && !IsFaithAbilityLocked("Call for Aid");
+        internal bool CanChooseBearer => EscortFight==null && LeadershipCombat && Faith >= 1 && !IsFaithAbilityLocked("Call for Aid");
         internal bool CommitTableDefense()
         {
             // Opening a question never charges for the baseline defense. Paid reactions
@@ -391,7 +391,7 @@ namespace InvisibleWars
         }
 
         internal bool CounterCommitted { get; private set; }
-        internal bool CanCounter => !Gathering && Frogs == null && Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion &&
+        internal bool CanCounter => EscortFight?.Watch!=Tactical.Command.Line && !Gathering && Frogs == null && Playtest && EnemyAction && Turn == BattleTurn.AttackQuestion &&
             !classReaction && !CounterCommitted && !IsFinished;
         internal int UnopposedLoss => PhysicalLoss(IncomingWeapon);
         internal int CounterHpAtRisk => josephWard || miracleActive ? 0 :
@@ -432,6 +432,11 @@ namespace InvisibleWars
                 return $"Decoy lost {LastDecoyLoss} HP. "+(FieldHealth>0?$"{FieldHealth}/6 remaining.":"Destroyed.");
             }
             ResolveDisarm(correct);
+            if(EscortFight?.CatchChapter(value,correct)==true){
+                LastTableAvoided=true;LastHeroHitDamage=LastArmorBlocked=0;LastTableBlockAbsorbed=IncomingWeapon;
+                LastTableParryAttempt=LastTableDodged=false;
+                return "Shamar intercepted.";
+            }
             int loss = TableLoss(value, correct, TableDodge, out int paid, out int protection);
             int afterBlock = BasicBlockLoss(value, correct, TableDodge);
             LastArmorBlocked = 0;
@@ -448,7 +453,7 @@ namespace InvisibleWars
             LastTableAvoided = correct && afterBlock - protection <= 0;
             LastTableParried = LastTableParryAttempt && correct && !Disarming;
             if (paid > 0) PayFaith(paid);
-            loss=GuardianBlock(loss,value,correct);
+            loss=EscortFight?.WardChapter(loss)??GuardianBlock(loss,value,correct);
             int before = WarriorHealth;
             int absorbed = Math.Min(loss, TemporaryHealth);
             TemporaryHealth -= absorbed;
@@ -512,6 +517,8 @@ namespace InvisibleWars
             attackAidPending = false;
             string message;
             LastGather = Gathering;
+            EscortFight?.StartChapterAnswer(this);
+            bool combined=CommittedTeamSize>0;
             if (LastTableDefense)
             {
                 // Timeouts arrive as wrong answers. A deliberate counter skips this branch.
@@ -556,10 +563,11 @@ namespace InvisibleWars
                 else Frogs[Target].Fear -= drained;
                 message += $" Drained {drained} Fear.";
             }
+            if(EscortFight!=null)message+=EscortFight.FinishChapter(this,correct,value,combined);
             GuardianFinish(correct,value,aided||Insight>0);Insight=0;
             if(GuardianEvent!=null)message+=" · Elior: "+GuardianEvent;
             if (Gathering) message += " " + ResolveGather(run, correct, tier);
-            attackAidPending = LeadershipCombat && !LastTableDefense && correct && !LastTableAvoided &&
+            attackAidPending = EscortFight==null && LeadershipCombat && !LastTableDefense && correct && !LastTableAvoided &&
                 !CounterCommitted && (Frogs == null || Frogs[Target].Hp > 0) && LastTeamSize == 0 && LastEnemyHitDamage > 0 && EnemyHealth > 0 && WarriorHealth > 0 &&
                 Faith >= 1 && !IsFaithAbilityLocked("Call for Aid") && RollDie(100) <= CallChance;
             if (attackAidPending) aidRun = run;

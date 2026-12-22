@@ -56,6 +56,41 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private System.Collections.IEnumerator DanielCampaignCheck(){
+            saveId=null;constructFighting=false;occupation=HeroOccupation.ProdigalSon;
+            occupationBackdrop?.SetActive(false);
+            run.SimulationLevel=6;firstAdvancedSkill=AdvancedSkill.HoldTheLine;
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
+            StartBattle(null);
+            if(enemyIntroPanel.activeSelf)BeginBattle();
+            if(!battle.IsBoss||battle.EscortFight==null)throw new Exception("Missing boss companions");
+            for(int n=0;n<4&&battle.EnemyAction;n++)NextBossHud();
+            ShowBattleTurn();
+            for(int i=0;i<25;i++)yield return i==21?"daniel-boss":null;
+            ChapterList(4);
+            for(int i=0;i<18;i++)yield return i==14?"daniel-orders":null;
+            CloseFlyout();
+            if(!battle.GiveChapterOrder(T.Command.Press))throw new Exception("Press order");
+            battle.TryCommitFaith(0);
+            string report=battle.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
+            Debug.Log(report);
+            if(battle.EscortFight.Rolls.Count==0||battle.AttackAidPending)throw new Exception("Boss companion rolls");
+            bool done=false;
+            System.Collections.IEnumerator Animate(){yield return PresentAngels(battle.EscortFight);done=true;}
+            StartCoroutine(Animate());
+            for(int i=0;!done&&i<250;i++)yield return null;
+            if(!done)throw new Exception("Escort animation stalled");
+            run.Angels.Sword.HP=3;run.Angels.Shield.Fear=1;
+            battleVitals.transform.parent.gameObject.SetActive(false);CloseBattleView();
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+            StartBattle(new BoardEncounter(run.Position,BasicEnemy.Bowman,1,FearSpecial.RangingShot,false));
+            if(enemyIntroPanel.activeSelf)BeginBattle();
+            var t=tactics;
+            if(t.Pair!=run.Angels||t.Sword.HP!=3||t.Shield.Fear!=1||t.CanCall(true))throw new Exception("Party carry");
+            if(!Choices("Orders").Any(x=>x.Name=="Hold the Line"))throw new Exception("Orders");
+            for(int i=0;i<28;i++)yield return i==22?"daniel-formation":null;
+            Debug.Log("PASS Daniel campaign boss, rolls, orders and formation carry");
+        }
         private System.Collections.IEnumerator ScholarCampaignCheck(){
             saveId=null;
             constructFighting=false;

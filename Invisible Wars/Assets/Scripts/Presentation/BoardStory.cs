@@ -59,6 +59,7 @@ namespace InvisibleWars
             public bool HipInjury;
             public JosephDialogueProgress JosephProgress;
             public AdvancedSkill FirstAdvancedSkill;
+            public AngelCheckpoint Angels;
             public SpiritGift SpiritGift;
         }
 
@@ -288,6 +289,7 @@ namespace InvisibleWars
             nextChapterEntry = new ChapterEntry
             {
                 FirstAdvancedSkill = firstAdvancedSkill,
+                Angels = AngelCheckpoint.Capture(run.Angels),
                 SpiritGift = spiritGift,
                 Occupation = occupation,
                 Health = warriorHealth,

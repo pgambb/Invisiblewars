@@ -136,7 +136,7 @@ namespace InvisibleWars
                 if(melee&&loss>0)Contact(x,a);
                 loss=Math.Max(0,loss-(heavy?1:0)-(Level>=10?1:0)-(bulwark?2:0));
                 Hit(x,a,loss,catchHit?"Watchful Guard":heavy?"Shield Block":"Sword Guard",false,heavy?Cue.Shield:Cue.Block);
-                if(!correct)x.Fear=Math.Min(x.Cap,x.Fear+1);
+                if(!correct&&x.Card.EscortFight!=this)x.Fear=Math.Min(x.Cap,x.Fear+1);
                 return true;
             }
             bool line,bulwark;

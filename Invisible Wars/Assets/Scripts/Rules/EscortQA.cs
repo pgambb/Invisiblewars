@@ -6,6 +6,23 @@ namespace InvisibleWars
 {
     public sealed partial class TriviaBattle
     {
+        public static void CampaignEscortQA()
+        {
+            EscortQA();
+            var old=UnityEngine.JsonUtility.FromJson<CampaignCheckpoint>("{\"version\":10}");
+            var party=(old.angels??new AngelCheckpoint()).Restore(3);
+            if(!party.Shield.Alive||party.Sword.HP!=11)throw new Exception("Old checkpoint");
+            party.Shield.Fear=1;party.Sword.HP=2;party.Sword.Ghost=true;
+            old.angels=AngelCheckpoint.Capture(party);
+            var stored=UnityEngine.JsonUtility.FromJson<CampaignCheckpoint>(UnityEngine.JsonUtility.ToJson(old));
+            var restored=stored.angels.Restore(3);restored.Travel();
+            if(restored.Sword.HP!=6||restored.Sword.Alive||restored.Shield.Fear!=1||stored.angels.Restore(3).Sword.HP!=2)
+                throw new Exception("Checkpoint travel or reset");
+            restored.Travel();restored.Travel();
+            if(!restored.Sword.Alive)throw new Exception("Travel resurrection");
+            UnityEngine.Debug.Log("PASS old save defaults, checkpoint roundtrip, reset and travel");
+            TabletopCombatQA.Run();
+        }
         public static void EscortQA()
         {
             CompanionQA();

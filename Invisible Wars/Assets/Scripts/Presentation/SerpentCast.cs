@@ -260,6 +260,7 @@ namespace InvisibleWars
             if(battle.CompanionRoll!=null&&battle.AllyFollowedUp)
                 yield return RollCompanionDie(battleStage.FireCaster,battle.CompanionRoll);
             yield return action;
+            if(battle.EscortFight!=null)yield return PresentAngels(battle.EscortFight);
             if(battle.CompanionRoll!=null&&soloElior&&battle.Elior!=null){
                 yield return RollCompanionDie(soloElior,battle.CompanionRoll);
                 yield return EliorMove(soloElior,"Strike");

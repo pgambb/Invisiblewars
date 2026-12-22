@@ -63,6 +63,7 @@ namespace InvisibleWars
             contactShade.Apply(false,true);
             playerShade=Shadow("Hero shadow");foeShade=Shadow("Enemy shadow");supportShade=Shadow("Ally shadow");
         }
+        internal RawImage AngelShadow()=>Shadow("Angel shadow");
         private RawImage Shadow(string title)
         {
             var shade=Illustration(cards.transform,title,contactShade);

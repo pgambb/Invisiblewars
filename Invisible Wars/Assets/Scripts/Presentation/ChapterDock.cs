@@ -77,9 +77,14 @@ namespace InvisibleWars
             chapterKeys[0].interactable=!Reacting||tabletopReaction.interactable;
             chapterKeys[3].interactable=pouchButton.gameObject.activeSelf && !battle.ItemsDisabled;
             chapterCaptions[4].text="Orders";
-            chapterKeys[4].gameObject.SetActive(battle.Elior!=null);
+            bool orders=battle.Elior!=null||battle.EscortFight!=null;
+            chapterKeys[4].gameObject.SetActive(orders);
+            if(battle.EscortFight is T party){
+                string Status(T.Unit u)=>u.Name+(u.Ghost?" (spirit) ":" ")+u.HP+"/"+u.Max+" HP";
+                chapterExtra.text=Status(party.Shield)+"   "+Status(party.Sword);
+            }
             if(battle.Elior is EliorState g)chapterExtra.text=$"Elior {g.HP}/{g.Max} HP · {g.Faith}/{g.Cap} Faith";
-            int count=battle.Elior!=null?5:4;
+            int count=orders?5:4;
             for(int i=0;i<count;i++)
             {
                 var key=chapterKeys[i];
@@ -113,7 +118,9 @@ namespace InvisibleWars
             combatPickerSource=origin;
             if(index==4){
                 categories["Orders"]=origin;
-                OpenList("Orders","Elior",GuardianChoices(null,battle));return;
+                if(battle.ChapterOrders() is T party)OpenList("Orders","Orders",AngelOrders(party,true));
+                else OpenList("Orders","Elior",GuardianChoices(null,battle));
+                return;
             }
             string key=index==3?"Items":index==2?"Gifts":Reacting?"Reactions":"Skills";
             var entries=new List<Choice>();

@@ -361,6 +361,7 @@ namespace InvisibleWars
             nextChapterEntry = new ChapterEntry
             {
                 FirstAdvancedSkill = (AdvancedSkill)save.firstAdvancedSkill,
+                Angels = save.angels,
                 SpiritGift = (SpiritGift)save.spiritGift,
                 Occupation = hero,
                 Health = save.health,
@@ -424,6 +425,7 @@ namespace InvisibleWars
                 armorUpgrade = gear.Armor,
                 lastUpgradeLevel = gear.LastUpgradeLevel,
                 firstAdvancedSkill = (int)firstAdvancedSkill,
+                angels = AngelCheckpoint.Capture(run.Angels),
                 spiritGift = (int)spiritGift,
                 josephDialogue = chapter == BoardChapter.Joseph ? josephProgress : null,
                 inventory = TreasureInventory.Pool.Where(item => treasures.Count(item) > 0)

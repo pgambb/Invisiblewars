@@ -243,6 +243,7 @@ namespace InvisibleWars
         private void LateUpdate()
         {
             TickElior();
+            TickAngels();
             if(tactics!=null){TacticalTick();return;}
             if (boardCamera != null && boardCamera.orthographic &&
                 (edenTiles == null || !boardPanel.activeInHierarchy || storyRunning || onBattleStage))
@@ -676,6 +677,7 @@ namespace InvisibleWars
             if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             skillPulsePending = giftPulsePending = false;
             firstAdvancedSkill = chapterEntry?.FirstAdvancedSkill ?? AdvancedSkill.None;
+            if(occupation==HeroOccupation.ProdigalSon)run.Angels=(chapterEntry?.Angels??new AngelCheckpoint()).Restore(run.HeroLevel);
             spiritGift = chapterEntry?.SpiritGift ?? SpiritGift.None;
             locationLabel.text = string.Empty;
             ShowLocation(BoardSpace.Start);
@@ -979,7 +981,7 @@ namespace InvisibleWars
                     skills.AppendLine($"Level 3: {prayer.Cost} Faith · {prayer.Description}\n");
                 }
             }
-            if (heroClass == HeroOccupation.ProdigalSon) return skills.ToString() + "\nCall for Aid (passive)\nLanded ordinary hits and failed Dodges can offer aid (15-35%). Correct partial Blocks add 5/10/20/30 percentage points from Easy to Very Hard. Aid costs 1 Faith, or 2 with Press the Attack or Hold the Line.\n\nBraced Block is free; selected Shield Bearer costs 1 Faith.\n\nLevel 2: Team Up | 4 Faith | +2 damage on a hit.\nLevel 4: Triple Team Up | 6 Faith | +4 damage on a hit.";
+            if (heroClass == HeroOccupation.ProdigalSon) return skills.ToString() + "\nShamar guards Daniel and Azriel strikes independently. Fallen companions recover in spirit form with correct answers and travel. Use Orders to direct them.\nTeam Up at level 2, Triple Team Up at level 4.";
             var defense = HeroOccupations.Defense(heroClass);
             string type = heroClass is HeroOccupation.FutureWarrior or HeroOccupation.BibleScholar ? "Reaction" : "Sustained";
             skills.AppendLine($"<b>{defense.Name}</b> · {defense.Cost} Faith · {type}\n{defense.Description}");
@@ -1135,6 +1137,7 @@ namespace InvisibleWars
 
         private void OnDestroy()
         {
+            ReleaseAngelArt();
             if (idolMist != null) Destroy(idolMist);
             foreach (var simulated in simulatedQuestions) if (simulated != null) Destroy(simulated);
             if (cheapShotFace != null) Destroy(cheapShotFace.texture);
@@ -2427,6 +2430,8 @@ namespace InvisibleWars
         private void EnterCampaignBattle()
         {
             if(CanFightFormation){BeginFormation();return;}
+            if(!constructFighting&&occupation==HeroOccupation.ProdigalSon)
+                battle.JoinDaniel(run,chapter,battleOpponent??BasicEnemy.Warrior,EnemyLoadoutSeed(activeEncounter,battle.BossLevel));
             if(battle.Tabletop&&occupation==HeroOccupation.BibleScholar&&battle.Frogs==null&&!battle.IsAngelTrial&&!battle.IsPickpocket)
             {
                 battle.Elior=run.Companion(run.HeroLevel);
@@ -3134,7 +3139,7 @@ namespace InvisibleWars
                     battlePrompt.text += battle.MantleHot ? (battle.ReachAttack ? "\nMantle hot: your whip is safe." :
                         battle.RangedAttack || battle.Defending ? "\nMantle hot: you are outside contact range." : $"\nMantle hot: contact risks Burning ({battle.EnemyChance(25)}%).")
                         : "\nEmber Mantle is cool: melee is safe.";
-                if (battle.LeadershipCombat) battlePrompt.text += $"\nCall for Aid | {battle.CallChance}%";
+                if (battle.LeadershipCombat&&battle.EscortFight==null) battlePrompt.text += $"\nCall for Aid | {battle.CallChance}%";
                 if (battle.QuestionEffect != FearSpecial.None)
                     battlePrompt.text += "\n" + FearSpecials.Name(battle.QuestionEffect) + " affects the next question.";
                 if (battle.ArmedSpecial != FearSpecial.None)

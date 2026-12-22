@@ -1,0 +1,79 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+using T=InvisibleWars.TriviaBattle.Tactical;
+
+namespace InvisibleWars
+{
+    public sealed partial class BoardPrototypeController
+    {
+        RawImage chapterSword,chapterShield,bladeShade,guardShade;
+        Texture2D[] bladeStand,bladeAttack,shieldGuard;
+        bool angelsMoving;
+        void ReleaseAngelArt(){
+            foreach(var frames in new[]{bladeStand,bladeAttack})
+                if(frames!=null)foreach(var tex in frames)if(tex)Destroy(tex);
+        }
+        void TickAngels(){
+            var t=onBattleStage&&tactics==null?battle?.EscortFight:null;
+            if(t==null){
+                if(bladeShade)bladeShade.gameObject.SetActive(false);
+                if(guardShade)guardShade.gameObject.SetActive(false);
+                if(chapterSword)chapterSword.gameObject.SetActive(false);
+                if(chapterShield)chapterShield.gameObject.SetActive(false);
+                return;
+            }
+            if(angelsMoving)return;
+            bladeStand??=SwordFrames("Guard",16);
+            shieldGuard??=PrototypeArt.ReadFrames("AidShield",6);
+            void Place(ref RawImage art,ref RawImage shade,T.Unit unit,float x,float y,Texture2D pose){
+                if(!art){
+                    art=battleStage.GuardianImage();art.name=unit.Name;
+                    art.uvRect=new Rect(1,0,-1,1);
+                }
+                if(!shade)shade=battleStage.AngelShadow();
+                shade.gameObject.SetActive(!t.Servants);
+                shade.color=new Color(1,1,1,unit.Ghost?.15f:.82f);
+                float ground=y+(unit==t.Sword?.045f:.047f);
+                RpgUi.Place(shade.rectTransform,x-.047f,ground-.009f,x+.047f,ground+.009f);
+                art.gameObject.SetActive(!t.Servants);
+                float width=.145f*Screen.height/Screen.width;
+                RpgUi.Place(art.rectTransform,x-width,y,x+width,y+.29f);
+                art.texture=pose;
+                AngelicSpirit.Set(art,unit.Ghost?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human,true);
+            }
+            Place(ref chapterSword,ref bladeShade,t.Sword,.107f,.49f,bladeStand[(int)(Time.time*8)%16]);
+            Place(ref chapterShield,ref guardShade,t.Shield,.377f,.42f,shieldGuard[0]);
+        }
+        IEnumerator PresentAngels(T t){
+            if(!chapterShield||!chapterSword)yield break;
+            angelsMoving=true;
+            try{
+                foreach(var e in t.Events){
+                    bool catchHit=e.to==t.Shield;
+                    bool sword=e.from==t.Sword;
+                    if(!catchHit&&!sword&&e.from!=t.Shield)continue;
+                    var art=sword?chapterSword:chapterShield;
+                    if(t.Rolls.TryGetValue(e.from,out var roll))yield return RollCompanionDie(art,roll);
+                    var frames=sword?(bladeAttack??=SwordFrames("Strike",14)):shieldGuard;
+                    if(sword)prototypeAudio.PlayAttack(true,HeroOccupation.FutureWarrior,null);
+                    else prototypeAudio.PlayDefense(HeroOccupation.ProdigalSon);
+                    var rect=art.rectTransform;
+                    var shade=(sword?bladeShade:guardShade).rectTransform;
+                    var a=shade.anchorMin;var b=shade.anchorMax;
+                    var lo=rect.anchorMin;var hi=rect.anchorMax;
+                    var dest=catchHit?new Vector2(.31f,.36f):new Vector2(.68f,.38f);
+                    var shift=dest-new Vector2((lo.x+hi.x)/2,lo.y);
+                    for(float u=0;u<1;u+=Time.deltaTime/.83f){
+                        float weight=Mathf.SmoothStep(0,1,Mathf.Min(u/.36f,(1-u)/.3f));
+                        shade.anchorMin=a+weight*shift;shade.anchorMax=b+weight*shift;
+                        rect.anchorMin=lo+weight*shift;rect.anchorMax=hi+weight*shift;
+                        art.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))];
+                        yield return null;
+                    }
+                    rect.anchorMin=lo;rect.anchorMax=hi;
+                }
+            }finally{angelsMoving=false;TickAngels();}
+        }
+    }
+}

@@ -71,7 +71,7 @@ namespace InvisibleWars
 
         private void BuildMeters(RectTransform root,U unit,PlateMeters chapter,bool player)
         {
-            bool hero=player || unit!=null && unit==tactics.Hero;
+            bool hero=player || unit!=null && unit==tactics?.Hero;
             bool fear=unit==null || unit.Id>=4 && unit.Cap>0;
             bool guardian=unit!=null&&(unit==tactics?.Companion||unit.Id is 1 or 2&&unit.Cap>0);
             bool secondary=hero||fear||guardian;
@@ -154,7 +154,7 @@ namespace InvisibleWars
         }
         private void PlateArt(RectTransform root,string name,U unit,int icon,PlateMeters chapter=null,bool player=false)
         {
-            var r=GearPanel(root,"Name",0,unit==null||unit==tactics.Hero||unit.Cap>0?10f/PlateHeight:0,1,unit==null||unit==tactics.Hero||unit.Cap>0?1:44f/PlateHeight,Color.clear);
+            var r=GearPanel(root,"Name",0,unit==null||unit==tactics?.Hero||unit.Cap>0?10f/PlateHeight:0,1,unit==null||unit==tactics?.Hero||unit.Cap>0?1:44f/PlateHeight,Color.clear);
             // Offset silhouettes keep the stroke on low-contrast skies, including fallback font shaders.
             TMP_Text Copy(float dx,float dy,Color color)
             {
