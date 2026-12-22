@@ -50,9 +50,9 @@ namespace InvisibleWars
         private readonly HashSet<FearSpecial> sharedSpent = new();
         private int itemLockTurns, faithLockTurns;
         public bool ItemsDisabled => itemLockTurns > 0;
-        public bool FaithSkillsDisabled => faithLockTurns > 0;
+        public bool FaithSkillsDisabled => faithLockTurns > 0 || PilfererPressureActive && PilfererEffect==FearSpecial.PlayerStunFaith;
         public int ItemLockTurns => itemLockTurns;
-        public int FaithLockTurns => faithLockTurns;
+        public int FaithLockTurns => Math.Max(faithLockTurns,PilfererEffect==FearSpecial.PlayerStunFaith?1:0);
         public bool WisdomAvailable => ChosenGift == SpiritGift.WordOfWisdom && !IsAngelTrial && !FaithSkillsDisabled &&
             Turn == BattleTurn.AttackQuestion && !wisdomUsed && Faith >= SpiritGifts.Cost(ChosenGift);
         public bool ProphecyReady => prophecyReady;

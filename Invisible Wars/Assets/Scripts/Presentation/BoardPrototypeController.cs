@@ -1601,7 +1601,7 @@ namespace InvisibleWars
                         int lost = battle.LastTableDefense ? priorHeroHp - battle.WarriorHealth : priorEnemyHp - ChapterEnemyHP;
                         if (lost > 0) ShowDamageCue(lost, enemy: !battle.LastTableDefense);
                         else FloatCombatText(battle.LastTableDefense ? (battle.LastTableParried ? "Parried" : battle.LastTableDodged && battle.LastTableAvoided ? "Dodged" : "0 HP") :
-                            battle.LastTableAvoided ? "Miss" : "0 HP", battle.LastTableDefense ? 2 : 1, RpgUi.Ivory);
+                            battle.LastPilfererDodge ? "Dodged" : battle.LastTableAvoided ? "Miss" : "0 HP", battle.LastTableDefense ? 2 : 1, RpgUi.Ivory);
                         if (battle.LastDisarmed) FloatCombatText("Disarmed", 1, RpgUi.Gold);
                         if (battle.LastTableCritical) FloatCombatText("Critical Hit", 1, RpgUi.Gold);
                     },
@@ -1613,7 +1613,7 @@ namespace InvisibleWars
                     teamSize: battle.LastTableDefense || battle.LastTableAvoided ? 0 : battle.LastTeamSize,
                     allyResponds: battle.LastTableDefense ? battle.LastTableBearer : !battle.LastTableAvoided && battle.AllyFollowedUp,
                     reduced: reduceStoryMotion, stance: battle.LastTableDefense && !battle.LastTableDodged && !battle.LastTableParryAttempt,
-                    stanceBlocked: battle.LastTableDefense && battle.LastTableBlockAbsorbed > 0, scanDodge: battle.LastTableDodged && battle.LastTableAvoided,decoyHit:battle.LastDecoyLoss>0)
+                    stanceBlocked: battle.LastTableDefense && battle.LastTableBlockAbsorbed > 0, scanDodge: battle.LastTableDodged && battle.LastTableAvoided,decoyHit:battle.LastDecoyLoss>0,enemyDodged:battle.LastPilfererDodge)
                     : battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt, followUp);
                 if (battle.Frogs != null && battle.LastTableDefense) action = SwarmVolley();
                 if (battle.LastGather && battle.EnemyHealth > 0) action = DrawDread(action);
@@ -2295,11 +2295,11 @@ namespace InvisibleWars
             }
             if (rank == TriviaBattle.FearRank.Minion && level >= 8)
                 enemyHealth = Mathf.Min(enemyHealth, level >= 13 ? 28 : 22);
-            bool thiefFight = encounter != null && encounter == pendingThief;
+            bool thiefFight = encounter != null && (encounter == pendingThief || nightOpponent && encounter == run.Encounters.NightThief);
             if (thiefFight)
             {
                 enemyHealth = 8 + Mathf.Min(2, level - 1);
-                battleEnemyName = "Night Pickpocket";
+                battleEnemyName = "Night Pilferer";
                 battleOpponent = BasicEnemy.RopeCutter;
             }
             int bossLevel = 5 + (int)chapter;
@@ -2459,10 +2459,12 @@ namespace InvisibleWars
             if (activeEncounter != null) activeEncounter.Fought = true;
             HideBoardRenderers();
             battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, EquippedCombatClip, battle.GroveSpirit, crossingSpirit);
+            bool pilfererFight=battle.IsPickpocket || nightOpponent && activeEncounter==run.Encounters.NightThief;
+            if(pilfererFight)battleStage.UsePilferer();
             battleStage.SetField(chapter,run.AtNight);
             battle.EnemyUsesRangedWeapon = battleStage.EnemyUsesRangedWeapon;
             battle.NormalizeTableReaction();
-            if (nightOpponent) battleStage.ShadeNightEnemy();
+            if (nightOpponent && !pilfererFight) battleStage.ShadeNightEnemy();
             if (battle.IsPickpocket) battleStage.SetThiefItem(null);
             prototypeAudio.SetCombat(true, battle.IsBoss || battle.GroveSpirit, crossingSpirit >= 0);
             SetBattleStageLayout(true);
@@ -2593,7 +2595,7 @@ namespace InvisibleWars
             string attackName = battle.Frogs != null ? (battle.Protecting ? "Protect altar" : "Defend self") : battle.TableMove == FearSpecial.None ? "Weapon strike" : FearSpecials.Name(battle.TableMove);
             battlePrompt.text = reaction ? $"Incoming \u00b7 {attackName} \u00b7 {battle.IncomingWeapon} HP"
                 : $"Your turn \u00b7 Round {battle.RoundNumber}";
-            string breakdown = $"{header} | Hero Strike +{battle.HitBonus} vs Guard {battle.TableGuard} | Enemy Soak {battle.EnemySoak}";
+            string breakdown = $"{header} | Hero Strike +{battle.HitBonus} vs {battle.EnemyDefenseLabel} {battle.TableGuard} | Enemy Soak {battle.EnemySoak}";
             if (reaction)
             {
                 breakdown += $" | Incoming Strike {battle.EnemyStrike} | Dodge +{battle.DodgeBonus}";
@@ -3127,6 +3129,7 @@ namespace InvisibleWars
                     : $"\nSteal {battle.StealChance}% on a miss." + (battle.Rushed ? " Rushed: next timer +20%." : "");
                 if (battle.RebukeAttempted)
                     battlePrompt.text += battle.RebukeHeld ? "\nRebuke held. Fear silenced." : $"\n{battleEnemyName} resisted the Rebuke.";
+                if(battle.PilfererEffect!=FearSpecial.None)battlePrompt.text+="\n"+battle.PilfererStatus;
                 if (battle.WorldSlowed || battle.SkyCondition.Length > 0 || battle.HasExposure || battle.Believing || battle.ShelterPoints > 0) battlePrompt.text += "\n" + battle.FieldStatus;
                 battleStage.ShowField(battle, reduceStoryMotion);
                 if (battle.ChargingQuestions > 0) battlePrompt.text += $"\nGather Dread: guards 2 damage and gathers +2 local Fear per question ({battle.ChargingQuestions} remaining).";

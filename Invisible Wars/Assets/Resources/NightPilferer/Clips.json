@@ -1,0 +1,62 @@
+{
+  "Idle": {
+    "start": 1,
+    "count": 24,
+    "fps": 20
+  },
+  "Run": {
+    "start": 35,
+    "count": 12,
+    "fps": 20
+  },
+  "Scramble": {
+    "start": 57,
+    "count": 12,
+    "fps": 20
+  },
+  "Inspect": {
+    "start": 79,
+    "count": 20,
+    "fps": 20
+  },
+  "Grab": {
+    "start": 109,
+    "count": 12,
+    "fps": 20
+  },
+  "Silver": {
+    "start": 131,
+    "count": 12,
+    "fps": 20
+  },
+  "Hit": {
+    "start": 153,
+    "count": 8,
+    "fps": 20
+  },
+  "Escape": {
+    "start": 171,
+    "count": 16,
+    "fps": 20
+  },
+  "Defeat": {
+    "start": 197,
+    "count": 20,
+    "fps": 20
+  },
+  "Appear": {
+    "start": 227,
+    "count": 12,
+    "fps": 20
+  },
+  "Vanish": {
+    "start": 249,
+    "count": 12,
+    "fps": 20
+  },
+  "Retreat": {
+    "start": 271,
+    "count": 12,
+    "fps": 20
+  }
+}

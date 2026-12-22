@@ -29,6 +29,10 @@ namespace InvisibleWars
                     if(!frames[i]) Debug.LogError("Missing stance "+path);
                 }
             }
+            internal GuardLoop(Texture2D[] poses,float framesPerSecond)
+            {
+                frames=poses;cycle=poses.Length;speed=framesPerSecond;frame=0;
+            }
             internal Texture WindUp(float elapsed,Texture fallback)
             {
                 int index=4-(int)(elapsed*60f);

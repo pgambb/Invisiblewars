@@ -48,7 +48,7 @@ namespace InvisibleWars
             return Math.Clamp(baseChance + gap * (gap > 0 ? 45 : 5), 15, 95);
         }
 
-        internal int TableGuard => Frogs != null ? 1 : ChapterTrial && enemyChapter.HasValue
+        internal int TableGuard => IsPickpocket ? PilfererEvasion : Frogs != null ? 1 : ChapterTrial && enemyChapter.HasValue
             ? (enemyChapter == BoardChapter.Noah ? 3 : 4) - Math.Clamp(heroLevel - IntendedHeroLevel, 0, 2)
             : Math.Min(4, 1 + (int)(fearRank ?? FearRank.Minion) + (ArmoredTier ? 1 : 0) + VeteranGuard);
         // Match the hero's training milestones. Keep early minions and boss scripts unchanged.
@@ -58,7 +58,7 @@ namespace InvisibleWars
         private int VeteranSpecial => Veteran && ResistanceToParry(opponentType) < 0 ? 5 : 0;
         // Stagger the level-eight damage increase and armor. Hero attack training starts at nine.
         private bool ArmoredTier => level >= (TableMinion ? 9 : 8);
-        internal int EnemySoak => !unarmoredFixture && (IsBoss || ArmoredTier) ? 1 : 0;
+        internal int EnemySoak => !IsPickpocket && !unarmoredFixture && (IsBoss || ArmoredTier) ? 1 : 0;
         private bool unarmoredFixture;
         internal bool Playtest { get; private set; }
         internal int TableStrikeBonus => AttackTrainingBonus;
@@ -199,7 +199,7 @@ namespace InvisibleWars
             var candidates = assignedFear;
             if (ChapterTrial && enemyChapter == BoardChapter.Noah)
                 candidates = (candidates ?? Array.Empty<FearSpecial>()).Concat(new[] { FearSpecial.FirebrandCharge, FearSpecial.CinderWave }).Distinct().ToArray();
-            var eligible = candidates?.Where(m => IsTableWeapon(m) && GiftFearCost(m) <= AvailableFear(run)).ToArray();
+            var eligible = candidates?.Where(m => (IsPickpocket ? CanPilfererDisrupt(m) : IsTableWeapon(m)) && GiftFearCost(m) <= AvailableFear(run)).ToArray();
             if (ChapterTrial && enemyChapter.HasValue && RoundNumber >= nextVeilRound &&
                 GiftFearCost(FearSpecial.VeilOfConfusion) <= AvailableFear(run) &&
                 RollDie(100) <= VeilCastChance(level, IntendedHeroLevel, heroLevel))
@@ -403,7 +403,8 @@ namespace InvisibleWars
             HeroOccupation.Minister => "Shield of Faith\n1 Faith",
             _ => ReactionName
         };
-        internal bool HarmlessStrike => UnopposedLoss == 0 && !VeiledDefense && (RejectStatus || TableMove is not
+        internal bool HarmlessStrike => UnopposedLoss == 0 && !VeiledDefense && (RejectStatus ||
+            !(IsPickpocket && PilfererDisruption(TableMove)) && TableMove is not
             (FearSpecial.LightningStorm or FearSpecial.LightningStormII or FearSpecial.VenomArrow or FearSpecial.Undertow or FearSpecial.ChainSnare));
 
         internal bool TakeStrikeToCounter(out string impact)
@@ -464,6 +465,7 @@ namespace InvisibleWars
             LastHeroHitDamage = 0;
             if (!LastTableAvoided && !RejectStatus && TableMove is (FearSpecial.LightningStorm or FearSpecial.LightningStormII))
                 pendingShock = TableMove == FearSpecial.LightningStormII ? 2 : 1;
+            ApplyPilfererPressure();
             if (LastTableBearer) LastAllyBlock = protection;
             TakeDamage(loss - absorbed);
             // Contact with a charged weapon can shock through an ordinary block.
@@ -512,6 +514,7 @@ namespace InvisibleWars
             LastTableMove = CounterCommitted ? FearSpecial.None : TableMove;
             LastTableDodged = LastTableDefense && TableDodge;
             LastTableAvoided = false;
+            LastPilfererDodge=false;
             LastTableBlockAbsorbed = 0;
             FireAttempt=FireSucceeded=false;Serpent=null;Array.Clear(PoisonLoss,0,PoisonLoss.Length);
             turnBurn=0;
@@ -550,8 +553,9 @@ namespace InvisibleWars
                 LastDefended = false;
                 LastEnemyHitDamage = 0;
                 LastTableAvoided = true;
+                LastPilfererDodge=IsPickpocket && correct && !TableHits(value,HitBonus,TableGuard);
                 TryResolveQuestion(false, tier, run);
-                message = correct ? "Correct answer ? stopped by guard." : "Miss. The enemy gains no extra action.";
+                message = LastPilfererDodge ? "Correct answer - the Pilferer dodged. A stronger strike beats his dodge threshold." : correct ? "Correct answer ? stopped by guard." : "Miss. The enemy gains no extra action.";
             }
             else
             {
@@ -571,6 +575,8 @@ namespace InvisibleWars
             if(EscortFight!=null)message+=EscortFight.FinishChapter(this,correct,value,combined);
             GuardianFinish(correct,value,aided||Insight>0);Insight=0;
             if(GuardianEvent!=null)message+=" · Elior: "+GuardianEvent;
+            if(!LastTableDefense)PilfererEffect=FearSpecial.None;
+            else if(PilfererEffect!=FearSpecial.None)message+=" "+PilfererStatus+".";
             if (Gathering) message += " " + ResolveGather(run, correct, tier);
             attackAidPending = EscortFight==null && LeadershipCombat && !LastTableDefense && correct && !LastTableAvoided &&
                 !CounterCommitted && (Frogs == null || Frogs[Target].Hp > 0) && LastTeamSize == 0 && LastEnemyHitDamage > 0 && EnemyHealth > 0 && WarriorHealth > 0 &&

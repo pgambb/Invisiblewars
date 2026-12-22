@@ -25,3 +25,5 @@ Reviewed 21 December 2026 against campaign v0.0.0.60 (44139879). Start here for 
 - [Campaign growth to 15](Campaign_Growth_to_Level_15.md) ? [older comparison tool](Combat_Balance.html) ? [live tactical settings](TacticalBalance.json). Historical trial results predate the latest Trap price. Keep generated reports, simulation inputs and build settings at their tool paths.
 - [Mandatory KJV standard](KJV_Trivia_Standard.md) ? [SQL library workflow](../tools/question_library/README.md) ? [bank audit](Question_Bank_Audit.md) ? [published expansion](KJV_Expansion_2026-12-20.md). Continue checking coverage by board, tier and format. Preserve the editable origin scripts and voice direction files used by the content tools.
 - Deferred tooling includes the [Blender utility and UI authoring requests](Archived/Battle_UI_And_Asset_Improvements.md). Carry forward any unverified checks when that work resumes.
+
+- [Character model and animation standard](Character_Model_Standard.md): shared requirements for all actors, including grounded battle stance loops and action transitions.

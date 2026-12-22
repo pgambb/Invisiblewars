@@ -21,7 +21,7 @@ namespace InvisibleWars
         internal string SkyCondition => ShockRank > 0 ? (ShockRank == 2 ? "Shocked: Hard and Very Hard locked" : "Shocked: Very Hard locked") :
             ChillRate > 0 ? $"Chilled: timer +{ChillRate}%" : Netted ? "Netted: next close attack held" : AshCovered ? "Ash: next attack earns no Faith" : "";
 
-        internal int TimerAcceleration => Math.Max(Math.Max(ChillRate, WorldSlowed || PitchQuestions > 0 ? 20 : 0),
+        internal int TimerAcceleration => Math.Max(Math.Max(Math.Max(ChillRate,PilfererPressureActive && PilfererEffect==FearSpecial.CutTheSeconds?20:0), WorldSlowed || PitchQuestions > 0 ? 20 : 0),
             ColdPercent >= 100 ? 30 : ColdPercent >= 75 ? 20 : ColdPercent >= 50 ? 10 : 0);
         internal string WeatherDefense => Occupation switch {
             HeroOccupation.Minister => "I Believe", HeroOccupation.BibleScholar => "Adapt",

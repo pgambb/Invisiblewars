@@ -14,7 +14,31 @@ namespace InvisibleWars
         private int escapeBonus;
         internal int EscapeChance => EnemyChance(35 + escapeBonus, 80);
         internal ThiefMove ThiefAction { get; private set; }
-        internal void MakePickpocket() => IsPickpocket = true;
+        internal void MakePickpocket()
+        {
+            IsPickpocket=true;
+            assignedFear=new[]{FearSpecial.CutTheSeconds,FearSpecial.PlayerStunFaith,FearSpecial.WordsOfDoubt};
+            special=assignedFear[0];remainingSpecials.Clear();
+            foreach(var move in assignedFear)if(move!=special)remainingSpecials.Enqueue(move);
+        }
+        internal FearSpecial PilfererEffect { get; private set; }
+        internal bool PilfererPressureActive => IsPickpocket && !EnemyAction && PilfererEffect!=FearSpecial.None;
+        internal int PilfererEvasion => IsPickpocket && EnemyStunTurns==0 ? Math.Min(4,2+level/6) : 0;
+        internal string EnemyDefenseLabel => IsPickpocket ? "Dodge" : "Guard";
+        internal bool LastPilfererDodge { get; private set; }
+        internal string PilfererStatus => PilfererEffect switch {
+            FearSpecial.CutTheSeconds=>"Rushed: next offensive timer +20%",
+            FearSpecial.PlayerStunFaith=>"Faith skills locked: 1 offensive turn",
+            FearSpecial.WordsOfDoubt=>"Easy/Medium locked: 1 offensive turn",
+            _=>"" };
+        private static bool PilfererDisruption(FearSpecial move)=>move is FearSpecial.CutTheSeconds or FearSpecial.PlayerStunFaith or FearSpecial.WordsOfDoubt;
+        private bool CanPilfererDisrupt(FearSpecial move)=>IsPickpocket && PilfererDisruption(move) && !HasStolenItem &&
+            PilfererEffect==FearSpecial.None && !Rushed && !faithGiftActive && move!=blockedMove;
+        private void ApplyPilfererPressure()
+        {
+            if(IsPickpocket && PilfererDisruption(TableMove) && !LastTableAvoided && !RejectStatus && !HasStolenItem &&
+                WarriorHealth>0 && EnemyHealth>0 && PilfererEffect==FearSpecial.None)PilfererEffect=TableMove;
+        }
 
         // Called once after answering and applying hero damage. Escape gets first claim on Fear.
         internal void ResolveThiefRound(BoardRun run, bool correct, int roll, Func<bool> steal)
@@ -39,7 +63,7 @@ namespace InvisibleWars
                 ThiefAction = HasStolenItem ? ThiefMove.Grab : ThiefMove.MissedGrab;
                 if (!HasStolenItem) stealBonus += 15;
             }
-            if (!HasStolenItem && !coolingDown && !LastRebukeHeld && EnemyStunTurns == 0)
+            if (!Tabletop && !HasStolenItem && !coolingDown && !LastRebukeHeld && EnemyStunTurns == 0)
                 Rushed = PayThiefFear(run);
         }
 

@@ -59,9 +59,10 @@ namespace InvisibleWars
             chapterFaith.text=$"Faith   {battle.Faith}/{battle.MaxFaith}";
             chapterExtra.text=battle.TemporaryHealth>0?$"+{battle.TemporaryHealth} temporary HP":battle.ClassReactionCommitted?battle.ReactionStatus:"";
             chapterEnemy.text=$"{battleEnemyName}     {ChapterEnemyHP}/{battle.EnemyMaxHealth} HP";
-            chapterStats.text=$"Guard {battle.TableGuard}     Soak {battle.EnemySoak}     Lv {battle.BossLevel}";
+            chapterStats.text=$"{battle.EnemyDefenseLabel} {battle.TableGuard}     Soak {battle.EnemySoak}     Lv {battle.BossLevel}";
             chapterIntent.text=Reacting||battle.Gathering?battlePrompt.text:
                 battle.HasEmberMantle?mantleBadge.text:$"Strike +{battle.HitBonus}     Fear {battle.PersonalFear}/{battle.BossFearCapacity}";
+            if(!Reacting&&battle.PilfererEffect!=FearSpecial.None)chapterIntent.text+="\n"+battle.PilfererStatus;
             SetBarFill(chapterLife,(float)battle.WarriorHealth/battle.HeroMaxHealth);
             SetBarFill(chapterResource,(float)battle.Faith/Math.Max(1,battle.MaxFaith));
             SetBarFill(chapterTargetLife,(float)ChapterEnemyHP/battle.EnemyMaxHealth);

@@ -187,14 +187,14 @@ namespace InvisibleWars
                     recoverySpace = BoardRun.Roads(chapter)[(int)recoverySpace].OrderBy(next => distance[(int)next]).First();
                 }
                 else recoverySpace = exits[Random.Range(0,exits.Count)];
-                yield return boardActors.RunThiefTo(body, spaces[(int)recoverySpace].position, false, reduceStoryMotion);
+                yield return boardActors.RunThiefTo(body, spaces[(int)recoverySpace].position, false, reduceStoryMotion,true);
             }
             if (!run.AtNight || recoverySpace == BoardSpace.Boss)
             {
                 if (!run.AtNight)
                 {
                     Vector3 bush = livingBoard.ThiefBush(body.position);
-                    yield return boardActors.RunThiefTo(body, bush, true, reduceStoryMotion);
+                    yield return boardActors.RunThiefTo(body, bush, true, reduceStoryMotion,true);
                 }
                 yield return boardActors.ThiefSmoke(body, reduceStoryMotion);
                 note = run.AtNight ? "The thief reached the boss and vanished in smoke." : "At dawn the thief jumped into the bushes and vanished.";
@@ -224,6 +224,9 @@ namespace InvisibleWars
 
     public sealed partial class BoardActors
     {
+        private Sprite pilfererMarker;
+        private readonly Dictionary<BoardEncounter,Sprite> prePilfererSprites=new();
+        private Sprite PilfererMarker=>pilfererMarker?pilfererMarker:pilfererMarker=CreateSprite(NightPilfererArt.Frames("Idle")[0],.69f);
         internal void ShowNightWatch(BoardEncounters encounters)
         {
             foreach (var entry in markers)
@@ -231,6 +234,17 @@ namespace InvisibleWars
                 var marker = entry.Value;
                 bool night = entry.Key == encounters.NightThief || entry.Key == encounters.NightShadow;
                 var eyes = marker.transform.Find("Night eyes");
+                if(entry.Key==encounters.NightThief){
+                    if(!prePilfererSprites.ContainsKey(entry.Key))prePilfererSprites[entry.Key]=marker.sprite;
+                    SetMarkerSprite(marker,PilfererMarker);marker.color=Color.white;
+                    marker.sharedMaterial=marker.transform.Find("Encounter ground marker").GetComponent<SpriteRenderer>().sharedMaterial;
+                    if(eyes)eyes.gameObject.SetActive(false);
+                    continue;
+                }
+                if(prePilfererSprites.TryGetValue(entry.Key,out var prior)){
+                    SetMarkerSprite(marker,prior);prePilfererSprites.Remove(entry.Key);
+                    marker.sharedMaterial=markerMaterial;marker.color=Color.white;
+                }
                 if (!night && !eyes) continue;
                 marker.sharedMaterial = night ? marker.transform.Find("Encounter ground marker").GetComponent<SpriteRenderer>().sharedMaterial : markerMaterial;
                 marker.color = night ? new Color(.28f,.24f,.36f) : Color.white;
@@ -257,10 +271,10 @@ namespace InvisibleWars
 
         internal Transform CreateFugitive(Vector3 at)
         {
-            var fugitive = CreateMarker("Escaping pickpocket", enemySprites[BasicEnemy.RopeCutter]);
+            var fugitive = CreateMarker("Escaping Night Pilferer", PilfererMarker);
             fugitive.transform.position = at + Vector3.left * .26f;
             fugitive.sharedMaterial = fugitive.transform.Find("Encounter ground marker").GetComponent<SpriteRenderer>().sharedMaterial;
-            fugitive.color = new Color(.38f,.32f,.44f);
+            fugitive.color = Color.white;
             return fugitive.transform;
         }
 
@@ -269,13 +283,9 @@ namespace InvisibleWars
             if (!markers.TryGetValue(thief,out var marker) || reduced) yield break;
             var start = marker.transform.position;
             var end = heroPoint + Vector3.right * .65f;
-            for (float elapsed = 0; elapsed < .65f; elapsed += Time.deltaTime)
-            {
-                while (IsPaused) yield return null;
-                marker.transform.position = Vector3.Lerp(start,end,Mathf.Sin(elapsed/.65f*Mathf.PI));
-                yield return null;
-            }
-            marker.transform.position = start;
+            yield return RunThiefTo(marker.transform,end,false,reduced);
+            yield return RunThiefTo(marker.transform,start,false,reduced,true);
+            SetMarkerSprite(marker,PilfererMarker);
         }
     }
 }

@@ -484,8 +484,10 @@ namespace InvisibleWars
             foreach (var (walker, path) in boardEncounters.EdenMoves)
             {
                 if (walker.Defeated || !markers.TryGetValue(walker, out var marker)) continue;
-                var idle = enemySprites[walker.Enemy];
-                var frames = patrolWalks[walker.Enemy];
+                bool pilferer=walker==boardEncounters.NightThief;
+                if(pilferer)thiefStride??=System.Array.ConvertAll(NightPilfererArt.Frames("Run"),frame=>CreateSprite(frame,.69f));
+                var idle = pilferer?PilfererMarker:enemySprites[walker.Enemy];
+                var frames = pilferer?thiefStride:patrolWalks[walker.Enemy];
                 foreach (var space in path)
                 {
                     var start = marker.transform.position;
@@ -529,7 +531,12 @@ namespace InvisibleWars
                     float duration = Mathf.Clamp(Vector3.Distance(start, destination) / 8f, 0.38f, 1.15f);
                     if (!Mathf.Approximately(start.x, destination.x))
                         marker.flipX = destination.x > start.x;
-                    moves.Add((marker, enemySprites[encounter.Enemy], patrolWalks[encounter.Enemy], start, destination, duration));
+                    if(encounter==boardEncounters.NightThief){
+                        thiefStride??=System.Array.ConvertAll(NightPilfererArt.Frames("Run"),frame=>CreateSprite(frame,.69f));
+                        duration=Mathf.Clamp(Vector3.Distance(start,destination)/14f,.20f,.65f);
+                        moves.Add((marker,PilfererMarker,thiefStride,start,destination,duration));
+                    }
+                    else moves.Add((marker, enemySprites[encounter.Enemy], patrolWalks[encounter.Enemy], start, destination, duration));
                     totalSeconds = Mathf.Max(totalSeconds, duration);
                 }
             }

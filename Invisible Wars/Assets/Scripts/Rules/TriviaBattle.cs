@@ -570,13 +570,14 @@ namespace InvisibleWars
                 PoisonDamage + DrivingRisk - (hedgeReady ? 1 : 0) - TemporaryHealth);
         }
 
-        public bool LocksTier(QuestionDifficulty difficulty, QuestionDifficulty highest) => QuestionEffect switch
+        public bool LocksTier(QuestionDifficulty difficulty, QuestionDifficulty highest) =>
+            PilfererPressureActive && PilfererEffect==FearSpecial.WordsOfDoubt && difficulty<=QuestionDifficulty.Medium || (QuestionEffect switch
         {
             FearSpecial.DirtyTricks => difficulty == QuestionDifficulty.Easy,
             FearSpecial.WordsOfDoubt or FearSpecial.Pressure => difficulty <= QuestionDifficulty.Medium,
             FearSpecial.LoadedChoice => difficulty == highest,
             _ => false
-        };
+        });
 
         public QuestionDifficulty PickDifficulty(QuestionDifficulty selected, Func<QuestionDifficulty, bool> available, int roll)
         {

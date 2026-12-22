@@ -323,6 +323,7 @@ namespace InvisibleWars
             EndWarning();
             ClearField();
             HideSwarmStandIn(false);
+            pilferer=false;pilfererFinished=false;
             heroGuard=foeGuard=null;
             heroOccupation = occupation;
             opponent = enemyType;
@@ -861,7 +862,7 @@ namespace InvisibleWars
             float dt=Time.captureDeltaTime>0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
             if(!celebrating)heroGuard?.Tick(hero,heroIdle,dt,reducedElements);
             idleElapsed += dt;
-            if(!warningActive && !smashPose)
+            if(!warningActive && !smashPose && !pilfererFinished)
                 foeGuard?.Tick(enemy,enemyIdle,dt,reducedElements);
         }
 
@@ -1033,7 +1034,8 @@ namespace InvisibleWars
         {
             if(DeferEnemyDefeat){enemyDefeatPending=true;yield break;}
             sound.PlayOutcome(true);
-            if(freedVillager!=null)yield return FreeVillager();
+            if(pilferer)yield return PilfererDefeat();
+            else if(freedVillager!=null)yield return FreeVillager();
             else yield return FallAndFade(enemy,enemyFall);
         }
         internal IEnumerator FinishCompanionPresentation()
@@ -1118,7 +1120,7 @@ namespace InvisibleWars
         public IEnumerator Strike(bool playerAttacks, bool blocked, bool defeated, Action onImpact,
             FearSpecial special = FearSpecial.None, CombatTechnique technique = CombatTechnique.None, int multiplier = 1,
             bool allyResponds = false, bool reduced = false, int teamSize = 0, Treasure? improvisedItem = null,
-            bool stance = false, bool stanceBlocked = false, bool scanDodge = false, bool improvedCover = false, bool decoyHit=false)
+            bool stance = false, bool stanceBlocked = false, bool scanDodge = false, bool improvedCover = false, bool decoyHit=false, bool enemyDodged=false)
         {
             // Carry the wind-up into playback. Do not lower a drawn bow or raised
             // weapon and replay its anticipation before the actual contact frame.
@@ -1436,7 +1438,7 @@ namespace InvisibleWars
                         impactShown = true;
                         if (throwing) tossedItem.gameObject.SetActive(false);
                         projectile.gameObject.SetActive(false);
-                        if (!fire && (!casting || blocked))
+                        if (!enemyDodged && !fire && (!casting || blocked))
                             ShowImpact(defender, blocked, playerAttacks);
                         if (!playerAttacks && technique != CombatTechnique.None)
                             sound.PlayTechnique(technique);
@@ -1447,7 +1449,7 @@ namespace InvisibleWars
                             onImpact();
                         }
                         Color tint = ImpactTint(technique, blocked, casting, special);
-                        if (!fire) yield return attackJuice.Impact(tint, blocked ? 3f : 4f,
+                        if (!enemyDodged && !fire) yield return attackJuice.Impact(tint, blocked ? 3f : 4f,
                             blocked ? 4f : 7f, flash: !blocked);
                     }
 
@@ -1460,6 +1462,12 @@ namespace InvisibleWars
                     Color color = slash.color;
                     color.a = 1f - progress;
                     slash.color = color;
+                }
+                if(enemyDodged && playerAttacks && pilferer){
+                    float dodge=Mathf.Sin(Mathf.Clamp01(elapsed/swingSeconds)*Mathf.PI);
+                    target.anchoredPosition=targetRest+Vector2.right*(reduced?0:target.rect.width*.09f*dodge);
+                    defender.texture=reduced?enemyIdle:enemyHit[Mathf.Min(enemyHit.Length-1,(int)(elapsed/swingSeconds*enemyHit.Length))];
+                    defender.color=Color.white;
                 }
                 yield return null;
             }
@@ -1476,7 +1484,7 @@ namespace InvisibleWars
                 if (!attackHeard)
                     sound.PlayAttack(playerAttacks, heroOccupation, opponent);
                 if (casting) DrawMinisterLight(impactTime,timing,timing.Frame(impactTime),aim,reduced);
-                if (!fire && (!casting || blocked))
+                if (!enemyDodged && !fire && (!casting || blocked))
                     ShowImpact(defender, blocked, playerAttacks);
                 if (allyResponds && playerAttacks) yield return SwordDash(reduced, onImpact);
                 else
