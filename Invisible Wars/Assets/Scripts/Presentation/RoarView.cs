@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -63,7 +63,10 @@ namespace InvisibleWars
             var notice=GearPanel(layoutScreen,"Provoking Roar result",.28f,.12f,.72f,.19f,Coffee);
             ShopText(notice,report,0,0,1,1,23,fx.Locked?RoarRed:RpgUi.Ivory);
             notice.gameObject.AddComponent<CanvasGroup>().blocksRaycasts=false;
-            string clip=source.Data.Rank==3?"FallenAngel":source.Data.Type.ToString();
+            string clip=source.Data.Rank==3?"FallenAngel":source.Data.Type switch{
+                BasicEnemy.ArmedInfiltrator=>"Warrior",BasicEnemy.PossessedScout=>"RopeCutter",
+                BasicEnemy.FalseMessenger=>"FalseGuide",BasicEnemy.ShepherdAmbusher=>"RavineAmbusher",
+                _=>source.Data.Type.ToString()};
             if(!roarClips.TryGetValue(clip,out var frames)){
                 frames=Enumerable.Range(0,45).Select(i=>Resources.Load<Texture2D>("ProvokingRoar/"+clip+"/"+i.ToString("000"))).ToArray();
                 roarClips[clip]=frames;
@@ -76,7 +79,7 @@ namespace InvisibleWars
                     var pose=frames[Mathf.Min(frames.Length-1,(int)(time*20))];
                     f.Image.texture=pose?pose:f.Attack[Mathf.Min(f.Attack.Length-1,(int)(Mathf.Clamp01(time/1.1f)*f.Attack.Length))]??f.Idle;
                     var foot=home;foot.x-=reduceStoryMotion?0:.022f*Mathf.Sin(Mathf.PI*Mathf.Min(1,time/2.2f));Position(f,foot);
-                    while(beats<3&&time>=.14f+beats*.18f){prototypeAudio.PlayRoarChallenge(beats++);}
+                    while(beats<3&&time>=.14f+beats*.18f){prototypeAudio.PlayRoarChallenge(beats++,source.Data.Type is BasicEnemy.Hewer or BasicEnemy.ScaffoldWrecker);}
                     if(!heard&&time>=1.1f){prototypeAudio.PlayProvokingRoar();heard=true;}
                     if(!tagged&&time>=1.7f){
                         tagged=true;

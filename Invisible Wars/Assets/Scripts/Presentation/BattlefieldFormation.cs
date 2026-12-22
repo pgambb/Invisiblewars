@@ -30,7 +30,15 @@ namespace InvisibleWars
         private readonly RawImage[] planes=new RawImage[4];
         private Texture2D contactShade;
         private RawImage playerShade, foeShade, supportShade;
-        private float breeze;
+        private float breeze, fieldIdolStrength, fieldIdolDrift;
+        internal void SetIdolAtmosphere(float strength,float drift)
+        {
+            fieldIdolStrength=Mathf.Clamp01(strength);fieldIdolDrift=drift;
+            foreach(var layer in planes)if(layer){
+                layer.material.SetFloat("_IdolStrength",fieldIdolStrength);
+                layer.material.SetFloat("_IdolDrift",fieldIdolDrift);
+            }
+        }
 
         private bool depthField;
         internal bool HasDepth => depthField;
@@ -77,15 +85,25 @@ namespace InvisibleWars
             if(!planes[0]) MakeField();
             depthField=true;
 
+            // Sun positions in the source artwork (bottom-origin UV); radius is in image-height units.
+            // Other backdrops have no exposed sun disc, or already contain a painted moon.
+            Vector4 moon=chapter switch {
+                BoardChapter.Abraham=>new(.596f,.862f,.047f,(float)plate.width/plate.height),
+                BoardChapter.Moses=>new(.593f,.851f,.019f,(float)plate.width/plate.height),
+                BoardChapter.Wilderness=>new(.298f,.917f,.033f,(float)plate.width/plate.height),
+                _=>Vector4.zero
+            };
             background.enabled=false;
             foreach(var layer in planes)
             {
                 layer.enabled=true;
                 layer.texture=plate;
                 layer.material.SetFloat("_Night",night?1:0);
+                layer.material.SetVector("_Moon",moon);
                 layer.material.SetFloat("_Rain",chapter==BoardChapter.Noah?1:0);
             }
 
+            SetIdolAtmosphere(fieldIdolStrength,fieldIdolDrift);
             PlaceFighter(heroCardArt.rectTransform,true);
             PlaceFighter(enemyCardArt.rectTransform,false);
             RefreshField();

@@ -349,11 +349,13 @@ namespace InvisibleWars
         {
             float master = MusicMuted || breadActive ? 0f : MusicVolume;
             float travelLevel = travelMix * master * (1f - introMix);
-            if (idolMusic != null) idolMusic.volume = boardMap && !inCombat ? travelLevel * idolMix : 0f;
+            // Keep the same procession source running through encounter transitions.
+            float idolLevel=TravelVolume*master*(1f-introMix);
+            if (idolMusic != null) idolMusic.volume = boardMap || inCombat ? idolLevel * idolMix : 0f;
             if (idolBell != null) idolBell.volume = master * .53f;
             if(neboRefrain!=null)neboRefrain.volume=.24f*master;
             travel.volume = boardMap || seaAmbience || neboFarewell ? 0f : travelLevel;
-            combat.volume = combatMix * master;
+            combat.volume = combatMix * master * (1f-idolMix);
             outcome.volume = OutcomeVolume * master;
             if (boardHymn != null)
                 boardHymn.volume = boardMap && !neboFarewell ? travelLevel * (1f - idolMix) : 0f;
@@ -548,7 +550,7 @@ namespace InvisibleWars
         internal void PlayCompanionStun()=>Play(companionStun??=Load("CompanionStun"),.68f);
         internal void PlayFlurryHit(bool finish)=>Play(finish?Load("FlurryFinish"):brawlerImpact,finish?.90f:.66f);
         internal void PlayFlurryWindup()=>Play(Load("FlurryRise"),.28f);
-        internal void PlayRoarChallenge(int beat)=>Play(Load("RoarChallenge"),.35f+.15f*beat);
+        internal void PlayRoarChallenge(int beat,bool ground=false)=>Play(Load(ground?"RoarGround":"RoarChallenge"),.35f+.15f*beat);
         internal void PlayProvokingRoar()=>Play(Load("ProvokingRoar"),.78f);
         public void PlayFearCharge() => Play(fearCharge, 0.38f);
 

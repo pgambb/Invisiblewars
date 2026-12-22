@@ -8,8 +8,8 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             internal const int RoarCost=5,RoarDuration=2,RoarCooldown=4;
-            // Remains opt-in for QA until dedicated presentation assets are verified.
-            internal bool PreviewProvokingRoar;
+            // Can be disabled explicitly by isolated balance fixtures.
+            internal bool ProvokingRoarEnabled=true;
             readonly Random roarRoll;
             readonly Dictionary<Unit,int> roarReady=new();
             Unit taunter;
@@ -28,7 +28,7 @@ namespace InvisibleWars
                 a.PitRound<Round&&RoarRole(a)&&a.Fear>=RoarCost&&RoarWait(a)==0&&Living.Count()>1&&Taunter==null&&TauntImmunity==0;
             Unit PlanRoar(List<Unit> queue)
             {
-                if(!PreviewProvokingRoar||roarRoll==null||Taunter!=null||TauntImmunity>0)return null;
+                if(!ProvokingRoarEnabled||roarRoll==null||Taunter!=null||TauntImmunity>0)return null;
                 var caster=queue.FirstOrDefault(a=>CanRoar(a)&&roarRoll.Next(100)<30);
                 if(caster==null)return null;
                 caster.Plan=Move.Taunt;caster.Target=Hero;caster.Cost=RoarCost;caster.Order=7;

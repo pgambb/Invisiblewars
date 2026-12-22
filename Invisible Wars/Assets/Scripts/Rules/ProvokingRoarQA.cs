@@ -18,7 +18,7 @@ namespace InvisibleWars
                     new T.Spec(BasicEnemy.Warrior,6,0,T.Role.Guardian),new T.Spec(BasicEnemy.FalseProphet,6,0,T.Role.Mender),
                     new T.Spec(BasicEnemy.Bowman,6,0,T.Role.Archer)},4,seed,new T.Balance(),
                     guardian:hero==H.BibleScholar?new EliorState(8):null,escort:hero==H.ProdigalSon?new T.Escort():null);
-                t.PreviewProvokingRoar=true;
+                Check(t.ProvokingRoarEnabled,"natural planning enabled by default");
                 t.Connect(null,new BoardRun(seed){SimulationLevel=8});
                 foreach(var x in t.Foes){x.HP=x.Max=200;x.Guard=1;x.Soak=0;x.Fear=x.Cap=20;x.Done=true;x.Wait=0;x.NeedsCleanse=false;x.WardTier=x.WardRounds=0;x.ProtectedBy=null;x.Plan=T.Move.Hold;x.Target=t.Hero;}
                 t.Defense=false;t.NeedQuestion=true;t.Focus=t.Foes[0];t.Faith=t.MaxFaith;
@@ -48,13 +48,14 @@ namespace InvisibleWars
             d=Fight();d.ApplyRoar(d.Foes[0]);d.Book.HarmfulStatuses(d.Board).Single(x=>x.Name=="Taunted").Clear();
             Check(d.Taunter==null&&d.TauntImmunity==1&&d.CanSelectEnemy(d.Foes[1]),"remove status clears entire party");
             d.AfterSupply(true);Check(d.TauntImmunity==1,"cleansing supply preserves following offensive immunity");
+            d=Fight();d.ApplyRoar(d.Foes[0]);d.AfterSupply();Check(d.TauntTurns==2,"nonoffensive supply preserves duration");
             d=Fight(H.BibleScholar);d.ApplyRoar(d.Foes[0]);d.Focus=d.Foes[1];d.Resolve(S.Fire,4,true);
             Check(d.Foes.All(x=>x.HP<x.Max)&&d.TauntTurns==1,"genuine AOE bypass");
             d=Fight(H.BibleScholar);d.ApplyRoar(d.Foes[0]);d.Focus=d.Foes[1];d.Resolve(S.Serpent,4,true);
             Check(d.CoilTarget==d.Foes[0],"serpent target");
             d=Fight(H.BibleScholar);d.ApplyRoar(d.Foes[0]);Check(d.Issue(GuardianOrder.Cleanse)&&d.Taunter==null,"guardian cleanse");
             d=Fight(H.Minister);d.ApplyRoar(d.Foes[0]);d.Hero.HP-=4;d.Resolve(S.Prayer,4,true);
-            Check(d.Hero.HP>d.Hero.Max-4&&d.TauntTurns==1,"healing unaffected");
+            Check(d.Hero.HP>d.Hero.Max-4&&d.TauntTurns==2,"healing does not consume offensive duration");
             d=Fight(H.Archaeologist);d.ApplyRoar(d.Foes[0]);Check(d.DeployField()&&d.TauntTurns==2,"fieldcraft unaffected");
             bool pit=false,rebuke=false;
             for(int seed=1;seed<=30&&(!pit||!rebuke);seed++){
@@ -66,7 +67,7 @@ namespace InvisibleWars
             Check(!T.CanGuard(tank,guard)&&T.CanGuard(d.Foes[2],tank),"no circular guarding");
             d.ApplyRoar(tank);d.Defense=false;d.Resolve(S.Attack,4,true);
             Check(d.Taunter==tank&&guard.HP<guard.Max,"guard does not inherit taunt");
-            d=Fight();d.PreviewProvokingRoar=false;d.First=false;d.Next();
+            d=Fight();d.ProvokingRoarEnabled=false;d.First=false;d.Next();
             Check(!d.Foes.Any(x=>x.Plan==T.Move.Taunt),"unfinished Roar excluded from normal gameplay");
             int protects=0,heals=0,wards=0,casts=0;
             for(int seed=1;seed<=100;seed++){

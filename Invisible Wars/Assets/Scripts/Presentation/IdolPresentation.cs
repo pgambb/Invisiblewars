@@ -54,11 +54,10 @@ namespace InvisibleWars
                 boardActors.ShowIdol(null);
             }
             prototypeAudio.SetIdolMusic(raised);
-            if (idolMist == null || (!raised && mistStrength == 0)) return;
             mistStrength = Mathf.MoveTowards(mistStrength, raised ? 1 : 0, Time.unscaledDeltaTime);
             if (!reduceStoryMotion && !MenuIsOpen) mistTime += .14f * Time.unscaledDeltaTime;
-            idolMist.SetFloat("_Strength",mistStrength);
-            idolMist.SetFloat("_Drift",mistTime);
+            if(idolMist){idolMist.SetFloat("_Strength",mistStrength);idolMist.SetFloat("_Drift",mistTime);}
+            battleStage?.SetIdolAtmosphere(mistStrength,mistTime);
         }
 
         private void PrepareIdolLandscape(SpriteRenderer ground)
@@ -69,6 +68,7 @@ namespace InvisibleWars
             idolMist.SetFloat("_Strength",0f);
             idolMist.SetFloat("_NightSweep",0f);
             mistStrength = 0;
+            battleStage?.SetIdolAtmosphere(0,mistTime);
             groveSummoned = false;
             groveOpponent = null;
             shownIdolDays = shownIdolVisits = 0;
@@ -84,6 +84,7 @@ namespace InvisibleWars
             if(run.Idol?.RaiseForPlaytest(run)!=true)throw new System.InvalidOperationException("Could not prepare idol test checkpoint.");
             shownIdolDays=4;shownIdolVisits=0;mistStrength=1;
             idolMist.SetFloat("_Strength",1);
+            battleStage?.SetIdolAtmosphere(1,mistTime);
             boardActors.ShowIdol(run.Idol);
             prototypeAudio.SetIdolMusic(true);
             return true;

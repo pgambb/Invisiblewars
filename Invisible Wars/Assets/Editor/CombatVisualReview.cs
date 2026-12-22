@@ -106,10 +106,12 @@ namespace InvisibleWars.Editor
         public static void ScholarCampaign(){SessionState.SetBool("IW.ScholarCampaign",true);Ward();}
         public static void ScriptureDemo(){SessionState.SetBool("IW.ScriptureReview",true);Tactical();}
         public static void NightThiefDemo(){SessionState.SetBool("IW.NightThief",true);Tactical();}
+        public static void IdolAtmosphereDemo(){SessionState.SetBool("IW.IdolAtmosphereReview",true);SessionState.SetBool("IW.AtmosphereAudio",true);IdolSaveDemo();}
         public static void GuardianIdolDemo(){SessionState.SetBool("IW.GuardianReview",true);IdolSaveDemo();}
         public static void IdolSaveDemo(){SessionState.SetBool("IW.IdolSave",true);Tactical();}
         public static void TeamDemo(){SessionState.SetBool("IW.TeamDemo",true);Ward();}
         public static void FlurryDemo(){SessionState.SetBool("IW.FlurryDemo",true);Ward();}
+        public static void RoarDemo(){SessionState.SetBool("IW.RoarDemo",true);Ward();}
         public static void WaveDemo(){SessionState.SetBool("IW.WaveDemo",true);Ward();}
         public static void DanielCampaign(){SessionState.SetBool("IW.DanielCampaign",true);Ward();}
         public static void EscortDemo(){SessionState.SetBool("IW.EscortDemo",true);Ward();}
@@ -359,6 +361,7 @@ namespace InvisibleWars.Editor
                 bool scholarCampaign=SessionState.GetBool("IW.ScholarCampaign",false);SessionState.EraseBool("IW.ScholarCampaign");
                 bool teamDemo=SessionState.GetBool("IW.TeamDemo",false);SessionState.EraseBool("IW.TeamDemo");
                 bool flurryDemo=SessionState.GetBool("IW.FlurryDemo",false);SessionState.EraseBool("IW.FlurryDemo");
+                bool roarDemo=SessionState.GetBool("IW.RoarDemo",false);SessionState.EraseBool("IW.RoarDemo");
                 bool waveDemo=SessionState.GetBool("IW.WaveDemo",false);SessionState.EraseBool("IW.WaveDemo");
                 bool daniel=SessionState.GetBool("IW.DanielCampaign",false);SessionState.EraseBool("IW.DanielCampaign");
                 bool escortDemo=SessionState.GetBool("IW.EscortDemo",false);SessionState.EraseBool("IW.EscortDemo");
@@ -374,7 +377,7 @@ namespace InvisibleWars.Editor
                 SessionState.EraseBool("IW.FaultLine");
                 bool decoy=SessionState.GetBool("IW.Decoy",false);
                 SessionState.EraseBool("IW.Decoy");
-                var test=(System.Collections.IEnumerator)Call(c,teamDemo?"TeamCheck":flurryDemo?"FlurryCheck":waveDemo?"WaveCheck":daniel?"DanielCampaignCheck":escortDemo?"EscortCheck":rollReview?"CompanionDieCheck":scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
+                var test=(System.Collections.IEnumerator)Call(c,roarDemo?"RoarCheck":teamDemo?"TeamCheck":flurryDemo?"FlurryCheck":waveDemo?"WaveCheck":daniel?"DanielCampaignCheck":escortDemo?"EscortCheck":rollReview?"CompanionDieCheck":scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
                 var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(AudioSettings.outputSampleRate),channelCount=2,language="eng"};
                 foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
                     if(source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
@@ -384,7 +387,7 @@ namespace InvisibleWars.Editor
                 using var audition=decoy?new BinaryWriter(File.Create(Path.Combine(Folder,"DecoyMix.pcm"))):null;
                 AudioRenderer.Start();
                 try{
-                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,teamDemo?"TeamUp.mp4":flurryDemo?"Flurry.mp4":waveDemo?"FearWave.mp4":daniel?"DanielCampaign.mp4":escortDemo?"EscortDemo.mp4":rollReview?"CompanionDice.mp4":scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,roarDemo?"ProvokingRoar.mp4":teamDemo?"TeamUp.mp4":flurryDemo?"Flurry.mp4":waveDemo?"FearWave.mp4":daniel?"DanielCampaign.mp4":escortDemo?"EscortDemo.mp4":rollReview?"CompanionDice.mp4":scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
                         new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false},format))
                     while(true){
                         while(last==Time.frameCount)yield return null;
@@ -536,7 +539,7 @@ namespace InvisibleWars.Editor
                 if(EditorApplication.timeSinceStartup-started>(SessionState.GetBool(TacKey,false)?650:180))throw new Exception("Visual review timeout");
                 var c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
                 if(c==null||Get(c,"boardActors")==null)return;
-                AudioListener.pause=!SessionState.GetBool("IW.Feedback",false);
+                AudioListener.pause=!SessionState.GetBool("IW.Feedback",false)&&!SessionState.GetBool("IW.AtmosphereAudio",false);
                 if(SessionState.GetBool(TacKey,false))
                 {
                     playbackCheck??=SessionState.GetBool("IW.HudReview",false)?HudReview(c):TacticalFilm(c);

@@ -244,6 +244,7 @@ namespace InvisibleWars
         {
             TickElior();
             TickAngels();
+            UpdateIdolAtmosphere();
             if(tactics!=null){TacticalTick();return;}
             if (boardCamera != null && boardCamera.orthographic &&
                 (edenTiles == null || !boardPanel.activeInHierarchy || storyRunning || onBattleStage))
@@ -271,7 +272,6 @@ namespace InvisibleWars
             UpdateVitalsCues();
             UpdateRoutePresentation();
             AnimateMapEffect();
-            UpdateIdolAtmosphere();
             PositionTrapMarkers();
             UpdateMosesScene();
             if (race != null) UpdateWildView();

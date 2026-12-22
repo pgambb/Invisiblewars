@@ -12,12 +12,12 @@ namespace InvisibleWars
             foreach(var q in cards){
                 var passage=ScriptureReading.Passage(q.ScriptureReference);
                 var reading=ScriptureReading.Review(q);
-                if(string.IsNullOrWhiteSpace(passage)||!reading.Contains(passage)||!reading.Contains(q.Explanation)||!reading.Contains(ScriptureReading.Answer(q)))
+                if(string.IsNullOrWhiteSpace(passage)||System.Text.RegularExpressions.Regex.Replace(reading,@"<[^>]+>","")!=ScriptureReading.Passage(q.ScriptureReference,false))
                     throw new Exception("Incomplete reading: "+q.Id);
             }
             if(!ScriptureReading.Passage("Psalms 104:5-6").Contains("Who laid the foundations of the earth"))throw new Exception("Reported Psalm passage");
             if(!ScriptureReading.Passage("Genesis 1:31-2:2; Psalm 104:5,6").Contains("Genesis 2:2"))throw new Exception("Cross chapter / split citation");
-            Debug.Log("PASS offline KJV passages, correct answers and explanations for "+cards.Length+" reviewed cards, including all verse-completion keys");
+            Debug.Log("PASS offline KJV passages, unaltered highlighted readings for "+cards.Length+" reviewed cards, including all verse-completion keys");
         }
     }
 }

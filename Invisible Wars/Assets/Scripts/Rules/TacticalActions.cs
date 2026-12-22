@@ -455,7 +455,8 @@ namespace InvisibleWars
                 if(Finished||!Options().Contains(s)||price>Faith||v<1||v>4)throw new InvalidOperationException("Invalid tactical action "+s);
                 Waves.Clear();Events.Clear();aidHit=false;CompanionRoll=null;Rolls.Clear();contacts.Clear();
                 Correct=correct;
-                if(!Defense)offensiveSerial++;
+                bool offensiveTurn=!Defense&&s!=Skill.Prayer;
+                if(offensiveTurn)offensiveSerial++;
                 Rebuke=s!=Skill.Rebuke?RebukeResult.None:correct?RebukeResult.Resisted:RebukeResult.Missed;
                 if(Book!=null){Book.ActivatedAdvancedSkill=AdvancedSkill.None;Book.LastGiftHealing=0;}
                 foreach(var x in Foes)x.before=x.HP;
@@ -490,7 +491,7 @@ namespace InvisibleWars
                 }
                 FinishGuardian(v,correct,Book?.Insight>0||Book?.BookmarkReady==true||Book?.GiftRemovesChoice==true||Book?.GiftHalvesChoices==true);
                 FinishBook(s,v,correct);
-                if(!Defense)CompleteTauntTurn();
+                if(offensiveTurn)CompleteTauntTurn();
                 RecoverPair(correct,v);
                 if(Book!=null)Book.Insight=0;
                 if(Boxer&&correct&&Level>=6&&NeedQuestion)foreach(var x in Foes)x.Card.steadfast=Math.Min(15,x.Card.steadfast+2*(v-1));

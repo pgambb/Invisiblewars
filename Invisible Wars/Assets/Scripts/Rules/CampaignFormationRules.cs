@@ -22,12 +22,7 @@ namespace InvisibleWars
         {
             internal void AfterSupply(bool removedTaunt=false)
             {
-                if(!Defense){
-                    offensiveSerial++;
-                    // A cleansing supply spends this action; the following offensive turn stays immune.
-                    if(removedTaunt&&tauntImmunity>0)immunityGrantedAt=offensiveSerial;
-                    CompleteTauntTurn();
-                }
+                // Supplies and cleansing are not offensive turns. Keep duration and immunity intact.
                 if(First){Next();return;}
                 Next();
                 Defense=true;

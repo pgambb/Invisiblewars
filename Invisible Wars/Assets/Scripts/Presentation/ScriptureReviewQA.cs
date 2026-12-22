@@ -27,29 +27,45 @@ namespace InvisibleWars
                     for(int n=0;n<3;n++)yield return null;
                     var scroll=learningPanel.GetComponentInChildren<ScrollRect>();
                     var reading=scroll.content.GetComponent<TMP_Text>();
-                    if(!reading.text.Contains(ScriptureReading.Passage(q.ScriptureReference))||!reading.text.Contains(ScriptureReading.Answer(q))||!reading.text.Contains(q.Explanation))
+                    if(System.Text.RegularExpressions.Regex.Replace(reading.text,@"<[^>]+>","")!=ScriptureReading.Passage(q.ScriptureReference,false))
                         throw new Exception("Missing Scripture review content");
-                    if(reading.enableAutoSizing||scroll.content.rect.height<=scroll.viewport.rect.height)throw new Exception("Long passage not scrollable");
+                    if(reading.enableAutoSizing||scroll.verticalScrollbar.gameObject.activeSelf!=(scroll.content.rect.height>scroll.viewport.rect.height+.5f))throw new Exception("Scrollbar does not match passage overflow");
                     scroll.verticalNormalizedPosition=0;
                     yield return "scripture-"+format+"-"+outcome+"-end";
                     scroll.verticalNormalizedPosition=1;
                     yield return "scripture-"+format+"-"+outcome;
                     var before=trivia;
-                    learningPanel.GetComponentsInChildren<Button>().First(b=>b.GetComponentInChildren<TMP_Text>().text=="Previous answer").onClick.Invoke();
+                    learningPanel.GetComponentsInChildren<Button>().First(b=>b.gameObject.name=="Previous answer").onClick.Invoke();
                     if(trivia!=before||!trivia.IsFinished)throw new Exception("History changed resolved attempt");
                     reviewDock.gameObject.SetActive(false);
                 }
             }
+            var shortCard=cards.First(q=>q.ScriptureReference=="Genesis 10:25");
+            CaptureLearning(shortCard,true);ReviewAnswer();
+            for(int n=0;n<4;n++)yield return null;
+            var shortScroll=learningPanel.GetComponentInChildren<ScrollRect>();
+            if(shortScroll.verticalScrollbar.gameObject.activeSelf)throw new Exception("Short verse has unnecessary scrollbar");
+            if(learningReviewHeight>=620)throw new Exception("Short verse did not shrink panel");
+            if(!learningPanel.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("Correct \u2014 ")))throw new Exception("Combined heading missing");
+            if(shortScroll.content.GetComponent<TMP_Text>().fontSize<28)throw new Exception("Scripture font too small");
+            yield return "scripture-short-peleg";
+            var savedPosition=layout.positions[PositionIndex(LayoutPart.Result)];
+            layout.positions[PositionIndex(LayoutPart.Result)]=new Vector2(.2f,.65f);
+            PlaceCombatFrame(reviewDock,LayoutPart.Result);
+            if(reviewDock.pivot!=new Vector2(.2f,.65f))throw new Exception("Arrange placement ignored");
+            layout.positions[PositionIndex(LayoutPart.Result)]=savedPosition;
+            PlaceCombatFrame(reviewDock,LayoutPart.Result);
+            reviewDock.gameObject.SetActive(false);
             trivia=null;activeQuestion=null;
             PrepareFormation(2,true);
             var reported=cards.First(q=>q.ScriptureReference=="Psalms 104:5-6");
             CaptureLearning(reported,false);
             reviewing=true;DisplayTactics();
             for(int n=0;n<4;n++)yield return null;
-            if(!control.GetComponentInChildren<ScrollRect>()||!control.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("Who laid the foundations")))
+            if(!control.GetComponentInChildren<ScrollRect>()||!control.GetComponentsInChildren<TMP_Text>().Any(t=>System.Text.RegularExpressions.Regex.Replace(t.text,@"<[^>]+>","").Contains("Who laid the foundations")))
                 throw new Exception("Formation Scripture missing");
             yield return "scripture-formation-incorrect";
-            Debug.Log("PASS Scripture UI: all three formats, correct/wrong/timeout, scroll to final verse, session history and formation review");
+            Debug.Log("PASS Scripture UI: all three formats, correct/wrong/timeout, scroll to final verse, session history, compact short verse, unchanged KJV, Arrange placement and formation review");
         }
     }
 }

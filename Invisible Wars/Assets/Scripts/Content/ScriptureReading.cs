@@ -25,7 +25,7 @@ namespace InvisibleWars
             }
             chapters=loaded;
         }
-        internal static string Passage(string reference)
+        internal static string Passage(string reference,bool includeReferences=true)
         {
             Load();
             var result=new StringBuilder();
@@ -50,7 +50,8 @@ namespace InvisibleWars
                         if(start>stop||stop>verses.Count)throw new FormatException(reference);
                         for(int v=start;v<=stop;v++){
                             if(result.Length>0)result.Append("\n\n");
-                            result.Append(book).Append(' ').Append(c).Append(':').Append(v).Append("  ").Append(verses[v-1]);
+                            if(includeReferences)result.Append(book).Append(' ').Append(c).Append(':').Append(v).Append("  ");
+                            result.Append(verses[v-1]);
                         }
                     }
                 }
@@ -60,11 +61,29 @@ namespace InvisibleWars
         internal static string Answer(BibleQuestion q)=>q.Format==QuestionFormat.CompleteVerse
             ?string.Join("; ",q.WordOrder.Select((id,i)=>(i+1)+". "+q.Choices.First(c=>c.Id==id).Text))
             :q.Choices.First(c=>c.Id==q.CorrectAnswerId).Text;
+        // Highlight exact source substrings only; formatting never rewrites KJV wording.
         internal static string Review(BibleQuestion q)
         {
-            string passage=q.Translation=="Simulation"?"Simulation only; no Scripture question.":Passage(q.ScriptureReference);
-            return q.Prompt+"\n\nCorrect answer: "+Answer(q)+"\n\n"+q.Explanation+
-                "\n\n"+q.ScriptureReference+" ("+q.Translation+")\n\n"+passage;
+            string passage=Passage(q.ScriptureReference,false);
+            var answers=q.Format==QuestionFormat.CompleteVerse
+                ?q.WordOrder.Select(id=>q.Choices.First(c=>c.Id==id).Text)
+                :new[]{Answer(q)};
+            var marks=new bool[passage.Length];
+            foreach(string answer in answers){
+                string phrase=Regex.Replace(answer.Trim(),@"[\u2019']s$","").TrimEnd('.',',',';',':','!','?');
+                if(phrase.Length==0||q.Format==QuestionFormat.TrueFalse)continue;
+                foreach(Match m in Regex.Matches(passage,@"(?<!\w)"+Regex.Escape(phrase)+@"(?!\w)",RegexOptions.IgnoreCase))
+                    for(int i=m.Index;i<m.Index+m.Length;i++)marks[i]=true;
+            }
+            // When the answer paraphrases a fact, the entire cited passage is its evidence.
+            if(!marks.Any(x=>x))Array.Fill(marks,true);
+            var result=new StringBuilder();
+            for(int i=0;i<passage.Length;i++){
+                if(marks[i]&&(i==0||!marks[i-1]))result.Append("<color=#E8C477>");
+                result.Append(passage[i]);
+                if(marks[i]&&(i==passage.Length-1||!marks[i+1]))result.Append("</color>");
+            }
+            return result.ToString();
         }
     }
 }

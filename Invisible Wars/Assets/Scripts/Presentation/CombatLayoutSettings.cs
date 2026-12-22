@@ -52,6 +52,7 @@ namespace InvisibleWars
         private Vector2 lastLayoutSize;
         private float lastCanvasScale;
         private bool readingExpanded;
+        private float learningReviewHeight=300;
         private float previewStarted = -1;
         private RawImage previewHero, previewEnemy;
         private Texture heroIdlePreview, enemyIdlePreview;
@@ -154,7 +155,7 @@ namespace InvisibleWars
             LayoutPart.Inventory => new(1152,594),
             LayoutPart.Commands => new(CommandWidth, CommandPreviewHeight),
             LayoutPart.Question => new(1040,508),
-            LayoutPart.Result => new(layout.size == 2 ? 940 : layout.size == 1 ? 990 : 1040, readingExpanded && !Arranging ? 430 : 145),
+            LayoutPart.Result => new(layout.size == 2 ? 940 : layout.size == 1 ? 990 : 1040, readingExpanded && !Arranging ? learningReviewHeight : 145),
             LayoutPart.Hero => new(360,200),
             _ => new(360,180)
         };

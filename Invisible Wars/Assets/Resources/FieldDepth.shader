@@ -1,6 +1,6 @@
 Shader "InvisibleWars/FieldDepth"
 {
- Properties { [PerRendererData] _MainTex("Environment",2D)="white"{} _Rain("Storm",Float)=0 _Band("Layer",Float)=0 _Night("Night",Float)=0 _Breeze("Time",Float)=0 _Offset("Pan",Float)=0 }
+ Properties { [PerRendererData] _MainTex("Environment",2D)="white"{} _Rain("Storm",Float)=0 _Band("Layer",Float)=0 _Night("Night",Float)=0 _Breeze("Time",Float)=0 _Offset("Pan",Float)=0 _IdolStrength("Idol influence",Float)=0 _IdolDrift("Idol drift",Float)=0 _Moon("Moon mask: centre, radius, aspect",Vector)=(0,0,0,0) }
  SubShader {
  Tags {"Queue"="Transparent" "RenderType"="Transparent"}
  Cull Off ZWrite Off ZTest [unity_GUIZTestMode] Blend SrcAlpha OneMinusSrcAlpha
@@ -10,7 +10,8 @@ Shader "InvisibleWars/FieldDepth"
  #pragma fragment frag
  #include "UnityCG.cginc"
  sampler2D _MainTex;
- float _Rain,_Night,_Band,_Breeze,_Offset;
+ float _Rain,_Night,_Band,_Breeze,_Offset,_IdolStrength,_IdolDrift;
+ float4 _Moon;
  struct v2f {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;};
  v2f vert(appdata_base i){v2f o;o.pos=UnityObjectToClipPos(i.vertex);o.uv=i.texcoord.xy;return o;}
  half4 frag(v2f i):SV_Target {
@@ -38,6 +39,29 @@ Shader "InvisibleWars/FieldDepth"
     }
     c=lerp(c,c*float3(.19,.31,.57)+float3(.012,.023,.068),_Night);
     c=c*(.92-.26*edge-.14*(1-smoothstep(.05,.42,uv.y)))+dust*half3(.71,.57,.24);
+    // The opaque lunar disc covers the painted sun, tracking the same UV pan as the scenery.
+    // Analytic surface detail needs no texture or duplicate nighttime background.
+    if(_Night>.5 && _Moon.z>0) {
+        float2 m=(uv-_Moon.xy)*float2(_Moon.w,1)/_Moon.z;
+        float radius=length(m);
+        float aa=max(fwidth(radius),.008);
+        float disc=1-smoothstep(1-aa,1+aa,radius);
+        float maria=(1-smoothstep(.23,.48,length(m-float2(-.24,.24))))*.20;
+        maria+=(1-smoothstep(.13,.31,length(m-float2(.29,.05))))*.16;
+        maria+=(1-smoothstep(.16,.34,length(m-float2(.06,-.35))))*.14;
+        float grain=sin(m.x*33+sin(m.y*19))*sin(m.y*29+m.x*7)*.018;
+        float limb=sqrt(saturate(1-radius*radius));
+        half3 lunar=half3(.72,.79,.86)*( .80+.20*limb-maria+grain);
+        float halo=exp(-radius*radius*1.8)*.065;
+        c+=half3(.40,.52,.68)*halo;
+        c=lerp(c,lunar,disc);
+    }
+    // Match the board IdolMist palette without tinting characters or the UI.
+    half luma=dot(c,half3(.24,.65,.11));
+    float bank=.5+.5*sin(uv.y*17+1.9*sin(uv.x*8+_IdolDrift)+.7*sin(uv.x*22-_IdolDrift*.5));
+    half3 dusk=lerp(c,luma*half3(.75,.86,1),.69);
+    half3 fog=lerp(dusk,half3(.46,.53,.62),.09+.16*bank*bank);
+    c=lerp(c,fog,_IdolStrength);
     return half4(c,alpha);
  }
  ENDHLSL
