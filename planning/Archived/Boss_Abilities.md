@@ -4,7 +4,7 @@
 
 See the [dice and Fear rules](Dice_and_Fear_Proposals.md) for the shared interrupt floor, cost scaling, and reactive guards.
 
-See the [combat status and Fear visuals plan](../Combat_Status_and_Fear_Visuals.md) for the planned aura colors, mixed-effect orbs, and hero status bar.
+See the [combat status and Fear visuals plan](Combat_Status_and_Fear_Visuals.md) for the planned aura colors, mixed-effect orbs, and hero status bar.
 
 Bosses spend Fear on their own moves in much the same way that heroes spend Faith. Each boss has a short list of offensive and defensive moves with different costs. Keep the current local-Fear-first payment and draw the rest from the shared map pool. Show the cost when a boss readies a move so the player can decide how much risk to take. The current playtest adds 3 percentage points to activation odds per point of shared world Fear.
 

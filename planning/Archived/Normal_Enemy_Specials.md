@@ -6,7 +6,7 @@ This reference describes the Unity playtest. Costs are in Fear, and damage is in
 
 See the [dice and Fear rules](Dice_and_Fear_Proposals.md) for the Shakedown drain and shared counter-tier floor.
 
-See the [combat status and Fear visuals plan](../Combat_Status_and_Fear_Visuals.md) for the planned aura colors, mixed-effect orbs, and hero status bar.
+See the [combat status and Fear visuals plan](Combat_Status_and_Fear_Visuals.md) for the planned aura colors, mixed-effect orbs, and hero status bar.
 
 Each regular enemy gets a primary special and one or more follow-ups from the lists below. A special can ready when the enemy has enough local and shared Fear. The current base chance is **10%, 13%, 16%, or 19%** for enemy levels 1 through 4, before map and Faith modifiers. Every point currently in the shared world Fear pool adds 3 percentage points, up to the overall 85% activation cap. A correct answer at the required tier fully interrupts a telegraphed offensive special without spending Fear. Guards spend only when they block damage from a correct answer. Damaging counters use a separate base roll of 20%, 23%, 26%, or 29% for enemy levels 1 through 4, with the same modifiers and cap. A correct answer at the announced tier or higher cancels the counter, and an easier correct answer reduces the hit by the answered tier. Either correct answer still hits the enemy. Specials that successfully spend are removed from that enemy's list for the rest of the fight.
 

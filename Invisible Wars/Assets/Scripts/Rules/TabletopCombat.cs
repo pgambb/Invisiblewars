@@ -124,6 +124,8 @@ namespace InvisibleWars
             if (TableParry && !dodge && !CounterCommitted)
                 return !correct || Disarming ? IncomingWeapon : Math.Max(Math.Min(1, IncomingWeapon), IncomingWeapon - ParryProtection);
             if (!dodge && Occupation == HeroOccupation.Minister) return IncomingWeapon;
+            if(correct&&IncomingAttackKind==TableAttackKind.Projectile)
+                return RangedLoss(Occupation,EnemyStrike,IncomingWeapon,tier,bearerCommitted||rescueAccepted);
             int damage = DefenseLoss(EnemyStrike, IncomingWeapon, tier + (dodge ? DodgeBonus : BlockBonus), correct, dodge, 0);
             if (dodge || !correct) return damage;
             // A correct basic Block always catches at least one point of a damaging strike.
@@ -375,11 +377,13 @@ namespace InvisibleWars
                 LastAidFaithSpent = order == AdvancedSkill.None ? 1 : 2;
                 LastAidOrder = order;
                 PayFaith(LastAidFaithSpent);
-                LastAllyDamage = Math.Min(EnemyHealth, ThroughRampart(AttackAidDamageFor(order)));
+                CompanionRoll=new AllyRoll(RollDie(4),aidTier,heroLevel,TableGuard,LastEnemyHitDamage>0&&!RangedAttack?1:0);
+                int damage=CompanionRoll.Damage(AllyPower(heroLevel)-1,EnemySoak,order==AdvancedSkill.PressTheAttack?1:0);
+                LastAllyDamage = Math.Min(EnemyHealth, ThroughRampart(SpiritResists?(damage+1)/2:damage));
                 EnemyHealth -= LastAllyDamage;
                 LastEnemyHitDamage += LastAllyDamage;
                 AllyFollowedUp = true;
-                result = $" Call for Aid: {LastAllyDamage} HP; spent {LastAidFaithSpent} Faith." + (order == AdvancedSkill.None ? "" : $" {AdvancedSkills.Name(order)}.");
+                result = $" Call for Aid: {CompanionRoll.Result} · {LastAllyDamage} HP; spent {LastAidFaithSpent} Faith." + (order == AdvancedSkill.None ? "" : $" {AdvancedSkills.Name(order)}.");
             }
             AdvanceTableAction(aidRun);
             aidRun = null;
@@ -485,7 +489,7 @@ namespace InvisibleWars
         internal string ResolveTabletop(bool correct, QuestionDifficulty tier, BoardRun run)
         {
             if (IsFinished) return "Encounter finished.";
-            GuardianEvent=null;GuardianCaught=false;
+            GuardianEvent=null;GuardianCaught=false;CompanionRoll=null;PrayerAttempt=false;PrayerGain=0;aidTier=(int)tier+1;
             bool aided=WrongChoicesToRemove>0||HalvesChoices;
             NormalizeTableReaction();
             ResetParryResult();
@@ -514,6 +518,12 @@ namespace InvisibleWars
                 if (Frogs == null && fearRank.HasValue && !correct && localFear < fearCapacity) localFear++;
                 message = Frogs == null ? ResolveTableImpact(value, correct) : ResolveSwarm(value, correct, run);
             }
+            else if(PrayerReady){
+                PrayerAttempt=true;
+                LastTableAvoided=!correct;
+                TryResolveQuestion(correct,tier,run);
+                message=correct?$"Healing Prayer +{PrayerGain} HP":"Healing Prayer failed";
+            }
             else if(CommittedTechnique==CombatTechnique.WhiteSerpent){
                 LastTableAvoided=!correct;
                 TryResolveQuestion(correct,tier,run);
@@ -524,7 +534,7 @@ namespace InvisibleWars
                 TryResolveQuestion(correct,tier,run);
                 message=correct?$"Call Fire Down · {LastEnemyHitDamage} damage":"Invocation Failed";
             }
-            else if (!correct || !TableHits(value, HitBonus, TableGuard))
+            else if (!correct || !TableHits(value, HitBonus, TableGuard) || ReadiedThrow.HasValue&&ThrowBlocked(value))
             {
                 LastDefended = false;
                 LastEnemyHitDamage = 0;

@@ -123,6 +123,50 @@ def bow_tackle(egypt, sky):
     return draw
 
 
+def aim_warning(scene, egypt, sky, phase):
+    objects=bpy.data.objects
+    near=objects["Weapon arm" if egypt else "Weapon shoulder"]
+    far=objects["Off arm" if egypt else "Guard shoulder"]
+    grip=objects["Bow grip"]
+    camera=scene.camera.matrix_world.to_quaternion()
+    front=camera @ Vector((0,0,1))
+    t=phase/2
+    tilt=Quaternion(front,math.radians((35*(1-t))-(42*t if sky else 0)))
+    left=tilt @ (camera @ Vector((-1,0,0)))
+    up=tilt @ (camera @ Vector((0,1,0)))
+    hand=Vector((.10,-.33,-.35) if egypt else (.065,-.12,-.51))
+    other=Vector((-hand.x,hand.y,hand.z))
+    point_arm(far,other,left + front*.3 + up*.12)
+    point_arm(near,hand,front*.65 + left*(.95-.72*t)+up*.23)
+    bpy.context.view_layer.update()
+    # Plant the grip in the extended hand and draw the string to the near glove.
+    grip.parent=far
+    grip.rotation_mode="QUATERNION"
+    orientation=tilt @ camera @ Quaternion((1,0,0),math.pi*.5)
+    if not egypt: orientation=orientation @ Quaternion((0,0,1),math.pi)
+    grip.rotation_quaternion=far.matrix_world.to_quaternion().inverted() @ orientation
+    grip.location=other if egypt else other-grip.rotation_quaternion @ Vector((.225,-.04,-.06))
+    bpy.context.view_layer.update()
+    nock=near.matrix_world @ hand
+    center=far.matrix_world @ other
+    ends=((-0.05,-.03,-.73),(-.05,-.03,.76)) if egypt else ((-.055,-.04,-.81),(-.055,-.04,.58))
+    for name,end in zip(("Draw cord","Draw cord.001"),ends):
+        art.position_segment(objects[name],grip.matrix_world @ Vector(end),nock)
+    shaft=objects["Arrow on string"]
+    shaft.hide_render=False
+    tip=center+left*.64
+    art.position_segment(shaft,tip,nock)
+    head=objects.get("Bodkin")
+    if not head:
+        bpy.ops.mesh.primitive_cone_add(vertices=5,radius1=.055,radius2=0,depth=.17)
+        head=bpy.context.object
+        head.name="Bodkin"
+        head.data.materials.append(objects["Draw cord"].active_material)
+    head.location=tip
+    head.rotation_euler=Vector((0,0,1)).rotation_difference((tip-nock).normalized()).to_euler()
+    bpy.context.view_layer.update()
+
+
 def render_cast(prefix, rig, kind):
     if rig:
         bpy.ops.wm.open_mainfile(filepath=str(HERE/(rig+".blend")))
@@ -169,6 +213,25 @@ def render_cast(prefix, rig, kind):
                 extent=max(extent,abs(q.x-.5)*2.08,abs(q.y-.5)*2.08)
     scale=scene.camera.data.ortho_scale*extent
     stem=prefix+("Swing" if prefix in ("Angel","Cinder","FalseWitness") else "Attack")
+    if "--warnings" in sys.argv:
+        # Blend the actual joint transforms in local space; never interpolate pixels.
+        # A bow stays nocked throughout the draw. Normal attacks release on frame 2.
+        for index, phase in enumerate((.35, .7, 1., 1.35, 1.7, 2.)):
+            begin=int(phase)
+            set_pose(begin)
+            first={obj:obj.matrix_basis.copy() for obj in saved}
+            set_pose(min(2,begin+1))
+            for obj in saved:
+                obj.matrix_basis=first[obj].lerp(obj.matrix_basis,phase-begin)
+            bpy.context.view_layer.update()
+            if draw_bow:
+                aim_warning(scene,egypt,sky,phase)
+                bpy.context.view_layer.update()
+            scene.camera.data.ortho_scale=scale
+            scene.render.filepath=str(art.UNITY/f"{stem}Ready_{index:02}.png")
+            bpy.ops.render.render(write_still=True)
+        print("WARNING CLIP",stem,flush=True)
+        return
     for i in range(6):
         set_pose(i)
         scene.camera.data.ortho_scale=scale
@@ -196,7 +259,7 @@ selected=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
 target=art.UNITY/"CampaignAttackContacts.json"
 entries={r["clip"]:r for r in json.loads(target.read_text())["attacks"]} if selected and target.exists() else {}
 for prefix,rig,kind in CAST:
-    if not selected or prefix in selected:
+    if not selected or prefix in selected or selected==["--warnings"]:
         record=render_cast(prefix,rig,kind)
-        entries[record["clip"]]=record
-target.write_text(json.dumps({"attacks":list(entries.values())},indent=2)+"\n")
+        if record: entries[record["clip"]]=record
+if "--warnings" not in selected: target.write_text(json.dumps({"attacks":list(entries.values())},indent=2)+"\n")

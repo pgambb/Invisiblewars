@@ -2,7 +2,7 @@
 
 The strongest first change to playtest is **Joseph boss Soak 1 → 0**. Across the same 60 basic-attack trials per version, wins rose from 31 to 42. For Genesis, 16 HP is the better compromise between Easy and Medium players. On the three-fight route, the hybrid Faith reward preserved considerably less class activity than ordinary Tabletop. None of these values has been applied to the campaign.
 
-Baseline: [progression audit](Progression_Audit_8cf15c6.md). The [per-fight observations](Construct_Balance_Trials.tsv) include losses, question counts, and damage split by source. Three matched RNG seeds (34–36) measure sensitivity; their win fractions are not population forecasts.
+Baseline: [progression audit](Progression_Audit_8cf15c6.md). The [per-fight observations](../Construct_Balance_Trials.tsv) include losses, question counts, and damage split by source. Three matched RNG seeds (34–36) measure sensitivity; their win fractions are not population forecasts.
 
 ## Encounter length
 

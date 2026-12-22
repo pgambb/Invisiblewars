@@ -28,7 +28,7 @@ namespace InvisibleWars
         {
             public RawImage Image,Shade,Pit,Ward;
             public TacticalLight Light;
-            public bool Knight,Elior;
+            public bool Knight,Elior,Ethereal;
             public AngelicSpirit Spirit;
             public Color Tint=Color.white;
             public Texture2D Idle;
@@ -39,8 +39,14 @@ namespace InvisibleWars
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
         private void BeginTactics()
         {
-            tactics=new T(occupation,constructLevel,chapter,squad,testTier,testSeed,ruleset,testHealth,testFaith,testWorld,weaponRank,armorRank,(ChestResistance)resistanceIndex,occupation==HeroOccupation.BibleScholar?new EliorState(constructLevel):null)
-                {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill,Ready=readyFixture&&occupation==HeroOccupation.ProdigalSon};
+            T.Escort escort=null;
+            if(occupation==HeroOccupation.ProdigalSon&&!readyFixture&&escortMode!=2){
+                if(escortMode==0||travelingPair==null)travelingPair=new T.Escort();
+                else travelingPair.Travel();
+                escort=travelingPair;
+            }
+            tactics=new T(occupation,constructLevel,chapter,squad,testTier,testSeed,ruleset,testHealth,testFaith,testWorld,weaponRank,armorRank,(ChestResistance)resistanceIndex,occupation==HeroOccupation.BibleScholar?new EliorState(constructLevel):null,escort)
+                {Pack=treasures,Gift=spiritGift,Learned=escort!=null&&firstAdvancedSkill==AdvancedSkill.None?AdvancedSkill.HoldTheLine:firstAdvancedSkill,Ready=readyFixture&&occupation==HeroOccupation.ProdigalSon};
             if(playtestQuestions)tacticalDeck=new QuestionDeck(questions,new System.Random(testSeed),null,
                 (archiveQuestions??Array.Empty<BibleQuestion>()).Where(q=>q.Format==QuestionFormat.MultipleChoice&&q.Review==QuestionReview.Reviewed));
             HideBoardRenderers();boardPanel.SetActive(false);SetBattleStageLayout(true);
@@ -149,7 +155,8 @@ namespace InvisibleWars
                     if(ally)f.Image.uvRect=new Rect(1,0,-1,1);
                 }
                 if(f.Elior||a==t.Sword||a==t.Shield){
-                    bool spirit=!f.Elior||t.Guardian.Ghost;
+                    f.Ethereal=t.Ghost(a);
+                    bool spirit=f.Elior?t.Guardian.Ghost:t.Pair==null||t.Ghost(a);
                     f.Spirit=AngelicSpirit.Set(f.Image,spirit?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human,true);
                     if(!spirit)f.Spirit=null;
                     f.Shade.color=new Color(1,1,1,spirit?.09f:.73f);
@@ -166,7 +173,7 @@ namespace InvisibleWars
                 f.Foot=FormationPoint(a);
                 if(boss)f.Foot.z*=1.19f;
                 var pos=f.Foot;
-                bool show=!f.Pit&&a.Alive&&!(t.Finished&&a!=t.Hero&&ally);
+                bool show=!f.Pit&&(a.Alive||t.Ghost(a))&&!(t.Finished&&a!=t.Hero&&ally);
                 f.Shade.gameObject.SetActive(show);f.Image.gameObject.SetActive(show);
                 Position(f,pos);
             }
@@ -184,7 +191,7 @@ namespace InvisibleWars
             // in every equipment set. Keep their midpoint on the formation anchor.
             float x=foot.x+(f.Knight?.021f*w:0);
             float bottom=foot.y-(f.Knight?.233f*h:.068f*foot.z);
-            if(f.Elior&&f.Spirit)bottom+=h*(.068f+.014f*Mathf.Sin(Time.time*1.8f));
+            if((f.Elior||f.Ethereal)&&f.Spirit)bottom+=h*(.068f+.014f*Mathf.Sin(Time.time*1.8f));
             RpgUi.Place(f.Image.rectTransform,x-w/2,bottom,x+w/2,bottom+h);
             if(f.Ward)
             {

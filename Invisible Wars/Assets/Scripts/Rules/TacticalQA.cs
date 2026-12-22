@@ -10,7 +10,9 @@ namespace InvisibleWars
 {
     public sealed partial class TriviaBattle
     {
-        public static void TacticalQA()
+        public static void TacticalQA()=>RunTactics("TacticalTrials.tsv");
+        public static void CompanionTactics()=>RunTactics("CompanionTactical.tsv");
+        static void RunTactics(string report)
         {
             TabletopCombatQA.Run();
             string root=Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath,"../../planning"));
@@ -72,7 +74,7 @@ namespace InvisibleWars
             }
             var profile=File.ReadLines(Path.Combine(root,"Construct_Answer_Profile.tsv")).Skip(1).Select(s=>s.Split('\t'))
                 .GroupBy(r=>r[0]).ToDictionary(g=>g.Key,g=>g.Select(r=>((int)Enum.Parse<QuestionDifficulty>(r[1])+1,r[2]=="correct")).ToArray());
-            using var log=new StreamWriter(Path.Combine(root,"TacticalTrials.tsv"));
+            using var log=new StreamWriter(Path.Combine(root,report));
             log.WriteLine("hero\tlevel\tencounter\tpolicy\tn\twinPct\tmedianWin\tmedianLoss\tp90\tquestions\tinPerRound\tworst\tspent\trecovered\tactions\tinterrupt\thealed\tprotected\tscorePerFight\tscorePerQuestion\tsilver\tloot\tover40\tstalls\tswordAlive\tshieldAlive\tswordDmg\tbashDmg\tintercept\tcombos\tangelTargets\tsummons\tuses");
             foreach(H h in Enum.GetValues(typeof(H)))
             foreach(int l in new[]{1,3,5,10,15})
@@ -139,7 +141,7 @@ namespace InvisibleWars
                                 if(options.Contains(choice)&&!(choice==S.Cleave&&t.Living.Count()==1)){action=choice;break;}
                         }
                         var (v,ok)=t.NeedQuestion?Reply(t.Defense):(1,true);
-                        Check(t.Pending.Count(a=>a.Direct)<=2&&t.Pending.Sum(a=>a.Damage)<=b.damage[tier],"announced budget");
+                        Check(t.Pending.Count(a=>a.Direct)<=b.attackers[t.Foes.Count-1]&&t.Pending.Sum(a=>a.Damage)<=b.damage[tier],"announced budget");
                         t.Resolve(action,v,ok);
                         Check(t.Faith>=0&&t.Faith<=t.MaxFaith&&t.Foes.All(a=>a.Fear>=0&&a.HP>=0),"resources");
                         t.Next();

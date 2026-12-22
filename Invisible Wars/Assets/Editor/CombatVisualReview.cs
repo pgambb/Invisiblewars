@@ -104,6 +104,8 @@ namespace InvisibleWars.Editor
             Tactical();
         }
         public static void ScholarCampaign(){SessionState.SetBool("IW.ScholarCampaign",true);Ward();}
+        public static void EscortDemo(){SessionState.SetBool("IW.EscortDemo",true);Ward();}
+        public static void CompanionDice(){SessionState.SetBool("IW.RollReview",true);Ward();}
         public static void WhiteSerpent(){SessionState.SetBool("IW.Serpent",true);Ward();}
         public static void FireRain(){SessionState.SetBool("IW.Rain",true);Ward();}
         public static void Elior(){SessionState.SetBool("IW.Elior",true);Ward();}
@@ -314,6 +316,8 @@ namespace InvisibleWars.Editor
                 bool guard=SessionState.GetBool("IW.ScholarBlock",false);
                 SessionState.EraseBool("IW.ScholarBlock");
                 bool scholarCampaign=SessionState.GetBool("IW.ScholarCampaign",false);SessionState.EraseBool("IW.ScholarCampaign");
+                bool escortDemo=SessionState.GetBool("IW.EscortDemo",false);SessionState.EraseBool("IW.EscortDemo");
+                bool rollReview=SessionState.GetBool("IW.RollReview",false);SessionState.EraseBool("IW.RollReview");
                 bool snake=SessionState.GetBool("IW.Serpent",false);SessionState.EraseBool("IW.Serpent");
                 bool rain=SessionState.GetBool("IW.Rain",false);
                 SessionState.EraseBool("IW.Rain");
@@ -325,7 +329,7 @@ namespace InvisibleWars.Editor
                 SessionState.EraseBool("IW.FaultLine");
                 bool decoy=SessionState.GetBool("IW.Decoy",false);
                 SessionState.EraseBool("IW.Decoy");
-                var test=(System.Collections.IEnumerator)Call(c,scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
+                var test=(System.Collections.IEnumerator)Call(c,escortDemo?"EscortCheck":rollReview?"CompanionDieCheck":scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
                 var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(AudioSettings.outputSampleRate),channelCount=2,language="eng"};
                 foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
                     if(source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
@@ -335,7 +339,7 @@ namespace InvisibleWars.Editor
                 using var audition=decoy?new BinaryWriter(File.Create(Path.Combine(Folder,"DecoyMix.pcm"))):null;
                 AudioRenderer.Start();
                 try{
-                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,escortDemo?"EscortDemo.mp4":rollReview?"CompanionDice.mp4":scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
                         new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false},format))
                     while(true){
                         while(last==Time.frameCount)yield return null;

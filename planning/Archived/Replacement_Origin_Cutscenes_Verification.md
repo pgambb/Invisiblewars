@@ -1,6 +1,8 @@
 ﻿# Replacement origin cutscenes - verification
 
-Date: December 18, 2026
+Historical content verification: December 18, 2026
+
+Placement was changed on December 19 at the user's request. All five origins now follow the opening setup and precede the Eden arrival briefing and first Genesis board. The after-Genesis and Noah playback statements below describe the previous release. Current sequence verification is recorded in [Opening character stories](../Opening_Character_Stories.md).
 
 ## Delivered content
 

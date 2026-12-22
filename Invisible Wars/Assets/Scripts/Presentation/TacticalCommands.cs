@@ -106,6 +106,7 @@ namespace InvisibleWars
                     break;
             }
             if(source==tactics.Companion)prototypeAudio.PlayAttack(true,HeroOccupation.BibleScholar,null);
+            else if(source==tactics.Shield)prototypeAudio.PlayDefense(HeroOccupation.ProdigalSon);
             else if(source==tactics.Sword)prototypeAudio.PlayAttack(true,HeroOccupation.FutureWarrior,null);
             else if(source==tactics.Hero)prototypeAudio.PlayAttack(true,occupation,null);
             else if(source.Power==FearSpecial.RainingArrows)prototypeAudio.PlayAttack(false,occupation,BasicEnemy.Bowman);
@@ -176,12 +177,15 @@ namespace InvisibleWars
                     continue;
                 }
                 var actor=cast[e.from];
+                if(!follow&&t.Rolls.TryGetValue(e.from,out var die)&&e.cue is T.Cue.Swing or T.Cue.Attack)
+                    yield return RollCompanionDie(actor.Image,die);
                 bool cover=e.text.StartsWith("Intercept");
                 if(cover)target=cast[t.Protect==1?t.Sword:t.Hero];
                 var start=actor.Foot;
-                bool warding=target.Elior&&e.cue==T.Cue.Block;
+                bool shamar=t.Pair!=null&&e.to==t.Shield&&e.cue==T.Cue.Shield;
+                bool warding=shamar||target.Elior&&e.cue==T.Cue.Block;
                 bool intercept=warding&&e.text.StartsWith("Watchful Guard");
-                var meet=intercept?cast[t.Hero].Foot+new Vector3(.086f,.006f,-.08f):target.Foot;
+                var meet=intercept?cast[shamar?e.from.Target:t.Hero].Foot+new Vector3(.086f,.006f,-.08f):target.Foot;
                 var end=meet;
                 end.x+=e.from.Id<4?-.092f:.092f;
                 if(cover)end.x+=.16f;
@@ -325,7 +329,7 @@ namespace InvisibleWars
                     if(warding){
                         float guard=Mathf.SmoothStep(0,1,Mathf.Min(u/.32f,(1-u)/.34f));
                         Position(target,Vector3.Lerp(target.Foot,meet,guard));
-                        target.Image.texture=EliorClip("Catch",12)[Mathf.Min(11,(int)(u*12))];
+                        target.Image.texture=shamar?target.Attack[Mathf.Min(5,(int)(u*6))]:EliorClip("Catch",12)[Mathf.Min(11,(int)(u*12))];
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }
@@ -355,7 +359,7 @@ namespace InvisibleWars
                     target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);
                 }
             }
-            foreach(var angel in t.Friends.Skip(1).Where(x=>!x.Alive||t.Finished))
+            foreach(var angel in t.Friends.Skip(1).Where(x=>!x.Alive&&!t.Ghost(x)||t.Finished))
             {
                 var f=cast[angel];
                 if(!f.Image.gameObject.activeSelf)continue;

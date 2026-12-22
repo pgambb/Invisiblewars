@@ -1,12 +1,14 @@
 # Hero and enemy growth through level 15
 
-> **Current planning status.** Levels 1-6 are playable. Levels 7-15, their score thresholds, class milestones, enemy budgets and save compatibility are proposals for future implementation. [Outstanding work](README.md)
+> **December 20, 2026.** Campaign score now unlocks all 15 hero levels. [Open the interactive balance report](Combat_Balance.html) for live stats, proposed class skills and enemy specialties. Brace, class-specific Parry and the initiative reward are design proposals. [Minion rules](Minion_Fear_and_Progression.md) supersede the early enemy budget notes below.
 
 For combat balance tests, open **Invisible Wars > The Construct > Play in Editor**. Compare attacks, defenses and Fear at the same hero and enemy levels before testing the affected campaign encounter. Use the campaign to verify board entry, rewards and save progression. Both Windows players build from the same Unity project under **Invisible Wars > Build Windows**.
 
-Keep today's level 1–6 thresholds. A first candidate for the total score needed at levels 7–15 is 75k, 97k, 122k, 150k, 181k, 215k, 252k, 292k and 335k. The playable cap today is 6 at 56k. Count stored campaign score on load. Offer crossed milestone choices once, in order. Verify thresholds against scores from ordinary clears, low-scoring clears and repeat play before adopting them. A hero can cross a score threshold on any board, including Moses.
+Levels 1 through 6 retain their score thresholds. Levels 7 through 15 start at 75,000, 97,000, 122,000, 150,000, 181,000, 215,000, 252,000, 292,000 and 335,000. The existing score determines level on every board and when a checkpoint loads. Loading an older high-score checkpoint preserves stored current HP and Faith while raising the caps. Normal in-game promotion adds the HP increase once. Attack training activates at 9 and 13. Score earnings remain unchanged. The available boards may end before a player reaches 335,000.
 
-| Class | Current level 6 HP / Faith | Projected level 15 HP / Faith | Possible late-game specialty |
+Unity verified all thresholds, all 75 hero and level save combinations, repeated promotions and five older high-score saves using isolated storage. Windows campaign build and test ZIP passed. Human campaign pacing review remains open.
+
+| Class | Current level 6 HP / Faith | Level 15 HP / Faith | Possible late-game specialty |
 | --- | --- | --- | --- |
 | Future Warrior | 32 / 13 | 68 / 22 | Choose whether a successful guard sets up a counter or protects the next turn. |
 | Archaeologist | 27 / 18 | 54 / 36 | Carry an exposed weakness into the next hit, giving another reason to time the skill. |
@@ -16,7 +18,7 @@ Keep today's level 1–6 thresholds. A first candidate for the total score neede
 
 The table extends current per-level gains. The Prodigal Son's three victory milestones bring his Faith caps to 19 and 46. Other blessings and gear are excluded. Equipment ranks come from individual drops. Use the milestone table below for class refinements. Playtest ceilings on automatic dodge, proc and resurrection chances, and on high-Faith equipment triggers, before enabling higher levels. Preserve existing player unlocks.
 
-Current ordinary enemy HP is authored base plus 2 per enemy level above 1. Ordinary local Fear starts at enemy level minus 1. Boss HP is separately authored, and bosses at level 5+ currently start with their level in local Fear. Keep existing boards' authored progression. For new boards, assign enemy levels by chapter and role so an underleveled player can choose a lighter route and an earned level still feels valuable.
+Ordinary minions start with 2 personal Fear. Their capacity and the chance of spending Fear depend on level. See the linked minion rules for chapter ranges, spending and enemy HP exceptions.
 
 ## Encounter pacing and HP budgets
 
@@ -37,7 +39,7 @@ These are **final encounter HP** for upcoming content. Do not add the existing p
 
 All five classes gain +1 attack damage at hero level 9 and +2 total at level 13. Apply training after the attack multiplier and before guard and resistance. Coordinated attacks receive the bonus once. Item-only throws, ongoing damage, defensive questions and board quizzes keep their existing calculations. The attack preview includes training.
 
-Use enemy level to set final ordinary-minion HP ceilings of 22 at levels 9?12 and 28 from level 13. Keep a lower authored HP value when it already fits. The Wilderness Twin Captors have 34 HP through level 9 and 40 HP from level 10. Lieutenants and chapter bosses keep their own HP budgets. These rules run in both Windows players. The Construct can select levels through 15; unlocking the later campaign levels remains a separate milestone.
+Ordinary minion HP is capped at 22 for levels 8 through 12 and 28 from level 13. Guard and soak rise at level 9. Authored lower values remain in place. Lieutenants, sub-bosses and bosses keep their separate HP budgets.
 
 **Verification on the implemented rules.** The Construct checked 28 level/role combinations and 196 attack preview and resolution cases, including both Prodigal team attacks. A separate run played 288 three-fight sequences at levels 10 and 15 (Rope Cutter, Idol Bearer, Cinder Herald) with HP, Faith and World Fear carried forward. All sequences cleared under the simulated 85% accuracy policy. Saving the offensive skill until the boss versus spending whenever affordable produced median boss lengths of 7 versus 7 questions for the Future Warrior, 7 versus 7.5 for the Minister, and 7.5 versus 9 for the Prodigal Son. The Prodigal Son entered the boss with median Faith of 35.5 versus 10. These figures pool both levels and measure this specific three-fight route.
 

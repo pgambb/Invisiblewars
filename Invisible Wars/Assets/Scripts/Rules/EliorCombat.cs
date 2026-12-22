@@ -29,6 +29,8 @@ namespace InvisibleWars
             if(damage>0&&Elior.Guard(value,correct,RollDie(100)-1))
             {
                 GuardianCaught=true;
+                if(correct&&IncomingAttackKind==TableAttackKind.Projectile)
+                    damage=Math.Min(damage,RangedLoss(Occupation,EnemyStrike,IncomingWeapon,value,true));
                 GuardianEvent="Intercede −"+Elior.Hurt(damage);
                 return 0;
             }
@@ -46,9 +48,11 @@ namespace InvisibleWars
             if(g.Active&&!LastTableDefense&&!g.Spent&&EnemyHealth>0)
             {
                 if(g.AutoRestore())GuardianEvent="Heavenly Restoration";
-                else if(correct&&!LastTableAvoided)
+                else if(correct)
                 {
-                    int n=Math.Min(EnemyHealth,ThroughRampart(Math.Max(0,2-EnemySoak)));
+                    bool contact=LastEnemyHitDamage>0&&!FireAttempt&&Serpent==null&&!RangedAttack&&!LastImprovisedItem.HasValue;
+                    CompanionRoll=new AllyRoll(RollDie(4),value,heroLevel,TableGuard,contact?1:0);
+                    int n=Math.Min(EnemyHealth,ThroughRampart(CompanionRoll.Damage(AllyPower(heroLevel),EnemySoak)));
                     EnemyHealth-=n;GuardianEvent="Staff Strike −"+n;
                 }
             }
@@ -96,6 +100,8 @@ namespace InvisibleWars
                 if(g?.Active!=true)return false;
                 bool catchHit=target==Hero&&damage>0&&g.Guard(value,correct,rng.Next(100));
                 if(target!=Companion&&!catchHit)return false;
+                if(catchHit&&correct&&source.Card.IncomingAttackKind==TableAttackKind.Projectile)
+                    damage=Math.Min(damage,RangedLoss(Class,source.Strike,source.Damage,value,true));
                 int n=g.Hurt(damage);
                 SyncGuardian();
                 Log(source,Companion,(catchHit?"Watchful Guard":"Staff Block")+" −"+n+(g.Active?"":" · Fallen"),Cue.Block);
@@ -112,7 +118,7 @@ namespace InvisibleWars
                     else if(correct)
                     {
                         var target=Focus.Alive?Focus:Living.First();
-                        Hit(Companion,target,Damage(target,value+TrainingAt(Level),2),"Staff Strike");
+                        Independent(Companion,target,value,AllyPower(Level),0,"Staff Strike");
                     }
                     else Log(Companion,Focus,"Miss",Cue.Swing);
                 }

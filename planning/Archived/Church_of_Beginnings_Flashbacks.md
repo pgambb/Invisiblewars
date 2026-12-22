@@ -1,6 +1,6 @@
 # Church of Beginnings — class flashbacks
 
-At the end of Genesis, departure from the Future Church recalls how the selected hero first reached the arch. Each recollection ends at the river in the past. When it ends or the player skips it, the campaign continues to Noah. Abel has already died. An adversary has reached Cain and is urging him to turn against Adam and Eve.
+Current placement (December 19, 2026): after the general opening prologue, the selected hero's origin explains how they first reached the arch. The existing Eden arrival briefing follows, then the Genesis board begins. All five heroes use this order. Completing Genesis now travels directly to Noah without replaying the origin. Existing saved games and board restarts bypass the opening sequence.
 
 | Hero | Flashback | What the hero carries to the arch | Music |
 | --- | --- | --- | --- |
@@ -12,10 +12,10 @@ At the end of Genesis, departure from the Future Church recalls how the selected
 
 ## Approved replacement scripts
 
-- [Minister](Minister_When_the_Shepherd_Must_Leave.md)
-- [Prodigal Son](Prodigal_The_One_He_Came_Looking_For.md)
+- [Minister](../Minister_When_the_Shepherd_Must_Leave.md)
+- [Prodigal Son](../Prodigal_The_One_He_Came_Looking_For.md)
 
-These user-authored scripts replace The Answering Bell and The Borrowed Key. Preserve spoken prose verbatim. Stage directions are production instructions, not narration. Both remain after-Genesis flashbacks and continue to Noah rather than restarting Genesis.
+These user-authored scripts replace The Answering Bell and The Borrowed Key. Preserve spoken prose verbatim. Stage directions are production instructions, not narration. Both now play before the first Genesis board, alongside the other three origins. Their approved prose, five stills, narration and hymns remain unchanged.
 
 Jonah is 52, an Appalachian minister and former railway signalman: broad shoulders, weathered face, short brown hair graying at temples, trimmed gray beard, hazel eyes, cream armor, gold stole, navy underlayers, green Bible. His five stills depict the secret railway congregation, flood and telephone, rescued congregation in the Church of Beginnings, ancient valley vision, and departure through Michael's arch.
 

@@ -157,7 +157,12 @@ namespace InvisibleWars
             _ => CombatTechnique.None
         };
 
-        public static int HealingPrayerRecovery(int level) => level >= 3 ? 2 : 1;
+        public static int HealingPrayerRecovery(int level,int maxHP,int tier)
+        {
+            // Retain the fractional level scaling until rounding the final HP.
+            int rate=14*(10+10*tier)+40*(System.Math.Clamp(level,1,15)-1);
+            return (maxHP*rate+700)/1400;
+        }
 
         public static HeroAbility Action(HeroOccupation hero, int slot, int level = 1) => (hero, slot) switch
         {
@@ -171,8 +176,8 @@ namespace InvisibleWars
             (HeroOccupation.BibleScholar, 3) when level >= 4 => new HeroAbility("Call Fire Down", Brimstone.Rules.faith, Brimstone.Rules.Description),
             (HeroOccupation.Archaeologist, 1) => new HeroAbility("Guided Survey", 2, "Offer a question one tier easier when available"),
             (HeroOccupation.Archaeologist, 2) => new HeroAbility("Expose Weakness", 3, "+2 damage on a hit. Ignores enemy guard. Earth Rampart absorbs damage first."),
-            (HeroOccupation.Minister, 1) => new HeroAbility("Healing Prayer", level >= 3 ? 6 : 4,
-                $"Recover {HealingPrayerRecovery(level)} HP on a correct answer"),
+            (HeroOccupation.Minister, 1) => new HeroAbility("Healing Prayer", 5+3*((level-1)/3),
+                $"Spend your attack to heal {10+40*(level-1)/14.0:0.#}% of max HP plus 10% per difficulty tier on a correct answer. A miss spends Faith."),
             (HeroOccupation.Minister, 2) => new HeroAbility("Rebuke Darkness", 3, "+2 damage on a hit"),
             (HeroOccupation.FutureWarrior, 1) => new HeroAbility("Sword of Truth", 3, $"+{ActionDamageBonus(hero, slot, level)} damage on a hit"),
             _ => throw new System.ArgumentOutOfRangeException(nameof(slot))

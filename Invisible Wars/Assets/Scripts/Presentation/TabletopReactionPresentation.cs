@@ -37,7 +37,7 @@ namespace InvisibleWars
                 if (encounter.AttackAidPending) { OpenAttackAidOffer(finish); return; }
                 finish(result);
             }
-            OpenBoardConfirmation($"Call for Aid is ready. Spend 1 Faith for an ally strike (up to {encounter.AttackAidDamage} HP)?",
+            OpenBoardConfirmation($"Call for Aid is ready. Spend 1 Faith for an independent ally d4 strike? A natural 1 misses.",
                 () => Accept(AdvancedSkill.None), () => {
                     if (battle != encounter) return;
                     encounter.ResolveAttackAid(false); finish("");
@@ -68,7 +68,7 @@ namespace InvisibleWars
             if (!battle.CanAddAidOrder(order, attack)) return;
             effectOrder.gameObject.SetActive(true);
             effectOrder.GetComponentInChildren<TMP_Text>(true).text = AdvancedSkills.Name(order) + "\n2 Faith total";
-            effectText.text += attack ? $"\nPress the Attack adds 1 ally damage (up to {battle.AttackAidDamageFor(order)} HP)."
+            effectText.text += attack ? "\nPress the Attack adds 1 damage if the ally hits. A natural 1 misses."
                 : $"\nHold the Line adds 1 shield (up to {battle.AllyShield + 1} total).";
             alternateBoardEffect = accept;
         }

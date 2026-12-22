@@ -67,4 +67,4 @@ From the workspace, run the locally built Construct with the two paths below. Th
 & "Invisible Wars/Builds/The Construct/The Construct.exe" -batchmode -nographics -procReplay "E:/InvisibleWars/planning/Construct_Answer_Profile.tsv" "E:/InvisibleWars/work/proc-replay-results.tsv" -logFile "E:/InvisibleWars/work/proc-replay-player.log"
 ~~~
 
-[Anonymous replay profile](Construct_Answer_Profile.tsv) / [Per-fight results](Construct_Proc_Replay_Results.tsv)
+[Anonymous replay profile](../Construct_Answer_Profile.tsv) / [Per-fight results](../Construct_Proc_Replay_Results.tsv)

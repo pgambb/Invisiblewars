@@ -101,3 +101,7 @@ The playback command exits itself; do not add `-quit`. Both test harnesses use i
 Keep repeat-group `identity` values stable after release. When authoring a genuinely new paraphrase of an existing question, add its ID to the existing group rather than assigning a new identity. The full question inventory JSON is generated, so edits belong in the Unity assets and the reviewed repeat-group catalog.
 
 Release packaging: `tools/package_campaign.py` verified all 203 ZIP entries. The packaged runtime assembly contains the new tracker, and `Invisible Wars.zip` exactly matches the versioned ZIP. The unchanged version reflects uncommitted work.
+
+## December 19 combat reserve
+
+After a Minister exhausted Genesis Hard and Very Hard, the player approved a same-tier Bible-wide fallback following unseen current and prior chapter questions. This supersedes the earlier behavior of disabling the tier immediately after prior chapters run out. All three sources share one save history. See the [sanctuary checklist and coverage results](../Sanctuary_Items_Implementation.md#minister-question-shortage).

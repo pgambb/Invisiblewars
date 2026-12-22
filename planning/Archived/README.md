@@ -1,6 +1,6 @@
 ﻿# Archived planning references
 
-These sixteen documents cover implemented features or earlier designs now tracked in an active plan. Authored story text, detailed rules and historical test instructions remain available here. See the [active queue](../README.md) for remaining work.
+The original documents below cover implemented features or earlier designs now tracked in an active plan. Authored story text, detailed rules and historical test instructions remain available here. See the [active queue](../README.md) for remaining work.
 
 | Reference | What it covers |
 |---|---|
@@ -20,3 +20,40 @@ These sixteen documents cover implemented features or earlier designs now tracke
 | [Character window](Character_Window.md) | Character inspection, tabs and menu navigation. |
 | [Combat action bar](Combat_Action_Bar.md) | Ability controls, gifts and floating damage. |
 | [Arcade attack timing](Arcade_Attack_Timing.md) | Frame timings, impact holds and Animator integration reference. |
+
+
+## Archived on 21 December 2026
+
+These records retain their original checklists. Consult the [current queue](../README.md) for decisions and unfinished tests.
+
+### Earlier planning index
+
+- [Previous planning index](Planning_Index_Pre_v60.md)
+
+### Story playback and casting
+
+- [Character Selection Bios](Character_Selection_Bios.md)
+- [Church of Beginnings Flashbacks](Church_of_Beginnings_Flashbacks.md)
+- [ElevenLabs Audition Review](ElevenLabs_Audition_Review.md)
+- [Tabletop Combat Prototype](Tabletop_Combat_Prototype.md)
+
+### Combat design and interface
+
+- [Enemy Fear Skills Implementation](Enemy_Fear_Skills_Implementation.md)
+- [Parry Threat And Player Baseline](Parry_Threat_And_Player_Baseline.md)
+- [Prodigal Son Aid Rework](Prodigal_Son_Aid_Rework.md)
+- [Tabletop Playtest Checklist](Tabletop_Playtest_Checklist.md)
+- [World Fear and Gather Dread](World_Fear_and_Gather_Dread.md)
+- [Battle UI And Asset Improvements](Battle_UI_And_Asset_Improvements.md)
+- [Combat Balance Review](Combat_Balance_Review.md)
+- [Combat Status and Fear Visuals](Combat_Status_and_Fear_Visuals.md)
+- [Trivia History And Scoring Review](Trivia_History_And_Scoring_Review.md)
+
+### Balance, progression and verification
+
+- [Combat Balance Trials](Combat_Balance_Trials.md)
+- [Construct Balance Trials](Construct_Balance_Trials.md)
+- [Construct Proc Replay Test Plan](Construct_Proc_Replay_Test_Plan.md)
+- [Prodigal Archer Trials](Prodigal_Archer_Trials.md)
+- [Progression Audit 8cf15c6](Progression_Audit_8cf15c6.md)
+- [Replacement Origin Cutscenes Verification](Replacement_Origin_Cutscenes_Verification.md)

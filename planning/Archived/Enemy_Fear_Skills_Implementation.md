@@ -1,8 +1,12 @@
 # Enemy Fear skills - implementation checklist
 
-Source: [Enemy_Fear_Skills.md](Enemy_Fear_Skills.md). Inspected December 19, 2026 on `feature/tabletop-strike-parry-dodge`, HEAD `da4dc15`, with existing uncommitted changes preserved.
+Source: [Enemy_Fear_Skills.md](../Enemy_Fear_Skills.md). Inspected December 19, 2026 on `feature/tabletop-strike-parry-dodge`, HEAD `da4dc15`, with existing uncommitted changes preserved.
 
 This is a source-code review and change checklist, not a completed gameplay/visual playtest. The annotated source remains unchanged. Check an implementation item only after its behavior and presentation work in the shipped campaign, not merely in a legacy Construct mode.
+
+## Ordinary tabletop minions, December 19
+
+The [minion progression and Fear replay](../Minion_Fear_and_Progression.md) supersedes the earlier ordinary enemy level and direct World Fear spending notes for tabletop combat.
 
 ## Review completed
 
@@ -83,15 +87,37 @@ All paths above are relative to the `Invisible Wars` Unity project.
 
 See [Parry, threat cues and Peter baseline](Parry_Threat_And_Player_Baseline.md) for current damage rules, the proposed parry equation and exact d4 enumeration, telemetry provenance, remaining questions, and the Construct comparison plan.
 
-- [ ] F13: Remove automatic enemy-level Fear price surcharges; preserve authored prices and separately specified ability interactions.
+- [x] F13: Remove automatic enemy-level Fear price surcharges; preserve authored prices and separately specified ability interactions. Implemented in `GiftFearCost`; Unity QA enumerates every Fear move, ordinary/boss cases and levels 1/5/6/10/11/15. Rank and interruption progression remain unchanged; explicit Twisted Words and boss Faith-gift interactions remain.
 - [ ] F14: Separate Block from melee Parry in presentation/rules. Disable projectile Dodge and projectile Parry. Ensure every class retains a usable legal defensive response before enabling that restriction.
+- [x] F14 implementation: distinct melee Parry and enforced projectile reaction restrictions now have deterministic rules and native-menu coverage. Release/visual acceptance remains open; see the [current parry implementation](Parry_Threat_And_Player_Baseline.md).
 - [ ] F15: Prototype the agreed parry-riposte algorithm in the Construct first; no recursive ripostes. Do not replace the existing voluntary take-the-hit Counterattack silently.
 - [ ] V09: Replace safe-tier guidance with consistent enemy stance, attack-path and intensity cues plus readable post-resolution explanation. Use shape/motion/sound together, not color alone.
 - [ ] B01: Use all confirmed main-campaign sessions; derive tier/format answer ratios and capture missing action policies without mixing automated tests into the human baseline.
 - [ ] B02: Compare current damage, authored-total Fear strikes and controlled additive strikes on paired Construct seeds; test soak changes only after measuring the need. No guessed 85% generic policy may be labeled Peter's baseline.
 
-This follow-up updates planning only. No combat code or release package was changed.
+The original review was planning-only. Implementation has now begun after the pushed `34b076b` checkpoint: F13 is implemented and the first native battle-layout increment is validated. See [Battle UI improvements](Battle_UI_And_Asset_Improvements.md). No release package has been changed yet. The remaining rule, animation, sound and balance items are still open; removing the cost surcharge alone does not activate legacy Fear effects in tabletop combat.
 
 - [x] B03: User confirmed roll-margin interpretation and all main-campaign sessions as answer baseline; 180/183 correct. Keep per-tier/format detail, not a universal 98.4% chance.
 - [ ] F16: Prototype class-specific Block capacity and supplemental skill candidates from the companion brief. Guarantee a legal zero-Faith baseline Block, including Prodigal Son, before disabling projectile Dodge.
 - [ ] V10: Audit and complete all shield-block sound cues, preserving the preferred Knight sound. Differentiate staff/cover/ward/guardian contacts, add a real staff-block cue instead of ScholarEvade, and test full/partial/volley blocks without duplicated or misleading impacts.
+
+## Class Block foundation — December 19 implementation increment
+
+- [x] Add a free basic Block to all five classes, including at zero Faith and against overhead attacks. A wrong/expired answer provides no basic Block protection. A correct answer catches at least one point of a damaging strike, up to the equipment capacity and the existing tier/Strike comparison. Armor and temporary HP apply afterward.
+- [x] Prototype capacities: Knight **4**, Archaeologist cover **2**, Minister ward **2**, Scholar staff **1**, Prodigal braced guard **1**. These values are provisional, not a completed balance recommendation or a simulation against Peter's profile.
+- [x] Separate Prodigal's **Braced Block / 0 Faith** from **Shield Bearer / 1 Faith**. The guardian is an explicit class reaction, charges once on selection, and adds its protection only on a correct answer. A failed answer retains the paid cost and reports it accurately. Existing optional failed-Dodge rescue remains separate.
+- [x] Rename the current combined Block/Parry action to the appropriate class Block name; distinguish its rules from the future opposed-roll Parry. No new Parry/riposte action or ranged-Dodge restriction is enabled in this increment. F14/F15 remain open.
+- [x] Track actual Block absorption for contact feedback, including partial protection. Basic Scholar/Prodigal guards reuse stationary guard art without dodge travel or an unpaid guardian. Actual guardian protection keeps its existing art and sound. Corrected basic Prodigal strike targeting so attacks do not aim at an absent ally.
+- [x] Preserve the Knight clip and ward/cover/guardian cues. Add deterministic `StaffBlock.wav` and `BracedGuard.wav`, generated by `tools/generate_basic_block_cues.py`, and route basic contact to them. The staff no longer uses ScholarEvade for this Block path. Wrong answers and clean Dodges do not produce basic-Block contact cues. **Listening review and the full volley/contact audit remain open under V10.**
+- [x] Unity 6000.3.30f1 validation: `BasicBlockQA` exercises 160 class/correctness/tier/armor/temporary-HP combinations plus paid guardian, miss/payment reporting, counter/Dodge isolation, shield-vs-staff capacity, and audio-resource loading. Existing tabletop combat and native UI/editor Undo suites passed in the same run. Log: `work/basic-block-foundation-qa.log`; entry point: `InvisibleWars.Editor.BattleUILayoutFixerQA.Run`.
+- [ ] Run rendered campaign/Construct review and measured balance comparisons before finalizing capacities. Supplemental skills remain proposals in the companion brief. F16 stays open for this acceptance work.
+
+These changes are in the working tree alongside the preceding native-layout work. No player saves were accessed by these fixtures; no save schema was changed. No new release build/ZIP was produced in this increment.
+
+## Parry and passive Aid follow-up
+
+The next increment implements the player parry-counter formula, zero partial mitigation for an unsuccessful Parry, shared melee/projectile classification, explicit disabled-action reasons, enforcement at resolution, and a separate counter playback. It retains voluntary Counterattack and all free class Blocks. Enemy parry stances and balance simulations remain open. See [parry implementation](Parry_Threat_And_Player_Baseline.md).
+
+Call for Aid was already passive in tabletop rules but still had an unusable skill button. Its two orders still depended on the legacy manual call. The tabletop button is removed and learned/affordable Press the Attack or Hold the Line now appears in the appropriate passive prompt, preserving the additional 1-Faith cost (2 total). Base aid and declining remain available. See [Prodigal Aid rework](Prodigal_Son_Aid_Rework.md).
+
+Combined Unity validation is recorded in `work/parry-aid-qa.log`: editor dry-run/Undo, class Blocks, tabletop regressions, parry/aid edge cases, eight-command native layout, and actual aid-prompt button behavior. No campaign saves were loaded or modified by the preview fixtures. Source changes are not a new Windows release package.

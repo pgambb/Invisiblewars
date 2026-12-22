@@ -21,7 +21,7 @@ namespace InvisibleWars
         {
             if(a==null)return "—";
             if(a==tactics.Hero)return HeroOccupations.Name(occupation);
-            if(a.Id<4)return a.Name;
+            if(a.Id<4)return tactics.Ghost(a)?a.Name+" · Spirit":a.Name;
             string root=Clean(a.Name.Substring(a.Name.IndexOf(' ')+1));
             var like=tactics.Foes.Where(x=>x.Name.EndsWith(" "+a.Name.Split(' ')[1])).ToList();
             return like.Count<2?root:root+" "+(like.IndexOf(a)+1);
@@ -105,7 +105,7 @@ namespace InvisibleWars
             }
             categories.Clear();
             var names=new List<string>{t.Label(Basic),t.Defense?"Reactions":"Skills","Gifts","Items"};
-            if(t.Guardian!=null||t.Sword?.Alive==true||t.Shield?.Alive==true)names.Add("Orders");
+            if(t.Pair!=null||t.Guardian!=null||t.Sword?.Alive==true||t.Shield?.Alive==true)names.Add("Orders");
             float dx=.526f/names.Count;
             for(int i=0;i<names.Count;i++)
             {

@@ -1,17 +1,20 @@
 # Release versioning
 
-The first numbered release is **v0001** (December 18, 2026).
+Use the Git-derived version for Windows releases. Keep the executable, release.txt and versioned ZIP together. Preserve Unity company and product identity for save compatibility. Refresh the portable Invisible Wars.zip alias after verification.
 
-- Unity PlayerSettings.bundleVersion is the single source: `0001`.
-- The title screen shows `v0001` at bottom right; no "Game Version" prefix.
-- Copyright at bottom left and at the end of credits reads Copyright ? 2026 Tinmandesign.
-- Preserve Unity company/product identity so existing saves remain accessible. Authorship credits are separate from copyright ownership.
-- Increment bundleVersion for each newly delivered release (0002, 0003, etc.), then rebuild and package with `python tools/package_campaign.py`.
-- The ZIP filename and included release.txt use the same version as the build. Do not rename an older binary as a new release.
+## Proposed Windows installer
 
-## Implemented: automated Git-derived versioning
+Plan for external playtesting. The campaign ZIP remains available for portable testing. The Construct stays internal.
 
-Authorized and implemented December 18, 2026. This replaces the manual v0001 numbering when implemented. Keep Tinmandesign copyright and the lower-right title placement.
+- Evaluate Inno Setup for a branded installer with a selectable installation folder, Start Menu entry, optional desktop shortcut and optional launch on completion.
+- Package the verified campaign payload alongside the ZIP using the same Git-derived version. Use a stable application identifier, detect upgrades and reuse the existing install folder. Keep the Unity company and product identity unchanged.
+- Preserve saves and preferences on upgrades and normal uninstall. Any future save removal option must be unchecked by default and require explicit confirmation.
+- Verify a clean install, a custom path containing spaces, upgrade with existing saves, shortcut behavior, uninstall and reinstall. Compare the installed version with release.txt and confirm that saves still load.
+- Consider signing and opt-in automatic updates separately before public distribution. No installer has been implemented yet.
+
+## Automated Git-derived versioning
+
+Authorized and implemented December 18, 2026. This replaced the manual v0001 numbering. Keep Tinmandesign copyright and the lower-right title placement.
 
 ### Requested components
 

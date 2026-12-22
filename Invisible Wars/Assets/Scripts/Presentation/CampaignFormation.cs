@@ -81,6 +81,7 @@ namespace InvisibleWars
             tactics.Hero.HP=battle.WarriorHealth;
             tactics.Hero.Max=battle.HeroMaxHealth;
             tactics.MaxFaith=battle.MaxFaith;
+            tactics.Faith=battle.Faith;
             tactics.Level=tactics.Hero.Level=run.HeroLevel;
             ResolveFormation(true,attempt.IsCorrect);
             LogGenesis("answer",$"{tactics.Round} | {tactic} | {activeQuestion.Difficulty} | {activeQuestion.Id} | {result} | {tactics.Report}");

@@ -1524,7 +1524,7 @@ namespace InvisibleWars
                 return;
             }
 
-            if (onBattleStage && attempt.IsCorrect && !followUp.HasValue && battle.ReadiedThrow is Treasure item && battle.EnemyHealth > Mathf.Max(0, 3 - battle.RampartHealth))
+            if (onBattleStage && attempt.IsCorrect && !followUp.HasValue && battle.ReadiedThrow is Treasure item && !battle.ThrowBlocked((int)(wisdomOriginalTier??activeQuestion.Difficulty)+1) && battle.EnemyHealth > Mathf.Max(0, 3 - battle.RampartHealth))
             {
                 StartCoroutine(OfferWhipFollowUp(attempt, item));
                 return;
@@ -1583,7 +1583,7 @@ namespace InvisibleWars
             if (onBattleStage)
             {
                 // Invocation playback owns the staff and opponent for the entire cast.
-                var action = battle.Tabletop && (battle.Serpent!=null||battle.FireAttempt)
+                var action = battle.Tabletop && (battle.Serpent!=null||battle.FireAttempt||battle.PrayerAttempt)
                     ? PresentCombatResult(attempt,followUp)
                     : battle.Tabletop ? battleStage.Strike(!battle.LastTableDefense, battle.LastTableAvoided, battle.LastTableDefense ? battle.WarriorHealth == 0 : battle.EnemyHealth == 0, () =>
                     {
@@ -1649,6 +1649,16 @@ namespace InvisibleWars
 
         private IEnumerator PresentCombatResult(TriviaAttempt attempt, bool? followUp)
         {
+            if(battle.PrayerAttempt){
+                questionPanel.SetActive(false);
+                if(attempt.IsCorrect){
+                    prototypeAudio.PlayTechnique(CombatTechnique.DivineIntervention);
+                    FloatCombatText("+"+battle.PrayerGain+" HP",1,RpgUi.Faith);
+                    yield return new WaitForSecondsRealtime(.5f);
+                }
+                UpdateBattleVitals();
+                yield break;
+            }
             if(battle.Serpent!=null){
                 questionPanel.SetActive(false);
                 yield return SerpentCast(false);
@@ -2713,11 +2723,13 @@ namespace InvisibleWars
                 }
                 bool fire=!reaction&&battle.CommittedTechnique==CombatTechnique.CallFireDown;
                 bool snake=!reaction&&battle.CommittedTechnique==CombatTechnique.WhiteSerpent;
+                if(!reaction&&battle.PrayerReady)preview="Heal "+battle.PrayerPreview(i+1)+" HP";
                 if(snake)preview=battle.SnakePreview(i+1).Forecast;
                 if(fire)preview=battle.FireForecast(i+1);
                 if(UsesChapterDock)
                 {
-                    if(!snake&&!fire&&!reaction)preview=(canHit?(crit?"Crit":"Hit"):"Miss")+" · Strike "+(i+1+battle.HitBonus);
+                    if(!reaction&&battle.ReadiedThrow.HasValue)preview=battle.ThrowBlocked(i+1)||!canHit?"Guarded":"Throw · 3 damage";
+                    else if(!snake&&!fire&&!reaction&&!battle.PrayerReady)preview=(canHit?(crit?"Crit":"Hit"):"Miss")+" · Strike "+(i+1+battle.HitBonus);
                     button.image.color=RpgUi.Deep;
                 }
                 else button.image.color = reaction ? new Color32(65,51,40,255) : !canHit ? RpgUi.Deep :
@@ -2823,7 +2835,7 @@ namespace InvisibleWars
                 int hpBefore = battle.WarriorHealth;
                 HoldSiegeVisuals();
                 string result = battle.ResolveTabletop(correct, tier, run);
-                if(battle.Elior!=null&&soloElior&&battle.GuardianEvent!=null)
+                if(battle.Elior!=null&&soloElior&&battle.GuardianEvent!=null&&battle.CompanionRoll==null)
                     StartCoroutine(EliorMove(soloElior,battle.GuardianCaught?"Catch":battle.GuardianEvent.StartsWith("Staff")?"Strike":"Pray"));
                 if (!constructFighting) run.RecordWarriorDamage(hpBefore - battle.WarriorHealth);
                 LogGenesis("answer", $"{round} | {action} | {tier} | {activeQuestion.Id} | {(trivia.HasTimedOut ? "timeout" : correct ? "correct" : "wrong")} | {result} | {battle.Turn} | HP lost {hpBefore-battle.WarriorHealth} | bearer {battle.LastTableBearer}");

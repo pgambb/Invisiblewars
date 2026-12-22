@@ -73,7 +73,7 @@ namespace InvisibleWars
         {
             bool hero=player || unit!=null && unit==tactics.Hero;
             bool fear=unit==null || unit.Id>=4 && unit.Cap>0;
-            bool guardian=unit!=null&&unit==tactics?.Companion;
+            bool guardian=unit!=null&&(unit==tactics?.Companion||unit.Id is 1 or 2&&unit.Cap>0);
             bool secondary=hero||fear||guardian;
             var bars=chapter??new PlateMeters();
             bars.Health=Meter(root,"Health",secondary?9.8f:0,13,
@@ -134,7 +134,7 @@ namespace InvisibleWars
             var m=meters[a];
             string hp=$"{m.Hp}/{a.Max} HP";
             if(!m.Resource)return hp;
-            if(a==tactics.Companion)return hp+$" · Faith {m.Value}/{m.Max}";
+            if(a.Id<4&&a!=tactics.Hero)return hp+$" · Faith {m.Value}/{m.Max}";
             if(!m.Lock)return hp+$"   ·   Fear {m.Value}/{m.Max}";
             return hp+$"   ·   Faith {m.Value}/{m.Max}"+
                 (m.Reserved>0?$"   ·   {m.Reserved} reserved":"")+
@@ -200,7 +200,7 @@ namespace InvisibleWars
                 else if(t.Pin!=null){t.Hold=true;t.Pin=null;}
                 else t.Pin=t.Focus;
             }
-            else if(a==t.Shield)t.Protect=t.Protect==0&&t.Sword?.Alive!=true?2:(t.Protect+1)%3;
+            else if(a==t.Shield&&t.Watch!=T.Command.Line)t.Protect=t.Protect==0&&t.Sword?.Alive!=true?2:(t.Protect+1)%3;
             else return;
             DisplayTactics();
         }
@@ -254,6 +254,11 @@ namespace InvisibleWars
                 T.Move.Prepare=>"Charge an interruptible attack",T.Move.Gather=>"Draw from World Fear",
                 T.Move.Reinforce=>"Call one reinforcement",T.Move.Hold=>"No attack this phase",
                 _=>a.Card.IncomingAttackKind+"   ·   "+a.Damage+" incoming damage"};
+            if(t.Pair!=null&&a==t.Shield&&a.Alive){
+                stat=$"Guard {a.Guard}    Armor {(t.Level>=10?2:1)}";
+                explanation=t.Protect==a.Id?"Guarding self":$"Intercept vs {Title(t.Focus)}: {t.CoverChance(t.Focus,t.Watch==T.Command.Line)}%";
+            }
+            if(t.Ghost(a)){plan="Recovering until full HP";target=null;}
             string known=a.Card?.ScanActive==true?(a.Data.Type is BasicEnemy.Firebrand or BasicEnemy.PitchBearer?"   ·   Fire resistant":a.Dark?"   ·   Weak to fire":""):"";
             ShopText(box,$"{Title(a)}   ·   Lv {a.Level}    {MeterText(a)}",.04f,.689f,.96f,.97f,23,Parchment,TextAlignmentOptions.Left);
             ShopText(box,role+"\n"+stat+"\n"+plan+(target==null||target==a||a.Done?"":"   ›   "+Title(target))+a.State+known+(a.Done||explanation==""?"":"\n"+explanation),.04f,.036f,.96f,.709f,21,RpgUi.Ivory,TextAlignmentOptions.Left);
@@ -263,7 +268,7 @@ namespace InvisibleWars
         {
             var t=tactics;
             plates.Clear();meters.Clear();rings.Clear();hovered=null;
-            foreach(var a in t.Foes.Concat(t.Friends).Where(a=>a.Alive))
+            foreach(var a in t.Foes.Concat(t.Friends).Where(a=>a.Alive||t.Ghost(a)))
             {
                 if(t.Finished&&a.Id is 1 or 2)continue;
                 var f=cast[a].Foot;

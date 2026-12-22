@@ -46,6 +46,29 @@ namespace InvisibleWars
             if(key=="Orders"&&t.Guardian!=null)return GuardianChoices(t,t.Book);
             if(key=="Orders")
             {
+                if(t.Pair!=null){
+                    void Order(T.Unit unit,T.Command command,string label,string hint){
+                        if(!t.HasOrder(command))return;
+                        int price=T.OrderCost(command);
+                        bool boost=command==T.Command.Line;
+                        int available=boost?t.Faith:unit.Fear;
+                        var pending=unit==t.Sword?t.Blade:t.Watch;
+                        string why=!unit.Alive?"Recovering in spirit form.":pending!=T.Command.None?"Order queued: "+pending:
+                            unit==t.Sword&&t.Hold?"Resume attacking first.":unit==t.Shield&&t.LostCover?"Committed to bash.":
+                            boost&&(t.Protect==unit.Id||!t.Defense||!t.Pending.Any(x=>x.Direct&&x.Target.Id==t.Protect))?"Requires an incoming strike against the protected ally.":
+                            command==T.Command.Bulwark&&t.BulwarkSpent?"Already used this encounter.":
+                            available<price?"Insufficient Faith.":null;
+                        entries.Add(new Choice{Name=label,Cost=price,Icon=unit==t.Sword?28:9,
+                            Hint=$"{(boost?"Daniel":unit.Name)} · {available}/{(boost?t.MaxFaith:unit.Cap)} Faith. "+hint,Reason=why,
+                            Run=()=>{if(t.Order(command)){if(command==T.Command.Line&&tactic==S.Counter)tactic=S.Block;InstantCue(unit,label,unit==t.Sword?CombatTechnique.SwordOfTruth:CombatTechnique.ShieldOfFaith);DisplayTactics();}}});
+                    }
+                    Order(t.Shield,T.Command.Line,"Hold the Line","Spend Daniel's Faith now. +15 points on Shamar's interception roll this volley, one catch maximum. "+
+                            string.Join(", ",t.Living.Select(x=>$"{Title(x)} {t.CoverChance(x,false)}% to {t.CoverChance(x,true)}%")));
+                    Order(t.Shield,T.Command.Bulwark,"Heavenly Bulwark","Once per encounter. Reduce incoming damage by 2 per hit for the party on the next volley.");
+                    Order(t.Sword,T.Command.Press,"Press the Attack","+1 accuracy and damage on the next independent strike.");
+                    Order(t.Sword,T.Command.Disrupt,"Disrupting Strike","Drain 2 Fear on a damaging hit.");
+                    Order(t.Sword,T.Command.Judgment,"Heavenly Judgment","+3 damage and bypass soak on the next strike.");
+                }
                 void Sword(string name,T.Unit pin,bool hold=false)=>Add(name,0,"Set Sword's attack assignment.",28,()=>{
                     t.Hold=hold;t.Pin=pin;DisplayTactics();});
                 if(t.Sword?.Alive==true){
@@ -54,7 +77,7 @@ namespace InvisibleWars
                 }
                 if(t.Shield?.Alive==true)
                 foreach(var a in new[]{t.Hero,t.Sword,t.Shield}.Where(x=>x?.Alive==true))
-                    Add("Protect "+Title(a),0,"Assign Shield to this ally.",9,()=>{t.Protect=a.Id;DisplayTactics();},t.LostCover?"Shield committed to bash.":null);
+                    Add("Protect "+Title(a),0,t.Pair==null?"Assign Shield to this ally.":"Shamar can catch one strike per volley. "+string.Join(", ",t.Living.Select(x=>$"{Title(x)} {t.CoverChance(x,t.Watch==T.Command.Line)}%")),9,()=>{t.Protect=a.Id;DisplayTactics();},t.Watch==T.Command.Line?"Hold the Line is committed.":t.LostCover?"Shield committed to bash.":null);
                 return entries;
             }
             if(key=="Items")
@@ -113,7 +136,7 @@ namespace InvisibleWars
                     S.Prayer or S.Survey or S.Truth or S.Team=>HeroOccupations.Action(occupation,1,t.Level).Description,
                     S.Expose or S.Rebuke or S.Darkness or S.Triple=>HeroOccupations.Action(occupation,2,t.Level).Description,
                     S.FaultLine=>AdvancedSkills.Description(A.FaultLine),S.Drive=>AdvancedSkills.Description(A.DrivingStrike),S.Offer=>AdvancedSkills.Description(A.Offering),
-                    S.Throw=>"Consume a selected supply for 3 damage with a possible whip follow-up.",
+                    S.Throw=>"Throw a supply for 3 damage. Shielded warriors gain projectile Guard. A hit can open a whip follow-up.",
                     S.Light or S.Bearer=>HeroOccupations.Defense(occupation,t.Level).Description,
                     S.Serpent=>TriviaBattle.Coil.Description,S.Fire=>Brimstone.Rules.Description,
                     S.Cleave or S.Flurry or S.Trap=>FormationHint(s),S.ExposeII=>"Ignore Guard and add 4 damage.",
@@ -128,7 +151,7 @@ namespace InvisibleWars
                     OpenList(key,"Choose ammunition",ammo.Select(x=>new Choice{Name=TreasureInventory.Name(x),Item=x,Hint="Spent when you start the question.",Run=()=>ChooseSkill(s,x)}).ToList());
                 },reason);
             }
-            if(t.Boxer)
+            if(t.Boxer&&t.Pair==null)
             foreach(bool sword in new[]{true,false})
             foreach(bool upgrade in new[]{false,true}){
                 var a=sword?A.PressTheAttack:A.HoldTheLine;

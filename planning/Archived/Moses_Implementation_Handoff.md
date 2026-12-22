@@ -1,6 +1,6 @@
 # Moses chapter build and verification
 
-The Windows release is `Invisible Wars - Moses Through the Sea.zip` (historical package; the [chapter executable](../../Invisible%20Wars/Builds/MosesChapter/Invisible%20Wars.exe) is present). Extract the archive and run `Invisible Wars.exe`. The chapter follows Joseph through the waystation. A Moses checkpoint loads at Departure Road.
+The standalone Moses build has been retired. For current testing, use the [campaign release](../Release_Versioning.md). The chapter follows Joseph through the waystation. A Moses checkpoint loads at Departure Road.
 
 Unity 6000.3.30f1 generated and registered `Assets/Scenes/MosesExodus.unity` with 48 spaces and 48 connections. The standalone build succeeded with zero build errors. The ZIP passed integrity verification across all 200 files. Its SHA-256 is `c2af121e9a26f15db990a4b6302b25b0bcdd5802e5b2d9a6feebe1af2659a88c`.
 

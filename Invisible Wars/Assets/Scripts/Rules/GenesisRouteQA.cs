@@ -24,7 +24,9 @@ namespace InvisibleWars
             TabletopCombatQA.Run();
             ReplayRoutes(false,false,true,true);
         }
-        private static void ReplayRoutes(bool blockTrials,bool knightOnly=false,bool scholar=false,bool release=false)
+        public static void CompanionTrials()=>ReplayRoutes(false,companions:true);
+        public static void EscortTrials()=>ReplayRoutes(false,companions:true,escorts:true);
+        private static void ReplayRoutes(bool blockTrials,bool knightOnly=false,bool scholar=false,bool release=false,bool companions=false,bool escorts=false)
         {
             var root=Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath,"../../planning"));
             var tiers=new[]{new List<int>(),new List<int>()};
@@ -40,25 +42,44 @@ namespace InvisibleWars
             var b=new T.Balance();
             var routes=File.ReadLines(Path.Combine(root,"GenesisRoutes.tsv")).Skip(1)
                 .Select(line=>line.Split('\t')).GroupBy(row=>int.Parse(row[0])).ToArray();
-            using var file=new StreamWriter(Path.Combine(root,release?"WhiteSerpentGenesis.tsv":scholar?"EliorTrials.tsv":knightOnly?"KnightCostTrials.tsv":blockTrials?"KnightBlockTrials.tsv":"GenesisRouteTrials.tsv"));
-            file.WriteLine("hero\tpolicy\tpenalty\troute\tseed\twon\tfights\tlevel\thp\tfaith\tarmor\tcakes\tsilver\tloss\twear\tquestions\tinn\trepairs\tbossTurns\tendHP\trests"+(release?"\tserpent\tfire\tbossSerpent\tbossPoisonHP\tbossStun":""));
+            using var file=new StreamWriter(Path.Combine(root,escorts?"EscortGenesis.tsv":companions?"CompanionGenesis.tsv":release?"WhiteSerpentGenesis.tsv":scholar?"EliorTrials.tsv":knightOnly?"KnightCostTrials.tsv":blockTrials?"KnightBlockTrials.tsv":"GenesisRouteTrials.tsv"));
+            file.WriteLine("hero\tpolicy\tpenalty\troute\tseed\twon\tfights\tlevel\thp\tfaith\tarmor\tcakes\tsilver\tloss\twear\tquestions\tinn\trepairs\tbossTurns\tendHP\trests"+(escorts?"\tfalls\treturns\tintercepts\tbashes\tstrikes\torders":"")+(companions?"\trolls\thits\tcrits\tassisted\tpressured\tprayers":"")+(release?"\tserpent\tfire\tbossSerpent\tbossPoisonHP\tbossStun":""));
             foreach(H hero in Enum.GetValues(typeof(H)))
-            foreach(string policy in release?new[]{"together","bossOnly","mixed"}:scholar?new[]{"baseline","discern","guardian","together"}:knightOnly?new[]{"twoRests","capFour"}:blockTrials?new[]{"twoRests","capThree","noBonus","capTwo"}:new[]{"field","serviced","twoRests","fourRests","noTruth","minusTwo","noCleave"})
+            foreach(string policy in escorts?new[]{"shield","sword","angels","orders","line"}:companions?(hero==H.BibleScholar?new[]{"mixed","together"}:hero==H.ProdigalSon?new[]{"shield","sword"}:hero==H.Minister?new[]{"twoRests","heal"}:new[]{"twoRests"}):release?new[]{"together","bossOnly","mixed"}:scholar?new[]{"baseline","discern","guardian","together"}:knightOnly?new[]{"twoRests","capFour"}:blockTrials?new[]{"twoRests","capThree","noBonus","capTwo"}:new[]{"field","serviced","twoRests","fourRests","noTruth","minusTwo","noCleave"})
             foreach(int adjustment in new[]{20,0,15,25})
             foreach(var route in routes)
             {
+                if(escorts&&hero!=H.ProdigalSon)continue;
                 if(knightOnly&&hero!=H.FutureWarrior)continue;
                 if(blockTrials&&(hero!=H.FutureWarrior||adjustment!=20))continue;
                 if(scholar&&hero!=H.BibleScholar)continue;
-                if(!scholar&&!knightOnly&&policy is not ("field" or "serviced" or "twoRests" or "fourRests")&&(hero!=H.FutureWarrior||adjustment!=20))continue;
+                if(!companions&&!scholar&&!knightOnly&&policy is not ("field" or "serviced" or "twoRests" or "fourRests")&&(hero!=H.FutureWarrior||adjustment!=20))continue;
                 for(int index=1;index<=40;index++)
                 {
+                    var pair=escorts&&policy is not ("shield" or "sword")?new T.Escort():null;
+                    void Issue(T fight){
+                        if(fight.Pair==null)return;
+                        fight.Learned=AdvancedSkill.HoldTheLine;
+                        if(policy=="line"){if(fight.Defense)fight.Order(T.Command.Line);return;}
+                        if(policy!="orders")return;
+                        if(fight.Defense){
+                            if(!fight.Order(T.Command.Bulwark))fight.Order(T.Command.Line);
+                        }else if(!fight.Order(T.Command.Judgment))fight.Order(T.Command.Press);
+                    }
                     int seed=route.Key*1000+index;
                     int restLimit=policy switch{"field" or "serviced"=>0,"fourRests"=>BoardRun.RestLimit,_=>2};
                     int rests=0;
                     int snake=0,fire=0,bossCasts=0,venom=0,stun=0;
-                    bool hints=release||policy is "discern" or "together";
-                    var helper=release||policy is "guardian" or "together"?new EliorState(1):null;
+                    int attempts=0,hits=0,crits=0,assisted=0,pressure=0,prayers=0;
+                    void Record(AllyRoll roll){
+                        if(roll==null)return;
+                        attempts++;
+                        if(roll.Hit)hits++;
+                        if(roll.Critical)crits++;
+                        if(roll.Pressure>0)assisted++;
+                    }
+                    bool hints=companions&&hero==H.BibleScholar||release||policy is "discern" or "together";
+                    var helper=companions&&hero==H.BibleScholar||release||policy is "guardian" or "together"?new EliorState(1):null;
                     var guessing=new Random(seed+971);
                     // Relative rescue among incorrect four-choice guesses when one or two options disappear.
                     bool Improve(bool good,bool half)=>good||guessing.NextDouble()<(half?1.0/3:1.0/9);
@@ -92,9 +113,10 @@ namespace InvisibleWars
                     int MaxFP()=>HeroOccupations.MaxFaith(hero,level)+bonus;
                     void Promote()
                     {
-                        int before=MaxHP();
+                        int before=MaxHP(), oldCapacity=MaxFP();
                         level=run.HeroLevel;
                         hp+=MaxHP()-before;
+                        faith+=MaxFP()-oldCapacity;
                         bag.Configure(level,hero);
                     }
                     foreach(var row in route)
@@ -107,8 +129,8 @@ namespace InvisibleWars
                         group[0]=new T.Spec(Enum.Parse<BasicEnemy>(row[1]),enemyLevel);
                         for(int j=1;j<group.Length;j++)
                             group[j]=new T.Spec(roster[rand.Next(roster.Count)],Math.Max(1,enemyLevel-1));
-                        if(contact>1)helper?.Travel();
-                        var t=new T(hero,level,0,group,group.Length-1,key,b,hp,faith,run.Fear,weapon,gear.rank,guardian:helper){Armor=gear,Pack=bag};
+                        if(contact>1){helper?.Travel();pair?.Travel();}
+                        var t=new T(hero,level,0,group,group.Length-1,key,b,hp,faith,run.Fear,weapon,gear.rank,guardian:helper,escort:pair){Armor=gear,Pack=bag};
                         t.MaxFaith=MaxFP();t.Faith=faith;
                         t.Foes[0].HP=t.Foes[0].Max=(int.Parse(row[3])*b.hp[group.Length-1]+50)/100;
                         if(knightOnly&&(t.Cost(S.Truth)!=3||t.Cost(S.Cleave)!=4||t.Foes[0].Card.BasicBlockCapacity!=3||t.Foes[0].Card.BlockBonus!=1))
@@ -118,11 +140,15 @@ namespace InvisibleWars
                         for(int i=0;!t.Finished&&i<160;i++)
                         {
                             if(!t.Defense)t.Focus=t.Living.OrderBy(a=>a.HP).First();
+                            Issue(t);
                             var s=t.Defense?S.Block:S.Attack;
-                            if(t.CanCall(false))t.Call(false,false);
+                            if(companions&&t.CanCall(policy=="sword"))t.Call(policy=="sword");
+                            else if(t.CanCall(false))t.Call(false,false);
+                            else if(companions&&t.CanCall(true))t.Call(true);
                             var choice=t.Defense?(t.Boxer?S.Bearer:hero==H.Minister?S.Light:
                                 hero==H.BibleScholar?(t.Pending.All(x=>!x.Direct||x.Card.CanTableDodge)?S.Dodge:S.Reinforced):S.Block):
                                 hero switch{H.FutureWarrior when policy!="noCleave"=>S.Cleave,H.Archaeologist=>S.Trap,H.ProdigalSon=>S.Flurry,_=>S.Attack};
+                            if(policy=="heal"&&!t.Defense&&t.Hero.HP*2<=t.Hero.Max)choice=S.Prayer;
                             if(policy=="mixed"&&!t.Defense){
                                 if(t.Living.Count()>1&&t.Options().Contains(S.Fire)&&t.Faith>=t.Cost(S.Fire))choice=S.Fire;
                                 else if(t.Focus.HP>=5)choice=S.Serpent;
@@ -130,7 +156,7 @@ namespace InvisibleWars
                             if(t.NeedQuestion&&t.Options().Contains(choice)&&t.Cost(choice)<=t.Faith)s=choice;
                             if(helper?.HP==0&&t.Faith>=10)t.Issue(GuardianOrder.Summon);
                             var pick=t.NeedQuestion?Answer(t.Defense):(1,true);
-                            if(release&&t.NeedQuestion){
+                            if((release||companions)&&t.NeedQuestion){
                                 t.SetQuestion(s);
                                 if(s==S.Serpent)snake++;
                                 if(s==S.Fire)fire++;
@@ -143,16 +169,19 @@ namespace InvisibleWars
                             {
                                 questions++;
                                 run.AddResolvedAnswerScore(pick.Item2,(QuestionDifficulty)(pick.Item1-1),12);
-                                hp=t.Hero.HP;
+                                hp=t.Hero.HP;faith=t.Faith;
                                 Promote();
-                                t.Hero.HP=hp;t.Hero.Max=MaxHP();t.Level=t.Hero.Level=level;t.MaxFaith=MaxFP();
+                                t.Hero.HP=hp;t.Hero.Max=MaxHP();t.Level=t.Hero.Level=level;t.MaxFaith=MaxFP();t.Faith=faith;
                             }
                             int old=t.Hero.HP;
                             t.Resolve(s,pick.Item1,pick.Item2);
+                            if(escorts){foreach(var roll in t.Rolls.Values)Record(roll);}else Record(t.CompanionRoll);
+                            if(s==S.Prayer)prayers++;
                             loss+=Math.Max(0,old-t.Hero.HP);
                             t.Next();
                         }
                         if(!t.Finished)throw new Exception("Formation stalled "+key);
+                        pressure+=t.PressuredAttacks;
                         hp=t.Hero.HP;faith=t.Faith;wear+=t.Armor.wear-gear.wear;gear=t.Armor;
                         if(!t.Won){hp=0;break;}
                         fights++;
@@ -189,7 +218,27 @@ namespace InvisibleWars
                         while(gear.wear>0&&loot.TrySpendSilver(1)){gear.wear=Math.Max(0,gear.wear-2);repairs++;}
                     }
                     int won=0,endHP=0,turns=0,cakes=bag.Count(Treasure.HearthCake),armor=gear.HP;
-                    if(hp>0)
+                    if(hp>0&&escorts)
+                    {
+                        pair?.Travel();
+                        var finale=new T(hero,level,0,new[]{new T.Spec(BasicEnemy.Warrior,5,3,T.Role.Invoker)},5,seed+7000,b,hp,faith,int.Parse(route.First()[5]),weapon,gear.rank,escort:pair){Armor=gear,Pack=bag};
+                        finale.Connect(null,run);finale.MaxFaith=MaxFP();finale.Faith=faith;
+                        while(!finale.Finished&&turns++<160){
+                            if(finale.CanCall(policy=="sword"))finale.Call(policy=="sword");
+                            else if(finale.CanCall(policy!="sword"))finale.Call(policy!="sword");
+                            Issue(finale);
+                            var action=finale.Defense?S.Block:S.Attack;
+                            if(finale.Defense&&finale.NeedQuestion&&finale.Options().Contains(S.Bearer)&&finale.Faith>=finale.Cost(S.Bearer))action=S.Bearer;
+                            var reply=finale.NeedQuestion?Answer(finale.Defense):(1,true);
+                            if(finale.NeedQuestion)finale.SetQuestion(action);
+                            finale.Resolve(action,reply.Item1,reply.Item2);
+                            foreach(var roll in finale.Rolls.Values)Record(roll);
+                            finale.Next();
+                        }
+                        if(!finale.Finished)throw new Exception("Escort boss stalled");
+                        won=finale.Won?1:0;endHP=finale.Hero.HP;
+                    }
+                    else if(hp>0)
                     {
                         run.AdjustConstructWorldFear(int.Parse(route.First()[5])-run.Fear);
                         int bossHP=BossStartingHealth;
@@ -221,7 +270,8 @@ namespace InvisibleWars
                             {
                                 if(boss.WarriorHealth*2<=boss.HeroMaxHealth&&bag.Count(Treasure.HearthCake)>0&&bag.TryUse(Treasure.HearthCake,boss,run,die.Next(1,5)))continue;
                                 int slot=hero==H.FutureWarrior&&policy!="noTruth"?1:hero==H.Archaeologist||hero==H.Minister||hero==H.BibleScholar?2:0;
-                                if((policy=="mixed"||policy=="bossOnly")&&boss.EnemyHealth>=4&&boss.TryCommitFaith(1))bossCasts++;
+                                if(policy=="heal"&&boss.WarriorHealth*2<=boss.HeroMaxHealth&&boss.TryCommitFaith(1))prayers++;
+                                else if((policy=="mixed"||policy=="bossOnly")&&boss.EnemyHealth>=4&&boss.TryCommitFaith(1))bossCasts++;
                                 else if(!(slot!=0&&boss.TryCommitFaith(slot))&&!boss.TryCommitFaith(0))throw new Exception("Attack unavailable");
                             }
                             if(helper?.HP==0&&boss.Faith>=10)boss.Issue(GuardianOrder.Summon,run);
@@ -235,12 +285,13 @@ namespace InvisibleWars
                             venom+=boss.PoisonLoss[0];
                             if(boss.Serpent?.Stunned==true)stun++;
                             if(boss.AttackAidPending)boss.ResolveAttackAid(true);
+                            Record(boss.CompanionRoll);
                             turns++;
                         }
                         if(!boss.IsFinished)throw new Exception("Boss stalled "+seed);
                         won=boss.EnemyHealth==0?1:0;endHP=boss.WarriorHealth;
                     }
-                    file.WriteLine(string.Join("\t",hero,policy,adjustment,route.Key,index,won,fights,level,hp,faith,armor,cakes,loot.Silver,loss,wear,questions,inn,repairs,turns,endHP,rests)+(release?$"\t{snake}\t{fire}\t{bossCasts}\t{venom}\t{stun}":""));
+                    file.WriteLine(string.Join("\t",hero,policy,adjustment,route.Key,index,won,fights,level,hp,faith,armor,cakes,loot.Silver,loss,wear,questions,inn,repairs,turns,endHP,rests)+(escorts?$"\t{pair?.Falls??0}\t{pair?.Returns??0}\t{pair?.Intercepts??0}\t{pair?.Blocks??0}\t{pair?.Strikes??0}\t{pair?.Orders??0}":"")+(companions?$"\t{attempts}\t{hits}\t{crits}\t{assisted}\t{pressure}\t{prayers}":"")+(release?$"\t{snake}\t{fire}\t{bossCasts}\t{venom}\t{stun}":""));
                 }
             }
             UnityEngine.Debug.Log("PASS Genesis route trials");

@@ -29,11 +29,12 @@ namespace InvisibleWars
                 if(s==Skill.Serpent)return SnakePreview(Focus,v).Forecast;
                 if(s==Skill.Fire)return Brimstone.Rules.Base(v,Level)+" DMG · All enemies"+(Level>=Brimstone.Rules.igniteLevel?" · "+Brimstone.Rules.Chance(Level,v)+"% ignite":"");
                 if(s==Skill.FaultLine)return PitChance(v)+"% pit";
-                if(s==Skill.Throw)return "3 damage";
+                if(s==Skill.Throw)return Preview(Focus,s,v)==0?"Guarded":"3 damage";
+                if(s==Skill.Prayer)return "Heal "+Math.Min(Hero.Max-Hero.HP,HeroOccupations.HealingPrayerRecovery(Level,Hero.Max,v))+" HP";
                 int strike=Strike(v,s);
                 string grade=strike>=2*Focus.Guard?"Crit":strike>=Focus.Guard||s is Skill.Expose or Skill.ExposeII?"Hit":"Miss";
                 string effect=s switch{
-                    Skill.Power=>"+"+(v-1+(Class switch{H.Minister=>7,H.FutureWarrior=>4,H.Archaeologist=>3,_=>5}))+" dmg",Skill.Trap=>"Trap",Skill.Prayer=>"Heal "+HeroOccupations.HealingPrayerRecovery(Level),
+                    Skill.Power=>"+"+(v-1+(Class switch{H.Minister=>7,H.FutureWarrior=>4,H.Archaeologist=>3,_=>5}))+" dmg",Skill.Trap=>"Trap",
                     Skill.Disrupt=>"−2 Fear",Skill.Survey=>"Tier "+v,
                     Skill.Cleave=>"Adjacent",Skill.Flurry=>"Flurry",Skill.Team or Skill.Triple=>"Combo",
                     Skill.Truth=>"+"+HeroOccupations.ActionDamageBonus(Class,1,Level)+" dmg",
@@ -115,8 +116,11 @@ namespace InvisibleWars
                 Faith=Book.Faith;MaxFaith=Book.MaxFaith;Hero.HP=Book.WarriorHealth;
                 if(!Book.ScanActive)Scanned=null;
             }
+            int prayerQuote;
             internal void SetQuestion(Skill s)
             {
+                // The answer can award a level before the action resolves.
+                prayerQuote=s==Skill.Prayer?Cost(s):0;
                 Book.SyncFormation(this);
                 Book.Turn=BattleTurn.AttackQuestion;
                 Book.action=s is Skill.Serpent or Skill.Survey?1:0;

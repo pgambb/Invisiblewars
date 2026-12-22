@@ -1,6 +1,6 @@
 ﻿# Hero specialties and level choices, 1–15
 
-Design for review. The campaign currently assigns levels 1–6 by total score. The Construct can simulate 1–15. This sheet maps the existing kits first, then proposes places to specialize. The score targets after level 6 come from the campaign growth plan. A specialty is a lasting choice of fighting style. The advanced skill picked at 2 determines learning order. The Gift picked at 5 is a separate decision.
+Campaign progression now reaches level 15. Specialty choices below remain proposals. This sheet maps the existing kits first, then proposes places to specialize. The score targets after level 6 come from the campaign growth plan. A specialty is a lasting choice of fighting style. The advanced skill picked at 2 determines learning order. The Gift picked at 5 is a separate decision.
 
 ## What each hero learns today
 

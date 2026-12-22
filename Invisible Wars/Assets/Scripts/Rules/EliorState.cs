@@ -35,9 +35,9 @@ namespace InvisibleWars
         internal EliorState(int level){Level=level;HP=Max;Faith=Cap;}
         internal void SetLevel(int level)
         {
-            int old=Max;Level=level;
+            int old=Max,oldFaith=Cap;Level=level;
             HP=Active?Math.Clamp(HP+Max-old,1,Max):Math.Min(HP,Max);
-            Faith=Math.Min(Cap,Faith);
+            Faith=Math.Min(Cap,Faith+(Active?Math.Max(0,Cap-oldFaith):0));
         }
         internal void StartFight()
         {
@@ -100,7 +100,7 @@ namespace InvisibleWars
         }
         internal int Hurt(int damage)
         {
-            int n=Math.Clamp(damage-1,0,HP);
+            int n=Math.Clamp(damage-(Level>=10?2:1),0,HP);
             HP-=n;
             if(HP==0){Faith=Vigil=0;Intercede=Shelter=Counsel=Bleeding=false;}
             return n;

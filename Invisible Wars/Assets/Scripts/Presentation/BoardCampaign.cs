@@ -100,14 +100,22 @@ namespace InvisibleWars
             if (level == previous)
                 return string.Empty;
             int increase = HeroOccupations.MaxHealth(occupation, level) - HeroOccupations.MaxHealth(occupation, previous);
+            int faithGrowth = HeroOccupations.MaxFaith(occupation, level) - HeroOccupations.MaxFaith(occupation, previous);
             if (battle != null)
             {
+                int before = battle.Faith;
                 battle.PromoteHero(level);
+                faithGrowth = battle.Faith - before;
                 if (occupation == HeroOccupation.BibleScholar && previous < 6 && level >= 6)
                     battleStage.EquipCombatGear(EquippedCombatClip);
             }
             else
+            {
                 warriorHealth += increase;
+                int before = warriorFaith;
+                warriorFaith = Mathf.Min(BoardMaxFaith, warriorFaith + Mathf.Max(0, faithGrowth));
+                faithGrowth = warriorFaith - before;
+            }
             string skill = string.Empty;
             if (level > previous)
             {
@@ -139,7 +147,7 @@ namespace InvisibleWars
             });
             if (previous < 13 && level >= 13) skill += " Attack training now gives +2 Strike and +2 damage.";
             else if (previous < 9 && level >= 9) skill += " Attack training now gives +1 Strike and +1 damage.";
-            return $"\nLevel {level} · +{increase} max HP{skill}";
+            return $"\nLevel {level} · +{increase} HP · +{faithGrowth} Faith{skill}";
         }
 
         private void CreateCampaignControls(Transform screen, RectTransform boardControls)

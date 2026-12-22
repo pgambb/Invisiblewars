@@ -1,6 +1,19 @@
 # Parry, threat cues and Peter baseline
 
-December 19, 2026. Companion to [Fear implementation checklist](Enemy_Fear_Skills_Implementation.md). Confirmed user direction is separated from recommendations. No gameplay change or Construct simulation is claimed by this document.
+December 19, 2026. Companion to [Fear implementation checklist](Enemy_Fear_Skills_Implementation.md). The first implementation is recorded below; no measured Construct balance simulation is claimed.
+
+## Implemented first pass — melee Parry and reaction legality
+
+- Player Parry is a separate zero-Faith reaction for direct melee attacks. A correct answer must reach incoming Strike using question tier plus hero training and the existing Knight +1 proficiency. Successful deflection prevents the hit; an incorrect or insufficient answer gets no partial Block mitigation. Free class Block remains the forgiving partial-protection alternative.
+- Only successful deflection rolls a fresh d4 for each side. Defender bonus is hero attack training plus the Knight proficiency; attacker bonus is the normal enemy accuracy progression `min(2, level / 6)`. Positive margin uses `5 * margin + 5 * defenderLevel - 2 * attackerLevel`, clamped **0–100%**, with a 0–99 roll strictly below the chance. Ties/losses never counter. The earlier proposed 75% tuning cap was not adopted.
+- A successful counter uses **2 + permanent WeaponUpgrade** damage. It bypasses normal Guard, enemy armor/soak and charging soak, without skill damage, training damage, critical multipliers, aid procs or recursion. Spirit resistance and temporary Earth Rampart HP still apply. Results explain opposed totals, margin, chance, percentile and actual damage.
+- Counter playback follows the incoming parry animation. A counter that kills the enemy ends in hero victory, not the defender's defeat animation. The older voluntary Counterattack still accepts the hit before attempting an attack.
+- Normal bows and projectile Fear moves reject Dodge and Parry at both selection and resolution. Stale/forced illegal selections fall back to free Block. Rebuke does not grant a dodge against a remaining projectile. An explicit attack-category label supports the existing warning art. Non-projectile area hazards retain Dodge and reject melee Parry. Question-only disruption such as Veil of Confusion retains the underlying weapon category.
+- The ordinary weapon category comes from the encounter loadout and is reconciled with the live animation's bow metadata. Explicit arrow, thrown chain, falling-object and thrown-pitch moves are projectiles. This pass does not activate previously unsupported Fear moves.
+- No invisible enemy parry AI was added. Enemy parry stances remain future Fear integration; the chance formula is reusable when a visible enemy stance is implemented.
+- Deterministic validation covers all d4 pairs across level samples, chance boundaries, wrong/insufficient answers, projectile and stale-selection restrictions, weapon upgrades, boss/charging-soak bypass, preserved rampart HP, lethal counters, and Rebuke interactions. Existing combat and native-menu tests also pass. These are rules/UI fixtures, not Peter-policy balance results. Log: `work/parry-aid-qa.log`.
+
+Current choices above make the implementation concrete. Numeric tuning, rendered campaign review, enemy stance/aura replacement of safe-tier hints, and a release build remain outstanding.
 
 ## Confirmed direction
 
@@ -11,7 +24,7 @@ December 19, 2026. Companion to [Fear implementation checklist](Enemy_Fear_Skill
 - Veil of Doubt retains its -1 Faith reward penalty.
 - Threat should be learnable from enemy presentation, not buttons announcing safe difficulties. Use Peter's actual play style and answer outcomes for tuning; do not add armor boons until measurements justify them.
 
-## Current implemented combat, for reference
+## Pre-overhaul combat baseline, for reference
 
 Source: `TabletopCombat.cs`, `TriviaBattle.cs` and `SpiritGifts.cs` under the Unity project's `Assets/Scripts/Rules`.
 
@@ -102,7 +115,7 @@ Every class gets a usable baseline Block without requiring an optional Faith ski
 | Minister | Small protective ward as baseline Block; weaker than the Knight's physical shield. | Extend existing **Light Shield** for stronger paid protection. A later **Sheltering Word** could briefly preserve the ward across a volley; avoid duplicating I Believe's environmental role. |
 | Prodigal Son | Guarded stance with reinforced forearms/equipment; limited damage reduction, no bare-handed arrow catch. | Existing **Shield Bearer** remains the stronger paid defense. Add a baseline block path at zero Faith rather than leaving the hero unable to respond when projectile Dodge is removed. |
 
-These are proposals, not added skills or finalized costs. Prefer adapting the existing defensive abilities before expanding the action bar. Ensure a poorer block is still worth choosing over taking the unopposed hit to counterattack.
+The supplemental skills above remain proposals. The December 19 foundation now implements free baseline Blocks with provisional capacities: Knight 4, cover/ward 2, staff/braced guard 1. Prodigal's paid Shield Bearer is a separate explicit reaction. These capacities have rules regression coverage but have not been balanced against Peter's measured profile. Prefer adapting the existing defensive abilities before expanding the action bar. Ensure a poorer block is still worth choosing over taking the unopposed hit to counterattack.
 
 ## Block audio requirement - confirmed
 
@@ -112,3 +125,11 @@ These are proposals, not added skills or finalized costs. Prefer adapting the ex
 - Scholar needs a true staff-contact sound for Block: an evade sound should not communicate a staff stopping a hit. Reuse its evade cue only for Dodge. Distinguish physical shield clang/thud, staff crack/deflection, stone/cover impact, and magical ward resonance.
 - Check `BattleStage` and controller call sites for missing and doubled block sounds. Keep repeated impacts restrained; do not overlap loud cues into the next question. Respect sound-effect volume/mute and keep visual contact cues for players without audio.
 - Do not play a successful block impact on a clean dodge, whiff, unprotected hit, or counterattack that intentionally accepts the strike. A partial block may play both a restrained block sound and the remaining-damage cue.
+
+## December 19 release candidate
+
+The live campaign and Construct now use a held warning before an incoming tabletop action. The attack category comes from the rules. A blade marks direct melee, a broader weapon marks a heavy melee wind-up, one arrow marks a projectile, falling arrows mark overhead projectiles, and a radial burst marks area effects. Guard cues reflect existing guarded moves. These signals do not grant enemy parry or change damage. Reduced motion selects the held frame. The card stays readable during question selection. Switching reactions does not restart the draw.
+
+Blender can regenerate the dedicated draw and weapon clips with `blender -b -P art/blender/campaign_attacks.py -- --warnings`. Other rigs use their own pre-contact frames. [Local motion review](../../work/Enemy-Warnings.html) shows sprite sequences without the Unity overlay. [Live archer capture](../../work/combat-visual-review/scholar-projectile-1280.png) includes the warning mark. Unity CombatVisualReview exercised 45 configurations. Human timing and readability approval are still pending.
+
+[Prodigal Son archer trials](Prodigal_Archer_Trials.md) cover the new optional 1 Faith rescue on a correct partial Block. The bonus is 5, 10, 20 or 30 percentage points from Easy through Very Hard. Failed Dodge and attack aid retain the original odds. Prepayment excludes a second rescue. The final standalone Construct reproduced all 15000 rows exactly.

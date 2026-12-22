@@ -1,6 +1,6 @@
 # Equipment, Enemy Health, and Levels 5–10
 
-> **Current planning status.** The hero cap is now 6. Open work includes gear traits, higher-level unlocks, trivia capacity testing, and reconciling the proposed +2 equipment ceiling with existing saves that can contain +3. [Outstanding work](README.md)
+> **Current planning status.** Heroes can reach level 15. [Gear validation](../Invisible%20Wars/Assets/Scripts/Rules/HeroGear.cs) accepts ranks through +4. Earlier cap proposals below are historical. Review traits and future visual unlocks in the [active queue](README.md).
 
 Planning for the boards after Jacob and Esau. The earlier proposal kept the numeric weapon and armor cap at **+2** and added distinct equipment perks at **levels 5, 7 and 9**. All tuning and example perks below are proposals.
 

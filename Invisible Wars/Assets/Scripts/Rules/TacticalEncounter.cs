@@ -19,7 +19,7 @@ namespace InvisibleWars
             {
                 public int[] budgets = {1,2,3,4,5,6,8}, costs = {1,2,4,6}, caps = {4,2,1,1};
                 public int[] hp = {100,65,45,35, 100,85,75,65, 100,95,90,85, 100,100,100,100};
-                public int[] damage = {5,5,6,7,8,10,12}, attackers = {1,2,2,2};
+                public int[] damage = {5,5,6,7,8,10,12}, attackers = {1,2,3,4};
                 public int secondary = 50, swordHP = 50, shieldHP = 75, swordDamage = 50, swordStrike = 1, shieldParry = 1;
                 public int[] intercept = {1,2,3,4,5}, rankHealth = {100,135,180,100};
                 public int teamBonus = 25, comboStrike = 1, cleave = 4, trap = 6, flurry = 2, aid = 1;
@@ -34,7 +34,7 @@ namespace InvisibleWars
                     if (budgets?.Length!=7 || costs?.Length!=4 || caps?.Length!=4 || hp?.Length!=16 ||
                         damage?.Length!=7 || attackers?.Length!=4 || rankHealth?.Length!=4 || intercept?.Length!=5 ||
                         new[]{budgets,costs,caps,hp,damage,attackers,rankHealth}.Any(a=>a.Any(x=>x<1 || x>1000)) ||
-                        attackers.Any(x=>x>2) || intercept.Any(x=>x<0) ||
+                        attackers.Any(x=>x>4) || intercept.Any(x=>x<0) ||
                         new[]{secondary,swordHP,shieldHP,swordDamage,swordStrike,shieldParry,teamBonus,comboStrike,cleave,trap,flurry,aid}.Any(x=>x<0||x>200))
                         throw new ArgumentException("Invalid Tactical balance table");
                 }
@@ -104,7 +104,8 @@ namespace InvisibleWars
                 public Unit Target,ProtectedBy;
                 public Move Plan;
                 public FearSpecial Power;
-                public bool Alive=>HP>0;
+                public bool Ghost;
+                public bool Alive=>HP>0&&!Ghost;
                 public bool Dark=>Data!=null && (Data.Rank>=2 || Data.Job is Role.Invoker or Role.Corruptor || Data.Type==BasicEnemy.FalseProphet);
                 public bool Direct=>Plan==Move.Strike;
                 public bool Pending=>Alive&&!Done&&Target?.Alive==true;
@@ -174,9 +175,9 @@ namespace InvisibleWars
             static int Scale(int n,int pct)=>Math.Max(1,(n*pct+50)/100);
             static Unit Actor(int id,string name,int hp,int level)=>new(){Id=id,Name=name,HP=hp,Max=hp,Level=level};
             internal Tactical(H hero,int level,BoardChapter board,Spec[] group,int tier,int seed,Balance settings,
-                int hp=-1,int faith=-1,int world=0,int weapon=0,int armor=0,ChestResistance resistance=0,EliorState guardian=null)
+                int hp=-1,int faith=-1,int world=0,int weapon=0,int armor=0,ChestResistance resistance=0,EliorState guardian=null,Escort escort=null)
             {
-                B=settings; Class=hero; Level=level; chapter=board; Tier=tier; rng=new Random(seed);wardRoll=new Random(seed^0x6F33);
+                B=settings; Class=hero; Level=level; chapter=board; Tier=tier; rng=new Random(seed);escortRandom=new Random(seed^0x57B);wardRoll=new Random(seed^0x6F33);
                 initial=group.Length;
                 if(initial<1 || initial>4 || group.Any(x=>x.Rank==2)&&group.Any(x=>x.Rank==3) || group.GroupBy(x=>x.Rank).Any(g=>g.Count()>Math.Min(B.caps[g.Key],new[]{4,2,1,1}[g.Key])))
                     throw new ArgumentException("Invalid formation");
@@ -185,7 +186,7 @@ namespace InvisibleWars
                 if(hp>0) Hero.HP=Math.Min(hp,Hero.Max);
                 MaxFaith=HeroOccupations.MaxFaith(hero,level);
                 Faith=faith<0?MaxFaith:Math.Min(MaxFaith,faith);
-                AddGuardian(guardian);
+                AddGuardian(guardian);WalkWith(escort);
                 foreach(var data in group) Spawn(data);
                 Focus=Foes[0];
                 Begin();
@@ -297,7 +298,7 @@ namespace InvisibleWars
                     {x.Plan=Move.Prepare;x.Target=x;continue;}
                     if(slots==0 || remaining<=0) continue;
                     var targets=Friends.Where(a=>a.Alive&&(a!=Companion||Guardian.Active)).ToList();
-                    x.Target=role==Role.Archer?targets.OrderBy(a=>a.HP).First():targets[rng.Next(targets.Count)];
+                    x.Target=Pair!=null&&escortRandom.Next(100)<Escort.HeroFocusPercent?Hero:role==Role.Archer?targets.OrderBy(a=>a.HP).First():targets[rng.Next(targets.Count)];
                     x.Plan=Move.Strike;
                     x.Strike=rng.Next(1,5)+x.Bonus+(x.Buff>0?1:0);
                     x.Critical=rng.Next(100)<x.Card.GuardCriticalChance;

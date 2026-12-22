@@ -43,10 +43,12 @@ namespace InvisibleWars
             throw new Exception("No demo seed");
         }
         private HeroOccupation reviewHero=HeroOccupation.ProdigalSon;
-        private void ReviewFormation(int n)
+        private void ReviewFormation(int n)=>PrepareFormation(n,false);
+        private void PrepareFormation(int n,bool escort)
         {
             constructFighting=true;constructRules=4;constructLevel=6;constructHero=reviewHero;
-            constructChapter=0;testTier=4;readyFixture=true;playtestQuestions=false;
+            constructChapter=0;testTier=4;readyFixture=!escort;playtestQuestions=false;
+            if(escort)escortMode=0;
             if(n==1)testSeed=FindFixture();
             if(tactics!=null){ClearTacticalUI();cast.Clear();}
             squad=ReviewGroup(n);
@@ -112,6 +114,60 @@ namespace InvisibleWars
             Debug.Log("PASS Scholar campaign boss and formation casts, costs, menus and cooldowns");
         }
 
+        private System.Collections.IEnumerator EscortCheck(){
+            reviewHero=HeroOccupation.ProdigalSon;
+            testSeed=37;PrepareFormation(2,true);
+            var t=tactics;
+            t.Defense=false;t.NeedQuestion=true;t.First=true;t.Focus=t.Foes[0];
+            t.Focus.HP=t.Focus.Max=60;
+            tactic=S.Attack;DisplayTactics();
+            for(int i=0;i<22;i++)yield return i==18?"escort-party":null;
+            t.SetQuestion(tactic);t.Resolve(tactic,3,true);
+            if(t.Rolls.Count!=2)throw new Exception("Expected two rolls");
+            feedback="Correct";
+            StartCoroutine(PlayTactics());
+            int frames=0;
+            while(playingMoves){
+                if(++frames>500)throw new Exception("Escort attack stalled");
+                yield return null;
+            }
+            reviewing=false;t.Defense=true;t.NeedQuestion=true;t.Sword.HP=1;
+            for(int i=0;i<2;i++){
+                var foe=t.Foes[i];foe.Done=false;foe.Plan=T.Move.Strike;foe.Target=i==0?t.Hero:t.Sword;
+                foe.Damage=4;foe.Strike=5;foe.Cost=0;
+            }
+            tactic=S.Block;DisplayTactics();
+            OpenList("Orders","Orders",Choices("Orders"));
+            for(int i=0;i<35;i++)yield return i==27?"escort-orders":null;
+            if(!t.Order(T.Command.Line))throw new Exception("Hold the Line unavailable");
+            DisplayTactics();
+            t.SetQuestion(tactic);t.Resolve(tactic,2,false);
+            feedback="Incorrect";StartCoroutine(PlayTactics());
+            while(playingMoves){if(++frames>800)throw new Exception("Defense stalled");yield return null;}
+            if(!t.Ghost(t.Sword))throw new Exception("Missing spirit");
+            for(int i=0;i<55;i++)yield return i==48?"escort-spirit":null;
+            Debug.Log("PASS escort demonstration");
+        }
+        private System.Collections.IEnumerator CompanionDieCheck(){
+            reviewHero=HeroOccupation.BibleScholar;
+            testSeed=37;ReviewFormation(2);
+            var t=tactics;
+            t.Defense=false;t.NeedQuestion=true;t.First=true;t.Focus=t.Foes[0];
+            t.Focus.HP=t.Focus.Max=35;
+            tactic=S.Attack;DisplayTactics();
+            for(int i=0;i<14;i++)yield return null;
+            t.SetQuestion(tactic);t.Resolve(tactic,3,true);
+            if(t.CompanionRoll==null)throw new Exception("No Elior roll");
+            feedback="Correct";
+            StartCoroutine(PlayTactics());
+            int frames=0,shown=0;
+            while(playingMoves){
+                if(++frames>240)throw new Exception("Companion roll stalled");
+                yield return layoutScreen.Find("Resolved ally d4")&&++shown==4?"companion-die":null;
+            }
+            if(shown<4)throw new Exception("Missing d4");
+            Debug.Log($"PASS companion d4 face {t.CompanionRoll.Face} total {t.CompanionRoll.Total} {t.CompanionRoll.Result}");
+        }
         private System.Collections.IEnumerator SerpentCheck(){
             reviewHero=HeroOccupation.BibleScholar;
             foreach(int slot in new[]{2,0,-1}){

@@ -1,6 +1,20 @@
 # Prodigal Son: Call for Aid and defense rework
 
-Status: implemented for Tabletop combat December 18, 2026; focused regression checks passed. Human animation/playtest confirmation pending. Legacy retains its existing manual Aid flow.
+Status: tabletop passive Aid and contextual orders updated December 19, 2026. The December 18 behavior below is retained as history; the current implementation section supersedes its combined paid Block/Parry and skill-button descriptions. Human animation/playtest confirmation remains pending. Legacy non-tabletop Construct retains its existing manual Aid flow.
+
+## Current implementation — passive offers and contextual orders
+
+- Call for Aid is passive in tabletop combat. Its unusable skill-drawer button has been removed. Character information still explains the passive and its level-based chance; it is not an activation button.
+- Offensive offers still require a landed ordinary attack and a surviving enemy. Failed-Dodge rescue remains the defensive trigger. Parry, a chosen paid shield, and voluntary Counterattack do not gain a second rescue opportunity.
+- The ordinary prompt always retains **call for 1 Faith** and **decline** choices. When learned, unlocked and affordable, the matching order appears beside them:
+  - **Press the Attack:** offensive aid only; +1 ally damage, **2 Faith total** (the existing 1-Faith call plus 1 for the order).
+  - **Hold the Line:** failed-Dodge rescue only; +1 shield, **2 Faith total** (up to 3 shield before armor).
+- The existing level-2 choice and level-4 second-order unlock are preserved. Neither order occupies an unusable tabletop skill-drawer button. The rules reject unlearned, locked, unaffordable and wrong-context upgrades, not just the UI. Acceptance charges atomically once; decline charges nothing; repeated callbacks cannot buy the same aid twice.
+- Free **Braced Block** is distinct from explicitly selected **Shield Bearer**, which costs 1 Faith on selection and requires a correct answer. This supersedes the earlier combined paid Block described below. The new contextual Hold the Line upgrade belongs to passive rescue; it does not silently add to the separately purchased shield.
+- Three-choice prompts use native layout groups, readable TMP bounds, and the existing confirmation/focus flow. Opening an ordinary confirmation clears the third choice and callback.
+- Validation: actual prompt buttons and skill-drawer generation exercised in an isolated Unity preview scene, including base/upgrade/decline, repeat clicks, affordability, correct labels/total costs, layout bounds and resetting to ordinary confirmations. Rules tests cover all of the above plus skill unlocks and locks. Evidence: `work/parry-aid-qa.log`, `ParryAndAidQA`, `AidPromptQA` and the combined `BattleUILayoutFixerQA` entry point.
+
+Changes remain in the working tree; no new release ZIP is claimed. No player saves or save schemas were changed. Visual/listening review and measured balance remain open.
 
 ## Requested behavior
 

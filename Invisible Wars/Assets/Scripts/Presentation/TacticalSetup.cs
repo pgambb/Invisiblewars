@@ -17,6 +17,8 @@ namespace InvisibleWars
         private static int testTier=3,testSeed=42,testHealth=-1,testFaith=-1,testWorld,theme;
         private static T.Balance ruleset=new();
         private static bool readyFixture;
+        private int escortMode;
+        private T.Escort travelingPair;
         private static readonly Color Leather=new Color32(32,22,19,246);
         private static readonly Color Patina=new Color32(43,104,97,255);
         private RectTransform planner;
@@ -77,7 +79,7 @@ namespace InvisibleWars
                 int n=squad.Length%4+1;Array.Resize(ref squad,n);squad[n-1]??=new T.Spec(roster[0],level);});
             Field(.215f,.68f,.22f,"Roll formation",()=>squad=T.Generate(constructChapter,level,testTier,testSeed,ruleset));
             if(genesis)Field(.435f,.68f,.29f,"Load   /   "+T.Themes[theme],()=>{squad=T.Formation(theme,level);testTier=theme==4?6:2;theme=(theme+1)%6;});
-            if(constructHero==HeroOccupation.ProdigalSon)Field(.725f,.68f,.255f,"Aid   /   "+(readyFixture?"Start ready":"Natural"),()=>readyFixture=!readyFixture);
+            if(constructHero==HeroOccupation.ProdigalSon)Field(.725f,.68f,.255f,new[]{"Angels / Fresh","Angels / Continue","Classic / Call for Aid"}[escortMode],()=>{escortMode=(escortMode+1)%3;readyFixture=false;});
             for(int i=0;i<squad.Length;i++)
             {
                 var f=squad[i];float y=.55f-.105f*i;

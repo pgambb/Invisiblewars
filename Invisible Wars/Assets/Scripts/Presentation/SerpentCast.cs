@@ -257,7 +257,13 @@ namespace InvisibleWars
             }
         }
         IEnumerator WithVenom(IEnumerator action){
+            if(battle.CompanionRoll!=null&&battle.AllyFollowedUp)
+                yield return RollCompanionDie(battleStage.FireCaster,battle.CompanionRoll);
             yield return action;
+            if(battle.CompanionRoll!=null&&soloElior&&battle.Elior!=null){
+                yield return RollCompanionDie(soloElior,battle.CompanionRoll);
+                yield return EliorMove(soloElior,"Strike");
+            }
             for(int i=0;i<battle.PoisonLoss.Length;i++)if(battle.PoisonLoss[i]>0)
                 yield return VenomPulse(battle.Frogs==null?battleStage.FireOpponent.rectTransform:bodies[i],"Poison −"+battle.PoisonLoss[i]);
         }

@@ -64,6 +64,8 @@ namespace InvisibleWars
         private bool armed;
         private int action;
         private int committedHealing;
+        internal bool PrayerReady=>committedHealing>0;
+        internal int PrayerPreview(int tier)=>Math.Min(HeroMaxHealth-WarriorHealth,HeroOccupations.HealingPrayerRecovery(heroLevel,HeroMaxHealth,tier));
         private int committedDamageBonus;
         private int fieldcraftRank;
         private int fieldRound, brokenFieldRound=-10;
@@ -291,9 +293,11 @@ namespace InvisibleWars
         {
             if (level <= heroLevel)
                 return;
-            int oldMax = HeroMaxHealth;
+            int oldMax = HeroMaxHealth, oldFaithMax = MaxFaith;
             heroLevel = level;
             WarriorHealth += HeroMaxHealth - oldMax;
+            Faith += Math.Max(0, MaxFaith - oldFaithMax);
+            Elior?.SetLevel(level);
         }
 
         internal void SetHeroLevel(int level) => heroLevel = level;
@@ -795,7 +799,8 @@ namespace InvisibleWars
             LastDefendBlock = LastRampartBlock = LastChargeBlock = 0;
             LastFireQuenched = LastGuardCritical = LastScanDodge = false;
             LastDefenseFaithEarned = LastDefenseFaithSpent = 0;
-            bool throwOnly = correct && ReadiedThrow.HasValue && !followUp;
+            bool blockedThrow = ReadiedThrow.HasValue&&ThrowBlocked((int)difficulty+1);
+            bool throwOnly = correct && ReadiedThrow.HasValue && (!followUp||blockedThrow);
             var readied = ArmedSpecial;
             if (correct && !FearSpecials.IsDirect(readied) && CanInterruptArmedSpecial(counterTier))
                 ClearUnresolvedSpecial();
@@ -834,6 +839,16 @@ namespace InvisibleWars
                 if (incoming > LastDefendBlock)
                     ResolveIncomingHit(incoming - LastDefendBlock, difficulty, upgradeTriggered, techniqueRoll, stanceResolved: true);
                 ClearUnresolvedSpecial();
+            }
+            else if(PrayerReady)
+            {
+                if(correct)
+                {
+                    PrayerGain=PrayerPreview((int)difficulty+1);
+                    WarriorHealth+=PrayerGain;
+                    if(!ashOnAttack)Faith=Math.Min(MaxFaith,Faith+(Tabletop?TableReward(difficulty):HitFaith(difficulty)));
+                }
+                QuestionEffect=FearSpecial.None;
             }
             else if (correct && Journey is JourneyQuiz.Volley or JourneyQuiz.Shore)
             {
@@ -874,7 +889,7 @@ namespace InvisibleWars
                 FirstStrikeBonus = 0;
                 if (LastImprovisedItem.HasValue)
                 {
-                    LastThrowDamage = Math.Min(ThroughRampart(3), EnemyHealth);
+                    LastThrowDamage = Math.Min(ThroughRampart(blockedThrow?0:3), EnemyHealth);
                     LastAdvancedEffect = $"Improvised Weapon dealt {LastThrowDamage} Blessed damage.";
                     EnemyHealth -= LastThrowDamage;
                     ThrowDefeatedEnemy = EnemyHealth == 0;
@@ -915,8 +930,6 @@ namespace InvisibleWars
                 if (Tabletop && SecondStrikePending)
                     secondStrikeBaseDamage = Math.Max(0, LastEnemyHitDamage - criticalExtra);
                 ResolveGiftHit(run, difficulty, dealt);
-                if (committedHealing > 0)
-                    WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + committedHealing);
                 QuestionEffect = FearSpecial.None;
                 if (EnemyHealth > 0 && !Tabletop)
                 {
@@ -1259,7 +1272,7 @@ namespace InvisibleWars
         internal bool LeadershipCombat => Occupation == HeroOccupation.ProdigalSon && !IsAngelTrial && Journey == JourneyQuiz.None;
         internal static int BaseCallChance(int level) => 15 + 20 * (Math.Clamp(level, 1, 15) - 1) / 14;
         internal int CallChance => Math.Min(35, BaseCallChance(heroLevel) + steadfast);
-        internal int AllyDamage => heroLevel >= 6 ? 3 : heroLevel >= 3 ? 2 : 1;
+        internal int AllyDamage => AllyPower(heroLevel)-1;
         internal int CalledAllyBonus => aidCalled && CommittedTeamSize == 0
             ? AllyDamage + (aidOrder == AdvancedSkill.PressTheAttack ? 1 : 0) : 0;
         internal int AllyShield => 2;
@@ -1338,7 +1351,7 @@ namespace InvisibleWars
             CommittedFaith = slot == 0 ? 0 : HeroOccupations.Action(Occupation, slot, heroLevel).Cost;
             committedDamageBonus = HeroOccupations.ActionDamageBonus(Occupation, slot, heroLevel);
             committedHealing = Occupation == HeroOccupation.Minister && slot == 1
-                ? HeroOccupations.HealingPrayerRecovery(heroLevel) : 0;
+                ? 1 : 0;
             if (enhanced) { CommittedFaith = 5; committedDamageBonus = 4; }
             PayFaith(CommittedFaith);
             if (CommittedTechnique == CombatTechnique.ScripturalRebuke)

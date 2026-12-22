@@ -143,8 +143,8 @@ namespace InvisibleWars
                 son.ResolveTabletop(true, tier, run);
                 Check(son.AttackAidPending && son.Faith == Math.Min(son.MaxFaith, 1 + (int)tier), "passive offer does not spend");
                 son.ResolveAttackAid(true);
-                Check(son.LastAllyDamage == 1 && son.AllyFollowedUp && son.Faith == Math.Min(son.MaxFaith, 1 + (int)tier) - 1 &&
-                    20 - son.EnemyHealth == (tier == QuestionDifficulty.Easy ? 3 : 5), "ordinary or critical punch plus one ally");
+                Check(son.CompanionRoll.Face==1 && !son.CompanionRoll.Hit && son.LastAllyDamage == 0 && son.AllyFollowedUp && son.Faith == Math.Min(son.MaxFaith, 1 + (int)tier) - 1 &&
+                    20 - son.EnemyHealth == (tier == QuestionDifficulty.Easy ? 2 : 4), "natural one misses after ordinary or critical punch");
                 Check(son.ResolveAttackAid(true) == "", "aid resolves once");
             }
             Check(!TriviaBattle.TableHits(2,1,4) && TriviaBattle.TableHits(3,1,4),"guard threshold");
@@ -285,6 +285,7 @@ namespace InvisibleWars
                     battle.PromoteHero(level);
                     Require(battle.WarriorHealth == HeroOccupations.MaxHealth(hero, level) - 1 &&
                         battle.MaxFaith == HeroOccupations.MaxFaith(hero, level) &&
+                        battle.Faith == battle.MaxFaith - HeroOccupations.MaxFaith(hero, 1) &&
                         battle.TableStrikeBonus == (level >= 13 ? 2 : level >= 9 ? 1 : 0), "Promotion " + hero + level);
                     var save = new CampaignCheckpoint {
                         version = CampaignCheckpoint.CurrentVersion, id = Guid.NewGuid().ToString("N"),

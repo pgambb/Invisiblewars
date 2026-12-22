@@ -94,7 +94,7 @@ namespace InvisibleWars
                 Check(!b.TrySelectTableReaction(TableReaction.Dodge) && !b.TrySelectTableReaction(TableReaction.Parry),"Projectile rejects illegal selections");
                 b.TableDodge=true; // Simulate a stale selection or direct Construct fixture assignment.
                 b.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
-                Check(!b.LastTableDodged && !b.LastTableParried && b.WarriorHealth==21 && b.LastTableBlockAbsorbed==3,"Resolution enforces projectile restriction with free Block fallback");
+                Check(!b.LastTableDodged && !b.LastTableParried && b.WarriorHealth==22 && b.LastTableBlockAbsorbed==4,"Resolution enforces projectile restriction with free Block fallback");
             }
             var bow=Incoming(); bow.EnemyUsesRangedWeapon=true;
             Check(!bow.CanTableDodge && !bow.CanTableParry,"Ordinary bow strike is ranged without a Fear move");
@@ -104,7 +104,7 @@ namespace InvisibleWars
             Check(area.CanTableDodge && !area.CanTableParry,"Area hazard is not melee parry");
             var stale=Incoming(); stale.TrySelectTableReaction(TableReaction.Parry); stale.TableMove=FearSpecial.RangingShot;
             stale.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
-            Check(!stale.LastTableParryAttempt && stale.LastTableBlockAbsorbed==3,"Stale parry falls back to legal Block");
+            Check(!stale.LastTableParryAttempt && stale.LastTableBlockAbsorbed==4,"Stale parry falls back to legal Block");
             foreach(bool resisted in new[]{false,true})
             {
                 var b=new TriviaBattle(false,40,24,8,HeroOccupation.BibleScholar,4);
@@ -124,6 +124,7 @@ namespace InvisibleWars
                 Check(!b.CanAddAidOrder(attack?AdvancedSkill.HoldTheLine:AdvancedSkill.PressTheAttack,attack),"Opposite-context order is unavailable");
                 if(attack)
                 {
+                    b.RandomIndex=sides=>sides-1;
                     b.ResolveAttackAid(true,upgraded?order:AdvancedSkill.None);
                     Check(enemy-b.EnemyHealth==b.AllyDamage+(upgraded?1:0),"Press the Attack adds one ally damage");
                     Check(b.ResolveAttackAid(true,order)=="","Repeated ally acceptance is inert");
@@ -181,13 +182,13 @@ namespace InvisibleWars
                 Check(b.OfferAidRescue(true,QuestionDifficulty.Hard),"Partial block rescue");
                 Check(b.AcceptAidRescue(upgrade?AdvancedSkill.HoldTheLine:AdvancedSkill.None) && !b.AcceptAidRescue(),"Pay once");
                 b.ResolveTabletop(true,QuestionDifficulty.Hard,run);
-                Check(b.LastTableBearer && b.LastAllyBlock==(upgrade?3:2) && b.Faith==(upgrade?1:2)
-                    && b.WarriorHealth==24-5+b.LastAllyBlock,"Archer mitigation and payment");
+                Check(b.LastTableBearer && b.LastAllyBlock==2 && b.Faith==(upgrade?1:2)
+                    && b.WarriorHealth==24-2+b.LastAllyBlock,"Archer mitigation and payment");
             }
             var prepaid=Archer();
             Check(prepaid.TryTableClassReaction() && !prepaid.OfferAidRescue(true,QuestionDifficulty.Hard),"No double guardian");
-            var armor=Archer(); armor.ArmorUpgrade=5;
-            Check(!armor.OfferAidRescue(true,QuestionDifficulty.Easy) && !Archer(temporary:5).OfferAidRescue(true,QuestionDifficulty.Easy)
+            var armor=Archer(); armor.ArmorUpgrade=6;
+            Check(!armor.OfferAidRescue(true,QuestionDifficulty.Easy) && !Archer(temporary:6).OfferAidRescue(true,QuestionDifficulty.Easy)
                 && !Archer(faith:0).OfferAidRescue(true,QuestionDifficulty.Easy) && !Archer().OfferAidRescue(false,QuestionDifficulty.Hard),"No wasted Block prompts");
             Debug.Log("PASS Archer aid: 800 percentile checks, protection, spending and exclusions");
             var low=CreateAidFixture(false,3,2,AdvancedSkill.PressTheAttack);

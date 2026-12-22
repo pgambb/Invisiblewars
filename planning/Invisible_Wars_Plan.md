@@ -196,7 +196,7 @@ Expand each campaign board in turn into a 3×3 grid of nine connected, illustrat
 
 **Proposed rolling fog of war.** Keep the existing soft cloud banks. Let broad swells drift slowly in one direction, with finer wisps moving slightly faster so the clouds seem to roll even when the hero stands still. Anchor the motion to the map through pans and zooms. Keep exploration clearings and concealment fixed to the board, including Noah's hidden worksite. Use the current still appearance for reduced motion. During a playtest, watch an unexplored fork from a stationary hero and check that cloud drift never discloses a route early.
 
-Choose the entrance and destination individually for each chapter. The nine regions define the extent of the artwork. Travel follows roads, fords, passes and other connections that the player can see in that artwork. Two neighboring regions can be hours apart by road. A hero could start in the center, see a destination one region west across a gorge, and circle the valley to reach the only crossing. A descent into a crater could follow a spiral. Sketch the terrain and trace the playable route before assigning hexes. Use the chapter�s Scripture to choose the setting, and identify invented geography in its design notes.
+Choose the entrance and destination individually for each chapter. The nine regions define the extent of the artwork. Travel follows roads, fords, passes and other connections that the player can see in that artwork. Two neighboring regions can be hours apart by road. A hero could start in the center, see a destination one region west across a gorge, and circle the valley to reach the only crossing. A descent into a crater could follow a spiral. Sketch the terrain and trace the playable route before assigning hexes. Use the chapter�s Scripture to choose the setting, and identify invented geography in its design notes.
 
 Noah is the next conversion. Start in the southwest settlements and lead outward through towns and countryside to the family’s ark in the northeast. The active layout and acceptance tests are in the [Noah Valley exploration plan](Noah_Valley_Exploration.md).
 
@@ -523,7 +523,7 @@ Keep the first wave small and compare the loss of a boon and the cost
 of each bane with the player's opportunities to replace it.
 
 See [Recovery treasures and consumables](Item_Drop_Rates.md#recovery-treasures-and-consumables)
-for effect replacement. See [Board boons and banes](Combat_Status_and_Fear_Visuals.md#board-boons-and-banes)
+for effect replacement. See [Board boons and banes](Archived/Combat_Status_and_Fear_Visuals.md#board-boons-and-banes)
 for visible cues and reduced-motion presentation.
 
 ### Established Fear timing
@@ -1147,7 +1147,7 @@ Next layout pass: use the open terrain for additional connected roads and enemy 
 
 Implemented in Eden for campaign playtesting. Sunrise runs 04:00–06:00, daylight 06:00–18:00, sunset 18:00–20:00, and night 20:00–04:00. Patrols move before the die becomes available, including the opening roll. This patrol phase covers the first hour walked on that roll. Later walking hours grant further patrol moves. When a route goes through an occupied NPC hex, a patrol gets one extra connected step if there is a free exit.
 
-- Proceed commits a segment. Arriving on a stationary enemy with points left lets the hero continue. End Turn on that enemy, or spend the last movement point there, to engage. A patrol intercepts immediately when the hero and patrol meet.
+- Proceed walks the selected route and preserves unused moves. End Turn walks the selected route and forfeits unused moves, or ends immediately in place if no route is selected. Passing an inn or chest resumes the remaining route. Mandatory stops still interrupt movement. Arriving on a stationary enemy with points left lets the hero continue. End Turn on that enemy, or spend the last movement point there, to engage. A patrol intercepts immediately when the hero and patrol meet.
 - Advance discovery only when the hero token actually reaches a hex. Drafting, undoing, or cancelling a route must reveal no hidden roads, junctions, occupants, or landmarks. The UI allows planning across visible roads up to the edge of sight, then let the player extend after walking there.
 - Each hex walked costs one hour, including backtracking. Prayer, fasting, and searching each cost one hour. Allow one search per space per board run, even if the search finds nothing. Ordinary rest takes four hours. Tent camping takes eight.
 - For each elapsed hour, give each patrol one movement opportunity and add one World Fear, or two during a night hour. Use the light phase at the beginning of each elapsed hour. Rolling adds no Fear. Planning and rolling take no time.

@@ -1,5 +1,13 @@
 # Enemy Fear skills
 
+## Future ideas — Fear area attacks and companion stuns
+
+Use one shared question. Allied minions roll defense independently, adding the hero's question bonus only on a correct answer. The sole exception is Shamar actively shielding Daniel during the area attack. They share one roll with the bonus applied once. His presence alone does not qualify. Azriel and other companions still roll separately.
+
+Enemy stuns against a hero's minion can cause the affected minion to skip its next turn. The hero and other allies retain their turns. Review whether a stun also suppresses passive interception.
+
+For consideration only. See [traveling angels](Traveling_Angels_Construct.md).
+
 > **Current planning status.** The final approval sections govern upcoming changes. Earlier rows mix current moves and design suggestions. The False Prophet now has Shaken, Words of Doubt text recoil and the revised False Truce guard. The Future Thug’s two-second Cheap Shot swap is available in a separate Windows pilot. Ranked interruption and pricing are implemented. Additional animation families remain open. [Outstanding work](README.md)
 
 The combat rules define **61 named Fear moves**. The Construct can queue each one. Campaign enemies draw from their assigned moves and eligible shared counters. Fallen Blade and Veil of Doubt remain legacy entries.
@@ -86,53 +94,59 @@ Costs below are base Fear costs. Damage figures give the move's base strength be
 | Shield Parry | 1 | Blocks 1 incoming damage. |
 | Counter Strike | 2 | 3-damage counterstrike. |
 | Ferocious Taunt | 3 | Raises the selected difficulty one available tier, with a 25% roll for two tiers when available. |
-| Dirty Tricks | 2 | Locks Easy. |  (animation - the enemy tosses a smoke bomb and puts a smokey cloud over the players face till the answer resolves.)
-| Dirty Tricks 2 | 4 | Locks Easy and Medium. | see animation above
-| Dirty Tricks 3 | 4 | Locks Easy, Medium and Hard Questions. | see animation above
-| Ranging Shot | 1 | 3-damage ranged strike. |  (animation should be a target with a quick arrow strike following)
-| Ranging Shot 2 | 2 | 4-damage ranged strike. | decision : must answer hard question or higher to disrupt
-| Ranging Shot 3 | 4 | 6-damage ranged strike. | decision : must answer hard question or higher to disrupt, but even then 2 damage is dealt
-| Pinning Shot | 1 | Removes 2 seconds from the question timer. | (animation should be an arrow shot that his the character model in the foot pinning him with a spider like webbing.)
-| Pinning Shot 2 | 3 | Removes 4 seconds from the question timer. | (animation should be an arrow shot that his the character model in the foot pinning him with a spider like webbing.)
-| Rapid Fire Shot | 8 | Removes question difficulty + 1 damage immediately on a wrong answer, then a -1 hp for the following 3 turns. Status is Bleeding.  (animation should be archer fires arrow in air and then arrows rain down on the character model.)  each time bleed damage procs the player model should have a blood drop drip down off them
+| Dirty Tricks | 2 | Locks Easy. |  (animation - the enemy tosses a smoke bomb and puts a smokey cloud over the players face till the answer resolves.) decision: must be dodged not blocked
+| Dirty Tricks 2 | 4 | Locks Easy and Medium. | see animation above decision: must be dodged not blocked
+| Dirty Tricks 3 | 4 | Locks Easy, Medium and Hard Questions. | see animation above decision: must be dodged not blocked
+| Ranging Shot | 1 | 3-damage ranged strike. |  (animation should be a target with a quick arrow strike following) decision: must be blocked. To fast to dodge
+| Ranging Shot 2 | 2 | 4-damage ranged strike. | decision : must answer hard question or higher to disrupt  decisiion: must be blocked. To fast to dodge
+| Ranging Shot 3 | 4 | 6-damage ranged strike. | decision : must answer hard question or higher to disrupt, but even then 2 damage is dealt decision: must be blocked,too fast to doge
+| Pinning Shot | 1 | Removes 2 seconds from the question timer. | (animation should be an arrow shot that his the character model in the foot pinning him with a spider like webbing.)  decision: must be dodged not blocked
+| Pinning Shot 2 | 3 | Removes 4 seconds from the question timer. | (animation should be an arrow shot that his the character model in the foot pinning him with a spider like webbing.) decision: must be dodged not blocked
+| Rapid Fire Shot | 8 | Removes question difficulty + 1 damage immediately on a wrong answer, then a -1 hp for the following 3 turns. Status is Bleeding.  (animation should be archer fires arrow in air and then arrows rain down on the character model.)  each time bleed damage procs the player model should have a blood drop drip down off them  decision: must be blocked
 | Shield Pin | 2 | Disables the Future Warrior's shield defense on the affected miss. |  
-| Critical Shot | 3 | 4-damage strike. |  (animation should be a brilliant streak of yellow light with tracer from the enemy to the player model ending ind a bright flash once it hits the player model)
-| Venom Arrow | 2 | Poisons the hero. Poison increases incoming damage on misses by 1 and can carry onto the board. | (animation should be the same as bleed damage but a purple drip instead of red)
-| False Counsel | 1 | Shuffles the visible answers midway through the question. | (animation: create smokey explosions over the answers before you shuffle and only shuffle while the smoke hides the shuffle, then let the smoke fade away.)
-| Counterfeit Reward | 2 | Reduces the Faith earned on a correct answer by 1, to a minimum of zero. | (animation: show a blue light swirling towards the player but then part of the light breaks off, turns purple and races toward the enemy model.)
-| Loaded Choice | 2 | Locks the highest available difficulty. |
+| Critical Shot | 3 | 4-damage strike. |  (animation should be a brilliant streak of yellow light with tracer from the enemy to the player model ending ind a bright flash once it hits the player model) decision: must be blocked, can't be dodged
+| Critical Shot 2 | 6 | 6-damage strike. |  (animation should be a brilliant streak of yellow light with tracer from the enemy to the player model ending ind a bright flash once it hits the player model) decision: must be blocked, can't be dodged
+| Critical Shot 3 | 9 | 8-damage strike. |  (animation should be a brilliant streak of yellow light with tracer from the enemy to the player model ending ind a bright flash once it hits the player model) decision: must be blocked, can't be dodged
+| Venom Arrow | 2 | Poisons the hero. Poison increases incoming damage on misses by 1 and can carry onto the board. | (animation should be the same as bleed damage but a purple drip instead of red) decisicion: must be blocked
+| False Counsel | 1 | Shuffles the visible answers midway through the question. | (animation: create smokey explosions over the answers before you shuffle and only shuffle while the smoke hides the shuffle, then let the smoke fade away.)  decision: this should be moved to possible enemy skill. Level 15 percentage max 52% needs to be modified by player level to reduce that percent number, need to formulate starting number. If it procs it would be before question difficulty selector
+| False Counsel 2 | 3 | Shuffles the visible answers midway through the question. | (animation: create smokey explosions over the answers before you shuffle and only shuffle while the smoke hides the shuffle, then let the smoke fade away.) decision: this should be moved to possible enemy skill. Level 15 percentage max 62% needs to be modified by player level to reduce that percent number, need to formulate starting number. If it procs it would be before question difficulty selector
+| False Counsel 3 | 5 | Shuffles the visible answers midway through the question. | (animation: create smokey explosions over the answers before you shuffle and only shuffle while the smoke hides the shuffle, then let the smoke fade away.) decision: this should be moved to possible enemy skill. Level 15 percentage max 72% needs to be modified by player level to reduce that percent number, need to formulate starting number. If it procs it would be before question difficulty selector
+| Counterfeit Reward | 2 | Reduces the Faith earned on a correct answer by 1, to a minimum of zero. | (animation: show a blue light swirling towards the player but then part of the light breaks off, turns purple and races toward the enemy model.) decision: this should be moved to possible enemy skill. Level 15 percentage max 62% needs to be modified by player level to reduce that percent number, need to formulate starting number. If it procs it would be before question difficulty selector
+| Loaded Choice | 2 | Locks the highest available difficulty. |  decision: this should be moved to possible enemy skill. Level 15 percentage max 80% needs to be modified by player level to reduce that percent number, need to formulate starting number. If it procs it would be before question difficulty selector
 | False Truce | 3 | Guards up to 2 damage. When a correct attack meets the guard and the enemy survives, roll once to retaliate for 2 before defenses. Chance starts at 20% at enemy level 1, adds four percentage points per level and caps at 75%. | Wave the white flag before the guard resolves. |
-| Words of Doubt | 2 | Locks Easy and Medium. Answer lettering recoils for three seconds on hover or focus. Reduced motion uses stationary italic lettering. | (if possible, for the next 3 seconds, anytime the cursor gets near an answer, it moves away from the arrow.  After 3 seconds all moved answer return to their normal location)
-| Intimidation | 1 | Removes 2 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation)
- Intimidation 2 | 3 | Removes 5 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation)
-| Cheap Shot | 2 | Pilot build swaps an unanswered multiple-choice card after two seconds. The comparison build retains the original 3-damage strike. | (if possible and 2 seconds after the timeer starts, change the question and answers completely.) (animation: a smokey clownlike face appears, smiles..laughs with a laughing sound, then vanishes)
-| Shakedown | 2 | Steals up to 2 current Faith once. It does not credit the stolen Faith to enemy Fear. |
-| Ambush | 3 | 3-damage strike. Also listed as a 2-second timer penalty if set as a question effect; its normal strike resolution uses the damage effect. |
-| Dark Guard | 1 | Blocks 2 incoming damage. |
-| Dread Cry | 3 | Removes 3 seconds from the question timer. |
-| Fallen Blade | 2 | Unassigned legacy entry. Its resolution branch applies no special effect. | - decision: +2 attack. visualally this should look like a ghostly reaper style blade that is animaed as a cut through of the player when it hits. Can be randomly assigned to appropriate bladed enemies or a boss.  IF a boss make it 3 fear cost with a +4 hp damage
-| Veil of Doubt | 3 | Unassigned legacy entry. Its question effect combines answer shuffling with 1 less Faith earned on a hit. | decision: for false prophets or teachers.  When the timer is 1/4 of the way through, we need a cloud animation that covers up all possible answers, shuffles the answers and then the cloud vanishes.
-| Firebrand Charge | 2 | 3-damage fire strike. Pitch Mark adds 1 and is consumed. |
+| Words of Doubt | 2 | Locks Easy and Medium. Answer lettering recoils for three seconds on hover or focus. Reduced motion uses stationary italic lettering. | (every 5 seconds scramble the answers around. Lock selection while they are moving around) decision: this should be moved to possible enemy skill. Level 15 percentage max 64% needs to be modified by player level to reduce that percent number, need to formulate starting number. If it procs it would be before question difficulty selector
+| Intimidation | 1 | Removes 2 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation) decision: this should be moved to possible enemy skill. Level 15 percentage max 40% needs to be modified by player level to reduce that percent number, need to formulate starting number. If it procs it would be before question difficulty selector
+ Intimidation 2 | 3 | Removes 5 seconds from the question timer. | (animation: some sort of taunt animation / taunted animation) decision: this should be moved to possible enemy skill. Level 15 percentage max 52% needs to be modified by player level to reduce that percent number, need to formulate starting number. If it procs it would be before question difficulty selector
+| Cheap Shot | 2 | Pilot build swaps an unanswered multiple-choice card after two seconds. The comparison build retains the original 3-damage strike. | (if possible and 2 seconds after the timeer starts, change the question and answers completely.) (animation: a smokey clownlike face appears, smiles..laughs with a laughing sound, then vanishes) decision: this should be moved to possible enemy skill. Level 15 percentage max 52% needs to be modified by player level to reduce that percent number, need to formulate starting number. If it procs it would be before question difficulty selector
+| Shakedown | 2 | Steals up to 2 current Faith once. It should credit the stolen Faith to enemy Fear. |
+| Ambush | 3 | 3-damage strike. Also listed as a 3-second timer penalty if set as a question effect; its normal strike resolution uses the damage effect. | decision:  this skill always work in that the timer is always affected, its an ambush.  The attack only needs to land to do damage.
+| Dark Guard | 1 | Blocks 2 incoming damage. | decision: always works unless fear is revoked.
+| Dread Cry | 3 | Removes 5 seconds from the question timer. | decision: always works.  Enemy Aura activates prior to question selection. Fear can be revoked. otherwise after difficulty selection create a ghosly transparent purple screaming face and have a screaming sound play
+| Fallen Blade | 2 | Unassigned legacy entry. Its resolution branch applies no special effect. | - decision: +2 attack. visualally this should look like a ghostly reaper style blade that is animated as a cut through of the player when it hits. Can be randomly assigned to appropriate bladed enemies or a boss.  IF a boss make it 3 fear cost with a +4 hp damage  decision: characters with shields can block.  characters who dodge can but lose 5 seconds off the timer if they choose dodge
+| Veil of Doubt | 3 | Unassigned legacy entry. Its question effect combines answer shuffling with 1 less Faith earned on a hit. | decision: for false prophets or teachers.  When the timer is 1/4 of the way through, we need a cloud animation that covers up all possible answers, shuffles the answers and then the cloud vanishes. it always hits unless fear revoked. Enemy should get an aura before difficulty selection as a warning.
+| Firebrand Charge | 2 | 3-damage fire strike. Pitch Mark adds 1 and is consumed. If the player is piched, the player must dodge the attack or catch fire. Only the ministers shield of faith can block.  Everyone else must use a dodge. |
 | Pitch Wall | 2 | Toss and ignite pitch before the attack. For 2 questions, crossing the flames in melee has a 40% chance to inflict Burning. |
 | Pitch Wall II | 4 | Available at enemy level 6. The wall lasts 3 questions and has a 55% chance per melee crossing. Both tiers roll once per attacking turn. Defend, whip and ranged attacks avoid the roll. Burning deals 1 HP per tick under the existing dousing and chest resistance rules. |
-| Splintering Blow | 2 | 4-damage strike. Can also pin the Future Warrior's defense. |
-| Cut the Seconds | 1 | Removes 2 seconds from the question timer. |
-| Pitch Mark | 1 | Marks the hero for 1 extra damage from the next qualifying fire strike. |
-| Falling Debris | 2 | 4-damage strike. |
-| Rally Saboteurs | 2 | Adds 2 World Fear. |
-| Choking Smoke | 2 | Removes 3 seconds from the question timer. |
+| Splintering Blow | 2 | 4-damage strike. Can also pin the Future Warrior's defense.  |
+| Cut the Seconds | 1 | Removes 2 seconds from the question timer.  the animation for this should be a clock forming in front of the enemy at question selection and it cuts the clock. It always affects the timer |
+| Cut the Seconds | 2 | Removes 4 seconds from the question timer. the animation for this should be a clock forming in front of the enemy at question selection and it cuts the clock. It always affects the timer|
+| Cut the Seconds | 3 | Removes 6 seconds from the question timer. the animation for this should be a clock forming in front of the enemy at question selection and it cuts the clock. It always affects the timer|
+| Pitch Mark | 1 | Marks the hero for 1 extra damage from the next qualifying fire strike.  decision: character must dodge or get hit.  Only the ministers shield of faith can block pitch mark|
+| Falling Debris | 2 | 4-damage strike.  decision:  damage can be blocked, but if blocked instead of dodged, reduce the timer by 5 seconds|
+| Rally Saboteurs | 0 | Adds 4 World Fear.  animation: confetti rains down for 3 seconds (play a resounding trumpet sound)|
+| Choking Smoke | 2 | Removes 3 seconds from the question timer.  decision: animation:  entire battlefield covered in smoke till the question resolves.  also locks out easy and medium questions this turn. no save|
 | Cinder Wave | 4 | 3-damage fire strike. Pitch Mark adds 1 and is consumed. |
 | Confusion | 2 | Shuffles the visible answers midway through the question. |
-| Urgency | 2 | Removes 3 seconds from the question timer. |
+| Urgency | 2 | Removes 3 seconds from the question timer. | (remove, its a duplicate effect.  other abilities do this)
 | Accusing Voice | 4 | 4-damage strike. |
 | Borrowed Face | 3 | Blocks 2 incoming damage. |
-| False Testimony | 4 | Ordinary enemy expands the question to six choices. A boss targets an available Faith ability and can lock it. |
-| Pressure | 8 | Locks Easy and Medium. |
-| Dread Blade | 4 | Announced before the hero commits. Attack and the surviving enemy counters for 4 damage, even on a correct answer. Defend and answer the indicated tier or higher correctly to stop the strike. A lower correct defense uses the normal direct-strike mitigation. |
-| Renewal | 4 | Heals the enemy for up to 4 HP, capped at its maximum. Ineligible at full health. |
+| False Testimony | 4 | Ordinary enemy expands the question to six choices. A boss targets an available Faith ability and can lock it. decision: aura prompts this prior to difficulty selection and can be revoked otherwise it always lands|
+| Pressure | 8 | Locks Easy and Medium. decision:  always lands|
+| Dread Blade | 4 | Announced before the hero commits. Attack and the surviving enemy counters for 4 damage, even on a correct answer. Defend and answer the indicated tier or higher correctly to stop the strike. A lower correct defense uses the normal direct-strike mitigation. decision:  should this attack ignore player soak?|
+| Renewal | 4 | Heals the enemy for up to 4 HP, capped at its maximum. Ineligible at full health. decision: if the enemy survives the attack, they heal on question resolution|
 | Ember Brand | 5 | Applies Burning. Subsequent questions can deal burn damage until the effect is extinguished. |
 | Ash Mantle | 3 | Blocks 2 incoming damage. |
-| Read the Rhythm | 2 | Shared 3-damage counter after repeated difficulty choices. Switching to a different tier of at least Medium can interrupt it. |
+| Read the Rhythm | 2 | Shared 3-damage counter after repeated difficulty choices. Switching to a different tier of at least Medium can interrupt it otherwise resolve damage to player on question resolution.  Play attack animation with words counter attack appearing on the screen for a few seconds |
 | Cover the Weak Spot | 2 | Shared guard against an active Scan Weakness. Cancels the scan's bonus damage. |
 | Break Concentration | 2 | Shared response to a prepaid scan. Removes one prepaid scan charge. |
 | Stun Faith Skills | 8 | Locks Faith skills for 1 question from an ordinary enemy, or 1-4 from a boss. |
