@@ -26,7 +26,7 @@ namespace InvisibleWars
         private readonly Dictionary<U,Figure> cast=new();
         private sealed class Figure
         {
-            public RawImage Image,Shade,Pit;
+            public RawImage Image,Shade,Pit,Ward;
             public TacticalLight Light;
             public bool Knight;
             public Color Tint=Color.white;
@@ -138,6 +138,14 @@ namespace InvisibleWars
                     // Source combat frames face left. Mirror the whole friendly sequence, including hit and recovery.
                     if(ally)f.Image.uvRect=new Rect(1,0,-1,1);
                 }
+                if(a.WardTier>0&&!f.Ward)
+                {
+                    f.Ward=battleStage.TacticalArt("Dark Shield",WardArt());
+                    f.Ward.raycastTarget=false;
+                    prototypeAudio.PlayWard(false);
+                    StartCoroutine(WardBurst(f.Ward,false));
+                }
+                else if(a.WardTier==0&&f.Ward&&!playingMoves)RemoveWard(f,false);
                 f.Foot=FormationPoint(a);
                 if(boss)f.Foot.z*=1.19f;
                 var pos=f.Foot;
@@ -145,7 +153,11 @@ namespace InvisibleWars
                 f.Shade.gameObject.SetActive(show);f.Image.gameObject.SetActive(show);
                 Position(f,pos);
             }
-            foreach(var f in cast.Values.OrderByDescending(a=>a.Foot.y))f.Image.transform.SetAsLastSibling();
+            foreach(var f in cast.Values.OrderByDescending(a=>a.Foot.y))
+            {
+                f.Image.transform.SetAsLastSibling();
+                if(f.Ward)f.Ward.transform.SetAsLastSibling();
+            }
         }
         private void Position(Figure f,Vector3 foot)
         {
@@ -156,6 +168,12 @@ namespace InvisibleWars
             float x=foot.x+(f.Knight?.021f*w:0);
             float bottom=foot.y-(f.Knight?.233f*h:.068f*foot.z);
             RpgUi.Place(f.Image.rectTransform,x-w/2,bottom,x+w/2,bottom+h);
+            if(f.Ward)
+            {
+                float half=.143f*foot.z*theater.rect.height/Mathf.Max(1,theater.rect.width);
+                RpgUi.Place(f.Ward.rectTransform,foot.x-half,foot.y-.04f*foot.z,foot.x+half,foot.y+.246f*foot.z);
+                f.Ward.gameObject.SetActive(!f.Pit);
+            }
             if(f.Knight)
                 RpgUi.Place(f.Shade.rectTransform,foot.x-.25f*w,foot.y-.05f*h,foot.x+.25f*w,foot.y+.05f*h);
             else

@@ -12,7 +12,7 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
-            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower }
+            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
             internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine }
             [Serializable] internal sealed class Balance
@@ -95,6 +95,9 @@ namespace InvisibleWars
                 public bool Empowered,NeedsCleanse,Critical;
                 public bool Prepared,Used,Done,Evade;
                 public int PitRound;
+                public int WardTier,WardRounds;
+                public int WardCost=>WardTier switch{3=>8,2=>5,1=>2,_=>0};
+                public string WardLabel=>WardTier==0?"":$" Dark Shield {25*WardTier}% · {WardRounds}r";
                 public string Name;
                 public Spec Data;
                 public TriviaBattle Card;
@@ -107,7 +110,7 @@ namespace InvisibleWars
                 public bool Pending=>Alive&&!Done&&Target?.Alive==true;
                 public bool Major=>Cost>0&&Direct;
                 public string State=>
-                    (NeedsCleanse||Stun>0?" Stunned":"")+(Empowered?" +2 damage":"")+(Curse>0?" Cursed":"")+(Buff>0?" Rally":"")+(ProtectedBy?.Alive==true?" Covered":"")+(Evade?" Evasive":"");
+                    WardLabel+(NeedsCleanse||Stun>0?" Stunned":"")+(Empowered?" +2 damage":"")+(Curse>0?" Cursed":"")+(Buff>0?" Rally":"")+(ProtectedBy?.Alive==true?" Covered":"")+(Evade?" Evasive":"");
                 public string Intent=>PitRound>0?"Fault Line · skips action":Done?"Spent":Target!=null&&!Target.Alive?"Canceled":
                     (Direct?(Major?(Power==FearSpecial.None?"Dread":Power.ToString()):Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+Damage:Plan.ToString())+
                     (Target==null?"":" › "+Target.Name);
@@ -131,6 +134,21 @@ namespace InvisibleWars
             internal GearPiece Armor;
             readonly BoardChapter chapter;
             readonly Random rng;
+            readonly Random wardRoll;
+            internal int WardsCast,WardsBroken,WardsExpired;
+            internal static bool SupportCaster(Unit u)=>u.Data.Job is Role.Corruptor or Role.Mender;
+            internal bool CastWard(Unit caster,Unit target)
+            {
+                if(!caster.Alive||caster.Done||caster.Wait>0||caster.NeedsCleanse||!SupportCaster(caster)||
+                    target==null||target==caster||!target.Alive||target.WardTier>0||!Foes.Contains(target)||!Foes.Contains(caster))return false;
+                int tier=caster.Fear>=8&&caster.Level>=11?3:caster.Fear>=5&&caster.Level>=6?2:caster.Fear>=2?1:0;
+                if(tier==0)return false;
+                target.WardTier=target.WardRounds=tier;
+                caster.Plan=Move.DarkShield;caster.Target=target;caster.Done=true;
+                caster.Cost=target.WardCost;caster.Fear-=caster.Cost;caster.Wait=3;
+                WardsCast++;Actions++;
+                return true;
+            }
             readonly int initial;
             bool aidHit;
             int initiative,rotation,budget,roundDamage,bonusCover,bonusSword;
@@ -156,7 +174,7 @@ namespace InvisibleWars
             internal Tactical(H hero,int level,BoardChapter board,Spec[] group,int tier,int seed,Balance settings,
                 int hp=-1,int faith=-1,int world=0,int weapon=0,int armor=0,ChestResistance resistance=0)
             {
-                B=settings; Class=hero; Level=level; chapter=board; Tier=tier; rng=new Random(seed);
+                B=settings; Class=hero; Level=level; chapter=board; Tier=tier; rng=new Random(seed);wardRoll=new Random(seed^0x6F33);
                 initial=group.Length;
                 if(initial<1 || initial>4 || group.Any(x=>x.Rank==2)&&group.Any(x=>x.Rank==3) || group.GroupBy(x=>x.Rank).Any(g=>g.Count()>Math.Min(B.caps[g.Key],new[]{4,2,1,1}[g.Key])))
                     throw new ArgumentException("Invalid formation");
@@ -187,6 +205,9 @@ namespace InvisibleWars
                 unit.Guard=card.TableGuard; unit.Soak=card.EnemySoak;
                 unit.Bonus=card.EnemyAccuracyBonus+card.VeteranAim;
                 unit.Fear=card.localFear; unit.Cap=card.fearCapacity;
+                // Only veteran support casters in a group need the larger personal pool.
+                if(initial>1&&SupportCaster(unit)&&data.Rank==0&&unit.Level>=6)
+                    unit.Fear=unit.Cap=unit.Level>=11?8:5;
                 Foes.Add(unit);
                 return unit;
             }
@@ -201,6 +222,7 @@ namespace InvisibleWars
                 var stunned=live.Where(a=>a.Stun>0&&a.PitRound!=Round).OrderByDescending(a=>a.Stun).ToList();
                 foreach(var x in live)
                 {
+                    if(x.WardRounds>0&&--x.WardRounds==0){x.WardTier=0;WardsExpired++;}
                     x.NeedsCleanse=false;
                     x.Order=rng.Next(1,7); x.Done=false; x.Plan=Move.Hold; x.Target=null;
                     x.Damage=x.Cost=0; x.Card.TableMove=x.Power=FearSpecial.None;
@@ -214,8 +236,7 @@ namespace InvisibleWars
                 rotation++;
                 // Reserve one ordinary strike inside the usual budget. It depends on a successful cleanse.
                 bool support=false;
-                static bool CanSupport(Unit unit)=>unit.Data.Job is Role.Mender or Role.Corruptor;
-                var healer=queue.FirstOrDefault(a=>CanSupport(a)&&a.Wait==0&&a.Fear>0);
+                var healer=queue.FirstOrDefault(a=>SupportCaster(a)&&a.Wait==0&&a.Fear>0);
                 if(healer!=null && stunned.Count>0)
                 {
                     var patient=stunned[0];
@@ -236,8 +257,12 @@ namespace InvisibleWars
                     {x.Plan=Move.Gather;x.Target=x;continue;}
                     if(!x.NeedsCleanse && x.Wait==0 && live.Count>1)
                     {
-                        if(CanSupport(x)&&!support&&x.Fear>0)
+                        if(SupportCaster(x)&&!support&&x.Fear>0)
                         {
+                            // A ward is paid and visible at planning time. Healing and cleansing take priority.
+                            if(hurt==null&&x.Fear>=2&&wardRoll.Next(100)<35&&
+                                CastWard(x,live.Where(a=>a!=x&&a.WardTier==0&&!a.Done).OrderByDescending(a=>a.Bonus).FirstOrDefault()))
+                            {support=true;continue;}
                             var striker=live.FirstOrDefault(a=>a!=x&&!a.Empowered&&
                                 a.Data.Job is Role.Brute or Role.Archer or Role.Skirmisher or Role.Guardian);
                             if(hurt!=null || striker!=null && Round%2==1)

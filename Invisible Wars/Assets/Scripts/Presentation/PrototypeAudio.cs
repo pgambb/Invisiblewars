@@ -678,6 +678,27 @@ namespace InvisibleWars
             Play(springSounds[variant],.55f+.08f*Mathf.Min(3,force));
         }
 
+        private AudioClip wardRise,wardShatter;
+        internal void PlayWard(bool broken)
+        {
+            var clip=broken?wardShatter:wardRise;
+            if(!clip)
+            {
+                const int rate=44100;
+                var samples=new float[rate/2];
+                for(int i=0;i<samples.Length;i++)
+                {
+                    float t=(float)i/rate,env=Mathf.Clamp01(t*350)*Mathf.Exp(-t*(broken?10:7));
+                    float phase=2*Mathf.PI*t*(broken?1040:218+530*t);
+                    samples[i]=env*(.4f*Mathf.Sin(phase)+.28f*Mathf.Sin(phase*1.51f)+.23f*Mathf.Sin(phase*2.74f));
+                }
+                clip=AudioClip.Create(broken?"Shatter":"Ward",samples.Length,1,rate,false);
+                clip.SetData(samples,0);
+                if(broken)wardShatter=clip;else wardRise=clip;
+            }
+            Play(clip,.56f);
+        }
+
         private void Play(AudioClip clip, float volume) => Play(effects, clip, volume);
 
         private static void Play(AudioSource source, AudioClip clip, float volume)

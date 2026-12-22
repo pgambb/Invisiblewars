@@ -147,6 +147,12 @@ namespace InvisibleWars
                     int n=Math.Min(2,Math.Min(g.HP,amount));Covered+=n;amount-=n;
                     Hit(g,g,n,"Cover",false,Cue.Guard);
                 }
+                if(amount>0&&x.WardTier>0)
+                {
+                    int remaining=Math.Max(1,(amount*(4-x.WardTier)+2)/4);
+                    caption+=$" · Dark Shield −{amount-remaining} · hit";
+                    amount=remaining;x.WardRounds=x.WardTier=0;WardsBroken++;
+                }
                 int dealt=Math.Min(amount,x.HP);
                 if(dealt==x.HP)Cancel(x);
                 x.HP-=dealt;

@@ -266,6 +266,12 @@ namespace InvisibleWars
                 var hit=GearPanel(tagLayer,"Model "+Title(a),f.x-.052f*f.z,f.y,f.x+.052f*f.z,f.y+.205f*f.z,Color.clear);BindUnit(hit,a);
                 var r=plates[a]=GearPanel(tagLayer,"Nameplate "+Title(a),0,0,1,1,Color.clear);
                 PlateArt(r,Title(a),a,IntentArt(a));
+                if(a.WardTier>0)
+                {
+                    var notice=GearPanel(r,"Dark Shield",-.05f,-.68f,1.05f,-.04f,new Color(.12f,.045f,.2f,.91f));
+                    ShopText(notice,$"−{25*a.WardTier}%  ·  {a.WardRounds}r",0,0,1,1,18,new Color(.91f,.77f,1f));
+                    foreach(var g in notice.GetComponentsInChildren<Graphic>())g.raycastTarget=false;
+                }
                 if(a==t.Focus)Stamp(r,triangle??=Marker(1),.51f,1.04f,.716f,1.55f);
                 BindUnit(r,a);
             }

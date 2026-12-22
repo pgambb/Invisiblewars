@@ -222,12 +222,14 @@ namespace InvisibleWars
                         heard=true;
                         if(guarded)
                         {
+                            if(absorbed.text.Contains("Dark Shield"))RemoveWard(defender,true);
                             PlayTacticalCue(absorbed.to,T.Cue.Guard);
                             SetHealth(absorbed.to,absorbed.hp);
                             SetFear(absorbed.to,absorbed.fear);
                             if(absorbed.hp<=0&&plates.TryGetValue(absorbed.to,out var guardPlate))guardPlate.gameObject.SetActive(false);
                         }
                         if(!bow||e.cue!=T.Cue.Attack)PlayTacticalCue(e.from,e.cue);
+                        if(e.text.Contains("Dark Shield"))RemoveWard(target,true);
                         if(dummyHit)dummy.Strike(e.hp,e.from.Damage,e.from.Critical);
                         else SetHealth(e.to,e.hp);
                         SetFear(e.from,e.from.Fear);

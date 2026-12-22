@@ -28,6 +28,7 @@ namespace InvisibleWars
         }
         private string PlanName(U a)
         {
+            if(a.Plan==T.Move.DarkShield)return "Dark Shield → "+Title(a.Target);
             if(a.Done)return "Spent";
             if(a.Target!=null&&!a.Target.Alive)return "Canceled";
             if(a.Direct)return (a.Major?(a.Power==FearSpecial.None?"Dread":FearSpecials.Name(a.Power)):a.Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+a.Damage;

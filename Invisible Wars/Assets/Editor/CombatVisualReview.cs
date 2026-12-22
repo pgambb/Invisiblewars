@@ -103,6 +103,12 @@ namespace InvisibleWars.Editor
             SessionState.SetBool("IW.SoloDecoy",true);
             Tactical();
         }
+        public static void Ward()
+        {
+            SessionState.SetBool("IW.Ward",true);
+            SessionState.SetBool("IW.Feedback",true);
+            Tactical();
+        }
         public static void FaultLine()
         {
             SessionState.SetBool("IW.FaultLine",true);
@@ -303,11 +309,13 @@ namespace InvisibleWars.Editor
                 Time.captureFramerate=20;
                 bool guard=SessionState.GetBool("IW.ScholarBlock",false);
                 SessionState.EraseBool("IW.ScholarBlock");
+                bool ward=SessionState.GetBool("IW.Ward",false);
+                SessionState.EraseBool("IW.Ward");
                 bool pit=SessionState.GetBool("IW.FaultLine",false);
                 SessionState.EraseBool("IW.FaultLine");
                 bool decoy=SessionState.GetBool("IW.Decoy",false);
                 SessionState.EraseBool("IW.Decoy");
-                var test=(System.Collections.IEnumerator)Call(c,pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
+                var test=(System.Collections.IEnumerator)Call(c,ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
                 var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(AudioSettings.outputSampleRate),channelCount=2,language="eng"};
                 foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
                     if(source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
@@ -317,7 +325,7 @@ namespace InvisibleWars.Editor
                 using var audition=decoy?new BinaryWriter(File.Create(Path.Combine(Folder,"DecoyMix.pcm"))):null;
                 AudioRenderer.Start();
                 try{
-                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
                         new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false},format))
                     while(true){
                         while(last==Time.frameCount)yield return null;
@@ -327,8 +335,8 @@ namespace InvisibleWars.Editor
                             Capture(c,"tactical-film",1280,720);
                             recorded++;
                             if(guard&&recorded==23)Capture(c,"staff-block",1280,720);
-                            if((pit||decoy)&&test.Current is string frame)Capture(c,frame,1280,720);
-                            if(!pit&&!decoy&&!guard&&recorded==12){
+                            if((ward||pit||decoy)&&test.Current is string frame)Capture(c,frame,1280,720);
+                            if(!ward&&!pit&&!decoy&&!guard&&recorded==12){
                                 if(!GameObject.Find("Spectral hand"))throw new Exception("Spectral hand missing during cast");
                                 Capture(c,"spectral-hand",1280,720);
                             }

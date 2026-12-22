@@ -54,6 +54,29 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        private System.Collections.IEnumerator WardCheck()
+        {
+            reviewHero=HeroOccupation.FutureWarrior;
+            reviewSupportCaster=true;testSeed=37;ReviewFormation(2);reviewSupportCaster=false;
+            var t=tactics;
+            var caster=t.Foes[0];var target=t.Foes[1];
+            caster.Done=false;caster.Wait=0;caster.Fear=5;caster.Level=6;
+            target.WardRounds=target.WardTier=0;target.Guard=1;target.Soak=0;
+            target.Evade=false;
+            t.Defense=false;t.NeedQuestion=true;t.First=true;t.Focus=target;
+            if(!t.CastWard(caster,target)||caster.Fear!=0||!caster.Done)throw new Exception("Ward cast");
+            NewPhase();
+            for(int i=0;i<50;i++)yield return i==35?"ward-active":null;
+            int hp=target.HP;
+            t.Resolve(S.Attack,4,true);
+            if(target.WardTier!=0||target.HP>=hp||caster.Pending)throw new Exception("Ward hit");
+            feedback="Correct";StartCoroutine(PlayTactics());
+            int frame=0;
+            while(playingMoves)yield return ++frame==11?"ward-impact":null;
+            if(cast[target].Ward)throw new Exception("Ward remained visible");
+            for(int i=0;i<26;i++)yield return i==15?"ward-broken":null;
+            Debug.Log("PASS ward presentation");
+        }
         private System.Collections.IEnumerator PitCheck()
         {
             reviewHero=HeroOccupation.Archaeologist;
@@ -614,7 +637,7 @@ namespace InvisibleWars
                     var foot=r.TransformPoint(Rect.NormalizedToPoint(r.rect,new Vector2(.479f,.233f)));
                     var mat=f.Image.material;
                     if(Vector3.Distance(foot,f.Shade.rectTransform.position)>.005f*r.rect.height||
-                        mat.GetFloat("_Faith")<.999f||mat.GetTexture("_Zones").name!=f.Image.texture.name)
+                        Mathf.Abs(mat.GetFloat("_Faith")-(float)t.Faith/(t.MaxFaith+t.Reserved))>.001f||mat.GetTexture("_Zones").name!=f.Image.texture.name)
                         throw new Exception("Elias contact or light "+mat.GetFloat("_Faith")+" "+f.Image.texture.name+" "+mat.GetTexture("_Zones").name+" "+foot+" "+f.Shade.rectTransform.position);
                     yield return "elias-cleave";
                     foreach(bool warning in new[]{true,false})
