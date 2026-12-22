@@ -13,7 +13,7 @@ Reported by Peter on 22 December 2026 while testing Daniel. The tactical incorre
 
 Every question result and learning/review screen must make the complete relevant KJV passage visible, together with its reference, the correct answer and the explanation. Apply this to correct answers, incorrect answers and timeouts across all trivia modes. A reference alone is insufficient. Keep the material readable and available until the player chooses Continue; provide scrolling for long passages instead of clipping or shrinking them beyond readability. Preserve access when reviewing prior questions. Follow the KJV trivia standard and SQL review workflow for any question-content changes.
 
-Status: recorded requirement; UI implementation and verification pending. Do not treat the current screenshot as acceptable learning feedback.
+Status: implemented and verified in source on 22 December; see Scripture_Review.md. The release containing this fix also includes the verified Elior hit/departure corrections.
 
 ## Answer result colors
 

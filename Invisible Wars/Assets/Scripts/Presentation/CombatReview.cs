@@ -94,6 +94,7 @@ namespace InvisibleWars
             if (trivia == attempt) ReviewAnswer();
         }
 
+        private RectTransform learningPanel;
         private void ReviewAnswer()
         {
             if (trivia == null) return;
@@ -117,7 +118,10 @@ namespace InvisibleWars
             reviewReading.text = resolvedReference + "\n" + resolvedExplanation;
             reviewPassage.text = resolvedReference + "\n\n" + resolvedExplanation + "\n\n" + ColorAnswerOutcome(resolvedDetails) + "\n" + effect;
             LayoutReading(false);
-            EventSystem.current?.SetSelectedGameObject(reviewContinue.gameObject);
+            foreach(Transform child in reviewDock)child.gameObject.SetActive(false);
+            if(learningPanel)Destroy(learningPanel.gameObject);
+            learningPanel=CreateLearningReview(reviewDock,effect,CloseQuestion);
+            EventSystem.current?.SetSelectedGameObject(learningPanel.GetComponentInChildren<Button>().gameObject);
         }
 
         // Drive nested animation enumerators on the menu-aware presentation clock.

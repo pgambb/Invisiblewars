@@ -58,6 +58,7 @@ namespace InvisibleWars
 #endif
         private void NewPhase()
         {
+            currentLearning=null;readingExpanded=false;
             var t=tactics;
             projectile=null;reviewing=false;feedback="";
             while(true)

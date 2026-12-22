@@ -4,6 +4,24 @@ namespace InvisibleWars
 {
     public sealed partial class TriviaBattle
     {
+        internal static void GuardianStrikeQA()
+        {
+            foreach(int face in new[]{1,4}){
+                var b=new TriviaBattle(false,20,10,12,HeroOccupation.BibleScholar,1);
+                b.Elior=new EliorState(1);b.RandomIndex=_=>face-1;
+                int before=b.EnemyHealth;
+                b.GuardianFinish(true,2,false);
+                if(b.CompanionRoll==null||b.CompanionRoll.Face!=face||
+                    b.GuardianStrikeDamage!=before-b.EnemyHealth||
+                    (face==1?b.GuardianStrikeDamage!=0:b.GuardianStrikeDamage<=0))
+                    throw new Exception("Guardian strike resolved damage / die "+face);
+                b.EnemyHealth=0;b.CompanionRoll=null;b.GuardianStrikeDamage=0;
+                b.GuardianFinish(true,2,false);
+                if(b.CompanionRoll!=null||b.GuardianStrikeDamage!=0)
+                    throw new Exception("Guardian attacked defeated target");
+            }
+            UnityEngine.Debug.Log("PASS guardian resolved hit/miss damage and no attack after hero victory");
+        }
         public static void GuardianQA()
         {
             void Require(bool ok,string step){if(!ok)throw new Exception("Elior: "+step);}

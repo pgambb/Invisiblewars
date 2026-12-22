@@ -1546,6 +1546,7 @@ namespace InvisibleWars
             else
                 questionPoints.text = "<b>0</b> pts";
             LogTriviaCoverage("resolved", activeQuestion, $"{(attempt.HasTimedOut ? "timeout" : attempt.IsCorrect ? "correct" : "wrong")} | {questionPoints.text}");
+            CaptureLearning(activeQuestion,attempt.IsCorrect,attempt.HasTimedOut,attempt);
             if(tactics!=null)
             {
                 ResolveFormationAnswer(attempt,result);
@@ -1597,7 +1598,7 @@ namespace InvisibleWars
                             dummy.Strike(battle.FieldHealth,battle.LastDecoyLoss,battle.LastDecoyCritical);
                             return;
                         }
-                        int lost = battle.LastTableDefense ? priorHeroHp - battle.WarriorHealth : priorEnemyHp - battle.EnemyHealth;
+                        int lost = battle.LastTableDefense ? priorHeroHp - battle.WarriorHealth : priorEnemyHp - ChapterEnemyHP;
                         if (lost > 0) ShowDamageCue(lost, enemy: !battle.LastTableDefense);
                         else FloatCombatText(battle.LastTableDefense ? (battle.LastTableParried ? "Parried" : battle.LastTableDodged && battle.LastTableAvoided ? "Dodged" : "0 HP") :
                             battle.LastTableAvoided ? "Miss" : "0 HP", battle.LastTableDefense ? 2 : 1, RpgUi.Ivory);
@@ -3272,7 +3273,7 @@ namespace InvisibleWars
             enemyHealthFill.parent.gameObject.SetActive(true);
             heroHealthNumber.text = $"{battle.WarriorHealth} / {battle.HeroMaxHealth} HP" +
                 (battle.TemporaryHealth > 0 ? $"  +{battle.TemporaryHealth} temp" : "");
-            enemyHealthNumber.text = battle.IsAngelTrial ? $"{battle.TrialCorrect} correct" : $"{battle.EnemyHealth} / {battle.EnemyMaxHealth} HP";
+            enemyHealthNumber.text = battle.IsAngelTrial ? $"{battle.TrialCorrect} correct" : $"{ChapterEnemyHP} / {battle.EnemyMaxHealth} HP";
             if (InMosesQuiz) enemyHealthNumber.text = mosesQuiz == TriviaBattle.JourneyQuiz.Volley ? "10s / +1 arrow damage" : MosesQuestionStatus;
             if (battle.IsAngelTrial || InMosesQuiz)
                 enemyHealthFill.parent.gameObject.SetActive(false);
@@ -3290,7 +3291,7 @@ namespace InvisibleWars
             battleStage.heroChilled = battle.ChillRate > 0;
             battleStage.SetHeroConditions(battle.Burning, battle.Poisoned, !battle.PitchSuppressed && run.PitchMarked, reduceStoryMotion);
             battleStage.SetConfusion(battle.ScramblesAnswers && (trivia == null || !trivia.IsFinished), reduceStoryMotion);
-            SetBarFill(enemyHealthFill, (float)battle.EnemyHealth / battle.EnemyMaxHealth);
+            SetBarFill(enemyHealthFill, (float)ChapterEnemyHP / battle.EnemyMaxHealth);
             SetBarFill(warriorHealthFill, (float)battle.WarriorHealth / battle.HeroMaxHealth);
             RefreshCombatFaith();
             fighterFear.text = battle.EnemyStunTurns > 0

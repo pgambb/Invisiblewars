@@ -498,7 +498,7 @@ namespace InvisibleWars
         {
             if (IsFinished) return "Encounter finished.";
             if(!CounterCommitted)ChapterWave=null;
-            GuardianEvent=null;GuardianCaught=false;CompanionRoll=null;PrayerAttempt=false;PrayerGain=0;aidTier=(int)tier+1;
+            GuardianEvent=null;GuardianStrikeDamage=0;GuardianCaught=false;CompanionRoll=null;PrayerAttempt=false;PrayerGain=0;aidTier=(int)tier+1;
             bool aided=WrongChoicesToRemove>0||HalvesChoices;
             NormalizeTableReaction();
             ResetParryResult();

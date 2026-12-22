@@ -31,6 +31,48 @@ namespace InvisibleWars
             StartBattle(bearer);if(enemyIntroPanel.activeSelf)BeginBattle();
             for(int i=0;i<35;i++)yield return i==30?"idol-save-bearer":null;
             if(battleEnemyName!="Idol Bearer"||!run.Idol.Standing)throw new Exception("Idol encounter not reproducible");
+            if(UnityEditor.SessionState.GetBool("IW.GuardianReview",false)){
+                UnityEditor.SessionState.EraseBool("IW.GuardianReview");
+                foreach(var scenario in new[]{"miss","blocked","hit","victory"}){
+                    TickElior();
+                    if(!soloElior||battle.Elior==null)throw new Exception("Guardian missing from idol battle");
+                    battle.CompanionRoll=new TriviaBattle.AllyRoll(scenario=="miss"?1:4,2,1,1,0);
+                    battle.GuardianStrikeDamage=scenario is "hit" or "victory"?2:0;
+                    bool victory=scenario=="victory";
+                    typeof(TriviaBattle).GetProperty("EnemyHealth").SetValue(battle,victory?0:10);
+                    typeof(TriviaBattle).GetProperty("Turn").SetValue(battle,victory?BattleTurn.Victory:BattleTurn.ChooseAction);
+                    bool done=false;
+                    var home=soloElior.rectTransform.position;
+                    IEnumerator Run(){
+                        yield return WithVenom(battleStage.Strike(true,false,victory,()=>{},reduced:reduceStoryMotion));
+                        done=true;
+                    }
+                    StartCoroutine(Run());
+                    bool seenStrike=false,seenDeparture=false,captured=false;
+                    float deadline=Time.realtimeSinceStartup+40;
+                    while(!done&&Time.realtimeSinceStartup<deadline){
+                        if(praying==soloElior&&Vector3.Distance(home,soloElior.rectTransform.position)>5){
+                            seenStrike=true;
+                            if(battleStage.FireOpponent.texture.name.EndsWith("Freed"))
+                                throw new Exception("Enemy transformed before guardian strike");
+                        }
+                        if(victory&&battleStage.FireOpponent.texture.name.EndsWith("Freed")&&praying==soloElior)
+                            seenDeparture=true;
+                        if(seenStrike&&!captured&&queuedGuardianDamage==0){captured=true;yield return "guardian-"+scenario;}
+                        else if(seenDeparture&&!captured){captured=true;yield return "guardian-departure";}
+                        else yield return null;
+                    }
+                    if(!done||!seenStrike||queuedGuardianDamage!=0)throw new Exception("Guardian playback incomplete: "+scenario+" done="+done+" strike="+seenStrike+" queued="+queuedGuardianDamage);
+                    if(PresentGuardianStrike().MoveNext())throw new Exception("Guardian roll replayed");
+                    TickElior();
+                    if(victory&&(!seenDeparture||soloElior.gameObject.activeSelf||departedGuardianBattle!=battle))
+                        throw new Exception("Guardian departure did not persist");
+                    if(!victory&&Vector3.Distance(home,soloElior.rectTransform.position)>.01f)
+                        throw new Exception("Guardian did not return to formation");
+                    yield return "guardian-"+scenario+"-complete";
+                }
+                Debug.Log("PASS guardian graphics: miss, blocked, hit, lethal strike before transformation, departure and no replay");
+            }
             save.chapter=nameof(BoardChapter.Noah);
             if(EntryFromCheckpoint(save,hero,items).IdolPlaytest)throw new Exception("Test flag leaked beyond Genesis");
             save.chapter=nameof(BoardChapter.Genesis);save.idolPlaytest=false;

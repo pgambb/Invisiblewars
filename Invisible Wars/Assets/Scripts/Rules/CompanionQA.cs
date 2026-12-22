@@ -49,6 +49,7 @@ namespace InvisibleWars
             var g=new EliorState(1);
             g.HP--;g.Faith--;g.SetLevel(5);g.SetLevel(5);
             Check(g.HP==g.Max-1&&g.Faith==g.Cap-1,"Elior promotion once");
+            GuardianStrikeQA();
             Tactical.CheckContacts();
             UnityEngine.Debug.Log("PASS companion dice, ranged defense, progression, prayer and melee pressure");
         }

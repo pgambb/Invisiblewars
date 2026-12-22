@@ -58,13 +58,13 @@ namespace InvisibleWars
             chapterHp.text=$"HP      {battle.WarriorHealth}/{battle.HeroMaxHealth}";
             chapterFaith.text=$"Faith   {battle.Faith}/{battle.MaxFaith}";
             chapterExtra.text=battle.TemporaryHealth>0?$"+{battle.TemporaryHealth} temporary HP":battle.ClassReactionCommitted?battle.ReactionStatus:"";
-            chapterEnemy.text=$"{battleEnemyName}     {battle.EnemyHealth}/{battle.EnemyMaxHealth} HP";
+            chapterEnemy.text=$"{battleEnemyName}     {ChapterEnemyHP}/{battle.EnemyMaxHealth} HP";
             chapterStats.text=$"Guard {battle.TableGuard}     Soak {battle.EnemySoak}     Lv {battle.BossLevel}";
             chapterIntent.text=Reacting||battle.Gathering?battlePrompt.text:
                 battle.HasEmberMantle?mantleBadge.text:$"Strike +{battle.HitBonus}     Fear {battle.PersonalFear}/{battle.BossFearCapacity}";
             SetBarFill(chapterLife,(float)battle.WarriorHealth/battle.HeroMaxHealth);
             SetBarFill(chapterResource,(float)battle.Faith/Math.Max(1,battle.MaxFaith));
-            SetBarFill(chapterTargetLife,(float)battle.EnemyHealth/battle.EnemyMaxHealth);
+            SetBarFill(chapterTargetLife,(float)ChapterEnemyHP/battle.EnemyMaxHealth);
             bool chosen=Reacting?battle.TableDodge||battle.TableParry||battle.PowerDefenseCommitted||battle.ClassReactionCommitted:battle.CommittedFaith>0;
             chapterCaptions[0].text=Reacting?battle.BasicBlockName:"Attack";
             chapterCaptions[1].text=Reacting?(battle.TableDodge?"Dodge":battle.TableParry?battle.ParryLabel:chosen?battle.ReactionName:"Reactions"):"Skills";

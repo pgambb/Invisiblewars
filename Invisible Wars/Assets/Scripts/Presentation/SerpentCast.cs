@@ -258,26 +258,32 @@ namespace InvisibleWars
             }
         }
         IEnumerator WithVenom(IEnumerator action){
-            if(battle.CompanionRoll!=null&&battle.AllyFollowedUp)
-                yield return RollCompanionDie(battleStage.FireCaster,battle.CompanionRoll);
-            battleStage.DeferEnemyDefeat=battle.EscortFight!=null;
-            bool team=battle.EscortFight!=null&&battle.LastTeamSize>0&&!battle.LastTableDefense;
-            if(team){
-                angelsMoving=true;
-                if(chapterSword)chapterSword.gameObject.SetActive(false);
-                if(battle.LastTeamSize==3&&chapterShield)chapterShield.gameObject.SetActive(false);
-            }
-            try{yield return action;}
-            finally{if(team){angelsMoving=false;TickAngels();}}
-            if(battle.ChapterWave!=null)yield return ShowFearWave(battle.ChapterWave,null);
-            if(battle.EscortFight!=null)yield return PresentAngels(battle.EscortFight);
-            yield return battleStage.FinishCompanionPresentation();
-            if(battle.CompanionRoll!=null&&soloElior&&battle.Elior!=null){
-                yield return RollCompanionDie(soloElior,battle.CompanionRoll);
-                yield return EliorMove(soloElior,"Strike");
-            }
-            for(int i=0;i<battle.PoisonLoss.Length;i++)if(battle.PoisonLoss[i]>0)
-                yield return VenomPulse(battle.Frogs==null?battleStage.FireOpponent.rectTransform:bodies[i],"Poison −"+battle.PoisonLoss[i]);
+            queuedGuardianDamage=battle.Elior!=null?battle.GuardianStrikeDamage:0;
+            try{
+                if(battle.CompanionRoll!=null&&battle.AllyFollowedUp)
+                    yield return RollCompanionDie(battleStage.FireCaster,battle.CompanionRoll);
+                battleStage.DeferEnemyDefeat=battle.EscortFight!=null||battle.Elior!=null;
+                bool team=battle.EscortFight!=null&&battle.LastTeamSize>0&&!battle.LastTableDefense;
+                if(team){
+                    angelsMoving=true;
+                    if(chapterSword)chapterSword.gameObject.SetActive(false);
+                    if(battle.LastTeamSize==3&&chapterShield)chapterShield.gameObject.SetActive(false);
+                }
+                try{yield return action;}
+                finally{if(team){angelsMoving=false;TickAngels();}}
+                if(battle.ChapterWave!=null)yield return ShowFearWave(battle.ChapterWave,null);
+                if(battle.EscortFight!=null)yield return PresentAngels(battle.EscortFight);
+                if(battle.CompanionRoll!=null&&soloElior&&battle.Elior!=null)
+                    yield return PresentGuardianStrike();
+                yield return battleStage.FinishCompanionPresentation();
+                if(battle.IsFinished&&soloElior&&battle.Elior!=null&&departedGuardianBattle!=battle){
+                    praying=soloElior;
+                    try{yield return Depart(soloElior);}
+                    finally{departedGuardianBattle=battle;praying=null;}
+                }
+                for(int i=0;i<battle.PoisonLoss.Length;i++)if(battle.PoisonLoss[i]>0)
+                    yield return VenomPulse(battle.Frogs==null?battleStage.FireOpponent.rectTransform:bodies[i],"Poison −"+battle.PoisonLoss[i]);
+            }finally{queuedGuardianDamage=0;}
         }
     }
 }

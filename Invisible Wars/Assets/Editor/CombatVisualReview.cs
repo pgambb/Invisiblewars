@@ -104,6 +104,9 @@ namespace InvisibleWars.Editor
             Tactical();
         }
         public static void ScholarCampaign(){SessionState.SetBool("IW.ScholarCampaign",true);Ward();}
+        public static void ScriptureDemo(){SessionState.SetBool("IW.ScriptureReview",true);Tactical();}
+        public static void NightThiefDemo(){SessionState.SetBool("IW.NightThief",true);Tactical();}
+        public static void GuardianIdolDemo(){SessionState.SetBool("IW.GuardianReview",true);IdolSaveDemo();}
         public static void IdolSaveDemo(){SessionState.SetBool("IW.IdolSave",true);Tactical();}
         public static void TeamDemo(){SessionState.SetBool("IW.TeamDemo",true);Ward();}
         public static void FlurryDemo(){SessionState.SetBool("IW.FlurryDemo",true);Ward();}
@@ -199,13 +202,36 @@ namespace InvisibleWars.Editor
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.ScriptureReview",false)){
+                SessionState.EraseBool("IW.ScriptureReview");Time.captureFramerate=30;
+                var check=(System.Collections.IEnumerator)Call(c,"ScriptureReviewCheck");
+                while(check.MoveNext()){
+                    if(check.Current is string shot)Capture(c,shot,1280,720);
+                    int frame=Time.frameCount;while(Time.frameCount==frame)yield return null;
+                }
+                yield break;
+            }
+
+            if(SessionState.GetBool("IW.NightThief",false)){
+                SessionState.EraseBool("IW.NightThief");
+                Time.captureFramerate=30;
+                var check=(System.Collections.IEnumerator)Call(c,"NightThiefCheck");
+                while(check.MoveNext()){
+                    if(check.Current is string shot)Capture(c,shot,1280,720);
+                    int frame=Time.frameCount;
+                    while(Time.frameCount==frame)yield return null;
+                }
+                yield break;
+            }
             if(SessionState.GetBool("IW.IdolSave",false))
             {
                 SessionState.EraseBool("IW.IdolSave");
+                Time.captureFramerate=30;
                 var check=(System.Collections.IEnumerator)Call(c,"IdolSaveCheck");
                 while(check.MoveNext()){
                     if(check.Current is string shot)Capture(c,shot,1280,720);
-                    yield return null;
+                    int frame=Time.frameCount;
+                    while(Time.frameCount==frame)yield return null;
                 }
                 yield break;
             }

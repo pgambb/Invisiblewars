@@ -7,6 +7,7 @@ namespace InvisibleWars
     {
         internal EliorState Elior;
         internal string GuardianEvent;
+        internal int GuardianStrikeDamage;
         internal bool GuardianCaught;
         internal bool GuardianOrderReady(GuardianOrder order,BoardRun run,out string reason)
         {
@@ -54,7 +55,7 @@ namespace InvisibleWars
                     bool contact=LastEnemyHitDamage>0&&!FireAttempt&&Serpent==null&&!RangedAttack&&!LastImprovisedItem.HasValue;
                     CompanionRoll=new AllyRoll(RollDie(4),value,heroLevel,TableGuard,contact?1:0);
                     int n=Math.Min(EnemyHealth,ThroughRampart(CompanionRoll.Damage(AllyPower(heroLevel),EnemySoak)));
-                    EnemyHealth-=n;GuardianEvent="Staff Strike −"+n;
+                    GuardianStrikeDamage=n;EnemyHealth-=n;GuardianEvent="Staff Strike −"+n;
                 }
             }
             if(g.Answer(value,correct,LastTableDefense,aided))GuardianEvent="Manifested";

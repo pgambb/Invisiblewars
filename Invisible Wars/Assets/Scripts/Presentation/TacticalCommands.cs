@@ -67,8 +67,10 @@ namespace InvisibleWars
         private void AnswerTactics(bool correct)
         {
             if(playingMoves||reviewing||!cardQuestion)return;
-            timed=null;
             feedback=(correct?"Correct":"Incorrect")+(tacticalDeck==null?"":"   ·   "+cardQuestion.Choices.First(x=>x.Id==cardQuestion.CorrectAnswerId).Text+"   /   "+cardQuestion.ScriptureReference);
+            if(tacticalDeck!=null)CaptureLearning(cardQuestion,correct,timed?.HasTimedOut==true,timed);
+            else currentLearning=null;
+            timed=null;
             cardQuestion=null;
             tactics.Resolve(tactic,chosenValue,correct);
             StartCoroutine(PlayTactics());
@@ -382,9 +384,25 @@ namespace InvisibleWars
         {
             var t=tactics;
             string result=!constructFighting?feedback:t.Finished?t.Won?$"Victory    +{t.Score} score    +{t.Silver} silver    ·    {t.Loot} loot roll":"Defeat":feedback;
+            bool follow=t.FollowTarget?.Alive==true&&!t.Finished&&(t.ThrowFollow||t.Faith>=HeroOccupations.DoubleStrikeCost);
+            if(currentLearning!=null){
+                Action proceed=AdvanceTactics,decline=null;
+                string label=t.Finished?"Finish":"Continue";
+                if(follow){
+                    label=t.ThrowFollow?"Whip":"Double Strike - "+HeroOccupations.DoubleStrikeCost;
+                    proceed=()=>{
+                        int before=t.Spent;t.ResolveFollow(true);
+                        if(!constructFighting){RecordFaithPaid(t.Spent-before);battle.SyncFormation(t);}
+                        reviewing=false;StartCoroutine(PlayTactics(true));
+                    };
+                    decline=()=>{t.ResolveFollow(false);AdvanceTactics();};
+                }
+                CreateLearningReview(control,string.Join("; ",t.Events.Select(e=>Title(e.to)+" "+e.text)),proceed,label,decline,"Decline");
+                return;
+            }
             ShopText(control,ColorAnswerOutcome(result),.02f,.61f,.79f,.98f,22,RpgUi.Gold);
             ShopText(control,string.Join("   ·   ",t.Events.Select(e=>Title(e.to)+" "+e.text)),.02f,.045f,.79f,.62f,19,RpgUi.Ivory);
-            if(t.FollowTarget?.Alive==true&&!t.Finished&&(t.ThrowFollow||t.Faith>=HeroOccupations.DoubleStrikeCost))
+            if(follow)
             {
                 TacButton(control,t.ThrowFollow?"Whip":"Double Strike · "+HeroOccupations.DoubleStrikeCost,.8f,.52f,.98f,.93f,()=>{
                     int before=t.Spent;
@@ -405,6 +423,7 @@ namespace InvisibleWars
                 if(!playingMoves)StartCoroutine(RestorePit());
                 return;
             }
+            readingExpanded=false;currentLearning=null;
             tactics.ResolveFollow(false);tactics.Next();NewPhase();
         }
     }

@@ -13,6 +13,6 @@ namespace InvisibleWars.Editor
         }
 
         public int callbackOrder => -9000;
-        public void OnPreprocessBuild(BuildReport report) => QuestionHistoryQA.Audit();
+        public void OnPreprocessBuild(BuildReport report) { QuestionHistoryQA.Audit(); ScriptureReadingQA.Run(); }
     }
 }

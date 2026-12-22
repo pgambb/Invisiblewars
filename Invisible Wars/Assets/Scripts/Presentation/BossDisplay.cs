@@ -95,7 +95,7 @@ namespace InvisibleWars
             bossFoe.gameObject.SetActive(battle.Frogs==null);
             PositionPlate(bossFoe,false);
             SetBarFill(heroMeter.Health,(float)battle.WarriorHealth/battle.HeroMaxHealth);
-            SetBarFill(foeMeter.Health,(float)battle.EnemyHealth/battle.EnemyMaxHealth);
+            SetBarFill(foeMeter.Health,(float)ChapterEnemyHP/battle.EnemyMaxHealth);
             SetBarFill(foeMeter.Resource,battle.FearIntensity);
             int capacity=Mathf.Max(1,battle.MaxFaith,HeroOccupations.MaxFaith(occupation,run.HeroLevel)+FaithCapacityBonus);
             SetBarFill(heroMeter.Resource,(float)displayedFaith/capacity);
@@ -105,7 +105,7 @@ namespace InvisibleWars
             bool Over(RectTransform r)=>mouse!=null && !MenuIsOpen && RectTransformUtility.RectangleContainsScreenPoint(r,mouse.position.ReadValue(),layoutCanvas.worldCamera);
             bossRound.text=Over(bossHero)?$"{battle.WarriorHealth}/{battle.HeroMaxHealth} HP    Faith {battle.Faith}/{battle.MaxFaith}"+
                 (capacity>battle.MaxFaith?$"   {capacity-battle.MaxFaith} locked":""):
-                battle.Frogs==null && Over(bossFoe)?$"{battle.EnemyHealth}/{battle.EnemyMaxHealth} HP    Fear {battle.PersonalFear}/{battle.BossFearCapacity}"+(battle.Venoms[0].Turns>0?"  -  Poison "+battle.Venoms[0].Damage+" HP x "+battle.Venoms[0].Turns:""):
+                battle.Frogs==null && Over(bossFoe)?$"{ChapterEnemyHP}/{battle.EnemyMaxHealth} HP    Fear {battle.PersonalFear}/{battle.BossFearCapacity}"+(battle.Venoms[0].Turns>0?"  -  Poison "+battle.Venoms[0].Damage+" HP x "+battle.Venoms[0].Turns:""):
                 $"Round {battle.RoundNumber}    ·    World Fear {run.Fear}";
             if(battle.EscortFight is TriviaBattle.Tactical team){
                 void UpdateAlly(RectTransform plate,PlateMeters bars,TriviaBattle.Tactical.Unit unit,float x,float y){

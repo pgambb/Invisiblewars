@@ -51,12 +51,16 @@ namespace InvisibleWars
         }
         RawImage soloElior;
         RawImage praying;
+        int queuedGuardianDamage;
+        int ChapterEnemyHP=>battle.EnemyHealth+queuedGuardianDamage;
+        TriviaBattle departedGuardianBattle;
+        TriviaBattle.AllyRoll presentedGuardianRoll;
         void TickElior()
         {
             if(boardActors)boardActors.ShowGuardian(occupation==HeroOccupation.BibleScholar&&!onBattleStage&&
                 boardPanel&&boardPanel.activeInHierarchy&&!storyRunning&&run?.Guardian?.HP!=0,run?.Guardian?.Ghost==true);
             var g=onBattleStage&&tactics==null?battle?.Elior:null;
-            if(g==null||g.HP<=0&&(!soloElior||praying!=soloElior)){
+            if(g==null||departedGuardianBattle==battle||g.HP<=0&&(!soloElior||praying!=soloElior)){
                 if(soloElior)soloElior.gameObject.SetActive(false);
                 return;
             }
@@ -69,6 +73,53 @@ namespace InvisibleWars
             if(praying==soloElior)return;
             var aura=AngelicSpirit.Set(soloElior,g.Ghost?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human,true);
             soloElior.texture=EliorPose(g.Ghost?aura:null);
+        }
+        IEnumerator PresentGuardianStrike()
+        {
+            var roll=battle.CompanionRoll;
+            if(roll==null||ReferenceEquals(roll,presentedGuardianRoll))yield break;
+            presentedGuardianRoll=roll;
+            yield return RollCompanionDie(soloElior,roll);
+            var image=soloElior;
+            var target=battleStage.FireOpponent;
+            if(!image||!target)yield break;
+            praying=image;
+            var home=image.rectTransform.position;
+            var destination=home;
+            destination.x=target.rectTransform.position.x-image.rectTransform.TransformVector(Vector3.right*image.rectTransform.rect.width*.3f).x;
+            var frames=EliorClip("Strike",16);
+            bool contact=false;
+            battleStage.BeginGuardianStrike();
+            try{
+                for(float t=0;t<1;t+=Time.deltaTime/.25f){
+                    image.rectTransform.position=Vector3.Lerp(home,destination,Mathf.SmoothStep(0,1,t));
+                    yield return null;
+                }
+                image.rectTransform.position=destination;
+                for(float t=0;t<1;t+=Time.deltaTime/.86f){
+                    image.texture=frames[Mathf.Min(15,(int)(t*16))];
+                    if(!contact&&t>=.5f){
+                        contact=true;
+                        queuedGuardianDamage=0;
+                        UpdateBattleVitals();
+                        battleStage.GuardianContact(roll.Hit,battle.GuardianStrikeDamage);
+                    }
+                    yield return null;
+                }
+                yield return StatusPulse(target.rectTransform,
+                    !roll.Hit?"Miss":battle.GuardianStrikeDamage==0?"Blocked":
+                    (roll.Critical?"Critical ":"Hit ")+"-"+battle.GuardianStrikeDamage,
+                    roll.Hit&&battle.GuardianStrikeDamage>0?new Color(1,.83f,.4f):Color.white);
+                for(float t=0;t<1;t+=Time.deltaTime/.25f){
+                    image.rectTransform.position=Vector3.Lerp(destination,home,Mathf.SmoothStep(0,1,t));
+                    yield return null;
+                }
+            }finally{
+                if(image)image.rectTransform.position=home;
+                queuedGuardianDamage=0;
+                battleStage.EndGuardianContact();
+                praying=null;
+            }
         }
         IEnumerator Depart(RawImage image)
         {
@@ -97,6 +148,21 @@ namespace InvisibleWars
     }
     public sealed partial class BattleStage
     {
+        internal void BeginGuardianStrike()=>striking=true;
+        internal void GuardianContact(bool hit,int damage)
+        {
+            if(!hit)return;
+            sound.PlayAttack(true,HeroOccupation.BibleScholar,null);
+            ShowImpact(enemy,damage==0,true);
+            if(damage>0&&enemyHit!=null&&enemyHit.Length>0)enemy.texture=enemyHit[enemyHit.Length/2];
+        }
+        internal void EndGuardianContact()
+        {
+            if(enemy&&enemyIdle)enemy.texture=enemyIdle;
+            striking=false;
+            if(slash)slash.gameObject.SetActive(false);
+            sound.StopAttack();
+        }
         internal RawImage GuardianImage(){
             var art=Illustration(cards.transform,"Elior",null);
             float w=.19f*Screen.height/Screen.width;
