@@ -28,6 +28,7 @@ namespace InvisibleWars
         {
             public RawImage Image,Shade,Pit,Ward;
             public TacticalLight Light;
+            public StunnedVisual StunFx;
             public bool Knight,Elior,Ethereal;
             public AngelicSpirit Spirit;
             public Color Tint=Color.white;
@@ -63,6 +64,8 @@ namespace InvisibleWars
             projectile=null;reviewing=false;feedback="";
             while(true)
             {
+                if(t.LogPresentation){t.LogPresentation=false;StartCoroutine(PresentSwingingLog());return;}
+                if(cast.Any(pair=>pair.Value.Pit&&!pair.Key.InPit)){StartCoroutine(RestorePit());return;}
                 if(t.Book==null)t.Connect(constructFighting?null:battle,run);
                 else t.PrepareBook();
                 tactic=t.Defense?S.Block:S.Attack;
@@ -80,7 +83,6 @@ namespace InvisibleWars
                     StartCoroutine(PlayTactics());
                     return;
                 }
-                if(cast.Values.Any(f=>f.Pit)){StartCoroutine(RestorePit());return;}
                 t.Next();
             }
         }
@@ -144,6 +146,7 @@ namespace InvisibleWars
                      }
                     f.Shade=battleStage.TacticalArt("Shadow",null);
                     f.Image=battleStage.TacticalArt(a.Name,f.Idle);
+                      f.StunFx=StunnedVisual.Attach(f.Image,()=>a.Alive&&(a.Stun>0||a.StunPose||a.NeedsCleanse),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
                     if(!ally&&nightOpponent&&!constructFighting)f.Image.color=f.Tint=BattleStage.NightTint;
                     if(a==t.Hero||!ally)
                     {
@@ -226,6 +229,9 @@ namespace InvisibleWars
                 foreach(var pair in cast)
                 {
                     var f=pair.Value;
+                    if(pair.Key.Alive&&(pair.Key.Stun>0||pair.Key.StunPose||pair.Key.NeedsCleanse)){
+                        f.Image.texture=StunnedVisual.Pose(f.Idle,true,Time.time,reduceStoryMotion);Position(f,f.Foot);continue;
+                    }
                     f.Guard?.Tick(f.Image,f.Idle,Time.deltaTime,false);
                     if(f.Elior&&praying!=f.Image)f.Image.texture=EliorPose(f.Spirit);
                     else if(f.IdleCycle!=null)f.Image.texture=f.IdleCycle[(int)(Time.time*9)%16];
@@ -254,6 +260,7 @@ namespace InvisibleWars
             tagLayer=GearPanel(layoutScreen,"Intentions",0,0,1,1,Color.clear);
             MakePlates();
             ShowTauntStatus();
+            if(t.LogArmed)ShopText(tagLayer,"LOG READY - releases next offensive phase",.30f,.89f,.70f,.94f,22,RpgUi.Gold);
             var ribbon=GearPanel(tagLayer,"Round",.014f,.928f,.24f,.988f,Coffee);
             RpgUi.Frame(ribbon,Brass);
             ShopText(ribbon,$"Round {t.Round}      ·      World Fear {t.World}",.02f,0,.98f,1,25,Parchment);

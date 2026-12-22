@@ -52,7 +52,7 @@ namespace InvisibleWars
             NewPhase();
         }
         private static bool FormationSupply(Treasure item)=>item is Treasure.HearthCake or Treasure.ElijahWater
-            or Treasure.OilAndWine or Treasure.ElijahGirdle or Treasure.ScribesBookmark or Treasure.LampOil;
+            or Treasure.PiercingSpear or Treasure.OilAndWine or Treasure.ElijahGirdle or Treasure.ScribesBookmark or Treasure.LampOil;
         private void FormationItems()
         {
             if(PouchCovered||playingMoves||reviewing||trivia!=null)return;

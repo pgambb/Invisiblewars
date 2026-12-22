@@ -87,7 +87,7 @@ namespace InvisibleWars
             internal void CompleteAllyAction(){
                 if(Pair==null)return;
                 foreach(var a in new[]{Sword,Shield})if(a.Stun>0){
-                    a.Stun=0;Log(a,a,"Stunned · action lost",Cue.Skip);
+                    a.Stun=0;a.StunPose=true;Log(a,a,"Stunned · action lost",Cue.Skip);
                 }
             }
         }

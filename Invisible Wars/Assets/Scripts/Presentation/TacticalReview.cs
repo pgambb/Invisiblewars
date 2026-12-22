@@ -402,11 +402,19 @@ namespace InvisibleWars
                 }
                 if(seed==1)throw new Exception("Incorrect answer trapped a target");
                 hits++;testSeed=seed;
-                if(unit.PitRound!=(sim.First?1:2))throw new Exception("Wrong pit round");
-                if(!sim.First)sim.Next();
-                if(!unit.Done||unit.Pending)throw new Exception("Pit failed to cancel action");
-                sim.First=false;sim.Next();
-                if(unit.PitRound!=0||unit.Done)throw new Exception("Pit lasted too long");
+                if(!unit.InPit||unit.Pending||sim.CanSelectEnemy(unit))throw new Exception("Pit isolation failed");
+                sim.Next();
+                for(int phase=0;sim.Defense&&phase<3;phase++)
+                {
+                    if(unit.Pending||!unit.InPit)throw new Exception("Captive acted during defense");
+                    sim.Resolve(S.Block,4,true);sim.Next();
+                }
+                if(sim.Defense||!unit.InPit||sim.Focus==unit)throw new Exception("Missing offensive opening");
+                if(sim.Targets(T.Aim.All,unit).Contains(unit)||T.CanGuard(unit,sim.Focus))throw new Exception("Captive can aid or be targeted");
+                sim.Resolve(S.Attack,1,false);
+                if(!unit.InPit)throw new Exception("Pit ended before offensive presentation");
+                sim.Next();
+                if(unit.InPit)throw new Exception("Pit failed to release after offensive turn");
             }
             if(hits==0||misses==0)throw new Exception("Pit coverage");
             ReviewFormation(2);
@@ -440,9 +448,21 @@ namespace InvisibleWars
                 AdvanceTactics();
                 while(playingMoves)yield return null;
             }
+            while(t.Defense)
+            {
+                t.Resolve(S.Block,4,true);StartCoroutine(PlayTactics());
+                while(playingMoves)yield return null;
+                AdvanceTactics();while(playingMoves)yield return null;
+            }
+            if(!enemy.InPit||!cast[enemy].Pit||cast[enemy].Image.gameObject.activeSelf||t.Focus==enemy)
+                throw new Exception("Captive resurfaced before the hero's opening");
+            for(int i=0;i<30;i++)yield return i==15?"pit-offensive-opening":null;
+            t.Resolve(S.Attack,1,false);StartCoroutine(PlayTactics());
+            while(playingMoves)yield return null;
+            AdvanceTactics();while(playingMoves)yield return null;
             if(cast[enemy].Pit||!cast[enemy].Image.gameObject.activeSelf)throw new Exception("Missing recovery");
             for(int i=0;i<30;i++)yield return i==15?"pit-return":null;
-            Debug.Log("PASS Fault Line targeting, action skip, cost, once per encounter and recovery");
+            Debug.Log("PASS Fault Line isolation through next offense, both initiative orders, targeting, cost and recovery");
         }
         private System.Collections.IEnumerator DecoyCheck()
         {
@@ -881,6 +901,86 @@ namespace InvisibleWars
             }
             Time.captureFramerate=0;
         }
+        private bool archaeologistDodgeReview;
+        private System.Collections.IEnumerator ArchaeologistDodgeCheck()
+        {
+            bool previous=reduceStoryMotion;
+            float previousScale=Time.timeScale;
+            try{
+                foreach(string prefix in new[]{"FieldWhip","CopperWhip","FieldWhipVest","CopperWhipVest"})
+                foreach(ArchaeologistEvasion.Clip clip in Enum.GetValues(typeof(ArchaeologistEvasion.Clip)))
+                    if(PrototypeArt.ReadFrames("ArchaeologistDodge/"+prefix+clip,Mathf.RoundToInt(ArchaeologistEvasion.Duration(clip)*20)+1).Any(x=>!x))
+                        throw new Exception("Missing articulated dodge "+prefix+clip);
+                foreach(float speed in new[]{1f,.5f})
+                foreach(string scenario in new[]{"melee","ranged","heavy","hat","pinned","partial","failed","multiple","reduced"})
+                {
+                    Time.timeScale=speed;reduceStoryMotion=scenario=="reduced";
+                    reviewHero=HeroOccupation.Archaeologist;testSeed=37;ReviewFormation(2);
+                    battleStage.SetField(chapter,speed<1);
+                    var t=tactics;var attacker=t.Foes[scenario is "ranged" or "pinned"?1:0];
+                    foreach(var foe in t.Foes){
+                        foe.Done=scenario!="multiple"&&foe!=attacker;foe.Prepared=false;
+                        foe.Target=t.Hero;foe.Plan=T.Move.Strike;foe.Cost=0;foe.Power=FearSpecial.None;
+                        foe.Card.TableMove=FearSpecial.None;foe.Strike=scenario=="partial"?5:2;foe.Damage=4;
+                        foe.Data.Job=scenario=="heavy"?T.Role.Brute:foe==t.Foes[1]?T.Role.Archer:T.Role.Guardian;
+                    }
+                    t.Faith=t.MaxFaith;t.Defense=true;t.NeedQuestion=true;t.Focus=attacker;
+                    NewPhase();tactic=scenario is "ranged" or "pinned"?S.Block:S.Dodge;archaeologistSuccessfulDodges=scenario is "hat" or "pinned"?7:0;
+                    var figure=cast[t.Hero];var home=figure.Foot;
+                    t.SetQuestion(tactic);t.Resolve(tactic,scenario=="partial"?1:4,scenario!="failed");
+                    int hp=t.Hero.HP,questions=t.Questions,faith=t.Faith;
+                    StartCoroutine(PlayTactics());int frame=0;bool seen=false;
+                    while(playingMoves){
+                        if(++frame>3000)throw new Exception("Dodge sequence stalled");
+                        if(frame==6&&scenario=="heavy"){
+                            Time.timeScale=0;yield return null;yield return null;
+                            var pausedPose=figure.Image.texture;
+                            for(int pauseFrame=0;pauseFrame<3;pauseFrame++)yield return null;
+                            if(figure.Image.texture!=pausedPose)throw new Exception("Dodge moved while paused");
+                            Time.timeScale=speed;
+                        }
+                        if(GameObject.Find("Ability activation"))throw new Exception("Wind activation remained");
+                        string name=figure.Image.texture?.name??"";
+                        bool pose=name.Contains("Sidestep")||name.Contains("NearMiss")||name.Contains("Roll")||name.Contains("SaveHat")||name.Contains("PinnedHat")||name.Contains("Graze")||name.Contains("Failed");
+                        if(pose&&!seen&&frame>12){seen=true;yield return "dodge-"+scenario+(speed<1?"-half":"");}
+                        if(Vector3.Distance(figure.Foot,home)>.0001f)throw new Exception("Dodge changed assigned position");
+                        yield return null;
+                    }
+                    if(!seen&&!reduceStoryMotion)throw new Exception("Missing dodge pose "+scenario);
+                    if(t.Hero.HP!=hp||t.Questions!=questions||t.Faith!=faith)throw new Exception("Animation altered combat result");
+                    Debug.Log("PASS articulated Archaeologist "+scenario+" speed "+speed);
+                    for(int pause=0;pause<8;pause++)yield return null;
+                }
+                Time.timeScale=1;reduceStoryMotion=false;
+                ClearTacticalUI();cast.Clear();tactics=null;saveId=null;constructFighting=false;
+                occupation=HeroOccupation.Archaeologist;run.SimulationLevel=6;
+                warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;StartBattle(null);
+                if(enemyIntroPanel.activeSelf)BeginBattle();
+                foreach(string scenario in new[]{"melee","ranged","heavy","partial","failed"}){
+                    bool ranged=scenario=="ranged",correct=scenario!="failed",damaged=scenario is "partial" or "failed";
+                    battleStage.Show(run.Position,occupation,ranged?BasicEnemy.Bowman:BasicEnemy.Warrior,chapter,equipmentClip:EquippedCombatClip);
+                    battleStage.SetField(chapter,false);RefreshSiege();
+                    Canvas.ForceUpdateCanvases();var groundHome=battleStage.ReviewHeroGround();float groundTravel=0,groundBack=groundHome.y;
+                    bool done=false;int contacts=0;
+                    System.Collections.IEnumerator ChapterDodge(){
+                        yield return battleStage.Strike(false,!damaged,false,()=>contacts++,
+                            special:scenario=="heavy"?FearSpecial.FallingDebris:FearSpecial.None,
+                            dodgeAttempt:true,dodgeCorrect:correct,dodgeDamaged:damaged,rangedDefense:ranged);
+                        done=true;
+                    }
+                    StartCoroutine(ChapterDodge());int frame=0;
+                    while(!done){
+                        if(++frame>500)throw new Exception("Chapter dodge stalled");
+                        var ground=battleStage.ReviewHeroGround();groundTravel=Mathf.Max(groundTravel,ground.x-groundHome.x);groundBack=Mathf.Max(groundBack,ground.y);
+                        yield return frame==12?"chapter-dodge-"+scenario:frame==19&&scenario=="heavy"?"chapter-roll-landing":null;
+                    }
+                    if(scenario=="heavy"&&(groundTravel<.06f||groundBack>.72f||Vector2.Distance(groundHome,battleStage.ReviewHeroGround())>.005f))
+                        throw new Exception($"Chapter roll ground mismatch home={groundHome} travel={groundTravel} back={groundBack} finish={battleStage.ReviewHeroGround()}");
+                    if(contacts!=1)throw new Exception("Chapter dodge changed contact count");
+                    Debug.Log("PASS chapter Archaeologist dodge "+scenario);
+                }
+            }finally{reduceStoryMotion=previous;Time.timeScale=previousScale;}
+        }
         private System.Collections.IEnumerator ReactionReview()
         {
             Time.captureFramerate=24;
@@ -888,6 +988,7 @@ namespace InvisibleWars
             foreach(HeroOccupation hero in Enum.GetValues(typeof(HeroOccupation)))
             foreach(var move in new[]{S.Block,S.Dodge,S.Parry,S.Cleave,S.Attack})
             {
+                if(archaeologistDodgeReview&&(hero!=HeroOccupation.Archaeologist||move!=S.Dodge))continue;
                 bool attack=move is S.Cleave or S.Attack;
                 if(attack&&hero!=HeroOccupation.FutureWarrior||move==S.Parry&&hero==HeroOccupation.Minister)continue;
                 reviewHero=hero;ReviewFormation(2);
@@ -914,14 +1015,16 @@ namespace InvisibleWars
                 while(playingMoves)
                 {
                     if(Time.frameCount>limit)throw new Exception($"Reaction stalled {hero} {move} dt={Time.deltaTime} unscaled={Time.unscaledDeltaTime} menu={MenuIsOpen} pose={f.Image.texture?.name} story={storyRunning} events={t.Events.Count} scale={Time.timeScale}");
-                    if(!braced&&f.Image.texture==f.StaffGuard[3])
+                    if(archaeologistDodgeReview&&GameObject.Find("Ability activation"))throw new Exception("Dodge still plays wind activation");
+                    if(!braced&&(f.Image.texture==f.StaffGuard[3]||hero==HeroOccupation.Archaeologist&&move==S.Dodge&&(f.Image.texture.name.Contains("Roll")||f.Image.texture.name.Contains("Sidestep"))))
                     {
                         braced=true;
-                        if(!reduceStoryMotion&&move is (S.Dodge or S.Parry))
+                        if(!reduceStoryMotion&&hero!=HeroOccupation.Archaeologist&&move is (S.Dodge or S.Parry))
                         {
                             float displacement=f.Shade.rectTransform.anchorMin.x+f.Shade.rectTransform.anchorMax.x-2*f.Foot.x;
                             if(move==S.Dodge?displacement>=0:displacement<=0)throw new Exception("Missing footwork "+hero+move);
                         }
+                        if(archaeologistDodgeReview)yield return "archaeologist-dodge"+(reduceStoryMotion?"-reduced":"");
                         if(hero==HeroOccupation.FutureWarrior)yield return "elias-"+move;
                     }
                     if(move==S.Attack&&Mathf.Abs(g.Shade.rectTransform.anchorMin.y+.016f-cast[friend].Foot.y+.012f)<.002f)

@@ -77,7 +77,7 @@ namespace InvisibleWars
                     if(Class==H.FutureWarrior){yield return Skill.Truth;yield return Skill.Cleave;}
                     if(Class==H.BibleScholar&&Level>=4&&FireWait==0)yield return Skill.Fire;
                     if(Class==H.Minister&&(Book!=null||Level>=2&&Living.Any(a=>a.Dark)))yield return Skill.Darkness;
-                    if(Class==H.Archaeologist&&(Taunter==null||Taunter.Data.Rank<3)&&Living.Any(x=>x.Data.Rank<3))yield return Skill.Trap;
+                    if(Class==H.Archaeologist&&!LogArmed&&LogWait==0&&Living.Any(x=>!x.InPit))yield return Skill.Trap;
                     if(Boxer)
                     {
                         yield return Skill.Flurry;
@@ -105,31 +105,31 @@ namespace InvisibleWars
             internal Unit Second,Objective;
             internal IEnumerable<Unit> Targets(Aim mode,Unit target,Unit other=null)
             {
-                var live=Living.ToArray();
+                var live=Living.Where(x=>!x.InPit).ToArray();
                 return mode switch {
                     Aim.All=>live, Aim.Self=>new[]{Hero},Aim.Allies=>Friends.Where(x=>x.Alive&&(x!=Companion||Guardian.Active)),
                     Aim.Ally=>Friends.Where(x=>x.Alive&&x==target&&(x!=Companion||Guardian.Active)),
                     Aim.Objective=>new[]{Objective}.Where(x=>x?.Alive==true),
                     Aim.Random=>live.Length==0?live:new[]{live[rng.Next(live.Length)]},
                     Aim.Selected=>live.Where(x=>x==target||x==other),
-                    Aim.Adjacent=>new[]{target,live.FirstOrDefault(x=>x.Id==target.Id+1)??live.FirstOrDefault(x=>x.Id==target.Id-1)}.Where(x=>x?.Alive==true),
+                    Aim.Adjacent=>new[]{target,live.FirstOrDefault(x=>x.Id==target.Id+1)??live.FirstOrDefault(x=>x.Id==target.Id-1)}.Where(x=>x?.Alive==true&&!x.InPit),
                     _=>live.Where(x=>x==target)};
             }
             internal IEnumerable<Unit> Affected(Skill s)=>s switch {
                 Skill.Cleave=>Targets(Aim.Adjacent,Focus),
-                Skill.Fire=>Targets(Aim.All,Focus),Skill.Darkness=>Living.Any(x=>x.Dark)?Living.Where(x=>x.Dark):Targets(Aim.Single,Focus),
-                Skill.Trap=>Living.Where(x=>x.Data.Rank<3),
+                Skill.Fire=>Targets(Aim.All,Focus),Skill.Darkness=>Living.Any(x=>x.Dark&&!x.InPit)?Living.Where(x=>x.Dark&&!x.InPit):Targets(Aim.Single,Focus),
+                Skill.Trap=>Living.Where(x=>!x.InPit),
                 Skill.Flurry=>Targets(Aim.Selected,Focus,Second),
                 _=>Targets(Aim.Single,Focus)};
-            internal int Strike(int v,Skill s)=>v+TrainingAt(Level)+(s==Skill.Power?3:0)+(s is Skill.Team or Skill.Triple?B.comboStrike:0);
+            internal int Strike(int v,Skill s)=>v+TrainingAt(Level)+(SpearReady(s)?2:0)+(s==Skill.Power?3:0)+(s is Skill.Team or Skill.Triple?B.comboStrike:0);
             internal int SwordDamage=>Pair!=null?AllyPower(Level):Math.Max(1,(2*(AllyPower(Level)-1)*B.swordDamage+99)/100);
-            int Damage(Unit x,int strike,int weapon,int bonus=0,int lowered=0)
+            int Damage(Unit x,int strike,int weapon,int bonus=0,int lowered=0,bool pierce=false)
             {
                 int guard=Math.Max(1,x.Guard-lowered);
-                return strike<guard?0:Math.Max(0,weapon*(strike>=2*guard?2:1)+bonus-x.Soak);
+                return strike<guard&&!pierce?0:Math.Max(0,weapon*(strike>=2*guard?2:1)+bonus-(pierce?0:x.Soak));
             }
-            internal int Preview(Unit x,Skill s,int v)=>s==Skill.Throw?(Strike(v,s)>=x.Guard+x.Card.ProjectileGuard?3:0):s==Skill.Serpent?SnakePreview(x,v).Direct:s==Skill.Fire?FirePreview(x,v):Damage(x,Strike(v,s),BaseDamage,
-                s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):s==Skill.Darkness?2:0);
+            internal int Preview(Unit x,Skill s,int v)=>s==Skill.Throw?(SpearReady(s)||Strike(v,s)>=x.Guard+x.Card.ProjectileGuard?3:0):s==Skill.Serpent?SnakePreview(x,v).Direct:s==Skill.Fire?FirePreview(x,v):Damage(x,Strike(v,s),BaseDamage,
+                s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):s==Skill.Darkness?2:0,pierce:SpearReady(s));
             void Log(Unit a,Unit b,string text,Cue cue=Cue.None)=>Events.Add((a,b,text,cue,b.HP,a.Fear,Faith));
             void Cancel(Unit x)
             {
@@ -138,14 +138,14 @@ namespace InvisibleWars
             }
             int Hit(Unit a,Unit x,int amount,string caption,bool cover=true,Cue cue=Cue.Attack)
             {
-                if(!x.Alive)return 0;
-                if(cover&&x.ProtectedBy?.Alive==true&&amount>0)
+                if(!x.Alive||x.InPit)return 0;
+                if(!(SpearAction&&a==Hero)&&cover&&x.ProtectedBy?.Alive==true&&!x.ProtectedBy.InPit&&amount>0)
                 {
                     var g=x.ProtectedBy;x.ProtectedBy=null;
                     int n=Math.Min(2,Math.Min(g.HP,amount));Covered+=n;amount-=n;
                     Hit(g,g,n,"Cover",false,Cue.Guard);
                 }
-                if(amount>0&&x.WardTier>0)
+                if(!(SpearAction&&a==Hero)&&amount>0&&x.WardTier>0)
                 {
                     int remaining=Math.Max(1,(amount*(4-x.WardTier)+2)/4);
                     caption+=$" · Dark Shield −{amount-remaining} · hit";
@@ -170,6 +170,7 @@ namespace InvisibleWars
             }
             void Offense(Skill s,int v,bool correct)
             {
+                if(s==Skill.Trap){SetLog(v,correct);return;}
                 if(s==Skill.Serpent){Constrict(v,correct);return;}
                 if(s==Skill.Fire){InvokeFire(v,correct);return;}
                 if(s==Skill.FaultLine)
@@ -185,10 +186,12 @@ namespace InvisibleWars
                         Log(Hero,Focus,correct?$"Evaded Fault Line ({chance}%)":"Fault Line missed",Cue.PitMiss);
                         return;
                     }
-                    // If defense went first, reserve the skip for the next enemy phase.
-                    Focus.PitRound=First&&Focus.Pending?Round:Round+1;
                     Cancel(Focus);
-                    Log(Hero,Focus,$"Fell into pit ({chance}%) · loses one action",Cue.Pit);
+                    Focus.PitRound=Round;
+                    Focus.PitReleaseOffense=offensiveSerial+1;
+                    Focus.ProtectedBy=null;
+                    foreach(var ally in Foes.Where(x=>x.ProtectedBy==Focus))ally.ProtectedBy=null;
+                    Log(Hero,Focus,$"Fell into pit ({chance}%) · isolated through your next offensive turn",Cue.Pit);
                     return;
                 }
                 if(!correct&&s==Skill.Drive)Hit(Focus,Hero,1,"Driving risk");
@@ -226,14 +229,14 @@ namespace InvisibleWars
                 foreach(var x in affected)
                 {
                     int extra=s==Skill.Darkness?2:s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):0;
-                    int n=team?GroupHit(x,strike,weapon,strike>=2*Focus.Guard,extra,lower):Damage(x,strike,weapon,extra,lower);
-                    if(s is Skill.Expose or Skill.ExposeII)n=Math.Max(0,weapon*(strike>=2*x.Guard?2:1)+(s==Skill.Expose?2:4)-x.Soak);
-                    if(s==Skill.Power&&strike>=x.Guard)n=Math.Max(0,weapon*(strike>=2*x.Guard?2:1)+ability-(Class is H.Archaeologist or H.ProdigalSon?0:x.Soak));
+                    int n=team&&!SpearAction?GroupHit(x,strike,weapon,strike>=2*Focus.Guard,extra,lower):Damage(x,strike,weapon,extra,lower,SpearAction);
+                    if(s is Skill.Expose or Skill.ExposeII)n=Math.Max(0,weapon*(strike>=2*x.Guard?2:1)+(s==Skill.Expose?2:4)-(SpearAction?0:x.Soak));
+                    if(s==Skill.Power&&strike>=x.Guard)n=Math.Max(0,weapon*(strike>=2*x.Guard?2:1)+ability-(SpearAction||Class is H.Archaeologist or H.ProdigalSon?0:x.Soak));
                     else if(n>0&&x==Focus)n+=ability;
                     if(s==Skill.Throw)n=Preview(x,s,v);
-                    if(s==Skill.Flurry&&affected.Length==1)n+=Damage(x,strike,1);
+                    if(s==Skill.Flurry&&affected.Length==1)n+=Damage(x,strike,1,pierce:SpearAction);
                     if(s==Skill.Team&&angel>0&&n>0)n+=Scale(n+angel,B.teamBonus);
-                    if(x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded",Cue.Swing);continue;}
+                    if(!SpearAction&&x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded",Cue.Swing);continue;}
                     if(n>0&&Book!=null)
                     {
                         if(Book.ScholarScan&&Scanned==x&&Book.ScanActive)n=(3*n+1)/2;
@@ -422,7 +425,7 @@ namespace InvisibleWars
                             if(!t.NeedsCleanse&&t.Poison.Turns>0){
                                 t.Poison.Turns=0;Log(x,t,"Poison removed",Cue.Support);break;
                             }
-                            t.NeedsCleanse=false;t.Stun=0;
+                            t.NeedsCleanse=false;t.Stun=0;t.StunPose=false;
                             Log(x,t,"Stun removed",Cue.Support);break;
                         case Move.Empower:
                             t.Empowered=true;Log(x,t,"Dark Empowerment +2",Cue.Support);break;
@@ -454,7 +457,7 @@ namespace InvisibleWars
                 int price=s==Skill.Prayer&&prayerQuote>0?prayerQuote:Cost(s);
                 if(Finished||!Options().Contains(s)||price>Faith||v<1||v>4)throw new InvalidOperationException("Invalid tactical action "+s);
                 Waves.Clear();Events.Clear();aidHit=false;CompanionRoll=null;Rolls.Clear();contacts.Clear();
-                Correct=correct;
+                Correct=correct;SpearAction=SpearReady(s);Book?.BeginSpearAttack(QualifiesForSpear(s),correct);
                 bool offensiveTurn=!Defense&&s!=Skill.Prayer;
                 if(offensiveTurn)offensiveSerial++;
                 Rebuke=s!=Skill.Rebuke?RebukeResult.None:correct?RebukeResult.Resisted:RebukeResult.Missed;
@@ -483,7 +486,7 @@ namespace InvisibleWars
                 }
                 if(!Defense)
                 {
-                    foreach(var x in Living.Where(x=>x.Plan==Move.Gather))
+                    foreach(var x in Living.Where(x=>!x.InPit&&x.Plan==Move.Gather))
                     {
                         int gain=Math.Min(World,Math.Min(x.Cap-x.Fear,DrawLimit(correct,(QuestionDifficulty)(v-1))));
                         World-=gain;x.Fear+=gain;x.Wait=2;Log(x,x,"Gather Dread +"+gain);
@@ -491,6 +494,7 @@ namespace InvisibleWars
                 }
                 FinishGuardian(v,correct,Book?.Insight>0||Book?.BookmarkReady==true||Book?.GiftRemovesChoice==true||Book?.GiftHalvesChoices==true);
                 FinishBook(s,v,correct);
+                Book?.EndSpearAttack();SpearAction=false;
                 if(offensiveTurn)CompleteTauntTurn();
                 RecoverPair(correct,v);
                 if(Book!=null)Book.Insight=0;
@@ -503,6 +507,10 @@ namespace InvisibleWars
                 }
                 Report=string.Join("    ·    ",Events.Select(e=>e.to.Name+" "+e.text));
                 if(Rebuke!=RebukeResult.None)Report="Scriptural Rebuke · "+RebukeText+"   "+Report;
+                CompleteEncounter();
+            }
+            void CompleteEncounter()
+            {
                 Finished=!Hero.Alive||!Living.Any();
                 if(Finished)
                 {

@@ -24,7 +24,9 @@ namespace InvisibleWars
             {
                 // Supplies and cleansing are not offensive turns. Keep duration and immunity intact.
                 if(First){Next();return;}
-                Next();
+                // Item bookkeeping may briefly enter offense before forcing defense.
+                deferLogRelease=true;
+                try{Next();}finally{deferLogRelease=false;}
                 Defense=true;
                 Phase();
             }

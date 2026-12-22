@@ -86,7 +86,7 @@ namespace InvisibleWars
             Treasure.JosephCoat => josephWard || Faith >= 14 && !usedJoseph,
             Treasure.ElijahGirdle => Faith >= 14 && !usedGirdle && !TimeTreasureReady,
             Treasure.GoliathSword => Faith >= 10 && bleedQuestions == 0,
-            Treasure.PiercingSpear => piercingSpear || Faith >= 10,
+            Treasure.PiercingSpear => !piercingSpear && !EnemyAction && CommittedFaith==0,
             _ => false
         });
 
@@ -134,14 +134,7 @@ namespace InvisibleWars
                     SpendTreasureFaith(10);
                     break;
                 case Treasure.PiercingSpear:
-                    piercingSpear = !piercingSpear;
-                    if (piercingSpear)
-                    {
-                        SpendTreasureFaith(10, reservation: true);
-                        Faith = Math.Min(MaxFaith, Faith);
-                    }
-                    else if (CommittedFaith == 0)
-                        Turn = NextTurn();
+                    piercingSpear = true;
                     break;
             }
         }
@@ -169,7 +162,7 @@ namespace InvisibleWars
             if (HalvesChoices) yield return ("Discernment II", "Leaves two choices on the next question.");
             if (FirstStrikeBonus > 0) yield return ("Samson’s Jawbone", $"+{FirstStrikeBonus} damage on the first successful hit.");
             if (josephWard) yield return ("Joseph’s Coat", "Absorbs one damage event. Faith gain is suspended until it triggers or is turned off.");
-            if (piercingSpear) yield return ("Piercing spear", "Reserves 10 maximum Faith. Bypasses Fear guards while active.");
+            if (piercingSpear) yield return ("Piercing spear", "One-use charge: +2 Strike and bypass Guard, soak and protective wards on the next offensive attack. Incorrect answers consume the charge. No Faith reservation.");
             if (girdleReady) yield return ("Elijah’s Girdle", "Adds 10 seconds to the next question.");
             if (poulticeQuestions > 0) yield return ("Hezekiah’s Fig Poultice", $"{poulticeQuestions} HP remaining. Restores 1 HP per question and pays out any remaining HP on victory.");
             if (bleedQuestions > 0) yield return ("Goliath’s Sword", $"Enemy takes 1 unblockable damage for {bleedQuestions} more questions.");

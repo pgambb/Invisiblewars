@@ -95,7 +95,22 @@ namespace InvisibleWars
             finally { striking = previous; }
         }
 
+        private IEnumerator GroundedEvasion(bool reduced)
+        {
+            bool previous=striking;striking=true;
+            var home=hero.rectTransform.anchoredPosition;
+            try{
+                for(float elapsed=0;elapsed<.8f;){
+                    if(menuIsOpen?.Invoke()==true||Time.timeScale==0){yield return null;continue;}
+                    hero.texture=ArchaeologistEvasion.Frame(heroShield[0].name,ArchaeologistEvasion.Clip.Sidestep,elapsed/.8f,reduced,heroIdle);
+                    hero.rectTransform.anchoredPosition=home;
+                    yield return null;elapsed+=Time.unscaledDeltaTime;
+                }
+            }finally{hero.texture=heroIdle;hero.rectTransform.anchoredPosition=home;striking=previous;}
+        }
+
         internal IEnumerator ScholarEvasion(bool sacrificed, bool reduce) =>
+            !sacrificed&&heroOccupation==HeroOccupation.Archaeologist ? GroundedEvasion(reduce) :
             PlayActivation(sacrificed ? "BackpackSacrifice" : "Dodge", true, reduce, .6f);
     }
 }

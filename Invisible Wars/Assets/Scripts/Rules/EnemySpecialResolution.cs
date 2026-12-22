@@ -68,8 +68,9 @@ namespace InvisibleWars
         internal int RampartHealth { get; private set; }
         internal int LastRampartBlock { get; private set; }
 
-        private int ThroughRampart(int incoming)
+        private int ThroughRampart(int incoming,bool heroStrike=false)
         {
+            if(spearAttack&&heroStrike)return incoming; // Bypass this impact without destroying the protection.
             if (ChargingQuestions > 0 && !BypassesGuard && !piercingSpear)
             {
                 int block = Math.Min(incoming,Math.Max(0,2-LastChargeBlock));

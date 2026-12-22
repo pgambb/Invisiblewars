@@ -43,12 +43,12 @@ namespace InvisibleWars
             return arrows;
         }
 
-        private void FlyArrows(RectTransform[] arrows,Figure actor,Figure target,float u,bool volley)
+        private void FlyArrows(RectTransform[] arrows,Figure actor,Figure target,float u,bool volley,bool evading=false,bool hatCatch=false)
         {
             var size=theater.rect.size;
             // Bow grip and chest in the same normalized formation space as Position().
             Vector2 launch=Vector2.Scale(actor.Foot,size)+new Vector2(-.064f,.117f)*size.y*actor.Foot.z;
-            Vector2 aim=Vector2.Scale(target.Foot,size)+Vector2.up*(.115f*target.Foot.z*size.y);
+            Vector2 aim=Vector2.Scale(target.Foot,size)+Vector2.up*((evading?.17f:.115f)*target.Foot.z*size.y);
             for(int i=0;i<arrows.Length;i++)
             {
                 Vector2 origin=launch,hit=aim;
@@ -62,12 +62,12 @@ namespace InvisibleWars
                     p=(p-.43f-.035f*(i%3))/.57f;
                 }
                 else if(rising) {hit=origin+new Vector2(-.37f,.59f)*size.y;p/=.43f;}
-                bool show=p>=0 && p<1 && (!rising || i==0);
+                bool show=p>=0 && p<(evading&&!hatCatch?1.45f:1) && (!rising || i==0);
                 shaft.gameObject.SetActive(show);
                 if(!show)continue;
                 var direction=hit-origin;
                 float arc=volley?0:.033f*size.y;
-                Vector2 location=Vector2.Lerp(origin,hit,p)+Vector2.up*(4*arc*p*(1-p));
+                Vector2 location=Vector2.LerpUnclamped(origin,hit,p)+Vector2.up*(4*arc*p*(1-p));
                 shaft.anchorMin=shaft.anchorMax=new Vector2(location.x/size.x,location.y/size.y);
                 shaft.anchoredPosition=Vector2.zero;
                 shaft.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(direction.y+4*arc*(1-2*p),direction.x)*Mathf.Rad2Deg);

@@ -862,7 +862,8 @@ namespace InvisibleWars
             float dt=Time.captureDeltaTime>0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
             if(!celebrating)heroGuard?.Tick(hero,heroIdle,dt,reducedElements);
             idleElapsed += dt;
-            if(!warningActive && !smashPose && !pilfererFinished)
+            if(enemyStunned)enemy.texture=StunnedVisual.Pose(enemyIdle,true,idleElapsed,reducedElements);
+            else if(!warningActive && !smashPose && !pilfererFinished)
                 foeGuard?.Tick(enemy,enemyIdle,dt,reducedElements);
         }
 
@@ -1120,17 +1121,19 @@ namespace InvisibleWars
         public IEnumerator Strike(bool playerAttacks, bool blocked, bool defeated, Action onImpact,
             FearSpecial special = FearSpecial.None, CombatTechnique technique = CombatTechnique.None, int multiplier = 1,
             bool allyResponds = false, bool reduced = false, int teamSize = 0, Treasure? improvisedItem = null,
-            bool stance = false, bool stanceBlocked = false, bool scanDodge = false, bool improvedCover = false, bool decoyHit=false, bool enemyDodged=false)
+            bool stance = false, bool stanceBlocked = false, bool scanDodge = false, bool improvedCover = false, bool decoyHit=false, bool enemyDodged=false, bool dodgeAttempt=false, bool dodgeCorrect=true, bool dodgeDamaged=false, bool rangedDefense=false)
         {
             // Carry the wind-up into playback. Do not lower a drawn bow or raised
             // weapon and replay its anticipation before the actual contact frame.
             Texture heldPose = !playerAttacks && warningActive ? warningFrames[warningLast] : null;
             EndWarning();
             if (!playerAttacks && FearSpecials.IsOverhead(special)) sound.PlayOverhead(special);
-            bool fieldBlock = !playerAttacks && technique is (CombatTechnique.Fieldcraft or CombatTechnique.ImprovedFieldcraft);
+            archaeologistDodgeActive=!playerAttacks&&!decoyHit&&heroOccupation==HeroOccupation.Archaeologist&&(dodgeAttempt||scanDodge||rangedDefense&&blocked);
+            chapterDodgeClip=ArchaeologistEvasion.Choose(dodgeCorrect,dodgeDamaged,rangedDefense,FearSpecials.IsOverhead(special),false);
+            bool fieldBlock = !archaeologistDodgeActive&&!playerAttacks && technique is (CombatTechnique.Fieldcraft or CombatTechnique.ImprovedFieldcraft);
             bool bearerDeployed = !playerAttacks && heroOccupation == HeroOccupation.ProdigalSon && allyResponds;
-            bool showDefense = !decoyHit && !playerAttacks && (bearerDeployed || stance || fieldBlock || blocked && (technique == CombatTechnique.SteadyMind || technique == CombatTechnique.ShieldOfFaith));
-            bool caught = bearerDeployed || (stance ? stanceBlocked || fieldBlock : fieldBlock || blocked);
+            bool showDefense = !decoyHit && !playerAttacks && (archaeologistDodgeActive || bearerDeployed || stance || fieldBlock || blocked && (technique == CombatTechnique.SteadyMind || technique == CombatTechnique.ShieldOfFaith));
+            bool caught = !archaeologistDodgeActive&&(bearerDeployed || (stance ? stanceBlocked || fieldBlock : fieldBlock || blocked));
             if (showDefense)
             {
                 raisedImprovedSlab = improvedCover || technique == CombatTechnique.ImprovedFieldcraft;
@@ -1245,6 +1248,8 @@ namespace InvisibleWars
             float impactTime = timing.Impact + impactDelay + repeatAt;
             float recovery = Mathf.Max(timing.Duration - timing.Impact, fire ? 0.54f : 0.15f);
             float swingSeconds = fire ? FireRainSeconds : Mathf.Max(impactTime + recovery, impactTime + 0.24f);
+            if(archaeologistDodgeActive)swingSeconds=Mathf.Max(swingSeconds,ArchaeologistEvasion.Duration(chapterDodgeClip));
+            chapterDodgeEnd=swingSeconds;
             float release = ranged ? timing.Release : Mathf.Max(0f, impactTime - 0.055f);
             float attackCueTime = casting || (playerAttacks && heroOccupation == HeroOccupation.ProdigalSon) ? impactTime : doubleStrike ? timing.Impact - 0.055f : release;
             float distance = fire || casting || throwing ? 0f : ranged || hasHazard ? 8f
@@ -1293,6 +1298,7 @@ namespace InvisibleWars
             for (float elapsed = 0f; elapsed < swingSeconds; elapsed = fire
                 ? (float)(Time.realtimeSinceStartupAsDouble-rainStart) : elapsed+Time.unscaledDeltaTime)
             {
+                if(!fire)while(menuIsOpen?.Invoke()==true||Time.timeScale==0)yield return null;
                 if (fire && menuIsOpen?.Invoke() == true)
                 {
                     double pausedAt = Time.realtimeSinceStartupAsDouble;
@@ -1400,7 +1406,7 @@ namespace InvisibleWars
                     Vector3 path = aim - bow;
                     projectile.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(path.y, path.x) * Mathf.Rad2Deg);
                 }
-                if (technique != CombatTechnique.None)
+                if (technique != CombatTechnique.None&&!archaeologistDodgeActive)
                 {
                     float effectProgress = fire || doubleStrike ? elapsed / swingSeconds
                         : Mathf.Clamp01((elapsed - impactTime + 0.08f) / 0.34f);

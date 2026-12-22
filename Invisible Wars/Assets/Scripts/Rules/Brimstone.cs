@@ -40,7 +40,7 @@ namespace InvisibleWars
             int damage=FirePower(tier);
             if(Frogs!=null)return damage;
             int charge=ChargingQuestions>0&&!BypassesGuard&&!piercingSpear?2:0;
-            return Math.Min(EnemyHealth,Math.Max(0,damage-charge-RampartHealth));
+            return Math.Min(EnemyHealth,Math.Max(0,damage-charge-(piercingSpear?0:RampartHealth)));
         }
         internal string FireForecast(int tier){
             if(FirePower(tier)==0)return "Immune";
@@ -68,7 +68,7 @@ namespace InvisibleWars
         {
             int before=EnemyHealth;
             if(Frogs==null){
-                FireLoss[0]=Math.Min(before,ThroughRampart(damage));
+                FireLoss[0]=Math.Min(before,ThroughRampart(damage,true));
                 EnemyHealth-=FireLoss[0];
             }else{
                 int selected=Target;
@@ -94,7 +94,7 @@ namespace InvisibleWars
             internal int FirePreview(Unit x,int tier)
             {
                 int n=FirePower(x,tier);
-                if(n>0&&x.WardTier>0)n=Math.Max(1,(n*(4-x.WardTier)+2)/4);
+                if(n>0&&x.WardTier>0&&!SpearReady(Skill.Fire))n=Math.Max(1,(n*(4-x.WardTier)+2)/4);
                 return Math.Min(x.HP,n);
             }
             void BurnFormation()

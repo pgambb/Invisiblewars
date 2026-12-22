@@ -72,7 +72,7 @@ namespace InvisibleWars
         internal int CoilTarget;
         int nextSerpent;
         internal int SerpentWait=>Math.Max(0,nextSerpent-RoundNumber);
-        internal Coil SnakePreview(int tier)=>new(heroLevel,level,(int)(fearRank??(IsBoss?FearRank.ChapterBoss:FearRank.Minion)),tier,EnemySoak,ImmuneToPoison);
+        internal Coil SnakePreview(int tier)=>new(heroLevel,level,(int)(fearRank??(IsBoss?FearRank.ChapterBoss:FearRank.Minion)),tier,piercingSpear?0:EnemySoak,ImmuneToPoison);
         int ApplyCoil(){
             int hp=Frogs==null?EnemyHealth:Frogs[Target].Hp;
             Serpent.Loss=Math.Min(hp,Serpent.Direct);
@@ -99,8 +99,8 @@ namespace InvisibleWars
             internal Unit CoilTarget;
             int nextSerpent;
             internal int SerpentWait=>Math.Max(0,nextSerpent-Round);
-            internal Coil SnakePreview(Unit x,int tier,bool preview=true)=>new(Level,x.Level,x.Data.Rank,tier,x.Soak,
-                x.Card.ImmuneToPoison,preview?x.WardTier:0);
+            internal Coil SnakePreview(Unit x,int tier,bool preview=true)=>new(Level,x.Level,x.Data.Rank,tier,SpearReady(Skill.Serpent)?0:x.Soak,
+                x.Card.ImmuneToPoison,preview&&!SpearReady(Skill.Serpent)?x.WardTier:0);
             void Constrict(int tier,bool correct){
                 nextSerpent=Round+3;CoilTarget=Focus;
                 Serpent=SnakePreview(Focus,tier,false);
@@ -114,6 +114,7 @@ namespace InvisibleWars
                         if(First&&!x.Done)Cancel(x);
                         else if(!First)x.Stun=1;
                         else Serpent.Stunned=false;
+                        x.StunPose=Serpent.Stunned;
                     }
                 }
                 int gain=Math.Min(MaxFaith-Faith,Math.Max(0,tier-1-(Hero.Curse>0?1:0)));

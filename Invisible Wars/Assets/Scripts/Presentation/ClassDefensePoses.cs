@@ -6,6 +6,18 @@ namespace InvisibleWars
     public sealed partial class BattleStage
     {
         private RawImage defenseProp, whipLine;
+        private bool archaeologistDodgeActive;
+        private ArchaeologistEvasion.Clip chapterDodgeClip;
+        private float chapterDodgeEnd;
+        private int rollHeroLayer,chapterRollStep;
+        private CombatRollPath chapterRollPath;
+        private EvasionDust chapterRollDust;
+#if UNITY_EDITOR
+        internal Vector2 ReviewHeroGround(){
+            var field=(RectTransform)cards.transform;
+            return Rect.PointToNormalized(field.rect,field.InverseTransformPoint(hero.rectTransform.TransformPoint(new Vector3(0,-.286f*hero.rectTransform.rect.height,0))));
+        }
+#endif
         private readonly RawImage[] stoneChips = new RawImage[4];
         private bool defensePoseActive, coverBraced;
         private bool overheadDefense, basicGuardPose;
@@ -55,6 +67,12 @@ namespace InvisibleWars
             bearerLayer = ally.transform.parent.GetSiblingIndex();
             bearerSpriteHome = ally.rectTransform.anchoredPosition;
             defenderHome = hero.rectTransform.anchoredPosition;
+            rollHeroLayer=heroFrame.GetSiblingIndex();chapterRollStep=-1;
+            var field=(RectTransform)cards.transform;
+            var sole=field.InverseTransformPoint(hero.rectTransform.TransformPoint(new Vector3(0,-.286f*hero.rectTransform.rect.height,0)));
+            var normalized=Rect.PointToNormalized(field.rect,sole);
+            var home=new Vector3(normalized.x,normalized.y,1.14f);
+            chapterRollPath=new CombatRollPath(home,home+Vector3.right*.092f,CombatRollPath.ScreenAspect(field));
             defenderScale = hero.rectTransform.localScale;
             bearerHome = ally.rectTransform.parent.GetComponent<RectTransform>().anchoredPosition;
             bearerScale = ally.rectTransform.localScale;
@@ -87,6 +105,33 @@ namespace InvisibleWars
             float pose = lift*hold;
             float size = hero.rectTransform.rect.height;
 
+            if(heroOccupation==HeroOccupation.Archaeologist && (scan||archaeologistDodgeActive)){
+                float phase=t<=impact?.42f*t/Mathf.Max(.01f,impact):.42f+.58f*(t-impact)/Mathf.Max(.1f,chapterDodgeEnd-impact);
+                hero.texture=ArchaeologistEvasion.Frame(heroShield[0].name,chapterDodgeClip,phase,reduced,heroIdle);
+                hero.rectTransform.localScale=defenderScale;
+                hero.rectTransform.anchoredPosition=defenderHome;
+                if(archaeologistDodgeActive&&chapterDodgeClip==ArchaeologistEvasion.Clip.Roll&&!reduced){
+                    var field=(RectTransform)cards.transform;
+                    var path=chapterRollPath;
+                    var ground=path.At(t);
+                    if(!chapterRollDust){
+                        chapterRollDust=new GameObject("Roll ground dust",typeof(RectTransform),typeof(CanvasRenderer),typeof(EvasionDust)).GetComponent<EvasionDust>();
+                        chapterRollDust.rectTransform.SetParent(field,false);chapterRollDust.raycastTarget=false;
+                    }
+                    RpgUi.Place(chapterRollDust.rectTransform,ground.x-.09f,ground.y-.02f,ground.x+.09f,ground.y+.04f);
+                    chapterRollDust.Draw(t<.85f?.3f+.35f*Mathf.Repeat(t*3,1):t<1.05f?.3f+(t-.85f)*1.8f:1);
+                    int footfall=t<.15f?-1:t<1.2f?0:1+Mathf.FloorToInt((t-1.2f)/.14f);
+                    if(footfall!=chapterRollStep){chapterRollStep=footfall;sound.PlayDodgeFoley(footfall==0);}
+                    Vector3 offset=field.TransformVector(new Vector3((ground.x-path.Home.x)*field.rect.width,(ground.y-path.Home.y)*field.rect.height,0));
+                    hero.rectTransform.anchoredPosition=defenderHome+(Vector2)hero.transform.parent.InverseTransformVector(offset);
+                    hero.rectTransform.localScale=defenderScale*(ground.z/path.Home.z);
+                    hero.texture=ArchaeologistEvasion.Frame(heroShield[0].name,chapterDodgeClip,t/1.95f,false,heroIdle);
+                    if(t>.2f&&t<1.85f)heroFrame.SetSiblingIndex(Mathf.Max(0,enemyFrame.GetSiblingIndex()-1));
+                    else heroFrame.SetSiblingIndex(rollHeroLayer);
+                }
+                coverBraced=false;
+                return;
+            }
             if (basicGuardPose && heroOccupation is (HeroOccupation.BibleScholar or HeroOccupation.ProdigalSon))
             {
                 // Reuse the guard art without dodge travel or summoning an unpaid guardian.
@@ -286,6 +331,7 @@ namespace InvisibleWars
         private void ClearDefensePose()
         {
             if (!defensePoseActive) return;
+            if(chapterRollDust){Destroy(chapterRollDust.gameObject);chapterRollDust=null;}
             if (overheadProp != null) overheadProp.gameObject.SetActive(false);
             if (overheadDefense)
             {
@@ -293,6 +339,7 @@ namespace InvisibleWars
                 ally.rectTransform.anchoredPosition = bearerSpriteHome;
             }
             hero.enabled = true;
+            heroFrame.SetSiblingIndex(rollHeroLayer);
             overheadDefense = basicGuardPose = defensePoseActive = coverBraced = false;
             hero.rectTransform.anchoredPosition = defenderHome;
             hero.rectTransform.localScale = defenderScale;

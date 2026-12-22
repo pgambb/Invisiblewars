@@ -150,6 +150,22 @@ namespace InvisibleWars
 
         internal IEnumerator ShowMapActivation(HeroOccupation occupation, string effect, bool reduced)
         {
+            if(occupation==HeroOccupation.Archaeologist&&effect=="Dodge"){
+                var neutral=heroImage.sprite;
+                var frames=PrototypeArt.ReadFrames("ArchaeologistDodge/"+(boardGear??"FieldWhip")+"Sidestep",17);
+                var sprites=System.Array.ConvertAll(frames,texture=>texture?CreateSprite(texture,.85f):neutral);
+                try{
+                    for(float elapsed=0;elapsed<.8f;){
+                        if(IsPaused){yield return null;continue;}
+                        if(!reduced)SetMarkerSprite(heroImage,sprites[Mathf.Min(16,(int)(elapsed*20))]);
+                        yield return null;elapsed+=Time.deltaTime;
+                    }
+                }finally{
+                    SetMarkerSprite(heroImage,neutral);
+                    foreach(var sprite in sprites)if(sprite&&sprite!=neutral)Object.Destroy(sprite);
+                }
+                yield break;
+            }
             bool rise = effect == "Resurrection";
             string prefix = occupation == HeroOccupation.FutureWarrior ? "Warrior" : PrototypeArt.HeroPrefix(occupation);
             if (boardGear != null) prefix = boardGear;

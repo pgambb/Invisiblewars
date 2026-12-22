@@ -225,6 +225,8 @@ namespace InvisibleWars
 
         private void RefreshBattleFrames()
         {
+            if(tactics!=null&&control&&control.gameObject.activeSelf)
+                PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
             if (lootWindow && lootPanel.activeSelf) PlaceCombatFrame(lootWindow,LayoutPart.Victory);
             if (victoryWindow && clearPanel.activeSelf) PlaceCombatFrame(victoryWindow,LayoutPart.Victory);
             if (merchantWindow && merchantPanel.activeSelf) PlaceCombatFrame(merchantWindow,LayoutPart.Merchant);

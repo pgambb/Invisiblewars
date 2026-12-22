@@ -93,10 +93,12 @@ namespace InvisibleWars
         {
             playingMoves=true;
             OnlyPlates();
-            var trapped=cast.Values.First(f=>f.Pit);
-            yield return PitMotion(trapped,true,true);
+            var released=cast.First(pair=>pair.Value.Pit&&!pair.Key.InPit);
+            var trapped=released.Value;
+            if(released.Key.Alive)yield return PitMotion(trapped,true,true);
+            else {Destroy(trapped.Pit.gameObject);trapped.Pit=null;trapped.Image.gameObject.SetActive(false);trapped.Shade.gameObject.SetActive(false);}
             playingMoves=false;
-            tactics.ResolveFollow(false);tactics.Next();NewPhase();
+            NewPhase();
         }
     }
 }

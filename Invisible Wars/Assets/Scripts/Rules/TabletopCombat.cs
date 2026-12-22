@@ -86,7 +86,7 @@ namespace InvisibleWars
         }
         internal bool PredictTableCritical(QuestionDifficulty tier) => Tabletop && (!EnemyAction || CounterCommitted) &&
             (action == 0 || TableRebukeStrike || CommittedTeamSize > 0) && committedAdvanced == AdvancedSkill.None && capturedMove == FearSpecial.None &&
-            riposte == 0 && (int)tier + 1 + TableStrikeBonus >= 2 * TableGuard;
+            riposte == 0 && (int)tier + 1 + TableStrikeBonus + SpearStrikeBonus >= 2 * TableGuard;
 #if UNITY_EDITOR
         // Per-instance overrides used only by isolated Genesis replay trials.
         private int? trialBlockBonus, trialBlockCapacity;
@@ -522,6 +522,7 @@ namespace InvisibleWars
             if (Playtest) ShockRank = 0; // The restriction applied to the question just answered.
             LastAllyBlock = 0;
             attackAidPending = false;
+            BeginSpearAttack(!LastTableDefense&&!PrayerReady,correct);
             string message;
             LastGather = Gathering;
             EscortFight?.StartChapterAnswer(this);
@@ -548,7 +549,7 @@ namespace InvisibleWars
                 TryResolveQuestion(correct,tier,run);
                 message=correct?$"Call Fire Down · {LastEnemyHitDamage} damage":"Invocation Failed";
             }
-            else if (!correct || !TableHits(value, HitBonus, TableGuard) || ReadiedThrow.HasValue&&ThrowBlocked(value))
+            else if (!correct || !spearAttack&&!TableHits(value, HitBonus, TableGuard) || !spearAttack&&ReadiedThrow.HasValue&&ThrowBlocked(value))
             {
                 LastDefended = false;
                 LastEnemyHitDamage = 0;
@@ -571,6 +572,7 @@ namespace InvisibleWars
                 else Frogs[Target].Fear -= drained;
                 message += $" Drained {drained} Fear.";
             }
+            EndSpearAttack();
             if(ChapterWave!=null)message+=" · "+ChapterWave.Summary;
             if(EscortFight!=null)message+=EscortFight.FinishChapter(this,correct,value,combined);
             GuardianFinish(correct,value,aided||Insight>0);Insight=0;

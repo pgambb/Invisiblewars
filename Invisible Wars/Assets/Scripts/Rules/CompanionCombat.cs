@@ -31,7 +31,7 @@ namespace InvisibleWars
         private int aidTier;
         internal int ProjectileGuard=>!IsBoss && opponentType==BasicEnemy.Warrior
             ? (fearRank is FearRank.Lieutenant or FearRank.SubBoss?2:1):0;
-        internal bool ThrowBlocked(int tier)=>ProjectileGuard>0&&tier+HitBonus<TableGuard+ProjectileGuard;
+        internal bool ThrowBlocked(int tier)=>!piercingSpear&&ProjectileGuard>0&&tier+HitBonus<TableGuard+ProjectileGuard;
         internal static int RangedLoss(HeroOccupation hero,int strike,int damage,int tier,bool shield)
         {
             if(shield||hero==HeroOccupation.FutureWarrior)

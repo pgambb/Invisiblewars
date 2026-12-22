@@ -345,9 +345,11 @@ namespace InvisibleWars
                 introCue.Play();
         }
 
+        private float cinematicMusicGain=1;
+        internal void SetCinematicMusicGain(float gain){cinematicMusicGain=Mathf.Clamp01(gain);ApplyMusicVolume();}
         private void ApplyMusicVolume()
         {
-            float master = MusicMuted || breadActive ? 0f : MusicVolume;
+            float master = MusicMuted || breadActive ? 0f : MusicVolume*cinematicMusicGain;
             float travelLevel = travelMix * master * (1f - introMix);
             // Keep the same procession source running through encounter transitions.
             float idolLevel=TravelVolume*master*(1f-introMix);
@@ -549,6 +551,8 @@ namespace InvisibleWars
         private AudioClip companionStun;
         internal void PlayCompanionStun()=>Play(companionStun??=Load("CompanionStun"),.68f);
         internal void PlayFlurryHit(bool finish)=>Play(finish?Load("FlurryFinish"):brawlerImpact,finish?.90f:.66f);
+        internal void PlayLegendary(string cue)=>Play(Load(cue),cue.StartsWith("Spear")?.32f:.68f);
+        internal void PlayDodgeFoley(bool roll)=>Play(Load(roll?"DodgeCloth":"DodgeScuff"),.52f);
         internal void PlayFlurryWindup()=>Play(Load("FlurryRise"),.28f);
         internal void PlayRoarChallenge(int beat,bool ground=false)=>Play(Load(ground?"RoarGround":"RoarChallenge"),.35f+.15f*beat);
         internal void PlayProvokingRoar()=>Play(Load("ProvokingRoar"),.78f);

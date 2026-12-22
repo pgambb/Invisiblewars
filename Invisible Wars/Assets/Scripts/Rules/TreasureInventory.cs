@@ -230,7 +230,7 @@ namespace InvisibleWars
         {
             if (Count(item) == 0 || !battle.TryUseTreasure(item, run, healingRoll: healingRoll))
                 return false;
-            return IsTreasure(item) || item is Treasure.ScribesBookmark or Treasure.TravelersCloak || TryConsume(item);
+            return item==Treasure.PiercingSpear ? TryConsume(item) : IsTreasure(item) || item is Treasure.ScribesBookmark or Treasure.TravelersCloak || TryConsume(item);
         }
 
         public static string Quantity(Treasure item, int count) =>
@@ -366,7 +366,7 @@ namespace InvisibleWars
             Treasure.JosephCoat => "14 Faith · Negate one damage event; suspend Faith gain until used",
             Treasure.ElijahGirdle => "14 Faith · Add 10 seconds before or during a question",
             Treasure.GoliathSword => "10 Faith · Deal 1 damage on the next four questions",
-            Treasure.PiercingSpear => "10 Faith · Toggle enemy Fear guard bypass",
+            Treasure.PiercingSpear => "One use · +2 Strike and protection bypass on your next attack · No Faith cost",
             Treasure.ScarletCord => "Automatically spend 6 Faith and consume the cord to survive a lethal hit at 1 HP",
             Treasure.MosesRod => "8 Faith · Remove foes along your next roll",
             Treasure.DavidSling => "14 Faith · Defeat a chosen regular enemy",

@@ -1,0 +1,30 @@
+[
+  {
+    "source": "CopperWhipRoll.blend",
+    "frames": 40,
+    "seconds": 1.95,
+    "root_translation": "runtime ground path",
+    "running_stride": true
+  },
+  {
+    "source": "CopperWhipVestRoll.blend",
+    "frames": 40,
+    "seconds": 1.95,
+    "root_translation": "runtime ground path",
+    "running_stride": true
+  },
+  {
+    "source": "FieldWhipRoll.blend",
+    "frames": 40,
+    "seconds": 1.95,
+    "root_translation": "runtime ground path",
+    "running_stride": true
+  },
+  {
+    "source": "FieldWhipVestRoll.blend",
+    "frames": 40,
+    "seconds": 1.95,
+    "root_translation": "runtime ground path",
+    "running_stride": true
+  }
+]

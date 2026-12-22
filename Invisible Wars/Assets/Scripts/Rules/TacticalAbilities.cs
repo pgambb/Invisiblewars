@@ -29,10 +29,11 @@ namespace InvisibleWars
                 if(s==Skill.Serpent)return SnakePreview(Focus,v).Forecast;
                 if(s==Skill.Fire)return Brimstone.Rules.Base(v,Level)+" DMG · All enemies"+(Level>=Brimstone.Rules.igniteLevel?" · "+Brimstone.Rules.Chance(Level,v)+"% ignite":"");
                 if(s==Skill.FaultLine)return PitChance(v)+"% pit";
+                if(s==Skill.Trap)return $"Set log: {LogPower(v)} damage before soak, {v*10}% base stun";
                 if(s==Skill.Throw)return Preview(Focus,s,v)==0?"Guarded":"3 damage";
                 if(s==Skill.Prayer)return "Heal "+Math.Min(Hero.Max-Hero.HP,HeroOccupations.HealingPrayerRecovery(Level,Hero.Max,v))+" HP";
                 int strike=Strike(v,s);
-                string grade=strike>=2*Focus.Guard?"Crit":strike>=Focus.Guard||s is Skill.Expose or Skill.ExposeII?"Hit":"Miss";
+                string grade=strike>=2*Focus.Guard?"Crit":SpearReady(s)||strike>=Focus.Guard||s is Skill.Expose or Skill.ExposeII?"Hit":"Miss";
                 string effect=s switch{
                     Skill.Power=>"+"+(v-1+(Class switch{H.Minister=>7,H.FutureWarrior=>4,H.Archaeologist=>3,_=>5}))+" dmg",Skill.Trap=>"Trap",
                     Skill.Disrupt=>"−2 Fear",Skill.Survey=>"Tier "+v,

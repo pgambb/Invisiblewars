@@ -82,20 +82,16 @@ namespace InvisibleWars
         private void Commands()
         {
             var t=tactics;var hero=t.Hero;var enemy=t.Focus;
-            partyDock=GearPanel(control,"Party",.016f,.04f,.222f,.96f,Color.clear);
-            intentDock=GearPanel(control,"Target",.24f,.04f,.445f,.96f,Color.clear);
-            foreach(float x in new[]{.23f,.453f})GearPanel(control,"Rule",x,.09f,x+.001f,.91f,Brass);
-            void Line(RectTransform r,string text,float y,int size=23)=>ShopText(r,text,0,y,1,y+.238f,size,Parchment,TextAlignmentOptions.Left);
-            Line(partyDock,Title(hero)+"     Armor "+t.Armor.HP+"/"+t.Armor.MaxHP,.75f,25);
-            Line(partyDock,$"HP      {hero.HP}/{hero.Max}",.5f);DockBar(partyDock,.44f,.575f,.99f,hero.HP,hero.Max);
-            Line(partyDock,$"Faith   {t.Faith}/{t.MaxFaith}",.25f);DockBar(partyDock,.44f,.325f,.99f,t.Faith,t.MaxFaith,true);
-            Line(partyDock,string.Join("    ",t.Friends.Skip(1).Where(x=>x.Alive).Select(x=>$"{Title(x)} {(x.Stun>0?"Stunned":x.HP+"/"+x.Max)}")),0,21);
+            var dock=BuildCombatDock(control,!t.Defense);partyDock=dock.Party;intentDock=dock.Target;
+            dock.Hero.text=Title(hero)+"     Armor "+t.Armor.HP+"/"+t.Armor.MaxHP;
+            dock.Hp.text=$"HP      {hero.HP}/{hero.Max}";SetBarFill(dock.Life,(float)hero.HP/hero.Max);
+            dock.Faith.text=$"Faith   {t.Faith}/{t.MaxFaith}";SetBarFill(dock.Resource,(float)t.Faith/Math.Max(1,t.MaxFaith));
+            dock.Extra.text=string.Join("    ",t.Friends.Skip(1).Where(x=>x.Alive).Select(x=>$"{Title(x)} {(x.Stun>0?"Stunned":x.HP+"/"+x.Max)}"));
             if(!t.Defense)
             {
-                Line(intentDock,$"{Title(enemy)}      {enemy.HP}/{enemy.Max} HP",.75f,26);
-                DockBar(intentDock,0,.57f,.99f,enemy.HP,enemy.Max);
-                Line(intentDock,$"Guard {enemy.Guard}      Soak {enemy.Soak}      Lv {enemy.Level}",.25f);
-                Line(intentDock,PlanName(enemy)+enemy.State,0);
+                dock.Enemy.text=$"{Title(enemy)}      {enemy.HP}/{enemy.Max} HP";SetBarFill(dock.TargetLife,(float)enemy.HP/enemy.Max);
+                dock.Stats.text=$"Guard {enemy.Guard}      Soak {enemy.Soak}      Lv {enemy.Level}";
+                dock.Intent.text=PlanName(enemy)+enemy.State;
             }
             else
             {

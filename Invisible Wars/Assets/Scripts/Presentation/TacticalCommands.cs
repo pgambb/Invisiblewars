@@ -115,12 +115,17 @@ namespace InvisibleWars
             else if(FearSpecials.IsOverhead(source.Power))prototypeAudio.PlayOverhead(source.Power);
             else prototypeAudio.PlayAttack(false,occupation,source.Card.EnemyUsesRangedWeapon?BasicEnemy.Bowman:source.Data.Type);
         }
-        private System.Collections.IEnumerator PlayTactics(bool follow=false)
+        private int archaeologistSuccessfulDodges;
+        private System.Collections.IEnumerator PlayTactics(bool follow=false,bool logRelease=false)
         {
             playingMoves=true;
             var t=tactics;
             OnlyPlates();
-            if(follow)prototypeAudio.PlayTechnique(t.ThrowFollow?CombatTechnique.Fieldcraft:CombatTechnique.DoubleStrike);
+            var spearEvents=new HashSet<int>();
+            bool spear=!follow&&!logRelease&&t.Book?.SpearResolved==true&&spearCinematic;
+            if(spear)yield return TacticalSpearResult(spearEvents);
+            if(logRelease||spear){}
+            else if(follow)prototypeAudio.PlayTechnique(t.ThrowFollow?CombatTechnique.Fieldcraft:CombatTechnique.DoubleStrike);
             else if(tactic==S.Serpent&&!t.Defense){
                 yield return SerpentCast(true);SetFaith(t.Faith);
             }
@@ -130,14 +135,15 @@ namespace InvisibleWars
             }
             else if(t.NeedQuestion)yield return PlayCommandCue();
             var flurryEvents=new HashSet<int>();
-            if(!follow&&!t.Defense&&tactic==S.Flurry)yield return PlayFlurry(flurryEvents);
+            if(!spear&&!follow&&!t.Defense&&tactic==S.Flurry)yield return PlayFlurry(flurryEvents);
             for(int index=0;index<t.Events.Count;index++)
             {
-                if(flurryEvents.Contains(index))continue;
+                if(flurryEvents.Contains(index)||spearEvents.Contains(index))continue;
                 // Hit logs the absorbed portion immediately before the protected hit.
                 // Play one incoming swing with two recipients, never a self-attack.
                 var absorbed=t.Events[index];
-                if(absorbed.cue==T.Cue.Coil)continue;
+                if(absorbed.cue is T.Cue.Coil or T.Cue.LogStrike)continue;
+                if(absorbed.cue==T.Cue.LogSetup){yield return SetSwingingLog(t.Correct);continue;}
                 if(tactic==S.Fire&&absorbed.cue==T.Cue.Cast)continue;
                 bool guarded=absorbed.cue==T.Cue.Guard&&index+1<t.Events.Count;
                 if(guarded)index++;
@@ -204,6 +210,11 @@ namespace InvisibleWars
                     && e.cue is (T.Cue.Block or T.Cue.Attack or T.Cue.Parry or T.Cue.Shield)
                     && tactic is (S.Block or S.Light or S.Reinforced or S.Dodge or S.Parry or S.Bearer);
                 bool evade=reaction&&tactic==S.Dodge&&e.from.Card.CanTableDodge;
+                bool archaeologistEvade=reaction&&occupation==HeroOccupation.Archaeologist&&(evade||e.from.Card.IncomingAttackKind==TableAttackKind.Projectile);
+                bool dodgeDamage=e.text.Contains("−");
+                bool specialDodge=archaeologistEvade&&t.Correct&&!dodgeDamage&&++archaeologistSuccessfulDodges%8==0;
+                var dodgeClip=ArchaeologistEvasion.Choose(t.Correct,dodgeDamage,bow||e.from.Card?.EnemyUsesRangedWeapon==true,
+                    e.from.Data?.Job==T.Role.Brute||FearSpecials.IsOverhead(e.from.Power),specialDodge);
                 bool deflect=reaction&&e.from==t.Focus&&(tactic==S.Parry||
                     tactic==S.Reinforced&&occupation is (HeroOccupation.ProdigalSon or HeroOccupation.Archaeologist));
                 bool staff=reaction&&occupation==HeroOccupation.BibleScholar&&!evade&&!deflect;
@@ -238,6 +249,17 @@ namespace InvisibleWars
                 if(powered)prototypeAudio.PlayFearCharge();
                 bool heard=false;
                 bool released=false;
+                EvasionDust dodgeDust=null;
+                if(archaeologistEvade&&!reduceStoryMotion&&dodgeClip is ArchaeologistEvasion.Clip.Roll or ArchaeologistEvasion.Clip.SaveHat){
+                    dodgeDust=new GameObject("Boot and shoulder dust",typeof(RectTransform),typeof(CanvasRenderer),typeof(EvasionDust)).GetComponent<EvasionDust>();
+                    dodgeDust.rectTransform.SetParent(theater,false);dodgeDust.raycastTarget=false;
+                    RpgUi.Place(dodgeDust.rectTransform,target.Foot.x-.09f,target.Foot.y-.02f,target.Foot.x+.09f,target.Foot.y+.04f);
+                }
+                bool travelingRoll=archaeologistEvade&&dodgeClip==ArchaeologistEvasion.Clip.Roll&&!reduceStoryMotion;
+                var rollPath=new CombatRollPath(target.Foot,end,CombatRollPath.ScreenAspect(theater));
+                int rollLayer=target.Image.transform.GetSiblingIndex();
+                int runStep=-1;
+                bool scuffed=false;
                 float elapsed=0;
                 DarkSupport spell=null;
                 if(e.cue==T.Cue.Support && e.from.Plan is T.Move.Mend or T.Move.Cleanse or T.Move.Empower)
@@ -249,10 +271,14 @@ namespace InvisibleWars
                     prototypeAudio.PlayFearCharge();
                 }
                 float duration=spell?1.38f:volley?1.85f:bow?1.42f:.82f;
+                if(archaeologistEvade)duration=ArchaeologistEvasion.Duration(dodgeClip);
                 while(elapsed<duration)
                 {
                     if(MenuIsOpen){yield return null;continue;}
                     float u=elapsed/duration;
+                    if(archaeologistEvade&&!scuffed&&u>=.16f){scuffed=true;prototypeAudio.PlayDodgeFoley(dodgeClip is ArchaeologistEvasion.Clip.Roll or ArchaeologistEvasion.Clip.SaveHat);}
+
+                    if(dodgeDust)dodgeDust.Draw(u);
                     float brace=Mathf.SmoothStep(0,1,u<.42f?u/.35f:(1-u)/.38f);
                     if(guarded)
                     {
@@ -265,10 +291,22 @@ namespace InvisibleWars
                         float beat=deflect?.32f:evade?.29f:.42f;
                         target.Image.texture=BattleStage.StaffGuardFrame(target.StaffGuard,u*.82f,beat*.82f,reduceStoryMotion);
                         var step=target.Foot;
-                        if(!reduceStoryMotion)
+                        if(archaeologistEvade)target.Image.texture=ArchaeologistEvasion.Frame(EquippedCombatClip,dodgeClip,u,reduceStoryMotion,target.Idle);
+                        if(!reduceStoryMotion&&!archaeologistEvade)
                         {
                             if(evade)step.x-=.062f*brace;
                             if(deflect)step.x+=.025f*brace;
+                        }
+                        if(travelingRoll){
+                            step=rollPath.At(elapsed);
+                            if(dodgeDust){
+                                RpgUi.Place(dodgeDust.rectTransform,step.x-.09f,step.y-.02f,step.x+.09f,step.y+.04f);
+                                dodgeDust.Draw(elapsed<.85f?.3f+.35f*Mathf.Repeat(elapsed*3,1):elapsed<1.05f?.3f+(elapsed-.85f)*1.8f:1);
+                            }
+                            if(elapsed>=1.2f&&elapsed<1.8f){
+                                int footfall=Mathf.FloorToInt((elapsed-1.2f)/.14f);
+                                if(footfall!=runStep){runStep=footfall;prototypeAudio.PlayDodgeFoley(false);}
+                            }
                         }
                         Position(target,step);
                     }
@@ -311,19 +349,30 @@ namespace InvisibleWars
                         saved.gameObject.SetActive(u>.36f);
                     }
                     var point=Vector3.Lerp(start,end,travel?Mathf.SmoothStep(0,1,Mathf.Sin(Mathf.PI*u)*1.2f):0);
+                    if(travelingRoll&&travel){
+                        float approach=elapsed<.38f?Mathf.SmoothStep(0,1,elapsed/.38f):1-Mathf.SmoothStep(0,1,(elapsed-1.2f)/.75f);
+                        point=Vector3.Lerp(start,end,approach);
+                    }
                     if(e.from==t.Sword)point.y+=.08f*Mathf.Sin(Mathf.PI*2*Mathf.Min(.5f,u));
                     var frames=actor.Attack;
                     if(bow)
                     {
                         actor.Image.texture=BowPose(actor,volley,u);
-                        FlyArrows(shafts,actor,target,u,volley);
+                        FlyArrows(shafts,actor,target,u,volley,archaeologistEvade&&t.Correct&&!dodgeDamage,dodgeClip==ArchaeologistEvasion.Clip.PinnedHat);
                     }
                     else if(spell)actor.Image.texture=actor.Idle;
                     else if(protect){point=Vector3.Lerp(start,screen,brace);actor.Image.texture=actor.Idle;}
-                    else if(e.cue!=T.Cue.Rebuke)actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))]??actor.Idle;
+                    else if(e.cue!=T.Cue.Rebuke)actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)((travelingRoll?Mathf.Clamp01(elapsed/1.05f):u)*frames.Length))]??actor.Idle;
+                    if(travelingRoll&&elapsed>1.05f&&actor.Idle.name=="BoardWarrior")
+                        actor.Image.texture=ArchaeologistEvasion.LookBack((elapsed-1.05f)/.9f,actor.Idle);
                     float extension=Mathf.Min(Mathf.InverseLerp(.27f,.42f,u),1-Mathf.InverseLerp(.48f,.68f,u));
                     if(lash && extension>0)actor.Image.texture=frames[5];
                     Position(actor,point);
+                    if(travelingRoll){
+                        // Sort the moving visual with all combatants, not merely its attacker.
+                        foreach(var entry in cast.OrderByDescending(pair=>pair.Value==target?rollPath.At(elapsed).y:pair.Value==actor?point.y:pair.Value.Foot.y))
+                            entry.Value.Image.transform.SetAsLastSibling();
+                    }
                     if(lash)
                     {
                         var aim=(guarded?defender:target).Image.rectTransform;
@@ -332,7 +381,7 @@ namespace InvisibleWars
                     if(!dummyHit&&u>.42f&&u<.77f)
                     {
                         target.Image.color=e.text.Contains("−")?new Color(1,.53f,.43f):new Color(.7f,1,.9f);
-                        if((!reaction||!t.Correct&&u>.57f)&&actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
+                        if(!archaeologistEvade&&(!reaction||!t.Correct&&u>.57f)&&actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
                     }
                     if(warding){
                         float guard=Mathf.SmoothStep(0,1,Mathf.Min(u/.32f,(1-u)/.34f));
@@ -341,6 +390,8 @@ namespace InvisibleWars
                     }
                     elapsed+=Time.deltaTime;yield return null;
                 }
+                if(travelingRoll)target.Image.transform.SetSiblingIndex(rollLayer);
+                if(dodgeDust)Destroy(dodgeDust.gameObject);
                 if(spell)Destroy(spell.gameObject);
                 if(lash)battleStage.HideExtendedWhip();
                 if(bow)foreach(var shaft in shafts)Destroy(shaft.gameObject);
@@ -377,6 +428,7 @@ namespace InvisibleWars
             }
             if(t.Finished)prototypeAudio.PlayOutcome(t.Won);
             playingMoves=false;
+            if(logRelease&&!t.Finished){NewPhase();yield break;}
             if(!t.NeedQuestion&&!t.Finished){AdvanceTactics();yield break;}
             reviewing=true;DisplayTactics();
         }
@@ -418,11 +470,6 @@ namespace InvisibleWars
         private void AdvanceTactics()
         {
             if(tactics.Finished){if(constructFighting)ReturnToConstruct();else FinishFormation();return;}
-            if(cast.Values.Any(f=>f.Pit)&&(tactics.Defense||!tactics.First))
-            {
-                if(!playingMoves)StartCoroutine(RestorePit());
-                return;
-            }
             readingExpanded=false;currentLearning=null;
             tactics.ResolveFollow(false);tactics.Next();NewPhase();
         }

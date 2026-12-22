@@ -22,7 +22,7 @@ namespace InvisibleWars
 
         private static string FormationHint(S skill)=>skill switch
         {
-            S.Trap=>"Strike all ordinary enemies. Damage interrupts their action or stuns them next round if they already acted.",
+            S.Trap=>"Set a one-use swinging log. It rolls d6 + 2 and automatically strikes all available enemies next offensive phase. Dodge only; soak applies. Can stun. Two-round cooldown after release.",
             S.Cleave=>"Strike the selected foe and an adjacent enemy.",
             S.Flurry=>"Strike twice or pick a second enemy to split the blows.",
             _=>throw new ArgumentOutOfRangeException(nameof(skill))
@@ -151,6 +151,7 @@ namespace InvisibleWars
                 var ammo=TreasureInventory.Pool.Where(x=>AdvancedSkills.CanImprovise(x)&&treasures.Count(x)>0).ToArray();
                 string reason=t.Locked(s)?"Faith ability locked.":!t.NeedQuestion?"No incoming attack.":s==S.Throw&&ammo.Length==0?"No throwable supplies.":
                     t.Options().Contains(s)?null:s switch {
+                        S.Trap=>t.LogArmed?"Log set; releases automatically next offensive phase.":$"Ready in {t.LogWait} rounds.",
                         S.Serpent=>$"Ready in {t.SerpentWait} rounds.",S.Fire=>$"Ready in {t.FireWait} rounds.",S.FaultLine=>t.Usage.ContainsKey(s)?"Already used this encounter.":"Select a non-boss enemy.",S.Team=>"Requires Sword.",S.Triple=>"Requires Sword and Shield.",S.Dodge=>"No dodgeable strike.",
                         S.Parry=>"Select an eligible melee strike targeting you.",S.Rebuke=>"Select an interruptible Fear action.",
                         S.ExposeII=>"Readiness roll failed.",S.Disrupt=>"Target has no Fear.",S.Power or S.Drive or S.Throw or S.Offer=>"Used or disabled this encounter.",

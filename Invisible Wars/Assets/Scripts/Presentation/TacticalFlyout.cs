@@ -102,6 +102,11 @@ namespace InvisibleWars
         }
         private void OpenList(string key,string title,List<Choice> list)
         {
+            if(key=="Skills"){
+                list=list.OrderBy(c=>CombatSkillOrder(c.Name)).ThenBy(c=>c.Name,System.StringComparer.Ordinal).ToList();
+                foreach(var choice in list)
+                    if(CombatSkillOrder(choice.Name)<20)choice.Icon=ChapterIcon(choice.Name);
+            }
             CloseFlyout();
             if(detail)detail.gameObject.SetActive(false);
             var origin=categories[key];flyOriginal=origin.image.color;origin.image.color=Patina;

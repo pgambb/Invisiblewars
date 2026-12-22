@@ -2,6 +2,10 @@
 
 Reviewed 21 December 2026 against campaign v0.0.0.60 (44139879). Start here for open work. The [archive](Archived/README.md) preserves earlier decisions, implementation notes and test results. Checkboxes in those records describe their original builds.
 
+## Active delivery queue
+
+See [current priorities and follow-ups](Delivery_Priorities_2026-12-22.md), including the [Swinging Log overhaul](Archaeologist_Log_Overhaul.md) and [Spear of Jesus overhaul](Spear_of_Jesus_Overhaul.md). Both new briefs are queued; the Spear request includes one-use consumption and +2 on the next hero attack.
+
 ## Decisions for Peter
 
 | Priority | Decision | Suggested next step |

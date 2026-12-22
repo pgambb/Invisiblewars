@@ -21,8 +21,9 @@ namespace InvisibleWars
         {
             bossStrip=GearPanel(panel,"Chapter dock",0,0,1,1,Color.clear);
             bossStrip.gameObject.AddComponent<LayoutElement>().ignoreLayout=true;
-            var party=GearPanel(bossStrip,"Party",.016f,.04f,.222f,.96f,Color.clear);
-            var target=GearPanel(bossStrip,"Target",.24f,.04f,.445f,.96f,Color.clear);
+            bossStrip.SetAsFirstSibling();
+            var dock=BuildCombatDock(bossStrip);
+            var party=dock.Party;var target=dock.Target;
             var info=GearPanel(bossStrip,"Encounter details",.195f,1.02f,.58f,2.36f,Coffee);
             RpgUi.Frame(info,Brass);
             var infoText=ShopText(info,"",.035f,.04f,.965f,.96f,20,Parchment,TextAlignmentOptions.Left);
@@ -32,17 +33,9 @@ namespace InvisibleWars
                 info.gameObject.SetActive(over && !flyout);
                 if(over && tabletopHelp.TryGetValue(tabletopDetails,out var hint)) infoText.text=hint;
             };
-            foreach(float x in new[]{.23f,.453f})GearPanel(bossStrip,"Rule",x,.09f,x+.001f,.91f,Brass);
-            TMP_Text Line(RectTransform r,float y,int size=23)=>ShopText(r,"",0,y,1,y+.238f,size,Parchment,TextAlignmentOptions.Left);
-            chapterHero=Line(party,.75f,25);
-            chapterHp=Line(party,.5f);chapterFaith=Line(party,.25f);
-            chapterExtra=Line(party,0,20);
-            chapterLife=DockBar(party,.44f,.575f,.99f,1,1);
-            chapterResource=DockBar(party,.44f,.325f,.99f,1,1,true);
-            chapterEnemy=Line(target,.75f,26);
-            chapterTargetLife=DockBar(target,0,.57f,.99f,1,1);
-            chapterStats=Line(target,.25f);
-            chapterIntent=Line(target,0,21);
+            chapterHero=dock.Hero;chapterHp=dock.Hp;chapterFaith=dock.Faith;chapterExtra=dock.Extra;
+            chapterLife=dock.Life;chapterResource=dock.Resource;chapterEnemy=dock.Enemy;
+            chapterTargetLife=dock.TargetLife;chapterStats=dock.Stats;chapterIntent=dock.Intent;
             for(int i=0;i<chapterKeys.Length;i++)
             {
                 int id=i;float x=.464f+i*.1315f;
@@ -101,7 +94,7 @@ namespace InvisibleWars
             "Guided Survey" or "Discernment" or "Expose Weakness"=>16,
             "Discernment II" or "Expose Weakness II"=>17,
             "Summon Treasure"=>32,"White Serpent"=>33,"Call Fire Down"=>3,"Scriptural Rebuke" or "Shield Bearer"=>9,
-            "Trap"=>5,"Cleave"=>28,"Flurry"=>20,"Word of Power"=>24,"Dodge"=>19,"Disarm"=>22,"Parry" or "Counter"=>13,
+            "Trap" or "Fieldcraft" or "Improved Fieldcraft"=>5,"Fault Line"=>13,"Cleave"=>28,"Flurry"=>20,"Word of Power"=>24,"Dodge"=>19,"Disarm"=>22,"Parry" or "Counter"=>13,
             _=>15
         };
 
@@ -128,10 +121,13 @@ namespace InvisibleWars
             var entries=new List<Choice>();
             if(index==1 && !Reacting && battle.Tabletop && !battle.CounterCommitted)
             {
+                if(battle.Knows(AdvancedSkill.FaultLine))
+                    entries.Add(new Choice{Name="Fault Line",Hint=AdvancedSkills.Description(AdvancedSkill.FaultLine),Cost=3,Icon=13,
+                        Reason=battle.IsBoss?"Bosses cannot be captured by Fault Line.":"Requires a tactical formation target."});
                 var balance=new T.Balance();
                 foreach(var skill in FormationTechniques(occupation))
                 {
-                    var reason=skill==S.Trap && battle.IsBoss?"Bosses cannot be trapped. Requires an ordinary enemy.":
+                    var reason=skill==S.Trap && battle.IsBoss?"Swinging Log currently requires a formation encounter.":
                         "Requires a tactical formation encounter.";
                     entries.Add(new Choice{Name=skill.ToString(),Hint=FormationHint(skill),Reason=reason,
                         Cost=balance.TechniqueCost(skill),Icon=ChapterIcon(skill.ToString())});

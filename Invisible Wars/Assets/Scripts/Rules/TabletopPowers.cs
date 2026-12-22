@@ -68,13 +68,13 @@ namespace InvisibleWars
             PayFaith(CommittedFaith);
             return true;
         }
-        internal int HitBonus => TableStrikeBonus + (poweredAttack ? 3 : 0);
+        internal int HitBonus => TableStrikeBonus + SpearStrikeBonus + (poweredAttack ? 3 : 0);
         private int StrikePower(QuestionDifficulty tier) => !poweredAttack ? 0 : (int)tier + (Occupation switch
         {
             HeroOccupation.Minister => 7, HeroOccupation.FutureWarrior => 4,
             HeroOccupation.Archaeologist => 3, _ => 5
         });
-        private int StrikeSoak => poweredAttack && Occupation is (HeroOccupation.ProdigalSon or HeroOccupation.Archaeologist) ? 0 : EnemySoak;
+        private int StrikeSoak => (spearAttack || piercingSpear && !EnemyAction) ? 0 : poweredAttack && Occupation is (HeroOccupation.ProdigalSon or HeroOccupation.Archaeologist) ? 0 : EnemySoak;
 
         internal bool OffersPowerDefense => !Gathering && Tabletop && Playtest && !IsFinished && EnemyAction && !CounterCommitted &&
             Turn == BattleTurn.AttackQuestion && heroLevel >= PowerDefenseLevel &&

@@ -140,7 +140,7 @@ namespace InvisibleWars
 #else
         public int MaxFaith => NormalFaithCapacity;
 #endif
-        private int NormalFaithCapacity => Math.Max(Occupation == HeroOccupation.ProdigalSon ? faithBalance : 0, HeroOccupations.MaxFaith(Occupation, heroLevel) + faithBlessing - (Believing ? 8 : 0) - MapFaithReservation - (piercingSpear ? 10 : 0)
+        private int NormalFaithCapacity => Math.Max(Occupation == HeroOccupation.ProdigalSon ? faithBalance : 0, HeroOccupations.MaxFaith(Occupation, heroLevel) + faithBlessing - (Believing ? 8 : 0) - MapFaithReservation
             - (scanActive && !ScholarScan ? ScanRequirement : 0) - (DoubleStrikeActive ? HeroOccupations.DoubleStrikeCost : 0)
             - (InterventionActive ? HeroOccupations.InterventionCost : 0)
             - (fieldcraftRank > 0 ? HeroOccupations.FieldcraftCost : 0)
@@ -745,6 +745,7 @@ namespace InvisibleWars
                 return true;
             }
 
+            if(!Tabletop)BeginSpearAttack(!Defending&&!PrayerReady,correct);
             Serpent=null;
             if(!Defending&&CommittedTechnique==CombatTechnique.WhiteSerpent){
                 CoilTarget=Frogs==null?0:Target;
@@ -890,7 +891,7 @@ namespace InvisibleWars
                 FirstStrikeBonus = 0;
                 if (LastImprovisedItem.HasValue)
                 {
-                    LastThrowDamage = Math.Min(ThroughRampart(blockedThrow?0:3), EnemyHealth);
+                    LastThrowDamage = Math.Min(ThroughRampart(blockedThrow?0:3,true), EnemyHealth);
                     LastAdvancedEffect = $"Improvised Weapon dealt {LastThrowDamage} Blessed damage.";
                     EnemyHealth -= LastThrowDamage;
                     ThrowDefeatedEnemy = EnemyHealth == 0;
@@ -923,7 +924,7 @@ namespace InvisibleWars
                     LastGuardBlocked=LastWeaponBonus=0;
                     dealt=ApplyFire(FirePower(1+(int)difficulty),1+(int)difficulty);
                 }else{
-                    dealt=Math.Min(EnemyHealth,ThroughRampart(afterSoak));
+                    dealt=Math.Min(EnemyHealth,ThroughRampart(afterSoak,true));
                     EnemyHealth-=dealt;
                 }
                 LastEnemyHitDamage = dealt + LastThrowDamage;
@@ -1015,6 +1016,7 @@ namespace InvisibleWars
             Defending = false;
             ClearCommittedAction();
             Turn = NextTurn();
+            if(!Tabletop)EndSpearAttack();
             EndSustainedOnFinish();
             return true;
         }
@@ -1201,6 +1203,7 @@ namespace InvisibleWars
         {
             if (!IsFinished)
                 return;
+            piercingSpear = false;
             Believing = false;
             DoubleStrikeActive = InterventionActive = false;
             fieldcraftRank = 0;
@@ -1365,7 +1368,7 @@ namespace InvisibleWars
         }
 
         internal bool CostsAttack(Treasure item) => Tabletop &&
-            item is not (Treasure.LampOil or Treasure.ElijahGirdle or Treasure.ScribesBookmark);
+            item is not (Treasure.LampOil or Treasure.ElijahGirdle or Treasure.ScribesBookmark or Treasure.PiercingSpear);
         internal bool CanSpendItemAction(Treasure item) => !CostsAttack(item) ||
             (!EnemyAction && Turn == BattleTurn.ChooseAction && !IsFinished);
 

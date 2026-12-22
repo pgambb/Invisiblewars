@@ -72,7 +72,7 @@ namespace InvisibleWars
                 if(landed)prototypeAudio.PlayTechnique(C.ScripturalRebuke);
                 Destroy(banner.gameObject);
             }
-            else if(tactic!=Basic&&tactic!=S.FaultLine&&tactic!=S.Flurry)
+            else if(tactic!=Basic&&tactic!=S.Trap&&tactic!=S.FaultLine&&tactic!=S.Flurry&&!(tactic==S.Dodge&&occupation==HeroOccupation.Archaeologist))
             {
                 bool self=t.Defense||tactic is S.Prayer or S.Offer or S.Team or S.Triple;
                 string sheet=tactic switch{

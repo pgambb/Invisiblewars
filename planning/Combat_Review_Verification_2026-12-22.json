@@ -1,0 +1,68 @@
+{
+  "unity": "6000.3.30f1",
+  "branch": "feature/tabletop-strike-parry-dodge",
+  "checks": {
+    "legendary-final-rules.log": [
+      "PASS Spear: five heroes, zero Faith activation, single inventory consumption, persistent question charge, wrong answers, guard/soak/ward bypass, unrelated targets unchanged",
+      "PASS Swinging Log: setup/no damage, 6 Faith once, automatic release/no extra question, Guard bypass, soak, natural one, cooldown, initiative; 130 hits, 29 misses, 18 awards",
+      "PASS guardian resolved hit/miss damage and no attack after hero victory",
+      "PASS companion dice, ranged defense, progression, prayer and melee pressure",
+      "PASS escorts, interception 201/500, boosted 276/500",
+      "PASS party defense, 120 volleys, 25 shared, 99 stuns",
+      "PASS old save defaults, checkpoint roundtrip, reset and travel",
+      "PASS progression: 15 levels, five heroes, 75 save round trips and five legacy high scores.",
+      "PASS class balance powers, recovery, supplies, restrictions and prices",
+      "PASS BasicBlockQA: all five heroes, correct/wrong, all tiers, armor/temporary HP, previews, free blocks and Minister take-hit fallback, explicit paid guardian, counter/dodge isolation, and audio resources.",
+      "PASS Archer aid: 800 percentile checks, protection, spending and exclusions",
+      "PASS ParryAndAidQA: class and level chance boundaries, melee/projectile legality, stale selection, failed parry, soak bypass, passive aid contexts, orders/unlocks/locks/costs/declines/repeated acceptance.",
+      "PASS Provoking Roar: 345 checks; planning samples 49 roars, 100 guards, 100 heals, 69 shields. Forced fixtures are not live-frequency estimates."
+    ],
+    "spear-audio-final.log": [
+      "PASS Spear: five heroes, zero Faith activation, single inventory consumption, persistent question charge, wrong answers, guard/soak/ward bypass, unrelated targets unchanged",
+      "PASS Swinging Log: setup/no damage, 6 Faith once, automatic release/no extra question, Guard bypass, soak, natural one, cooldown, initiative; 130 hits, 29 misses, 18 awards",
+      "PASS guardian resolved hit/miss damage and no attack after hero victory",
+      "PASS companion dice, ranged defense, progression, prayer and melee pressure",
+      "PASS escorts, interception 201/500, boosted 276/500",
+      "PASS party defense, 120 volleys, 25 shared, 99 stuns",
+      "PASS old save defaults, checkpoint roundtrip, reset and travel",
+      "PASS progression: 15 levels, five heroes, 75 save round trips and five legacy high scores.",
+      "PASS class balance powers, recovery, supplies, restrictions and prices",
+      "PASS BasicBlockQA: all five heroes, correct/wrong, all tiers, armor/temporary HP, previews, free blocks and Minister take-hit fallback, explicit paid guardian, counter/dodge isolation, and audio resources.",
+      "PASS Archer aid: 800 percentile checks, protection, spending and exclusions",
+      "PASS ParryAndAidQA: class and level chance boundaries, melee/projectile legality, stale selection, failed parry, soak bypass, passive aid contexts, orders/unlocks/locks/costs/declines/repeated acceptance.",
+      "PASS Provoking Roar: 345 checks; planning samples 49 roars, 100 guards, 100 heals, 69 shields. Forced fixtures are not live-frequency estimates.",
+      "PASS Spear graphics: day/night, persistent charge, four enemies, guarded target, wrong answer, pause, reduced effects, chapter victory and restoration",
+      "Command audio peak 1 recoil tail 0 sample rate 48000"
+    ],
+    "log-overhaul-stun-reviewed.log": [
+      "PASS Swinging Log: setup/no damage, 6 Faith once, automatic release/no extra question, Guard bypass, soak, natural one, cooldown, initiative; 130 hits, 29 misses, 18 awards",
+      "PASS Provoking Roar: 345 checks; planning samples 49 roars, 100 guards, 100 heals, 69 shields. Forced fixtures are not live-frequency estimates.",
+      "PASS guardian resolved hit/miss damage and no attack after hero victory",
+      "PASS companion dice, ranged defense, progression, prayer and melee pressure",
+      "PASS escorts, interception 201/500, boosted 276/500",
+      "PASS party defense, 120 volleys, 25 shared, 99 stuns",
+      "PASS old save defaults, checkpoint roundtrip, reset and travel",
+      "PASS progression: 15 levels, five heroes, 75 save round trips and five legacy high scores.",
+      "PASS class balance powers, recovery, supplies, restrictions and prices",
+      "PASS BasicBlockQA: all five heroes, correct/wrong, all tiers, armor/temporary HP, previews, free blocks and Minister take-hit fallback, explicit paid guardian, counter/dodge isolation, and audio resources.",
+      "PASS Archer aid: 800 percentile checks, protection, spending and exclusions",
+      "PASS ParryAndAidQA: class and level chance boundaries, melee/projectile legality, stale selection, failed parry, soak bypass, passive aid contexts, orders/unlocks/locks/costs/declines/repeated acceptance.",
+      "PASS Swinging Log staged 1/2/4-target sweeps, actual Stun plus immunity, preserved hero action",
+      "Command audio peak 0.5850023 recoil tail 0 sample rate 48000"
+    ],
+    "shared-combat-dock-final.log": [
+      "PASS normal/chapter common dock renderer and skill flyout, chapter callbacks retained",
+      "Command audio peak 0.2343154 recoil tail 0 sample rate 48000"
+    ],
+    "travel-roll-delivery.log": [
+      "PASS traveling roll speed=1, behind attacker, landing, return, formation and combat unchanged",
+      "PASS traveling roll speed=0.5, behind attacker, landing, return, formation and combat unchanged",
+      "Command audio peak 0.1492304 recoil tail 0 sample rate 48000"
+    ],
+    "travel-roll-debug-delivery.log": [
+      "PASS traveling roll speed=1, behind attacker, landing, return, formation and combat unchanged",
+      "PASS traveling roll speed=0.5, behind attacker, landing, return, formation and combat unchanged",
+      "Command audio peak 0.1492304 recoil tail 0 sample rate 48000"
+    ]
+  }
+}

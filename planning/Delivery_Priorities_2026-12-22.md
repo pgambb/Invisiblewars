@@ -20,3 +20,12 @@ Step 5 progress: completed 5,120 current-rule Daniel/Mairi route simulations wit
 Step 6 visual milestone: original Night Pilferer rig, 11 clips / 160 frames and graphics-enabled Unity demonstration ready for visual review. See Night_Pilferer_Visual_Review.md. Final playback and isolated theft/escape checks passed in work/night-pilferer-unity-final.log; transparent borders and Unity metadata verified for all frames. Campaign replacement and the wider roster remain gated on visual approval.
 
 Step 6 update: Peter approved the creature visuals. Local campaign and map integration now uses zippy approach/grab/retreat and rear-facing escape. Graphics checks passed in work/pilferer-delivery.log, including pause, reduced motion, single-contact callbacks, terminal states and map chase facing. The dodge/timer/Faith/difficulty-pressure role is now implemented locally: zero soak, scaling dodge threshold, three announced Fear disruptions, one offensive turn, cleanse and full-defense/Rebuke counterplay. Theft and escape probabilities remain unchanged. Not yet packaged.
+
+
+## Current follow-ups - 22 December
+
+- [x] Shared combat dock and Archaeologist traveling combat roll implemented locally and checked in Unity 6000.3.30f1. Other approved dodge assets and combat calculations preserved. Normal/half-speed and trajectory-debug recordings are ready; see Combat_UI_Consistency.md and Archaeologist_Cinematic_Dodge.md. Not packaged.
+- [ ] [Swinging Log overhaul](Archaeologist_Log_Overhaul.md): dedicated timber/ropes, physical pendulum sweep, crouch/hat choreography, sequential impacts, and a reusable persistent stunned pose/star effect. Keep the current two-phase setup/release mechanic; the newly proposed diminishing damage/stun values need a Construct comparison before adoption.
+- [ ] [Spear of Jesus - Heaven's Judgment](Spear_of_Jesus_Overhaul.md): one-use treasure, +2 on the next hero attack, clear protection bypass, persistent charged state and epic storm/lightning/penetration presentation. Reproduce the reported temporary 10-Faith reduction against the boss. No extra trivia question; no duplicated damage or rewards.
+
+Both overhauls now have local rules/presentation implementations and review recordings. Keep the parent todos open for the remaining polish listed in [Legendary Ability Review](Legendary_Ability_Review.md); neither is packaged. The wider nighttime roster remains deferred; do not lose the outstanding gameplay listening and campaign balance checks above.

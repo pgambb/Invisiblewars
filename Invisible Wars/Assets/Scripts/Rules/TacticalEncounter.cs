@@ -93,8 +93,10 @@ namespace InvisibleWars
             {
                 public int before,Id,HP,Max,Guard,Soak,Bonus,Fear,Cap,Level,Order,Strike,Ordinary,Damage,Cost,Wait,Stun,Curse,Buff;
                 public bool Empowered,NeedsCleanse,Critical;
+                internal bool StunPose; // Presentation of an action already lost to actual Stun.
                 public bool Prepared,Used,Done,Evade;
-                public int PitRound;
+                public int PitRound,PitReleaseOffense;
+                public bool InPit=>PitRound>0;
                 public int WardTier,WardRounds;
                 public int WardCost=>WardTier switch{3=>8,2=>5,1=>2,_=>0};
                 public string WardLabel=>WardTier==0?"":$" Dark Shield {25*WardTier}% · {WardRounds}r";
@@ -108,18 +110,18 @@ namespace InvisibleWars
                 public bool Alive=>HP>0&&!Ghost;
                 public bool Dark=>Data!=null && (Data.Rank>=2 || Data.Job is Role.Invoker or Role.Corruptor || Data.Type==BasicEnemy.FalseProphet);
                 public bool Direct=>Plan==Move.Strike;
-                public bool Pending=>Alive&&!Done&&Target?.Alive==true;
+                public bool Pending=>Alive&&!InPit&&!Done&&Target?.Alive==true&&!Target.InPit;
                 public bool Major=>Cost>0&&Direct;
                 public readonly Venom Poison=new();
                 public int BurningTurns;
                 public string State=>
                     (Poison.Turns>0?" "+Poison.Hint:"")+(BurningTurns>0?" Ignited "+BurningTurns:"")+WardLabel+(NeedsCleanse||Stun>0?" Stunned":"")+(Empowered?" +2 damage":"")+(Curse>0?" Cursed":"")+(Buff>0?" Rally":"")+(ProtectedBy?.Alive==true?" Covered":"")+(Evade?" Evasive":"");
-                public string Intent=>PitRound>0?"Fault Line · skips action":Done?"Spent":Target!=null&&!Target.Alive?"Canceled":
+                public string Intent=>PitRound>0?"Fault Line · isolated until your next offensive turn":Done?"Spent":Target!=null&&!Target.Alive?"Canceled":
                     (Direct?(Major?(Power==FearSpecial.None?"Dread":Power.ToString()):Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+Damage:Plan.ToString())+
                     (Target==null?"":" › "+Target.Name);
             }
             internal readonly List<Unit> Foes=new(),Friends=new();
-            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss, Renew, Manifest, Ignite, Coil, Venom, Wave, Skip, Taunt }
+            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss, Renew, Manifest, Ignite, Coil, Venom, Wave, Skip, Taunt, LogSetup, LogStrike }
             internal readonly List<(Unit from, Unit to,string text,Cue cue,int hp,int fear,int faith)> Events=new();
             internal Unit Hero=>Friends[0];
             internal Unit Sword,Shield,Focus,Pin;
@@ -223,19 +225,18 @@ namespace InvisibleWars
                 budget=B.intercept[(Level-1)/3]+bonusCover; bonusCover=0;
                 do {HeroRoll=rng.Next(1,7)+initiative;GroupRoll=rng.Next(1,7);} while(HeroRoll==GroupRoll);
                 initiative=0; Defense=GroupRoll>HeroRoll;
-                var live=Living.ToList();
+                if(logInitiative){logInitiative=false;HeroRoll=6;GroupRoll=1;Defense=false;}
+                var live=Living.Where(x=>!x.InPit).ToList();
                 var stunned=live.Where(a=>a.Stun>0&&a.PitRound!=Round).OrderByDescending(a=>a.Stun).ToList();
                 foreach(var x in live)
                 {
                     if(x.WardRounds>0&&--x.WardRounds==0){x.WardTier=0;WardsExpired++;}
-                    x.NeedsCleanse=false;
+                    x.NeedsCleanse=false;x.StunPose=false;
                     x.Order=rng.Next(1,7); x.Done=false; x.Plan=Move.Hold; x.Target=null;
                     x.Damage=x.Cost=0; x.Card.TableMove=x.Power=FearSpecial.None;
                     x.Evade=x.Data.Job==Role.Skirmisher&&rng.Next(5)==0;
                     if(x.Wait>0)x.Wait--;
-                    if(x.PitRound<Round)x.PitRound=0;
-                    if(x.PitRound==Round)x.Done=true;
-                    else if(x.Stun>0){x.Stun--;x.Done=true;}
+                    if(x.Stun>0){x.Stun--;x.Done=true;x.StunPose=true;}
                 }
                 var queue=live.Skip(rotation%live.Count).Concat(live.Take(rotation%live.Count)).Where(x=>!x.Done).ToList();
                 rotation++;
@@ -329,17 +330,23 @@ namespace InvisibleWars
             }
             void Phase()
             {
-                if(!Focus.Alive)Focus=Living.First();
+                if(!Focus.Alive||Focus.InPit)Focus=Living.First(x=>!x.InPit);
                 EnforceTaunt();
                 foreach(var a in Foes)a.Card.FirstAdvancedSkill=Learned;
-                if(Pin?.Alive!=true)Pin=null;
+                if(Pin?.Alive!=true||Pin.InPit)Pin=null;
                 if(Protect==1&&Sword?.Alive!=true)Protect=0;
                 NeedQuestion=!Defense||Pending.Any(x=>x.Direct||x.Plan is Move.Curse or Move.Drain or Move.Taunt);
                 if(Defense)Focus=Pending.FirstOrDefault(x=>x.Direct)??Focus;
+                ReleaseLog();
             }
             internal void Next()
             {
                 if(Finished)return;
+                // Retain isolation through the next offensive action, regardless of initiative.
+                // A lone remaining captive returns so the encounter cannot stall.
+                bool alone=!Living.Any(x=>!x.InPit);
+                foreach(var x in Foes.Where(x=>x.InPit&&(alone||offensiveSerial>=x.PitReleaseOffense)))
+                    x.PitRound=x.PitReleaseOffense=0;
                 if(!First)
                 {
                     foreach(var a in Friends.Concat(Foes)){a.Curse=Math.Max(0,a.Curse-1);a.Buff=Math.Max(0,a.Buff-1);}

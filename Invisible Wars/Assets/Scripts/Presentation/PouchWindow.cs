@@ -116,7 +116,7 @@ namespace InvisibleWars
                 Treasure.BuddingRod or Treasure.GideonsFleece or Treasure.PrayerCloth or Treasure.BrassSerpent => 4,
                 Treasure.ScarletCord or Treasure.PaulApron or Treasure.JonathanRobe or Treasure.AaronSerpentRod or Treasure.PaulHandkerchief => 6,
                 Treasure.MosesRod or Treasure.SamsonJawbone or Treasure.ElijahMantle or Treasure.RunningShoes or Treasure.FloatingAxe => 8,
-                Treasure.BoardManna or Treasure.WidowMeal or Treasure.WidowOil or Treasure.JerichoHorn or Treasure.GoliathSword or Treasure.PiercingSpear => 10,
+                Treasure.BoardManna or Treasure.WidowMeal or Treasure.WidowOil or Treasure.JerichoHorn or Treasure.GoliathSword => 10,
                 Treasure.SeamlessCoat or Treasure.JosephCoat or Treasure.ElijahGirdle or Treasure.DavidSling or Treasure.GideonsTrumpet => 14,
                 _ => 0
             };
@@ -142,6 +142,7 @@ namespace InvisibleWars
             if (faith < PouchCost(item)) return $"Requires {PouchCost(item)} Faith; you have {faith}.";
             return item switch
             {
+                Treasure.PiercingSpear when battle?.PiercingSpear==true => "Spear already charged for the next attack.",
                 Treasure.RepairKit when gear.Storage.armorWear == 0 => "Armor is already fully repaired.",
                 Treasure.Remedy or Treasure.PilgrimsSalve => "No eligible harmful condition to remove.",
                 Treasure.HolyOil when battle?.BlessedAttacks == true => "Your attacks are already Blessed.",

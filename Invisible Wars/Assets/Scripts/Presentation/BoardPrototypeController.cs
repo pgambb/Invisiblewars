@@ -1527,7 +1527,7 @@ namespace InvisibleWars
                 return;
             }
 
-            if (onBattleStage && attempt.IsCorrect && !followUp.HasValue && battle.ReadiedThrow is Treasure item && !battle.ThrowBlocked((int)(wisdomOriginalTier??activeQuestion.Difficulty)+1) && battle.EnemyHealth > Mathf.Max(0, 3 - battle.RampartHealth))
+            if (onBattleStage && !battle.PiercingSpear && attempt.IsCorrect && !followUp.HasValue && battle.ReadiedThrow is Treasure item && !battle.ThrowBlocked((int)(wisdomOriginalTier??activeQuestion.Difficulty)+1) && battle.EnemyHealth > Mathf.Max(0, 3 - battle.RampartHealth))
             {
                 StartCoroutine(OfferWhipFollowUp(attempt, item));
                 return;
@@ -1613,8 +1613,10 @@ namespace InvisibleWars
                     teamSize: battle.LastTableDefense || battle.LastTableAvoided ? 0 : battle.LastTeamSize,
                     allyResponds: battle.LastTableDefense ? battle.LastTableBearer : !battle.LastTableAvoided && battle.AllyFollowedUp,
                     reduced: reduceStoryMotion, stance: battle.LastTableDefense && !battle.LastTableDodged && !battle.LastTableParryAttempt,
-                    stanceBlocked: battle.LastTableDefense && battle.LastTableBlockAbsorbed > 0, scanDodge: battle.LastTableDodged && battle.LastTableAvoided,decoyHit:battle.LastDecoyLoss>0,enemyDodged:battle.LastPilfererDodge)
+                    stanceBlocked: battle.LastTableDefense && battle.LastTableBlockAbsorbed > 0, scanDodge: battle.LastTableDodged && battle.LastTableAvoided,decoyHit:battle.LastDecoyLoss>0,enemyDodged:battle.LastPilfererDodge,
+                    dodgeAttempt:battle.LastTableDodged,dodgeCorrect:attempt.IsCorrect,dodgeDamaged:battle.LastHeroHitDamage>0,rangedDefense:battle.IncomingAttackKind==TableAttackKind.Projectile)
                     : battle.IsAngelTrial ? NoCombatAnimation() : PresentCombatResult(attempt, followUp);
+                if(battle.SpearResolved && spearCinematic)action=ChapterSpearResult(priorEnemyHp);
                 if (battle.Frogs != null && battle.LastTableDefense) action = SwarmVolley();
                 if (battle.LastGather && battle.EnemyHealth > 0) action = DrawDread(action);
                 if (battle.Tabletop) action = WithVenom(PresentParryCounter(action));
@@ -2737,7 +2739,7 @@ namespace InvisibleWars
                 if(UsesChapterDock)
                 {
                     if(!reaction&&battle.ReadiedThrow.HasValue)preview=battle.ThrowBlocked(i+1)||!canHit?"Guarded":"Throw · 3 damage";
-                    else if(!snake&&!fire&&!reaction&&!battle.PrayerReady)preview=(canHit?(crit?"Crit":"Hit"):"Miss")+" · Strike "+(i+1+battle.HitBonus);
+                    else if(!snake&&!fire&&!reaction&&!battle.PrayerReady)preview=(canHit||battle.PiercingSpear?(crit?"Crit":"Hit"):"Miss")+" · Strike "+(i+1+battle.HitBonus);
                     button.image.color=RpgUi.Deep;
                 }
                 else button.image.color = reaction ? new Color32(65,51,40,255) : !canHit ? RpgUi.Deep :
@@ -3259,6 +3261,7 @@ namespace InvisibleWars
 
         private void UpdateBattleVitals()
         {
+            if(battleStage)battleStage.SetStunPresentation(battle!=null&&battle.EnemyStunTurns>0&&!battle.IsFinished);
             if (onBattleStage && displayedBattle == battle && combatView == CombatView.Playback &&
                 battle.WarriorHealth > presentedHeroHp && battle.LastPoulticeHealing + battle.LastGiftHealing == 0)
                 FloatCombatText($"+{battle.WarriorHealth-presentedHeroHp} HP", 2, RpgUi.Faith);
@@ -3438,6 +3441,7 @@ namespace InvisibleWars
             bool doused = item == Treasure.TravelersCloak && battle.Burning;
             if (!treasures.TryUse(item, battle, run, healingRoll))
                 return;
+            if(item==Treasure.PiercingSpear){ClosePouch();StartCoroutine(SummonSpear());return;}
             if(tactics!=null)
             {
                 tactics.Hero.HP=battle.WarriorHealth;
