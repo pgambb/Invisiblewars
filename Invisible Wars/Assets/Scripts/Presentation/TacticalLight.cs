@@ -13,7 +13,13 @@ namespace InvisibleWars
         private Dictionary<Texture,Texture2D> masks;
         private bool knight,enemy,still;
         internal AngelicSpirit.Kind Identity;
-        private float clock;
+        private float clock,lastRatio;
+        private bool lastActive,roaring,muted;
+        internal void SetTaunt(bool active,bool unavailable)
+        {
+            if(roaring==active&&muted==unavailable)return;
+            roaring=active;muted=unavailable;ApplyLevel();
+        }
 
         internal void Bind(RawImage image,HeroOccupation occupation,bool hostile,bool reduced)
         {
@@ -38,9 +44,16 @@ namespace InvisibleWars
 
         internal void SetLevel(float ratio,bool active=true)
         {
+            lastRatio=ratio;lastActive=active;ApplyLevel();
+        }
+        private void ApplyLevel()
+        {
             if(!lightMaterial)return;
+            float ratio=roaring?.9f:lastRatio;
+            bool active=roaring||lastActive;
+            if(enemy){lightMaterial.SetColor("_Tint",roaring?new Color(1,.08f,.16f):new Color(.68f,.13f,1));lightMaterial.SetFloat("_Desaturate",muted?.55f:0);}
             if(enemy){
-                if(active)sprite.material=lightMaterial;
+                if(active||muted)sprite.material=lightMaterial;
                 else {
                     if(sprite.material==lightMaterial)sprite.material=null;
                     AngelicSpirit.Set(sprite,Identity);

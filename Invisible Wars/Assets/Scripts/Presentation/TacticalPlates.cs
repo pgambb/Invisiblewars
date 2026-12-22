@@ -183,7 +183,7 @@ namespace InvisibleWars
             if(a.Major||a.Plan==T.Move.Gather)return 3;
             return a.Plan switch {
                 T.Move.Strike=>a.Card.EnemyUsesRangedWeapon?-1:13,T.Move.Protect=>9,T.Move.Mend=>7,T.Move.Cleanse=>17,T.Move.Empower=>13,
-                T.Move.Curse or T.Move.Drain=>2,T.Move.Prepare=>8,T.Move.Rally or T.Move.Reinforce=>14,_=>12};
+                T.Move.Curse or T.Move.Drain or T.Move.Taunt=>2,T.Move.Prepare=>8,T.Move.Rally or T.Move.Reinforce=>14,_=>12};
         }
         private void SelectUnit(U a)
         {
@@ -191,7 +191,8 @@ namespace InvisibleWars
             var t=tactics;
             if(a.Id>=4)
             {
-                if(tactic==S.Flurry&&a!=t.Focus)t.Second=t.Second==a?null:a;
+                if(!t.CanSelectEnemy(a)){HoverUnit(a,true);return;}
+                if(tactic==S.Flurry&&a!=t.Focus&&t.Taunter==null)t.Second=t.Second==a?null:a;
                 else {t.Focus=a;if(!t.Options().Contains(tactic))tactic=t.Defense?S.Block:S.Attack;}
             }
             else if(a==t.Sword)
@@ -248,12 +249,17 @@ namespace InvisibleWars
             string stat=a.Id>=4?$"Strike {(a.Direct?a.Strike:"+"+a.Bonus)}    Guard {a.Guard}    Soak {a.Soak}    Fear {a.Fear}/{a.Cap}":
                 a==t.Hero?$"Strike +{TriviaBattle.TrainingAt(t.Level)}    Faith {t.Faith}/{t.MaxFaith}    Armor {t.Armor.HP}":a==t.Shield?$"Parry +{a.Bonus}    Guard {a.Guard}":$"Strike +{a.Bonus}    Guard {a.Guard}";
             string explanation=a.Id<4?"":a.Plan switch {
+                T.Move.Taunt=>"5 Fear - Taunt for 2 offensive turns. Cleanse or pit the taunter to break it.",
                 T.Move.Mend=>"1 Fear · Restore up to 3 HP",T.Move.Cleanse=>"1 Fear · Free ally from stun",
                 T.Move.Empower=>"1 Fear · +2 damage on next strike, up to group cap",T.Move.Protect=>"Intercept up to 2 HP",T.Move.Rally=>"+1 Strike next round",
                 T.Move.Curse=>"On failure, lose 1 Faith gain",T.Move.Drain=>"On failure, drain 1 Faith",
                 T.Move.Prepare=>"Charge an interruptible attack",T.Move.Gather=>"Draw from World Fear",
                 T.Move.Reinforce=>"Call one reinforcement",T.Move.Hold=>"No attack this phase",
                 _=>a.Card.IncomingAttackKind+"   ·   "+a.Damage+" incoming damage"};
+            if(a.Id>=4&&!t.CanSelectEnemy(a)){
+                explanation=$"Taunted - {t.TauntTurns} turns remaining.\nYou must attack {Title(t.Taunter)} or remove Taunt. Genuine AOE still works.";
+                plan="Target locked";
+            }
             if(t.Pair!=null&&a==t.Shield&&a.Alive){
                 stat=$"Guard {a.Guard}    Armor {(t.Level>=10?2:1)}";
                 explanation=t.Protect==a.Id?"Guarding self":$"Intercept vs {Title(t.Focus)}: {t.CoverChance(t.Focus,t.Watch==T.Command.Line)}%";
@@ -261,7 +267,7 @@ namespace InvisibleWars
             if(t.Ghost(a)){plan="Recovering until full HP";target=null;}
             string known=a.Card?.ScanActive==true?(a.Data.Type is BasicEnemy.Firebrand or BasicEnemy.PitchBearer?"   ·   Fire resistant":a.Dark?"   ·   Weak to fire":""):"";
             ShopText(box,$"{Title(a)}   ·   Lv {a.Level}    {MeterText(a)}",.04f,.689f,.96f,.97f,23,Parchment,TextAlignmentOptions.Left);
-            ShopText(box,role+"\n"+stat+"\n"+plan+(target==null||target==a||a.Done?"":"   ›   "+Title(target))+a.State+known+(a.Done||explanation==""?"":"\n"+explanation),.04f,.036f,.96f,.709f,21,RpgUi.Ivory,TextAlignmentOptions.Left);
+            ShopText(box,role+"\n"+stat+"\n"+plan+(target==null||target==a||a.Done?"":"   ›   "+Title(target))+a.State+known+((a.Done&&t.CanSelectEnemy(a))||explanation==""?"":"\n"+explanation),.04f,.036f,.96f,.709f,21,RpgUi.Ivory,TextAlignmentOptions.Left);
         }
         private bool Highlighted(U a)=>a==tactics.Focus||!tactics.Defense&&a.Id>=4&&tactics.Affected(tactic).Contains(a);
         private void MakePlates()

@@ -10,6 +10,7 @@ namespace InvisibleWars
         RawImage chapterSword,chapterShield,bladeShade,guardShade;
         Texture2D[] bladeStand,bladeAttack,shieldGuard;
         bool angelsMoving;
+        T arrivingParty;
         void ReleaseAngelArt(){
             foreach(var frames in new[]{bladeStand,bladeAttack})
                 if(frames!=null)foreach(var tex in frames)if(tex)Destroy(tex);
@@ -17,6 +18,7 @@ namespace InvisibleWars
         void TickAngels(){
             var t=onBattleStage&&tactics==null?battle?.EscortFight:null;
             if(t==null){
+                arrivingParty=null;
                 if(bladeShade)bladeShade.gameObject.SetActive(false);
                 if(guardShade)guardShade.gameObject.SetActive(false);
                 if(chapterSword)chapterSword.gameObject.SetActive(false);
@@ -44,12 +46,21 @@ namespace InvisibleWars
             }
             Place(ref chapterSword,ref bladeShade,t.Sword,.107f,.49f,bladeStand[(int)(Time.time*8)%16]);
             Place(ref chapterShield,ref guardShade,t.Shield,.377f,.42f,shieldGuard[0]);
+            if(arrivingParty!=t&&!t.Servants){
+                arrivingParty=t;
+                AngelicSpirit.Arrive(chapterSword,t.Sword.Ghost?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human);
+                AngelicSpirit.Arrive(chapterShield,t.Shield.Ghost?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human);
+            }
         }
         IEnumerator PresentAngels(T t){
             if(!chapterShield||!chapterSword)yield break;
             angelsMoving=true;
             try{
                 foreach(var e in t.Events){
+                    if(e.cue==T.Cue.Skip){
+                        yield return StatusPulse((e.from==t.Sword?chapterSword:chapterShield).rectTransform,e.text,Brass);
+                        continue;
+                    }
                     bool catchHit=e.to==t.Shield;
                     bool sword=e.from==t.Sword;
                     if(!catchHit&&!sword&&e.from!=t.Shield)continue;

@@ -21,6 +21,7 @@ namespace InvisibleWars
         internal bool Ghost,Intercede,Shelter,Counsel,Restoring,Ordered,Spent,Rescued,Bleeding;
         internal int Max=>10+2*Level;
         internal int Cap=>3+Level;
+        internal bool Stunned;
         internal bool Active=>HP>0&&!Ghost;
         internal string Status=>Ghost?"Spirit":HP==0?"Fallen":Restoring?"Restoring":Intercede?"Intercede":Shelter?"Shelter":Vigil>0?"Vigil":"Guard";
         internal static readonly (GuardianOrder order,int level,int cost,string title,string hint,int icon)[] Orders={
@@ -41,7 +42,7 @@ namespace InvisibleWars
         }
         internal void StartFight()
         {
-            Vigil=Cooldown=0;
+            Stunned=false;Vigil=Cooldown=0;
             Intercede=Counsel=Shelter=Restoring=Ordered=Spent=Rescued=Bleeding=false;
         }
         internal void Travel()
@@ -57,6 +58,7 @@ namespace InvisibleWars
         {
             var spec=Array.Find(Orders,x=>x.order==order);
             if(Level<spec.level)return "Requires level "+spec.level;
+            if(Stunned)return "Stunned until the next action is skipped.";
             if(Ordered)return "One order per round.";
             if(order==GuardianOrder.Summon)
                 return Active||Ghost?"Elior is already present.":available<10?"Màiri needs 10 Faith.":null;
@@ -93,7 +95,7 @@ namespace InvisibleWars
         internal bool AutoRestore()=>Active&&!Ordered&&HP*5<Max*2&&Order(GuardianOrder.Restore,0,false,false);
         internal bool Guard(int value,bool correct,int roll)
         {
-            if(!Active||Restoring)return false;
+            if(!Active||Stunned||Restoring)return false;
             if(!Intercede&&roll>=(Vigil>0?75:correct?25+value*10:15))return false;
             Intercede=false;
             return true;
@@ -102,12 +104,12 @@ namespace InvisibleWars
         {
             int n=Math.Clamp(damage-(Level>=10?2:1),0,HP);
             HP-=n;
-            if(HP==0){Faith=Vigil=0;Intercede=Shelter=Counsel=Bleeding=false;}
+            if(HP==0){Stunned=false;Faith=Vigil=0;Intercede=Shelter=Counsel=Bleeding=false;}
             return n;
         }
         internal bool Rescue(int damage,int hp)
         {
-            if(Level<15||!Active||Restoring||Rescued||damage<hp||hp<=0)return false;
+            if(Level<15||!Active||Stunned||Restoring||Rescued||damage<hp||hp<=0)return false;
             Rescued=true;Hurt(Max+1);return true;
         }
         internal bool Answer(int value,bool correct,bool defense,bool aided)

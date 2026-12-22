@@ -341,7 +341,7 @@ namespace InvisibleWars
             ally.gameObject.SetActive(false);
             if (occupation == HeroOccupation.ProdigalSon && allyStrikes == null)
             {
-                allyStrikes = PrototypeArt.ReadFrames("AidStrike",14);
+                allyStrikes = BoardPrototypeController.SwordFrames("Strike",14);
                 allyBlocks = PrototypeArt.ReadFrames("AidShield",6);
                 overheadBearer = PrototypeArt.ReadFrames("AidOverhead",3);
             }
@@ -915,6 +915,7 @@ namespace InvisibleWars
         private void OnDestroy()
         {
             DisposeField();
+            if(allyStrikes!=null)foreach(var frame in allyStrikes)if(frame)Destroy(frame);
             if (faithArmor) Destroy(faithArmor);
             if (veilMaterial != null) Destroy(veilMaterial);
             if (weatherMaterial != null) Destroy(weatherMaterial);
@@ -942,7 +943,7 @@ namespace InvisibleWars
             sound.PlayTechnique(CombatTechnique.ShieldOfFaith, casting: true);
         }
 
-        private IEnumerator StaffDash(bool reduced, Action onImpact, bool paired = false)
+        private IEnumerator SwordDash(bool reduced, Action onImpact, bool paired = false)
         {
             const int contact = 9;
             var frame = (RectTransform)ally.transform.parent;
@@ -950,7 +951,7 @@ namespace InvisibleWars
             ally.color = Color.white;
             ally.gameObject.SetActive(true);
             frame.anchoredPosition = Vector2.zero;
-            sprite.localScale = Vector3.one * (4.75f / 3.55f);
+            sprite.localScale = Vector3.one;
             Canvas.ForceUpdateCanvases();
             Vector2 homeMin = frame.anchorMin, homeMax = frame.anchorMax;
             // Align in card-layout coordinates so a canvas resize also moves the contact point.
@@ -996,7 +997,7 @@ namespace InvisibleWars
                 sound.PlayAttack(true,HeroOccupation.ProdigalSon,null);
             }
             ShowImpact(enemy, false, true);
-            sound.PlayAttack(true, HeroOccupation.BibleScholar, null);
+            sound.PlayAttack(true, HeroOccupation.FutureWarrior, null);
             onImpact?.Invoke();
             for (float elapsed = 0; elapsed < .39f; elapsed += Time.unscaledDeltaTime)
             {
@@ -1024,6 +1025,23 @@ namespace InvisibleWars
                 heroFrame.localPosition = heroHome;
                 hero.texture = heroIdle;
             }
+        }
+
+        internal bool DeferEnemyDefeat;
+        private bool enemyDefeatPending;
+        private IEnumerator PresentEnemyDefeat()
+        {
+            if(DeferEnemyDefeat){enemyDefeatPending=true;yield break;}
+            sound.PlayOutcome(true);
+            if(freedVillager!=null)yield return FreeVillager();
+            else yield return FallAndFade(enemy,enemyFall);
+        }
+        internal IEnumerator FinishCompanionPresentation()
+        {
+            DeferEnemyDefeat=false;
+            if(!enemyDefeatPending)yield break;
+            enemyDefeatPending=false;
+            yield return PresentEnemyDefeat();
         }
 
         private IEnumerator ShieldBash(bool reduced)
@@ -1179,20 +1197,18 @@ namespace InvisibleWars
             if (playerAttacks && teamSize == 3)
             {
                 yield return ShieldBash(reduced);
-                yield return StaffDash(reduced,null);
+                yield return SwordDash(reduced,null);
                 enemy.texture = enemyHit[0];
                 // The normal punch below delivers the combined damage on its contact frame.
             }
             else if (playerAttacks && teamSize == 2)
             {
-                yield return StaffDash(reduced, onImpact, paired: true);
+                yield return SwordDash(reduced, onImpact, paired: true);
                 slash.gameObject.SetActive(false);
                 enemy.texture = enemyIdle;
                 if (defeated)
                 {
-                    sound.PlayOutcome(true);
-                    if (freedVillager != null) yield return FreeVillager();
-                    else yield return FallAndFade(enemy, enemyFall);
+                    yield return PresentEnemyDefeat();
                 }
                 striking = false;
                 yield break;
@@ -1424,7 +1440,7 @@ namespace InvisibleWars
                             ShowImpact(defender, blocked, playerAttacks);
                         if (!playerAttacks && technique != CombatTechnique.None)
                             sound.PlayTechnique(technique);
-                        if (allyResponds && playerAttacks) yield return StaffDash(reduced, onImpact);
+                        if (allyResponds && playerAttacks) yield return SwordDash(reduced, onImpact);
                         else
                         {
                             if (allyResponds && !bearerDeployed) yield return ShieldAid(reduced);
@@ -1462,7 +1478,7 @@ namespace InvisibleWars
                 if (casting) DrawMinisterLight(impactTime,timing,timing.Frame(impactTime),aim,reduced);
                 if (!fire && (!casting || blocked))
                     ShowImpact(defender, blocked, playerAttacks);
-                if (allyResponds && playerAttacks) yield return StaffDash(reduced, onImpact);
+                if (allyResponds && playerAttacks) yield return SwordDash(reduced, onImpact);
                 else
                 {
                     if (allyResponds && !bearerDeployed) yield return ShieldAid(reduced);
@@ -1490,11 +1506,8 @@ namespace InvisibleWars
             defender.color = Color.white;
             if (defeated)
             {
-                sound.PlayOutcome(playerAttacks);
-                if (playerAttacks && freedVillager != null)
-                    yield return FreeVillager();
-                else
-                    yield return FallAndFade(defender, playerAttacks ? enemyFall : heroFall);
+                if (playerAttacks) yield return PresentEnemyDefeat();
+                else { sound.PlayOutcome(false); yield return FallAndFade(defender, heroFall); }
             }
             striking = false;
         }

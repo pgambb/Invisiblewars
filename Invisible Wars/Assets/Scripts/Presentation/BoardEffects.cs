@@ -563,6 +563,11 @@ namespace InvisibleWars
                 if (pickerItem != Treasure.Remedy) battle.SpendTreasureFaith(4);
                 UpdateBattleVitals();
                 battle.FinishItemAction(pickerItem, run);
+                if(tactics!=null){
+                    tactics.ReadBook();
+                    if(battle.CostsAttack(pickerItem))tactics.AfterSupply(condition.Name=="Taunted");
+                    ClosePouch();return;
+                }
                 if (battle.CostsAttack(pickerItem)) { ClosePouch(); return; }
                 RefreshUsedPouch($"{TreasureInventory.Name(pickerItem)} removed {condition.Name}.");
             }

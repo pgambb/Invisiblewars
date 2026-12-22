@@ -83,7 +83,7 @@ namespace InvisibleWars
                 t.Next();
             }
         }
-        private static Texture2D[] SwordFrames(string clip,int count)
+        internal static Texture2D[] SwordFrames(string clip,int count)
         {
 #if UNITY_EDITOR
             string folder=Path.Combine(Application.dataPath,"../../art/tactical");
@@ -107,7 +107,8 @@ namespace InvisibleWars
             foreach(var a in t.Friends.Concat(t.Foes))
             {
                 bool ally=a.Id<4,boss=a.Data?.Rank==3;
-                if(!cast.TryGetValue(a,out var f))
+                bool entering=!cast.TryGetValue(a,out var f);
+                if(entering)
                 {
                     f=cast[a]=new Figure();
                     if(a==t.Companion){
@@ -176,6 +177,8 @@ namespace InvisibleWars
                 bool show=!f.Pit&&(a.Alive||t.Ghost(a))&&!(t.Finished&&a!=t.Hero&&ally);
                 f.Shade.gameObject.SetActive(show);f.Image.gameObject.SetActive(show);
                 Position(f,pos);
+                if(entering&&show&&(a==t.Sword||a==t.Shield))
+                    AngelicSpirit.Arrive(f.Image,t.Pair==null||t.Ghost(a)?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human);
             }
             foreach(var f in cast.Values.OrderByDescending(a=>a.Foot.y))
             {
@@ -207,6 +210,7 @@ namespace InvisibleWars
         private void TacticalTick()
         {
             UpdateLayoutSettings();
+            TickTauntMarks();
             MaintainExitMenuFocus();
             TrackFlyout();
             if(MenuIsOpen){exitMenu.transform.SetAsLastSibling();return;}
@@ -243,10 +247,12 @@ namespace InvisibleWars
         }
         private void DisplayTactics()
         {
+            tactics.EnforceTaunt();
             ClearTacticalUI();SyncCast();SyncDummy();
             var t=tactics;
             tagLayer=GearPanel(layoutScreen,"Intentions",0,0,1,1,Color.clear);
             MakePlates();
+            ShowTauntStatus();
             var ribbon=GearPanel(tagLayer,"Round",.014f,.928f,.24f,.988f,Coffee);
             RpgUi.Frame(ribbon,Brass);
             ShopText(ribbon,$"Round {t.Round}      ·      World Fear {t.World}",.02f,0,.98f,1,25,Parchment);

@@ -9,6 +9,7 @@ namespace InvisibleWars
         public static void CampaignEscortQA()
         {
             EscortQA();
+            FearWaveQA();
             var old=UnityEngine.JsonUtility.FromJson<CampaignCheckpoint>("{\"version\":10}");
             var party=(old.angels??new AngelCheckpoint()).Restore(3);
             if(!party.Shield.Alive||party.Sword.HP!=11)throw new Exception("Old checkpoint");
@@ -44,6 +45,9 @@ namespace InvisibleWars
                 var team=Trial();team.Resolve(skill,4,true);
                 Check(team.Rolls.Count==0,"combination");
             }
+            var finalHit=Trial();finalHit.Focus.HP=1;finalHit.Focus.Guard=1;finalHit.Focus.Soak=0;
+            finalHit.Resolve(S.Attack,4,true);
+            Check(!finalHit.Focus.Alive&&finalHit.Rolls.Count==0,"no companion attack after hero kills final enemy");
             var b=Trial();b.Shield.HP=0;b.Resolve(S.Attack,4,true);
             Check(b.Ghost(b.Shield)&&!b.Shield.Alive&&b.Shield.Fear==0,"fallen");
             b.Resolve(S.Attack,4,false);

@@ -60,7 +60,7 @@ namespace InvisibleWars
                 bool blade=c is Command.Press or Command.Disrupt or Command.Judgment;
                 var a=blade?Sword:Shield;
                 bool boost=c==Command.Line;
-                if(Pair==null||Finished||!HasOrder(c)||!a.Alive||(boost?Faith:a.Fear)<OrderCost(c)||
+                if(Pair==null||Finished||!HasOrder(c)||!a.Alive||a.Stun>0||(boost?Faith:a.Fear)<OrderCost(c)||
                     (boost&&(Protect==Shield.Id||!Defense||!Pending.Any(x=>x.Direct&&x.Target.Id==Protect)))||
                     (c==Command.Bulwark&&BulwarkSpent)||
                     (blade?Blade!=Command.None||Hold:Watch!=Command.None||LostCover))return false;
@@ -75,7 +75,7 @@ namespace InvisibleWars
                 Pair.Promote(Level);
                 foreach(var a in new[]{Sword,Shield}){
                     if(a.HP<=0&&!a.Ghost){
-                        a.Ghost=true;a.Fear=0;Pair.Falls++;
+                        a.Ghost=true;a.Fear=a.Stun=0;Pair.Falls++;
                         if(a==Sword){Blade=Command.None;Hold=false;Pin=null;}
                         else{Watch=Command.None;spentBash=false;}
                         continue;
@@ -91,7 +91,7 @@ namespace InvisibleWars
                 Pair=pair;pair.Promote(Level);
                 Sword=pair.Sword;Shield=pair.Shield;
                 foreach(var a in new[]{Shield,Sword}){
-                    a.Curse=a.Buff=0;a.Done=false;
+                    a.Curse=a.Buff=a.Stun=0;a.Done=false;
                     a.Bonus=a==Shield?2:0;a.Guard=1+a.Bonus;
                     Friends.Add(a);
                 }
@@ -99,14 +99,14 @@ namespace InvisibleWars
             void CompanionsAttack(int tier,bool correct)
             {
                 if(!correct||!Living.Any()){spentBash=false;return;}
-                Unit Target()=>Focus.Alive?Focus:Living.First();
-                if(Shield.Alive&&!spentBash){
+                Unit Target()=>OffensiveTarget(Focus);
+                if(Shield.Alive&&Shield.Stun==0&&!spentBash){
                     Independent(Shield,Target(),tier,AllyPower(Level)-1,0,"Shield Bash");
                     Pair.Blocks++;
                 }
                 spentBash=false;
-                if(!Sword.Alive||Hold||!Living.Any())return;
-                var to=Pin?.Alive==true?Pin:Target();
+                if(!Sword.Alive||Sword.Stun>0||Hold||!Living.Any())return;
+                var to=OffensiveTarget(Pin?.Alive==true?Pin:Target());
                 var order=Blade;Blade=Command.None;
                 Sword.Fear-=OrderCost(order);
                 if(order!=Command.None)Pair.Orders++;
@@ -120,7 +120,7 @@ namespace InvisibleWars
             bool EscortDefense(Unit x,Unit intended,int tier,bool correct,bool melee,bool counter)
             {
                 if(Pair==null)return false;
-                bool catchHit=Shield.Alive&&!LostCover&&!counter&&intended!=Shield&&intended.Id==Protect&&budget>0&&
+                bool catchHit=Shield.Alive&&Shield.Stun==0&&!LostCover&&!counter&&intended!=Shield&&intended.Id==Protect&&budget>0&&
                     escortRandom.Next(100)<CoverChance(x,line);
                 var a=catchHit?Shield:intended;
                 if(a==Hero)return false;
@@ -143,7 +143,7 @@ namespace InvisibleWars
             void GuardVolley()
             {
                 line=bulwark=false;
-                if(Pair==null||!Shield.Alive||LostCover||!Pending.Any(x=>x.Direct))return;
+                if(Pair==null||!Shield.Alive||Shield.Stun>0||LostCover||!Pending.Any(x=>x.Direct))return;
                 budget=1;
                 if(Watch==Command.None)return;
                 if(Watch==Command.Bulwark){Shield.Fear-=OrderCost(Watch);BulwarkSpent=true;}

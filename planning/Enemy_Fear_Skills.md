@@ -1,12 +1,14 @@
 # Enemy Fear skills
 
-## Future ideas — Fear area attacks and companion stuns
+## Party attacks and companion stuns
 
-Use one shared question. Allied minions roll defense independently, adding the hero's question bonus only on a correct answer. The sole exception is Shamar actively shielding Daniel during the area attack. They share one roll with the bonus applied once. His presence alone does not qualify. Azriel and other companions still roll separately.
+Raining Arrows, Hail of Stones, Falling Debris, Lightning Storm I and II, Storm Field, Frost Gale, Water Wave and Cinder Wave reach active companions. Existing enemy loadouts, Fear costs and the hero’s legal reactions still apply. Spirits, decoys and objectives do not make companion saves.
 
-Enemy stuns against a hero's minion can cause the affected minion to skip its next turn. The hero and other allies retain their turns. Review whether a stun also suppresses passive interception.
+One question covers the volley. A correct answer adds 0/1/2/3 to each independent companion d4 on Easy through Very Hard. Incorrect answers give no bonus. Resolve against the incoming strike with the existing defense curve, then apply companion protection. When Shamar successfully intercepts for Daniel they share Shamar’s roll and Daniel takes no second hit. Azriel still rolls separately. Elior cannot intercept an area hit.
 
-For consideration only. See [traveling angels](Traveling_Angels_Construct.md).
+Initial tuning for review — lightning stuns on a natural 1 or 2, falling stones on a natural 1. Only a surviving companion who actually lost HP can be stunned. Stun prevents interception and orders until the companion misses its next attack opportunity. Additional stuns before that opportunity do not stack. Stun clears between encounters.
+
+Run `InvisibleWars.TriviaBattle.CampaignEscortQA` for regression checks and `InvisibleWars.Editor.CombatVisualReview.WaveDemo` for the staged Construct recording. The recording forces attack types for visual inspection independently of campaign loadouts.
 
 > **Current planning status.** The final approval sections govern upcoming changes. Earlier rows mix current moves and design suggestions. The False Prophet now has Shaken, Words of Doubt text recoil and the revised False Truce guard. The Future Thug’s two-second Cheap Shot swap is available in a separate Windows pilot. Ranked interruption and pricing are implemented. Additional animation families remain open. [Outstanding work](README.md)
 

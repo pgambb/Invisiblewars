@@ -1,6 +1,6 @@
 Shader "InvisibleWars/SpiritLight"
 {
- Properties { [PerRendererData] _MainTex ("Fighter",2D)="white"{} _Mask("Equipment",2D)="black"{} _Power("Strength",Range(0,1))=0 _Evil("Fear",Float)=0 _Clock("Time",Float)=0 _Tint("Color",Color)=(1,.74,.3,1) }
+ Properties { [PerRendererData] _MainTex ("Fighter",2D)="white"{} _Mask("Equipment",2D)="black"{} _Power("Strength",Range(0,1))=0 _Evil("Fear",Float)=0 _Clock("Time",Float)=0 _Desaturate("Muted targets",Range(0,1))=0 _Tint("Color",Color)=(1,.74,.3,1) }
  SubShader {
  Tags {"Queue"="Transparent" "RenderType"="Transparent"}
  Cull Off ZWrite Off ZTest [unity_GUIZTestMode] Blend SrcAlpha OneMinusSrcAlpha
@@ -10,7 +10,7 @@ Shader "InvisibleWars/SpiritLight"
  #pragma fragment frag
  #include "UnityCG.cginc"
  sampler2D _MainTex,_Mask;
- float _Evil,_Power,_Clock;
+ float _Evil,_Power,_Clock,_Desaturate;
  half4 _Tint;
  struct v2f{float4 pos:SV_POSITION;float2 uv:TEXCOORD0;half4 color:COLOR;};
  v2f vert(appdata_full v){v2f o;o.pos=UnityObjectToClipPos(v.vertex);o.uv=v.texcoord.xy;o.color=v.color;return o;}
@@ -32,6 +32,7 @@ Shader "InvisibleWars/SpiritLight"
     base.rgb+=_Tint.rgb*amount*lerp(radiant,corruption,_Evil);
     base.rgb=lerp(_Tint.rgb,base.rgb,base.a);
     base.a=max(base.a,glow*amount*.83);
+    base.rgb=lerp(base.rgb,dot(base.rgb,float3(.299,.587,.114)).xxx,_Desaturate);
     return base*i.color;
  }
  ENDHLSL

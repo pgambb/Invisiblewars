@@ -1250,7 +1250,7 @@ namespace InvisibleWars
             return true;
         }
 
-        public bool CanAffordAction(int slot) => (Occupation != HeroOccupation.ProdigalSon || LeadershipCombat && (EscortFight==null||EscortFight.Sword.Alive&&(slot!=2||EscortFight.Shield.Alive))) && Journey is not (JourneyQuiz.Volley or JourneyQuiz.Shore) && (!IsAngelTrial || Occupation != HeroOccupation.Archaeologist || slot != 1) && slot > 0 && slot <= HeroOccupations.ActionCount(Occupation, heroLevel)
+        public bool CanAffordAction(int slot) => (Occupation != HeroOccupation.ProdigalSon || LeadershipCombat && (EscortFight==null||EscortFight.Sword.Alive&&EscortFight.Sword.Stun==0&&(slot!=2||EscortFight.Shield.Alive&&EscortFight.Shield.Stun==0))) && Journey is not (JourneyQuiz.Volley or JourneyQuiz.Shore) && (!IsAngelTrial || Occupation != HeroOccupation.Archaeologist || slot != 1) && slot > 0 && slot <= HeroOccupations.ActionCount(Occupation, heroLevel)
             && !(Occupation==HeroOccupation.BibleScholar&&slot==1&&(SerpentWait>0||IsAngelTrial))
             && !(Occupation==HeroOccupation.BibleScholar&&slot==3&&(FireWait>0||IsAngelTrial))
             && !IsFaithAbilityLocked(HeroOccupations.Action(Occupation, slot, heroLevel).Name)

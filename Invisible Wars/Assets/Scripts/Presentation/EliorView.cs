@@ -72,6 +72,7 @@ namespace InvisibleWars
         }
         IEnumerator Depart(RawImage image)
         {
+            image.GetComponent<AngelicSpirit>()?.FinishArrival();
             var aura=AngelicSpirit.Set(image,AngelicSpirit.Kind.Holy);
             for(float u=1;image&&u>0;u-=Time.deltaTime/1.25f){
                 aura.Transition=u;yield return null;

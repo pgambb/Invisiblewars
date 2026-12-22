@@ -10,6 +10,16 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
+        private static readonly Color CorrectAnswerColor=new Color32(97,226,117,255);
+        private static readonly Color IncorrectAnswerColor=new Color32(255,101,101,255);
+        private static string ColorAnswerOutcome(string text)
+        {
+            if(string.IsNullOrEmpty(text))return text;
+            foreach(string label in new[]{"Incorrect","Correct","Time’s up","Time expired","Missed"})
+                if(text.StartsWith(label,StringComparison.Ordinal))
+                    return "<color=#"+ColorUtility.ToHtmlStringRGB(label=="Correct"?CorrectAnswerColor:IncorrectAnswerColor)+"><b>"+label+"</b></color>"+text.Substring(label.Length);
+            return text;
+        }
         private enum CombatView { Commands, Question, Confirmation, Playback, Defense, Review }
         private CombatView combatView;
         private bool onBattleStage;
@@ -92,7 +102,8 @@ namespace InvisibleWars
             battlePanel.SetActive(false);
             reviewDock.gameObject.SetActive(true);
             reviewOutcome.text = trivia.HasTimedOut ? "Time expired" : trivia.IsCorrect ? "Correct" : "Incorrect";
-            reviewOutcome.color = trivia.IsCorrect ? new Color32(151,222,159,255) : new Color32(248,170,149,255);
+            reviewOutcome.color = trivia.IsCorrect ? CorrectAnswerColor : IncorrectAnswerColor;
+            reviewOutcome.fontStyle |= FontStyles.Bold;
             string effect = resolvedEffect.Trim();
             int line = effect.IndexOf('\n');
             reviewEffect.text = line > 0 ? effect.Substring(0,line) : effect;
@@ -104,7 +115,7 @@ namespace InvisibleWars
                     : "\nMantle cool. Next attack: melee contact is safe.";
             }
             reviewReading.text = resolvedReference + "\n" + resolvedExplanation;
-            reviewPassage.text = resolvedReference + "\n\n" + resolvedExplanation + "\n\n" + resolvedDetails + "\n" + effect;
+            reviewPassage.text = resolvedReference + "\n\n" + resolvedExplanation + "\n\n" + ColorAnswerOutcome(resolvedDetails) + "\n" + effect;
             LayoutReading(false);
             EventSystem.current?.SetSelectedGameObject(reviewContinue.gameObject);
         }

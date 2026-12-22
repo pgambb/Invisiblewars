@@ -544,6 +544,12 @@ namespace InvisibleWars
         }
 
         internal void PlayChorus() => Play(Resources.Load<AudioClip>("Siege/Chorus"), .62f);
+        private AudioClip companionStun;
+        internal void PlayCompanionStun()=>Play(companionStun??=Load("CompanionStun"),.68f);
+        internal void PlayFlurryHit(bool finish)=>Play(finish?Load("FlurryFinish"):brawlerImpact,finish?.90f:.66f);
+        internal void PlayFlurryWindup()=>Play(Load("FlurryRise"),.28f);
+        internal void PlayRoarChallenge(int beat)=>Play(Load("RoarChallenge"),.35f+.15f*beat);
+        internal void PlayProvokingRoar()=>Play(Load("ProvokingRoar"),.78f);
         public void PlayFearCharge() => Play(fearCharge, 0.38f);
 
         public void PlayEncounter(bool boss) => Play(boss ? bossEncounterCue : encounterCue, boss ? .56f : .48f);

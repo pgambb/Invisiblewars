@@ -5,9 +5,10 @@ namespace InvisibleWars
     public sealed partial class TriviaBattle
     {
         private bool formationActive;
+        private T statusFormation;
         internal void SyncFormation(T t,bool answered=false)
         {
-            formationActive=true;
+            formationActive=true;statusFormation=t;
             TableMove=FearSpecial.None;
             WarriorHealth=t.Hero.HP;
             Faith=t.Faith;
@@ -19,8 +20,14 @@ namespace InvisibleWars
         }
         internal sealed partial class Tactical
         {
-            internal void AfterSupply()
+            internal void AfterSupply(bool removedTaunt=false)
             {
+                if(!Defense){
+                    offensiveSerial++;
+                    // A cleansing supply spends this action; the following offensive turn stays immune.
+                    if(removedTaunt&&tauntImmunity>0)immunityGrantedAt=offensiveSerial;
+                    CompleteTauntTurn();
+                }
                 if(First){Next();return;}
                 Next();
                 Defense=true;

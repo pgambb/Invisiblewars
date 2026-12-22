@@ -28,9 +28,12 @@ namespace InvisibleWars
         }
         private string PlanName(U a)
         {
+            if(a.Plan==T.Move.Taunt)return "Provoking Roar - 5 Fear";
             if(a.Plan==T.Move.DarkShield)return "Dark Shield → "+Title(a.Target);
             if(a.Done)return "Spent";
             if(a.Target!=null&&!a.Target.Alive)return "Canceled";
+            if(a.Direct&&TriviaBattle.SweepsParty(a.Power)&&(tactics.Pair!=null||tactics.Guardian!=null))
+                return FearSpecials.Name(a.Power)+" · All "+a.Damage;
             if(a.Direct)return (a.Major?(a.Power==FearSpecial.None?"Dread":FearSpecials.Name(a.Power)):a.Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+a.Damage;
             return a.Plan switch {T.Move.Mend=>"Heal Other",T.Move.Cleanse=>"Cleanse",T.Move.Empower=>"Dark Empowerment",T.Move.Prepare=>"Prepare Dread",T.Move.Gather=>"Gather Dread",_=>a.Plan.ToString()};
         }
@@ -86,7 +89,7 @@ namespace InvisibleWars
             Line(partyDock,Title(hero)+"     Armor "+t.Armor.HP+"/"+t.Armor.MaxHP,.75f,25);
             Line(partyDock,$"HP      {hero.HP}/{hero.Max}",.5f);DockBar(partyDock,.44f,.575f,.99f,hero.HP,hero.Max);
             Line(partyDock,$"Faith   {t.Faith}/{t.MaxFaith}",.25f);DockBar(partyDock,.44f,.325f,.99f,t.Faith,t.MaxFaith,true);
-            Line(partyDock,string.Join("    ",t.Friends.Skip(1).Where(x=>x.Alive).Select(x=>$"{Title(x)} {x.HP}/{x.Max}")),0,21);
+            Line(partyDock,string.Join("    ",t.Friends.Skip(1).Where(x=>x.Alive).Select(x=>$"{Title(x)} {(x.Stun>0?"Stunned":x.HP+"/"+x.Max)}")),0,21);
             if(!t.Defense)
             {
                 Line(intentDock,$"{Title(enemy)}      {enemy.HP}/{enemy.Max} HP",.75f,26);

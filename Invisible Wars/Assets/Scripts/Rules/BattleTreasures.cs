@@ -45,6 +45,7 @@ namespace InvisibleWars
         internal List<(string Name, Action Clear)> HarmfulStatuses(BoardRun run)
         {
             var statuses = new List<(string, Action)>();
+            if(statusFormation?.Taunter!=null)statuses.Add(("Taunted",statusFormation.ClearTaunt));
             if (ShockRank > 0) statuses.Add(("Shocked", () => ShockRank = 0));
             if (ChillRate > 0) statuses.Add(("Chilled", () => ChillRate = 0));
             if (Netted) statuses.Add(("Cargo net", () => Netted = false));

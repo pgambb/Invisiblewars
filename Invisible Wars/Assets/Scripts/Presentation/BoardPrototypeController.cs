@@ -3430,6 +3430,7 @@ namespace InvisibleWars
             int oldFaith = battle.Faith;
             int oldEnemyHp = battle.EnemyHealth;
             int oldStatusCount = battle.HarmfulStatuses(run).Count;
+            bool wasTaunted=tactics?.Taunter!=null;
             bool doused = item == Treasure.TravelersCloak && battle.Burning;
             if (!treasures.TryUse(item, battle, run, healingRoll))
                 return;
@@ -3437,7 +3438,7 @@ namespace InvisibleWars
             {
                 tactics.Hero.HP=battle.WarriorHealth;
                 tactics.Faith=battle.Faith;
-                if(battle.CostsAttack(item))tactics.AfterSupply();
+                if(battle.CostsAttack(item))tactics.AfterSupply(wasTaunted&&tactics.Taunter==null);
                 ClosePouch();
                 return;
             }

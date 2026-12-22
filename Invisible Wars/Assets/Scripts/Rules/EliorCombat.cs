@@ -26,7 +26,7 @@ namespace InvisibleWars
         {
             if(Elior?.Active!=true||damage<=0)return damage;
             if(Elior.Shelter)damage=Math.Max(0,damage-2);
-            if(damage>0&&Elior.Guard(value,correct,RollDie(100)-1))
+            if(ChapterWave==null&&damage>0&&Elior.Guard(value,correct,RollDie(100)-1))
             {
                 GuardianCaught=true;
                 if(correct&&IncomingAttackKind==TableAttackKind.Projectile)
@@ -34,7 +34,7 @@ namespace InvisibleWars
                 GuardianEvent="Intercede −"+Elior.Hurt(damage);
                 return 0;
             }
-            if(Elior.Rescue(damage,WarriorHealth+TemporaryHealth))
+            if(ChapterWave==null&&Elior.Rescue(damage,WarriorHealth+TemporaryHealth))
             {
                 GuardianEvent="Heaven's Intervention";
                 return WarriorHealth+TemporaryHealth-1;
@@ -45,7 +45,8 @@ namespace InvisibleWars
         {
             var g=Elior;
             if(g==null||WarriorHealth<=0)return;
-            if(g.Active&&!LastTableDefense&&!g.Spent&&EnemyHealth>0)
+            if(!LastTableDefense&&g.Stunned){g.Stunned=false;GuardianEvent="Stunned · action lost";}
+            else if(g.Active&&!LastTableDefense&&!g.Spent&&EnemyHealth>0)
             {
                 if(g.AutoRestore())GuardianEvent="Heavenly Restoration";
                 else if(correct)
@@ -77,7 +78,7 @@ namespace InvisibleWars
                 Guardian.SetLevel(Level);
                 Companion.Max=Guardian.Max;Companion.HP=Guardian.HP;
                 Companion.Cap=Guardian.Cap;Companion.Fear=Guardian.Faith;
-                Companion.Level=Level;Companion.Done=!Guardian.Active;
+                Companion.Stun=Guardian.Stunned?1:0;Companion.Level=Level;Companion.Done=!Guardian.Active;
                 Companion.Name=Guardian.Ghost?"Elior · Spirit":"Elior";
             }
             internal bool Issue(GuardianOrder order)
@@ -112,12 +113,13 @@ namespace InvisibleWars
             {
                 var g=Guardian;
                 if(g==null||!Hero.Alive)return;
-                if(NeedQuestion&&!Defense&&g.Active&&!g.Spent&&Living.Any())
+                if(NeedQuestion&&!Defense&&g.Stunned){g.Stunned=false;Log(Companion,Companion,"Stunned · action lost",Cue.Skip);}
+                else if(NeedQuestion&&!Defense&&g.Active&&!g.Spent&&Living.Any())
                 {
                     if(g.AutoRestore()){SyncGuardian();Log(Companion,Companion,"Heavenly Restoration",Cue.Renew);}
                     else if(correct)
                     {
-                        var target=Focus.Alive?Focus:Living.First();
+                        var target=OffensiveTarget(Focus);
                         Independent(Companion,target,value,AllyPower(Level),0,"Staff Strike");
                     }
                     else Log(Companion,Focus,"Miss",Cue.Swing);

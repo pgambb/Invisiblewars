@@ -239,15 +239,16 @@ namespace InvisibleWars
                 yield return null;
             }
         }
-        IEnumerator VenomPulse(RectTransform body,string msg){
+        IEnumerator VenomPulse(RectTransform body,string msg)=>StatusPulse(body,msg,new Color(.55f,1,.18f));
+        IEnumerator StatusPulse(RectTransform body,string msg,Color tint){
             var pos=layoutScreen.InverseTransformPoint(body.TransformPoint(body.rect.center));
-            var label=ShopText(layoutScreen,msg,.38f,.46f,.62f,.54f,26,new Color(.55f,1,.18f));
+            var label=ShopText(layoutScreen,msg,.38f,.46f,.62f,.54f,26,tint);
             label.raycastTarget=false;label.gameObject.AddComponent<Outline>();
             var img=body.GetComponent<RawImage>();
             var old=img?img.color:Color.white;
             try{
                 for(float t=0;t<1;t+=Time.deltaTime*2){
-                    if(img)img.color=Color.Lerp(old,Color.green,.44f*Mathf.Sin(t*Mathf.PI));
+                    if(img)img.color=Color.Lerp(old,tint,.44f*Mathf.Sin(t*Mathf.PI));
                     label.rectTransform.localPosition=pos+Vector3.up*(30+45*t);
                     yield return null;
                 }
@@ -259,8 +260,18 @@ namespace InvisibleWars
         IEnumerator WithVenom(IEnumerator action){
             if(battle.CompanionRoll!=null&&battle.AllyFollowedUp)
                 yield return RollCompanionDie(battleStage.FireCaster,battle.CompanionRoll);
-            yield return action;
+            battleStage.DeferEnemyDefeat=battle.EscortFight!=null;
+            bool team=battle.EscortFight!=null&&battle.LastTeamSize>0&&!battle.LastTableDefense;
+            if(team){
+                angelsMoving=true;
+                if(chapterSword)chapterSword.gameObject.SetActive(false);
+                if(battle.LastTeamSize==3&&chapterShield)chapterShield.gameObject.SetActive(false);
+            }
+            try{yield return action;}
+            finally{if(team){angelsMoving=false;TickAngels();}}
+            if(battle.ChapterWave!=null)yield return ShowFearWave(battle.ChapterWave,null);
             if(battle.EscortFight!=null)yield return PresentAngels(battle.EscortFight);
+            yield return battleStage.FinishCompanionPresentation();
             if(battle.CompanionRoll!=null&&soloElior&&battle.Elior!=null){
                 yield return RollCompanionDie(soloElior,battle.CompanionRoll);
                 yield return EliorMove(soloElior,"Strike");

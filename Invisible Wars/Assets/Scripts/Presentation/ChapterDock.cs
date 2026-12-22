@@ -80,10 +80,11 @@ namespace InvisibleWars
             bool orders=battle.Elior!=null||battle.EscortFight!=null;
             chapterKeys[4].gameObject.SetActive(orders);
             if(battle.EscortFight is T party){
-                string Status(T.Unit u)=>u.Name+(u.Ghost?" (spirit) ":" ")+u.HP+"/"+u.Max+" HP";
+                string Status(T.Unit u)=>u.Name+(u.Stun>0?" Stunned ":u.Ghost?" (spirit) ":" ")+u.HP+"/"+u.Max+" HP";
                 chapterExtra.text=Status(party.Shield)+"   "+Status(party.Sword);
             }
-            if(battle.Elior is EliorState g)chapterExtra.text=$"Elior {g.HP}/{g.Max} HP · {g.Faith}/{g.Cap} Faith";
+            if(battle.Elior is EliorState g)chapterExtra.text=g.Stunned?"Elior · Stunned":$"Elior {g.HP}/{g.Max} HP · {g.Faith}/{g.Cap} Faith";
+            if(orders&&Reacting&&TriviaBattle.SweepsParty(battle.TableMove))chapterIntent.text="Party attack · "+FearSpecials.Name(battle.TableMove);
             int count=orders?5:4;
             for(int i=0;i<count;i++)
             {

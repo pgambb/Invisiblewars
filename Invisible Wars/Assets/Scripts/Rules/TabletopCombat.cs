@@ -410,6 +410,8 @@ namespace InvisibleWars
         {
             impact = string.Empty;
             if (!CanCounter) return false;
+            ChapterWave=null;
+            EscortFight?.StartChapterAnswer(this);
             CounterCommitted = true;
             impact = ResolveTableImpact(0, false);
             if (WarriorHealth == 0) Turn = BattleTurn.Defeat;
@@ -432,7 +434,8 @@ namespace InvisibleWars
                 return $"Decoy lost {LastDecoyLoss} HP. "+(FieldHealth>0?$"{FieldHealth}/6 remaining.":"Destroyed.");
             }
             ResolveDisarm(correct);
-            if(EscortFight?.CatchChapter(value,correct)==true){
+            ChapterArea(value,correct);
+            if(ChapterWave?.Shared==true||ChapterWave==null&&EscortFight?.CatchChapter(value,correct)==true){
                 LastTableAvoided=true;LastHeroHitDamage=LastArmorBlocked=0;LastTableBlockAbsorbed=IncomingWeapon;
                 LastTableParryAttempt=LastTableDodged=false;
                 return "Shamar intercepted.";
@@ -494,6 +497,7 @@ namespace InvisibleWars
         internal string ResolveTabletop(bool correct, QuestionDifficulty tier, BoardRun run)
         {
             if (IsFinished) return "Encounter finished.";
+            if(!CounterCommitted)ChapterWave=null;
             GuardianEvent=null;GuardianCaught=false;CompanionRoll=null;PrayerAttempt=false;PrayerGain=0;aidTier=(int)tier+1;
             bool aided=WrongChoicesToRemove>0||HalvesChoices;
             NormalizeTableReaction();
@@ -563,6 +567,7 @@ namespace InvisibleWars
                 else Frogs[Target].Fear -= drained;
                 message += $" Drained {drained} Fear.";
             }
+            if(ChapterWave!=null)message+=" · "+ChapterWave.Summary;
             if(EscortFight!=null)message+=EscortFight.FinishChapter(this,correct,value,combined);
             GuardianFinish(correct,value,aided||Insight>0);Insight=0;
             if(GuardianEvent!=null)message+=" · Elior: "+GuardianEvent;

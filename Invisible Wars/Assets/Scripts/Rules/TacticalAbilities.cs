@@ -121,6 +121,7 @@ namespace InvisibleWars
             {
                 // The answer can award a level before the action resolves.
                 prayerQuote=s==Skill.Prayer?Cost(s):0;
+                EnforceTaunt();
                 Book.SyncFormation(this);
                 Book.Turn=BattleTurn.AttackQuestion;
                 Book.action=s is Skill.Serpent or Skill.Survey?1:0;

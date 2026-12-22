@@ -37,7 +37,7 @@ namespace InvisibleWars
                 bool boost=command==T.Command.Line;
                 int available=boost?t.Faith:unit.Fear;
                 var pending=unit==t.Sword?t.Blade:t.Watch;
-                string why=!unit.Alive?"Recovering in spirit form.":pending!=T.Command.None?"Order queued: "+pending:
+                string why=unit.Stun>0?"Stunned. Skips the next action.":!unit.Alive?"Recovering in spirit form.":pending!=T.Command.None?"Order queued: "+pending:
                     unit==t.Sword&&t.Hold?"Resume attacking first.":unit==t.Shield&&t.LostCover?"Committed to bash.":
                     boost&&(t.Protect==unit.Id||!t.Defense||!t.Pending.Any(x=>x.Direct&&x.Target.Id==t.Protect))?"Requires an incoming strike against the protected ally.":
                     command==T.Command.Bulwark&&t.BulwarkSpent?"Already used this encounter.":
@@ -96,7 +96,7 @@ namespace InvisibleWars
                     t.Hold=hold;t.Pin=pin;DisplayTactics();});
                 if(t.Sword?.Alive==true){
                     Sword("Follow hero",null);Sword("Hold position",null,true);
-                    foreach(var a in t.Living)Sword("Attack "+Title(a),a);
+                    foreach(var a in t.Living.Where(a=>t.Taunter==null||a==t.Taunter))Sword("Attack "+Title(a),a);
                 }
                 if(t.Shield?.Alive==true)
                 foreach(var a in new[]{t.Hero,t.Sword,t.Shield}.Where(x=>x?.Alive==true))

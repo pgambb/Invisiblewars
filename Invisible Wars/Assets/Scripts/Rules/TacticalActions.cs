@@ -77,14 +77,14 @@ namespace InvisibleWars
                     if(Class==H.FutureWarrior){yield return Skill.Truth;yield return Skill.Cleave;}
                     if(Class==H.BibleScholar&&Level>=4&&FireWait==0)yield return Skill.Fire;
                     if(Class==H.Minister&&(Book!=null||Level>=2&&Living.Any(a=>a.Dark)))yield return Skill.Darkness;
-                    if(Class==H.Archaeologist&&Living.Any(x=>x.Data.Rank<3))yield return Skill.Trap;
+                    if(Class==H.Archaeologist&&(Taunter==null||Taunter.Data.Rank<3)&&Living.Any(x=>x.Data.Rank<3))yield return Skill.Trap;
                     if(Boxer)
                     {
                         yield return Skill.Flurry;
-                        if(Level>=2&&Sword?.Alive==true)
+                        if(Level>=2&&Sword?.Alive==true&&Sword.Stun==0)
                         {
                             yield return Skill.Team;
-                            if(Level>=4&&Shield?.Alive==true&&!spentBash)yield return Skill.Triple;
+                            if(Level>=4&&Shield?.Alive==true&&Shield.Stun==0&&!spentBash)yield return Skill.Triple;
                         }
                     }
                     yield break;
@@ -241,6 +241,9 @@ namespace InvisibleWars
                         if(Book.interpretation==3)Book.interpretation=0;
                     }
                     bool landed=Hit(Hero,x,n,team?"Finisher":Label(s),cue:s==Skill.Truth?Cue.Cast:Cue.Attack)>0;
+                    if(x.Alive&&x.Pending&&x.Plan==Move.Taunt&&v>=(int)x.Card.FearCounterTier+1){
+                        Cancel(x);Log(Hero,x,"Provoking Roar interrupted",Cue.Rebuke);
+                    }
                     if(landed&&x.Alive)
                     {
                         if(!team&&s is Skill.Attack or Skill.Flurry or Skill.Disrupt or Skill.Drive or Skill.Rebuke)
@@ -258,7 +261,7 @@ namespace InvisibleWars
                 if(Pair!=null){if(!team)CompanionsAttack(v,correct);}
                 else if(!team&&Sword?.Alive==true&&!Hold)
                 {
-                    var t=Pin??Focus;
+                    var t=OffensiveTarget(Pin??Focus);
                     if(t.Alive){Independent(Sword,t,v,SwordDamage,bonusSword,"Sword");bonusSword=0;}
                 }
                 int gain=Math.Min(MaxFaith-Faith,reward);
@@ -289,7 +292,15 @@ namespace InvisibleWars
                     (t==Shield||t==Companion||covered||chosen&&s==Skill.Bearer))
                     n=RangedLoss(Class,c.EnemyStrike,x.Damage,v,true);
                 if(t!=Hero&&t!=Companion&&Level>=10)n=Math.Max(0,n-1);
-                if(EscortDefense(x,t,v,correct,melee,counter))return;
+                bool wave=(Pair!=null||Guardian!=null)&&SweepsParty(x.Power)&&x.Damage>0;
+                if(wave){
+                    var area=Waves[x]=ResolveWave(x,x.Power,v,correct,counter);
+                    if(area.Shared){
+                        if(!correct)x.Fear=Math.Min(x.Cap,x.Fear+1);
+                        return;
+                    }
+                }
+                else if(EscortDefense(x,t,v,correct,melee,counter))return;
                 if(bulwark)n=Math.Max(0,n-2);
                 if(counter)n=x.Damage;
                 if(parry)
@@ -319,7 +330,7 @@ namespace InvisibleWars
                     else if(t==Hero && !dodge && (Class!=H.Minister || s==Skill.Light))cue=Cue.Block;
                 }
                 if(t==Hero&&Guardian?.Active==true&&Guardian.Shelter)n=Math.Max(0,n-2);
-                if(GuardianHit(x,t,n,v,correct))return;
+                if(!wave&&GuardianHit(x,t,n,v,correct))return;
                 if(Pair==null&&n>0&&!LostCover&&Shield?.Alive==true&&t!=Shield&&t.Id==Protect&&budget>0)
                 {
                     int saved=Math.Min(Shield.HP,Math.Min(budget,n));
@@ -349,7 +360,7 @@ namespace InvisibleWars
                         Book.InterventionActive=false;Book.interventionUsed=Revived=true;n=Hero.HP-1;
                         Log(Hero,Hero,"Divine Intervention",Cue.Rescue);
                     }
-                    else if(n>=Hero.HP&&Boxer&&Level==15&&B.faithfulServants&&!Servants&&Sword?.Alive==true&&Shield?.Alive==true)
+                    else if(n>=Hero.HP&&Boxer&&Level==15&&B.faithfulServants&&!Servants&&Sword?.Alive==true&&Shield?.Alive==true&&Sword.Stun==0&&Shield.Stun==0)
                     {
                         Servants=true;n=Hero.HP-1;Log(Shield,Hero,"Faithful Servants · Psalm 91:11");
                         Hit(Sword,x,SwordDamage,"Retaliate");Sword.HP=Shield.HP=0;
@@ -387,7 +398,7 @@ namespace InvisibleWars
                 {
                     if(!Hero.Alive)break;
                     if(!x.Pending)continue;
-                    if(x.NeedsCleanse || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower)
+                    if(x.NeedsCleanse || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower or Move.Taunt)
                     {Cancel(x);continue;}
                     if(s==Skill.Rebuke&&correct&&x==Focus&&rng.Next(100)<x.Card.RebukeChance)
                     {
@@ -402,7 +413,11 @@ namespace InvisibleWars
                     var t=x.Target;
                     switch(x.Plan)
                     {
-                        case Move.Strike:x.Empowered=false;IncomingHit(x,s,v,correct,ref pool);x.Prepared=false;break;
+                        case Move.Strike:
+                            x.Empowered=false;IncomingHit(x,s,v,correct,ref pool);x.Prepared=false;
+                            if(Waves.TryGetValue(x,out var wave)&&wave.Saves.Count>0)
+                                Log(x,Hero,wave.Summary,Cue.Wave);
+                            break;
                         case Move.Cleanse:
                             if(!t.NeedsCleanse&&t.Poison.Turns>0){
                                 t.Poison.Turns=0;Log(x,t,"Poison removed",Cue.Support);break;
@@ -413,7 +428,14 @@ namespace InvisibleWars
                             t.Empowered=true;Log(x,t,"Dark Empowerment +2",Cue.Support);break;
                         case Move.Mend:
                             int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Heal Other +"+heal,Cue.Support);break;
-                        case Move.Protect:t.ProtectedBy=x;Log(x,t,"Covered",Cue.Support);break;
+                        case Move.Taunt:
+                            roarReady[x]=Round+RoarCooldown;
+                            if(correct&&v>=(int)x.Card.FearCounterTier+1)
+                                Log(x,Hero,"Provoking Roar resisted",Cue.Taunt);
+                            else if(ApplyRoar(x))Log(x,Hero,"Provoking Roar - Taunted for 2 offensive turns",Cue.Taunt);
+                            else Log(x,Hero,"Provoking Roar - Immune",Cue.Taunt);
+                            break;
+                        case Move.Protect:if(CanGuard(x,t)){t.ProtectedBy=x;Log(x,t,"Covered",Cue.Support);}break;
                         case Move.Prepare:x.Prepared=true;Log(x,x,"Gathering",Cue.Charge);break;
                         case Move.Rally:t.Buff=2;Log(x,t,"Rally +1",Cue.Support);break;
                         case Move.Reinforce:
@@ -428,10 +450,12 @@ namespace InvisibleWars
             }
             internal void Resolve(Skill s,int v,bool correct)
             {
+                EnforceTaunt();
                 int price=s==Skill.Prayer&&prayerQuote>0?prayerQuote:Cost(s);
                 if(Finished||!Options().Contains(s)||price>Faith||v<1||v>4)throw new InvalidOperationException("Invalid tactical action "+s);
-                Events.Clear();aidHit=false;CompanionRoll=null;Rolls.Clear();contacts.Clear();
+                Waves.Clear();Events.Clear();aidHit=false;CompanionRoll=null;Rolls.Clear();contacts.Clear();
                 Correct=correct;
+                if(!Defense)offensiveSerial++;
                 Rebuke=s!=Skill.Rebuke?RebukeResult.None:correct?RebukeResult.Resisted:RebukeResult.Missed;
                 if(Book!=null){Book.ActivatedAdvancedSkill=AdvancedSkill.None;Book.LastGiftHealing=0;}
                 foreach(var x in Foes)x.before=x.HP;
@@ -453,6 +477,7 @@ namespace InvisibleWars
                 else
                 {
                     Offense(s,v,correct);
+                    CompleteAllyAction();
                     foreach(var x in Foes)x.ProtectedBy=null;
                 }
                 if(!Defense)
@@ -465,6 +490,7 @@ namespace InvisibleWars
                 }
                 FinishGuardian(v,correct,Book?.Insight>0||Book?.BookmarkReady==true||Book?.GiftRemovesChoice==true||Book?.GiftHalvesChoices==true);
                 FinishBook(s,v,correct);
+                if(!Defense)CompleteTauntTurn();
                 RecoverPair(correct,v);
                 if(Book!=null)Book.Insight=0;
                 if(Boxer&&correct&&Level>=6&&NeedQuestion)foreach(var x in Foes)x.Card.steadfast=Math.Min(15,x.Card.steadfast+2*(v-1));

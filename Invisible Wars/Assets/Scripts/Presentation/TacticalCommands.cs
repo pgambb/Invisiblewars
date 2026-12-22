@@ -68,7 +68,7 @@ namespace InvisibleWars
         {
             if(playingMoves||reviewing||!cardQuestion)return;
             timed=null;
-            feedback=(correct?"Correct":"Missed")+(tacticalDeck==null?"":"   ·   "+cardQuestion.Choices.First(x=>x.Id==cardQuestion.CorrectAnswerId).Text+"   /   "+cardQuestion.ScriptureReference);
+            feedback=(correct?"Correct":"Incorrect")+(tacticalDeck==null?"":"   ·   "+cardQuestion.Choices.First(x=>x.Id==cardQuestion.CorrectAnswerId).Text+"   /   "+cardQuestion.ScriptureReference);
             cardQuestion=null;
             tactics.Resolve(tactic,chosenValue,correct);
             StartCoroutine(PlayTactics());
@@ -127,8 +127,11 @@ namespace InvisibleWars
                 SetFaith(t.Faith);
             }
             else if(t.NeedQuestion)yield return PlayCommandCue();
+            var flurryEvents=new HashSet<int>();
+            if(!follow&&!t.Defense&&tactic==S.Flurry)yield return PlayFlurry(flurryEvents);
             for(int index=0;index<t.Events.Count;index++)
             {
+                if(flurryEvents.Contains(index))continue;
                 // Hit logs the absorbed portion immediately before the protected hit.
                 // Play one incoming swing with two recipients, never a self-attack.
                 var absorbed=t.Events[index];
@@ -142,6 +145,9 @@ namespace InvisibleWars
                 Figure target=dummyTarget;
                 if(!dummyHit&&!cast.TryGetValue(e.to,out target))continue;
                 if(dummyHit&&!dummy)continue;
+                if(e.cue==T.Cue.Taunt){yield return PresentRoar(e.from,e.text);SetFear(e.from,e.fear);continue;}
+                if(e.cue==T.Cue.Skip){yield return StatusPulse(target.Image.rectTransform,e.text,Brass);continue;}
+                if(e.cue==T.Cue.Wave){yield return ShowFearWave(t.Waves[e.from],t,e.from);continue;}
                 if(e.cue==T.Cue.Venom){
                     yield return VenomPulse(target.Image.rectTransform,e.text);
                     SetHealth(e.to,e.hp);
@@ -376,7 +382,7 @@ namespace InvisibleWars
         {
             var t=tactics;
             string result=!constructFighting?feedback:t.Finished?t.Won?$"Victory    +{t.Score} score    +{t.Silver} silver    ·    {t.Loot} loot roll":"Defeat":feedback;
-            ShopText(control,result,.02f,.61f,.79f,.98f,22,RpgUi.Gold);
+            ShopText(control,ColorAnswerOutcome(result),.02f,.61f,.79f,.98f,22,RpgUi.Gold);
             ShopText(control,string.Join("   ·   ",t.Events.Select(e=>Title(e.to)+" "+e.text)),.02f,.045f,.79f,.62f,19,RpgUi.Ivory);
             if(t.FollowTarget?.Alive==true&&!t.Finished&&(t.ThrowFollow||t.Faith>=HeroOccupations.DoubleStrikeCost))
             {

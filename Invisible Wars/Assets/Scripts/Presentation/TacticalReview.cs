@@ -44,17 +44,48 @@ namespace InvisibleWars
         }
         private HeroOccupation reviewHero=HeroOccupation.ProdigalSon;
         private void ReviewFormation(int n)=>PrepareFormation(n,false);
-        private void PrepareFormation(int n,bool escort)
+        private void PrepareFormation(int n,bool escort,bool flurryBoss=false)
         {
             constructFighting=true;constructRules=4;constructLevel=6;constructHero=reviewHero;
             constructChapter=0;testTier=4;readyFixture=!escort;playtestQuestions=false;
             if(escort)escortMode=0;
             if(n==1)testSeed=FindFixture();
             if(tactics!=null){ClearTacticalUI();cast.Clear();}
-            squad=ReviewGroup(n);
+            squad=flurryBoss?new[]{new T.Spec(BasicEnemy.Warrior,9,3,T.Role.Invoker)}:ReviewGroup(n);
             if(reviewSupportCaster)squad[0]=new T.Spec(BasicEnemy.FalseProphet,9);
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
+        }
+        private System.Collections.IEnumerator TeamCheck(){
+            saveId=null;constructFighting=false;occupation=HeroOccupation.ProdigalSon;
+            occupationBackdrop?.SetActive(false);run.SimulationLevel=6;
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
+            StartBattle(null);if(enemyIntroPanel.activeSelf)BeginBattle();
+            for(int n=0;n<4&&battle.EnemyAction;n++)NextBossHud();
+            ShowBattleTurn();
+            foreach(int size in new[]{2,3}){
+                bool done=false;
+                System.Collections.IEnumerator Play(){yield return battleStage.Strike(true,false,false,()=>{},teamSize:size,reduced:false);done=true;}
+                StartCoroutine(Play());
+                for(int i=0;!done&&i<250;i++)yield return i==10?"team-"+size:null;
+                if(!done)throw new Exception("Team animation stalled");
+            }
+            battle.TryCommitFaith(0);battle.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
+            if(battle.EscortFight.Events.Count==0)throw new Exception("Missing companion playback fixture");
+            bool ended=false;
+            System.Collections.IEnumerator FinalBlow(){
+                battleStage.DeferEnemyDefeat=true;
+                yield return battleStage.Strike(true,false,true,()=>{},reduced:false);
+                if(battleStage.FireOpponent.color.a<.99f)throw new Exception("Enemy faded before companion playback");
+                yield return PresentAngels(battle.EscortFight);
+                yield return battleStage.FinishCompanionPresentation();
+                if(battleStage.FireOpponent.gameObject.activeSelf)throw new Exception("Deferred defeat did not finish");
+                ended=true;
+            }
+            StartCoroutine(FinalBlow());
+            for(int i=0;!ended&&i<250;i++)yield return null;
+            if(!ended)throw new Exception("Deferred defeat stalled");
+            Debug.Log("PASS Team Up and Triple Team Up current sword ally; final defeat deferred until companion playback");
         }
         private System.Collections.IEnumerator DanielCampaignCheck(){
             saveId=null;constructFighting=false;occupation=HeroOccupation.ProdigalSon;
@@ -149,6 +180,30 @@ namespace InvisibleWars
             Debug.Log("PASS Scholar campaign boss and formation casts, costs, menus and cooldowns");
         }
 
+        private System.Collections.IEnumerator WaveCheck(){
+            reviewHero=HeroOccupation.ProdigalSon;
+            for(int j=0;j<2;j++){
+                testSeed=37+j;reviewSupportCaster=j==0;PrepareFormation(2,true);reviewSupportCaster=false;
+                var t=tactics;
+                t.First=t.NeedQuestion=t.Defense=true;
+                var f=t.Focus=t.Foes[j];t.Foes[1-j].Done=true;
+                f.Done=false;f.Plan=T.Move.Strike;
+                f.Power=f.Card.TableMove=j==0?FearSpecial.LightningStorm:FearSpecial.RainingArrows;
+                f.Target=t.Hero;f.Damage=4;f.Strike=7;f.Cost=5;f.Fear=10;
+                tactic=S.Block;DisplayTactics();
+                for(int i=0;i<14;i++)yield return null;
+                t.SetQuestion(tactic);t.Resolve(tactic,3,j==1);
+                feedback=j==0?"Incorrect":"Correct";
+                StartCoroutine(PlayTactics());
+                int frames=0,shown=0;
+                while(playingMoves){
+                    if(++frames>360)throw new Exception("Volley animation stalled");
+                    yield return layoutScreen.Find("Party defense")&&++shown==15?(j==0?"fear-lightning":"fear-arrows"):null;
+                }
+                if(shown<15)throw new Exception("Missing companion defense");
+                reviewing=false;
+            }
+        }
         private System.Collections.IEnumerator EscortCheck(){
             reviewHero=HeroOccupation.ProdigalSon;
             testSeed=37;PrepareFormation(2,true);

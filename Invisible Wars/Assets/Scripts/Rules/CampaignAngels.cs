@@ -90,6 +90,7 @@ namespace InvisibleWars
                         CompanionsAttack(tier,correct);
                     }
                 }
+                if(!b.LastTableDefense)CompleteAllyAction();
                 RecoverPair(correct,tier);
                 return string.Concat(Events.Select(e=>" · "+(e.from==Focus?e.to.Name:e.from.Name)+" "+e.text));
             }

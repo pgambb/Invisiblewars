@@ -32,10 +32,6 @@ Unity entry points are TriviaBattle.EscortQA, TriviaBattle.EscortTrials and Edit
 
 Wins per 320. The two order policies coincide at these early levels. With the 20-point reduction, 309 reached the finale with Hold the Line. Companion falls were rare. Test later chapters and attrition in campaign. Earlier guaranteed cover with split targeting produced 320/320 even at −25. The controlled 500-seed level 6 check got 201 normal catches and 276 boosted against a level 1 Guardian.
 
-## Future consideration only — enemy Fear area attacks
+## Enemy Fear area attacks
 
-Use one shared question. Allied minions roll defense independently, adding the hero's question bonus only on a correct answer. The sole exception is Shamar actively shielding Daniel during the area attack. They share one roll with the bonus applied once. His presence alone does not qualify. Azriel and other companions still roll separately.
-
-Enemy stuns against a hero's minion can cause the affected minion to skip its next turn. The hero and other allies retain their turns. Review whether a stun also suppresses passive interception.
-
-No such rule is active in this prototype.
+See [party attacks and companion stuns](Enemy_Fear_Skills.md#party-attacks-and-companion-stuns) for the implemented rules.

@@ -15,9 +15,26 @@ namespace InvisibleWars
         Texture last;
         Kind kind;
         float start,phase;
+        bool arriving;
+        float arrivalStart;
+        Kind arrivalKind;
+        internal static void Arrive(Graphic target,Kind settled)
+        {
+            var aura=Set(target,Kind.Holy);
+            aura.arriving=true;aura.arrivalStart=Time.time;aura.arrivalKind=settled;
+            aura.Transition=0;
+            aura.LateUpdate();
+        }
+        internal void FinishArrival()
+        {
+            if(!arriving)return;
+            arriving=false;Transition=null;start=-100;
+            Set(image,arrivalKind);
+        }
         internal static AngelicSpirit Set(Graphic target,Kind style,bool summon=false)
         {
             var aura=target.GetComponent<AngelicSpirit>();
+            if(aura&&aura.arriving){aura.arrivalKind=style;return aura;}
             if(!aura&&style==Kind.Human)return null;
             if(!aura)aura=target.gameObject.AddComponent<AngelicSpirit>();
             aura.image=target;
@@ -55,6 +72,11 @@ namespace InvisibleWars
         internal float? Transition;
         void LateUpdate()
         {
+            if(arriving){
+                float progress=Mathf.Clamp01((Time.time-arrivalStart)/1.25f);
+                if(progress>=1)FinishArrival();
+                else Transition=progress;
+            }
             if(!image||image.material!=effect)return;
             if(last!=image.mainTexture){
                 last=image.mainTexture;

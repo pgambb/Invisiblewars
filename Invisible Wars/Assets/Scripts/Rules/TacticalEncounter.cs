@@ -12,7 +12,7 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
-            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield }
+            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield, Taunt }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
             internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine, Serpent }
             [Serializable] internal sealed class Balance
@@ -119,7 +119,7 @@ namespace InvisibleWars
                     (Target==null?"":" › "+Target.Name);
             }
             internal readonly List<Unit> Foes=new(),Friends=new();
-            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss, Renew, Manifest, Ignite, Coil, Venom }
+            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss, Renew, Manifest, Ignite, Coil, Venom, Wave, Skip, Taunt }
             internal readonly List<(Unit from, Unit to,string text,Cue cue,int hp,int fear,int faith)> Events=new();
             internal Unit Hero=>Friends[0];
             internal Unit Sword,Shield,Focus,Pin;
@@ -177,7 +177,7 @@ namespace InvisibleWars
             internal Tactical(H hero,int level,BoardChapter board,Spec[] group,int tier,int seed,Balance settings,
                 int hp=-1,int faith=-1,int world=0,int weapon=0,int armor=0,ChestResistance resistance=0,EliorState guardian=null,Escort escort=null)
             {
-                B=settings; Class=hero; Level=level; chapter=board; Tier=tier; rng=new Random(seed);escortRandom=new Random(seed^0x57B);wardRoll=new Random(seed^0x6F33);
+                B=settings; Class=hero; Level=level; chapter=board; Tier=tier; rng=new Random(seed);escortRandom=new Random(seed^0x57B);wardRoll=new Random(seed^0x6F33);roarRoll=new Random(seed^0x3A91);
                 initial=group.Length;
                 if(initial<1 || initial>4 || group.Any(x=>x.Rank==2)&&group.Any(x=>x.Rank==3) || group.GroupBy(x=>x.Rank).Any(g=>g.Count()>Math.Min(B.caps[g.Key],new[]{4,2,1,1}[g.Key])))
                     throw new ArgumentException("Invalid formation");
@@ -251,13 +251,14 @@ namespace InvisibleWars
                     queue.Insert(0,patient);
                     support=true;
                 }
+                var roarAlly=Taunter??PlanRoar(queue);
                 bool status=false,major=false,rally=false,protect=false;
                 int slots=B.attackers[live.Count-1], remaining=B.damage[Tier];
                 foreach(var x in queue)
                 {
                     var role=x.Data.Job;
-                    var hurt=live.Where(a=>a!=x&&a.HP<a.Max).OrderBy(a=>a.HP).FirstOrDefault();
-                    var ally=live.Where(a=>a!=x).OrderBy(a=>a.HP).FirstOrDefault();
+                    var hurt=live.Where(a=>a!=x&&a.HP<a.Max).OrderByDescending(a=>a==roarAlly).ThenBy(a=>a.HP).FirstOrDefault();
+                    var ally=live.Where(a=>a!=x).OrderByDescending(a=>a==roarAlly).ThenBy(a=>a.HP).FirstOrDefault();
                     if(!x.NeedsCleanse&&x.Data.Rank==3&&x.Wait==0&&World>0&&x.Fear<x.Cap&&rng.Next(100)<75*(x.Cap-x.Fear)/x.Cap)
                     {x.Plan=Move.Gather;x.Target=x;continue;}
                     if(!x.NeedsCleanse && x.Wait==0 && live.Count>1)
@@ -270,8 +271,8 @@ namespace InvisibleWars
                                 support=true;continue;
                             }
                             // A ward is paid and visible at planning time. Healing and cleansing take priority.
-                            if(hurt==null&&x.Fear>=2&&wardRoll.Next(100)<35&&
-                                CastWard(x,live.Where(a=>a!=x&&a.WardTier==0&&!a.Done).OrderByDescending(a=>a.Bonus).FirstOrDefault()))
+                            if(hurt==null&&x.Fear>=2&&wardRoll.Next(100)<(roarAlly!=null&&roarAlly!=x?70:35)&&
+                                CastWard(x,live.Where(a=>a!=x&&a.WardTier==0&&!a.Done).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Bonus).FirstOrDefault()))
                             {support=true;continue;}
                             var striker=live.FirstOrDefault(a=>a!=x&&!a.Empowered&&
                                 a.Data.Job is Role.Brute or Role.Archer or Role.Skirmisher or Role.Guardian);
@@ -285,7 +286,7 @@ namespace InvisibleWars
                                 continue;
                             }
                         }
-                        if(role==Role.Guardian&&!protect&&Round%2==1)
+                        if(role==Role.Guardian&&x!=roarAlly&&!protect&&(Round%2==1||ally==roarAlly)&&CanGuard(x,ally))
                         {protect=true;x.Plan=Move.Protect;x.Target=ally;continue;}
                         if(role==Role.Commander&&!rally&&ally.Buff==0)
                         {rally=true;x.Plan=Move.Rally;x.Target=ally;continue;}
@@ -316,6 +317,7 @@ namespace InvisibleWars
                                 dmg=bossDebris(x,move)?4:dmg+FearSpecials.StrikeAmount(move);
                             }
                         }
+                        if((Pair!=null||Guardian!=null)&&SweepsParty(x.Power))x.Target=Hero;
                         major=x.Major;
                     }
                     int extra=x.Empowered?2:0;
@@ -328,10 +330,11 @@ namespace InvisibleWars
             void Phase()
             {
                 if(!Focus.Alive)Focus=Living.First();
+                EnforceTaunt();
                 foreach(var a in Foes)a.Card.FirstAdvancedSkill=Learned;
                 if(Pin?.Alive!=true)Pin=null;
                 if(Protect==1&&Sword?.Alive!=true)Protect=0;
-                NeedQuestion=!Defense||Pending.Any(x=>x.Direct||x.Plan is Move.Curse or Move.Drain);
+                NeedQuestion=!Defense||Pending.Any(x=>x.Direct||x.Plan is Move.Curse or Move.Drain or Move.Taunt);
                 if(Defense)Focus=Pending.FirstOrDefault(x=>x.Direct)??Focus;
             }
             internal void Next()
