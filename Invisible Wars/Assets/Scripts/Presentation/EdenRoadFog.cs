@@ -25,6 +25,9 @@ namespace InvisibleWars
         private Material visibilityMaterial;
         private readonly byte[] current = new byte[Width * Height];
         private int visibilityHash;
+        private readonly byte[] travelStart=new byte[Width*Height],travelEnd=new byte[Width*Height],travelMemory=new byte[Width*Height];
+        private BoardRun travelMaskRun;
+        private int travelMaskKey=-1;
         internal Material TerrainMaterial => visibilityMaterial;
         internal bool TerrainVisible => transparentTerrain;
         internal bool MapVisible => layer && layer.enabled && layer.gameObject.activeInHierarchy && !layer.forceRenderingOff;
@@ -112,6 +115,7 @@ namespace InvisibleWars
             run.EdenTerrainExplored.UnionWith(run.EdenSeen);
             int hash=17;foreach(var p in run.EdenTerrainExplored)hash^=((int)p+1)*7919;
             foreach(var p in run.EdenDetected)hash^=((int)p+1)*104729;
+            if(run.EdenTravelActive)hash^=1048573+((int)run.EdenTravelFrom*397)+(int)run.EdenTravelTo*7919+Mathf.RoundToInt(run.EdenTravelProgress*64)*65537;
             if(lastRun==run&&visibilityHash==hash)return;
             lastRun=run;visibilityHash=hash;
             System.Array.Clear(clear,0,clear.Length);System.Array.Clear(current,0,current.Length);
@@ -123,7 +127,20 @@ namespace InvisibleWars
                     foreach(var next in roads[(int)stop])if((int)next>(int)stop&&spaces.Contains(next))Stroke(mask,(int)stop,(int)next,4.6f);
                 }
             }
-            Paint(clear,run.EdenTerrainExplored);Paint(current,run.EdenDetected);
+            if(run.EdenTravelActive)
+            {
+                int key=(int)run.EdenTravelFrom*397+(int)run.EdenTravelTo;
+                if(travelMaskRun!=run||travelMaskKey!=key)
+                {
+                    travelMaskRun=run;travelMaskKey=key;
+                    System.Array.Clear(travelStart,0,travelStart.Length);System.Array.Clear(travelEnd,0,travelEnd.Length);System.Array.Clear(travelMemory,0,travelMemory.Length);
+                    HashSet<BoardSpace> Range(BoardSpace origin){var set=new HashSet<BoardSpace>();var distances=BoardRun.EdenDistances(origin,run.Chapter);for(int i=0;i<distances.Length;i++)if(distances[i]<=EdenVisibilityPolicy.Range())set.Add((BoardSpace)i);return set;}
+                    Paint(travelStart,Range(run.EdenTravelFrom));Paint(travelEnd,Range(run.EdenTravelTo));Paint(travelMemory,run.EdenTerrainExplored);
+                }
+                float progress=Mathf.SmoothStep(0,1,run.EdenTravelProgress);
+                for(int i=0;i<pixels.Length;i++){current[i]=(byte)Mathf.Lerp(travelStart[i],travelEnd[i],progress);travelMemory[i]=System.Math.Max(travelMemory[i],current[i]);clear[i]=travelMemory[i];}
+            }
+            else {travelMaskKey=-1;Paint(clear,run.EdenTerrainExplored);Paint(current,run.EdenDetected);}
             for(int i=0;i<pixels.Length;i++)pixels[i]=new Color32(clear[i],current[i],0,255);
             texture.SetPixels32(pixels);texture.Apply(false);
         }

@@ -178,7 +178,7 @@ namespace InvisibleWars
         {
             string charge = battle.LastChargeBlock > 0 ? $"\nGather Dread blocked {battle.LastChargeBlock} damage." : "";
             string text = battle.LastSpecialUsed == FearSpecial.None ? string.Empty
-                : $"\n{FearSpecials.Name(battle.LastSpecialUsed)} used ({battle.LastFearCost} Fear).";
+                : $"\n{FearSpecials.Name(battle.LastSpecialUsed)} used.";
             if (battle.LastSpecialUsed == FearSpecial.FireCurse)
                 text = battle.LastGuardCritical ? "\nCritical flaming weapon hit (+1)." : "\nFlaming weapon hit.";
             if (battle.FieldResult != null) text += "\n" + battle.FieldResult;

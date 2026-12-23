@@ -1,0 +1,62 @@
+{
+  "Idle": {
+    "start": 1,
+    "count": 24,
+    "fps": 20,
+    "loop": true
+  },
+  "Walk": {
+    "start": 30,
+    "count": 16,
+    "fps": 20,
+    "loop": true
+  },
+  "Attack": {
+    "start": 51,
+    "count": 16,
+    "fps": 20,
+    "loop": false
+  },
+  "Roar": {
+    "start": 72,
+    "count": 20,
+    "fps": 20,
+    "loop": false
+  },
+  "Pounce": {
+    "start": 97,
+    "count": 16,
+    "fps": 20,
+    "loop": false
+  },
+  "Hit": {
+    "start": 118,
+    "count": 10,
+    "fps": 20,
+    "loop": false
+  },
+  "Stun": {
+    "start": 133,
+    "count": 16,
+    "fps": 20,
+    "loop": true
+  },
+  "Defeat": {
+    "start": 154,
+    "count": 20,
+    "fps": 20,
+    "loop": false
+  },
+  "Appear": {
+    "start": 179,
+    "count": 12,
+    "fps": 20,
+    "loop": false
+  },
+  "Vanish": {
+    "start": 196,
+    "count": 12,
+    "fps": 20,
+    "loop": false
+  }
+}

@@ -464,26 +464,41 @@ namespace InvisibleWars
             }
         }
 
+        internal static float MapWalkSpeed=2.4f;
+        internal static float MapWalkDelta=>Time.captureDeltaTime>0?Time.captureDeltaTime:Mathf.Min(Time.unscaledDeltaTime,.05f);
+        internal bool HeroWalking { get; private set; }
         public IEnumerator MoveHero(Vector3 destination)
         {
             adventureRoads ??= GetComponent<AdventureRoads>();
-            Transform actor = heroImage.transform;
-            Vector3 from = actor.position;
-            if (!Mathf.Approximately(from.x, destination.x))
-                heroImage.flipX = destination.x > from.x;
-
-            for (float elapsed = 0f; elapsed < StepSeconds; elapsed += IsPaused ? 0f : Time.unscaledDeltaTime)
+            Transform actor=heroImage.transform;Vector3 from=actor.position;
+            float distance=0;var previous=from;
+            for(int i=1;i<=32;i++){var point=Travel(from,destination,i/32f);distance+=Vector3.Distance(previous,point);previous=point;}
+            if(distance<.001f)yield break;
+            float duration=adventureRoads?Mathf.Max(.65f,distance/MapWalkSpeed):StepSeconds;
+            int Nearest(Vector3 p){int found=0;float best=float.MaxValue;for(int i=0;i<spaces.Length;i++){float d=(spaces[i].position-p).sqrMagnitude;if(d<best){best=d;found=i;}}return found;}
+            var observer=edenObserver;
+            if(adventureRoads)observer?.BeginEdenPresentationTravel((BoardSpace)Nearest(from),(BoardSpace)Nearest(destination));
+            HeroWalking=true;
+            try
             {
-                if (IsPaused) { yield return null; continue; }
-                float progress = elapsed / StepSeconds;
-                actor.position = Travel(from, destination, progress);
-                if (adventureRoads) heroImage.flipX = Travel(from,destination,Mathf.Min(1,progress+.01f)).x > actor.position.x;
-                int frame = Mathf.Min((int)(progress * heroWalk.Length), heroWalk.Length - 1);
-                SetMarkerSprite(heroImage, heroWalk[frame] != null ? heroWalk[frame] : heroIdle);
-                yield return null;
+                for(float elapsed=0;elapsed<duration;elapsed+=IsPaused?0:MapWalkDelta)
+                {
+                    if(IsPaused){yield return null;continue;}
+                    float progress=elapsed/duration;actor.position=Travel(from,destination,progress);
+                    heroImage.flipX=Travel(from,destination,Mathf.Min(1,progress+.01f)).x>actor.position.x;
+                    int frame=(int)(elapsed*10)%heroWalk.Length;
+                    SetMarkerSprite(heroImage,reducedMotion?.Invoke()==true?heroIdle:heroWalk[frame]??heroIdle);
+                    if(adventureRoads)observer?.ProgressEdenPresentationTravel(progress);
+                    yield return null;
+                }
+                actor.position=destination;
+                if(adventureRoads)observer?.ProgressEdenPresentationTravel(1);
             }
-            actor.position = destination;
-            SetMarkerSprite(heroImage, heroIdle);
+            finally
+            {
+                HeroWalking=false;SetMarkerSprite(heroImage,heroIdle);
+                if(adventureRoads)observer?.EndEdenPresentationTravel();
+            }
         }
 
         public IEnumerator MovePatrols()

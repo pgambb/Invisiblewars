@@ -17,6 +17,8 @@ namespace InvisibleWars.Editor
         static double started;
         static readonly string Folder=Path.GetFullPath("../work/balance-v2/visual-review");
         static GenesisMapPlaybackReview(){EditorApplication.update+=Tick;if(SessionState.GetBool(Key,false))Isolate();}
+        public static void RunWalkingAcceptance(){GenesisMapQA.Run();SessionState.SetBool("IW.GenesisWalking",true);RunGroveTransition();}
+        public static void RunWalking(){SessionState.SetBool("IW.GenesisWalking",true);Run();}
         public static void RunWildlife(){SessionState.SetBool("IW.GenesisWildlife",true);Run();}
         public static void RunVisibility(){SessionState.SetBool("IW.GenesisVisibility",true);Run();}
         public static void RunVisibilityAcceptance(){GenesisMapQA.Run();SessionState.SetBool("IW.GenesisVisibility",true);SessionState.SetBool("IW.GenesisWildlife",true);RunGroveTransition();}
@@ -79,6 +81,24 @@ namespace InvisibleWars.Editor
             var run=Get(c,"run");
             typeof(BoardPrototypeController).GetField("edenPreparedRoll",F).SetValue(c,run.GetType().GetProperty("RollNumber",F).GetValue(run));
             Call(c,"UpdateEdenMap");
+            if(SessionState.GetBool("IW.GenesisWalking",false))
+            {
+                Time.captureFramerate=30;
+                var test=(IEnumerator)typeof(BoardPrototypeController).GetMethod("EdenWalkingCheck",F).Invoke(c,null);
+                using(var movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,"EdenWalking.mp4"),new UnityEditor.Media.VideoTrackAttributes{frameRate=new UnityEditor.Media.MediaRational(30),width=1280,height=720,includeAlpha=false}))
+                {
+                    while(test.MoveNext())
+                    {
+                        var target=RenderTexture.GetTemporary(1280,720,24);var old=Camera.main.targetTexture;var active=RenderTexture.active;
+                        var frame=new Texture2D(1280,720,TextureFormat.RGBA32,false);
+                        try {Camera.main.targetTexture=target;Camera.main.Render();RenderTexture.active=target;frame.ReadPixels(new Rect(0,0,1280,720),0,0);frame.Apply();if(!movie.AddFrame(frame))throw new Exception("Walking movie rejected frame");
+                            if(test.Current is string name)File.WriteAllBytes(Path.Combine(Folder,name+".png"),frame.EncodeToPNG());}
+                        finally{Camera.main.targetTexture=old;RenderTexture.active=active;UnityEngine.Object.DestroyImmediate(frame);RenderTexture.ReleaseTemporary(target);}
+                        yield return null;
+                    }
+                }
+                Time.captureFramerate=0;SessionState.EraseBool("IW.GenesisWalking");if(!SessionState.GetBool("IW.GenesisGroveTransition",false))yield break;
+            }
             if(SessionState.GetBool("IW.GenesisVisibility",false))
             {
                 var test=(IEnumerator)typeof(BoardPrototypeController).GetMethod("EdenVisibilityCheck",F).Invoke(c,null);

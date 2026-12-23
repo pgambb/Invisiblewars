@@ -37,3 +37,9 @@ Peter subsequently requested the [terrain-preserving Eden visibility redesign](E
 ## Landing-zone readability
 
 Peter explicitly required that trees and other scenery never hide landing zones. Protect arrival/stop markers and the arriving hero from trunks, canopies, buildings, smoke, lightning and decorative effects at every supported zoom. Validate projected visual overlap as well as ground footprints; ordinary depth occlusion must not make an actionable landing space unreadable. Apply this to Eden and every migration, including top-down Sinai.
+
+## Visible walking and progressive terrain reveal
+
+Peter reported release 80 traversal looked like teleporting. The fixed 0.32-second duration was too short for long rebuilt roads. Eden walking now uses sampled road distance at 2.4 world units per second, loops six gait poses at 10 fps, and limits single-frame movement after a stall. Pausing holds position; reduced motion retains physical travel with a still pose. Logical movement costs and arrival events remain unchanged.
+
+Detection uses fractional graph distance from the physical edge position while walking, rather than prematurely using the destination committed by TryStep. Terrain grading blends along travel progress; encounter detection and gameplay-node discovery remain independent. Other maps retain their existing traversal timing pending their individual migration.
