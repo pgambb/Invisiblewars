@@ -68,7 +68,7 @@ namespace InvisibleWars
                 if(tactics!=null){ClearTacticalUI();cast.Clear();tactics=null;}
                 occupationBackdrop?.SetActive(false);run.SimulationLevel=6;
                 warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
-                StartBattle(null);if(enemyIntroPanel.activeSelf)BeginBattle();if(!battle.Tabletop)battle.StartTabletop(true,run,true);
+                StartBattle(null);BeginLegacyReviewBattle();if(!battle.Tabletop)battle.StartTabletop(true,run,true);
                 for(int i=0;i<45;i++)yield return null;
                 if(hero==HeroOccupation.ProdigalSon){
                     var party=battle.EscortFight;if(party==null)throw new Exception("Missing chapter escorts");
@@ -87,7 +87,7 @@ namespace InvisibleWars
             }
             // Preview specialized enemy identities through the shared chapter stage.
             occupation=HeroOccupation.Archaeologist;constructFighting=false;
-            StartBattle(null);if(enemyIntroPanel.activeSelf)BeginBattle();
+            StartBattle(null);BeginLegacyReviewBattle();
             constructFighting=true;
             if(soloElior)soloElior.gameObject.SetActive(false);
             foreach(int kind in Enumerable.Range(0,13)){

@@ -21,6 +21,7 @@ namespace InvisibleWars
         {
             if(a==null)return "—";
             if(a==tactics.Hero)return HeroOccupations.Name(occupation);
+            if(!constructFighting&&battle?.IsBoss==true&&a.Data?.Rank==3)return battleEnemyName;
             if(a.Id<4)return tactics.Ghost(a)?a.Name+" · Spirit":a.Name;
             string root=Clean(a.Name.Substring(a.Name.IndexOf(' ')+1));
             var like=tactics.Foes.Where(x=>x.Name.EndsWith(" "+a.Name.Split(' ')[1])).ToList();

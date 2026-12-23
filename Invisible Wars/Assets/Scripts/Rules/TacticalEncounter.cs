@@ -177,7 +177,7 @@ namespace InvisibleWars
             static int Scale(int n,int pct)=>Math.Max(1,(n*pct+50)/100);
             static Unit Actor(int id,string name,int hp,int level)=>new(){Id=id,Name=name,HP=hp,Max=hp,Level=level};
             internal Tactical(H hero,int level,BoardChapter board,Spec[] group,int tier,int seed,Balance settings,
-                int hp=-1,int faith=-1,int world=0,int weapon=0,int armor=0,ChestResistance resistance=0,EliorState guardian=null,Escort escort=null)
+                int hp=-1,int faith=-1,int world=0,int weapon=0,int armor=0,ChestResistance resistance=0,EliorState guardian=null,Escort escort=null,TriviaBattle campaignBoss=null)
             {
                 B=settings; Class=hero; Level=level; chapter=board; Tier=tier; rng=new Random(seed);escortRandom=new Random(seed^0x57B);wardRoll=new Random(seed^0x6F33);roarRoll=new Random(seed^0x3A91);
                 initial=group.Length;
@@ -189,11 +189,11 @@ namespace InvisibleWars
                 MaxFaith=HeroOccupations.MaxFaith(hero,level);
                 Faith=faith<0?MaxFaith:Math.Min(MaxFaith,faith);
                 AddGuardian(guardian);WalkWith(escort);
-                foreach(var data in group) Spawn(data);
+                foreach(var data in group) Spawn(data,data.Rank==3?campaignBoss:null);
                 Focus=Foes[0];
                 Begin();
             }
-            Unit Spawn(Spec data)
+            Unit Spawn(Spec data,TriviaBattle campaignBoss=null)
             {
                 bool boss=data.Rank==3;
                 string name=boss?"FallenAngel":data.Type.ToString();
@@ -209,6 +209,7 @@ namespace InvisibleWars
                 card.AssignFearMoves(data.Type,chapter,rng.Next(),data.Type==BasicEnemy.Bowman && data.Job==Role.Archer);
                 card.EnemyUsesRangedWeapon=data.Job==Role.Archer;
                 card.WeaponUpgrade=Weapon;
+                if(campaignBoss!=null){card=unit.Card=campaignBoss.FormationBossCard();unit.HP=unit.Max=campaignBoss.EnemyHealth;}
                 unit.Guard=card.TableGuard; unit.Soak=card.EnemySoak;
                 unit.Bonus=card.EnemyAccuracyBonus+card.VeteranAim;
                 unit.Fear=card.localFear; unit.Cap=card.fearCapacity;
@@ -258,8 +259,8 @@ namespace InvisibleWars
                 foreach(var x in queue)
                 {
                     var role=x.Data.Job;
-                    var hurt=live.Where(a=>a!=x&&a.HP<a.Max).OrderByDescending(a=>a==roarAlly).ThenBy(a=>a.HP).FirstOrDefault();
-                    var ally=live.Where(a=>a!=x).OrderByDescending(a=>a==roarAlly).ThenBy(a=>a.HP).FirstOrDefault();
+                    var hurt=live.Where(a=>a!=x&&a.HP<a.Max).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenBy(a=>a.HP).FirstOrDefault();
+                    var ally=live.Where(a=>a!=x).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenBy(a=>a.HP).FirstOrDefault();
                     if(!x.NeedsCleanse&&x.Data.Rank==3&&x.Wait==0&&World>0&&x.Fear<x.Cap&&rng.Next(100)<75*(x.Cap-x.Fear)/x.Cap)
                     {x.Plan=Move.Gather;x.Target=x;continue;}
                     if(!x.NeedsCleanse && x.Wait==0 && live.Count>1)
@@ -273,7 +274,7 @@ namespace InvisibleWars
                             }
                             // A ward is paid and visible at planning time. Healing and cleansing take priority.
                             if(hurt==null&&x.Fear>=2&&wardRoll.Next(100)<(roarAlly!=null&&roarAlly!=x?70:35)&&
-                                CastWard(x,live.Where(a=>a!=x&&a.WardTier==0&&!a.Done).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Bonus).FirstOrDefault()))
+                                CastWard(x,live.Where(a=>a!=x&&a.WardTier==0&&!a.Done).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenByDescending(a=>a.Bonus).FirstOrDefault()))
                             {support=true;continue;}
                             var striker=live.FirstOrDefault(a=>a!=x&&!a.Empowered&&
                                 a.Data.Job is Role.Brute or Role.Archer or Role.Skirmisher or Role.Guardian);

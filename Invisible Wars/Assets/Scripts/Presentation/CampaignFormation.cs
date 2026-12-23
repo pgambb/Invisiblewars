@@ -9,44 +9,47 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
 
-        private bool CanFightFormation => !constructFighting && activeEncounter!=null &&
-            BoardRun.UsesExploration(chapter) && chapter!=BoardChapter.Moses && !altarDefense &&
-            !battle.IsBoss && !battle.IsPickpocket && !battle.GroveSpirit && !battle.IsAngelTrial &&
-            activeEncounter!=run.Idol?.Bearer && battle.Frogs==null && race==null && crossingSpirit<0;
+        private bool CanFightFormation => !constructFighting && battle!=null && (activeEncounter!=null||battle.IsBoss) &&
+            (battle.IsBoss||BoardRun.UsesExploration(chapter)&&chapter!=BoardChapter.Moses) && !altarDefense &&
+            !battle.IsPickpocket && !battle.GroveSpirit && !battle.IsAngelTrial &&
+            (activeEncounter==null||activeEncounter!=run.Idol?.Bearer) && battle.Frogs==null && (race==null||battle.IsBoss) && crossingSpirit<0;
         // A roaming shadow is a single contact. Theft still follows the pickpocket sequence.
-        private int FormationSize => nightOpponent ? 1 : T.Limit(run.HeroLevel);
+        private int FormationSize => battle?.IsBoss==true ? 3 : nightOpponent ? 1 : T.Limit(run.HeroLevel);
 
         private void BeginFormation()
         {
             var leader=activeEncounter;
-            int seed=EnemyLoadoutSeed(leader,0);
+            bool boss=battle.IsBoss;
+            int seed=EnemyLoadoutSeed(leader,boss?battle.BossLevel:0);
             var random=new System.Random(seed);
             var roster=BoardEncounters.RosterFor(chapter);
-            var specs=new T.Spec[FormationSize];
-            specs[0]=new T.Spec(leader.Enemy,leader.Level);
-            // Additional fighters belong to this contact only. Never consume another map token.
-            for(int i=1;i<specs.Length;i++)
-                specs[i]=new T.Spec(roster[random.Next(roster.Count)],Math.Max(1,leader.Level-1));
+            var specs=boss?T.BossFormation(run.HeroLevel,battle.BossLevel,seed):new T.Spec[FormationSize];
+            if(!boss){
+                specs[0]=new T.Spec(leader.Enemy,leader.Level);
+                // Additional fighters belong to this contact only. Never consume another map token.
+                for(int i=1;i<specs.Length;i++)
+                    specs[i]=new T.Spec(roster[random.Next(roster.Count)],Math.Max(1,leader.Level-1));
+            }
             var balance=new T.Balance();
             var t=new T(occupation,run.HeroLevel,chapter,specs,specs.Length-1,seed,balance,
                 battle.WarriorHealth,battle.Faith,run.Fear,gear.Weapon,gear.Armor,gear.Storage.chestResistance,occupation==HeroOccupation.BibleScholar?run.Companion(run.HeroLevel):null,
-                occupation==HeroOccupation.ProdigalSon?run.DanielParty():null)
+                occupation==HeroOccupation.ProdigalSon?run.DanielParty():null,campaignBoss:boss?battle:null)
                 {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill,Armor=gear.Worn(false)};
             t.Hero.Max=battle.HeroMaxHealth;
             t.Hero.HP=battle.WarriorHealth;
             t.MaxFaith=battle.MaxFaith;
             t.Faith=battle.Faith;
-            t.Foes[0].HP=t.Foes[0].Max=Math.Max(1,(battle.EnemyHealth*balance.hp[specs.Length-1]+50)/100);
+            t.Foes[0].HP=t.Foes[0].Max=Math.Max(1,(battle.EnemyHealth*(boss?80:balance.hp[specs.Length-1])+50)/100);
             tactics=t;
             battle.SyncFormation(t);
-            leader.Fought=true;
+            if(leader!=null)leader.Fought=true;
             HideBoardRenderers();
             boardPanel.SetActive(false);
             battlePanel.SetActive(false);
             SetBattleStageLayout(true);
-            battleStage.Show(run.Position,occupation,leader.Enemy,chapter,equipmentClip:EquippedCombatClip);
+            battleStage.Show(run.Position,occupation,boss?(BasicEnemy?)null:leader.Enemy,chapter,equipmentClip:EquippedCombatClip);
             battleStage.SetField(chapter,run.AtNight);
-            prototypeAudio.SetCombat(true,false,false);
+            prototypeAudio.SetCombat(true,boss,false);
             theater=battleStage.CreateTacticalField();
             LogGenesis("formation",string.Join(", ",t.Foes.Select(Title)));
             NewPhase();
@@ -107,7 +110,7 @@ namespace InvisibleWars
         {
             bool won=tactics.Won;
             ClearFormation();
-            if(won)ContinueAfterVictory();
+            if(won&&!battle.IsBoss)ContinueAfterVictory();
             else ShowBattleTurn();
         }
         private void ClearFormation()

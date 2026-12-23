@@ -1,9 +1,23 @@
+using System.Linq;
 using T=InvisibleWars.TriviaBattle.Tactical;
 
 namespace InvisibleWars
 {
     public sealed partial class TriviaBattle
     {
+        // Independent enemy card: the campaign book also tracks player supplies and must not
+        // share TableMove/readiness mutations with the tactical boss's decision state.
+        internal TriviaBattle FormationBossCard()
+        {
+            var card=new TriviaBattle(true,EnemyHealth,HeroMaxHealth,Faith,Occupation,level,special,remainingSpecials.ToArray()){
+                Tabletop=Tabletop,Playtest=Playtest,heroLevel=heroLevel,enemyChapter=enemyChapter,opponentType=opponentType,
+                fearRank=fearRank,fearCapacity=fearCapacity,localFear=localFear,
+                assignedFear=assignedFear==null?null:(FearSpecial[])assignedFear.Clone(),
+                ImmuneToPoison=ImmuneToPoison,HasEmberMantle=HasEmberMantle,BurnStrength=BurnStrength,
+                WeaponUpgrade=WeaponUpgrade,unarmoredFixture=unarmoredFixture
+            };
+            return card;
+        }
         private bool formationActive;
         private T statusFormation;
         internal void SyncFormation(T t,bool answered=false)
@@ -20,6 +34,14 @@ namespace InvisibleWars
         }
         internal sealed partial class Tactical
         {
+            internal static Spec[] BossFormation(int heroLevel,int bossLevel,int seed)
+            {
+                // Separate deterministic choice: reloading this contact cannot reroll its support ranks.
+                int healerRank=new System.Random(seed^0x24B7).Next(2);
+                return new[]{new Spec(BasicEnemy.Warrior,bossLevel,3,Role.Invoker),
+                    new Spec(BasicEnemy.Warrior,heroLevel,1,Role.Guardian),
+                    new Spec(BasicEnemy.FalseProphet,heroLevel,healerRank,Role.Mender)};
+            }
             internal void AfterSupply(bool removedTaunt=false)
             {
                 // Supplies and cleansing are not offensive turns. Keep duration and immunity intact.

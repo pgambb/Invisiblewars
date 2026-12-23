@@ -56,11 +56,20 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
+        // Deliberately exercise the retained special-encounter renderer. Standard chapter
+        // bosses are covered through the actual tactical entry by CampaignBossCheck.
+        private void BeginLegacyReviewBattle(){
+            enemyIntroPanel.SetActive(false);
+            if(occupation==HeroOccupation.ProdigalSon)
+                battle.JoinDaniel(run,chapter,battleOpponent??BasicEnemy.Warrior,EnemyLoadoutSeed(activeEncounter,battle.BossLevel));
+            if(occupation==HeroOccupation.BibleScholar){battle.Elior=run.Companion(run.HeroLevel);battle.Elior.StartFight();}
+            OpenBattleView();
+        }
         private System.Collections.IEnumerator TeamCheck(){
             saveId=null;constructFighting=false;occupation=HeroOccupation.ProdigalSon;
             occupationBackdrop?.SetActive(false);run.SimulationLevel=6;
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
-            StartBattle(null);if(enemyIntroPanel.activeSelf)BeginBattle();
+            StartBattle(null);BeginLegacyReviewBattle();
             for(int n=0;n<4&&battle.EnemyAction;n++)NextBossHud();
             ShowBattleTurn();
             foreach(int size in new[]{2,3}){
@@ -92,8 +101,7 @@ namespace InvisibleWars
             occupationBackdrop?.SetActive(false);
             run.SimulationLevel=6;firstAdvancedSkill=AdvancedSkill.HoldTheLine;
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
-            StartBattle(null);
-            if(enemyIntroPanel.activeSelf)BeginBattle();
+            StartBattle(null);BeginLegacyReviewBattle();
             if(!battle.IsBoss||battle.EscortFight==null)throw new Exception("Missing boss companions");
             for(int n=0;n<4&&battle.EnemyAction;n++)NextBossHud();
             ShowBattleTurn();
@@ -130,9 +138,8 @@ namespace InvisibleWars
             run.SimulationLevel=7;
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
             groveSummoned=false;
-            StartBattle(null);
-            if(enemyIntroPanel.activeSelf)BeginBattle();
-            if(!battle.IsBoss||tactics!=null)throw new Exception("Expected solo boss");
+            StartBattle(null);BeginLegacyReviewBattle();
+            if(!battle.IsBoss||tactics!=null)throw new Exception("Expected legacy boss fixture");
             if(battle.EnemyAction)NextBossHud();
             ShowBattleTurn();
             for(int i=0;i<20;i++)yield return null;
@@ -177,7 +184,7 @@ namespace InvisibleWars
             feedback="Correct";StartCoroutine(PlayTactics());
             for(int i=0;playingMoves&&i<240;i++)yield return i==46?"snake-campaign-fire":null;
             if(playingMoves)throw new Exception("Fire stalled");
-            Debug.Log("PASS Scholar campaign boss and formation casts, costs, menus and cooldowns");
+            Debug.Log("PASS legacy Scholar boss renderer and formation casts, costs, menus and cooldowns");
         }
 
         private System.Collections.IEnumerator WaveCheck(){
@@ -954,8 +961,7 @@ namespace InvisibleWars
                 Time.timeScale=1;reduceStoryMotion=false;
                 ClearTacticalUI();cast.Clear();tactics=null;saveId=null;constructFighting=false;
                 occupation=HeroOccupation.Archaeologist;run.SimulationLevel=6;
-                warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;StartBattle(null);
-                if(enemyIntroPanel.activeSelf)BeginBattle();
+                warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;StartBattle(null);BeginLegacyReviewBattle();
                 foreach(string scenario in new[]{"melee","ranged","heavy","partial","failed"}){
                     bool ranged=scenario=="ranged",correct=scenario!="failed",damaged=scenario is "partial" or "failed";
                     battleStage.Show(run.Position,occupation,ranged?BasicEnemy.Bowman:BasicEnemy.Warrior,chapter,equipmentClip:EquippedCombatClip);

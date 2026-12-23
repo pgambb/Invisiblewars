@@ -110,6 +110,7 @@ namespace InvisibleWars
             foreach(var a in t.Friends.Concat(t.Foes))
             {
                 bool ally=a.Id<4,boss=a.Data?.Rank==3;
+                bool commander=boss&&chapter==BoardChapter.Moses;
                 bool entering=!cast.TryGetValue(a,out var f);
                 if(entering)
                 {
@@ -122,9 +123,9 @@ namespace InvisibleWars
                         f.Fall=f.Hit;
                     }else{
                     string prefix=ally?(a==t.Hero?EquippedCombatClip:a.Id==3?"LeatherBible":a==t.Shield?"KnightBladeBronze":"KnightBlade"):
-                        boss?"EarthSentinel":BoardActors.EnemyArtPrefix(a.Data.Type);
-                    f.Attack=PrototypeArt.ReadFrames(prefix+(boss?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
-                    f.Idle=boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
+                        boss?(chapter switch{BoardChapter.Noah=>"FurnaceHerald",BoardChapter.Abraham=>"DustWitness",BoardChapter.Jacob=>"BriarSower",BoardChapter.Joseph=>"RimeBearer",BoardChapter.Wilderness=>"StormAccuser",BoardChapter.Moses=>"MosesCommander",_=>"EarthSentinel"}):BoardActors.EnemyArtPrefix(a.Data.Type);
+                    f.Attack=PrototypeArt.ReadFrames(prefix+(boss&&!commander?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
+                    f.Idle=commander?Resources.Load<Texture2D>("Story/MosesCommander"):boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
                     if(a==t.Hero)
                         f.StaffGuard=PrototypeArt.ReadFrames(prefix+"Guard",7);
                     if(!ally && !boss && a.Data.Type==BasicEnemy.Bowman && a.Card.EnemyUsesRangedWeapon)
@@ -140,13 +141,13 @@ namespace InvisibleWars
                     }
                     if(a==t.Shield)f.Hit=PrototypeArt.ReadFrames("AidOverhead",3);
                     f.Hit??=PrototypeArt.ReadFrames(prefix+"Hit",3);
-                    f.Fall=PrototypeArt.ReadFrames(prefix+(ally||boss?"Fall":"Defeat"),ally||boss?6:5);
+                    f.Fall=PrototypeArt.ReadFrames(prefix+(ally||boss&&!commander?"Fall":"Defeat"),ally||boss&&!commander?6:5);
                     if(Resources.Load<Texture2D>("CombatGuard/"+prefix+"Stance_00")&&a!=t.Shield&&a!=t.Sword)
                         f.Guard=new BattleStage.GuardLoop(prefix,a==t.Hero&&t.Boxer?45:prefix=="BoardWarrior"?66:44);
                      }
                     f.Shade=battleStage.TacticalArt("Shadow",null);
                     f.Image=battleStage.TacticalArt(a.Name,f.Idle);
-                    f.StunFx=StunnedVisual.Attach(f.Image,()=>a.Alive&&(a.Stun>0||a.StunPose||a.NeedsCleanse),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
+                    f.StunFx=StunnedVisual.Attach(f.Image,()=>a.Alive&&(a.Stun>0||a.StunPose||a.NeedsCleanse)&&WaveStunVisible(t,a),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
                     f.StunFx.Identity=a==t.Sword?"Azriel":a==t.Shield?"Shamar":a==t.Companion?"Elior":StunnedVisual.Key(f.Idle);
                     if(!ally&&nightOpponent&&!constructFighting)f.Image.color=f.Tint=BattleStage.NightTint;
                     if(a==t.Hero||!ally)

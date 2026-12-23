@@ -48,6 +48,16 @@ namespace InvisibleWars
             for(int i=0;i<habitat.boundary.Length;i++)if(AdventurePlacement.DistanceToSegment(local,habitat.boundary[i],habitat.boundary[(i+1)%habitat.boundary.Length])<radius)return false;
             var flags=Classify(local);
             if((flags&habitat.allowedTerrain)==0||(flags&habitat.excludedTerrain)!=0)return false;
+            if((habitat.excludedTerrain&AdventureTerrain.Roads)!=0)
+            {
+                var world=transform.TransformPoint(local);
+                foreach(var edge in Definition.roads)
+                {
+                    var route=roads.Get(edge.from,edge.to);
+                    for(int i=1;i<route.points.Length;i++)
+                        if(AdventurePlacement.DistanceToSegment(world,route.points[i-1],route.points[i])<route.width*.5f+radius)return false;
+                }
+            }
             bool water=(flags&(AdventureTerrain.River|AdventureTerrain.Pond))!=0;
             if(habitat.domain==AmbientMovementDomain.Ground&&water||habitat.domain==AmbientMovementDomain.Water&&!water)return false;
             if(habitat.domain==AmbientMovementDomain.Ground&&AdventurePlacement.StreamDistance(local,Definition)<Definition.streamHalfWidth+radius)return false;

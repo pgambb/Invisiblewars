@@ -118,7 +118,7 @@ namespace InvisibleWars
         private int archaeologistSuccessfulDodges;
         private System.Collections.IEnumerator PlayTactics(bool follow=false,bool logRelease=false)
         {
-            playingMoves=true;
+            playingMoves=true;landedTacticalWaves.Clear();
             var t=tactics;
             OnlyPlates();
             var spearEvents=new HashSet<int>();
@@ -414,7 +414,7 @@ namespace InvisibleWars
                 if(dummyHit)continue;
                 target.Image.color=target.Tint;target.Image.texture=target.Idle;
                 Position(target,target.Foot);
-                if(e.text.Contains("Fallen")&&e.to.Id is not (1 or 2))
+                if(e.hp<=0&&e.to.Id is not (1 or 2))
                 {
                     foreach(var pose in target.Fall){target.Image.texture=pose??target.Idle;yield return new WaitForSeconds(.065f);}
                     target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);

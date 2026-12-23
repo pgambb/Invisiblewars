@@ -35,6 +35,7 @@ namespace InvisibleWars
         private BoardRun run;
         private BoardPathTiles boardPath;
         private LivingBoard livingBoard;
+        private EdenWildlife edenWildlife;
         private AdventureScenery adventureScenery;
         private bool sceneryMovePending;
 
@@ -330,6 +331,7 @@ namespace InvisibleWars
                 }
                 UpdateNightLight();
                 UpdateThiefChase();
+                edenWildlife?.Tick(boardPanel.activeInHierarchy && !onBattleStage, MenuIsOpen || storyRunning || AdvancementOpen || (pouchPanel != null && pouchPanel.activeSelf), reduceStoryMotion, nightTerrain.color, Time.deltaTime, Camera.main);
                 livingBoard?.Tick(boardPanel.activeInHierarchy && !MenuIsOpen && !storyRunning && !AdvancementOpen &&
                     (pouchPanel == null || !pouchPanel.activeSelf), reduceStoryMotion, hero.position,
                     Time.deltaTime, prototypeAudio.MusicMuted ? 0f : prototypeAudio.MusicVolume);
@@ -747,6 +749,19 @@ namespace InvisibleWars
             sceneryMovePending = false;
             ResetNightBoard();
             if (TravelingIdol.BaseChance(chapter) > 0) PrepareIdolLandscape(nightTerrain);
+            if (edenWildlife != null)
+            {
+                edenWildlife.gameObject.SetActive(false);
+                Destroy(edenWildlife.gameObject);
+                edenWildlife = null;
+            }
+            if (chapter == BoardChapter.Genesis)
+            {
+                var wildlife = new GameObject("Eden habitat wildlife");
+                wildlife.transform.SetParent(transform, false);
+                edenWildlife = wildlife.AddComponent<EdenWildlife>();
+                edenWildlife.Initialize(GetComponent<AdventureEnvironment>(), encounterSeed);
+            }
             if (livingBoard != null)
             {
                 livingBoard.gameObject.SetActive(false);

@@ -1,0 +1,30 @@
+{
+  "frames": 36,
+  "resolution": [
+    256,
+    256
+  ],
+  "clips": {
+    "SheepWalk": {
+      "start": 0,
+      "count": 12,
+      "fps": 10
+    },
+    "SheepGraze": {
+      "start": 12,
+      "count": 12,
+      "fps": 3
+    },
+    "BirdFlight": {
+      "start": 24,
+      "count": 12,
+      "fps": 12
+    }
+  },
+  "pivot": {
+    "x": 0.5,
+    "y": 0.2943964898586273,
+    "canvasWorldHeight": 2.15
+  },
+  "transparentBordersVerified": true
+}

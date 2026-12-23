@@ -17,6 +17,7 @@ namespace InvisibleWars.Editor
         static double started;
         static readonly string Folder=Path.GetFullPath("../work/balance-v2/visual-review");
         static GenesisMapPlaybackReview(){EditorApplication.update+=Tick;if(SessionState.GetBool(Key,false))Isolate();}
+        public static void RunWildlife(){SessionState.SetBool("IW.GenesisWildlife",true);Run();}
         public static void RunAll() { GenesisMapQA.Run(); Run(); }
         public static void RunLegacyResume(){SessionState.SetBool("IW.GenesisLegacyResume",true);Run();}
         public static void RunGroveTransition(){SessionState.SetBool("IW.GenesisGroveTransition",true);Run();}
@@ -123,6 +124,11 @@ namespace InvisibleWars.Editor
                 if(scenery.Find(prop.id).forceRenderingOff==initialSeen.Contains(prop.discoverAt))throw new Exception("Scenery discovery mismatch: "+prop.id);
             for(int i=0;i<spaces.Length;i++)seen.Add((BoardSpace)i);
             Call(c,"UpdateEdenMap");
+            if(SessionState.GetBool("IW.GenesisWildlife",false))
+            {
+                var review=EdenWildlifeReview.Check(c);while(review.MoveNext())yield return review.Current;
+                SessionState.EraseBool("IW.GenesisWildlife");
+            }
             camera.transform.position=new Vector3(0,0,-10);camera.orthographicSize=16;
             yield return null;
             Capture(camera,"GenesisScenery-day-overview.png");

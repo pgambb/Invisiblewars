@@ -22,18 +22,19 @@ namespace InvisibleWars
             reviewHero=HeroOccupation.ProdigalSon;
             bool previousMotion=reduceStoryMotion;
             try{
-                for(int scenario=0;scenario<11;scenario++){
+                foreach(int scenario in new[]{11,12,0,1,2,3,4,5,6,7,8,9,10}){
                     testSeed=37;PrepareFormation(4,true,scenario==10);
                     var t=tactics;t.Defense=false;t.First=true;t.NeedQuestion=true;
                     int slot=scenario==10?0:scenario%4;t.Focus=t.Foes[slot];
                     bool split=scenario is 2 or 3 or 4 or 5 or 8;
                     bool miss=scenario==6,kill=scenario==4;
-                    reduceStoryMotion=scenario==9;
+                    reduceStoryMotion=scenario is 9 or 12;
                     flurryPlaybackSpeed=scenario is 1 or 3?.5f:1;
                     foreach(var foe in t.Foes){foe.HP=foe.Max=80;foe.Guard=1;foe.Soak=0;foe.ProtectedBy=null;foe.WardTier=0;}
                     if(kill)t.Focus.HP=1;
                     if(scenario==7){t.Focus.Guard=999;t.Focus.Soak=999;}
-                    if(scenario==8)t.Focus.ProtectedBy=t.Foes[(slot+2)%4];
+                    if(scenario==8||scenario>=11)t.Focus.ProtectedBy=t.Foes[(slot+2)%4];
+                    if(scenario>=11){t.Focus.ProtectedBy.HP=1;t.Focus.ProtectedBy.Soak=0;}
                     t.Second=split?t.Foes[(slot+(scenario==5?1:2))%4]:null;
                     tactic=TriviaBattle.Tactical.Skill.Flurry;DisplayTactics();
                     for(int i=0;i<28;i++)yield return null;
@@ -41,6 +42,14 @@ namespace InvisibleWars
                     t.SetQuestion(tactic);t.Resolve(tactic,4,!miss);
                     var expected=t.Foes.ToDictionary(x=>x,x=>x.HP);int faith=t.Faith,questions=t.Questions;
                     feedback=miss?"Incorrect":"Correct";
+                    if(scenario>=11){
+                        bool complete=false;
+                        IEnumerator Direct(){yield return PlayFlurry(new HashSet<int>());complete=true;}
+                        StartCoroutine(Direct());while(!complete)yield return null;
+                        var protector=cast[t.Foes[(slot+2)%4]];
+                        if(protector.Image.gameObject.activeSelf||protector.Shade.gameObject.activeSelf)
+                            throw new InvalidOperationException("Lethal Flurry cover remains visible before UI refresh");
+                    }
                     StartCoroutine(PlayTactics());int frames=0;
                     while(playingMoves){
                         if(++frames>600)throw new InvalidOperationException("Flurry presentation stalled");
@@ -49,6 +58,10 @@ namespace InvisibleWars
                     foreach(var pair in expected)
                         if(pair.Key.HP!=pair.Value||meters.TryGetValue(pair.Key,out var meter)&&meter.Hp!=pair.Value)
                             throw new InvalidOperationException("Flurry changed damage or displayed HP");
+                    foreach(var foe in t.Foes.Where(x=>!x.Alive))
+                        if(cast[foe].Image.gameObject.activeSelf||cast[foe].Shade.gameObject.activeSelf||plates.TryGetValue(foe,out var deadPlate)&&deadPlate.gameObject.activeSelf)
+                            throw new InvalidOperationException("Defeated enemy remains visible after Flurry: scenario "+scenario+" / "+foe.Name);
+                    if(scenario>=11&&expected[t.Foes[(slot+2)%4]]!=0)throw new InvalidOperationException("Lethal cover fixture did not kill protector");
                     if(t.Faith!=faith||t.Questions!=questions)throw new InvalidOperationException("Flurry changed Faith or questions");
                     yield return "flurry-result-"+scenario;
                     Destroy(title.gameObject);
@@ -82,6 +95,7 @@ namespace InvisibleWars
             var end=new Vector3[indices.Length];
             var lastHit=new float[indices.Length];for(int n=0;n<lastHit.Length;n++)lastHit[n]=-10;
             var defeated=new bool[indices.Length];
+            var fallenCover=new Dictionary<U,float>();
             var panel=GearPanel(layoutScreen,"Flurry feedback",0,0,1,1,Color.clear);
             panel.gameObject.AddComponent<CanvasGroup>().blocksRaycasts=false;
             var number=ShopText(panel,"",0,0,1,1,26,RpgUi.Gold);number.raycastTarget=false;
@@ -144,6 +158,10 @@ namespace InvisibleWars
                         if(next==first&&indices[n]>0&&consumed.Contains(indices[n]-1)){
                             var cover=t.Events[indices[n]-1];SetHealth(cover.to,cover.hp);SetFear(cover.to,cover.fear);
                             if(cover.text.Contains("Dark Shield"))RemoveWard(cast[cover.to],true);
+                            if(cover.hp<=0){
+                                fallenCover[cover.to]=elapsed;
+                                if(plates.TryGetValue(cover.to,out var guardPlate))guardPlate.gameObject.SetActive(false);
+                            }
                         }
                         if(next==last){
                             SetHealth(e.to,e.hp);SetFear(e.to,e.to.Fear);SetFaith(e.faith);
@@ -152,6 +170,11 @@ namespace InvisibleWars
                             if(e.hp==0&&plates.TryGetValue(e.to,out var plate))plate.gameObject.SetActive(false);
                         }
                         next++;
+                    }
+                    foreach(var death in fallenCover){
+                        var guard=cast[death.Key];float since=elapsed-death.Value;
+                        guard.Image.texture=guard.Fall[Mathf.Min(guard.Fall.Length-1,(int)(since/.065f))]??guard.Idle;
+                        if(since>=guard.Fall.Length*.065f){guard.Image.gameObject.SetActive(false);guard.Shade.gameObject.SetActive(false);if(guard.Ward)guard.Ward.gameObject.SetActive(false);}
                     }
                     bool charging=!miss&&elapsed>=clip.hits[6].time-.35f&&elapsed<clip.hits[6].time;
                     burst.Charge=charging;
@@ -185,6 +208,9 @@ namespace InvisibleWars
                 for(int n=0;n<targets.Length;n++)if(targets[n].Image){
                     var f=targets[n];f.Image.rectTransform.localRotation=Quaternion.identity;Position(f,f.Foot);f.Image.texture=f.Idle;
                     if(defeated[n]){f.Image.gameObject.SetActive(false);f.Shade.gameObject.SetActive(false);}
+                }
+                foreach(var unit in fallenCover.Keys){
+                    var guard=cast[unit];if(guard.Image)guard.Image.gameObject.SetActive(false);if(guard.Shade)guard.Shade.gameObject.SetActive(false);if(guard.Ward)guard.Ward.gameObject.SetActive(false);
                 }
                 if(theater)theater.anchoredPosition=stageOrigin;
                 if(panel)Destroy(panel.gameObject);if(burst)Destroy(burst.gameObject);if(dust)Destroy(dust.gameObject);

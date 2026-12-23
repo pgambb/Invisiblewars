@@ -74,7 +74,7 @@ namespace InvisibleWars
             }
             soloElior.gameObject.SetActive(true);
             if(praying==soloElior){soloEliorStun?.SuspendPose();return;}
-            if(!soloEliorStun)soloEliorStun=StunnedVisual.Attach(soloElior,()=>onBattleStage&&tactics==null&&battle?.Elior?.Stunned==true,()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
+            if(!soloEliorStun)soloEliorStun=StunnedVisual.Attach(soloElior,()=>onBattleStage&&tactics==null&&battle?.Elior?.Stunned==true&&(battle.ChapterWave==null||battle.ChapterWave==landedChapterWave),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
             if(stunGuardianBattle!=battle){soloEliorStun.ResetPose();stunGuardianBattle=battle;}
             soloEliorStun.Identity=g.Ghost?"EliorGhost":"Elior";
             var aura=AngelicSpirit.Set(soloElior,g.Ghost?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human,true);

@@ -33,7 +33,6 @@ namespace InvisibleWars
             for (int i = 0; i < atlas.Length; i++)
                 atlas[i] = Sprite.Create(texture, new Rect(i % 8 * tile, texture.height - (1 + i / 8) * tile, tile, tile),
                     new Vector2(.5f, .05f), tile, 0, SpriteMeshType.FullRect);
-            if (board == BoardChapter.Genesis) BuildValley();
             if (board == BoardChapter.Noah)
             {
                 BuildWorksite();
@@ -99,7 +98,6 @@ namespace InvisibleWars
             if (chapter == BoardChapter.Noah) FamilyDay(reduced, dt, volume);
             if (chapter == BoardChapter.Joseph) CampConversation(reduced, dt);
             if (watcher != null) WatchBrush(reduced, hero, dt);
-            if (chapter == BoardChapter.Genesis) ValleyWildlife(reduced, dt);
         }
 
         private void FamilyDay(bool reduced, float dt, float volume)

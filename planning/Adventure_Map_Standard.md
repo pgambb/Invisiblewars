@@ -8,7 +8,7 @@ Peter accepted Cleave, checked in release 77 as a recovery point, and explicitly
 
 ## Standing design requirements
 
-- Include the [Eden wildlife architecture requirements](Eden_Wildlife_Architecture.md): terrain masks, habitat boundaries, perch/grazing/water anchors, independent depth and concealed camera activation. Keep ambient navigation and timers separate from the gameplay graph; establish foundations without implementing full wildlife behavior.
+- Include the [Eden wildlife architecture requirements](Eden_Wildlife_Architecture.md): terrain masks, habitat boundaries, perch/grazing/water anchors, independent depth and concealed camera activation. Keep ambient navigation and timers separate from the gameplay graph; the foundations are established and Peter has now authorized the first ambient wildlife implementation.
 
 - Design the adventure layout before its environmental artwork: start, destination, story objectives, roads, branches, optional routes, crossings, settlements and encounter locations. Preserve the illustrated style, camera perspective and visual quality.
 - Preserve the logical movement graph and dice economy. Visual positions and curved traversal are independent: an ordinary connection still costs one movement point. Characters follow the visible road. Preserve selection, undo, confirmation, end-turn behavior and all existing story mechanics.
@@ -27,3 +27,7 @@ The complete brief preserves all 17 architectural assessment questions. Identify
 After the assessment, propose an independent Adventure Map Sandbox with 20-30 spaces, a shepherd camp, winding road, at least three branches, village, merchant, river/stone bridge, mountain pass, forest, hidden treasure, optional encounter, roaming enemy and final destination. Use existing movement, exploration and camera rules. Keep campaign boards and player saves intact.
 
 Visual reference: Peter's concept image attached on 23 December 2026, showing an illustrated elevated landscape with a shepherd camp, understated gold road markers, a winding branching road, gated settlement, river and stone bridge, and cloud-like concealed edges. It is a quality/composition reference, not a mandate to transplant that settlement into Genesis unchanged.
+
+## Queued visibility policy change
+
+Peter subsequently requested the [terrain-preserving Eden visibility redesign](Eden_Visibility_Redesign.md) **for later**. When implemented, landscape and wildlife remain visible everywhere, while exploration markers and encounters use separate policies. The older full-discovery wildlife requirement describes current behavior only; do not carry it forward into the new visibility phase.

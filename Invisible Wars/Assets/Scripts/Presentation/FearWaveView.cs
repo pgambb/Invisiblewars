@@ -9,6 +9,9 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
+        Wave landedChapterWave;
+        readonly System.Collections.Generic.HashSet<Wave> landedTacticalWaves=new();
+        bool WaveStunVisible(T fight,T.Unit unit)=>!playingMoves||!fight.Waves.Values.Any(w=>!landedTacticalWaves.Contains(w)&&w.Saves.Any(s=>s.Ally==unit&&s.Stunned));
         IEnumerator ShowFearWave(Wave wave,T fight,T.Unit source=null)
         {
             if(wave==null||wave.Saves.Count==0)yield break;
@@ -67,7 +70,7 @@ namespace InvisibleWars
                     if(MenuIsOpen){yield return null;continue;}
                     float u=Mathf.Clamp01(elapsed/.6f);
                     if(u>=1&&!hit){
-                        hit=true;prototypeAudio.PlayDiceSettle();
+                        hit=true;if(fight==null)landedChapterWave=wave;else landedTacticalWaves.Add(wave);prototypeAudio.PlayDiceSettle();
                         if(stunned)prototypeAudio.PlayCompanionStun();
                         if(wave.Shared)prototypeAudio.PlayDefense(HeroOccupation.ProdigalSon);
                     }

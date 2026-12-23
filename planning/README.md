@@ -1,10 +1,10 @@
 # Invisible Wars planning
 
-Reviewed 21 December 2026 against campaign v0.0.0.60 (44139879). Start here for open work. The [archive](Archived/README.md) preserves earlier decisions, implementation notes and test results. Checkboxes in those records describe their original builds.
+Updated 23 December 2026 for the post-release-78 checkpoint. Start here for open work. The [archive](Archived/README.md) preserves earlier decisions, implementation notes and test results. Checkboxes in those records describe their original builds.
 
 ## Active delivery queue
 
-See [current priorities and follow-ups](Delivery_Priorities_2026-12-22.md), including the [Swinging Log overhaul](Archaeologist_Log_Overhaul.md) and [Spear of Jesus overhaul](Spear_of_Jesus_Overhaul.md). Both new briefs are queued; the Spear request includes one-use consumption and +2 on the next hero attack.
+See [current delivery priorities](Delivery_Priorities_2026-12-23.md). Next development is original Unclean Spirit and Roaring Lion, followed by the Eden visibility prototype. Tactical boss balance playtesting runs alongside that work. The [22 December queue](Delivery_Priorities_2026-12-22.md) is historical; completed Spear, Log, trivia and UI work must not be reopened merely because its older entries say queued.
 
 ## Decisions for Peter
 
@@ -35,4 +35,9 @@ See [current priorities and follow-ups](Delivery_Priorities_2026-12-22.md), incl
 - [Adventure map standard](Adventure_Map_Standard.md) and [complete redesign brief](Adventure_Map_Architecture_Brief.md): standing guidance for future maps; deferred investigation, Genesis first, after Future Knight/Cleave refinement.
 - [Genesis map architecture assessment](Genesis_Map_Architecture_Assessment.md): completed investigation, source findings, compatibility boundaries and proposed sandbox-to-Genesis implementation phases.
 - [Genesis map implementation progress](Genesis_Map_Update.md): shared road geometry and current validation; remaining environment and layering work.
-- [Eden ambient wildlife foundations](Eden_Wildlife_Architecture.md): terrain classifications, habitats, anchors, independent flight paths, depth and exploration-safe activation; full wildlife behavior remains deferred.
+- [Eden ambient wildlife foundations](Eden_Wildlife_Architecture.md): terrain classifications, habitats, anchors, independent flight paths, depth and exploration-safe activation; the old fixed-path animals are retired and the first original sheep/dove behavior pass is locally verified; the wider ecosystem remains open.
+- [Tactical boss integration and companion feedback](Tactical_Boss_Integration.md): Flurry defeat cleanup, shared boss UI, initial support formations, miss feedback and AOE stun timing; local follow-up to release 78.
+
+- **Next darkness-creature art:** resume [Powers of Darkness](Powers_of_Darkness_Proposal.md) with original Unclean Spirit and Roaring Lion models, then their map/combat clips and rule integration. Pilferer remains the approved benchmark. The rest of the roster is not complete; do not describe reskinned placeholders as finished creatures. Abaddon remains an isolated concept/prototype.
+
+- [Queued Eden visibility redesign](Eden_Visibility_Redesign.md): always-visible landscape/wildlife, three exploration treatments, independent graph-based encounter detection; Peter explicitly requested this for later.

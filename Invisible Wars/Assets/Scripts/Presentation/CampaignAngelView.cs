@@ -37,7 +37,7 @@ namespace InvisibleWars
                     art.uvRect=new Rect(1,0,-1,1);
                 }
                 if(!status)status=StunnedVisual.Attach(art,()=>false,()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
-                status.Active=()=>unit.Alive&&(unit.Stun>0||unit.StunPose||unit.NeedsCleanse)&&!t.Servants;
+                status.Active=()=>unit.Alive&&(unit.Stun>0||unit.StunPose||unit.NeedsCleanse)&&!t.Servants&&(battle.ChapterWave==null||battle.ChapterWave==landedChapterWave);
                 status.Identity=unit==t.Sword?"Azriel":"Shamar";
                 bool visible=!t.Servants&&(unit.Alive||unit.Ghost);
                 if(!shade)shade=battleStage.AngelShadow();
@@ -82,14 +82,19 @@ namespace InvisibleWars
                     var lo=rect.anchorMin;var hi=rect.anchorMax;
                     var dest=catchHit?new Vector2(.31f,.36f):new Vector2(.68f,.38f);
                     var shift=dest-new Vector2((lo.x+hi.x)/2,lo.y);
-                    for(float u=0;u<1;u+=Time.deltaTime/.83f){
+                    var result=ShopText(layoutScreen,e.text,.55f,.59f,.87f,.69f,26,RpgUi.Gold);
+                    result.gameObject.SetActive(false);
+                    for(float u=0;u<1;){
+                        if(MenuIsOpen){yield return null;continue;}
+                        result.gameObject.SetActive(u>=.42f);
                         float weight=Mathf.SmoothStep(0,1,Mathf.Min(u/.36f,(1-u)/.3f));
                         shade.anchorMin=a+weight*shift;shade.anchorMax=b+weight*shift;
                         rect.anchorMin=lo+weight*shift;rect.anchorMax=hi+weight*shift;
                         art.texture=frames[Mathf.Min(frames.Length-1,(int)(u*frames.Length))];
+                        u+=Time.deltaTime/.83f;
                         yield return null;
                     }
-                    rect.anchorMin=lo;rect.anchorMax=hi;
+                    rect.anchorMin=lo;rect.anchorMax=hi;shade.anchorMin=a;shade.anchorMax=b;Destroy(result.gameObject);
                 }
             }finally{angelsMoving=false;TickAngels();}
         }
