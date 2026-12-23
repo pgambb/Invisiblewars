@@ -1,0 +1,27 @@
+# Adventure map standard
+
+Recorded 23 December 2026 from Peter's [complete architecture brief](Adventure_Map_Architecture_Brief.md) and accompanying concept image. Read both before future map design, generation, migration or tooling work.
+
+## Status and sequence
+
+Peter accepted the revised Cleave on 23 December 2026 and authorized committing/pushing it, then investigating the map architecture beginning with Genesis. The investigation is now authorized; recommend an implementation plan for review. Do not start replacing maps or implementing the proposed architecture yet. The eventual isolated Adventure Map Sandbox is a proposed validation step, not a replacement for the Genesis-first campaign migration priority.
+
+## Standing design requirements
+
+- Design the adventure layout before its environmental artwork: start, destination, story objectives, roads, branches, optional routes, crossings, settlements and encounter locations. Preserve the illustrated style, camera perspective and visual quality.
+- Preserve the logical movement graph and dice economy. Visual positions and curved traversal are independent: an ordinary connection still costs one movement point. Characters follow the visible road. Preserve selection, undo, confirmation, end-turn behavior and all existing story mechanics.
+- Roads must avoid obstacles, use valid bridges/fords and settlement entrances, and retain character clearance. Validate footprints, anchors, visual bounds, entrances, sorting depth, terrain compatibility and scale. Subtle ground markers and temporary route highlights replace visual clutter without hiding legal choices.
+- Investigate separate terrain, geography, roads, structures, decoration, interactive objects, characters, atmosphere, exploration concealment and UI layers. Support passing behind trees and through gates/archways. Preserve HUD and Arrange UI.
+- Exploration concealment is a gameplay rule, independent of weather or decorative fog. Preserve discovery distances, previously discovered territory and saved exploration. Conceal all relevant layers, routes, objects and indicators. Camera motion, zoom, previews and tooltips must not reveal undiscovered information. No new visibility bonuses or class rules.
+- Retain procedural replayability and deterministic seeds where appropriate. Separate stable geography from randomized encounters/rewards. Preserve each board's historical/geographical identity and scripted events; Genesis starts with untamed wilderness, primitive settlements, rivers, agricultural clearings and natural trails.
+- Establish reusable environmental art standards for perspective, lighting, palette, scale, ground contact and shadows. Investigate transparent assets and a hybrid terrain-image approach before replacing existing pipelines. Do not introduce modern or unrelated medieval/fantasy architecture.
+- Investigate a visual Unity map editor with node/curve editing, asset placement, terrain restrictions, encounters/patrols/story objectives, exploration and day/night previews, movement simulation, validation, save/load, undo/redo and editor-only diagnostics.
+- Validate connectivity, objective reachability, crossings, overlaps, object/spawn accessibility, unintended shortcuts, visibility leaks, story progression and route distances over multiple seeds. Evaluate performance, memory and package-size costs.
+
+## Deferred investigation and prototype
+
+The complete brief preserves all 17 architectural assessment questions. Identify the actual source files, classes, methods and art-generation pipelines before asserting how the existing map system works; the brief's description of nine images is an observation to verify. Compare Unity splines, custom curves and alternatives with explicit tradeoffs and migration phases.
+
+After the assessment, propose an independent Adventure Map Sandbox with 20-30 spaces, a shepherd camp, winding road, at least three branches, village, merchant, river/stone bridge, mountain pass, forest, hidden treasure, optional encounter, roaming enemy and final destination. Use existing movement, exploration and camera rules. Keep campaign boards and player saves intact.
+
+Visual reference: Peter's concept image attached on 23 December 2026, showing an illustrated elevated landscape with a shepherd camp, understated gold road markers, a winding branching road, gated settlement, river and stone bridge, and cloud-like concealed edges. It is a quality/composition reference, not a mandate to transplant that settlement into Genesis unchanged.

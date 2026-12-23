@@ -552,6 +552,7 @@ namespace InvisibleWars
         internal void PlayCompanionStun()=>Play(companionStun??=Load("CompanionStun"),.68f);
         internal void PlayFlurryHit(bool finish)=>Play(finish?Load("FlurryFinish"):brawlerImpact,finish?.90f:.66f);
         internal void PlayLegendary(string cue)=>Play(Load(cue),cue.StartsWith("Spear")?.32f:.68f);
+        internal void PlayCleave(int phase)=>Play(Load(phase switch{0=>"CleavePlant",1=>"CleaveWhistle",2=>"CleaveCrack",3=>"CleaveImpact",_=>"CleaveDecay"}),phase==0?.42f:phase==2?.42f:.34f);
         internal void PlayDodgeFoley(bool roll)=>Play(Load(roll?"DodgeCloth":"DodgeScuff"),.52f);
         internal void PlayFlurryWindup()=>Play(Load("FlurryRise"),.28f);
         internal void PlayRoarChallenge(int beat,bool ground=false)=>Play(Load(ground?"RoarGround":"RoarChallenge"),.35f+.15f*beat);

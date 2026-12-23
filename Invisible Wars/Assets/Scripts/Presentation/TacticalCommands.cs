@@ -133,12 +133,14 @@ namespace InvisibleWars
                 yield return RainFire(true);
                 SetFaith(t.Faith);
             }
-            else if(t.NeedQuestion)yield return PlayCommandCue();
+            else if(t.NeedQuestion&&tactic!=S.Cleave)yield return PlayCommandCue();
+            var cleaveEvents=new HashSet<int>();
+            if(!spear&&!follow&&!logRelease&&!t.Defense&&tactic==S.Cleave&&occupation==HeroOccupation.FutureWarrior)yield return PlayCleave(cleaveEvents);
             var flurryEvents=new HashSet<int>();
             if(!spear&&!follow&&!t.Defense&&tactic==S.Flurry)yield return PlayFlurry(flurryEvents);
             for(int index=0;index<t.Events.Count;index++)
             {
-                if(flurryEvents.Contains(index)||spearEvents.Contains(index))continue;
+                if(flurryEvents.Contains(index)||spearEvents.Contains(index)||cleaveEvents.Contains(index))continue;
                 // Hit logs the absorbed portion immediately before the protected hit.
                 // Play one incoming swing with two recipients, never a self-attack.
                 var absorbed=t.Events[index];

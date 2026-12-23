@@ -8,6 +8,7 @@ Shader "InvisibleWars/EliasFaith"
         _Clock ("Animation",Float) = 0
         _Glow ("Crystal intensity",Range(0,2)) = 0.62
         _Radiance ("Full armor intensity",Range(0,2)) = 0.48
+        _Cleave ("Cleave charge",Range(0,1)) = 0
         _Speed ("Seam speed",Range(0,4)) = 0.64
     }
     SubShader
@@ -22,7 +23,7 @@ Shader "InvisibleWars/EliasFaith"
             #pragma fragment Frag
             #include "UnityCG.cginc"
             sampler2D _MainTex, _Zones;
-            float _Faith, _Clock, _Glow, _Radiance, _Speed;
+            float _Faith, _Clock, _Glow, _Radiance, _Speed, _Cleave;
             struct Data { float4 pos:POSITION; float2 uv:TEXCOORD0; half4 color:COLOR; };
             struct Pixel { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; half4 color:COLOR; };
             Pixel Vert(Data v)
@@ -56,6 +57,10 @@ Shader "InvisibleWars/EliasFaith"
                 half halo=spread.g*full*_Radiance;
                 c.rgb*=1-crystal*(1-power)*.28;
                 c.rgb+=half3(.43,.88,1)*(cold+halo)+half3(1,.79,.45)*warm;
+                half shieldCharge=saturate(_Cleave*4)*(z.b-seam);
+                half bodyCharge=saturate((_Cleave-.15)*3)*crystal;
+                half bladeCharge=saturate((_Cleave-.35)*2)*(z.g+spread.g*.8);
+                c.rgb+=half3(.55,1,1)*(shieldCharge*.8+bodyCharge+bladeCharge*1.6);
                 c.rgb=lerp(half3(.62,.93,1),c.rgb,c.a);
                 c.a=max(c.a,halo);
                 return c*p.color;

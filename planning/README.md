@@ -31,3 +31,5 @@ See [current priorities and follow-ups](Delivery_Priorities_2026-12-22.md), incl
 - Deferred tooling includes the [Blender utility and UI authoring requests](Archived/Battle_UI_And_Asset_Improvements.md). Carry forward any unverified checks when that work resumes.
 
 - [Character model and animation standard](Character_Model_Standard.md): shared requirements for all actors, including grounded battle stance loops and action transitions.
+
+- [Adventure map standard](Adventure_Map_Standard.md) and [complete redesign brief](Adventure_Map_Architecture_Brief.md): standing guidance for future maps; deferred investigation, Genesis first, after Future Knight/Cleave refinement.

@@ -243,6 +243,7 @@ namespace InvisibleWars
                         if(Book.TableDoubleStrikePrimed&&rng.Next(100)<Book.HeroChance("DoubleStrike",HeroOccupations.DoubleStrikeChance))n*=2;
                         if(Book.interpretation==3)Book.interpretation=0;
                     }
+                    if(s==Skill.Cleave&&strike>=2*x.Guard)CleaveCritical.Add(x);
                     bool landed=Hit(Hero,x,n,team?"Finisher":Label(s),cue:s==Skill.Truth?Cue.Cast:Cue.Attack)>0;
                     if(x.Alive&&x.Pending&&x.Plan==Move.Taunt&&v>=(int)x.Card.FearCounterTier+1){
                         Cancel(x);Log(Hero,x,"Provoking Roar interrupted",Cue.Rebuke);
@@ -270,6 +271,7 @@ namespace InvisibleWars
                 int gain=Math.Min(MaxFaith-Faith,reward);
                 Faith+=gain;Recovered+=gain;
             }
+            internal readonly System.Collections.Generic.HashSet<Unit> CleaveCritical=new();
             bool resurrectionAttempted;
             internal TreasureInventory Pack=new();
             void IncomingHit(Unit x,Skill s,int v,bool correct,ref int pool)
@@ -284,7 +286,7 @@ namespace InvisibleWars
                 if(t!=Hero)Targeted++;
                 var c=x.Card;
                 bool melee=c.IncomingAttackKind==TableAttackKind.Melee;
-                int pressure=melee?Pressure(t):0;
+                int pressure=melee?Pressure(t,x):0;
                 if(pressure>0){PressuredAttacks++;PressurePoints+=pressure;}
                 c.EnemyStrike=x.Strike+pressure;c.IncomingWeapon=x.Damage;
                 bool chosen=x==Focus,parry=chosen&&(s==Skill.Parry||s==Skill.Reinforced&&Class is H.ProdigalSon or H.Archaeologist),counter=chosen&&s==Skill.Counter;
@@ -340,8 +342,9 @@ namespace InvisibleWars
                     n-=saved;budget-=saved;Intercepted+=saved;
                     Hit(Shield,Shield,saved,"Intercept",false,Cue.Shield);
                 }
-                // Only the intended target's own melee contacts can build pressure.
-                if(melee&&n>0)Contact(x,t);
+                // Each distinct melee attacker occupies the defense even when fully blocked.
+                // Decoy/escort/guardian diversions returned above; armor does not affect pressure.
+                if(melee)Contact(x,t);
                 if(t==Hero)
                 {
                     if(Book!=null)
@@ -456,7 +459,7 @@ namespace InvisibleWars
                 EnforceTaunt();
                 int price=s==Skill.Prayer&&prayerQuote>0?prayerQuote:Cost(s);
                 if(Finished||!Options().Contains(s)||price>Faith||v<1||v>4)throw new InvalidOperationException("Invalid tactical action "+s);
-                Waves.Clear();Events.Clear();aidHit=false;CompanionRoll=null;Rolls.Clear();contacts.Clear();
+                CleaveCritical.Clear();Waves.Clear();Events.Clear();aidHit=false;CompanionRoll=null;Rolls.Clear();contacts.Clear();
                 Correct=correct;SpearAction=SpearReady(s);Book?.BeginSpearAttack(QualifiesForSpear(s),correct);
                 bool offensiveTurn=!Defense&&s!=Skill.Prayer;
                 if(offensiveTurn)offensiveSerial++;

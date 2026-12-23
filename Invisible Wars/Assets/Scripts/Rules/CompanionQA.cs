@@ -72,6 +72,17 @@ namespace InvisibleWars
                         if(x.Card.EnemyStrike!=3+expected)throw new Exception("Pressure "+pass+"/"+i);
                     }
                 }
+                // Full blocks still establish pressure; repeated swings are not extra attackers.
+                t.contacts.Clear();t.Hero.HP=100;
+                int blockedPool=0;
+                for(int i=0;i<4;i++){
+                    var x=t.Foes[i];x.Target=t.Hero;x.Strike=0;x.Damage=1;x.Card.TableMove=FearSpecial.None;x.Card.EnemyUsesRangedWeapon=false;
+                    t.IncomingHit(x,S.Block,4,true,ref blockedPool);
+                    if(x.Card.EnemyStrike!=i||t.Hero.HP!=100)throw new Exception("Blocked melee pressure "+i);
+                }
+                if(t.Pressure(t.Hero,t.Foes[0])!=3||t.Pressure(t.Hero,t.Foes[3])!=3)throw new Exception("Distinct attacker pressure");
+                t.contacts.Clear();t.Contact(t.Foes[0],t.Hero);t.Contact(t.Foes[0],t.Hero);
+                if(t.Pressure(t.Hero,t.Foes[0])!=0||t.Pressure(t.Hero,t.Foes[1])!=1||t.Pressure(t.Foes[0],t.Foes[1])!=0)throw new Exception("Pressure attacker/target isolation");
                 var m=new Tactical(H.Minister,3,0,specs,3,11,new Balance());
                 m.Connect(null,new BoardRun(112));
                 m.Hero.HP=1;m.Faith=5;m.Defense=false;m.NeedQuestion=true;

@@ -51,6 +51,7 @@ namespace InvisibleWars
             readonly Dictionary<Unit,HashSet<Unit>> contacts=new();
             internal int PressuredAttacks,PressurePoints;
             int Pressure(Unit target)=>contacts.TryGetValue(target,out var attackers)?Math.Min(3,attackers.Count):0;
+            int Pressure(Unit target,Unit attacker)=>contacts.TryGetValue(target,out var attackers)?Math.Min(3,attackers.Count-(attackers.Contains(attacker)?1:0)):0;
             void Contact(Unit attacker,Unit target)
             {
                 if(!contacts.TryGetValue(target,out var attackers))contacts[target]=attackers=new HashSet<Unit>();

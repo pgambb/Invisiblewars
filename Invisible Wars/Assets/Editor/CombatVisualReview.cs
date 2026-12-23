@@ -114,6 +114,8 @@ namespace InvisibleWars.Editor
         public static void FlurryDemo(){SessionState.SetBool("IW.FlurryDemo",true);Ward();}
         public static void RoarDemo(){SessionState.SetBool("IW.RoarDemo",true);Ward();}
         public static void StunDemo(){SessionState.SetBool("IW.StunDemo",true);Ward();}
+        public static void CleaveAudioProbe(){SessionState.SetBool("IW.CleaveAudioProbe",true);CleaveDemo();}
+        public static void CleaveDemo(){Application.runInBackground=true;Application.targetFrameRate=120;QualitySettings.vSyncCount=0;SessionState.SetBool("IW.CleaveDemo",true);Ward();}
         public static void SpearDemo(){SessionState.SetBool("IW.SpearDemo",true);Ward();}
         public static void SwingingLogDemo(){SessionState.SetBool("IW.SwingingLog",true);Ward();}
         public static void CombatDockDemo(){SessionState.SetBool("IW.CombatDock",true);Ward();}
@@ -385,6 +387,8 @@ namespace InvisibleWars.Editor
                 bool travelRoll=SessionState.GetBool("IW.TravelRoll",false);SessionState.EraseBool("IW.TravelRoll");
                 bool travelDebug=SessionState.GetBool("IW.TravelRollDebug",false);SessionState.EraseBool("IW.TravelRollDebug");
                 bool stunDemo=SessionState.GetBool("IW.StunDemo",false);SessionState.EraseBool("IW.StunDemo");
+                bool cleaveProbe=SessionState.GetBool("IW.CleaveAudioProbe",false);
+                bool cleaveDemo=SessionState.GetBool("IW.CleaveDemo",false);SessionState.EraseBool("IW.CleaveDemo");if(cleaveDemo)Time.captureFramerate=60;
                 bool spearDemo=SessionState.GetBool("IW.SpearDemo",false);SessionState.EraseBool("IW.SpearDemo");
                 bool swingingLog=SessionState.GetBool("IW.SwingingLog",false);SessionState.EraseBool("IW.SwingingLog");
                 bool archaeologistDodge=SessionState.GetBool("IW.ArchaeologistDodge",false);SessionState.EraseBool("IW.ArchaeologistDodge");
@@ -404,7 +408,7 @@ namespace InvisibleWars.Editor
                 SessionState.EraseBool("IW.FaultLine");
                 bool decoy=SessionState.GetBool("IW.Decoy",false);
                 SessionState.EraseBool("IW.Decoy");
-                var test=(System.Collections.IEnumerator)Call(c,stunDemo?"StunCheck":spearDemo?"SpearCheck":combatDock?"CombatDockCheck":travelDebug?"TravelRollDebugCheck":travelRoll?"TravelRollCheck":swingingLog?"SwingingLogCheck":archaeologistDodge?"ArchaeologistDodgeCheck":pilfererDemo?"PilfererCheck":roarDemo?"RoarCheck":teamDemo?"TeamCheck":flurryDemo?"FlurryCheck":waveDemo?"WaveCheck":daniel?"DanielCampaignCheck":escortDemo?"EscortCheck":rollReview?"CompanionDieCheck":scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
+                var test=(System.Collections.IEnumerator)Call(c,cleaveDemo?"CleaveCheck":stunDemo?"StunCheck":spearDemo?"SpearCheck":combatDock?"CombatDockCheck":travelDebug?"TravelRollDebugCheck":travelRoll?"TravelRollCheck":swingingLog?"SwingingLogCheck":archaeologistDodge?"ArchaeologistDodgeCheck":pilfererDemo?"PilfererCheck":roarDemo?"RoarCheck":teamDemo?"TeamCheck":flurryDemo?"FlurryCheck":waveDemo?"WaveCheck":daniel?"DanielCampaignCheck":escortDemo?"EscortCheck":rollReview?"CompanionDieCheck":scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
                 var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(AudioSettings.outputSampleRate),channelCount=2,language="eng"};
                 foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
                     if(!spearDemo&&source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
@@ -413,33 +417,35 @@ namespace InvisibleWars.Editor
                 int recorded=0;
                 float decayPeak=0;
                 using var audition=decoy?new BinaryWriter(File.Create(Path.Combine(Folder,"DecoyMix.pcm"))):null;
-                AudioRenderer.Start();
+                if(!AudioRenderer.Start())throw new Exception("Offline audio renderer did not start");
                 try{
-                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,stunDemo?"StunRecovery.mp4":spearDemo?"SpearOfJesus.mp4":combatDock?"CombatDock.mp4":travelDebug?"CombatRollDebug.mp4":travelRoll?"CombatRoll.mp4":swingingLog?"SwingingLog.mp4":archaeologistDodge?"ArchaeologistDodge.mp4":pilfererDemo?"NightPilferer.mp4":roarDemo?"ProvokingRoar.mp4":teamDemo?"TeamUp.mp4":flurryDemo?"Flurry.mp4":waveDemo?"FearWave.mp4":daniel?"DanielCampaign.mp4":escortDemo?"EscortDemo.mp4":rollReview?"CompanionDice.mp4":scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
-                        new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false},format))
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,cleaveProbe?"CleaveAudioProbe.mp4":cleaveDemo?"CleaveRupture.mp4":stunDemo?"StunRecovery.mp4":spearDemo?"SpearOfJesus.mp4":combatDock?"CombatDock.mp4":travelDebug?"CombatRollDebug.mp4":travelRoll?"CombatRoll.mp4":swingingLog?"SwingingLog.mp4":archaeologistDodge?"ArchaeologistDodge.mp4":pilfererDemo?"NightPilferer.mp4":roarDemo?"ProvokingRoar.mp4":teamDemo?"TeamUp.mp4":flurryDemo?"Flurry.mp4":waveDemo?"FearWave.mp4":daniel?"DanielCampaign.mp4":escortDemo?"EscortDemo.mp4":rollReview?"CompanionDice.mp4":scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
+                        new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(cleaveDemo?60:20),includeAlpha=false},format))
                     while(true){
                         while(last==Time.frameCount)yield return null;
                         if(!test.MoveNext())break;
                         if(last!=Time.frameCount){
                             last=Time.frameCount;
-                            Capture(c,"tactical-film",1280,720);
+                            if(!cleaveDemo||(bool)Get(c,"recordCleave"))Capture(c,"tactical-film",1280,720);
                             recorded++;
                             if(guard&&recorded==23)Capture(c,"staff-block",1280,720);
-                            if((ward||pit||decoy)&&test.Current is string frame)Capture(c,frame,1280,720);
+                            if((ward||pit||decoy)&&test.Current is string frame){Capture(c,frame,1280,720);if(cleaveDemo&&frame=="cleave-0-36"){Capture(c,frame,1920,1080);Capture(c,frame,1024,768);}}
                             if(!ward&&!pit&&!decoy&&!guard&&recorded==12){
                                 if(!GameObject.Find("Spectral hand"))throw new Exception("Spectral hand missing during cast");
                                 Capture(c,"spectral-hand",1280,720);
                             }
                             int samples=AudioRenderer.GetSampleCountForCaptureFrame()*2;
-                            if(samples>0)using(var buffer=new Unity.Collections.NativeArray<float>(samples,Unity.Collections.Allocator.Temp)){
-                                AudioRenderer.Render(buffer);
+                            if(cleaveProbe&&recorded%30==0)Debug.Log($"Audio probe samples={samples} pause={AudioListener.pause} volume={AudioListener.volume}");
+                            // Render even zero-length frames; skipping them prevents Unity from advancing offline audio.
+                            using(var buffer=new Unity.Collections.NativeArray<float>(samples,Unity.Collections.Allocator.Temp)){
+                                if(!AudioRenderer.Render(buffer))throw new Exception("Offline audio renderer rejected the frame");
                                 for(int i=0;i<samples;i++)peak=Mathf.Max(peak,Mathf.Abs(buffer[i]));
                                 if(decoy && recorded>=102 && recorded<=109)
                                     for(int i=0;i<samples;i++)decayPeak=Mathf.Max(decayPeak,Mathf.Abs(buffer[i]));
                                 if(decoy && recorded>=87 && recorded<127)
                                     for(int i=0;i<samples;i+=2)audition.Write((short)(Mathf.Clamp(buffer[i],-1,1)*32767));
-                                if(spearMeter!=null){var cinematic=Get(c,"spearCinematic") as UnityEngine.Object;spearMeter.Capture(buffer,recorded,cinematic?(string)Get(cinematic,"AudioPhase"):"between-casts");}
-                                movie.AddSamples(buffer);
+                                if(samples>0&&spearMeter!=null){var cinematic=Get(c,"spearCinematic") as UnityEngine.Object;spearMeter.Capture(buffer,recorded,cinematic?(string)Get(cinematic,"AudioPhase"):"between-casts");}
+                                if(samples>0&&(!cleaveDemo||(bool)Get(c,"recordCleave")))movie.AddSamples(buffer);
                             }
                         }
                         yield return null;
@@ -573,7 +579,7 @@ namespace InvisibleWars.Editor
                 if(SessionState.GetBool(TacKey,false))
                 {
                     playbackCheck??=SessionState.GetBool("IW.HudReview",false)?HudReview(c):TacticalFilm(c);
-                    if(playbackCheck.MoveNext())return;
+                    if(playbackCheck.MoveNext()){EditorApplication.QueuePlayerLoopUpdate();return;}
                     SessionState.EraseBool("IW.HudReview");SessionState.EraseBool(TacKey);SessionState.EraseBool(Key);EditorApplication.Exit(0);return;
                 }
                 if(SessionState.GetBool(ShopKey,false))
