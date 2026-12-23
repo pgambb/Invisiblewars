@@ -33,3 +33,6 @@ See [current priorities and follow-ups](Delivery_Priorities_2026-12-22.md), incl
 - [Character model and animation standard](Character_Model_Standard.md): shared requirements for all actors, including grounded battle stance loops and action transitions.
 
 - [Adventure map standard](Adventure_Map_Standard.md) and [complete redesign brief](Adventure_Map_Architecture_Brief.md): standing guidance for future maps; deferred investigation, Genesis first, after Future Knight/Cleave refinement.
+- [Genesis map architecture assessment](Genesis_Map_Architecture_Assessment.md): completed investigation, source findings, compatibility boundaries and proposed sandbox-to-Genesis implementation phases.
+- [Genesis map implementation progress](Genesis_Map_Update.md): shared road geometry and current validation; remaining environment and layering work.
+- [Eden ambient wildlife foundations](Eden_Wildlife_Architecture.md): terrain classifications, habitats, anchors, independent flight paths, depth and exploration-safe activation; full wildlife behavior remains deferred.

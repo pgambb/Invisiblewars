@@ -35,6 +35,7 @@ namespace InvisibleWars
         private BoardRun run;
         private BoardPathTiles boardPath;
         private LivingBoard livingBoard;
+        private AdventureScenery adventureScenery;
         private bool sceneryMovePending;
 
 #if UNITY_EDITOR
@@ -171,8 +172,23 @@ namespace InvisibleWars
             chapter = boardChapter;
         }
 
-        private void Start()
+        private bool initializationComplete;
+        private IEnumerator Start()
         {
+            StartupLoadingView loading=null;
+            if(chapter==BoardChapter.Genesis&&nextChapterEntry==null&&!resumeCheckpoint&&!constructFighting)
+            {
+                loading=StartupLoadingView.Create(transform,font);
+                yield return null;
+                yield return loading.LoadArtwork();
+                loading.SetStatus("Loading adventure content");yield return null;
+            }
+            try
+            {
+#if UNITY_EDITOR
+            var startupWatch=System.Diagnostics.Stopwatch.StartNew();
+            void StartupSample(string phase){Debug.Log($"Genesis startup phase {phase}: {startupWatch.Elapsed.TotalMilliseconds:F1} ms");startupWatch.Restart();}
+#endif
             boardCamera = Camera.main;
             var bank = questionBank != null ? questionBank : Resources.Load<BibleQuestionBank>(ChapterQuestionBank(chapter));
             if (bank == null && chapter == BoardChapter.Joseph)
@@ -196,6 +212,10 @@ namespace InvisibleWars
             itemQuestions = allBanks.SelectMany(b => b.GetReviewedQuestions())
                 .Where(q => q.Format == QuestionFormat.MultipleChoice).ToArray();
             InitializeStoryPool(allBanks);
+#if UNITY_EDITOR
+            StartupSample("content");
+#endif
+            if(loading){loading.SetStatus("Preparing sound");yield return null;}
             chapterEntry = nextChapterEntry;
             nextChapterEntry = null;
             bool loaded = resumeCheckpoint;
@@ -209,18 +229,36 @@ namespace InvisibleWars
             encounterSeed = UseFixtureSeed ? 33 + fixtureSeedIndex : chapterEntry?.EncounterSeed ?? Random.Range(0, int.MaxValue);
             prototypeAudio = gameObject.AddComponent<PrototypeAudio>();
             prototypeAudio.Initialize(chapter);
+#if UNITY_EDITOR
+            StartupSample("audio");
+#endif
+            if(loading){loading.SetStatus("Preparing menus");yield return null;}
 #if NOAH_WEAPON_TRIAL
             if (chapter == BoardChapter.Noah) occupation = trialHero;
 #endif
+            if (chapter == BoardChapter.Genesis)
+            {
+                var roads=gameObject.AddComponent<AdventureRoads>();roads.Initialize(spaces);
+                gameObject.AddComponent<AdventureEnvironment>().Initialize(roads);
+                adventureScenery=gameObject.AddComponent<AdventureScenery>();adventureScenery.Initialize(roads,spaces);
+            }
             CreateControls();
+#if UNITY_EDITOR
+            StartupSample("scenery-and-controls");
+#endif
+            if(loading){loading.SetStatus("Preparing the map");yield return null;}
             if (BoardRun.UsesExploration(chapter)) InitializeEdenMap();
             boardPath = GetComponent<BoardPathTiles>() ?? gameObject.AddComponent<BoardPathTiles>();
             boardPath.Initialize(spaces, chapter);
             boardActors = gameObject.AddComponent<BoardActors>();
             boardActors.Initialize(hero, spaces, font, chapter, () => MenuIsOpen, () => reduceStoryMotion);
             boardActors.SetOccupation(occupation, EquippedCombatClip);
+#if UNITY_EDITOR
+            StartupSample("map-and-actors");
+#endif
             ResetBoard();
-            if (constructFighting) { StartConstructBattle(); return; }
+            initializationComplete=true;
+            if (constructFighting) { StartConstructBattle(); yield break; }
             if (!loaded && (chapterEntry != null || chapter == BoardChapter.Wilderness))
                 SaveBoardStart();
             if (loaded && chapter == BoardChapter.Joseph && josephProgress.revealed)
@@ -238,10 +276,16 @@ namespace InvisibleWars
 #if NOAH_WEAPON_TRIAL
             if (chapter == BoardChapter.Noah) StartCoroutine(OpenWeaponTrial());
 #endif
+#if UNITY_EDITOR
+            StartupSample("reset-and-menu");
+#endif
+            }
+            finally{if(loading)loading.Dismiss();}
         }
 
         private void LateUpdate()
         {
+            if(!initializationComplete)return;
             TickElior();
             TickAngels();
             UpdateIdolAtmosphere();

@@ -55,3 +55,9 @@ Player-directed priority: correct melee pressure so fully blocked attacks still 
 
 
 - [ ] After Future Knight/Cleave refinement: revisit map construction, starting with Genesis. First perform the architectural investigation described in the [map standard](Adventure_Map_Standard.md) and [complete supplied brief](Adventure_Map_Architecture_Brief.md), then present the assessment and phased plan for review. Preserve movement economy, exploration concealment, story mechanics, saves and Arrange UI. Proposed sandbox/editor/layered rendering remain deferred; no map implementation now.
+
+23 December release update: Cleave and blocked-melee pressure shipped in Main Campaign **v0.0.0.77 (81b50e3c)**; commit pushed to the existing feature branch. Unity build and 237-file ZIP verification passed.
+
+Genesis investigation completed locally after that release: [architecture assessment and phased plan](Genesis_Map_Architecture_Assessment.md). All 17 requested assessment areas are covered. Next proposed step is an isolated Adventure Map Sandbox and one complete curved-road/bridge/occlusion/concealment slice, followed by Genesis migration only after validation. No campaign map implementation has started.
+
+Genesis implementation authorized and started after release 77: see [first implementation pass](Genesis_Map_Update.md). Shared curved roads, traversal, previews, compact markers, discovery cover and road editor handles are implemented locally. Environment-aware layout, layered scenery/occlusion and placement validation remain next; the full overhaul is not complete.

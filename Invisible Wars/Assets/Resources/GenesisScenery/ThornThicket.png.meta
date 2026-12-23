@@ -1,0 +1,2301 @@
+fileFormatVersion: 2
+guid: c715ba5671f91b64494e6ce5b167d1b3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7553048494622352652
+    second: ThornThicket_0
+  - first:
+      213: 1767359282206879556
+    second: ThornThicket_1
+  - first:
+      213: 3309729457195308959
+    second: ThornThicket_2
+  - first:
+      213: 4043067152243468681
+    second: ThornThicket_3
+  - first:
+      213: 3075361272827912814
+    second: ThornThicket_4
+  - first:
+      213: -3247109975688977476
+    second: ThornThicket_5
+  - first:
+      213: 3714006397828868435
+    second: ThornThicket_6
+  - first:
+      213: -5091165247788252833
+    second: ThornThicket_7
+  - first:
+      213: -9202791692211048070
+    second: ThornThicket_8
+  - first:
+      213: -5396401963858577921
+    second: ThornThicket_9
+  - first:
+      213: -8081905277858741107
+    second: ThornThicket_10
+  - first:
+      213: 7097248661740381087
+    second: ThornThicket_11
+  - first:
+      213: 3721175842469489177
+    second: ThornThicket_12
+  - first:
+      213: -7134685267897315433
+    second: ThornThicket_13
+  - first:
+      213: -8742683691265319063
+    second: ThornThicket_14
+  - first:
+      213: 8971533872345858383
+    second: ThornThicket_15
+  - first:
+      213: 6117685927769077790
+    second: ThornThicket_16
+  - first:
+      213: -8099927409035546138
+    second: ThornThicket_17
+  - first:
+      213: -4426603660288762224
+    second: ThornThicket_18
+  - first:
+      213: -2618953260283273069
+    second: ThornThicket_19
+  - first:
+      213: 380236959152393513
+    second: ThornThicket_20
+  - first:
+      213: 7405700417287772566
+    second: ThornThicket_21
+  - first:
+      213: 4223677554897765217
+    second: ThornThicket_22
+  - first:
+      213: 5409886086402342885
+    second: ThornThicket_23
+  - first:
+      213: -3940447769674129692
+    second: ThornThicket_24
+  - first:
+      213: 8027623788835322102
+    second: ThornThicket_25
+  - first:
+      213: 5321019706335951028
+    second: ThornThicket_26
+  - first:
+      213: 3807561198986804174
+    second: ThornThicket_27
+  - first:
+      213: 1861707172888742148
+    second: ThornThicket_28
+  - first:
+      213: 3222577092756962475
+    second: ThornThicket_29
+  - first:
+      213: -8229233998329651508
+    second: ThornThicket_30
+  - first:
+      213: 3498256880025143020
+    second: ThornThicket_31
+  - first:
+      213: 4161351043216009591
+    second: ThornThicket_32
+  - first:
+      213: 4905790221832042154
+    second: ThornThicket_33
+  - first:
+      213: -5093492537672213816
+    second: ThornThicket_34
+  - first:
+      213: 4394857263393449150
+    second: ThornThicket_35
+  - first:
+      213: -3106265051584484643
+    second: ThornThicket_36
+  - first:
+      213: -6381240732761925383
+    second: ThornThicket_37
+  - first:
+      213: 2966407788592301917
+    second: ThornThicket_38
+  - first:
+      213: 9145719252181972423
+    second: ThornThicket_39
+  - first:
+      213: -2444958412821258512
+    second: ThornThicket_40
+  - first:
+      213: 1816182447192912275
+    second: ThornThicket_41
+  - first:
+      213: 2295952960602828945
+    second: ThornThicket_42
+  - first:
+      213: -5600938374121498105
+    second: ThornThicket_43
+  - first:
+      213: -2180063353500336530
+    second: ThornThicket_44
+  - first:
+      213: 6966331403643289410
+    second: ThornThicket_45
+  - first:
+      213: -655050779737782929
+    second: ThornThicket_46
+  - first:
+      213: -7103807298581373869
+    second: ThornThicket_47
+  - first:
+      213: 2476929987221936726
+    second: ThornThicket_48
+  - first:
+      213: -5366833020070894586
+    second: ThornThicket_49
+  - first:
+      213: 7673474699338781020
+    second: ThornThicket_50
+  - first:
+      213: 4164391963512603762
+    second: ThornThicket_51
+  - first:
+      213: -670543362765097794
+    second: ThornThicket_52
+  - first:
+      213: 8634207391104625086
+    second: ThornThicket_53
+  - first:
+      213: 681041508229115179
+    second: ThornThicket_54
+  - first:
+      213: -7509630345425784902
+    second: ThornThicket_55
+  - first:
+      213: -6804405820556574121
+    second: ThornThicket_56
+  - first:
+      213: -5587946417454167896
+    second: ThornThicket_57
+  - first:
+      213: -7070954269029118140
+    second: ThornThicket_58
+  - first:
+      213: -7640654153299304886
+    second: ThornThicket_59
+  - first:
+      213: 2572252640055465862
+    second: ThornThicket_60
+  - first:
+      213: -5725123943254981119
+    second: ThornThicket_61
+  - first:
+      213: 1204781419490135978
+    second: ThornThicket_62
+  - first:
+      213: 6552568274726287791
+    second: ThornThicket_63
+  - first:
+      213: -8233930883580238083
+    second: ThornThicket_64
+  - first:
+      213: 2293967935694019237
+    second: ThornThicket_65
+  - first:
+      213: 6140766468222706722
+    second: ThornThicket_66
+  - first:
+      213: 4700241147618587459
+    second: ThornThicket_67
+  - first:
+      213: -7719662286353627945
+    second: ThornThicket_68
+  - first:
+      213: -5653384687315894620
+    second: ThornThicket_69
+  - first:
+      213: -9013278348058387313
+    second: ThornThicket_70
+  - first:
+      213: -8240744315203070420
+    second: ThornThicket_71
+  - first:
+      213: -896347991161175007
+    second: ThornThicket_72
+  - first:
+      213: -4267029557461226236
+    second: ThornThicket_73
+  - first:
+      213: 2460976150418569467
+    second: ThornThicket_74
+  - first:
+      213: 5053670331742384689
+    second: ThornThicket_75
+  - first:
+      213: 876229581044291110
+    second: ThornThicket_76
+  - first:
+      213: -8688692852549467411
+    second: ThornThicket_77
+  - first:
+      213: 6899328276947939303
+    second: ThornThicket_78
+  - first:
+      213: -3314287460286761239
+    second: ThornThicket_79
+  - first:
+      213: 6208259099283439104
+    second: ThornThicket_80
+  - first:
+      213: 8489532296300893425
+    second: ThornThicket_81
+  - first:
+      213: -2577794867277909851
+    second: ThornThicket_82
+  - first:
+      213: 7495962653194490297
+    second: ThornThicket_83
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ThornThicket_0
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 862
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fa5cb2796e2e2790800000000000000
+      internalID: -7553048494622352652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_1
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 854
+        width: 69
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44f2e6e37ebe68810800000000000000
+      internalID: 1767359282206879556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_2
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 852
+        width: 96
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f97d5c6d7658eed20800000000000000
+      internalID: 3309729457195308959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_3
+      rect:
+        serializedVersion: 2
+        x: 1397
+        y: 817
+        width: 19
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 989a584672cdb1830800000000000000
+      internalID: 4043067152243468681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_4
+      rect:
+        serializedVersion: 2
+        x: 1451
+        y: 815
+        width: 38
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e62a6ee98c0edaa20800000000000000
+      internalID: 3075361272827912814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_5
+      rect:
+        serializedVersion: 2
+        x: 1554
+        y: 823
+        width: 39
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb36e685ea2ffe2d0800000000000000
+      internalID: -3247109975688977476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1767
+        height: 857
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3592e14242dca8330800000000000000
+      internalID: 3714006397828868435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_7
+      rect:
+        serializedVersion: 2
+        x: 1002
+        y: 823
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5184c86e2c8859b0800000000000000
+      internalID: -5091165247788252833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_8
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 811
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7138d3e6bd194080800000000000000
+      internalID: -9202791692211048070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_9
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 797
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff53df651012c15b0800000000000000
+      internalID: -5396401963858577921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_10
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 797
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8400e438fd47df80800000000000000
+      internalID: -8081905277858741107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_11
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 797
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f93e6a51e0e7e7260800000000000000
+      internalID: 7097248661740381087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_12
+      rect:
+        serializedVersion: 2
+        x: 1193
+        y: 781
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91aa82d86b544a330800000000000000
+      internalID: 3721175842469489177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_13
+      rect:
+        serializedVersion: 2
+        x: 1397
+        y: 764
+        width: 21
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79f84cecc818cfc90800000000000000
+      internalID: -7134685267897315433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_14
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 749
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96f9786e08fbba680800000000000000
+      internalID: -8742683691265319063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_15
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 700
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f414f8f068a418c70800000000000000
+      internalID: 8971533872345858383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_16
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 698
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e18f41c30f266e450800000000000000
+      internalID: 6117685927769077790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_17
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 644
+        width: 30
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e17cfdcfe6479f80800000000000000
+      internalID: -8099927409035546138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_18
+      rect:
+        serializedVersion: 2
+        x: 1707
+        y: 630
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09e5b039c6b8192c0800000000000000
+      internalID: -4426603660288762224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_19
+      rect:
+        serializedVersion: 2
+        x: 1691
+        y: 604
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 390e675b2eb97abd0800000000000000
+      internalID: -2618953260283273069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_20
+      rect:
+        serializedVersion: 2
+        x: 1697
+        y: 610
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92dc0c0ff7fd64500800000000000000
+      internalID: 380236959152393513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_21
+      rect:
+        serializedVersion: 2
+        x: 1749
+        y: 612
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 699566dda4556c660800000000000000
+      internalID: 7405700417287772566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_22
+      rect:
+        serializedVersion: 2
+        x: 1701
+        y: 604
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 163c871bb548d9a30800000000000000
+      internalID: 4223677554897765217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_23
+      rect:
+        serializedVersion: 2
+        x: 1691
+        y: 563
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5eff6579bb6c31b40800000000000000
+      internalID: 5409886086402342885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_24
+      rect:
+        serializedVersion: 2
+        x: 1717
+        y: 547
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4eed79081a7b059c0800000000000000
+      internalID: -3940447769674129692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_25
+      rect:
+        serializedVersion: 2
+        x: 1701
+        y: 533
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f83104cd49d76f60800000000000000
+      internalID: 8027623788835322102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_26
+      rect:
+        serializedVersion: 2
+        x: 1707
+        y: 529
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b8f10f1b3f08d940800000000000000
+      internalID: 5321019706335951028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_27
+      rect:
+        serializedVersion: 2
+        x: 1746
+        y: 531
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecb3b26bcbc27d430800000000000000
+      internalID: 3807561198986804174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_28
+      rect:
+        serializedVersion: 2
+        x: 1697
+        y: 515
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40984db5fcc16d910800000000000000
+      internalID: 1861707172888742148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_29
+      rect:
+        serializedVersion: 2
+        x: 1707
+        y: 501
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bacf61bbac4e8bc20800000000000000
+      internalID: 3222577092756962475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_30
+      rect:
+        serializedVersion: 2
+        x: 1717
+        y: 459
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cce5ef36743ebcd80800000000000000
+      internalID: -8229233998329651508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_31
+      rect:
+        serializedVersion: 2
+        x: 1717
+        y: 436
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce607fa091e4c8030800000000000000
+      internalID: 3498256880025143020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_32
+      rect:
+        serializedVersion: 2
+        x: 1715
+        y: 386
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 779679cd9b610c930800000000000000
+      internalID: 4161351043216009591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_33
+      rect:
+        serializedVersion: 2
+        x: 1695
+        y: 325
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa632eaf63ed41440800000000000000
+      internalID: 4905790221832042154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_34
+      rect:
+        serializedVersion: 2
+        x: 1717
+        y: 211
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cad1f106874059b0800000000000000
+      internalID: -5093492537672213816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_35
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 184
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb4ac17656badfc30800000000000000
+      internalID: 4394857263393449150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_36
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 184
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddaa81ea46454e4d0800000000000000
+      internalID: -3106265051584484643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_37
+      rect:
+        serializedVersion: 2
+        x: 1711
+        y: 170
+        width: 14
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f8d871ec574177a0800000000000000
+      internalID: -6381240732761925383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_38
+      rect:
+        serializedVersion: 2
+        x: 1726
+        y: 194
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d570ff1ca2cca2920800000000000000
+      internalID: 2966407788592301917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_39
+      rect:
+        serializedVersion: 2
+        x: 1732
+        y: 192
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c5f1c9243f1cee70800000000000000
+      internalID: 9145719252181972423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_40
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 98
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fe9f290743c11ed0800000000000000
+      internalID: -2444958412821258512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_41
+      rect:
+        serializedVersion: 2
+        x: 1515
+        y: 98
+        width: 24
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 391bb3c2050643910800000000000000
+      internalID: 1816182447192912275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_42
+      rect:
+        serializedVersion: 2
+        x: 1625
+        y: 110
+        width: 35
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 190fcbd9d0ddcdf10800000000000000
+      internalID: 2295952960602828945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_43
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 84
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70a52a949387542b0800000000000000
+      internalID: -5600938374121498105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_44
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 85
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6ef3c23eebdeb1e0800000000000000
+      internalID: -2180063353500336530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_45
+      rect:
+        serializedVersion: 2
+        x: 1032
+        y: 80
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24f7ecd90816da060800000000000000
+      internalID: 6966331403643289410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_46
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 84
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6503e359cac8e6f0800000000000000
+      internalID: -655050779737782929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_47
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 94
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35cda3746e43a6d90800000000000000
+      internalID: -7103807298581373869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_48
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 88
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65a50e533b2df5220800000000000000
+      internalID: 2476929987221936726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_49
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 69
+        width: 16
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60466dd8dcd2585b0800000000000000
+      internalID: -5366833020070894586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_50
+      rect:
+        serializedVersion: 2
+        x: 1193
+        y: 79
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c51190f4598ad7a60800000000000000
+      internalID: 7673474699338781020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_51
+      rect:
+        serializedVersion: 2
+        x: 1201
+        y: 82
+        width: 14
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27409aa4d64eac930800000000000000
+      internalID: 4164391963512603762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_52
+      rect:
+        serializedVersion: 2
+        x: 1445
+        y: 83
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb4f3ef3d50c1b6f0800000000000000
+      internalID: -670543362765097794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_53
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 63
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb9e7df40edd2d770800000000000000
+      internalID: 8634207391104625086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_54
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 59
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2dea47b4ab837900800000000000000
+      internalID: 681041508229115179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_55
+      rect:
+        serializedVersion: 2
+        x: 1488
+        y: 47
+        width: 21
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abfe6621dfe68c790800000000000000
+      internalID: -7509630345425784902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_56
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 47
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 752002e15f4e191a0800000000000000
+      internalID: -6804405820556574121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_57
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 44
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a84abbe650a372b0800000000000000
+      internalID: -5587946417454167896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_58
+      rect:
+        serializedVersion: 2
+        x: 1419
+        y: 12
+        width: 21
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44fcc7b4e8ceedd90800000000000000
+      internalID: -7070954269029118140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_59
+      rect:
+        serializedVersion: 2
+        x: 1453
+        y: 49
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4e5bfc8781f6f590800000000000000
+      internalID: -7640654153299304886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_60
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 31
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6871113d52a72b320800000000000000
+      internalID: 2572252640055465862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_61
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 15
+        width: 17
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 106043b4b164c80b0800000000000000
+      internalID: -5725123943254981119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_62
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 18
+        width: 21
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaf43bc515e38b010800000000000000
+      internalID: 1204781419490135978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_63
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 33
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa9fd8df0266fea50800000000000000
+      internalID: 6552568274726287791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_64
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 31
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df6e4139c733bbd80800000000000000
+      internalID: -8233930883580238083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_65
+      rect:
+        serializedVersion: 2
+        x: 1191
+        y: 37
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aa9d2dfeafc5df10800000000000000
+      internalID: 2293967935694019237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_66
+      rect:
+        serializedVersion: 2
+        x: 1203
+        y: 33
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2246b035192683550800000000000000
+      internalID: 6140766468222706722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_67
+      rect:
+        serializedVersion: 2
+        x: 1409
+        y: 33
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 343fa7abb6c9a3140800000000000000
+      internalID: 4700241147618587459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_68
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 15
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d489e31d004ed490800000000000000
+      internalID: -7719662286353627945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_69
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 22
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ae37ed64942b81b0800000000000000
+      internalID: -5653384687315894620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_70
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 2
+        width: 21
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8c924ac8176ae280800000000000000
+      internalID: -9013278348058387313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_71
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 17
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c265087e4bef2ad80800000000000000
+      internalID: -8240744315203070420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_72
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 29
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12404b740488f83f0800000000000000
+      internalID: -896347991161175007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_73
+      rect:
+        serializedVersion: 2
+        x: 1191
+        y: 30
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40d6e65a93778c4c0800000000000000
+      internalID: -4267029557461226236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_74
+      rect:
+        serializedVersion: 2
+        x: 1258
+        y: 17
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf8386e15c4272220800000000000000
+      internalID: 2460976150418569467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_75
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 9
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1327f67246e322640800000000000000
+      internalID: 5053670331742384689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_76
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 7
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62695d7592ef82c00800000000000000
+      internalID: 876229581044291110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_77
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 17
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de24051a2ef8b6780800000000000000
+      internalID: -8688692852549467411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_78
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 15
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ef2a4083865fbf50800000000000000
+      internalID: 6899328276947939303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_79
+      rect:
+        serializedVersion: 2
+        x: 984
+        y: 17
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e6731e5d194102d0800000000000000
+      internalID: -3314287460286761239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_80
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 19
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00e306e02ca282650800000000000000
+      internalID: 6208259099283439104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_81
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 17
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f4983ed4a0e0d570800000000000000
+      internalID: 8489532296300893425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_82
+      rect:
+        serializedVersion: 2
+        x: 1333
+        y: 19
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a03318d935d93cd0800000000000000
+      internalID: -2577794867277909851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThornThicket_83
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 7
+        width: 18
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b190495152070860800000000000000
+      internalID: 7495962653194490297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ThornThicket_0: -7553048494622352652
+      ThornThicket_1: 1767359282206879556
+      ThornThicket_10: -8081905277858741107
+      ThornThicket_11: 7097248661740381087
+      ThornThicket_12: 3721175842469489177
+      ThornThicket_13: -7134685267897315433
+      ThornThicket_14: -8742683691265319063
+      ThornThicket_15: 8971533872345858383
+      ThornThicket_16: 6117685927769077790
+      ThornThicket_17: -8099927409035546138
+      ThornThicket_18: -4426603660288762224
+      ThornThicket_19: -2618953260283273069
+      ThornThicket_2: 3309729457195308959
+      ThornThicket_20: 380236959152393513
+      ThornThicket_21: 7405700417287772566
+      ThornThicket_22: 4223677554897765217
+      ThornThicket_23: 5409886086402342885
+      ThornThicket_24: -3940447769674129692
+      ThornThicket_25: 8027623788835322102
+      ThornThicket_26: 5321019706335951028
+      ThornThicket_27: 3807561198986804174
+      ThornThicket_28: 1861707172888742148
+      ThornThicket_29: 3222577092756962475
+      ThornThicket_3: 4043067152243468681
+      ThornThicket_30: -8229233998329651508
+      ThornThicket_31: 3498256880025143020
+      ThornThicket_32: 4161351043216009591
+      ThornThicket_33: 4905790221832042154
+      ThornThicket_34: -5093492537672213816
+      ThornThicket_35: 4394857263393449150
+      ThornThicket_36: -3106265051584484643
+      ThornThicket_37: -6381240732761925383
+      ThornThicket_38: 2966407788592301917
+      ThornThicket_39: 9145719252181972423
+      ThornThicket_4: 3075361272827912814
+      ThornThicket_40: -2444958412821258512
+      ThornThicket_41: 1816182447192912275
+      ThornThicket_42: 2295952960602828945
+      ThornThicket_43: -5600938374121498105
+      ThornThicket_44: -2180063353500336530
+      ThornThicket_45: 6966331403643289410
+      ThornThicket_46: -655050779737782929
+      ThornThicket_47: -7103807298581373869
+      ThornThicket_48: 2476929987221936726
+      ThornThicket_49: -5366833020070894586
+      ThornThicket_5: -3247109975688977476
+      ThornThicket_50: 7673474699338781020
+      ThornThicket_51: 4164391963512603762
+      ThornThicket_52: -670543362765097794
+      ThornThicket_53: 8634207391104625086
+      ThornThicket_54: 681041508229115179
+      ThornThicket_55: -7509630345425784902
+      ThornThicket_56: -6804405820556574121
+      ThornThicket_57: -5587946417454167896
+      ThornThicket_58: -7070954269029118140
+      ThornThicket_59: -7640654153299304886
+      ThornThicket_6: 3714006397828868435
+      ThornThicket_60: 2572252640055465862
+      ThornThicket_61: -5725123943254981119
+      ThornThicket_62: 1204781419490135978
+      ThornThicket_63: 6552568274726287791
+      ThornThicket_64: -8233930883580238083
+      ThornThicket_65: 2293967935694019237
+      ThornThicket_66: 6140766468222706722
+      ThornThicket_67: 4700241147618587459
+      ThornThicket_68: -7719662286353627945
+      ThornThicket_69: -5653384687315894620
+      ThornThicket_7: -5091165247788252833
+      ThornThicket_70: -9013278348058387313
+      ThornThicket_71: -8240744315203070420
+      ThornThicket_72: -896347991161175007
+      ThornThicket_73: -4267029557461226236
+      ThornThicket_74: 2460976150418569467
+      ThornThicket_75: 5053670331742384689
+      ThornThicket_76: 876229581044291110
+      ThornThicket_77: -8688692852549467411
+      ThornThicket_78: 6899328276947939303
+      ThornThicket_79: -3314287460286761239
+      ThornThicket_8: -9202791692211048070
+      ThornThicket_80: 6208259099283439104
+      ThornThicket_81: 8489532296300893425
+      ThornThicket_82: -2577794867277909851
+      ThornThicket_83: 7495962653194490297
+      ThornThicket_9: -5396401963858577921
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

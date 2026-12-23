@@ -7,6 +7,8 @@ namespace InvisibleWars
 {
     public sealed partial class BoardActors : MonoBehaviour
     {
+        private AdventureRoads adventureRoads;
+        private Vector3 Travel(Vector3 a, Vector3 b, float t) => adventureRoads ? adventureRoads.Between(a,b,t) : Vector3.Lerp(a,b,t);
         private const float StepSeconds = 0.32f;
         private readonly List<Sprite> sprites = new List<Sprite>();
         private readonly Dictionary<BoardEncounter, SpriteRenderer> markers = new Dictionary<BoardEncounter, SpriteRenderer>();
@@ -81,6 +83,7 @@ namespace InvisibleWars
             }
             heroImage = hero.gameObject.AddComponent<SpriteRenderer>();
             heroImage.sortingOrder = 8;
+            if(chapter==BoardChapter.Genesis && GetComponent<AdventureRoads>())hero.gameObject.AddComponent<AdventureDepthSort>();
             if (markerMaterial != null)
                 heroImage.sharedMaterial = markerMaterial;
             SetOccupation(HeroOccupation.FutureWarrior);
@@ -450,6 +453,7 @@ namespace InvisibleWars
 
         public IEnumerator MoveHero(Vector3 destination)
         {
+            adventureRoads ??= GetComponent<AdventureRoads>();
             Transform actor = heroImage.transform;
             Vector3 from = actor.position;
             if (!Mathf.Approximately(from.x, destination.x))
@@ -459,7 +463,8 @@ namespace InvisibleWars
             {
                 if (IsPaused) { yield return null; continue; }
                 float progress = elapsed / StepSeconds;
-                actor.position = Vector3.Lerp(from, destination, progress);
+                actor.position = Travel(from, destination, progress);
+                if (adventureRoads) heroImage.flipX = Travel(from,destination,Mathf.Min(1,progress+.01f)).x > actor.position.x;
                 int frame = Mathf.Min((int)(progress * heroWalk.Length), heroWalk.Length - 1);
                 SetMarkerSprite(heroImage, heroWalk[frame] != null ? heroWalk[frame] : heroIdle);
                 yield return null;
@@ -470,6 +475,7 @@ namespace InvisibleWars
 
         public IEnumerator MovePatrols()
         {
+            adventureRoads ??= GetComponent<AdventureRoads>();
             if (chariot != null)
             {
                 foreach (var (patrol, route) in boardEncounters.ChariotMoves)
@@ -514,7 +520,8 @@ namespace InvisibleWars
                         marker.flipX = end.x > start.x;
                         for (float t = 0; t < 1; t += IsPaused ? 0 : Time.unscaledDeltaTime * 4)
                         {
-                            marker.transform.position = Vector3.Lerp(start, end, t);
+                            marker.transform.position = Travel(start, end, t);
+                            if (adventureRoads) marker.flipX = Travel(start,end,Mathf.Min(1,t+.01f)).x > marker.transform.position.x;
                             SetMarkerSprite(marker, frames[(int)(t * frames.Length) % frames.Length] ?? idle);
                             yield return null;
                         }
@@ -566,7 +573,7 @@ namespace InvisibleWars
                 foreach (var (marker, idle, walk, start, end, duration) in moves)
                 {
                     float progress = Mathf.Clamp01(elapsed / duration);
-                    marker.transform.position = Vector3.Lerp(start, end, progress);
+                    marker.transform.position = Travel(start, end, progress);
                     SetMarkerSprite(marker, progress < 1f ? walk[(int)(elapsed * 14f) % walk.Length] ?? idle : idle);
                 }
                 yield return null;
@@ -661,6 +668,7 @@ namespace InvisibleWars
             var marker = new GameObject(label).AddComponent<SpriteRenderer>();
             marker.transform.SetParent(transform, false);
             marker.sortingOrder = 6;
+            if(GetComponent<AdventureRoads>())marker.gameObject.AddComponent<AdventureDepthSort>();
             if (markerMaterial != null)
                 marker.sharedMaterial = markerMaterial;
             SetMarkerSprite(marker, sprite);

@@ -12,6 +12,7 @@ namespace InvisibleWars
         private readonly byte[] clear = new byte[Width * Height];
         private readonly Color32[] pixels = new Color32[Width * Height];
         private readonly Color32[] clouds = new Color32[Width * Height];
+        private AdventureRoads adventureRoads;
         private byte[] worksite;
         private Transform[] stops;
         private BoardSpace[][] roads;
@@ -23,10 +24,11 @@ namespace InvisibleWars
 
         internal void Initialize(Transform[] spaces, BoardChapter chapter)
         {
+            adventureRoads = transform.parent.GetComponent<AdventureRoads>();
             roads = BoardRun.Roads(chapter);
             stops = spaces;
             layer = gameObject.AddComponent<SpriteRenderer>();
-            layer.sortingOrder = 20;
+            layer.sortingOrder = adventureRoads ? AdventureDepthSort.FogOrder : 20;
             texture = new Texture2D(Width, Height, TextureFormat.RGBA32, false)
                 { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             sprite = Sprite.Create(texture, new Rect(0, 0, Width, Height), Vector2.one * .5f,
@@ -49,6 +51,11 @@ namespace InvisibleWars
                     clouds[y * Width + x] = Color.Lerp(new Color(.31f,.37f,.46f,.54f),
                         new Color(.92f,.94f,.95f,.94f), light);
                 }
+            if (adventureRoads)
+            {
+                for(int i=0;i<road.Length;i++) { road[i]=255; clouds[i].a=255; }
+                return;
+            }
             if (chapter == BoardChapter.Noah)
                 Stroke(road, (int)BoardSpace.Boss, (int)BoardSpace.StandingStone, 12f);
             for (int i = 0; i < roads.Length; i++)
@@ -81,10 +88,31 @@ namespace InvisibleWars
             texture.Apply(false);
         }
 
+        internal bool IsFullyDiscovered(Bounds worldBounds)
+        {
+            if(!layer||!layer.enabled||!layer.gameObject.activeInHierarchy||layer.forceRenderingOff)return false;
+            Vector2 a=transform.InverseTransformPoint(worldBounds.min),b=transform.InverseTransformPoint(worldBounds.max);
+            a=a*PixelsPerUnit+new Vector2(Width,Height)*.5f;b=b*PixelsPerUnit+new Vector2(Width,Height)*.5f;
+            if(a.x<0||a.y<0||b.x>=Width||b.y>=Height)return false;
+            for(int y=Mathf.FloorToInt(a.y);y<=Mathf.CeilToInt(b.y);y++)for(int x=Mathf.FloorToInt(a.x);x<=Mathf.CeilToInt(b.x);x++)
+                if(x>=Width||y>=Height||clear[y*Width+x]<254)return false;
+            return true;
+        }
+
         private void Stroke(byte[] mask, int from, int to, float radius)
         {
-            Vector2 a = transform.InverseTransformPoint(stops[from].position);
-            Vector2 b = transform.InverseTransformPoint(stops[to].position);
+            if (adventureRoads && from != to)
+            {
+                var route = adventureRoads.Get((BoardSpace)from,(BoardSpace)to);
+                for(int i=1;i<route.points.Length;i++)
+                    StrokeSegment(mask,transform.InverseTransformPoint(route.points[i-1]),transform.InverseTransformPoint(route.points[i]),radius);
+                return;
+            }
+            StrokeSegment(mask,transform.InverseTransformPoint(stops[from].position),transform.InverseTransformPoint(stops[to].position),radius);
+        }
+
+        private void StrokeSegment(byte[] mask, Vector2 a, Vector2 b, float radius)
+        {
             Vector2 offset = new Vector2(Width, Height) * .5f;
             a = a * PixelsPerUnit + offset;
             b = b * PixelsPerUnit + offset;

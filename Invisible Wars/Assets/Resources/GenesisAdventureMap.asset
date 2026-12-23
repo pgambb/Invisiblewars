@@ -1,0 +1,830 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0730bf053ec2cef46bd15e97e342ce8b, type: 3}
+  m_Name: GenesisAdventureMap
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.AdventureMapDefinition
+  terrainRegions:
+  - id: western-woodland
+    terrain: 2
+    boundary:
+    - {x: -26, y: 4}
+    - {x: -13, y: 4}
+    - {x: -13, y: 13}
+    - {x: -26, y: 13}
+  - id: eastern-woodland
+    terrain: 2
+    boundary:
+    - {x: 10, y: 0}
+    - {x: 26, y: 0}
+    - {x: 26, y: 11}
+    - {x: 10, y: 11}
+  - id: foothill-rock
+    terrain: 64
+    boundary:
+    - {x: 12, y: 10}
+    - {x: 26, y: 10}
+    - {x: 26, y: 14.9}
+    - {x: 12, y: 14.9}
+  - id: meadow-flowers
+    terrain: 128
+    boundary:
+    - {x: 0, y: 6}
+    - {x: 4, y: 6}
+    - {x: 4, y: 8}
+    - {x: 0, y: 8}
+  - id: stream-pool
+    terrain: 16
+    boundary:
+    - {x: -3, y: -1.8}
+    - {x: 0.70000005, y: -1.8}
+    - {x: 0.70000005, y: 0.100000024}
+    - {x: -3, y: 0.100000024}
+  - id: upper-cliff-boundary
+    terrain: 2048
+    boundary:
+    - {x: 20, y: 12}
+    - {x: 26, y: 12}
+    - {x: 26, y: 14.9}
+    - {x: 20, y: 14.9}
+  habitats:
+  - id: northern-grazing
+    boundary:
+    - {x: -8, y: 6}
+    - {x: 9, y: 6}
+    - {x: 9, y: 13}
+    - {x: -8, y: 13}
+    domain: 0
+    allowedTerrain: 129
+    excludedTerrain: 3608
+    elevation: 0
+    seedSalt: 7103
+    anchorIds:
+    - grazing-clearing
+  - id: stream-bank
+    boundary:
+    - {x: -12, y: -2}
+    - {x: 2, y: -2}
+    - {x: 2, y: 12}
+    - {x: -12, y: 12}
+    domain: 0
+    allowedTerrain: 33
+    excludedTerrain: 3608
+    elevation: 0
+    seedSalt: 7311
+    anchorIds:
+    - safe-water-access
+  - id: woodland-sky
+    boundary:
+    - {x: -26, y: -13}
+    - {x: 26, y: -13}
+    - {x: 26, y: 14.799999}
+    - {x: -26, y: 14.799999}
+    domain: 2
+    allowedTerrain: 256
+    excludedTerrain: 0
+    elevation: 6
+    seedSalt: 7621
+    anchorIds:
+    - shade-tree-1-perch
+    - shade-tree-2-perch
+    - shade-tree-3-perch
+    - shade-tree-4-perch
+    - shade-tree-5-perch
+    - shade-tree-6-perch
+    - shade-tree-7-perch
+    - shade-tree-8-perch
+    - shade-tree-9-perch
+    - shade-tree-10-perch
+    - shade-tree-11-perch
+    - shade-tree-12-perch
+    - shade-tree-13-perch
+    - shade-tree-14-perch
+    - shade-tree-15-perch
+    - shade-tree-16-perch
+    - shade-tree-17-perch
+    - shade-tree-18-perch
+    - shade-tree-19-perch
+    - shade-tree-20-perch
+    - shade-tree-21-perch
+    - shade-tree-22-perch
+    - shade-tree-23-perch
+    - shade-tree-24-perch
+    - shade-tree-25-perch
+    - shade-tree-26-perch
+  - id: stream-life
+    boundary:
+    - {x: -12, y: -3}
+    - {x: 2, y: -3}
+    - {x: 2, y: 15}
+    - {x: -12, y: 15}
+    domain: 1
+    allowedTerrain: 24
+    excludedTerrain: 3072
+    elevation: 0
+    seedSalt: 7937
+    anchorIds: []
+  ambientAnchors:
+  - id: shade-tree-1-perch
+    kind: 0
+    position: {x: -24.5, y: 3}
+    elevation: 2.016
+    sceneryId: shade-tree-1
+  - id: shade-tree-2-perch
+    kind: 0
+    position: {x: -24, y: 6.6}
+    elevation: 2.196
+    sceneryId: shade-tree-2
+  - id: shade-tree-3-perch
+    kind: 0
+    position: {x: -21.538061, y: 10.491342}
+    elevation: 2.3760002
+    sceneryId: shade-tree-3
+  - id: shade-tree-4-perch
+    kind: 0
+    position: {x: -17, y: 6.7}
+    elevation: 2.556
+    sceneryId: shade-tree-4
+  - id: shade-tree-5-perch
+    kind: 0
+    position: {x: -16, y: 3.6}
+    elevation: 2.016
+    sceneryId: shade-tree-5
+  - id: shade-tree-6-perch
+    kind: 0
+    position: {x: -14, y: 5.8}
+    elevation: 2.196
+    sceneryId: shade-tree-6
+  - id: shade-tree-7-perch
+    kind: 0
+    position: {x: -12, y: 8.7}
+    elevation: 2.3760002
+    sceneryId: shade-tree-7
+  - id: shade-tree-8-perch
+    kind: 0
+    position: {x: -7, y: 8.3}
+    elevation: 2.556
+    sceneryId: shade-tree-8
+  - id: shade-tree-9-perch
+    kind: 0
+    position: {x: -6, y: 11}
+    elevation: 2.016
+    sceneryId: shade-tree-9
+  - id: shade-tree-10-perch
+    kind: 0
+    position: {x: -2, y: 11.6}
+    elevation: 2.196
+    sceneryId: shade-tree-10
+  - id: shade-tree-11-perch
+    kind: 0
+    position: {x: 1.8, y: 11}
+    elevation: 2.3760002
+    sceneryId: shade-tree-11
+  - id: shade-tree-12-perch
+    kind: 0
+    position: {x: 2.452241, y: 7.0653667}
+    elevation: 2.556
+    sceneryId: shade-tree-12
+  - id: shade-tree-13-perch
+    kind: 0
+    position: {x: 7.7, y: 9.6}
+    elevation: 2.016
+    sceneryId: shade-tree-13
+  - id: shade-tree-14-perch
+    kind: 0
+    position: {x: 9.7, y: 7.1}
+    elevation: 2.196
+    sceneryId: shade-tree-14
+  - id: shade-tree-15-perch
+    kind: 0
+    position: {x: 12.4, y: 5.7}
+    elevation: 2.3760002
+    sceneryId: shade-tree-15
+  - id: shade-tree-16-perch
+    kind: 0
+    position: {x: 15.3, y: 4.4}
+    elevation: 2.556
+    sceneryId: shade-tree-16
+  - id: shade-tree-17-perch
+    kind: 0
+    position: {x: 18.7, y: 5.8}
+    elevation: 2.016
+    sceneryId: shade-tree-17
+  - id: shade-tree-18-perch
+    kind: 0
+    position: {x: 23.9, y: 7.2}
+    elevation: 2.196
+    sceneryId: shade-tree-18
+  - id: shade-tree-19-perch
+    kind: 0
+    position: {x: 23.5, y: 2.5}
+    elevation: 2.3760002
+    sceneryId: shade-tree-19
+  - id: shade-tree-20-perch
+    kind: 0
+    position: {x: 18.5, y: 0.2}
+    elevation: 2.556
+    sceneryId: shade-tree-20
+  - id: shade-tree-21-perch
+    kind: 0
+    position: {x: 14, y: -1.7}
+    elevation: 2.016
+    sceneryId: shade-tree-21
+  - id: shade-tree-22-perch
+    kind: 0
+    position: {x: 11, y: -4.2}
+    elevation: 2.196
+    sceneryId: shade-tree-22
+  - id: shade-tree-23-perch
+    kind: 0
+    position: {x: 18, y: -8.4}
+    elevation: 2.3760002
+    sceneryId: shade-tree-23
+  - id: shade-tree-24-perch
+    kind: 0
+    position: {x: 22, y: -12.5}
+    elevation: 2.556
+    sceneryId: shade-tree-24
+  - id: shade-tree-25-perch
+    kind: 0
+    position: {x: -19, y: -2.8}
+    elevation: 2.016
+    sceneryId: shade-tree-25
+  - id: shade-tree-26-perch
+    kind: 0
+    position: {x: -14, y: -4.4}
+    elevation: 2.196
+    sceneryId: shade-tree-26
+  - id: grazing-clearing
+    kind: 1
+    position: {x: 1, y: 8}
+    elevation: 0
+    sceneryId: 
+  - id: safe-water-access
+    kind: 2
+    position: {x: -6.1, y: 2.5}
+    elevation: 0
+    sceneryId: 
+  flightCurves:
+  - id: meadow-flight-guide
+    habitatId: woodland-sky
+    start: {x: -18, y: 2}
+    controlA: {x: -7, y: 12}
+    controlB: {x: 8, y: 10}
+    end: {x: 20, y: 4}
+    elevation: 6
+  terrain: {fileID: 2800000, guid: 487f9a4b4af3af940973b3c04d17fde8, type: 3}
+  scenery:
+  - id: family-shelter
+    kind: 1
+    texture: {fileID: 2800000, guid: 4da37a9eabddacb44815be57a237b6ca, type: 3}
+    position: {x: -22.5, y: -1}
+    pivot: {x: 0.5, y: 0.16}
+    height: 2.2
+    footprintRadius: 1.232
+    discoverAt: 0
+  - id: resting-shelter
+    kind: 1
+    texture: {fileID: 2800000, guid: 4da37a9eabddacb44815be57a237b6ca, type: 3}
+    position: {x: -0.5, y: 7.5}
+    pivot: {x: 0.5, y: 0.16}
+    height: 2.2
+    footprintRadius: 1.232
+    discoverAt: 11
+  - id: shade-tree-1
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -24.5, y: 3}
+    pivot: {x: 0.48, y: 0.115}
+    height: 2.8
+    footprintRadius: 0.672
+    discoverAt: 0
+  - id: shade-tree-2
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -24, y: 6.6}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.05
+    footprintRadius: 0.732
+    discoverAt: 26
+  - id: shade-tree-3
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -21.538061, y: 10.491342}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.3
+    footprintRadius: 0.792
+    discoverAt: 26
+  - id: shade-tree-4
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -17, y: 6.7}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.55
+    footprintRadius: 0.852
+    discoverAt: 25
+  - id: shade-tree-5
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -16, y: 3.6}
+    pivot: {x: 0.48, y: 0.115}
+    height: 2.8
+    footprintRadius: 0.672
+    discoverAt: 6
+  - id: shade-tree-6
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -14, y: 5.8}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.05
+    footprintRadius: 0.732
+    discoverAt: 2
+  - id: shade-tree-7
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -12, y: 8.7}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.3
+    footprintRadius: 0.792
+    discoverAt: 7
+  - id: shade-tree-8
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -7, y: 8.3}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.55
+    footprintRadius: 0.852
+    discoverAt: 27
+  - id: shade-tree-9
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -6, y: 11}
+    pivot: {x: 0.48, y: 0.115}
+    height: 2.8
+    footprintRadius: 0.672
+    discoverAt: 27
+  - id: shade-tree-10
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -2, y: 11.6}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.05
+    footprintRadius: 0.732
+    discoverAt: 28
+  - id: shade-tree-11
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 1.8, y: 11}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.3
+    footprintRadius: 0.792
+    discoverAt: 28
+  - id: shade-tree-12
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 2.452241, y: 7.0653667}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.55
+    footprintRadius: 0.852
+    discoverAt: 12
+  - id: shade-tree-13
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 7.7, y: 9.6}
+    pivot: {x: 0.48, y: 0.115}
+    height: 2.8
+    footprintRadius: 0.672
+    discoverAt: 29
+  - id: shade-tree-14
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 9.7, y: 7.1}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.05
+    footprintRadius: 0.732
+    discoverAt: 13
+  - id: shade-tree-15
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 12.4, y: 5.7}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.3
+    footprintRadius: 0.792
+    discoverAt: 14
+  - id: shade-tree-16
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 15.3, y: 4.4}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.55
+    footprintRadius: 0.852
+    discoverAt: 22
+  - id: shade-tree-17
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 18.7, y: 5.8}
+    pivot: {x: 0.48, y: 0.115}
+    height: 2.8
+    footprintRadius: 0.672
+    discoverAt: 23
+  - id: shade-tree-18
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 23.9, y: 7.2}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.05
+    footprintRadius: 0.732
+    discoverAt: 5
+  - id: shade-tree-19
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 23.5, y: 2.5}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.3
+    footprintRadius: 0.792
+    discoverAt: 23
+  - id: shade-tree-20
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 18.5, y: 0.2}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.55
+    footprintRadius: 0.852
+    discoverAt: 22
+  - id: shade-tree-21
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 14, y: -1.7}
+    pivot: {x: 0.48, y: 0.115}
+    height: 2.8
+    footprintRadius: 0.672
+    discoverAt: 21
+  - id: shade-tree-22
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 11, y: -4.2}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.05
+    footprintRadius: 0.732
+    discoverAt: 33
+  - id: shade-tree-23
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 18, y: -8.4}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.3
+    footprintRadius: 0.792
+    discoverAt: 34
+  - id: shade-tree-24
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: 22, y: -12.5}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.55
+    footprintRadius: 0.852
+    discoverAt: 35
+  - id: shade-tree-25
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -19, y: -2.8}
+    pivot: {x: 0.48, y: 0.115}
+    height: 2.8
+    footprintRadius: 0.672
+    discoverAt: 6
+  - id: shade-tree-26
+    kind: 0
+    texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
+    position: {x: -14, y: -4.4}
+    pivot: {x: 0.48, y: 0.115}
+    height: 3.05
+    footprintRadius: 0.732
+    discoverAt: 30
+  - id: thorn-thicket-1
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: -8.5, y: -6.1}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.15
+    footprintRadius: 0.9775
+    discoverAt: 15
+  - id: thorn-thicket-2
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: -6.5, y: -8}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.25
+    footprintRadius: 1.0625
+    discoverAt: 32
+  - id: thorn-thicket-3
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: -2.8, y: -6}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.35
+    footprintRadius: 1.1475
+    discoverAt: 16
+  - id: thorn-thicket-4
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: 0.7653672, y: -8.547759}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.15
+    footprintRadius: 0.9775
+    discoverAt: 18
+  - id: thorn-thicket-5
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: 4.2, y: -6.8}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.25
+    footprintRadius: 1.0625
+    discoverAt: 19
+  - id: thorn-thicket-6
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: 6.625975, y: -6.1858196}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.35
+    footprintRadius: 1.1475
+    discoverAt: 19
+  - id: thorn-thicket-7
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: 10.93806, y: -8.191341}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.15
+    footprintRadius: 0.9775
+    discoverAt: 33
+  - id: thorn-thicket-8
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: 13.6, y: -10.5}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.25
+    footprintRadius: 1.0625
+    discoverAt: 34
+  - id: thorn-thicket-9
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: -10.96194, y: -11.891341}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.35
+    footprintRadius: 1.1475
+    discoverAt: 31
+  - id: thorn-thicket-10
+    kind: 2
+    texture: {fileID: 2800000, guid: c715ba5671f91b64494e6ce5b167d1b3, type: 3}
+    position: {x: -6, y: -11.7}
+    pivot: {x: 0.5, y: 0.25}
+    height: 1.15
+    footprintRadius: 0.9775
+    discoverAt: 32
+  stream:
+  - {x: -10.7, y: 15.2}
+  - {x: -10.3, y: 12}
+  - {x: -9.7, y: 9}
+  - {x: -8.6, y: 6.5}
+  - {x: -7.8, y: 4.35}
+  - {x: -6.4, y: 1.2}
+  - {x: -3, y: -0.7}
+  - {x: -1.8, y: -0.5}
+  streamHalfWidth: 0.42
+  version: 1
+  chapter: 0
+  roads:
+  - from: 0
+    to: 6
+    controlA: {x: -20.045218, y: 1.6980901}
+    controlB: {x: -18.709259, y: 1.78233}
+    width: 0.46
+    crossing: 0
+  - from: 1
+    to: 2
+    controlA: {x: -12.814019, y: 1.6974599}
+    controlB: {x: -12.12498, y: 2.7234597}
+    width: 0.46
+    crossing: 0
+  - from: 1
+    to: 3
+    controlA: {x: -12.623909, y: 0.35667002}
+    controlB: {x: -11.72211, y: -0.67257}
+    width: 0.46
+    crossing: 0
+  - from: 2
+    to: 7
+    controlA: {x: -11.14998, y: 4.45734}
+    controlB: {x: -10.68126, y: 5.3062205}
+    width: 0.46
+    crossing: 0
+  - from: 3
+    to: 15
+    controlA: {x: -10.0104, y: -2.19345}
+    controlB: {x: -8.8926, y: -2.94945}
+    width: 0.46
+    crossing: 0
+  - from: 4
+    to: 22
+    controlA: {x: 14.434351, y: 1.9065002}
+    controlB: {x: 15.581311, y: 2.0674202}
+    width: 0.46
+    crossing: 0
+  - from: 1
+    to: 6
+    controlA: {x: -14.892089, y: 1.5541198}
+    controlB: {x: -16.24425, y: 1.7171998}
+    width: 0.46
+    crossing: 0
+  - from: 6
+    to: 24
+    controlA: {x: -18.257889, y: 2.09988}
+    controlB: {x: -18.799328, y: 3.01824}
+    width: 0.46
+    crossing: 0
+  - from: 7
+    to: 8
+    controlA: {x: -10.313641, y: 5.3201704}
+    controlB: {x: -9.79632, y: 4.5036902}
+    width: 0.46
+    crossing: 0
+  - from: 8
+    to: 9
+    controlA: {x: -8.271, y: 4.20096}
+    controlB: {x: -7.3529997, y: 4.49904}
+    width: 0.42
+    crossing: 1
+  - from: 9
+    to: 10
+    controlA: {x: -5.66595, y: 4.4656496}
+    controlB: {x: -4.68639, y: 4.46673}
+    width: 0.46
+    crossing: 0
+  - from: 10
+    to: 11
+    controlA: {x: -2.61117, y: 4.6308603}
+    controlB: {x: -1.35189, y: 4.91058}
+    width: 0.46
+    crossing: 0
+  - from: 10
+    to: 27
+    controlA: {x: -3.89425, y: 5.7718}
+    controlB: {x: -4.32049, y: 6.75568}
+    width: 0.46
+    crossing: 0
+  - from: 11
+    to: 12
+    controlA: {x: 0.9117, y: 5.2179003}
+    controlB: {x: 2.2617002, y: 5.3151}
+    width: 0.46
+    crossing: 0
+  - from: 12
+    to: 13
+    controlA: {x: 4.57737, y: 5.2238398}
+    controlB: {x: 5.9338503, y: 5.0262}
+    width: 0.46
+    crossing: 0
+  - from: 13
+    to: 14
+    controlA: {x: 8.19972, y: 4.47909}
+    controlB: {x: 9.47736, y: 4.03413}
+    width: 0.46
+    crossing: 0
+  - from: 4
+    to: 14
+    controlA: {x: 12.30744, y: 1.9514701}
+    controlB: {x: 11.33004, y: 2.8932302}
+    width: 0.46
+    crossing: 0
+  - from: 15
+    to: 16
+    controlA: {x: -7.06977, y: -4.49169}
+    controlB: {x: -5.82021, y: -4.65693}
+    width: 0.46
+    crossing: 0
+  - from: 15
+    to: 30
+    controlA: {x: -9.2724695, y: -4.29914}
+    controlB: {x: -10.30567, y: -5.0324597}
+    width: 0.46
+    crossing: 0
+  - from: 16
+    to: 17
+    controlA: {x: -3.4770598, y: -4.46547}
+    controlB: {x: -2.2728598, y: -4.10043}
+    width: 0.46
+    crossing: 0
+  - from: 17
+    to: 18
+    controlA: {x: -0.46248007, y: -4.25031}
+    controlB: {x: 0.68556, y: -4.8032703}
+    width: 0.46
+    crossing: 0
+  - from: 18
+    to: 19
+    controlA: {x: 3.01461, y: -5.1543303}
+    controlB: {x: 4.23393, y: -4.97181}
+    width: 0.46
+    crossing: 0
+  - from: 19
+    to: 20
+    controlA: {x: 6.43506, y: -4.43448}
+    controlB: {x: 7.6144204, y: -4.02624}
+    width: 0.46
+    crossing: 0
+  - from: 20
+    to: 21
+    controlA: {x: 9.6999, y: -3.1893}
+    controlB: {x: 10.829579, y: -2.6730602}
+    width: 0.46
+    crossing: 0
+  - from: 20
+    to: 33
+    controlA: {x: 9.02917, y: -4.43686}
+    controlB: {x: 9.91549, y: -5.40778}
+    width: 0.46
+    crossing: 0
+  - from: 4
+    to: 21
+    controlA: {x: 12.53082, y: 0.55944}
+    controlB: {x: 11.887139, y: -0.6220801}
+    width: 0.46
+    crossing: 0
+  - from: 22
+    to: 23
+    controlA: {x: 17.732702, y: 2.1898499}
+    controlB: {x: 18.707941, y: 2.8961701}
+    width: 0.46
+    crossing: 0
+  - from: 5
+    to: 23
+    controlA: {x: 21.079021, y: 5.4738607}
+    controlB: {x: 20.3295, y: 4.4781}
+    width: 0.46
+    crossing: 0
+  - from: 24
+    to: 25
+    controlA: {x: -18.99, y: 5.07}
+    controlB: {x: -19.35, y: 6.15}
+    width: 0.46
+    crossing: 0
+  - from: 25
+    to: 26
+    controlA: {x: -20.95, y: 8.4}
+    controlB: {x: -22.39, y: 9.48}
+    width: 0.46
+    crossing: 0
+  - from: 27
+    to: 28
+    controlA: {x: -3.4450002, y: 7.86}
+    controlB: {x: -2.005, y: 8.76}
+    width: 0.46
+    crossing: 0
+  - from: 28
+    to: 29
+    controlA: {x: 0.7623518, y: 8.889408}
+    controlB: {x: 2.9223518, y: 8.349407}
+    width: 0.46
+    crossing: 0
+  - from: 13
+    to: 29
+    controlA: {x: 6.14015, y: 6.0582}
+    controlB: {x: 5.34815, y: 7.2228}
+    width: 0.46
+    crossing: 0
+  - from: 30
+    to: 31
+    controlA: {x: -11.759999, y: -7.1699996}
+    controlB: {x: -12.12, y: -8.610001}
+    width: 0.46
+    crossing: 0
+  - from: 31
+    to: 32
+    controlA: {x: -9.359378, y: -10.324981}
+    controlB: {x: -6.4793773, y: -9.96498}
+    width: 0.46
+    crossing: 0
+  - from: 18
+    to: 32
+    controlA: {x: 0.36429024, y: -6.7768264}
+    controlB: {x: -1.7507099, y: -8.236986}
+    width: 0.46
+    crossing: 0
+  - from: 33
+    to: 34
+    controlA: {x: 12.005, y: -7.2400002}
+    controlB: {x: 13.445001, y: -8.139999}
+    width: 0.46
+    crossing: 0
+  - from: 34
+    to: 35
+    controlA: {x: 16.67, y: -9.900001}
+    controlB: {x: 18.83, y: -10.8}
+    width: 0.46
+    crossing: 0

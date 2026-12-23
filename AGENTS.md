@@ -10,4 +10,4 @@ Before creating, replacing, exporting or integrating character models or animati
 
 ## Adventure map guidance
 
-Before designing, generating, migrating or creating tooling for adventure maps, read [the adventure map standard](planning/Adventure_Map_Standard.md) and its linked complete brief. The redesign is deferred until Future Knight/Cleave refinement is complete; begin with an architectural investigation and Genesis. This guidance does not authorize implementation of the deferred redesign.
+Before designing, generating, migrating or creating tooling for adventure maps, read [the adventure map standard](planning/Adventure_Map_Standard.md) and its linked complete brief. Cleave refinement and the architecture investigation are complete. Peter authorized the Genesis update after release 77 was checked in. Follow the assessment and migrate Genesis incrementally while preserving movement rules, exploration, saves and unrelated chapters.

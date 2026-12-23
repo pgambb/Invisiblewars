@@ -1,6 +1,6 @@
 # Adventure map architecture redesign - supplied brief
 
-Recorded 23 December 2026. Deferred until Future Knight/Cleave refinement is complete. The current instruction is to record this brief only. Its investigation assignment is for later; no architecture or campaign replacement is authorized by this note. See [standing map guidance](Adventure_Map_Standard.md).
+Recorded 23 December 2026. Historical supplied brief below, preserved verbatim. Subsequent authorization: Peter approved beginning the Genesis update after release 77 was checked in; the original investigation-only restriction has been superseded by that instruction. See [standing map guidance](Adventure_Map_Standard.md) and [completed assessment](Genesis_Map_Architecture_Assessment.md).
 
 ---
 

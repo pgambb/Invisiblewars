@@ -11,7 +11,16 @@ namespace InvisibleWars
         [SerializeField] private Color earth = new Color32(119, 91, 58, 232);
 
         private readonly List<Object> assets = new();
-        private readonly Dictionary<(BoardSpace From, BoardSpace To), SpriteRenderer> trails = new();
+        private readonly Dictionary<(BoardSpace From, BoardSpace To), RoadVisual> trails = new();
+        private AdventureRoads adventureRoads;
+        private Material roadMaterial;
+        private sealed class RoadVisual
+        {
+            internal Renderer renderer;
+            internal GameObject gameObject => renderer.gameObject;
+            internal bool forceRenderingOff { set => renderer.forceRenderingOff = value; }
+            internal Color color { set { if(renderer is SpriteRenderer sprite) sprite.color=value; else if(renderer is LineRenderer line) line.startColor=line.endColor=value; } }
+        }
         private SpriteRenderer[] tiles;
         private Sprite[] styles;
         private Sprite strip;
@@ -25,6 +34,8 @@ namespace InvisibleWars
         public void Initialize(Transform[] spaces, BoardChapter board)
         {
             chapter = board;
+            adventureRoads = GetComponent<AdventureRoads>();
+            if (adventureRoads) { hexWidth = .61f; trailWidth = .46f; }
             if (board == BoardChapter.Moses)
                 hexWidth = .56f;
             completed = new bool[spaces.Length];
@@ -38,14 +49,33 @@ namespace InvisibleWars
                 MakeHex(new Color32(201, 139, 112, 255), 156, 2),
                 MakeHex(new Color32(255, 224, 150, 255), 159, 3)
             };
-            strip = MakeSprite("Trail shading", 32, (x, y) =>
+            strip = MakeSprite("Trail shading", adventureRoads ? 128 : 32, (x, y) =>
             {
                 float distance = Mathf.Abs(y - .5f) * 2f;
+                if (adventureRoads)
+                {
+                    // Periodic sampling keeps repeated road sections seamless at a stable world scale.
+                    float angle=x*Mathf.PI*2;
+                    float px=7+Mathf.Cos(angle)*2,py=7+Mathf.Sin(angle)*2;
+                    float noise=Mathf.PerlinNoise(px+y*9,py+y*13);
+                    float surfaceGrain=Mathf.PerlinNoise(px*6+y*27,py*6+y*31);
+                    float edge=.79f+.16f*Mathf.PerlinNoise(px,py+y*3);
+                    float alpha=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(edge*.36f,edge,distance)))*(.78f+noise*.20f);
+                    float light=.68f+noise*.24f+surfaceGrain*.12f;
+                    return new Color(light,light*.97f,light*.91f,alpha);
+                }
                 float shade = distance < .57f ? 1f : distance < .81f ? .30f : .20f;
                 float grain = Mathf.Repeat(x * 213f + y * 127f, .1f);
                 return new Color(shade - grain, shade - grain, shade * .94f - grain,
                     Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(.80f, 1f, distance)));
             });
+            if (adventureRoads)
+            {
+                strip.texture.wrapModeU=TextureWrapMode.Repeat;
+                roadMaterial = new Material(Resources.Load<Shader>("AdventureRoad"));
+                roadMaterial.mainTexture = strip.texture;
+                assets.Add(roadMaterial);
+            }
             for (int i = 0; i < spaces.Length; i++)
             {
                 var space = spaces[i];
@@ -68,7 +98,7 @@ namespace InvisibleWars
                     DisableLegacy(a.parent, name + " edge");
                     Vector2 start = transform.InverseTransformPoint(a.position);
                     Vector2 end = transform.InverseTransformPoint(b.position);
-                    trails.Add((from, to), AddTrail(name + " Trail", start, end, trailWidth, earth, 0));
+                    trails.Add((from, to), AddRoad(name + " Trail", from, to, start, end));
                     arrivals[(int)to]++;
                     if (IsCrossing(chapter, from, to))
                         AddCrossing(start, end);
@@ -77,7 +107,39 @@ namespace InvisibleWars
             RenderTiles();
         }
 
+        private RoadVisual AddRoad(string name, BoardSpace from, BoardSpace to, Vector2 start, Vector2 end)
+        {
+            if (!adventureRoads) return new RoadVisual { renderer = AddTrail(name,start,end,trailWidth,earth,0) };
+            var line = new GameObject(name).AddComponent<LineRenderer>();
+            line.transform.SetParent(transform,false);
+            line.useWorldSpace = true;
+            line.textureMode = LineTextureMode.Tile;
+            line.sharedMaterial = roadMaterial;
+            line.sortingOrder = 0;
+            var route = adventureRoads.Get(from,to);
+            line.positionCount = route.points.Length;
+            line.SetPositions(route.points);
+            line.widthMultiplier = route.width;
+            line.widthCurve = new AnimationCurve(new Keyframe(0,.94f),new Keyframe(.26f,1.08f),new Keyframe(.58f,.93f),new Keyframe(.82f,1.04f),new Keyframe(1,.94f));
+            line.numCapVertices = 3;
+            line.numCornerVertices = 2;
+            line.startColor = line.endColor = new Color32(184,151,99,255);
+            return new RoadVisual { renderer=line };
+        }
+
         private readonly List<SpriteRenderer> edenFord = new();
+        private readonly Dictionary<SpriteRenderer,Color> fordBaseColors = new();
+        internal void SetMapTint(Color tint)
+        {
+            if(!adventureRoads)return;
+            roadMaterial.SetColor("_MapTint",tint);
+            foreach(var tile in tiles)tile.color=tint;
+            foreach(var plank in edenFord)
+            {
+                if(!fordBaseColors.TryGetValue(plank,out var original)){original=plank.color;fordBaseColors.Add(plank,original);}
+                plank.color=original*tint;
+            }
+        }
         internal void RevealEdenPaths(HashSet<BoardSpace> seen)
         {
             for(int i=0;i<tiles.Length;i++)
@@ -148,6 +210,23 @@ namespace InvisibleWars
         {
             Vector2 a = tiles[(int)from].transform.localPosition;
             Vector2 b = tiles[(int)to].transform.localPosition;
+            if (adventureRoads)
+            {
+                for (int i=0;i<AdventureRoads.Samples;i++)
+                {
+                    Vector2 p=transform.InverseTransformPoint(adventureRoads.At(from,to,i/(float)AdventureRoads.Samples));
+                    Vector2 q=transform.InverseTransformPoint(adventureRoads.At(from,to,(i+1)/(float)AdventureRoads.Samples));
+                    var segment=GetPlanMarker(strip,(p+q)*.5f,3);
+                    segment.color=planned?new Color32(255,205,91,235):new Color32(139,219,207,165);
+                    segment.transform.localScale=new Vector3(Vector2.Distance(p,q)+.015f,trailWidth*(planned?.22f:.13f),1);
+                    segment.transform.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(q.y-p.y,q.x-p.x)*Mathf.Rad2Deg);
+                }
+                var point=GetPlanMarker(styles[planned?3:2],b,4);
+                point.transform.localScale=Vector3.one*hexWidth;
+                point.transform.localRotation=Quaternion.identity;
+                point.color=planned?Color.white:new Color(.58f,1,.94f,.83f);
+                return;
+            }
             var delta = b - a;
             var line = GetPlanMarker(strip, (a + b) * .5f, planned ? 23 : 21);
             line.color = planned ? new Color32(255, 191, 61, 240) : new Color32(139, 219, 207, 170);
@@ -182,7 +261,7 @@ namespace InvisibleWars
             for (int i = 0; i < tiles.Length; i++)
                 tiles[i].sprite = styles[i == (int)position ? 5 : i == (int)BoardSpace.Boss ? 4 : completed[i] ? 1 : 0];
             foreach (var trail in trails.Values)
-                trail.color = earth;
+                trail.color = adventureRoads ? new Color32(184,151,99,255) : earth;
             if (!choosing)
                 return;
 
@@ -275,6 +354,16 @@ namespace InvisibleWars
 
         private Sprite MakeHex(Color border, byte fillAlpha, int mark)
         {
+            if (adventureRoads)
+                return MakeSprite("Genesis ground marker",128,(x,y)=>
+                {
+                    float radius=new Vector2((x-.5f)*2,(y-.5f)*3.2f).magnitude;
+                    if(radius>1)return Color.clear;
+                    if(radius>.85f)return new Color(.18f,.13f,.08f,Mathf.InverseLerp(1,.94f,radius));
+                    if(radius>.70f)return border;
+                    float grain=Mathf.PerlinNoise(x*21,y*21)*.1f;
+                    return new Color(.42f+grain,.33f+grain,.21f+grain,fillAlpha/255f);
+                });
             return MakeSprite("Board hex", 128, (x, y) =>
             {
                 float px = x - .5f, py = y - .5f;

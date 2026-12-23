@@ -225,6 +225,7 @@ namespace InvisibleWars
             edenPainting = transform.Find("Illustrated Board Terrain").GetComponent<SpriteRenderer>();
             edenCameraHome = boardCamera.transform.position;
             prototypeArt.AnchorDice(boardCamera.transform);
+            adventureScenery?.ApplyTerrain(edenPainting);
             var art = edenPainting.sprite;
             var rect = art.rect;
             float ppu = art.pixelsPerUnit;
@@ -333,6 +334,7 @@ namespace InvisibleWars
         private void UpdateEdenMap()
         {
             foreach (var tile in edenTiles) tile.color = edenPainting.color;
+            boardPath?.SetMapTint(edenPainting.color);
             if (frameExodus)
             {
                 edenFog.Show(false, run);
@@ -343,6 +345,7 @@ namespace InvisibleWars
             bool mapPouchOpen = battle == null && pouchPanel && pouchPanel.activeInHierarchy;
             bool onMap = (boardPanel.activeInHierarchy || mapPouchOpen) && !storyRunning && !onBattleStage;
             edenFog.Show(onMap && !run.SeaOpened, run);
+            adventureScenery?.Reveal(run,edenPainting,onMap);
             if (!onMap)
             {
                 boardPath?.ShowEdenPlan(false, run.Position, edenPlan, false);

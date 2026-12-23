@@ -4,9 +4,11 @@ Recorded 23 December 2026 from Peter's [complete architecture brief](Adventure_M
 
 ## Status and sequence
 
-Peter accepted the revised Cleave on 23 December 2026 and authorized committing/pushing it, then investigating the map architecture beginning with Genesis. The investigation is now authorized; recommend an implementation plan for review. Do not start replacing maps or implementing the proposed architecture yet. The eventual isolated Adventure Map Sandbox is a proposed validation step, not a replacement for the Genesis-first campaign migration priority.
+Peter accepted Cleave, checked in release 77 as a recovery point, and explicitly authorized starting the Genesis update on 23 December 2026. The architecture assessment is complete. Implementation is now authorized, beginning with shared visual road geometry, traversal, discovery cover and editor authoring. Preserve the current rules, saves and other chapters while migrating Genesis incrementally.
 
 ## Standing design requirements
+
+- Include the [Eden wildlife architecture requirements](Eden_Wildlife_Architecture.md): terrain masks, habitat boundaries, perch/grazing/water anchors, independent depth and concealed camera activation. Keep ambient navigation and timers separate from the gameplay graph; establish foundations without implementing full wildlife behavior.
 
 - Design the adventure layout before its environmental artwork: start, destination, story objectives, roads, branches, optional routes, crossings, settlements and encounter locations. Preserve the illustrated style, camera perspective and visual quality.
 - Preserve the logical movement graph and dice economy. Visual positions and curved traversal are independent: an ordinary connection still costs one movement point. Characters follow the visible road. Preserve selection, undo, confirmation, end-turn behavior and all existing story mechanics.
