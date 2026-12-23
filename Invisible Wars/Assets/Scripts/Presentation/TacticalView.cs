@@ -30,6 +30,7 @@ namespace InvisibleWars
             public TacticalLight Light;
             public StunnedVisual StunFx;
             public bool Knight,Elior,Ethereal;
+            public string Creature;
             public AngelicSpirit Spirit;
             public Color Tint=Color.white;
             public Texture2D Idle;
@@ -145,16 +146,25 @@ namespace InvisibleWars
                     if(Resources.Load<Texture2D>("CombatGuard/"+prefix+"Stance_00")&&a!=t.Shield&&a!=t.Sword)
                         f.Guard=new BattleStage.GuardLoop(prefix,a==t.Hero&&t.Boxer?45:prefix=="BoardWarrior"?66:44);
                      }
+                    if(!ally&&!boss&&a.Data.Creature!=null){
+                        f.Creature=a.Data.Creature;
+                        f.Idle=DarknessCreatureArt.Frames(f.Creature,"Idle")[0];
+                        f.Attack=DarknessCreatureArt.Frames(f.Creature,f.Creature=="RoaringLion"?"Pounce":"Attack");
+                        f.Hit=DarknessCreatureArt.Frames(f.Creature,"Hit");
+                        f.Fall=DarknessCreatureArt.Frames(f.Creature,"Defeat");
+                        f.Guard=new BattleStage.GuardLoop(DarknessCreatureArt.Frames(f.Creature,"Idle"),20);
+                        f.DrawBow=f.SkyBow=null;
+                    }
                     f.Shade=battleStage.TacticalArt("Shadow",null);
                     f.Image=battleStage.TacticalArt(a.Name,f.Idle);
                     f.StunFx=StunnedVisual.Attach(f.Image,()=>a.Alive&&(a.Stun>0||a.StunPose||a.NeedsCleanse)&&WaveStunVisible(t,a),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
-                    f.StunFx.Identity=a==t.Sword?"Azriel":a==t.Shield?"Shamar":a==t.Companion?"Elior":StunnedVisual.Key(f.Idle);
-                    if(!ally&&nightOpponent&&!constructFighting)f.Image.color=f.Tint=BattleStage.NightTint;
+                    f.StunFx.Identity=f.Creature??(a==t.Sword?"Azriel":a==t.Shield?"Shamar":a==t.Companion?"Elior":StunnedVisual.Key(f.Idle));
+                    if(!ally&&nightOpponent&&!constructFighting&&f.Creature==null)f.Image.color=f.Tint=BattleStage.NightTint;
                     if(a==t.Hero||!ally)
                     {
                         f.Light=f.Image.gameObject.AddComponent<TacticalLight>();
                         f.Light.Bind(f.Image,occupation,!ally,reduceStoryMotion);
-                        if(!ally)f.Light.Identity=boss?AngelicSpirit.Kind.Fallen:AngelicSpirit.Enemy(a.Data.Type);
+                        if(!ally)f.Light.Identity=f.Creature!=null?AngelicSpirit.Kind.Demon:boss?AngelicSpirit.Kind.Fallen:AngelicSpirit.Enemy(a.Data.Type);
                     }
                     f.Knight=a==t.Hero&&occupation==HeroOccupation.FutureWarrior;
                     if(f.Knight)battleStage.KnightContacts(f.Shade);
@@ -179,6 +189,7 @@ namespace InvisibleWars
                 else if(a.WardTier==0&&f.Ward&&!playingMoves)RemoveWard(f,false);
                 f.Foot=FormationPoint(a);
                 if(boss)f.Foot.z*=1.19f;
+                else if(a.Data?.Rank==2)f.Foot.z*=1.19f;
                 var pos=f.Foot;
                 bool show=!f.Pit&&(a.Alive||t.Ghost(a))&&!(t.Finished&&a!=t.Hero&&ally);
                 f.Shade.gameObject.SetActive(show);f.Image.gameObject.SetActive(show);
@@ -199,7 +210,7 @@ namespace InvisibleWars
             // The Knight's mirrored boot centers are (.409,.216) and (.549,.250)
             // in every equipment set. Keep their midpoint on the formation anchor.
             float x=foot.x+(f.Knight?.021f*w:0);
-            float bottom=foot.y-(f.Knight?.233f*h:.068f*foot.z);
+            float bottom=foot.y-(f.Creature!=null?.299f*h:f.Knight?.233f*h:.068f*foot.z);
             if((f.Elior||f.Ethereal)&&f.Spirit)bottom+=h*(.068f+.014f*Mathf.Sin(Time.time*1.8f));
             RpgUi.Place(f.Image.rectTransform,x-w/2,bottom,x+w/2,bottom+h);
             if(f.Ward)

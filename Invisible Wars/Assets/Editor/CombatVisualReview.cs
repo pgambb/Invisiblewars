@@ -162,6 +162,9 @@ namespace InvisibleWars.Editor
         }
         public static void NightShadow()
         {
+            BoardPrototypeController.DarknessRulesQA();
+            TriviaBattle.DarknessCombatQA();
+            TriviaBattle.CampaignEscortQA();
             SessionState.SetBool("IW.NightShadow",true);
             CampaignTactical();
         }
@@ -353,6 +356,10 @@ namespace InvisibleWars.Editor
                 Set(board,"SimulationLevel",2);
                 Call(c,"UpdateNightLight");
                 var watchers=Get(board,"Encounters");
+                var available=board.Encounters.All.First(e=>!e.Defeated&&e!=(BoardEncounter)Get(watchers,"NightThief"));
+                var location=available.Space;Call(available,"Defeat");
+                Call(watchers,"PlaceDarkness",location,"RoaringLion",2);
+                Call(c,"UpdateNightLight");
                 var wanderer=Get(watchers,"NightShadow");
                 Set(wanderer,"<Enemy>k__BackingField",BasicEnemy.FutureThug);
                 var test=(System.Collections.IEnumerator)Call(c,"CheckNightShadow");
@@ -363,7 +370,7 @@ namespace InvisibleWars.Editor
                         last=Time.frameCount;
                         while(Time.frameCount<last+6)yield return null;
                         if(shot.StartsWith("hud-"))Capture(c,shot,2560,1440);
-                        else
+                        else if(!shot.StartsWith("lion-"))
                         {
                             var stage=Get(c,"battleStage");
                             foreach(string name in new[]{"playerShade","foeShade"})
@@ -371,6 +378,12 @@ namespace InvisibleWars.Editor
                         }
                         Capture(c,shot,1920,1080);
                     }
+                    yield return null;
+                }
+                Prepare(c,"altar-siege");
+                var siegeCheck=(System.Collections.IEnumerator)Call(c,"CheckDarknessSiege");
+                while(siegeCheck.MoveNext()){
+                    if(siegeCheck.Current is string shot)Capture(c,shot,1280,720);
                     yield return null;
                 }
                 yield break;

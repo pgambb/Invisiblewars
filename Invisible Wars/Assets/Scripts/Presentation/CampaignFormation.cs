@@ -10,12 +10,19 @@ namespace InvisibleWars
     {
 
         private bool CanFightFormation => !constructFighting && battle!=null && (activeEncounter!=null||battle.IsBoss) &&
-            (battle.IsBoss||BoardRun.UsesExploration(chapter)&&chapter!=BoardChapter.Moses) && !altarDefense &&
+            (battle.IsBoss||activeEncounter?.Darkness!=null||BoardRun.UsesExploration(chapter)&&chapter!=BoardChapter.Moses) && !altarDefense &&
             !battle.IsPickpocket && !battle.GroveSpirit && !battle.IsAngelTrial &&
             (activeEncounter==null||activeEncounter!=run.Idol?.Bearer) && battle.Frogs==null && (race==null||battle.IsBoss) && crossingSpirit<0;
         // A roaming shadow is a single contact. Theft still follows the pickpocket sequence.
-        private int FormationSize => battle?.IsBoss==true ? 3 : nightOpponent ? 1 : T.Limit(run.HeroLevel);
+        private int FormationSize => battle?.IsBoss==true ? 3 : nightOpponent || activeEncounter?.Darkness!=null ? 1 : T.Limit(run.HeroLevel);
 
+        private static T.Spec DarknessSpec(string creature,int level,int? rank=null,T.Role? role=null)=>
+            new T.Spec(creature=="RoaringLion"?BasicEnemy.FutureThug:BasicEnemy.FalseProphet,level,rank??(creature=="RoaringLion"?1:0),role??(creature=="RoaringLion"?T.Role.Brute:T.Role.Corruptor)){Supernatural=true,Creature=creature};
+        private static void ApplyDarknessBoss(T.Spec[] specs,int seed)
+        {
+            if((seed&1)==0)specs[1]=DarknessSpec("RoaringLion",specs[1].Level,1);
+            if((seed&2)==0)specs[2]=DarknessSpec("UncleanSpirit",specs[2].Level,specs[2].Rank,T.Role.Mender);
+        }
         private void BeginFormation()
         {
             var leader=activeEncounter;
@@ -25,11 +32,12 @@ namespace InvisibleWars
             var roster=BoardEncounters.RosterFor(chapter);
             var specs=boss?T.BossFormation(run.HeroLevel,battle.BossLevel,seed):new T.Spec[FormationSize];
             if(!boss){
-                specs[0]=new T.Spec(leader.Enemy,leader.Level);
+                specs[0]=leader.Darkness!=null?DarknessSpec(leader.Darkness,leader.Level):new T.Spec(leader.Enemy,leader.Level);
                 // Additional fighters belong to this contact only. Never consume another map token.
                 for(int i=1;i<specs.Length;i++)
                     specs[i]=new T.Spec(roster[random.Next(roster.Count)],Math.Max(1,leader.Level-1));
             }
+            if(boss)ApplyDarknessBoss(specs,seed);
             var balance=new T.Balance();
             var t=new T(occupation,run.HeroLevel,chapter,specs,specs.Length-1,seed,balance,
                 battle.WarriorHealth,battle.Faith,run.Fear,gear.Weapon,gear.Armor,gear.Storage.chestResistance,occupation==HeroOccupation.BibleScholar?run.Companion(run.HeroLevel):null,
@@ -39,7 +47,9 @@ namespace InvisibleWars
             t.Hero.HP=battle.WarriorHealth;
             t.MaxFaith=battle.MaxFaith;
             t.Faith=battle.Faith;
-            t.Foes[0].HP=t.Foes[0].Max=Math.Max(1,(battle.EnemyHealth*(boss?80:balance.hp[specs.Length-1])+50)/100);
+            // Creature contacts retain their rank-scaled profile; ordinary contacts retain campaign HP.
+            if(specs[0].Creature==null)
+                t.Foes[0].HP=t.Foes[0].Max=Math.Max(1,(battle.EnemyHealth*(boss?80:balance.hp[specs.Length-1])+50)/100);
             tactics=t;
             battle.SyncFormation(t);
             if(leader!=null)leader.Fought=true;

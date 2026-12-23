@@ -446,7 +446,7 @@ namespace InvisibleWars
             UpdateConfusionArt();
         }
 
-        private void LateUpdate() => UpdateConfusionArt();
+        private void LateUpdate(){UpdateConfusionArt();TickDarknessTravel();}
 
         private void UpdateConfusionArt()
         {
@@ -533,7 +533,7 @@ namespace InvisibleWars
             }
             foreach (var (walker, path) in boardEncounters.EdenMoves)
             {
-                if (walker.Defeated || !markers.TryGetValue(walker, out var marker)) continue;
+                if (walker.Darkness!=null || walker.Defeated || !markers.TryGetValue(walker, out var marker)) continue;
                 bool pilferer=walker==boardEncounters.NightThief;
                 if(pilferer)thiefStride??=System.Array.ConvertAll(NightPilfererArt.Frames("Run"),frame=>CreateSprite(frame,.69f));
                 var idle = pilferer?PilfererMarker:enemySprites[walker.Enemy];
@@ -578,7 +578,7 @@ namespace InvisibleWars
                 }
 
                 Vector3 destination = Position(encounter.Space);
-                if ((encounter.IsPatrol || encounter == boardEncounters.NightShadow || encounter == boardEncounters.NightThief) && !encounter.Defeated && marker.transform.position != destination)
+                if ((encounter.IsPatrol || encounter == boardEncounters.NightThief) && !encounter.Defeated && marker.transform.position != destination)
                 {
                     Vector3 start = marker.transform.position;
                     float duration = Mathf.Clamp(Vector3.Distance(start, destination) / 8f, 0.38f, 1.15f);

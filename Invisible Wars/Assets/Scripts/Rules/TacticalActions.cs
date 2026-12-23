@@ -383,7 +383,7 @@ namespace InvisibleWars
                         Pack.LoseInventory();Faith=0;t.HP=t.Max;n=0;Log(Hero,Hero,"Resurrection",Cue.Rescue);
                     }
                 }
-                Hit(x,t,n,(pressure>0?$"Outnumbered +{pressure} · ":"")+(x.Major && x.Power!=FearSpecial.None ? FearSpecials.Name(x.Power) : x.Card.EnemyUsesRangedWeapon?"Shot":"Strike"),cue:cue);
+                Hit(x,t,n,(pressure>0?$"Outnumbered +{pressure} · ":"")+(x.Data.Creature!=null?CreatureStrike(x):x.Major && x.Power!=FearSpecial.None ? FearSpecials.Name(x.Power) : x.Card.EnemyUsesRangedWeapon?"Shot":"Strike"),cue:cue);
                 if(counter&&correct&&Hero.Alive)Hit(Hero,x,Damage(x,v+TrainingAt(Level),BaseDamage),"Counter");
                 if(!correct)x.Fear=Math.Min(x.Cap,x.Fear+1);
             }
@@ -404,14 +404,14 @@ namespace InvisibleWars
                 {
                     if(!Hero.Alive)break;
                     if(!x.Pending)continue;
-                    if(x.NeedsCleanse || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower or Move.Taunt)
+                    if(x.NeedsCleanse || x.Data.Creature!=null&&x.Fear<x.Cost || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower or Move.Taunt)
                     {Cancel(x);continue;}
                     if(s==Skill.Rebuke&&correct&&x==Focus&&rng.Next(100)<x.Card.RebukeChance)
                     {
                         Rebuke=RebukeResult.Interrupted;
                         if(!x.Direct){Cancel(x);Log(Hero,x,"Rebuked",Cue.Rebuke);continue;}
                         x.Damage=Math.Min(x.Damage,x.Ordinary);x.Power=x.Card.TableMove=FearSpecial.None;
-                        x.Cost=0;x.Prepared=false;Interrupted++;Log(Hero,x,"Rebuked",Cue.Rebuke);
+                        x.Cost=0;x.Prepared=x.Pouncing=false;Interrupted++;Log(Hero,x,"Rebuked",Cue.Rebuke);
                     }
                     x.Done=true;x.Fear-=x.Cost;
                     if(x.Cost>0)x.Wait=3;
@@ -419,6 +419,7 @@ namespace InvisibleWars
                     var t=x.Target;
                     switch(x.Plan)
                     {
+                        case Move.Croak:case Move.RoaringFear:ResolveCreatureCall(x,correct);break;
                         case Move.Strike:
                             x.Empowered=false;IncomingHit(x,s,v,correct,ref pool);x.Prepared=false;
                             if(Waves.TryGetValue(x,out var wave)&&wave.Saves.Count>0)
@@ -447,7 +448,7 @@ namespace InvisibleWars
                         case Move.Reinforce:
                             if(!reinforced&&Foes.Count<4){reinforced=x.Used=true;Log(x,Spawn(new Spec(x.Data.Type,x.Level,0,Role.Brute)),"Reinforcement",Cue.Support);}
                             break;
-                        case Move.Curse:if(!correct)t.Curse=2;Log(x,t,correct?"Resisted":"Curse −1 Faith gain");break;
+                        case Move.Curse:if(!correct)t.Curse=2;Log(x,t,x.Data.Creature!=null?(correct?"Unclean Influence resisted":"Unclean Influence · −1 Faith recovery"):(correct?"Resisted":"Curse −1 Faith gain"),x.Data.Creature!=null?Cue.Creature:Cue.None);break;
                         case Move.Drain:if(!correct&&Faith>0)Faith--;Log(x,t,correct?"Resisted":"Sabotage");break;
                     }
                 }

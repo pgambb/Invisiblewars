@@ -330,6 +330,10 @@ namespace InvisibleWars
                     sceneryMovePending = false;
                 }
                 UpdateNightLight();
+                if(battle==null&&!onBattleStage&&!moving&&!storyRunning&&!MenuIsOpen&&!AdvancementOpen&&trivia==null&&
+                    (pouchPanel==null||!pouchPanel.activeSelf)&&(boardEffectPrompt==null||!boardEffectPrompt.activeSelf)&&boardPanel.activeInHierarchy){
+                    if(run.ResolveDarknessTurn())boardActors.ShowNightWatch(run.Encounters);
+                }
                 UpdateThiefChase();
                 edenWildlife?.Tick(boardPanel.activeInHierarchy && !onBattleStage, MenuIsOpen || storyRunning || AdvancementOpen || (pouchPanel != null && pouchPanel.activeSelf), reduceStoryMotion, nightTerrain.color, Time.deltaTime, Camera.main);
                 livingBoard?.Tick(boardPanel.activeInHierarchy && !MenuIsOpen && !storyRunning && !AdvancementOpen &&
@@ -2338,6 +2342,7 @@ namespace InvisibleWars
             battleEnemyName = race != null ? (isBoss ? "The Accuser of Nebo" : WildName(wildEnemy) + (wildEnemy == 1 && level == 5 ? " (Lieutenant)" : "")) : isBoss ? displayName : $"Level {level} {displayName}";
             bool siege = encounter != null && encounter == swarmOpponent;
             if (siege) battleEnemyName = "Unclean Spirits";
+            if(encounter?.Darkness!=null)battleEnemyName=encounter.Darkness=="RoaringLion"?"Roaring Lion":"Unclean Spirit";
             int enemyHealth = siege ? 12 : isBoss ? (intro?.health > 0 ? intro.health : TriviaBattle.BossStartingHealth)
                 : OrdinaryHealth(intro, encounter, !constructFighting || constructRules == PlaytestRules, !spirit && !lieutenant && encounter != pendingThief && race == null && crossingSpirit < 0);
             if (isBoss && chapter is not (BoardChapter.Genesis or BoardChapter.Moses))

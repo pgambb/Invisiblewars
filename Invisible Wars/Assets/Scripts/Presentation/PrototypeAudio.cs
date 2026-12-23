@@ -547,6 +547,7 @@ namespace InvisibleWars
             Play(weatherCues[kind],.55f);
         }
 
+        internal void PlayCreature(string creature,string cue)=>Play(Resources.Load<AudioClip>("DarknessAudio/"+creature+cue),cue=="Roar"?.62f:.48f);
         internal void PlayChorus() => Play(Resources.Load<AudioClip>("Siege/Chorus"), .62f);
         private AudioClip companionStun;
         internal void PlayCompanionStun()=>Play(companionStun??=Load("CompanionStun"),.68f);

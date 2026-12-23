@@ -22,6 +22,7 @@ namespace InvisibleWars
             if(a==null)return "—";
             if(a==tactics.Hero)return HeroOccupations.Name(occupation);
             if(!constructFighting&&battle?.IsBoss==true&&a.Data?.Rank==3)return battleEnemyName;
+            if(a.Name=="Roaring Lion")return a.Name;
             if(a.Id<4)return tactics.Ghost(a)?a.Name+" · Spirit":a.Name;
             string root=Clean(a.Name.Substring(a.Name.IndexOf(' ')+1));
             var like=tactics.Foes.Where(x=>x.Name.EndsWith(" "+a.Name.Split(' ')[1])).ToList();
@@ -35,6 +36,12 @@ namespace InvisibleWars
             if(a.Target!=null&&!a.Target.Alive)return "Canceled";
             if(a.Direct&&TriviaBattle.SweepsParty(a.Power)&&(tactics.Pair!=null||tactics.Guardian!=null))
                 return FearSpecials.Name(a.Power)+" · All "+a.Damage;
+            if(a.Data?.Creature!=null){
+                if(a.Plan==T.Move.Croak)return "Corrupting Croak · recover Fear";
+                if(a.Plan==T.Move.RoaringFear)return "Roaring Fear · all allies";
+                if(a.Plan==T.Move.Curse)return "Unclean Influence · Faith recovery";
+                if(a.Direct)return T.CreatureStrike(a)+" "+a.Damage;
+            }
             if(a.Direct)return (a.Major?(a.Power==FearSpecial.None?"Dread":FearSpecials.Name(a.Power)):a.Card.EnemyUsesRangedWeapon?"Shot":"Strike")+" "+a.Damage;
             return a.Plan switch {T.Move.Mend=>"Heal Other",T.Move.Cleanse=>"Cleanse",T.Move.Empower=>"Dark Empowerment",T.Move.Prepare=>"Prepare Dread",T.Move.Gather=>"Gather Dread",_=>a.Plan.ToString()};
         }

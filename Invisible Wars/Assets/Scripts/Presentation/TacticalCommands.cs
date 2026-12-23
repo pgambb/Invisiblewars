@@ -86,6 +86,9 @@ namespace InvisibleWars
         };
         private void PlayTacticalCue(U source,T.Cue cue)
         {
+            if(source.Data?.Creature!=null&&cue is T.Cue.Attack or T.Cue.Swing or T.Cue.Charge or T.Cue.Support){
+                prototypeAudio.PlayCreature(source.Data.Creature,cue==T.Cue.Support||cue==T.Cue.Charge?"Roar":source.Pouncing?"Pounce":"Attack");return;
+            }
             switch(cue)
             {
                 case T.Cue.None:return;
@@ -155,6 +158,7 @@ namespace InvisibleWars
                 Figure target=dummyTarget;
                 if(!dummyHit&&!cast.TryGetValue(e.to,out target))continue;
                 if(dummyHit&&!dummy)continue;
+                if(e.cue==T.Cue.Creature){yield return PresentCreatureCall(e.from,e.text);SetFear(e.from,e.fear);SetFaith(t.Faith);foreach(var ally in t.Friends.Where(a=>a!=t.Hero&&a.Alive))SetFear(ally,ally.Fear);continue;}
                 if(e.cue==T.Cue.Taunt){yield return PresentRoar(e.from,e.text);SetFear(e.from,e.fear);continue;}
                 if(e.cue==T.Cue.Skip){yield return StatusPulse(target.Image.rectTransform,e.text,Brass);continue;}
                 if(e.cue==T.Cue.Wave){yield return ShowFearWave(t.Waves[e.from],t,e.from);continue;}
@@ -332,6 +336,7 @@ namespace InvisibleWars
                         if(e.text.Contains("Dark Shield"))RemoveWard(target,true);
                         if(dummyHit)dummy.Strike(e.hp,e.from.Damage,e.from.Critical);
                         else SetHealth(e.to,e.hp);
+                        if(!dummyHit&&target.Creature!=null&&e.text.Contains("−"))prototypeAudio.PlayCreature(target.Creature,"Hit");
                         SetFear(e.from,e.from.Fear);
                         if(e.to!=e.from&&e.to.Id>=4)SetFear(e.to,e.to.Fear);
                         SetFaith(index==t.Events.Count-1?t.Faith:e.faith);
@@ -356,7 +361,7 @@ namespace InvisibleWars
                         point=Vector3.Lerp(start,end,approach);
                     }
                     if(e.from==t.Sword)point.y+=.08f*Mathf.Sin(Mathf.PI*2*Mathf.Min(.5f,u));
-                    var frames=actor.Attack;
+                    var frames=actor.Creature!=null?DarknessCreatureArt.Frames(actor.Creature,e.from.Pouncing?"Pounce":"Attack"):actor.Attack;
                     if(bow)
                     {
                         actor.Image.texture=BowPose(actor,volley,u);
@@ -416,7 +421,15 @@ namespace InvisibleWars
                 Position(target,target.Foot);
                 if(e.hp<=0&&e.to.Id is not (1 or 2))
                 {
-                    foreach(var pose in target.Fall){target.Image.texture=pose??target.Idle;yield return new WaitForSeconds(.065f);}
+                    if(target.Creature!=null)prototypeAudio.PlayCreature(target.Creature,"Defeat");
+                    for(int n=0;n<target.Fall.Length;n++){
+                        for(float pause=0;pause<.065f;){
+                            if(MenuIsOpen){yield return null;continue;}
+                            target.Image.texture=reduceStoryMotion?target.Fall[target.Fall.Length-1]:target.Fall[n]??target.Idle;
+                            if(target.Creature!=null)target.Image.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.45f,1,(float)n/(target.Fall.Length-1))));
+                            pause+=Time.deltaTime;yield return null;
+                        }
+                    }
                     target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);
                 }
             }

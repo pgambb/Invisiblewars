@@ -12,7 +12,7 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
-            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield, Taunt }
+            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield, Taunt, Croak, RoaringFear }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
             internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine, Serpent }
             [Serializable] internal sealed class Balance
@@ -42,6 +42,8 @@ namespace InvisibleWars
             internal sealed class Spec
             {
                 public BasicEnemy Type;
+                public bool Supernatural;
+                public string Creature;
                 public Role Job;
                 public int Level, Rank;
                 public Spec(BasicEnemy type,int level,int rank=0,Role? role=null)
@@ -95,6 +97,7 @@ namespace InvisibleWars
                 public bool Empowered,NeedsCleanse,Critical;
                 internal bool StunPose; // Presentation of an action already lost to actual Stun.
                 public bool Prepared,Used,Done,Evade;
+                public bool Pouncing,Devouring;
                 public int PitRound,PitReleaseOffense;
                 public bool InPit=>PitRound>0;
                 public int WardTier,WardRounds;
@@ -108,7 +111,7 @@ namespace InvisibleWars
                 public FearSpecial Power;
                 public bool Ghost;
                 public bool Alive=>HP>0&&!Ghost;
-                public bool Dark=>Data!=null && (Data.Rank>=2 || Data.Job is Role.Invoker or Role.Corruptor || Data.Type==BasicEnemy.FalseProphet);
+                public bool Dark=>Data!=null && (Data.Supernatural || Data.Rank>=2 || Data.Job is Role.Invoker or Role.Corruptor || Data.Type==BasicEnemy.FalseProphet);
                 public bool Direct=>Plan==Move.Strike;
                 public bool Pending=>Alive&&!InPit&&!Done&&Target?.Alive==true&&!Target.InPit;
                 public bool Major=>Cost>0&&Direct;
@@ -121,7 +124,7 @@ namespace InvisibleWars
                     (Target==null?"":" › "+Target.Name);
             }
             internal readonly List<Unit> Foes=new(),Friends=new();
-            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss, Renew, Manifest, Ignite, Coil, Venom, Wave, Skip, Taunt, LogSetup, LogStrike }
+            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss, Renew, Manifest, Ignite, Coil, Venom, Wave, Skip, Taunt, LogSetup, LogStrike, Creature }
             internal readonly List<(Unit from, Unit to,string text,Cue cue,int hp,int fear,int faith)> Events=new();
             internal Unit Hero=>Friends[0];
             internal Unit Sword,Shield,Focus,Pin;
@@ -199,8 +202,9 @@ namespace InvisibleWars
                 string name=boss?"FallenAngel":data.Type.ToString();
                 int raw=(!boss && chapter==BoardChapter.Genesis && data.Type==BasicEnemy.Warrior && data.Level==1?16:ReadHP(name))+2*(data.Level-1);
                 int hp=boss?BossStartingHealth:Scale(Scale(raw,B.rankHealth[data.Rank]),B.hp[4*data.Rank+initial-1]);
+                if(data.Creature!=null&&data.Rank==0)hp=Scale(hp,115);
                 var unit=Actor(4+Foes.Count,name,hp,data.Level);
-                unit.Name=(Foes.Count+1)+" "+name;
+                unit.Name=(Foes.Count+1)+" "+(data.Creature??name);
                 unit.Data=data;
                 var card=unit.Card=new TriviaBattle(boss,hp,Hero.Max,Faith,Class,data.Level){Tabletop=true,Playtest=true};
                 card.ImmuneToPoison=PoisonProof(name);
@@ -234,7 +238,7 @@ namespace InvisibleWars
                     if(x.WardRounds>0&&--x.WardRounds==0){x.WardTier=0;WardsExpired++;}
                     x.NeedsCleanse=false;x.StunPose=false;
                     x.Order=rng.Next(1,7); x.Done=false; x.Plan=Move.Hold; x.Target=null;
-                    x.Damage=x.Cost=0; x.Card.TableMove=x.Power=FearSpecial.None;
+                    x.Damage=x.Cost=0;x.Pouncing=x.Devouring=false; x.Card.TableMove=x.Power=FearSpecial.None;
                     x.Evade=x.Data.Job==Role.Skirmisher&&rng.Next(5)==0;
                     if(x.Wait>0)x.Wait--;
                     if(x.Stun>0){x.Stun--;x.Done=true;x.StunPose=true;}
@@ -292,25 +296,29 @@ namespace InvisibleWars
                         {protect=true;x.Plan=Move.Protect;x.Target=ally;continue;}
                         if(role==Role.Commander&&!rally&&ally.Buff==0)
                         {rally=true;x.Plan=Move.Rally;x.Target=ally;continue;}
-                        if(!status&&role is Role.Corruptor or Role.Saboteur && x.Fear>0)
+                        if(!status&&x.Data.Creature==null&&role is Role.Corruptor or Role.Saboteur && x.Fear>0)
                         {status=true;x.Plan=role==Role.Corruptor?Move.Curse:Move.Drain;x.Target=Hero;x.Cost=1;continue;}
                     }
                     if(!x.NeedsCleanse&&role==Role.Summoner&&!reinforced&&Foes.Count<4&&!x.Used)
                     {x.Plan=Move.Reinforce;x.Target=x;continue;}
                     if(!x.NeedsCleanse&&role==Role.Invoker&&!x.Prepared&&x.Fear>=2&&x.Wait==0)
                     {x.Plan=Move.Prepare;x.Target=x;continue;}
+                    if(PlanCreatureCall(x,ref status))continue;
                     if(slots==0 || remaining<=0) continue;
                     var targets=Friends.Where(a=>a.Alive&&(a!=Companion||Guardian.Active)).ToList();
-                    x.Target=Pair!=null&&escortRandom.Next(100)<Escort.HeroFocusPercent?Hero:role==Role.Archer?targets.OrderBy(a=>a.HP).First():targets[rng.Next(targets.Count)];
+                    x.Target=x.Data.Creature=="RoaringLion"?targets.OrderBy(a=>(double)a.HP/a.Max).First():Pair!=null&&escortRandom.Next(100)<Escort.HeroFocusPercent?Hero:role==Role.Archer?targets.OrderBy(a=>a.HP).First():targets[rng.Next(targets.Count)];
                     x.Plan=Move.Strike;
                     x.Strike=rng.Next(1,5)+x.Bonus+(x.Buff>0?1:0);
                     x.Critical=rng.Next(100)<x.Card.GuardCriticalChance;
-                    int dmg=2+x.Level/4+(x.Critical?1:0);
+                    if(x.Data.Creature=="RoaringLion"&&Round==1)x.Strike++;
+                    x.Devouring=x.Data.Creature=="RoaringLion"&&x.Target.HP*2<=x.Target.Max;
+                    int dmg=2+x.Level/4+(x.Critical?1:0)+(x.Devouring?1:0);
                     x.Ordinary=slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary);
                     if(!x.NeedsCleanse && !major && x.Wait==0)
                     {
-                        if(x.Prepared){x.Cost=2;dmg+=3;}
-                        else if(role!=Role.Invoker && rng.Next(100)<(x.Data.Rank==0?MinionSpecialChance(x.Level)+x.Card.VeteranSpecial:50))
+                        if(x.Data.Creature=="RoaringLion"&&x.Fear>=3&&(Round==1||rng.Next(100)<35)){x.Pouncing=true;x.Cost=3;dmg+=2;}
+                        else if(x.Prepared){x.Cost=2;dmg+=3;}
+                        else if(x.Data.Creature==null&&role!=Role.Invoker && rng.Next(100)<(x.Data.Rank==0?MinionSpecialChance(x.Level)+x.Card.VeteranSpecial:50))
                         {
                             var move=x.Card.assignedFear.FirstOrDefault(m=>IsTableWeapon(m)&&x.Card.GiftFearCost(m)<=x.Fear);
                             if(move!=FearSpecial.None)
@@ -336,7 +344,7 @@ namespace InvisibleWars
                 foreach(var a in Foes)a.Card.FirstAdvancedSkill=Learned;
                 if(Pin?.Alive!=true||Pin.InPit)Pin=null;
                 if(Protect==1&&Sword?.Alive!=true)Protect=0;
-                NeedQuestion=!Defense||Pending.Any(x=>x.Direct||x.Plan is Move.Curse or Move.Drain or Move.Taunt);
+                NeedQuestion=!Defense||Pending.Any(x=>x.Direct||x.Plan is Move.Curse or Move.Drain or Move.Taunt or Move.RoaringFear);
                 if(Defense)Focus=Pending.FirstOrDefault(x=>x.Direct)??Focus;
                 ReleaseLog();
             }

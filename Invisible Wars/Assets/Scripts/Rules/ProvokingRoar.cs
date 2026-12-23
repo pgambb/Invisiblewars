@@ -25,7 +25,7 @@ namespace InvisibleWars
             internal int RoarWait(Unit a)=>roarReady.TryGetValue(a,out int round)?Math.Max(0,round-Round):0;
             internal static bool RoarRole(Unit a)=>a.Data.Job is Role.Guardian or Role.Brute or Role.Commander;
             internal bool CanRoar(Unit a)=>a!=null&&Foes.Contains(a)&&a.Alive&&!a.Done&&!a.NeedsCleanse&&a.Wait==0&&
-                !a.InPit&&RoarRole(a)&&a.Fear>=RoarCost&&RoarWait(a)==0&&Living.Count()>1&&Taunter==null&&TauntImmunity==0;
+                !a.InPit&&a.Data.Creature==null&&RoarRole(a)&&a.Fear>=RoarCost&&RoarWait(a)==0&&Living.Count()>1&&Taunter==null&&TauntImmunity==0;
             Unit PlanRoar(List<Unit> queue)
             {
                 if(!ProvokingRoarEnabled||roarRoll==null||Taunter!=null||TauntImmunity>0)return null;

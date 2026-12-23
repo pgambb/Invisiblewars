@@ -15,6 +15,7 @@ namespace InvisibleWars
             return name;
         }
         static Texture2D[] Clip(string identity,string action){
+            if(identity is "RoaringLion" or "UncleanSpirit")return DarknessCreatureArt.Frames(identity,action=="Stunned"?"Stun":"Idle");
             string key=identity+action;
             if(!frames.TryGetValue(key,out var clip))frames[key]=clip=PrototypeArt.ReadFrames("Stunned/"+key,8);
             return clip;
@@ -22,7 +23,7 @@ namespace InvisibleWars
         internal static Texture2D Pose(Texture2D idle,bool stunned,float time,bool reduced,string identity=null){
             if(!stunned||!idle)return idle;
             var clip=Clip(identity??Key(idle),"Stunned");
-            return clip[reduced?0:Mathf.FloorToInt(Mathf.Max(0,time)*8)%8]??idle;
+            return clip[reduced?0:Mathf.FloorToInt(Mathf.Max(0,time)*(identity is "RoaringLion" or "UncleanSpirit"?20:8))%clip.Length]??idle;
         }
         RawImage actor;Texture lastPose;string previousIdentity;
         bool wasStunned;float recovery=-1,poseClock;

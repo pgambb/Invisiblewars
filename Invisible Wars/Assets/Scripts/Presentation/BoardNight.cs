@@ -17,6 +17,7 @@ namespace InvisibleWars
         private bool chaseMoving;
         private int theftNight, theftSeconds, displayedPhase;
         private bool nightOpponent;
+        private bool LionEncounter=>activeEncounter?.Darkness=="RoaringLion";
         private TextMeshPro recoveryLabel;
         private UnityEngine.UI.RawImage theftIcon;
 
@@ -35,6 +36,7 @@ namespace InvisibleWars
         private void UpdateNightLight()
         {
             int phase = run.LightPhase;
+            run.Encounters.RetireDarkness(run.AtNight||run.Idol?.Standing==true);
             if (BoardRun.UsesExploration(chapter) && phase != displayedPhase)
             {
                 run.Encounters.SetNightWatch(run.AtNight, run.Position);
@@ -225,18 +227,26 @@ namespace InvisibleWars
     public sealed partial class BoardActors
     {
         private Sprite pilfererMarker;
+
         private readonly Dictionary<BoardEncounter,Sprite> prePilfererSprites=new();
         private Sprite PilfererMarker=>pilfererMarker?pilfererMarker:pilfererMarker=CreateSprite(NightPilfererArt.Frames("Idle")[0],.69f);
         internal void ShowNightWatch(BoardEncounters encounters)
         {
+            foreach(var encounter in encounters.All){
+                if(markers.ContainsKey(encounter)||encounter.Darkness==null||encounter.Defeated)continue;
+                var created=CreateMarker(encounter.Darkness,DarknessCreatureArt.Sprite(encounter.Darkness,"Idle",0,1.15f));
+                created.transform.position=Position(encounter.Space);
+                AddLevelBadge(created.transform,encounter.Level,false);markers.Add(encounter,created);
+                foreach(var renderer in created.GetComponentsInChildren<Renderer>())renderer.forceRenderingOff=true;
+            }
             foreach (var entry in markers)
             {
                 var marker = entry.Value;
                 bool night = entry.Key == encounters.NightThief || entry.Key == encounters.NightShadow;
                 var eyes = marker.transform.Find("Night eyes");
-                if(entry.Key==encounters.NightThief){
+                if(entry.Key==encounters.NightThief||entry.Key.Darkness!=null){
                     if(!prePilfererSprites.ContainsKey(entry.Key))prePilfererSprites[entry.Key]=marker.sprite;
-                    SetMarkerSprite(marker,PilfererMarker);marker.color=Color.white;
+                    SetMarkerSprite(marker,entry.Key.Darkness!=null?DarknessCreatureArt.Sprite(entry.Key.Darkness,"Idle",0,1.15f):PilfererMarker);marker.color=Color.white;
                     marker.sharedMaterial=marker.transform.Find("Encounter ground marker").GetComponent<SpriteRenderer>().sharedMaterial;
                     if(eyes)eyes.gameObject.SetActive(false);
                     continue;

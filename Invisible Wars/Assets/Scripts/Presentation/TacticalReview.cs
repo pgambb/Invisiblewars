@@ -666,16 +666,67 @@ namespace InvisibleWars
             warriorFaith=BoardMaxFaith;
             var shadow=run.Encounters.NightShadow;
             if(shadow==null)throw new Exception("Night watch missing");
+            boardActors.ShowNightWatch(run.Encounters);
+            var markerMap=(System.Collections.Generic.Dictionary<BoardEncounter,SpriteRenderer>)typeof(BoardActors).GetField("markers",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(boardActors);
+            var marker=markerMap[shadow];var original=marker.transform.position;
+            var from=shadow.Space;var to=BoardRun.Roads(chapter)[(int)from].First();shadow.MoveTo(to);
+            float timeout=Time.realtimeSinceStartup+6;bool intermediate=false;
+            while(Time.realtimeSinceStartup<timeout){
+                var position=marker.transform.position;
+                intermediate|=Vector3.Distance(position,original)>.01f&&Vector3.Distance(position,spaces[(int)to].position)>.01f;
+                if(Vector3.Distance(position,spaces[(int)to].position)<.001f)break;
+                yield return null;
+            }
+            if(!intermediate||Vector3.Distance(marker.transform.position,spaces[(int)to].position)>.001f)throw new Exception("Creature map travel snapped or failed");
+            Debug.Log("DarknessMap PASS: original model marker traveled continuously to its committed graph destination.");
             StartBattle(shadow);
             int health=battle.EnemyHealth;
             if(!nightOpponent||!CanFightFormation||!enemyIntroPanel.activeSelf)throw new Exception("Shadow did not offer tactics");
             BeginBattle();
-            if(tactics.Foes.Count!=1||tactics.Focus.HP!=health||!cast[tactics.Hero].Shade.isActiveAndEnabled||
-                !cast[tactics.Focus].Shade.isActiveAndEnabled||cast[tactics.Focus].Tint!=BattleStage.NightTint)
+            if(tactics.Foes.Count!=1||tactics.Focus.HP<=health||!cast[tactics.Hero].Shade.isActiveAndEnabled||
+                !cast[tactics.Focus].Shade.isActiveAndEnabled||cast[tactics.Focus].Creature!="RoaringLion"||cast[tactics.Focus].Tint!=Color.white||tactics.Focus.Card.EnemyUsesRangedWeapon)
                 throw new Exception("Night shadow formation");
             yield return "hud-night-shadow";
+            var lion=tactics.Focus;var figure=cast[lion];
+            if(!lion.Dark||lion.Data.Rank!=1)throw new Exception("Lion classification");
+            var originalPause=figure.StunFx.Paused;
+            lion.Stun=1;
+            figure.StunFx.TickPose(figure.Idle,true,.15f,false);
+            if(!DarknessCreatureArt.Frames("RoaringLion","Stun").Contains(figure.Image.texture))throw new Exception("Lion stun identity");
+            var frozen=figure.Image.texture;figure.StunFx.Paused=()=>true;
+            figure.StunFx.TickPose(figure.Idle,true,.4f,false);
+            if(figure.Image.texture!=frozen)throw new Exception("Paused lion changed pose");
+            figure.StunFx.Paused=originalPause;lion.Stun=0;figure.StunFx.ResetPose();
+            figure.Image.texture=figure.Idle;figure.Guard.Tick(figure.Image,figure.Idle,.2f,true);
+            if(figure.Image.texture!=figure.Idle)throw new Exception("Lion reduced idle");
+            tactics.Defense=true;tactic=TriviaBattle.Tactical.Skill.Block;
+            tactics.Hero.HP--;tactics.Events.Clear();lion.Plan=TriviaBattle.Tactical.Move.Strike;lion.Target=tactics.Hero;lion.Pouncing=true;
+            tactics.Events.Add((lion,tactics.Hero,"Strike -1",TriviaBattle.Tactical.Cue.Attack,tactics.Hero.HP,lion.Fear,tactics.Faith));
+            StartCoroutine(PlayTactics());bool attacked=false;
+            while(playingMoves){attacked|=figure.Attack.Contains(figure.Image.texture);yield return null;}
+            if(!attacked)throw new Exception("Lion did not play its authored attack");
+            yield return "lion-attack-recovered";
+            tactics.Events.Clear();
+            tactics.Events.Add((lion,tactics.Hero,"Roaring Fear resisted",TriviaBattle.Tactical.Cue.Creature,tactics.Hero.HP,lion.Fear,tactics.Faith));
+            var heard=new System.Collections.Generic.List<string>();
+            var previousCue=PrototypeAudio.ReviewCue;PrototypeAudio.ReviewCue=s=>heard.Add(s);
+            bool roared=false;
+            try{
+                StartCoroutine(PlayTactics());
+                while(playingMoves){roared|=DarknessCreatureArt.Frames("RoaringLion","Roar").Contains(figure.Image.texture);yield return null;}
+                if(!roared||!heard.Any(s=>s.Contains("RoaringLionRoar")))throw new Exception("Lion roar animation/audio dispatch");
+            }finally{PrototypeAudio.ReviewCue=previousCue;}
+            tactics.Defense=false;tactic=TriviaBattle.Tactical.Skill.Attack;
+            lion.HP=0;tactics.Finished=tactics.Won=true;tactics.Events.Clear();
+            tactics.Events.Add((tactics.Hero,lion,"Strike -99",TriviaBattle.Tactical.Cue.Attack,0,lion.Fear,tactics.Faith));
+            StartCoroutine(PlayTactics());bool fell=false;
+            while(playingMoves){fell|=figure.Fall.Contains(figure.Image.texture);yield return null;}
+            if(!fell||figure.Image.gameObject.activeSelf||figure.Shade.gameObject.activeSelf)throw new Exception("Lion terminal defeat");
+            yield return "lion-defeated";
+            Debug.Log("DarknessLion PASS: authored attack, stun, pause, reduced idle and terminal defeat; isolated synthetic outcomes.");
+
             ClearFormation();CloseBattleView();
-            Debug.Log("PASS solo night shadow, health, tint and ground contacts");
+            Debug.Log("PASS solo Roaring Lion, lieutenant health, melee profile and ground contacts");
         }
 
         private System.Collections.IEnumerator CampaignHudCheck(bool boxer)

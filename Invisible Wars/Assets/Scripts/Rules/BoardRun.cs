@@ -186,10 +186,22 @@ namespace InvisibleWars
             CompletedMoves = RollNumber;
             Guardian?.Travel();
             Angels?.Travel();
-            if (Explores) SiegeTurn();
+            if (Explores) {
+                SiegeTurn();
+                darknessTurnPending=true;
+            }
             
         }
 
+        private bool darknessTurnPending;
+        internal bool ResolveDarknessTurn()
+        {
+            if(!darknessTurnPending)return false;
+            darknessTurnPending=false;
+            Encounters.DarknessTurn(CompletedMoves,AtNight,Idol?.Standing==true,Position,HeroLevel,
+                ChestSpaces.Concat(AltarStages>0?new[]{AltarSpace}:Array.Empty<BoardSpace>()));
+            return true;
+        }
         internal int RollNumber { get; private set; }
         public int RemainingSteps { get; private set; }
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT

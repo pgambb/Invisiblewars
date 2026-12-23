@@ -142,6 +142,7 @@ namespace InvisibleWars
             EventSystem.current?.SetSelectedGameObject(null);
             yield return null;
             var stack = new Stack<IEnumerator>();
+            if(encounter?.Frogs!=null)stack.Push(SiegeOutcome(encounter));
             stack.Push(action);
             double deadline = TriviaClock + 30;
             try

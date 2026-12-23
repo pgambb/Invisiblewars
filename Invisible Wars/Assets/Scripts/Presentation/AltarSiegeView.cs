@@ -22,36 +22,68 @@ namespace InvisibleWars
         // Rules resolve before the answer review, assist prompt and strike animation.
         // Keep the rendered participants, targets and altar intact until playback ends.
         private TriviaBattle siegePlayback;
+        private readonly int[] siegeHealthBefore=new int[3];
+        private float frogArrival;
         private void HoldSiegeVisuals()
         {
-            if (battle?.Frogs != null && onBattleStage) siegePlayback = battle;
+            if (battle?.Frogs != null && onBattleStage){
+                siegePlayback = battle;
+                for(int i=0;i<3;i++)siegeHealthBefore[i]=battle.Frogs[i].Hp;
+            }
         }
         private void ReleaseSiegeVisuals(TriviaBattle encounter)
         {
             if (siegePlayback == encounter) siegePlayback = null;
         }
+        private System.Collections.IEnumerator SiegeOutcome(TriviaBattle encounter)
+        {
+            if(encounter?.Frogs==null||siegePlayback!=encounter)yield break;
+            bool changed=false;for(int i=0;i<3;i++)changed|=siegeHealthBefore[i]>encounter.Frogs[i].Hp;
+            if(!changed)yield break;
+            bool newlyDead=false;for(int i=0;i<3;i++)newlyDead|=siegeHealthBefore[i]>0&&encounter.Frogs[i].Hp<=0;
+            prototypeAudio.PlayCreature("UncleanSpirit",newlyDead?"Defeat":"Hit");
+            for(float elapsed=0;elapsed<1;){
+                if(MenuIsOpen){yield return null;continue;}
+                for(int i=0;i<3;i++){
+                    if(siegeHealthBefore[i]<=encounter.Frogs[i].Hp||siegeHealthBefore[i]<=0)continue;
+                    bool dead=encounter.Frogs[i].Hp<=0;
+                    string clip=dead?"Defeat":"Hit";
+                    actors[i].sprite=DarknessCreatureArt.Sprite("UncleanSpirit",clip,reduceStoryMotion?0:Mathf.Min(dead?19:9,(int)(elapsed*20)));
+                    actors[i].color=new Color(1,1,1,dead?1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.45f,1,elapsed)):1);
+                    if(dead)shadows[i].color=new Color(0,0,0,.74f*(1-elapsed));
+                }
+                elapsed+=Time.deltaTime;yield return null;
+            }
+            for(int i=0;i<3;i++){
+                actors[i].color=Color.white;shadows[i].color=new Color(0,0,0,.74f);
+                if(encounter.Frogs[i].Hp<=0){bodies[i].gameObject.SetActive(false);shadows[i].gameObject.SetActive(false);}
+                else actors[i].sprite=SiegeFrame(i,0);
+            }
+        }
         private RectTransform siegeHud, darkStream;
         private System.Collections.IEnumerator SwarmVolley()
         {
-            if (battle.LastChorus) prototypeAudio.PlayFearCharge();
-            else prototypeAudio.PlayAttack(false,occupation,null);
+            prototypeAudio.PlayCreature("UncleanSpirit",battle.LastChorus?"Roar":"Attack");
             var start=new Vector3[3];
             for(int i=0;i<3;i++) start[i]=bodies[i].position;
             var floor=new Vector3[3];
             for(int i=0;i<3;i++) floor[i]=shadows[i].transform.position;
             if (!reduceStoryMotion)
             {
-                for(float t=0;t<1;t+=Time.deltaTime*1.7f)
+                for(float t=0;t<1;t+=MenuIsOpen?0:Time.deltaTime*1.7f)
                 {
+                    if(MenuIsOpen){yield return null;continue;}
                     for(int i=0;i<3;i++)
                     {
+                        if(battle.Frogs[i].Hp<=0)continue;
+                        actors[i].sprite=DarknessCreatureArt.Sprite("UncleanSpirit",battle.LastChorus?"Roar":"Pounce",Mathf.Min(battle.LastChorus?19:15,(int)(t*(battle.LastChorus?20:16))));
                         var goal=battle.LastAltarTargets[i]?altarModel.transform.position:battle.LastDecoyLoss>0&&dummy?dummy.Torso.rectTransform.TransformPoint(Vector3.up*66):battleStage.HeroCentre;
                         float travel=Mathf.Sin(Mathf.PI*t)*.84f;
                         shadows[i].transform.position=floor[i]+(goal-start[i])*travel;
                         shadows[i].transform.localScale=Vector3.one*(1-.28f*travel);
                         bodies[i].localScale=Vector3.one*Mathf.Lerp(BattlefieldFormation.Slot(false,3,i).z,1,travel);
                         bodies[i].position=Vector3.Lerp(start[i],goal,Mathf.Sin(Mathf.PI*t)*.84f)
-                            +Vector3.up*(Mathf.Sin(t*2*Mathf.PI)*Screen.height*.06f);
+                            ;
                     }
                     yield return null;
                 }
@@ -59,6 +91,7 @@ namespace InvisibleWars
             for(int i=0;i<3;i++)
             {
                 bodies[i].position=start[i];shadows[i].transform.position=floor[i];
+                actors[i].sprite=SiegeFrame(i,0);
                 shadows[i].transform.localScale=Vector3.one;
             }
             UpdateBattleVitals();
@@ -81,6 +114,7 @@ namespace InvisibleWars
         private TMP_Text stones;
         private RectTransform spark;
         private SpriteRenderer swarmMarker;
+        private float swarmClock;
         private static Sprite glow;
         private int shownRound;
         private float sparkTime;
@@ -97,6 +131,7 @@ namespace InvisibleWars
         private static readonly string[] chants = { "Crush", "Devour", "Deceive" };
         internal static Sprite SiegeFrame(int spirit,int frame)
         {
+            if(spirit<3)return DarknessCreatureArt.Sprite("UncleanSpirit",frame==0?"Idle":"Roar",frame==0?0:frame*4);
             if (!frames[spirit,frame])
             {
                 var tex=Resources.Load<Texture2D>("Siege/"+styles[spirit]+frame);
@@ -104,19 +139,9 @@ namespace InvisibleWars
             }
             return frames[spirit,frame];
         }
-        private readonly Sprite[,] frogIdle=new Sprite[3,28];
         private readonly float[] frogPhase=new float[3];
         private float frogClock;
-        private Sprite RestingSpirit(int spirit)
-        {
-            int frame=(int)(frogClock*20+frogPhase[spirit]*28)%28;
-            if(!frogIdle[spirit,frame])
-            {
-                var tex=Resources.Load<Texture2D>($"Siege/{styles[spirit]}Idle_{frame:00}");
-                frogIdle[spirit,frame]=Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),Vector2.one*.5f,tex.width);
-            }
-            return frogIdle[spirit,frame];
-        }
+        private Sprite RestingSpirit(int spirit)=>DarknessCreatureArt.Sprite("UncleanSpirit","Idle",(int)(frogClock*20+frogPhase[spirit]*24)%24);
         private Image altarModel, altarGlow;
         private readonly Image[] shadows=new Image[4];
         private readonly Image[] actors=new Image[3];
@@ -160,7 +185,10 @@ namespace InvisibleWars
                 intents[i]=b.GetComponentInChildren<TMP_Text>();
                 shadows[i]=Motif(siegeHud,x-.015f,y-.032f,x+.162f,y+.053f,new Color(0,0,0,.74f),glow);
                 shadows[i].preserveAspect=false;
-                actors[i]=Motif(siegeHud,x-.005f,y-.026f,x+.152f,y+h,Color.white,SiegeFrame(i,0));
+                float frameHeight=.42f*slot.z;
+                float halfWidth=frameHeight*.5f*Screen.height/Mathf.Max(1f,Screen.width);
+                actors[i]=Motif(siegeHud,slot.x-halfWidth,y-.299f*frameHeight,slot.x+halfWidth,y+.701f*frameHeight,Color.white,SiegeFrame(i,0));
+                actors[i].rectTransform.pivot=new Vector2(.5f,.299f);
                 AngelicSpirit.Set(actors[i],AngelicSpirit.Kind.Demon);
                 bodies[i]=actors[i].rectTransform;
                 bodies[i].GetComponent<Image>().raycastTarget=true;
@@ -251,7 +279,9 @@ namespace InvisibleWars
                 }
                 if (!swarmMarker.enabled) prototypeAudio.PlayFearCharge();
                 swarmMarker.enabled=true;
-                float jump=reduceStoryMotion?0:Mathf.Abs(Mathf.Sin(Time.time*5));
+                float jump=0;
+                if(!MenuIsOpen&&!reduceStoryMotion)swarmClock+=Time.deltaTime;
+                swarmMarker.sprite=DarknessCreatureArt.Sprite("UncleanSpirit","Idle",reduceStoryMotion?0:(int)(swarmClock*20)%24);
                 swarmMarker.transform.position=spaces[(int)run.Swarm.Value].position+Vector3.up*(.35f+.14f*jump);
                 swarmMarker.transform.localScale=Vector3.one*.78f;
                 if (battle==null && !moving && !MenuIsOpen && rollButton.isActiveAndEnabled && rollButton.interactable && run.SiegeReady)
@@ -292,7 +322,7 @@ namespace InvisibleWars
             {
                 if (shownFight!=battle)
                 {
-                    lastChant=0;
+                    lastChant=0;frogArrival=frogClock;
                     for(int j=0;j<3;j++) frogPhase[j]=BattleStage.GuardPhase();
                 }
                 shownFight=battle; shownRound=battle.RoundNumber; sparkTime=Time.time;
@@ -314,7 +344,7 @@ namespace InvisibleWars
             {
                 lastChant=shownRound;
                 chargeStart=Time.time;
-                prototypeAudio.PlayChorus();
+                prototypeAudio.PlayCreature("UncleanSpirit","Roar");
             }
             life[3].rectTransform.anchorMax=new Vector2(.33f+.14f*run.AltarHp/12,.729f);
             redirect.gameObject.SetActive(choose && battle.CanRedirect);
@@ -326,7 +356,9 @@ namespace InvisibleWars
                 bool focus=rain||i==battle.Target;
                 int pose=!f.Charged?0:!battle.EnemyAction?1:reduceStoryMotion?4:Mathf.Clamp(1+(int)((Time.time-chargeStart)*4),1,4);
                 shadows[i].gameObject.SetActive(f.Hp>0);
-                actors[i].sprite=pose==0 && !reduceStoryMotion ? RestingSpirit(i) : SiegeFrame(i,pose);
+                float arrival=reduceStoryMotion?1:Mathf.Clamp01((frogClock-frogArrival)/.6f);
+                actors[i].color=new Color(1,1,1,arrival);
+                actors[i].sprite=arrival<1?DarknessCreatureArt.Sprite("UncleanSpirit","Appear",(int)(arrival*11)):pose==0 && !reduceStoryMotion ? RestingSpirit(i) : SiegeFrame(i,pose);
                 bodies[i].gameObject.SetActive(f.Hp>0);
                 frogButtons[i].gameObject.SetActive(f.Hp>0);
                 bodies[i].localScale=Vector3.one*(focus?1.02f:.95f);

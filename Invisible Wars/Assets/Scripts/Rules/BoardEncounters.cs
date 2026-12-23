@@ -47,6 +47,7 @@ namespace InvisibleWars
         }
         public bool IsPatrol { get; private set; }
         public bool Defeated { get; private set; }
+        internal string Darkness;
         public bool Fought { get; internal set; }
         public bool Rewarded { get; internal set; }
         public bool Untouched => !Fought && !Rewarded;
@@ -67,7 +68,7 @@ namespace InvisibleWars
         internal void Defeat() => Defeated = true;
     }
 
-    public sealed class BoardEncounters
+    public sealed partial class BoardEncounters
     {
         private static readonly BoardSpace[] Camps =
         {
@@ -192,6 +193,7 @@ namespace InvisibleWars
 
         public BoardEncounters(int seed, BoardChapter chapter = BoardChapter.Genesis)
         {
+            darknessSeed=seed;
             this.chapter = chapter;
             random = new Random(seed);
             spaceCount = BoardRun.SpaceCount(chapter);
@@ -346,13 +348,13 @@ namespace InvisibleWars
         private IReadOnlyList<BoardSpace> NightRoads(BoardSpace space) => BoardRun.UsesExploration(chapter) ? BoardRun.Roads(chapter)[(int)space] : BoardRun.Exits(space, chapter);
 
         internal BoardEncounter NightThief { get; private set; }
-        internal BoardEncounter NightShadow { get; private set; }
+        internal BoardEncounter NightShadow => encounters.FirstOrDefault(e=>e.Darkness=="RoaringLion"&&!e.Defeated);
         private bool nightWatch;
         internal void SetNightWatch(bool night, BoardSpace hero)
         {
             if (nightWatch == night) return;
             nightWatch = night;
-            NightThief = NightShadow = null;
+            NightThief = null;
             if (!night || !BoardRun.UsesExploration(chapter)) return;
             var ahead = new Dictionary<BoardSpace,int> { [hero] = 0 };
             var frontier = new Queue<BoardSpace>();
@@ -363,10 +365,10 @@ namespace InvisibleWars
                 foreach (var next in NightRoads(current))
                     if (ahead.TryAdd(next, ahead[current] + 1)) frontier.Enqueue(next);
             }
-            var options = encounters.Where(e => !IsJosephWitness(e.Origin) && ahead.ContainsKey(e.Space) && !e.Defeated && e != IdolBearer && e.Space != hero && !e.IsPatrol)
+            var options = encounters.Where(e => !IsJosephWitness(e.Origin) && ahead.ContainsKey(e.Space) && !e.Defeated && e != IdolBearer && e.Space != hero && !e.IsPatrol && e.Darkness==null)
                 .OrderBy(e => ahead[e.Space] > 8).ThenBy(e => random.Next()).Take(2).ToArray();
             NightThief = options.FirstOrDefault();
-            NightShadow = options.Skip(1).FirstOrDefault();
+            // Darkness creatures are independent encounters, never recolored residents.
         }
 
         internal BoardEncounter IdolBearer { get; set; }
@@ -380,7 +382,7 @@ namespace InvisibleWars
 
         internal void WanderEden(BoardSpace hero, IReadOnlyList<BoardSpace> chests, BoardSpace? altar, bool night)
         {
-            var eligible = encounters.Where(e => !e.Defeated && !e.IsPatrol && e.Space != hero &&
+            var eligible = encounters.Where(e => !e.Defeated && !e.IsPatrol && e.Darkness==null && e.Space != hero &&
                 e.Origin != BoardSpace.Warrior && !IsJosephWitness(e.Origin) && e != NightShadow && e != NightThief && e != IdolBearer)
                 .OrderBy(e => random.Next()).Take(night && random.Next(4) == 0 ? 2 : 1).ToArray();
             foreach (var enemy in eligible)
@@ -434,7 +436,7 @@ namespace InvisibleWars
             }
 
             // Night workers follow the road one space at a time.
-            foreach (var walker in new[] { NightThief, NightShadow })
+            foreach (var walker in new[] { NightThief })
             {
                 if (walker == null || walker.Defeated || walker.IsPatrol || walker == IdolBearer) continue;
                 var exits = NightRoads(walker.Space).Where(available.Contains).ToArray();
@@ -505,7 +507,7 @@ namespace InvisibleWars
             if (vacancies <= 0)
                 return;
 
-            var candidates = encounters.FindAll(encounter => !encounter.Defeated && !encounter.IsPatrol && encounter != NightThief && encounter != NightShadow && encounter.Space != hero &&
+            var candidates = encounters.FindAll(encounter => !encounter.Defeated && !encounter.IsPatrol && encounter.Darkness==null && encounter != NightThief && encounter != NightShadow && encounter.Space != hero &&
                 (chapter != BoardChapter.Moses || Array.IndexOf(ExodusRoute.Loop, encounter.Space) >= 0));
             var behind = new HashSet<BoardSpace>(trail);
             var ahead = new HashSet<BoardSpace>();
