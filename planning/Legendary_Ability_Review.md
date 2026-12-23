@@ -34,6 +34,21 @@ Graphics-enabled recordings:
 
 First Spear pass showed nameplate overlap and stale Guard forecasts; both corrected. Current shared stun library has 50 equipment/actor sources; unmatched rigs retain their correct idle model with the same status stars rather than substituting another model.
 
-Remaining polish before closing the parent todos: authored hand-up summoning gestures for each hero, dedicated slumped/recovery clips for the remaining specialized rigs (including companions), a full trivia-overlay capture, and gameplay listening. Existing specialized models and other dodge clips are preserved. The current clips are concrete local review artifacts, not a claim that every item in the art briefs has passed. Dedicated timber/spear Blender sources, log-brace clips, shared stun clips and original sound effects remain with their Unity metadata. No release package created by this work.
+Remaining polish before closing the parent todos: dedicated slumped/recovery clips for the remaining specialized rigs (including companions), a full trivia-overlay capture, and gameplay listening. Existing specialized models and other dodge clips are preserved. The current clips are concrete local review artifacts, not a claim that every item in the art briefs has passed. Dedicated timber/spear Blender sources, log-brace clips, shared stun clips and original sound effects remain with their Unity metadata. These features were subsequently packaged in Main Campaign 0.0.0.74 (82995e89).
 
 Peter approved the demonstrated visuals and requested check-in/push on 22 December 2026. The remaining specialized animation and listening tasks above stay open; this approval does not claim those tasks are complete.
+
+## Full-mix audio follow-up
+
+The remaining full-scale peak was traced to four identical Ward sounds starting in the same frame, not the Spear effects. Ward rise/break sounds now coalesce independently per frame; subsequent frames remain audible. Spear cue gains and combat rules are unchanged. The graphics recorder now retains music for this review and records cue, phase and PCM diagnostics, with an automated headroom assertion. Unity 6000.3.30f1 passed the complete staged matrix and existing rule suites. Peak fell from 1.0 (372 full-scale samples) to 0.358959 (zero full-scale samples, 8.90 dB headroom). See [audio verification](Spear_Audio_Verification_2026-12-22.json) and `work/spear-mix-fixed.log`. The refreshed Spear MP4 contains the full mix. Subjective listening remains pending because audio playback was unavailable to the assistant. This follow-up is local and is not included in build 74.
+
+## Hero summoning and release gestures
+
+Authored hand-up summoning and forward-release gestures are complete locally for all five heroes and all 28 equipment combinations. Unity graphics, frame/mask coverage, pause, reduced motion, wrong-answer behavior and chapter victory checks passed. Editable models and matching Unity metadata are retained. See [hero gesture review](Spear_Hero_Gestures.md). This follow-up is not yet packaged; specialized stun/recovery and gameplay listening remain open.
+
+## Specialized stun and recovery follow-up
+
+Specialized poses and recovery are implemented locally for companions and nonstandard rigs, with 81 total identity/equipment variants in the shared manifest. Graphics-enabled Unity checks cover both formation and chapter companions, recovery, pause, reduced motion, action interruption and death priority. All 1,296 color frames and masks passed asset integrity checks. See [stun/recovery review](Stun_Recovery_Review.md). The full trivia-overlay capture and gameplay listening remain open; this follow-up is not included in build 74.
+
+
+Peter confirmed the Spear trivia/Scripture overlay was already checked during gameplay and looked good. The duplicate overlay review is closed on that player report. This does not turn staged tests into live-frequency measurements. The local gesture, stun/recovery and audio-coalescing follow-ups are being prepared for the next Git-versioned Main Campaign release; the next development item is the remaining nighttime roster.

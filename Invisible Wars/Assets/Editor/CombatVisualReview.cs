@@ -112,6 +112,7 @@ namespace InvisibleWars.Editor
         public static void TeamDemo(){SessionState.SetBool("IW.TeamDemo",true);Ward();}
         public static void FlurryDemo(){SessionState.SetBool("IW.FlurryDemo",true);Ward();}
         public static void RoarDemo(){SessionState.SetBool("IW.RoarDemo",true);Ward();}
+        public static void StunDemo(){SessionState.SetBool("IW.StunDemo",true);Ward();}
         public static void SpearDemo(){SessionState.SetBool("IW.SpearDemo",true);Ward();}
         public static void SwingingLogDemo(){SessionState.SetBool("IW.SwingingLog",true);Ward();}
         public static void CombatDockDemo(){SessionState.SetBool("IW.CombatDock",true);Ward();}
@@ -373,6 +374,7 @@ namespace InvisibleWars.Editor
                 bool combatDock=SessionState.GetBool("IW.CombatDock",false);SessionState.EraseBool("IW.CombatDock");
                 bool travelRoll=SessionState.GetBool("IW.TravelRoll",false);SessionState.EraseBool("IW.TravelRoll");
                 bool travelDebug=SessionState.GetBool("IW.TravelRollDebug",false);SessionState.EraseBool("IW.TravelRollDebug");
+                bool stunDemo=SessionState.GetBool("IW.StunDemo",false);SessionState.EraseBool("IW.StunDemo");
                 bool spearDemo=SessionState.GetBool("IW.SpearDemo",false);SessionState.EraseBool("IW.SpearDemo");
                 bool swingingLog=SessionState.GetBool("IW.SwingingLog",false);SessionState.EraseBool("IW.SwingingLog");
                 bool archaeologistDodge=SessionState.GetBool("IW.ArchaeologistDodge",false);SessionState.EraseBool("IW.ArchaeologistDodge");
@@ -392,17 +394,18 @@ namespace InvisibleWars.Editor
                 SessionState.EraseBool("IW.FaultLine");
                 bool decoy=SessionState.GetBool("IW.Decoy",false);
                 SessionState.EraseBool("IW.Decoy");
-                var test=(System.Collections.IEnumerator)Call(c,spearDemo?"SpearCheck":combatDock?"CombatDockCheck":travelDebug?"TravelRollDebugCheck":travelRoll?"TravelRollCheck":swingingLog?"SwingingLogCheck":archaeologistDodge?"ArchaeologistDodgeCheck":pilfererDemo?"PilfererCheck":roarDemo?"RoarCheck":teamDemo?"TeamCheck":flurryDemo?"FlurryCheck":waveDemo?"WaveCheck":daniel?"DanielCampaignCheck":escortDemo?"EscortCheck":rollReview?"CompanionDieCheck":scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
+                var test=(System.Collections.IEnumerator)Call(c,stunDemo?"StunCheck":spearDemo?"SpearCheck":combatDock?"CombatDockCheck":travelDebug?"TravelRollDebugCheck":travelRoll?"TravelRollCheck":swingingLog?"SwingingLogCheck":archaeologistDodge?"ArchaeologistDodgeCheck":pilfererDemo?"PilfererCheck":roarDemo?"RoarCheck":teamDemo?"TeamCheck":flurryDemo?"FlurryCheck":waveDemo?"WaveCheck":daniel?"DanielCampaignCheck":escortDemo?"EscortCheck":rollReview?"CompanionDieCheck":scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
                 var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(AudioSettings.outputSampleRate),channelCount=2,language="eng"};
                 foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
-                    if(source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
+                    if(!spearDemo&&source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
+                using var spearMeter=spearDemo?new SpearAudioMeter(Folder):null;
                 float peak=0;
                 int recorded=0;
                 float decayPeak=0;
                 using var audition=decoy?new BinaryWriter(File.Create(Path.Combine(Folder,"DecoyMix.pcm"))):null;
                 AudioRenderer.Start();
                 try{
-                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,spearDemo?"SpearOfJesus.mp4":combatDock?"CombatDock.mp4":travelDebug?"CombatRollDebug.mp4":travelRoll?"CombatRoll.mp4":swingingLog?"SwingingLog.mp4":archaeologistDodge?"ArchaeologistDodge.mp4":pilfererDemo?"NightPilferer.mp4":roarDemo?"ProvokingRoar.mp4":teamDemo?"TeamUp.mp4":flurryDemo?"Flurry.mp4":waveDemo?"FearWave.mp4":daniel?"DanielCampaign.mp4":escortDemo?"EscortDemo.mp4":rollReview?"CompanionDice.mp4":scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,stunDemo?"StunRecovery.mp4":spearDemo?"SpearOfJesus.mp4":combatDock?"CombatDock.mp4":travelDebug?"CombatRollDebug.mp4":travelRoll?"CombatRoll.mp4":swingingLog?"SwingingLog.mp4":archaeologistDodge?"ArchaeologistDodge.mp4":pilfererDemo?"NightPilferer.mp4":roarDemo?"ProvokingRoar.mp4":teamDemo?"TeamUp.mp4":flurryDemo?"Flurry.mp4":waveDemo?"FearWave.mp4":daniel?"DanielCampaign.mp4":escortDemo?"EscortDemo.mp4":rollReview?"CompanionDice.mp4":scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
                         new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(20),includeAlpha=false},format))
                     while(true){
                         while(last==Time.frameCount)yield return null;
@@ -425,6 +428,7 @@ namespace InvisibleWars.Editor
                                     for(int i=0;i<samples;i++)decayPeak=Mathf.Max(decayPeak,Mathf.Abs(buffer[i]));
                                 if(decoy && recorded>=87 && recorded<127)
                                     for(int i=0;i<samples;i+=2)audition.Write((short)(Mathf.Clamp(buffer[i],-1,1)*32767));
+                                if(spearMeter!=null){var cinematic=Get(c,"spearCinematic") as UnityEngine.Object;spearMeter.Capture(buffer,recorded,cinematic?(string)Get(cinematic,"AudioPhase"):"between-casts");}
                                 movie.AddSamples(buffer);
                             }
                         }
@@ -432,6 +436,7 @@ namespace InvisibleWars.Editor
                     }
                 }
                 finally{AudioRenderer.Stop();SessionState.EraseBool("IW.Feedback");}
+                spearMeter?.RequireHeadroom();
                 Debug.Log("Command audio peak "+peak+" recoil tail "+decayPeak+" sample rate "+AudioSettings.outputSampleRate);
                 if(peak<.001f)throw new Exception("Silent recording");
                 yield break;

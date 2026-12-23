@@ -1,0 +1,41 @@
+{
+  "generator": "art/blender/spear_gestures.py",
+  "clips": {
+    "Summon": 18,
+    "Release": 10
+  },
+  "runtime_duration_seconds": {
+    "Summon": 3.0,
+    "ReleaseGesture": 0.9
+  },
+  "variants": [
+    "BandedStaff",
+    "BandedStaffMantle",
+    "BandedStaffMantlePack",
+    "BandedStaffPack",
+    "CopperWhip",
+    "CopperWhipVest",
+    "FieldWhip",
+    "FieldWhipVest",
+    "GiltBible",
+    "GiltBibleVestment",
+    "HideBracer",
+    "HideBracerCloak",
+    "KnightBlade",
+    "KnightBladeBronze",
+    "KnightBladeBronzeRound",
+    "KnightBladeRound",
+    "KnightTempered",
+    "KnightTemperedBronze",
+    "KnightTemperedBronzeRound",
+    "KnightTemperedRound",
+    "LeatherBible",
+    "LeatherBibleVestment",
+    "LinenWrap",
+    "LinenWrapCloak",
+    "OakStaff",
+    "OakStaffMantle",
+    "OakStaffMantlePack",
+    "OakStaffPack"
+  ]
+}

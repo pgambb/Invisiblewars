@@ -94,7 +94,7 @@ namespace InvisibleWars
                         }
                         if(!touched[i])continue;
                         float after=elapsed-contacts[i],recoil=Mathf.Sin(Mathf.PI*Mathf.Clamp01(after/.55f));
-                        f.Image.texture=reduceStoryMotion?f.Idle:hit&&after<.55f?f.Hit[Mathf.Min(f.Hit.Length-1,(int)(after/.55f*f.Hit.Length))]??f.Idle:StunnedVisual.Pose(f.Idle,e.to.Alive&&(e.to.Stun>0||e.to.StunPose||e.to.NeedsCleanse),elapsed,reduceStoryMotion);
+                        f.Image.texture=reduceStoryMotion?f.Idle:hit&&after<.55f?f.Hit[Mathf.Min(f.Hit.Length-1,(int)(after/.55f*f.Hit.Length))]??f.Idle:StunnedVisual.Pose(f.Idle,e.to.Alive&&(e.to.Stun>0||e.to.StunPose||e.to.NeedsCleanse),elapsed,reduceStoryMotion,f.StunFx.Identity);
                         Position(f,f.Foot+Vector3.right*(reduceStoryMotion?0:(hit?.08f:.045f)*recoil/Mathf.Max(1,f.Foot.z)));
                         if(bursts[i])bursts[i].Draw(hit?.3f+after*.7f:1);
                     }

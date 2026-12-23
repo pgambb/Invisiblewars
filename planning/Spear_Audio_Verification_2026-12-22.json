@@ -1,0 +1,32 @@
+{
+  "unity": "6000.3.30f1",
+  "review": "CombatVisualReview.SpearDemo",
+  "scope": "Staged graphics-enabled full mix; not live-frequency evidence or subjective listening",
+  "baseline": {
+    "peak": 1.0,
+    "full_scale_samples": 372,
+    "cause": "Four synchronous Ward one-shots at gain 0.56"
+  },
+  "corrected": {
+    "peak": 0.358959,
+    "headroom_db": 8.9,
+    "full_scale_samples": 0
+  },
+  "changes": [
+    "One ward appearance sound and one ward break sound per rendered frame; later frames remain audible",
+    "Full music mix retained in Spear capture",
+    "Editor cue/phase/PCM diagnostics and automated headroom assertion"
+  ],
+  "preserved": [
+    "Spear cue gains",
+    "combat rules",
+    "player saves/settings"
+  ],
+  "verification": [
+    "Spear rules and campaign escort regression suites passed",
+    "day/night, four foes, protection bypass, failed answer, pause, reduced effects, chapter victory/restoration passed"
+  ],
+  "listening": "Pending human review; audio playback unavailable to the assistant",
+  "log": "work/spear-mix-fixed.log",
+  "recording": "work/balance-v2/visual-review/SpearOfJesus.mp4"
+}

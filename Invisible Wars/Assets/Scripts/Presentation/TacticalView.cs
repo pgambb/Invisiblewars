@@ -146,7 +146,8 @@ namespace InvisibleWars
                      }
                     f.Shade=battleStage.TacticalArt("Shadow",null);
                     f.Image=battleStage.TacticalArt(a.Name,f.Idle);
-                      f.StunFx=StunnedVisual.Attach(f.Image,()=>a.Alive&&(a.Stun>0||a.StunPose||a.NeedsCleanse),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
+                    f.StunFx=StunnedVisual.Attach(f.Image,()=>a.Alive&&(a.Stun>0||a.StunPose||a.NeedsCleanse),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
+                    f.StunFx.Identity=a==t.Sword?"Azriel":a==t.Shield?"Shamar":a==t.Companion?"Elior":StunnedVisual.Key(f.Idle);
                     if(!ally&&nightOpponent&&!constructFighting)f.Image.color=f.Tint=BattleStage.NightTint;
                     if(a==t.Hero||!ally)
                     {
@@ -165,7 +166,7 @@ namespace InvisibleWars
                     f.Spirit=AngelicSpirit.Set(f.Image,spirit?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human,true);
                     if(!spirit)f.Spirit=null;
                     f.Shade.color=new Color(1,1,1,spirit?.09f:.73f);
-                    if(f.Elior)f.Image.texture=f.Idle=EliorPose(f.Spirit);
+                    if(f.Elior){f.Image.texture=f.Idle=EliorPose(f.Spirit);f.StunFx.Identity=f.Spirit?"EliorGhost":"Elior";}
                 }
                 if(a.WardTier>0&&!f.Ward)
                 {
@@ -229,17 +230,17 @@ namespace InvisibleWars
                 foreach(var pair in cast)
                 {
                     var f=pair.Value;
-                    if(pair.Key.Alive&&(pair.Key.Stun>0||pair.Key.StunPose||pair.Key.NeedsCleanse)){
-                        f.Image.texture=StunnedVisual.Pose(f.Idle,true,Time.time,reduceStoryMotion);Position(f,f.Foot);continue;
-                    }
-                    f.Guard?.Tick(f.Image,f.Idle,Time.deltaTime,false);
-                    if(f.Elior&&praying!=f.Image)f.Image.texture=EliorPose(f.Spirit);
-                    else if(f.IdleCycle!=null)f.Image.texture=f.IdleCycle[(int)(Time.time*9)%16];
+                    if(!pair.Key.Alive&&!pair.Key.Ghost){f.StunFx.ResetPose();continue;}
+                    if(f.StunFx.TickPose(f.Idle,pair.Key.Alive,Time.deltaTime,reduceStoryMotion)){Position(f,f.Foot);continue;}
+                    f.Guard?.Tick(f.Image,f.Idle,Time.deltaTime,reduceStoryMotion);
+                    if(f.Elior&&praying!=f.Image)f.Image.texture=reduceStoryMotion?EliorFrame(f.Spirit?"Ghost":"Guard",0):EliorPose(f.Spirit);
+                    else if(f.IdleCycle!=null)f.Image.texture=f.IdleCycle[reduceStoryMotion?0:(int)(Time.time*9)%16];
                     else if(pair.Key.Id==2)
-                        f.Image.texture=f.Attack[(int)Mathf.PingPong(Time.time*3+pair.Key.Id,1.99f)]??f.Idle;
+                        f.Image.texture=f.Attack[reduceStoryMotion?0:(int)Mathf.PingPong(Time.time*3+pair.Key.Id,1.99f)]??f.Idle;
                     Position(f,f.Foot);
                 }
             }
+            if(playingMoves)foreach(var figure in cast.Values)figure.StunFx?.SuspendPose();
             if(timed!=null)
             {
                 clock+=Time.deltaTime;

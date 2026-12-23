@@ -1,0 +1,36 @@
+{
+  "unity": "6000.3.30f1",
+  "art_verification": "work/spear-gesture-art-final.log",
+  "graphics_verification": "work/spear-gestures-final.log",
+  "heroes": 5,
+  "equipment_loadouts": 28,
+  "color_frames": 784,
+  "lighting_masks": 784,
+  "editable_sources": 28,
+  "checks": [
+    "All source/export roots and planted feet retained",
+    "All frames have transparent uncropped borders and matching metadata",
+    "All 28 loadouts and their lighting masks load in Unity",
+    "Five hero summon and successful release gestures play in formation fights",
+    "Formation coordinates remain unchanged during summoning",
+    "Paused gestures retain their current frame",
+    "Reduced motion retains the correct still pose",
+    "Wrong answers do not play launch gestures",
+    "Chapter boss victory and effect cleanup pass",
+    "Existing Spear, log, escort, taunt, block and progression regressions pass"
+  ],
+  "audio": {
+    "peak": 0.379796,
+    "headroom_db": 8.41,
+    "full_scale_samples": 0,
+    "subjective_listening": "not performed"
+  },
+  "recording": "work/balance-v2/visual-review/SpearOfJesus.mp4",
+  "recording_sha256": "90774dfb401a658ce7c5b168e8de33a8505fcf8b944fb5374226133b873d429f",
+  "release_status": "Local, not included in build 74",
+  "remaining": [
+    "Specialized stun/recovery poses, including companions",
+    "Full trivia-overlay capture",
+    "Live gameplay timing/frequency and human audio review"
+  ]
+}

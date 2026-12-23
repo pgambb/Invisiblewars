@@ -9,6 +9,7 @@ namespace InvisibleWars
     {
         RawImage chapterSword,chapterShield,bladeShade,guardShade;
         Texture2D[] bladeStand,bladeAttack,shieldGuard;
+        StunnedVisual chapterSwordStun,chapterShieldStun;
         bool angelsMoving;
         T arrivingParty;
         void ReleaseAngelArt(){
@@ -25,27 +26,33 @@ namespace InvisibleWars
                 if(chapterShield)chapterShield.gameObject.SetActive(false);
                 return;
             }
-            if(angelsMoving)return;
+            if(angelsMoving){chapterSwordStun?.SuspendPose();chapterShieldStun?.SuspendPose();return;}
+            if(MenuIsOpen||Time.timeScale==0)return;
+            if(arrivingParty!=t){chapterSwordStun?.ResetPose();chapterShieldStun?.ResetPose();}
             bladeStand??=SwordFrames("Guard",16);
             shieldGuard??=PrototypeArt.ReadFrames("AidShield",6);
-            void Place(ref RawImage art,ref RawImage shade,T.Unit unit,float x,float y,Texture2D pose){
+            void Place(ref RawImage art,ref RawImage shade,ref StunnedVisual status,T.Unit unit,float x,float y,Texture2D pose){
                 if(!art){
                     art=battleStage.GuardianImage();art.name=unit.Name;
                     art.uvRect=new Rect(1,0,-1,1);
                 }
+                if(!status)status=StunnedVisual.Attach(art,()=>false,()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
+                status.Active=()=>unit.Alive&&(unit.Stun>0||unit.StunPose||unit.NeedsCleanse)&&!t.Servants;
+                status.Identity=unit==t.Sword?"Azriel":"Shamar";
+                bool visible=!t.Servants&&(unit.Alive||unit.Ghost);
                 if(!shade)shade=battleStage.AngelShadow();
-                shade.gameObject.SetActive(!t.Servants);
+                shade.gameObject.SetActive(visible);
                 shade.color=new Color(1,1,1,unit.Ghost?.15f:.82f);
                 float ground=y+(unit==t.Sword?.045f:.047f);
                 RpgUi.Place(shade.rectTransform,x-.047f,ground-.009f,x+.047f,ground+.009f);
-                art.gameObject.SetActive(!t.Servants);
+                art.gameObject.SetActive(visible);
                 float width=.145f*Screen.height/Screen.width;
                 RpgUi.Place(art.rectTransform,x-width,y,x+width,y+.29f);
-                art.texture=pose;
+                if(!status.TickPose(unit==t.Sword?bladeStand[0]:shieldGuard[0],unit.Alive,Time.deltaTime,reduceStoryMotion))art.texture=pose;
                 AngelicSpirit.Set(art,unit.Ghost?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human,true);
             }
-            Place(ref chapterSword,ref bladeShade,t.Sword,.107f,.49f,bladeStand[(int)(Time.time*8)%16]);
-            Place(ref chapterShield,ref guardShade,t.Shield,.377f,.42f,shieldGuard[0]);
+            Place(ref chapterSword,ref bladeShade,ref chapterSwordStun,t.Sword,.107f,.49f,bladeStand[reduceStoryMotion?0:(int)(Time.time*8)%16]);
+            Place(ref chapterShield,ref guardShade,ref chapterShieldStun,t.Shield,.377f,.42f,shieldGuard[0]);
             if(arrivingParty!=t&&!t.Servants){
                 arrivingParty=t;
                 AngelicSpirit.Arrive(chapterSword,t.Sword.Ghost?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human);

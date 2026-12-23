@@ -65,6 +65,8 @@ namespace InvisibleWars
         {
             if (celestialIdle==null || !cards.activeInHierarchy || striking || warningActive || charging ||
                 menuIsOpen?.Invoke()==true || !enemy.enabled || enemy.color.a<=0) return;
+            if(draw)enemyStunStars?.SuspendPose();
+            if(enemyStunned||!draw&&enemyStunStars?.Recovering==true)return;
             if (draw)
             {
                 if (!wasDrawing) chargeClock=pulse=0;

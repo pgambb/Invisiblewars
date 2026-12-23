@@ -28,11 +28,12 @@ namespace InvisibleWars
             if(spearCinematic)Destroy(spearCinematic.gameObject);
             var hero=formation!=null?cast[formation.Hero].Image:battleStage.CinematicHero;
             spearCinematic=SpearCinematic.Create(battleStage.CinematicField,hero,prototypeAudio,
-                ()=>MenuIsOpen,()=>battle==encounter&&tactics==formation&&onBattleStage,reduceStoryMotion);
+                ()=>MenuIsOpen,()=>battle==encounter&&tactics==formation&&onBattleStage,reduceStoryMotion,EquippedCombatClip);
             spearCinematic.Finished=()=>(formation!=null?formation.Finished:encounter.IsFinished)&&!encounter.SpearResolved;
             playingMoves=true;playbackInputShield.SetActive(true);
+            if(formation==null)battleStage.SpearActing(true);
             try{yield return spearCinematic.Summon();}
-            finally{playingMoves=false;playbackInputShield.SetActive(false);}
+            finally{if(formation==null)battleStage.SpearActing(false);playingMoves=false;playbackInputShield.SetActive(false);}
             if(formation!=null)NewPhase();else ShowBattleTurn();
         }
         private IEnumerator ChapterSpearResult(int previousHp)

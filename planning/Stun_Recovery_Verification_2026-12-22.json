@@ -1,0 +1,25 @@
+{
+  "identities": 81,
+  "frames": 1296,
+  "masks": 1296,
+  "sources": 81,
+  "clear_borders": true,
+  "border_failures": [],
+  "unity": "6000.3.30f1",
+  "graphics_log": "work/stun-recovery-final.log",
+  "graphics_pass": true,
+  "rules_entry": "InvisibleWars.TriviaBattle.ArchaeologistRulesQA",
+  "recording": "work/balance-v2/visual-review/StunRecovery.mp4",
+  "duration_seconds": 63.45,
+  "video": {
+    "width": 1280,
+    "height": 720,
+    "fps": 20,
+    "audio": true,
+    "sample_rate": 48000,
+    "measured_peak": 0.485022
+  },
+  "human_listening": "pending",
+  "packaged": false,
+  "last_packaged_version": "0.0.0.74 (82995e89)"
+}

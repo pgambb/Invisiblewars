@@ -1,0 +1,520 @@
+[
+  {
+    "identity": "BandedStaff",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BandedStaffMantle",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BandedStaffMantlePack",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BandedStaffPack",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardBowman",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardCampInfiltrator",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardFalseGuide",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardFirebrand",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardHewer",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardOverseer",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardPitchBearer",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardProphet",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardRavineAmbusher",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardRopeCutter",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardScaffoldWrecker",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardThug",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BoardWarrior",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CopperWhip",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CopperWhipVest",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CutterHook",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CutterKnife",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "FieldWhip",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "FieldWhipVest",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "GiltBible",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "GiltBibleVestment",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "HewerBearded",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "HewerWood",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "HideBracer",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "HideBracerCloak",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "LeatherBible",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "LeatherBibleVestment",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "LinenWrap",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "LinenWrapCloak",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "MosesArcher",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "MosesChariot",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "MosesCommander",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "MosesGuard",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "OakStaff",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "OakStaffMantle",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "OakStaffMantlePack",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "OakStaffPack",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "WildRunner1",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "WildRunner2",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "WildRunner3",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "WildRunner4",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "WildRunner5",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "WildRunner6",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "WreckerBanded",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "WreckerTimber",
+    "clips": {
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "Azriel",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "Shamar",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "Elior",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "EliorGhost",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "GroveSpirit",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "Angel",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "NightPilferer",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "WildCaptors",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "TorrentToad",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "RiptideToad",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "AbyssToad",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "KnightBlade",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "KnightBladeBronze",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "KnightBladeBronzeRound",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "KnightBladeRound",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "KnightTempered",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "KnightTemperedBronze",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "KnightTemperedBronzeRound",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "KnightTemperedRound",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CelestialGenesis",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CelestialNoah",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CelestialAbraham",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CelestialJacob",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CelestialJoseph",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CelestialLucifer",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "CelestialNebo",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "EarthSentinel",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "FurnaceHerald",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "DustWitness",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "BriarSower",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "RimeBearer",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  },
+  {
+    "identity": "StormAccuser",
+    "clips": {
+      "Stunned": 8,
+      "Recover": 8
+    }
+  }
+]

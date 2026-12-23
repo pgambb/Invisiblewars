@@ -698,8 +698,13 @@ namespace InvisibleWars
         }
 
         private AudioClip wardRise,wardShatter;
+        private int wardRiseFrame=-1,wardShatterFrame=-1;
         internal void PlayWard(bool broken)
         {
+            // A group gaining/losing wards together is one audible event. Identical
+            // synchronous voices otherwise add coherently and clip the output.
+            if((broken?wardShatterFrame:wardRiseFrame)==Time.frameCount)return;
+            if(broken)wardShatterFrame=Time.frameCount;else wardRiseFrame=Time.frameCount;
             var clip=broken?wardShatter:wardRise;
             if(!clip)
             {
@@ -720,10 +725,17 @@ namespace InvisibleWars
 
         private void Play(AudioClip clip, float volume) => Play(effects, clip, volume);
 
+#if UNITY_EDITOR
+        public static System.Action<string> ReviewCue;
+#endif
         private static void Play(AudioSource source, AudioClip clip, float volume)
         {
-            if (clip != null)
+            if (clip != null){
+#if UNITY_EDITOR
+                ReviewCue?.Invoke(source.name+":"+clip.name+":"+volume.ToString("F3",System.Globalization.CultureInfo.InvariantCulture));
+#endif
                 source.PlayOneShot(clip, volume);
+            }
         }
 
         private void SetMix(float travelTarget, float combatTarget, bool waitForOutcome, float duration = CrossfadeSeconds)

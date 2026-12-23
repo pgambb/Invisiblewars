@@ -49,6 +49,8 @@ namespace InvisibleWars
             }
             return list;
         }
+        StunnedVisual soloEliorStun;
+        TriviaBattle stunGuardianBattle;
         RawImage soloElior;
         RawImage praying;
         int queuedGuardianDamage;
@@ -65,14 +67,18 @@ namespace InvisibleWars
                 return;
             }
 
+            if(MenuIsOpen||Time.timeScale==0)return;
             if(!soloElior){
                 soloElior=battleStage.GuardianImage();
                 soloElior.uvRect=new Rect(1,0,-1,1);
             }
             soloElior.gameObject.SetActive(true);
-            if(praying==soloElior)return;
+            if(praying==soloElior){soloEliorStun?.SuspendPose();return;}
+            if(!soloEliorStun)soloEliorStun=StunnedVisual.Attach(soloElior,()=>onBattleStage&&tactics==null&&battle?.Elior?.Stunned==true,()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
+            if(stunGuardianBattle!=battle){soloEliorStun.ResetPose();stunGuardianBattle=battle;}
+            soloEliorStun.Identity=g.Ghost?"EliorGhost":"Elior";
             var aura=AngelicSpirit.Set(soloElior,g.Ghost?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human,true);
-            soloElior.texture=EliorPose(g.Ghost?aura:null);
+            if(!soloEliorStun.TickPose(EliorFrame(g.Ghost?"Ghost":"Guard",0),g.HP>0&&!g.Ghost,Time.deltaTime,reduceStoryMotion))soloElior.texture=reduceStoryMotion?EliorFrame(g.Ghost?"Ghost":"Guard",0):EliorPose(g.Ghost?aura:null);
         }
         IEnumerator PresentGuardianStrike()
         {

@@ -320,6 +320,7 @@ namespace InvisibleWars
             BoardChapter chapter = BoardChapter.Genesis, bool angelTrial = false, bool chariot = false, int enemyLevel = 1, int weaponRank = 0, string equipmentClip = null, bool groveSpirit = false, int crossingSpirit = -1)
         {
             rescuingVillager=false;
+            enemyStunned=false;enemyStunStars?.ResetPose();
             EndWarning();
             ClearField();
             HideSwarmStandIn(false);
@@ -852,6 +853,7 @@ namespace InvisibleWars
         private void UpdateIdlePose()
         {
             UpdatePitchWeapon();
+            if(striking||charging||warningActive||techniqueEffects.gameObject.activeSelf)enemyStunStars?.SuspendPose();
             if (cards == null || !cards.activeInHierarchy || striking || charging ||
                 techniqueEffects.gameObject.activeSelf || Time.timeScale == 0f || menuIsOpen?.Invoke() == true)
                 return;
@@ -862,8 +864,8 @@ namespace InvisibleWars
             float dt=Time.captureDeltaTime>0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
             if(!celebrating)heroGuard?.Tick(hero,heroIdle,dt,reducedElements);
             idleElapsed += dt;
-            if(enemyStunned)enemy.texture=StunnedVisual.Pose(enemyIdle,true,idleElapsed,reducedElements);
-            else if(!warningActive && !smashPose && !pilfererFinished)
+            bool statusPose=enemyStunStars&&enemyStunStars.TickPose(enemyIdle,enemy.isActiveAndEnabled&&enemy.color.a>0&&!pilfererFinished,dt,reducedElements);
+            if(!statusPose && !warningActive && !smashPose && !pilfererFinished)
                 foeGuard?.Tick(enemy,enemyIdle,dt,reducedElements);
         }
 

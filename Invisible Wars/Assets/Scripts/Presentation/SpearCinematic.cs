@@ -9,7 +9,9 @@ namespace InvisibleWars
     {
         internal Func<bool> Paused, Valid, Finished;
         internal bool Reduced, Busy;
+        internal string AudioPhase="created";
         internal PrototypeAudio Audio;
+        SpearHeroGesture gesture;
         RectTransform field;
         RawImage spear;
         AudioSource hum;bool humPaused;
@@ -17,7 +19,7 @@ namespace InvisibleWars
         float clock;
         Vector2 home, aim;
         internal bool Charged { get; private set; }
-        internal static SpearCinematic Create(RectTransform field, RawImage hero, PrototypeAudio audio, Func<bool> paused, Func<bool> valid, bool reduced)
+        internal static SpearCinematic Create(RectTransform field, RawImage hero, PrototypeAudio audio, Func<bool> paused, Func<bool> valid, bool reduced, string heroPrefix)
         {
             var go=new GameObject("Heaven's Judgment",typeof(RectTransform),typeof(SpearCinematic));
             var c=go.GetComponent<SpearCinematic>();c.field=field;c.Audio=audio;c.Paused=paused;c.Valid=valid;c.Reduced=reduced;
@@ -26,6 +28,7 @@ namespace InvisibleWars
             c.energy=c.Layer("Spear energy",(RectTransform)go.transform);c.energy.Foreground=true;
             var s=new GameObject("Roman spear",typeof(RectTransform),typeof(CanvasRenderer),typeof(RawImage));s.transform.SetParent(go.transform,false);
             c.spear=s.GetComponent<RawImage>();c.spear.raycastTarget=false;c.spear.texture=Resources.Load<Texture2D>("PrototypeArt/LegendaryProps/SpearOfJesus");
+            c.gesture=new SpearHeroGesture(hero,heroPrefix,reduced);
             c.home=c.Point(hero.rectTransform)+new Vector2(0,.23f);c.home.y=Mathf.Min(.88f,c.home.y);c.Place(c.home,0,0);
             return c;
         }
@@ -50,22 +53,24 @@ namespace InvisibleWars
             weather.SetVerticesDirty();energy.SetVerticesDirty();
         }
         internal IEnumerator Summon(){
-            Busy=true;Audio.PlayLegendary("SpearSummon");int strike=-1;
+            AudioPhase="summon";Busy=true;Audio.PlayLegendary("SpearSummon");int strike=-1;
             for(float t=0;t<3;t+=Time.deltaTime){
                 if(Paused?.Invoke()==true||Time.timeScale==0){yield return null;t-=Time.deltaTime;continue;}
+                gesture.Apply(false,t/3f);
                 float darkness=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.65f,1.8f,t));weather.Strength=darkness;
                 Audio.SetCinematicMusicGain(Mathf.Lerp(1,.18f,darkness));
                 Place(home,Reduced?0:Mathf.Sin(t*3)*2,Mathf.Clamp01(t/.8f));energy.Glow=Mathf.Clamp01(t/3);
                 int hit=t<1.8f?-1:Mathf.Min(2,(int)((t-1.8f)/.4f));
-                if(hit!=strike){strike=hit;Audio.PlayLegendary("SpearLightning");}
+                if(hit!=strike){strike=hit;AudioPhase="lightning-"+(hit+1);Audio.PlayLegendary("SpearLightning");}
                 energy.Bolt=hit;energy.BoltAlpha=hit<0?0:Reduced?.18f:Mathf.Clamp01(1-(t-1.8f-hit*.4f)/.27f);energy.Reduced=Reduced;
                 yield return null;
             }
-            energy.BoltAlpha=0;Charged=true;Busy=false;hum=gameObject.AddComponent<AudioSource>();hum.playOnAwake=false;hum.loop=true;hum.spatialBlend=0;hum.volume=.12f;
+            gesture.Restore();
+            AudioPhase="charged";energy.BoltAlpha=0;Charged=true;Busy=false;hum=gameObject.AddComponent<AudioSource>();hum.playOnAwake=false;hum.loop=true;hum.spatialBlend=0;hum.volume=.12f;
             hum.clip=Resources.Load<AudioClip>("PrototypeAudio/SpearHum");hum.Play();
         }
         internal IEnumerator Release(RawImage target,bool success,Action impact,Action<float> react=null){
-            Busy=true;Charged=false;if(hum)hum.Stop();aim=Point(target.rectTransform);energy.Target=aim;
+            AudioPhase=success?"aim":"dissipate";Busy=true;Charged=false;if(hum)hum.Stop();aim=Point(target.rectTransform);energy.Target=aim;
             Vector2 direction=(aim-home).normalized;
             float angle=Mathf.Atan2(direction.y*field.rect.height,direction.x*field.rect.width)*Mathf.Rad2Deg;
             bool applied=false,heard=false;Vector3 fieldHome=field.localPosition;
@@ -73,6 +78,7 @@ namespace InvisibleWars
             try{
                 for(float t=0;t<1.8f;t+=Time.deltaTime){
                     if(Paused?.Invoke()==true||Time.timeScale==0){yield return null;t-=Time.deltaTime;continue;}
+                    if(success)gesture.Apply(true,t/.9f);
                     float flight=Mathf.InverseLerp(.35f,.75f,t);
                     // At .55 seconds the projectile crosses the target; it continues offscreen.
                     Vector2 end=aim+(aim-home)*2.8f;
@@ -85,14 +91,14 @@ namespace InvisibleWars
                     energy.Glow=1-Mathf.Clamp01((t-.55f)/.8f);weather.Strength=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.75f,1.8f,t));
                     weather.Restore=success?1-weather.Strength:0;
                     Audio.SetCinematicMusicGain(t<.35f?0:Mathf.Lerp(.18f,1,1-weather.Strength));
-                    if(!heard&&success&&t>=.35f){heard=true;Audio.PlayLegendary("SpearLaunch");}
-                    if(!applied&&t>=.55f){applied=true;impact?.Invoke();}
+                    if(!heard&&success&&t>=.35f){heard=true;AudioPhase="launch";Audio.PlayLegendary("SpearLaunch");}
+                    if(!applied&&t>=.55f){applied=true;AudioPhase=success?"aftermath":"dissipate";impact?.Invoke();}
                     react?.Invoke(success?Mathf.Clamp01((t-.55f)/.65f):1);
                     yield return null;
                 }
-            }finally{if(field)field.localPosition=fieldHome;Audio.SetCinematicMusicGain(1);Destroy(gameObject);}
+            }finally{gesture.Restore();if(field)field.localPosition=fieldHome;Audio.SetCinematicMusicGain(1);Destroy(gameObject);}
         }
-        void OnDestroy(){if(weather)Destroy(weather.gameObject);if(Audio)Audio.SetCinematicMusicGain(1);}
+        void OnDestroy(){gesture?.Restore();if(weather)Destroy(weather.gameObject);if(Audio)Audio.SetCinematicMusicGain(1);}
     }
     internal sealed class SpearWeather : MaskableGraphic
     {
