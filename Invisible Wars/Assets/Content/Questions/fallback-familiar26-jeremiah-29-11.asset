@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-jeremiah-29-11
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.jeremiah-29-11
+  prompt: For I know the thoughts that I think toward you, saith the LORD , thoughts
+    of [1], and not of [2], to give you an [3] end.
+  difficulty: 2
+  choices:
+  - id: word-1
+    text: peace
+  - id: word-2
+    text: evil
+  - id: word-3
+    text: expected
+  - id: word-4
+    text: hope
+  - id: word-5
+    text: trouble
+  - id: word-6
+    text: appointed
+  correctAnswerId: 
+  scriptureReference: Jeremiah 29:11
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of Jeremiah 29:11.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2
+  - word-3

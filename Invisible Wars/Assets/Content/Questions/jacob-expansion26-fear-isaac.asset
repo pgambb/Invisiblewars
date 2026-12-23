@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-expansion26-fear-isaac
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob.expansion26.fear-isaac
+  prompt: By whose fear did Jacob swear when making his covenant with Laban?
+  difficulty: 3
+  choices:
+  - id: answer
+    text: His father Isaac's
+  - id: alternative-1
+    text: His grandfather Abraham's
+  - id: alternative-2
+    text: His uncle Laban's
+  - id: alternative-3
+    text: His brother Esau's
+  correctAnswerId: answer
+  scriptureReference: Genesis 31:53
+  translation: KJV
+  explanation: 'Genesis 31:53 gives the answer: His father Isaac''s.'
+  review: 1
+  format: 0
+  wordOrder: []

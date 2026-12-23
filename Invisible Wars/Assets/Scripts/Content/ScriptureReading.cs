@@ -27,6 +27,7 @@ namespace InvisibleWars
         }
         internal static string Passage(string reference,bool includeReferences=true)
         {
+            if(reference==BibleBookOrder.Reference)return string.Join("; ",BibleBookOrder.Books.Select((name,i)=>(i+1)+". "+name));
             Load();
             var result=new StringBuilder();
             foreach(var item in reference.Split(';')){
@@ -58,14 +59,15 @@ namespace InvisibleWars
             }
             return result.ToString();
         }
-        internal static string Answer(BibleQuestion q)=>q.Format==QuestionFormat.CompleteVerse
+        internal static string Answer(BibleQuestion q)=>q.IsOrdered
             ?string.Join("; ",q.WordOrder.Select((id,i)=>(i+1)+". "+q.Choices.First(c=>c.Id==id).Text))
             :q.Choices.First(c=>c.Id==q.CorrectAnswerId).Text;
         // Highlight exact source substrings only; formatting never rewrites KJV wording.
         internal static string Review(BibleQuestion q)
         {
+            if(q.Format==QuestionFormat.BookOrder)return "KJV Bible positions\n\n"+string.Join("\n",q.WordOrder.Select(id=>{var name=q.Choices.First(c=>c.Id==id).Text;return (Array.IndexOf(BibleBookOrder.Books,name)+1)+". "+name;}));
             string passage=Passage(q.ScriptureReference,false);
-            var answers=q.Format==QuestionFormat.CompleteVerse
+            var answers=q.IsOrdered
                 ?q.WordOrder.Select(id=>q.Choices.First(c=>c.Id==id).Text)
                 :new[]{Answer(q)};
             var marks=new bool[passage.Length];

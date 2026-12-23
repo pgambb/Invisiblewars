@@ -13,7 +13,7 @@ namespace InvisibleWars
     {
         private BibleQuestion[] archiveQuestions, chapterFormats, generalFormats;
         private QuestionDeck archiveDeck, chapterVerse, generalVerse, binaryDeck;
-        private readonly Button[] verseBlanks = new Button[4];
+        private readonly Button[] verseBlanks = new Button[5];
         private Button verseSubmit;
         private int[] filledWords;
         private int selectedWord = -1;
@@ -36,8 +36,8 @@ namespace InvisibleWars
             var covered = new HashSet<string>(excluded);
             covered.UnionWith(boardFallbackQuestions.Select(q => q.Id));
             archiveDeck = new QuestionDeck(archiveQuestions.Where(q => !covered.Contains(q.Id)), rng, usedQuestions);
-            chapterVerse = new QuestionDeck(chapterFormats.Where(q => q.Format == QuestionFormat.CompleteVerse), rng, usedQuestions);
-            generalVerse = new QuestionDeck(generalFormats.Where(q => q.Format == QuestionFormat.CompleteVerse), rng, usedQuestions);
+            chapterVerse = new QuestionDeck(chapterFormats.Where(q => q.IsOrdered), rng, usedQuestions);
+            generalVerse = new QuestionDeck(generalFormats.Where(q => q.IsOrdered), rng, usedQuestions);
             binaryDeck = new QuestionDeck(chapterFormats.Where(q => q.Format == QuestionFormat.TrueFalse), rng, usedQuestions,
                 generalFormats.Where(q => q.Format == QuestionFormat.TrueFalse));
         }
@@ -77,7 +77,7 @@ namespace InvisibleWars
             ? EnemyQuestions(tier).Count(tier, activeQuestion.Format) : activeQuestion.Format switch
         {
             QuestionFormat.TrueFalse => binaryDeck.CountAt(tier),
-            QuestionFormat.CompleteVerse => chapterVerse.CountAt(tier) + generalVerse.CountAt(tier),
+            QuestionFormat.CompleteVerse or QuestionFormat.BookOrder => chapterVerse.CountAt(tier) + generalVerse.CountAt(tier),
             _ => mosesQuiz == TriviaBattle.JourneyQuiz.Crossing
                 ? (crossingQuestions.Count >= ExodusRoute.Stops * ExodusRoute.QuestionsPerStop - crossingAnswered
                     ? crossingQuestions.CountAt(tier) : 0)
@@ -88,7 +88,7 @@ namespace InvisibleWars
             ? EnemyQuestions(tier).Draw(tier, activeQuestion.Format) : activeQuestion.Format switch
         {
             QuestionFormat.TrueFalse => binaryDeck.Draw(tier),
-            QuestionFormat.CompleteVerse => chapterVerse.Draw(tier) ?? generalVerse.Draw(tier),
+            QuestionFormat.CompleteVerse or QuestionFormat.BookOrder => chapterVerse.Draw(tier) ?? generalVerse.Draw(tier),
             _ => mosesQuiz == TriviaBattle.JourneyQuiz.Crossing ? crossingQuestions.Draw(tier) : DrawBoardQuestion(tier, battle.ExpandsChoices)
         };
 
@@ -96,7 +96,7 @@ namespace InvisibleWars
         {
             if (battle?.IsAngelTrial == true) return BoardQuestionCountAt(tier);
             var pool = EnemyQuestions(tier);
-            return pool.Count(tier, QuestionFormat.MultipleChoice) + pool.Count(tier, QuestionFormat.CompleteVerse);
+            return pool.Count(tier, QuestionFormat.MultipleChoice) + pool.Count(tier, QuestionFormat.CompleteVerse) + pool.Count(tier, QuestionFormat.BookOrder);
         }
 
         private BibleQuestion DrawCombatQuestion(QuestionDifficulty tier)
@@ -109,6 +109,9 @@ namespace InvisibleWars
                 prototypeAudio.PlayFearCharge();
                 return pool.Draw(tier, QuestionFormat.TrueFalse);
             }
+            bool canOrder=!battle.ExpandsChoices && !battle.HalvesChoices && battle.WrongChoicesToRemove==0;
+            if(canOrder && pool.HasFresh(tier,QuestionFormat.BookOrder) && Random.Range(0,100)<20)
+                return pool.Draw(tier,QuestionFormat.BookOrder);
             bool freshChoice = pool.HasFresh(tier, QuestionFormat.MultipleChoice);
             bool freshVerse = pool.HasFresh(tier, QuestionFormat.CompleteVerse);
             bool tryVerse = freshVerse && !freshChoice || (freshVerse || !freshChoice) && Random.Range(0, 100) < 20;
@@ -116,7 +119,7 @@ namespace InvisibleWars
                 pool.Count(tier, QuestionFormat.CompleteVerse) > 0)
                 return pool.Draw(tier, QuestionFormat.CompleteVerse);
             return pool.Draw(tier, QuestionFormat.MultipleChoice, expanded: battle.ExpandsChoices)
-                ?? pool.Draw(tier, QuestionFormat.MultipleChoice) ?? pool.Draw(tier, QuestionFormat.CompleteVerse);
+                ?? pool.Draw(tier, QuestionFormat.MultipleChoice) ?? pool.Draw(tier, QuestionFormat.CompleteVerse) ?? pool.Draw(tier,QuestionFormat.BookOrder);
         }
 
         private void CreateVerseControls(RectTransform parent)
@@ -139,7 +142,7 @@ namespace InvisibleWars
             SetVerseVisible(false);
         }
 
-        private bool CanArrangeVerse => activeQuestion?.Format == QuestionFormat.CompleteVerse && trivia != null &&
+        private bool CanArrangeVerse => activeQuestion?.IsOrdered == true && trivia != null &&
             !trivia.IsFinished && !MenuIsOpen && questionPanel.activeInHierarchy;
 
         private int OpenVerse()
@@ -148,6 +151,8 @@ namespace InvisibleWars
             selectedWord = -1;
             questionHeading.text = $"Complete the verse | {activeQuestion.ScriptureReference} ({activeQuestion.Translation})";
             questionHeading.text += " | Drag or select a word, then a blank";
+            if(activeQuestion.Format==QuestionFormat.BookOrder)questionHeading.text="KJV Bible order | Drag books into positions 1-5";
+            verseSubmit.GetComponentInChildren<TMP_Text>(true).text=activeQuestion.Format==QuestionFormat.BookOrder?"Submit order":"Submit verse";
             int remove = Math.Min(3, battle?.WrongChoicesToRemove ?? 0);
             int shown = 0;
             for (int i = 0; i < answerButtons.Length; i++)
@@ -224,7 +229,7 @@ namespace InvisibleWars
 
         private void HighlightResolvedAnswers(TriviaAttempt attempt)
         {
-            bool verse = activeQuestion.Format == QuestionFormat.CompleteVerse;
+            bool verse = activeQuestion.IsOrdered;
             string sentence = activeQuestion.Prompt;
             for (int i = 0; i < displayedChoiceCount; i++)
             {
@@ -251,7 +256,7 @@ namespace InvisibleWars
                     int placed = attempt.IsAnswered ? Array.IndexOf(filledWords, i) : -1;
                     pickedWrong = placed >= 0 && placed != expected;
                     correct = expected >= 0 && !pickedWrong;
-                    caption = pickedWrong ? $"Your blank {placed + 1}" : $"Blank {expected + 1}";
+                    caption = pickedWrong ? $"Your position {placed + 1}" : $"Position {expected + 1}";
                     // Clear any pending word selection when the timer expires.
                     button.image.color = new Color32(62, 49, 40, 255);
                 }

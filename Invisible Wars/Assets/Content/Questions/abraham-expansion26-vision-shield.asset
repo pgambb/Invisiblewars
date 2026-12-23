@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: abraham-expansion26-vision-shield
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: abraham.expansion26.vision-shield
+  prompt: What did the LORD call himself when telling Abram not to fear?
+  difficulty: 1
+  choices:
+  - id: answer
+    text: His shield and reward
+  - id: alternative-1
+    text: His shepherd and door
+  - id: alternative-2
+    text: His rock and fortress
+  - id: alternative-3
+    text: His vine and branch
+  correctAnswerId: answer
+  scriptureReference: Genesis 15:1
+  translation: KJV
+  explanation: The LORD told Abram that he was his shield and exceeding great reward.
+  review: 1
+  format: 0
+  wordOrder: []

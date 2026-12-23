@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-expansion26-thigh-injury
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob.expansion26.thigh-injury
+  prompt: What part of Jacob's body was put out of joint during the wrestling?
+  difficulty: 1
+  choices:
+  - id: answer
+    text: His thigh
+  - id: alternative-1
+    text: His shoulder
+  - id: alternative-2
+    text: His wrist
+  - id: alternative-3
+    text: His ankle
+  correctAnswerId: answer
+  scriptureReference: Genesis 32:25
+  translation: KJV
+  explanation: 'Genesis 32:25 gives the answer: His thigh.'
+  review: 1
+  format: 0
+  wordOrder: []

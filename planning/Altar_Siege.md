@@ -29,3 +29,10 @@ AltarSiegeQA runs 500 seeds per class per accuracy, level one with starting heal
 Field prayer prevents the hourly increase and removes World Fear equal to Faith recovered. Church prayer is offered automatically on arrival between chapters. Tabletop enemies spend personal Fear. A chapter boss can give up a turn for Gather Dread. The hero gets a normal attack in that opening, even if they already acted this round. The attack question determines the transfer. The hero keeps their own initiative slot. Using an attack-cost item in the opening allows a full draw. Correct Easy, Medium, Hard and Very Hard answers limit transfer to 4, 2, 1 and 0 respectively. A wrong answer allows up to four. Missing capacity and available World Fear cap the actual transfer.
 
 Legacy Genesis supplies only migrate on matching opening stats, zero score and sufficient inventory slots. Existing stacks are topped up to three and the checkpoint is marked. Full inventories remain unchanged. Review the sound in game and play the map approach before public release.
+
+
+## Staying on the altar after rolling
+
+Player report after build 75: accidentally rolling, then ending movement without leaving the altar space, hid the action needed for the final stone. `TryRoll` cleared the empty-ground eligibility flag despite no positional change. Rolling now preserves that flag and the existing field-action budget. Actual movement still updates landing eligibility and collapses an unfinished altar; rolling does not restore searches or rests already spent. Stone/Faith/question costs and patrol behavior are unchanged.
+
+The focused regression reproduced the failure before the fix (`work/altar-stationary-reproduced.log`). Unity 6000.3.30f1 passed `InvisibleWars.TabletopCombatQA.Run` after the fix (`work/altar-stationary-fixed.log`), including Genesis, Noah and Abraham: three stones, roll without moving, end movement, place the fourth stone; leaving collapse; exhausted actions; and ineligible starting ground. No player saves or settings were changed. Local fix, not yet included in build 75.

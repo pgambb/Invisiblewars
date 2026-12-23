@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: bookorder26-1-19-41-42-44
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: bookorder26.1-19-41-42-44
+  prompt: Put these five books in KJV Bible order.
+  difficulty: 0
+  choices:
+  - id: book-19
+    text: Psalms
+  - id: book-42
+    text: Luke
+  - id: book-1
+    text: Genesis
+  - id: book-41
+    text: Mark
+  - id: book-44
+    text: Acts
+  correctAnswerId: 
+  scriptureReference: KJV book order
+  translation: KJV
+  explanation: 'KJV positions: Genesis (1), Psalms (19), Mark (41), Luke (42), Acts
+    (44).'
+  review: 1
+  format: 3
+  wordOrder:
+  - book-1
+  - book-19
+  - book-41
+  - book-42
+  - book-44

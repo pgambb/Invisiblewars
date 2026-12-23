@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: abraham-expansion26-return-generation
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: abraham.expansion26.return-generation
+  prompt: In which generation did God say Abram's descendants would return to the
+    land?
+  difficulty: 2
+  choices:
+  - id: answer
+    text: Fourth
+  - id: alternative-1
+    text: Second
+  - id: alternative-2
+    text: Sixth
+  - id: alternative-3
+    text: Tenth
+  correctAnswerId: answer
+  scriptureReference: Genesis 15:16
+  translation: KJV
+  explanation: Genesis 15:16 identifies the answer as fourth.
+  review: 1
+  format: 0
+  wordOrder: []

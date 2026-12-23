@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-colossians-3-23
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.colossians-3-23
+  prompt: And whatsoever ye do, do it [1], as to the [2], and not unto men;
+  difficulty: 1
+  choices:
+  - id: word-1
+    text: heartily
+  - id: word-2
+    text: Lord
+  - id: word-3
+    text: willingly
+  - id: word-4
+    text: Father
+  correctAnswerId: 
+  scriptureReference: Colossians 3:23
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of Colossians 3:23.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2

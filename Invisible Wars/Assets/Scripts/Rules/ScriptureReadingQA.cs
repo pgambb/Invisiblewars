@@ -10,6 +10,7 @@ namespace InvisibleWars
         {
             var cards=Resources.LoadAll<BibleQuestionBank>(string.Empty).SelectMany(b=>b.GetReviewedQuestions()).GroupBy(q=>q.Id).Select(g=>g.First()).ToArray();
             foreach(var q in cards){
+                if(q.Format==QuestionFormat.BookOrder){if(!BibleBookOrder.Valid(q))throw new Exception("Invalid book order: "+q.Id);continue;}
                 var passage=ScriptureReading.Passage(q.ScriptureReference);
                 var reading=ScriptureReading.Review(q);
                 if(string.IsNullOrWhiteSpace(passage)||System.Text.RegularExpressions.Regex.Replace(reading,@"<[^>]+>","")!=ScriptureReading.Passage(q.ScriptureReference,false))

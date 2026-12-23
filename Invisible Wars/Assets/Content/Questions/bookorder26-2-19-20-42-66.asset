@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: bookorder26-2-19-20-42-66
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: bookorder26.2-19-20-42-66
+  prompt: Put these five books in KJV Bible order.
+  difficulty: 0
+  choices:
+  - id: book-42
+    text: Luke
+  - id: book-20
+    text: Proverbs
+  - id: book-66
+    text: Revelation
+  - id: book-19
+    text: Psalms
+  - id: book-2
+    text: Exodus
+  correctAnswerId: 
+  scriptureReference: KJV book order
+  translation: KJV
+  explanation: 'KJV positions: Exodus (2), Psalms (19), Proverbs (20), Luke (42),
+    Revelation (66).'
+  review: 1
+  format: 3
+  wordOrder:
+  - book-2
+  - book-19
+  - book-20
+  - book-42
+  - book-66

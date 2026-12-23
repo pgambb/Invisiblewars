@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: abraham-expansion26-lot-gate
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: abraham.expansion26.lot-gate
+  prompt: Where was Lot sitting when the two angels arrived in Sodom?
+  difficulty: 1
+  choices:
+  - id: answer
+    text: In the city gate
+  - id: alternative-1
+    text: At his table
+  - id: alternative-2
+    text: Beside a fountain
+  - id: alternative-3
+    text: On his roof
+  correctAnswerId: answer
+  scriptureReference: Genesis 19:1
+  translation: KJV
+  explanation: Genesis 19:1 identifies the answer as in the city gate.
+  review: 1
+  format: 0
+  wordOrder: []

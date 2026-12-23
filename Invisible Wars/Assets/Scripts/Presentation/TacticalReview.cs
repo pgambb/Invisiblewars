@@ -724,7 +724,7 @@ namespace InvisibleWars
                 if(trivia==null)throw new Exception("No campaign question");
                 prev=Time.frameCount;
                 while(Time.frameCount<prev+22||!answerButtons.Any(b=>b.interactable&&b.gameObject.activeInHierarchy))yield return null;
-                if(activeQuestion.Format==QuestionFormat.CompleteVerse)
+                if(activeQuestion.IsOrdered)
                 {
                     int blank=0;
                     foreach(string id in activeQuestion.WordOrder.ToArray())

@@ -6,9 +6,12 @@ namespace InvisibleWars
 {
     public static class TabletopCombatQA
     {
+        public static void CheckStationaryFieldActions()=>AltarSiegeQA.CheckStationaryFieldActions();
         public static void Run()
         {
             void Check(bool ok, string label) { if (!ok) throw new Exception(label); }
+            QuestionHistoryQA.CheckBookOrder();
+            CheckStationaryFieldActions();
             AltarSiegeQA.Verify();
             CheckCampaignProgression();
             TriviaBattle.VerifyClassBalance();

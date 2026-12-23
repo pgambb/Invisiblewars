@@ -34,3 +34,7 @@ For example, identifying Noah as the ark builder is Easy. Naming the wood in Gen
 2. Preserve question IDs, choice IDs, bank memberships and history for corrections. Use a new ID for a different fact. Preserve existing drafts. Retire an unsalvageable card reversibly with a reason and an archived original. Never delete history or edit saves.
 3. Store proposed changes as SQL review drafts with reasons. Show the old and new wording, key, explanation, reference and tier. Distinguish automatic screening from passage-by-passage review. Keep the approved edition available until approval.
 4. Validate every affected card and repeat group. Compare coverage by chapter, format and tier, especially Hard and Very Hard. Resolve shortages before release. Follow tools/question_library/README.md for approved export and Unity verification. Report unresolved items and the scope of the review.
+
+## Five-book ordering
+
+Book-order cards ask for the order of five distinct books in the 66-book KJV contents, never their dates of composition. Use exactly five choices and positions 1?5, without distractors. Validate names and the unique key against tools/question_library/kjv_book_order.json. Show ?KJV book order? as the reference and canonical positions during review; these cards test contents order and do not present text as a Scripture quotation. Identical five-book sets share a no-repeat identity regardless of shuffle or wording. Rate familiarity and proximity of the selected books, not reading difficulty.

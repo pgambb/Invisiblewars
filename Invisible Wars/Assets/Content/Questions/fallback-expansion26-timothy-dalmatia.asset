@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-expansion26-timothy-dalmatia
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.expansion26.timothy-dalmatia
+  prompt: Where had Titus gone when Paul wrote his final instructions to Timothy?
+  difficulty: 3
+  choices:
+  - id: answer
+    text: Dalmatia
+  - id: alternative-1
+    text: Galatia
+  - id: alternative-2
+    text: Thessalonica
+  - id: alternative-3
+    text: Ephesus
+  correctAnswerId: answer
+  scriptureReference: 2 Timothy 4:10
+  translation: KJV
+  explanation: '2 Timothy 4:10 gives the answer: Dalmatia.'
+  review: 1
+  format: 0
+  wordOrder: []

@@ -105,6 +105,7 @@ namespace InvisibleWars.Editor
         }
         public static void ScholarCampaign(){SessionState.SetBool("IW.ScholarCampaign",true);Ward();}
         public static void ScriptureDemo(){SessionState.SetBool("IW.ScriptureReview",true);Tactical();}
+        public static void BookOrderDemo(){SessionState.SetBool("IW.BookOrder",true);Tactical();}
         public static void NightThiefDemo(){SessionState.SetBool("IW.NightThief",true);Tactical();}
         public static void IdolAtmosphereDemo(){SessionState.SetBool("IW.IdolAtmosphereReview",true);SessionState.SetBool("IW.AtmosphereAudio",true);IdolSaveDemo();}
         public static void GuardianIdolDemo(){SessionState.SetBool("IW.GuardianReview",true);IdolSaveDemo();}
@@ -223,12 +224,21 @@ namespace InvisibleWars.Editor
                 yield break;
             }
 
+            if(SessionState.GetBool("IW.BookOrder",false)){
+                SessionState.EraseBool("IW.BookOrder");Time.captureFramerate=30;
+                var check=(System.Collections.IEnumerator)Call(c,"BookOrderCheck");
+                while(check.MoveNext()){
+                    if(check.Current is string shot)foreach(int width in new[]{1280,1920,2560})Capture(c,shot,width,width*9/16);
+                    yield return null;
+                }
+                yield break;
+            }
             if(SessionState.GetBool("IW.NightThief",false)){
                 SessionState.EraseBool("IW.NightThief");
                 Time.captureFramerate=30;
                 var check=(System.Collections.IEnumerator)Call(c,"NightThiefCheck");
                 while(check.MoveNext()){
-                    if(check.Current is string shot)Capture(c,shot,1280,720);
+                    if(check.Current is string shot){Capture(c,shot,1280,720);Capture(c,shot,1920,1080);Capture(c,shot,2560,1440);}
                     int frame=Time.frameCount;
                     while(Time.frameCount==frame)yield return null;
                 }
@@ -1017,7 +1027,18 @@ namespace InvisibleWars.Editor
                         if(label.isTextOverflowing)throw new Exception("Question text overflow: "+label.name+" at "+width);
                     }
                 }
-                if(width==2560 && !name.StartsWith("aid-") && !name.StartsWith("hud-"))
+                if(name.StartsWith("book-order-")){
+                    var panel=name.StartsWith("book-order-review-")?((RectTransform)Get(c,"learningPanel")).gameObject:(GameObject)Get(c,"questionPanel");
+                    if(((GameObject)Get(c,"battlePanel")).activeInHierarchy)throw new Exception("Commands overlap book-order question");
+                    var screen=(RectTransform)Get(c,"layoutScreen");var corners=new Vector3[4];
+                    foreach(var button in panel.GetComponentsInChildren<Button>()){
+                        ((RectTransform)button.transform).GetWorldCorners(corners);
+                        foreach(var corner in corners){var point=screen.InverseTransformPoint(corner);if(!screen.rect.Contains(point))throw new Exception("Book-order control outside screen: "+button.name);}
+                    }
+                    foreach(var label in panel.GetComponentsInChildren<TMPro.TMP_Text>()){label.ForceMeshUpdate();if(label.isTextOverflowing)throw new Exception("Book-order label overflow: "+label.text);}
+                }
+                if(name.StartsWith("thief-") && !name.EndsWith("question")){Call(c,"BossDisplay",true);Call(c,"TrackFlyout");Canvas.ForceUpdateCanvases();Call(c,"CheckChapterDockBounds");}
+                if(width==2560 && !name.StartsWith("book-order-") && !name.StartsWith("thief-") && !name.StartsWith("aid-") && !name.StartsWith("hud-"))
                 {
                     var frame=(RectTransform)((GameObject)Get(c,name.StartsWith("question")?"questionPanel":"battlePanel")).transform;
                     Vector2 pixels=frame.rect.size*frame.localScale.x*canvas.scaleFactor;

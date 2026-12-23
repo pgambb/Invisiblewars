@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-romans-12-2
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.romans-12-2
+  prompt: 'And be not [1] to this world: but be ye [2] by the [3] of your [4], that
+    ye may prove what is that good, and acceptable, and perfect, will of God.'
+  difficulty: 2
+  choices:
+  - id: word-1
+    text: conformed
+  - id: word-2
+    text: transformed
+  - id: word-3
+    text: renewing
+  - id: word-4
+    text: mind
+  - id: word-5
+    text: fashioned
+  - id: word-6
+    text: restoring
+  - id: word-7
+    text: heart
+  correctAnswerId: 
+  scriptureReference: Romans 12:2
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of Romans 12:2.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2
+  - word-3
+  - word-4

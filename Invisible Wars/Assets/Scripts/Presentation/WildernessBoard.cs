@@ -243,9 +243,9 @@ namespace InvisibleWars
 
         private IEnumerator WildTerrainQuestion(bool spring)
         {
-            var available=boardFallbackQuestions.Where(q=>q.Format != QuestionFormat.CompleteVerse && q.Difficulty==QuestionDifficulty.Easy && !QuestionHistory.Seen(usedQuestions, q)
+            var available=boardFallbackQuestions.Where(q=>!q.IsOrdered && q.Difficulty==QuestionDifficulty.Easy && !QuestionHistory.Seen(usedQuestions, q)
                 && q.Choices.Count>=2).ToArray();
-            if(available.Length==0)available=archiveQuestions.Where(q=>q.Format != QuestionFormat.CompleteVerse && !QuestionHistory.Seen(usedQuestions, q)&&q.Choices.Count>=2).ToArray();
+            if(available.Length==0)available=archiveQuestions.Where(q=>!q.IsOrdered && !QuestionHistory.Seen(usedQuestions, q)&&q.Choices.Count>=2).ToArray();
             if(available.Length==0)yield break;
             var q=available[Random.Range(0,available.Length)];
             QuestionHistory.Record(usedQuestions, q);

@@ -21,6 +21,7 @@ namespace InvisibleWars
             this.clockSpeed = Math.Max(1d, clockSpeed);
             if (question == null || question.Review != QuestionReview.Reviewed ||
                 !(question.Format switch { QuestionFormat.TrueFalse => question.Choices.Count == 2,
+                    QuestionFormat.BookOrder => question.Choices.Count == 5 && question.WordOrder.Count == 5 && BibleBookOrder.Valid(question),
                     QuestionFormat.CompleteVerse => question.WordOrder.Count is >= 2 and <= 4 &&
                         question.Choices.Count > question.WordOrder.Count && question.Choices.Count <= question.WordOrder.Count + 3,
                     _ => question.Choices.Count is ChoiceCount or ExpandedChoiceCount }))
@@ -32,7 +33,7 @@ namespace InvisibleWars
                     throw new ArgumentException("Answer IDs must be unique and nonempty.", nameof(question));
             }
 
-            if (question.Format == QuestionFormat.CompleteVerse)
+            if (question.IsOrdered)
             {
                 if (question.WordOrder.Distinct().Count() != question.WordOrder.Count || !question.WordOrder.All(validAnswers.Contains))
                     throw new ArgumentException("The verse needs distinct word IDs from its bank.");

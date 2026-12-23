@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-1-corinthians-13-5
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.1-corinthians-13-5
+  prompt: Doth not behave itself [1], [2] not her own, is not easily [3], [4] no
+    evil;
+  difficulty: 3
+  choices:
+  - id: word-1
+    text: unseemly
+  - id: word-2
+    text: seeketh
+  - id: word-3
+    text: provoked
+  - id: word-4
+    text: thinketh
+  - id: word-5
+    text: proudly
+  - id: word-6
+    text: desireth
+  - id: word-7
+    text: angered
+  correctAnswerId: 
+  scriptureReference: 1 Corinthians 13:5
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of 1 Corinthians
+    13:5.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2
+  - word-3
+  - word-4

@@ -26,7 +26,7 @@ namespace InvisibleWars
             }
             return q.Id != null && aliases.TryGetValue(q.Id, out string identity) ? identity : PromptKey(q);
         }
-        internal static string PromptKey(BibleQuestion q) => "content:" +
+        internal static string PromptKey(BibleQuestion q) => q.Format==QuestionFormat.BookOrder ? "book-order:"+string.Join("|",q.Choices.Select(c=>c.Text).OrderBy(n=>n,StringComparer.Ordinal)) : "content:" +
             System.Text.RegularExpressions.Regex.Replace((q.Prompt ?? "").Normalize().ToLowerInvariant(), @"[^\p{L}\p{N}]+", " ").Trim();
         internal static bool Seen(HashSet<string> history, BibleQuestion q) => history.Contains(q.Id) || history.Contains(Key(q)) || history.Contains(PromptKey(q));
         internal static void Record(HashSet<string> history, BibleQuestion q) { history.Add(q.Id); history.Add(Key(q)); history.Add(PromptKey(q)); }

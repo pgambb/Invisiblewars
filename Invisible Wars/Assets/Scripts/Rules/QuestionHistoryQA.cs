@@ -21,6 +21,32 @@ namespace InvisibleWars
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 
+        internal static BibleQuestion BookOrderFixture()
+        {
+            var q=ScriptableObject.CreateInstance<BibleQuestion>();
+            JsonUtility.FromJsonOverwrite("{\"id\":\"qa.book-order\",\"prompt\":\"Put these five books in KJV Bible order.\",\"scriptureReference\":\"KJV book order\",\"translation\":\"KJV\",\"explanation\":\"Order follows the 66-book KJV contents.\",\"difficulty\":2,\"format\":3,\"review\":1,\"correctAnswerId\":\"\",\"choices\":[{\"id\":\"a\",\"text\":\"Galatians\"},{\"id\":\"b\",\"text\":\"Ephesians\"},{\"id\":\"c\",\"text\":\"Philippians\"},{\"id\":\"d\",\"text\":\"Colossians\"},{\"id\":\"e\",\"text\":\"1 Thessalonians\"}],\"wordOrder\":[\"a\",\"b\",\"c\",\"d\",\"e\"]}",q);
+            return q;
+        }
+        public static void CheckBookOrder()
+        {
+            var q=BookOrderFixture();
+            try{
+                var a=new TriviaAttempt(q,30);a.StartTimer(0);
+                Check(!a.TrySubmitWords(new[]{"a","a","c","d","e"},1),"Duplicate book accepted");
+                Check(!a.TrySubmitWords(new[]{"a","b","c","d"},1),"Partial order accepted");
+                Check(a.TrySubmitWords(q.WordOrder.ToArray(),1)&&a.IsCorrect,"Correct book sequence rejected");
+                a=new TriviaAttempt(q,30);a.StartTimer(0);Check(a.TrySubmitWords(q.WordOrder.Reverse().ToArray(),1)&&!a.IsCorrect,"Reverse order accepted as correct");
+                a=new TriviaAttempt(q,30);a.StartTimer(0);Check(!a.TrySubmitWords(q.WordOrder.ToArray(),30)&&a.HasTimedOut,"Late order accepted");
+                var history=new HashSet<string>();QuestionHistory.Record(history,q);
+                JsonUtility.FromJsonOverwrite("{\"id\":\"qa.book-order-copy\",\"prompt\":\"Different wording\"}",q);
+                Check(QuestionHistory.Seen(history,q),"Same book set repeats under a new ID");
+                JsonUtility.FromJsonOverwrite("{\"wordOrder\":[\"e\",\"d\",\"c\",\"b\",\"a\"]}",q);
+                bool rejected=false;try{new TriviaAttempt(q,30);}catch(ArgumentException){rejected=true;}
+                Check(rejected,"Noncanonical authored answer accepted");
+                Debug.Log("PASS BookOrder: canonical key, five unique books, grading, timeout and no-repeat identity");
+            }finally{UnityEngine.Object.DestroyImmediate(q);}
+        }
+
         [MenuItem("Invisible Wars/QA/Audit question banks")]
         public static void Audit()
         {
@@ -47,7 +73,7 @@ namespace InvisibleWars
             foreach (var q in cards)
             {
                 Check(!string.IsNullOrWhiteSpace(q.Id) && !string.IsNullOrWhiteSpace(q.Prompt), "Blank ID/prompt: " + q.name);
-                Check(q.Format == QuestionFormat.CompleteVerse ? q.WordOrder.Count > 0 : q.Choices.Any(c => c.Id == q.CorrectAnswerId), "Missing correct answer: " + q.Id);
+                Check(q.IsOrdered ? q.WordOrder.Count > 0 : q.Choices.Any(c => c.Id == q.CorrectAnswerId), "Missing correct answer: " + q.Id);
             }
             var knownIds = cards.Select(q => q.Id).ToHashSet();
             var aliasIds = new HashSet<string>();
@@ -65,7 +91,7 @@ namespace InvisibleWars
             var inventory = cards.OrderBy(q => q.Id).Select(q => new Card
             {
                 id = q.Id, prompt = q.Prompt, contentKey = QuestionHistory.Key(q), reference = q.ScriptureReference,
-                answer = q.Format == QuestionFormat.CompleteVerse ? string.Join(" ", q.WordOrder) : q.Choices.First(c => c.Id == q.CorrectAnswerId).Text,
+                answer = q.IsOrdered ? string.Join(" ", q.WordOrder) : q.Choices.First(c => c.Id == q.CorrectAnswerId).Text,
                 format = q.Format.ToString(), difficulty = q.Difficulty.ToString(), path = AssetDatabase.GetAssetPath(q),
                 banks = membership.TryGetValue(q, out var names) ? names.ToArray() : Array.Empty<string>()
             }).ToArray();
@@ -100,6 +126,13 @@ namespace InvisibleWars
             Debug.Log($"PASS QUESTION AUDIT: {cards.Length} assets, {duplicates.Length} duplicate groups blocked; {suspects.Length} paraphrase candidate groups. Export: work/question-inventory.json");
         }
 
+        [Serializable] private sealed class HistorySeed { public string[] ids; }
+        public static void VerifyTriviaRelease()
+        {
+            ScriptureReadingQA.Run();
+            CheckBattleReserve();
+            TabletopCombatQA.Run();
+        }
         public static void CheckBattleReserve()
         {
             var banks = Resources.LoadAll<BibleQuestionBank>(string.Empty);
@@ -127,34 +160,39 @@ namespace InvisibleWars
                     q.Difficulty>=QuestionDifficulty.Hard).Select(q=>q.Id).ToArray();
                 string path=Path.GetFullPath(Path.Combine(Application.dataPath,"../../work/sanctuary-tier-ids.txt"));
                 if(File.Exists(path)) ids=File.ReadAllLines(path);
-                foreach(var chapter in new[]{BoardChapter.Genesis,BoardChapter.Noah})
+                foreach(var chapter in new[]{BoardChapter.Genesis,BoardChapter.Noah,BoardChapter.Abraham,BoardChapter.Jacob})
                 foreach(var tier in new[]{QuestionDifficulty.Hard,QuestionDifficulty.VeryHard})
                 {
-                    var used=new HashSet<string>(ids);
+                    var historyPath=Path.GetFullPath(Path.Combine(Application.dataPath,"../../work/question-library/jacob-used-question-qa.json"));
+                    var seedIds=chapter==BoardChapter.Jacob && File.Exists(historyPath)
+                        ? JsonUtility.FromJson<HistorySeed>("{\"ids\":"+File.ReadAllText(historyPath)+"}").ids : ids;
+                    var used=new HashSet<string>(seedIds);
                     Set("chapter",chapter);
                     Set("usedQuestions",used);
                     Call("InitializeStoryPool",(object)banks);
                     Call("ResetFormatDecks",new HashSet<string>());
-                    var stages=chapter==BoardChapter.Genesis ? new[]{genesis,fallback} : new[]{noah,genesis,fallback};
+                    var names=new[]{BibleQuestionBank.PrototypeResourceName,"Noah Questions","Abraham Questions","Jacob Questions"};
+                    var stages=new[]{banks.Single(b=>b.name==names[(int)chapter]).GetReviewedQuestions().ToArray(), Enumerable.Range(0,(int)chapter).SelectMany(i=>banks.Single(b=>b.name==names[i]).GetReviewedQuestions()).ToArray(), fallback.ToArray()};
                     int draws=0;
                     foreach(var stage in stages)
                     {
                         var eligible=stage.Where(q=>q.Difficulty==tier && q.Format!=QuestionFormat.TrueFalse &&
                             !QuestionHistory.Seen(used,q)).Select(QuestionHistory.Key).ToHashSet();
-                        Check(eligible.Count>0,"no reserve for "+tier);
+                        if(eligible.Count==0)continue;
                         int count=eligible.Count;
                         while(eligible.Count>0)
                         {
                             Check((int)Call("CombatCountAt",tier)>0,"tier lost too soon");
                             var q=(BibleQuestion)Call("DrawCombatQuestion",tier);
                             Check(q!=null && stage.Contains(q) && eligible.Remove(QuestionHistory.Key(q)) &&
-                                q.Difficulty==tier && !ids.Contains(q.Id),"priority, tier and no repeats");
-                            Check((bool)Call("IsCombatFallback",q)==(stage==fallback),"fallback marker");
+                                q.Difficulty==tier && !seedIds.Contains(q.Id),"priority, tier and no repeats");
+                            Check((bool)Call("IsCombatFallback",q)==(stage==stages[2]),"fallback marker");
                             if(++draws%10==0) Call("ResetFormatDecks",new HashSet<string>());
                         }
                         Debug.Log($"PASS reserve {chapter} {tier} {stage[0].name} {count} fresh questions");
                     }
                     Check((int)Call("CombatCountAt",tier)==0,"no recycling at exhaustion");
+                    if(chapter==BoardChapter.Jacob && File.Exists(historyPath))Check(draws>=(tier==QuestionDifficulty.Hard?130:60),"Insufficient Jacob save reserve: "+tier+" "+draws);
                 }
             }
             finally { mode.SetValue(null,previousMode); UnityEngine.Object.DestroyImmediate(go); }

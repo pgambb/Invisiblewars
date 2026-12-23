@@ -34,3 +34,15 @@ Current follow-up order: full-mix clipping correction verified locally (see Spea
 
 
 Peter confirmed the Spear trivia/Scripture overlay was already checked during gameplay and looked good. The duplicate overlay review is closed on that player report. This does not turn staged tests into live-frequency measurements. The local gesture, stun/recovery and audio-coalescing follow-ups are being prepared for the next Git-versioned Main Campaign release; the next development item is the remaining nighttime roster.
+
+
+Nighttime thief UI report reopened after Peter supplied the build-75 screenshot: oversized difficulty buttons and wrong Warrior skill icons. This repair takes priority over the Unclean Spirit. Root cause and local fix are documented in Combat_UI_Consistency.md.
+
+Night Pilferer UI fix verified locally: six chapter/darkness combinations, three capture resolutions, locked tiers and Arrange scaling passed in work/night-thief-dock-verified.log. Not yet committed or packaged.
+
+Altar action fix verified locally: rolling and ending movement without leaving the tile preserves field-action eligibility and altar progress. Existing spent-action limits remain. Focused reproduction and full tabletop QA passed; see Altar_Siege.md and work/altar-stationary-fixed.log. Include alongside the Night Pilferer UI corrections in the next release.
+
+
+Priority escalation ? Future Warrior Abraham Hard-question exhaustion reported and confirmed from current playtest telemetry. The local bank has 18 Hard multiple-choice questions; the running campaign reached history-blocked=56/56 Hard multiple-choice and 21/21 Hard verse completions in the Bible-wide fallback. This is a content-capacity shortage, not the difficulty-button sizing bug. Expand Abraham Hard and shared Hard reserves through the mandatory KJV/SQL draft-review workflow before the next nighttime creature. Preserve question IDs, equivalence groups and player history; do not recycle questions or silently relabel another tier. Evidence: work/abraham-hard-exhaustion-2026-12-22.json. No questions, saves or settings changed by this investigation.
+
+Trivia expansion now precedes save-based balance mining: see Trivia_Demand_2026-12-22.md and Abraham_Trivia_Expansion_2026-12-22.md. Completed: 249 new cards approved via SQL and published to Unity source, for 1,200 total. Working KJV API is bible.helloao.org, translation eng_kjv. Five-book canonical ordering is implemented and visually checked. Current Jacob save has 162 fresh Hard and 174 fresh Very Hard reachable without repeats. See KJV_Expansion_2026-12-22.md. Next: include trivia, the shared UI/icon fixes and stationary altar fix in the next versioned Main Campaign package; then read-only save-based balance mining and monitor Jacob demand before the next nighttime creature. Build 75 does not contain these local changes.

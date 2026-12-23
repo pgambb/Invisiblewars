@@ -47,10 +47,10 @@ for row in sorted(records, key=lambda r: r.get("utc", "")):
         diagnostics[row["event"]] += 1
 lines = ["# Trivia coverage report", "", f"Source log files: {len(files)}. Presented questions: {sum(counts.values())}.", "",
     "Counts reflect actual presentations, not unique authored questions. Replays and board restarts are separate demand. Intentional inn, healing, Veil, and crossing exceptions are separated by context; they are not automatically subject-bank gaps.", "",
-    "| Board | Tier | Format | Context | Current board | Earlier backlog | Outside topic |",
-    "|---|---|---|---|---:|---:|---:|"]
+    "| Board | Tier | Format | Context | Current board | Earlier backlog | Bible-wide fallback | Outside topic |",
+    "|---|---|---|---|---:|---:|---:|---:|"]
 for key in sorted({k[:4] for k in counts}):
-    lines.append("| " + " | ".join(key + tuple(str(counts[key + (source,)]) for source in ("current-board", "earlier-board", "outside-topic"))) + " |")
+    lines.append("| " + " | ".join(key + tuple(str(counts[key + (source,)]) for source in ("current-board", "earlier-board", "bible-wide-fallback", "outside-topic"))) + " |")
 lines += ["", "## Resolution outcomes", ""]
 lines += [f"- {key}: {value}" for key, value in sorted(outcomes.items())]
 lines += ["", "## Pool availability", "", "Empty-pool checks can happen while building menus, even without a player attempting that format. Draw-unavailable records mean an actual draw failed. Neither count is an exact number of new questions required. Duplicate-blocked events are snapshots and must not be summed as demand.", "",

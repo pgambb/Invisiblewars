@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-expansion26-nehemiah-year
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.expansion26.nehemiah-year
+  prompt: In which year of Artaxerxes did Nehemiah appear sad while serving wine?
+  difficulty: 2
+  choices:
+  - id: answer
+    text: Twentieth
+  - id: alternative-1
+    text: Tenth
+  - id: alternative-2
+    text: Fifteenth
+  - id: alternative-3
+    text: Thirtieth
+  correctAnswerId: answer
+  scriptureReference: Nehemiah 2:1
+  translation: KJV
+  explanation: 'Nehemiah 2:1 gives the answer: Twentieth.'
+  review: 1
+  format: 0
+  wordOrder: []

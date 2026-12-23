@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: bookorder26-7-12-15-17-19
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: bookorder26.7-12-15-17-19
+  prompt: Put these five books in KJV Bible order.
+  difficulty: 1
+  choices:
+  - id: book-15
+    text: Ezra
+  - id: book-7
+    text: Judges
+  - id: book-12
+    text: 2 Kings
+  - id: book-17
+    text: Esther
+  - id: book-19
+    text: Psalms
+  correctAnswerId: 
+  scriptureReference: KJV book order
+  translation: KJV
+  explanation: 'KJV positions: Judges (7), 2 Kings (12), Ezra (15), Esther (17),
+    Psalms (19).'
+  review: 1
+  format: 3
+  wordOrder:
+  - book-7
+  - book-12
+  - book-15
+  - book-17
+  - book-19

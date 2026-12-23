@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: bookorder26-28-32-35-36-37
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: bookorder26.28-32-35-36-37
+  prompt: Put these five books in KJV Bible order.
+  difficulty: 3
+  choices:
+  - id: book-37
+    text: Haggai
+  - id: book-32
+    text: Jonah
+  - id: book-28
+    text: Hosea
+  - id: book-35
+    text: Habakkuk
+  - id: book-36
+    text: Zephaniah
+  correctAnswerId: 
+  scriptureReference: KJV book order
+  translation: KJV
+  explanation: 'KJV positions: Hosea (28), Jonah (32), Habakkuk (35), Zephaniah (36),
+    Haggai (37).'
+  review: 1
+  format: 3
+  wordOrder:
+  - book-28
+  - book-32
+  - book-35
+  - book-36
+  - book-37

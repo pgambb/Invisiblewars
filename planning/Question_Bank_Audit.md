@@ -1,6 +1,6 @@
 # Question-bank audit
 
-10 banks; 951 question assets; 951 bank-linked assets; 0 duplicate ID groups; 12 duplicate content groups.
+10 banks; 1200 question assets; 1200 bank-linked assets; 0 duplicate ID groups; 12 duplicate content groups.
 
 Question definitions are Unity ScriptableObject `.asset` files under `Invisible Wars/Assets/Content/Questions` and embedded in some `Assets/Content/Resources/*Questions.asset` banks. Reviewed exact duplicates/paraphrases share identities in `Assets/Content/Resources/QuestionRepeatGroups.json`. The audit fails for new unreviewed exact duplicates, ID collisions, or broken repeat groups. The JSON inventory is a generated audit/export, not a second runtime source.
 

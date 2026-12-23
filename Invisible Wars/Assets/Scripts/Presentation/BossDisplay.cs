@@ -34,6 +34,8 @@ namespace InvisibleWars
                 {
                     bossStrip.gameObject.SetActive(false);
                     nativeCommands.localScale=nativeTiers.localScale=Vector3.one;
+                    nativeTiers.GetComponent<HorizontalLayoutGroup>().enabled=true;
+                    foreach(var button in difficultyButtons){NativeButton(button,nativeTiers,176);button.GetComponentInChildren<TMP_Text>(true).maxVisibleLines=99999;}
                     CloseFlyout();
                     LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
                     PlaceCombatFrame(panel,LayoutPart.Commands);
@@ -128,16 +130,7 @@ namespace InvisibleWars
             RefreshChapterDock();
 
             PlaceTacticalPanel(panel,LayoutPart.ActionDock);
-            static void Fit(RectTransform r,float l,float b,float right,float top,float scale=1)
-            {
-                r.pivot=Vector2.zero;
-                r.anchorMin=new Vector2(l,b);
-                r.anchorMax=new Vector2(l+(right-l)/scale,b+(top-b)/scale);
-                r.offsetMin=r.offsetMax=Vector2.zero;
-                r.localScale=Vector3.one*scale;
-            }
-            bool locked=System.Array.Exists(difficultyButtons,b=>b.transform.Find("Difficulty lock reason").gameObject.activeSelf);
-            Fit(nativeTiers,.464f,.075f,.984f,.455f,locked?.66f:.87f);
+            PlaceChapterTiers();
         }
     }
 }

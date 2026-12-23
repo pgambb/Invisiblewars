@@ -509,7 +509,8 @@ namespace InvisibleWars
             RollNumber++;
             RemainingSteps = result;
             LandedExactly = false;
-            landedOnEmptyGround = false;
+            // Rolling plans movement; only an actual step changes the current landing.
+            // Preserve field actions and their remaining budget when the player stays put.
             stoppedByPatrol = false;
             if (!Explores)
             {

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-psalms-91-1
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.psalms-91-1
+  prompt: He that dwelleth in the [1] place of the most High shall abide under the
+    [2] of the [3].
+  difficulty: 2
+  choices:
+  - id: word-1
+    text: secret
+  - id: word-2
+    text: shadow
+  - id: word-3
+    text: Almighty
+  - id: word-4
+    text: holy
+  - id: word-5
+    text: shelter
+  correctAnswerId: 
+  scriptureReference: Psalms 91:1
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of Psalms 91:1.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2
+  - word-3

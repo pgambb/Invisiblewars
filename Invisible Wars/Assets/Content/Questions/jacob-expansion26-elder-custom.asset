@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-expansion26-elder-custom
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob.expansion26.elder-custom
+  prompt: What local custom did Laban cite to explain giving Leah to Jacob first?
+  difficulty: 2
+  choices:
+  - id: answer
+    text: The elder married before the younger
+  - id: alternative-1
+    text: A bride served seven years first
+  - id: alternative-2
+    text: The younger chose her sister's husband
+  - id: alternative-3
+    text: The father married off both daughters together
+  correctAnswerId: answer
+  scriptureReference: Genesis 29:26
+  translation: KJV
+  explanation: 'Genesis 29:26 gives the answer: The elder married before the younger.'
+  review: 1
+  format: 0
+  wordOrder: []

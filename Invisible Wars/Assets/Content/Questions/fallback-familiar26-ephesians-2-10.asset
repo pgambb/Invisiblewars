@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-ephesians-2-10
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.ephesians-2-10
+  prompt: For we are his [1], [2] in Christ Jesus unto good works, which God hath
+    before [3] that we should [4] in them.
+  difficulty: 2
+  choices:
+  - id: word-1
+    text: workmanship
+  - id: word-2
+    text: created
+  - id: word-3
+    text: ordained
+  - id: word-4
+    text: walk
+  - id: word-5
+    text: creation
+  - id: word-6
+    text: appointed
+  - id: word-7
+    text: live
+  correctAnswerId: 
+  scriptureReference: Ephesians 2:10
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of Ephesians 2:10.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2
+  - word-3
+  - word-4

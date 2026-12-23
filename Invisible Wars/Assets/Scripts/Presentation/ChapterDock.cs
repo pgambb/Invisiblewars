@@ -89,13 +89,46 @@ namespace InvisibleWars
             }
         }
 
-        private static int ChapterIcon(string title)=>title switch
+        // Use the same normalized cells and label size as formation controls.
+        // Legacy layout groups must not impose their 176-unit minimum height here.
+        private void PlaceChapterTiers()
+        {
+            // These rectangles keep BattleLayoutOwned for the full question/outcome UI.
+            // The shared dock explicitly owns them while compact, bypassing legacy Place guards.
+            static void Place(RectTransform r,float left,float bottom,float right,float top){
+                r.anchorMin=new Vector2(left,bottom);r.anchorMax=new Vector2(right,top);
+                r.offsetMin=r.offsetMax=Vector2.zero;
+            }
+            nativeTiers.GetComponent<HorizontalLayoutGroup>().enabled=false;
+            nativeTiers.localScale=Vector3.one;
+            Place(nativeTiers,.464f,.075f,.984f,.455f);
+            for(int i=0;i<difficultyButtons.Length;i++){
+                var button=difficultyButtons[i];var rect=(RectTransform)button.transform;
+                rect.GetComponent<VerticalLayoutGroup>().enabled=false;
+                rect.localScale=Vector3.one;
+                Place(rect,i*.1315f/.52f,0,(i*.1315f+.1255f)/.52f,1);
+                var reason=(RectTransform)rect.Find("Difficulty lock reason");
+                var label=button.GetComponentInChildren<TMP_Text>(true);
+                bool locked=reason.gameObject.activeSelf;
+                Place(label.rectTransform,.025f,locked?.69f:.025f,.975f,.975f);
+                label.margin=Vector4.zero;label.fontSizeMin=locked?14:12;label.fontSizeMax=locked?16:23;
+                label.maxVisibleLines=locked?1:99999;
+                Place(reason,.025f,.025f,.975f,.29f);
+                var reasonText=reason.GetComponent<TMP_Text>();
+                reasonText.margin=Vector4.zero;reasonText.fontSizeMin=10;reasonText.fontSizeMax=13;
+            }
+        }
+
+        private static int ChapterIcon(string title,int fallback=15)=>title switch
         {
             "Guided Survey" or "Discernment" or "Expose Weakness"=>16,
             "Discernment II" or "Expose Weakness II"=>17,
             "Summon Treasure"=>32,"White Serpent"=>33,"Call Fire Down"=>3,"Scriptural Rebuke" or "Shield Bearer"=>9,
             "Trap" or "Fieldcraft" or "Improved Fieldcraft"=>5,"Fault Line"=>13,"Cleave"=>28,"Flurry"=>20,"Word of Power"=>24,"Dodge"=>19,"Disarm"=>22,"Parry" or "Counter"=>13,
-            _=>15
+            "Double Strike" or "Driving Strike" or "Sword of Truth" or "Sword of Truth II"=>28,
+            "Shield of Faith" or "Reinforced Shield"=>9,
+            "Lay on Hands" or "Healing Prayer" or "Deliverance"=>18,
+            _=>fallback
         };
 
         private void ChapterList(int index)

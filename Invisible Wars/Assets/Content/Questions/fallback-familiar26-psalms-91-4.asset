@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-psalms-91-4
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.psalms-91-4
+  prompt: 'He shall cover thee with his [1], and under his [2] shalt thou trust:
+    his truth shall be thy [3] and [4].'
+  difficulty: 3
+  choices:
+  - id: word-1
+    text: feathers
+  - id: word-2
+    text: wings
+  - id: word-3
+    text: shield
+  - id: word-4
+    text: buckler
+  - id: word-5
+    text: arms
+  - id: word-6
+    text: sword
+  - id: word-7
+    text: rampart
+  correctAnswerId: 
+  scriptureReference: Psalms 91:4
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of Psalms 91:4.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2
+  - word-3
+  - word-4

@@ -1170,7 +1170,7 @@ namespace InvisibleWars
             timedCounter = !constructFighting && battle?.CounterCommitted == true;
             counterElapsed = 0;
             questionTime = trapQuestion != null ? (threatenedItem.HasValue ? theftSeconds : TrapQuestionSeconds) :
-                nextQuestionSeconds ?? ((selectedQuestion.Format == QuestionFormat.CompleteVerse ? 30d : TriviaAttempt.TimeLimitSeconds) - (battle?.TimerPenalty ?? 0) -
+                nextQuestionSeconds ?? ((selectedQuestion.IsOrdered ? 30d : TriviaAttempt.TimeLimitSeconds) - (battle?.TimerPenalty ?? 0) -
                     BoardQuestionPenalty() + (battle?.BonusTreasureSeconds ?? 0) + (battle?.ConsumeGiftTime() ?? 0));
             nextQuestionSeconds = null;
             trivia = new TriviaAttempt(activeQuestion, questionTime, 1d + Mathf.Max(battle?.TimerAcceleration ?? 0, battle?.Rushed == true ? 20 : 0) / 100d);
@@ -1226,7 +1226,7 @@ namespace InvisibleWars
             {
                 answerButtons[i].interactable = false;
             }
-            bool verse = activeQuestion.Format == QuestionFormat.CompleteVerse;
+            bool verse = activeQuestion.IsOrdered;
             int insight=battle?.RollInsight(trivia,activeQuestion.Difficulty,displayedChoiceCount,
                 !verse&&battle.Tabletop&&activeQuestion.Format==QuestionFormat.MultipleChoice&&!swapChoiceLimit.HasValue)??0;
             int shownChoices = verse ? OpenVerse() : ShowAnswerChoices(swapChoiceLimit);
@@ -1236,7 +1236,7 @@ namespace InvisibleWars
                 questionHeading.text = $"Twisted Words | {battle.PaidTwistedFear} Fear | {difficulty}" +
                     (battle.BookmarkReady ? " | Bookmark saved" : "");
             if (battle != null && activeQuestion.Format != QuestionFormat.TrueFalse && battle.BookmarkReady &&
-                (verse || !battle.HalvesChoices && shownChoices < displayedChoiceCount)) battle.ApplyBookmark();
+                (activeQuestion.Format==QuestionFormat.CompleteVerse || !battle.HalvesChoices && shownChoices < displayedChoiceCount)) battle.ApplyBookmark();
             if (wisdomButton != null)
                 wisdomButton.gameObject.SetActive(battle?.WisdomAvailable == true && activeQuestion.Difficulty > QuestionDifficulty.Easy &&
                     WisdomCount((QuestionDifficulty)((int)activeQuestion.Difficulty - 1)) > 0);
@@ -1472,7 +1472,7 @@ namespace InvisibleWars
                 return;
 
             double now = AnswerClock;
-            if (activeQuestion.Format == QuestionFormat.CompleteVerse) { SelectVerseWord(choiceIndex); return; }
+            if (activeQuestion.IsOrdered) { SelectVerseWord(choiceIndex); return; }
             if (activeQuestion.Format != QuestionFormat.TrueFalse && battle?.ProphecyReady == true && displayedChoices[choiceIndex].Id != activeQuestion.CorrectAnswerId &&
                 trivia.SecondsRemaining(now) > 0 && battle.TryUseProphecy())
             {
@@ -1563,7 +1563,7 @@ namespace InvisibleWars
                 questionHeading.text = $"{(battle.LastDefended ? "Defend question" : "Attack question")}  |  {DifficultyName(wisdomOriginalTier ?? activeQuestion.Difficulty)}";
             if (!constructFighting && activeQuestion.Format == QuestionFormat.TrueFalse)
                 result += activeQuestion.CorrectAnswerId == "true" ? " - True" : " - False";
-            if (!attempt.IsCorrect && !attempt.HasTimedOut && activeQuestion.Format == QuestionFormat.CompleteVerse)
+            if (!attempt.IsCorrect && !attempt.HasTimedOut && activeQuestion.IsOrdered)
             {
                 for (int i=0; i<filledWords.Length; i++)
                 {
@@ -1577,7 +1577,7 @@ namespace InvisibleWars
             resolvedReference = activeQuestion.ScriptureReference + " (" + activeQuestion.Translation + ")";
             resolvedExplanation = activeQuestion.Explanation;
             resolvedDetails = result + "\n" + questionPrompt.text;
-            if (activeQuestion.Format != QuestionFormat.CompleteVerse)
+            if (!activeQuestion.IsOrdered)
                 resolvedDetails += "\nCorrect answer: " + activeQuestion.Choices.First(c => c.Id == activeQuestion.CorrectAnswerId).Text;
             if (battle?.IsPickpocket == true && (!constructFighting || !battle.Tabletop))
                 effect += ResolvePickpocket(attempt.IsCorrect);

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: abraham-expansion26-hobah
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: abraham.expansion26.hobah
+  prompt: To which place did Abram pursue the defeated captors of Lot?
+  difficulty: 3
+  choices:
+  - id: answer
+    text: Hobah
+  - id: alternative-1
+    text: Ham
+  - id: alternative-2
+    text: Hazezon-tamar
+  - id: alternative-3
+    text: En-mishpat
+  correctAnswerId: answer
+  scriptureReference: Genesis 14:15
+  translation: KJV
+  explanation: After striking the captors by night, Abram pursued them to Hobah.
+  review: 1
+  format: 0
+  wordOrder: []

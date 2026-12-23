@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: abraham-expansion26-years-service
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: abraham.expansion26.years-service
+  prompt: How many years had the kings served Chedorlaomer before their rebellion?
+  difficulty: 2
+  choices:
+  - id: answer
+    text: Twelve
+  - id: alternative-1
+    text: Ten
+  - id: alternative-2
+    text: Fourteen
+  - id: alternative-3
+    text: Sixteen
+  correctAnswerId: answer
+  scriptureReference: Genesis 14:4
+  translation: KJV
+  explanation: Genesis 14:4 identifies the answer as twelve.
+  review: 1
+  format: 0
+  wordOrder: []

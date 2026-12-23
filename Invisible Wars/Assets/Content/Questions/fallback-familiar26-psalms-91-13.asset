@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-psalms-91-13
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.psalms-91-13
+  prompt: 'Thou shalt tread upon the lion and [1]: the young lion and the [2] shalt
+    thou [3] under feet.'
+  difficulty: 3
+  choices:
+  - id: word-1
+    text: adder
+  - id: word-2
+    text: dragon
+  - id: word-3
+    text: trample
+  - id: word-4
+    text: cobra
+  - id: word-5
+    text: serpent
+  - id: word-6
+    text: tread
+  correctAnswerId: 
+  scriptureReference: Psalms 91:13
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of Psalms 91:13.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2
+  - word-3

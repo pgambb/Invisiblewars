@@ -5,7 +5,7 @@ using UnityEngine;
 namespace InvisibleWars
 {
     public enum QuestionDifficulty { Easy, Medium, Hard, VeryHard }
-    public enum QuestionFormat { MultipleChoice, TrueFalse, CompleteVerse }
+    public enum QuestionFormat { MultipleChoice, TrueFalse, CompleteVerse, BookOrder }
     public enum QuestionReview { Draft, Reviewed }
 
     [Serializable]
@@ -50,6 +50,7 @@ namespace InvisibleWars
             return q;
         }
         public QuestionFormat Format => format;
+        public bool IsOrdered => format is QuestionFormat.CompleteVerse or QuestionFormat.BookOrder;
         public IReadOnlyList<string> WordOrder => wordOrder;
         public string Prompt => prompt;
         public QuestionDifficulty Difficulty => difficulty;
@@ -59,5 +60,26 @@ namespace InvisibleWars
         public string Translation => translation;
         public string Explanation => explanation;
         public QuestionReview Review => review;
+    }
+}
+
+namespace InvisibleWars
+{
+    internal static class BibleBookOrder
+    {
+        internal const string Reference = "KJV book order";
+        internal static readonly string[] Books = new[] { "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation" };
+        internal static bool Valid(BibleQuestion q)
+        {
+            if(q.ScriptureReference!=Reference || q.Translation!="KJV")return false;
+            int previous=-1;
+            foreach(string id in q.WordOrder){
+                int index=-1;
+                foreach(var choice in q.Choices)if(choice.Id==id)index=Array.IndexOf(Books,choice.Text);
+                if(index<=previous)return false;
+                previous=index;
+            }
+            return previous>=0;
+        }
     }
 }

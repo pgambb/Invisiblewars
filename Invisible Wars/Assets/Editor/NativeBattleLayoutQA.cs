@@ -36,7 +36,7 @@ namespace InvisibleWars.Editor
                     tier.GetComponentInChildren<TMP_Text>(true).text = "Very Hard\nTake 12 HP on correct\n3 Faith at impact";
                 }
 
-                foreach (string field in new[] { "tabletopReaction", "tabletopDodge", "tabletopParry", "tabletopCounter", "tabletopClassReaction", "tabletopDiscernment", "tabletopDetails" })
+                foreach (string field in new[] { "tabletopReaction", "tabletopDodge", "tabletopParry", "tabletopCounter", "tabletopClassReaction", "tabletopDetails" })
                 {
                     var go = new GameObject(field, typeof(RectTransform), typeof(Image), typeof(Button));
                     go.transform.SetParent(panel.transform,false);

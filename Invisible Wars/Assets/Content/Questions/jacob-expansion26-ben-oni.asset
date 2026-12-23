@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-expansion26-ben-oni
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob.expansion26.ben-oni
+  prompt: What name did Rachel give her last son before Jacob called him Benjamin?
+  difficulty: 2
+  choices:
+  - id: answer
+    text: Ben-oni
+  - id: alternative-1
+    text: Ben-ammi
+  - id: alternative-2
+    text: Ben-hadad
+  - id: alternative-3
+    text: Ben-hail
+  correctAnswerId: answer
+  scriptureReference: Genesis 35:18
+  translation: KJV
+  explanation: 'Genesis 35:18 gives the answer: Ben-oni.'
+  review: 1
+  format: 0
+  wordOrder: []

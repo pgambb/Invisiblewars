@@ -105,7 +105,7 @@ namespace InvisibleWars
             if(key=="Skills"){
                 list=list.OrderBy(c=>CombatSkillOrder(c.Name)).ThenBy(c=>c.Name,System.StringComparer.Ordinal).ToList();
                 foreach(var choice in list)
-                    if(CombatSkillOrder(choice.Name)<20)choice.Icon=ChapterIcon(choice.Name);
+                    choice.Icon=ChapterIcon(choice.Name,choice.Icon);
             }
             CloseFlyout();
             if(detail)detail.gameObject.SetActive(false);

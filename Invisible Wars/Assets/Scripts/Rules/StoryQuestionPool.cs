@@ -34,7 +34,7 @@ namespace InvisibleWars
         }
 
         internal bool HasRegular(QuestionDifficulty tier) =>
-            HasFresh(tier,QuestionFormat.MultipleChoice) || HasFresh(tier,QuestionFormat.CompleteVerse);
+            HasFresh(tier,QuestionFormat.MultipleChoice) || HasFresh(tier,QuestionFormat.CompleteVerse) || HasFresh(tier,QuestionFormat.BookOrder);
 
         internal bool HasExpanded => cards.Any(q => !QuestionHistory.Seen(used, q) && q.Format == QuestionFormat.MultipleChoice &&
             q.Choices.Count == TriviaAttempt.ExpandedChoiceCount);

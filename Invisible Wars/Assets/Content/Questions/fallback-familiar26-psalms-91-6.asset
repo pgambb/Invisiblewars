@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-psalms-91-6
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.psalms-91-6
+  prompt: Nor for the [1] that walketh in [2]; nor for the [3] that wasteth at [4].
+  difficulty: 3
+  choices:
+  - id: word-1
+    text: pestilence
+  - id: word-2
+    text: darkness
+  - id: word-3
+    text: destruction
+  - id: word-4
+    text: noonday
+  - id: word-5
+    text: sickness
+  - id: word-6
+    text: midnight
+  correctAnswerId: 
+  scriptureReference: Psalms 91:6
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of Psalms 91:6.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2
+  - word-3
+  - word-4

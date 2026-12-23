@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: bookorder26-31-32-35-36-39
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: bookorder26.31-32-35-36-39
+  prompt: Put these five books in KJV Bible order.
+  difficulty: 3
+  choices:
+  - id: book-32
+    text: Jonah
+  - id: book-36
+    text: Zephaniah
+  - id: book-35
+    text: Habakkuk
+  - id: book-31
+    text: Obadiah
+  - id: book-39
+    text: Malachi
+  correctAnswerId: 
+  scriptureReference: KJV book order
+  translation: KJV
+  explanation: 'KJV positions: Obadiah (31), Jonah (32), Habakkuk (35), Zephaniah
+    (36), Malachi (39).'
+  review: 1
+  format: 3
+  wordOrder:
+  - book-31
+  - book-32
+  - book-35
+  - book-36
+  - book-39

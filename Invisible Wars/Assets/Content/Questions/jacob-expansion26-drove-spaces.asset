@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: jacob-expansion26-drove-spaces
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: jacob.expansion26.drove-spaces
+  prompt: How did Jacob tell his servants to arrange the animal droves sent to Esau?
+  difficulty: 2
+  choices:
+  - id: answer
+    text: Leave spaces between the droves
+  - id: alternative-1
+    text: Combine them into one herd
+  - id: alternative-2
+    text: Keep them beside his tent
+  - id: alternative-3
+    text: Send them only after his family
+  correctAnswerId: answer
+  scriptureReference: Genesis 32:16
+  translation: KJV
+  explanation: 'Genesis 32:16 gives the answer: Leave spaces between the droves.'
+  review: 1
+  format: 0
+  wordOrder: []

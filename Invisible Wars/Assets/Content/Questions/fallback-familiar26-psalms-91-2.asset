@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46782ef60a145e9a2af1589a46d4595, type: 3}
+  m_Name: fallback-familiar26-psalms-91-2
+  m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
+  id: fallback.familiar26.psalms-91-2
+  prompt: 'I will say of the LORD , He is my [1] and my [2]: my God; in him will
+    I [3].'
+  difficulty: 2
+  choices:
+  - id: word-1
+    text: refuge
+  - id: word-2
+    text: fortress
+  - id: word-3
+    text: trust
+  - id: word-4
+    text: strength
+  - id: word-5
+    text: hope
+  correctAnswerId: 
+  scriptureReference: Psalms 91:2
+  translation: KJV
+  explanation: The numbered words restore the exact KJV wording of Psalms 91:2.
+  review: 1
+  format: 2
+  wordOrder:
+  - word-1
+  - word-2
+  - word-3

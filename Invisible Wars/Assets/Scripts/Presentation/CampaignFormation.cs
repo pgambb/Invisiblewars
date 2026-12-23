@@ -68,16 +68,17 @@ namespace InvisibleWars
             if(!q){DisplayTactics();return;}
             if(tactic==T.Skill.Throw)treasures.TryConsume(projectile.Value);
             OnlyPlates();
-            nextQuestionSeconds=Math.Max(1,(q.Format==QuestionFormat.CompleteVerse?30d:TriviaAttempt.TimeLimitSeconds)
+            nextQuestionSeconds=Math.Max(1,(q.IsOrdered?30d:TriviaAttempt.TimeLimitSeconds)
                 -tactics.Delay-battle.TimerPenalty-BoardQuestionPenalty()+battle.BonusTreasureSeconds+battle.ConsumeGiftTime());
             OpenQuestion(q);
+            if(q.Format==QuestionFormat.BookOrder)return;
             questionHeading.text=(tactics.Defense?"Shared defense":"Attack")+"   ·   "+tactics.Label(tactic)+"   ·   "+DifficultyName(tier);
         }
         private void ResolveFormationAnswer(TriviaAttempt attempt,string result)
         {
             chosenValue=(int)(wisdomOriginalTier??activeQuestion.Difficulty)+1;
             feedback=result+"   ·   "+activeQuestion.ScriptureReference;
-            if(!attempt.IsCorrect && activeQuestion.Format!=QuestionFormat.CompleteVerse)
+            if(!attempt.IsCorrect && !activeQuestion.IsOrdered)
                 feedback+="   ·   "+activeQuestion.Choices.First(c=>c.Id==activeQuestion.CorrectAnswerId).Text;
             tactics.Hero.HP=battle.WarriorHealth;
             tactics.Hero.Max=battle.HeroMaxHealth;
