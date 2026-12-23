@@ -145,9 +145,9 @@ namespace InvisibleWars
             for(int i=0;i<tiles.Length;i++)
                 tiles[i].forceRenderingOff = !seen.Contains((BoardSpace)i);
             foreach (var road in trails)
-                road.Value.forceRenderingOff = !seen.Contains(road.Key.From) || !seen.Contains(road.Key.To);
+                road.Value.forceRenderingOff = !adventureRoads && (!seen.Contains(road.Key.From) || !seen.Contains(road.Key.To));
             foreach (var plank in edenFord)
-                plank.forceRenderingOff = !seen.Contains(BoardSpace.CreekBank) || !seen.Contains(BoardSpace.CreekBridge);
+                plank.forceRenderingOff = !adventureRoads && (!seen.Contains(BoardSpace.CreekBank) || !seen.Contains(BoardSpace.CreekBridge));
         }
 
         internal void SetSeaRoute(bool opened)

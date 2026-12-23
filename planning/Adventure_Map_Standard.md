@@ -31,3 +31,9 @@ Visual reference: Peter's concept image attached on 23 December 2026, showing an
 ## Queued visibility policy change
 
 Peter subsequently requested the [terrain-preserving Eden visibility redesign](Eden_Visibility_Redesign.md) **for later**. When implemented, landscape and wildlife remain visible everywhere, while exploration markers and encounters use separate policies. The older full-discovery wildlife requirement describes current behavior only; do not carry it forward into the new visibility phase.
+
+23 December post-release-79 priority update: Peter promoted the terrain-preserving visibility prototype to the next development item. All campaign maps must then reach Eden's standard before broad class-growth work. See [current priorities](Delivery_Priorities_2026-12-23.md) and [Sinai pursuit recommendations](Sinai_Map_Update_Recommendations.md). Existing implementation is unchanged until that work lands.
+
+## Landing-zone readability
+
+Peter explicitly required that trees and other scenery never hide landing zones. Protect arrival/stop markers and the arriving hero from trunks, canopies, buildings, smoke, lightning and decorative effects at every supported zoom. Validate projected visual overlap as well as ground footprints; ordinary depth occlusion must not make an actionable landing space unreadable. Apply this to Eden and every migration, including top-down Sinai.

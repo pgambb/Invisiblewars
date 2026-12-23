@@ -373,7 +373,9 @@ namespace InvisibleWars
             boardActors.RevealEdenActors(run);
             foreach(var landmark in edenLandmarks)
                 foreach(var part in landmark.Value)
-                    if(part != null) part.forceRenderingOff = !run.EdenSeen.Contains(landmark.Key);
+                    if(part != null) part.forceRenderingOff = chapter==BoardChapter.Genesis
+                        ? part.name=="Inn Art" ? false : !run.EdenSeen.Contains(landmark.Key)||!run.CanDetect(landmark.Key)
+                        : !run.EdenSeen.Contains(landmark.Key);
             prototypeArt.RefreshExplorationChests(run);
             followingEden = true;
         }

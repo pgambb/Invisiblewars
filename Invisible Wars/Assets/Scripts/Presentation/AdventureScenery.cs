@@ -9,10 +9,12 @@ namespace InvisibleWars
         readonly List<(AdventureMapDefinition.Scenery Definition,SpriteRenderer Renderer)> pieces=new();
         readonly List<Sprite> sprites=new();
         AdventureMapDefinition map;
+        MaterialPropertyBlock textureBinding;
         public int Count=>pieces.Count;
         public void Initialize(AdventureRoads roads,Transform[] spaces)
         {
             map=roads.Definition;
+            textureBinding=new MaterialPropertyBlock();
             var errors=AdventurePlacement.Validate(roads,spaces);
             if(errors.Count>0)throw new InvalidOperationException("Genesis scenery validation: "+string.Join("; ",errors));
             foreach(var space in spaces)if(!space.GetComponent<AdventureDepthSort>())space.gameObject.AddComponent<AdventureDepthSort>();
@@ -35,9 +37,12 @@ namespace InvisibleWars
         {
             foreach(var (prop,renderer) in pieces)
             {
-                renderer.forceRenderingOff=!onMap||!run.EdenSeen.Contains(prop.discoverAt);
+                renderer.forceRenderingOff=!onMap;
                 renderer.color=terrain.color;
                 renderer.sharedMaterial=terrain.sharedMaterial;
+                renderer.GetPropertyBlock(textureBinding);
+                textureBinding.SetTexture("_MainTex",prop.texture);
+                renderer.SetPropertyBlock(textureBinding);
             }
         }
         public SpriteRenderer Find(string id)

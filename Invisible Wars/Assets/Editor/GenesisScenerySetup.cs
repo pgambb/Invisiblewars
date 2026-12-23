@@ -42,7 +42,7 @@ namespace InvisibleWars.Editor
                 for(int ring=0;ring<=5&&!placed;ring++)for(int step=0;step<(ring==0?1:16)&&!placed;step++)
                 {
                     float angle=step*Mathf.PI/8;prop.position=wanted+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*ring*.5f;
-                    if(AdventurePlacement.RoadClearance(prop,roads)<AdventurePlacement.ActorClearance+.08f||AdventurePlacement.StreamDistance(prop.position,map)<map.streamHalfWidth+prop.footprintRadius+.15f)continue;
+                    if(!AdventurePlacement.LandingZonesClear(prop,spaces,roads.transform)||AdventurePlacement.RoadClearance(prop,roads)<AdventurePlacement.ActorClearance+.08f||AdventurePlacement.StreamDistance(prop.position,map)<map.streamHalfWidth+prop.footprintRadius+.15f)continue;
                     float width=height*prop.texture.width/prop.texture.height;
                     if(prop.position.x-width*prop.pivot.x< -26.7f||prop.position.x+width*(1-prop.pivot.x)>26.7f||prop.position.y-height*prop.pivot.y< -15||prop.position.y+height*(1-prop.pivot.y)>15)continue;
                     bool overlap=false;foreach(var other in props)if(Vector2.Distance(prop.position,other.position)<prop.footprintRadius+other.footprintRadius+.25f)overlap=true;

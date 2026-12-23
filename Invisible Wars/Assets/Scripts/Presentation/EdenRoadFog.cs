@@ -21,6 +21,13 @@ namespace InvisibleWars
         private SpriteRenderer layer;
         private BoardRun lastRun;
         private int seenCount = -1;
+        private bool transparentTerrain;
+        private Material visibilityMaterial;
+        private readonly byte[] current = new byte[Width * Height];
+        private int visibilityHash;
+        internal Material TerrainMaterial => visibilityMaterial;
+        internal bool TerrainVisible => transparentTerrain;
+        internal bool MapVisible => layer && layer.enabled && layer.gameObject.activeInHierarchy && !layer.forceRenderingOff;
 
         internal void Initialize(Transform[] spaces, BoardChapter chapter)
         {
@@ -34,6 +41,16 @@ namespace InvisibleWars
             sprite = Sprite.Create(texture, new Rect(0, 0, Width, Height), Vector2.one * .5f,
                 PixelsPerUnit, 0, SpriteMeshType.FullRect);
             layer.sprite = sprite;
+            transparentTerrain=chapter==BoardChapter.Genesis;
+            if(transparentTerrain)
+            {
+                visibilityMaterial=new Material(Resources.Load<Shader>("EdenVisibility"));
+                layer.color=Color.clear;
+                visibilityMaterial.SetTexture("_VisibilityMask",texture);
+                var grade=Camera.main.GetComponent<EdenTerrainGrade>()??Camera.main.gameObject.AddComponent<EdenTerrainGrade>();
+                grade.source=this;
+                return;
+            }
             if (chapter == BoardChapter.Noah) worksite = new byte[Width * Height];
             for (int y = 0; y < Height; y++)
                 for (int x = 0; x < Width; x++)
@@ -66,6 +83,7 @@ namespace InvisibleWars
         internal void Show(bool visible, BoardRun run)
         {
             layer.forceRenderingOff = !visible;
+            if(transparentTerrain){if(visible&&run!=null)UpdateTerrain(run);return;}
             if (!visible || run == null || (lastRun == run && seenCount == run.EdenSeen.Count)) return;
             lastRun = run;
             seenCount = run.EdenSeen.Count;
@@ -86,6 +104,28 @@ namespace InvisibleWars
             }
             texture.SetPixels32(pixels);
             texture.Apply(false);
+        }
+
+        private void UpdateTerrain(BoardRun run)
+        {
+            run.RefreshEncounterDetection();
+            run.EdenTerrainExplored.UnionWith(run.EdenSeen);
+            int hash=17;foreach(var p in run.EdenTerrainExplored)hash^=((int)p+1)*7919;
+            foreach(var p in run.EdenDetected)hash^=((int)p+1)*104729;
+            if(lastRun==run&&visibilityHash==hash)return;
+            lastRun=run;visibilityHash=hash;
+            System.Array.Clear(clear,0,clear.Length);System.Array.Clear(current,0,current.Length);
+            void Paint(byte[] mask,HashSet<BoardSpace> spaces)
+            {
+                foreach(var stop in spaces)
+                {
+                    Stroke(mask,(int)stop,(int)stop,4.6f);
+                    foreach(var next in roads[(int)stop])if((int)next>(int)stop&&spaces.Contains(next))Stroke(mask,(int)stop,(int)next,4.6f);
+                }
+            }
+            Paint(clear,run.EdenTerrainExplored);Paint(current,run.EdenDetected);
+            for(int i=0;i<pixels.Length;i++)pixels[i]=new Color32(clear[i],current[i],0,255);
+            texture.SetPixels32(pixels);texture.Apply(false);
         }
 
         internal bool IsFullyDiscovered(Bounds worldBounds)
@@ -135,6 +175,7 @@ namespace InvisibleWars
 
         private void OnDestroy()
         {
+            if(visibilityMaterial)Destroy(visibilityMaterial);
             if (sprite) Destroy(sprite);
             if (texture) Destroy(texture);
         }

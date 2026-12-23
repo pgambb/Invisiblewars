@@ -10,6 +10,7 @@ namespace InvisibleWars
         private SpriteRenderer bossMarker, groveMarker, groveRam;
         private SpriteRenderer GroveOpponentMarker => campCommander ? campCommander : bossMarker;
         private BoardSpace GrovePad => campCommander ? ExodusRoute.LastCamp : BoardSpace.Boss;
+        private bool groveAnimating;
         private Sprite restingBossSprite;
         private BoardChapter bossChapter;
         private Sprite[] bossFlightFrames;
@@ -29,6 +30,8 @@ namespace InvisibleWars
         {
             var marker = GroveOpponentMarker;
             if (!marker) yield break;
+            groveAnimating=true;
+            try {
             if (!groveMarker)
                 groveMarker = CreateMarker("Idol grove",CreateSprite(PrototypeArt.ReadTexture("AbrahamGrove"),1.38f));
             Vector3 pad = Position(GrovePad);
@@ -67,10 +70,12 @@ namespace InvisibleWars
                 groveMarker.color=Color.white;
             }
             else ResetGrove();
+            } finally {groveAnimating=false;}
         }
 
         internal IEnumerator RecallIdol(TravelingIdol idol,bool reduced,Func<bool> paused)
         {
+            if(edenObserver?.Chapter==BoardChapter.Genesis&&(!edenObserver.CanDetect(idol.Bearer.Space)||!edenObserver.CanDetect(GrovePad))){ShowIdol(null);yield break;}
             Vector3 start=idolBadge ? idolBadge.transform.position : Position(idol.Bearer.Space);
             Vector3 finish=Position(GrovePad)+Vector3.up*.22f;
             Vector3 sky=(start+finish)*.5f+Vector3.up*3;

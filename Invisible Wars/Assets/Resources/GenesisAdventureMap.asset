@@ -230,7 +230,7 @@ MonoBehaviour:
     sceneryId: shade-tree-19
   - id: shade-tree-20-perch
     kind: 0
-    position: {x: 18.5, y: 0.2}
+    position: {x: 18.95, y: 0.2}
     elevation: 2.556
     sceneryId: shade-tree-20
   - id: shade-tree-21-perch
@@ -240,7 +240,7 @@ MonoBehaviour:
     sceneryId: shade-tree-21
   - id: shade-tree-22-perch
     kind: 0
-    position: {x: 11, y: -4.2}
+    position: {x: 11.636396, y: -4.8363957}
     elevation: 2.196
     sceneryId: shade-tree-22
   - id: shade-tree-23-perch
@@ -250,7 +250,7 @@ MonoBehaviour:
     sceneryId: shade-tree-23
   - id: shade-tree-24-perch
     kind: 0
-    position: {x: 22, y: -12.5}
+    position: {x: 23.2, y: -12.5}
     elevation: 2.556
     sceneryId: shade-tree-24
   - id: shade-tree-25-perch
@@ -454,7 +454,7 @@ MonoBehaviour:
   - id: shade-tree-20
     kind: 0
     texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
-    position: {x: 18.5, y: 0.2}
+    position: {x: 18.95, y: 0.2}
     pivot: {x: 0.48, y: 0.115}
     height: 3.55
     footprintRadius: 0.852
@@ -470,7 +470,7 @@ MonoBehaviour:
   - id: shade-tree-22
     kind: 0
     texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
-    position: {x: 11, y: -4.2}
+    position: {x: 11.636396, y: -4.8363957}
     pivot: {x: 0.48, y: 0.115}
     height: 3.05
     footprintRadius: 0.732
@@ -486,7 +486,7 @@ MonoBehaviour:
   - id: shade-tree-24
     kind: 0
     texture: {fileID: 2800000, guid: bee7e87ab8bcc814b829967012e2ae8a, type: 3}
-    position: {x: 22, y: -12.5}
+    position: {x: 23.2, y: -12.5}
     pivot: {x: 0.48, y: 0.115}
     height: 3.55
     footprintRadius: 0.852

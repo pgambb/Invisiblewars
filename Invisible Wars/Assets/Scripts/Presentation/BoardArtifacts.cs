@@ -16,7 +16,7 @@ namespace InvisibleWars
         private RectTransform slingTargets;
         private TMP_Text targetHint;
         private bool scouting;
-        private bool ScoutEligible(BoardEncounter e) => run.Explores && !e.Defeated && run.EdenInSight.Contains(e.Space) &&
+        private bool ScoutEligible(BoardEncounter e) => run.Explores && !e.Defeated && run.CanDetect(e.Space) &&
             e != run.Encounters.NightThief && e != run.Idol?.Bearer;
         private int EnemyLoadoutSeed(BoardEncounter e, int bossLevel) =>
             encounterSeed ^ (e?.Level ?? bossLevel) ^ ((int)(e?.Origin ?? default) * 397) ^ (int)(e?.Enemy ?? default);
@@ -77,7 +77,7 @@ namespace InvisibleWars
             if (slingTargets != null) slingTargets.gameObject.SetActive(false);
         }
 
-        private bool SlingEligible(BoardEncounter enemy) => !enemy.Defeated && !(run.Idol?.Standing == true && enemy == run.Idol.Bearer);
+        private bool SlingEligible(BoardEncounter enemy) => (chapter!=BoardChapter.Genesis||run.CanDetect(enemy.Space)) && !enemy.Defeated && !(run.Idol?.Standing == true && enemy == run.Idol.Bearer);
 
         private bool CanUseArtifact(Treasure item) => item switch
         {
@@ -153,6 +153,7 @@ namespace InvisibleWars
             if (slingTargets == null || !slingTargets.gameObject.activeSelf) return;
             foreach (var entry in slingButtons)
             {
+                entry.Value.gameObject.SetActive(scouting?ScoutEligible(entry.Key):SlingEligible(entry.Key));
                 var screenPoint = boardCamera.WorldToScreenPoint(spaces[(int)entry.Key.Space].position);
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(slingTargets, screenPoint, null, out Vector2 point))
                     ((RectTransform)entry.Value.transform).anchoredPosition = point + Vector2.up * 26f;

@@ -90,7 +90,8 @@ namespace InvisibleWars
         public bool CanActivate(Bounds worldBounds,Camera camera)
         {
             var concealment=GetComponentInChildren<EdenRoadFog>();
-            if(!camera||!concealment||!concealment.IsFullyDiscovered(worldBounds))return false;
+            if(!camera||!concealment||!concealment.MapVisible)return false;
+            if(!concealment.TerrainVisible&&!concealment.IsFullyDiscovered(worldBounds))return false;
             GeometryUtility.CalculateFrustumPlanes(camera,cameraPlanes);
             return GeometryUtility.TestPlanesAABB(cameraPlanes,worldBounds);
         }

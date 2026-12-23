@@ -44,6 +44,18 @@ namespace InvisibleWars
             }
             return false;
         }
+        public static bool LandingZonesClear(AdventureMapDefinition.Scenery prop,Transform[] spaces,Transform mapRoot)
+        {
+            float width=prop.height*prop.texture.width/prop.texture.height;
+            var art=new Rect(prop.position.x-width*prop.pivot.x,prop.position.y-prop.height*prop.pivot.y,width,prop.height);
+            foreach(var stop in spaces)
+            {
+                Vector2 p=mapRoot.InverseTransformPoint(stop.position);
+                if(AdventureDepthSort.Order(prop.position.y)<=AdventureDepthSort.Order(p.y))continue;
+                if(art.Overlaps(new Rect(p.x-.325f,p.y-.2f,.65f,1.1f)))return false;
+            }
+            return true;
+        }
         public static List<string> Validate(AdventureRoads roads,Transform[] spaces)
         {
             var errors=new List<string>();var map=roads.Definition;var ids=new HashSet<string>();
@@ -62,6 +74,7 @@ namespace InvisibleWars
                 if(!prop.texture||!float.IsFinite(prop.position.x)||!float.IsFinite(prop.position.y)||!float.IsFinite(prop.height)||!float.IsFinite(prop.footprintRadius)||!float.IsFinite(prop.pivot.x)||!float.IsFinite(prop.pivot.y)||prop.height<=0||prop.footprintRadius<=0){errors.Add(prop.id+": invalid asset/scale/footprint.");continue;}
                 if((int)prop.discoverAt<0||(int)prop.discoverAt>=spaces.Length){errors.Add(prop.id+": invalid discovery anchor.");continue;}
                 if(Vector2.Distance(prop.position,roads.transform.InverseTransformPoint(spaces[(int)prop.discoverAt].position))>5)errors.Add(prop.id+": too far from discovery anchor.");
+                if(!LandingZonesClear(prop,spaces,roads.transform))errors.Add(prop.id+": obscures a landing zone.");
                 if(RoadClearance(prop,roads)<ActorClearance)errors.Add(prop.id+": blocks a road corridor.");
                 if(StreamDistance(prop.position,map)<map.streamHalfWidth+prop.footprintRadius)errors.Add(prop.id+": occupies the stream.");
                 float width=prop.height*prop.texture.width/prop.texture.height;

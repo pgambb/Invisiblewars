@@ -66,7 +66,7 @@ namespace InvisibleWars
             var run=new BoardRun(33,BoardChapter.Genesis);
             paths.RevealEdenPaths(run.EdenSeen);fog.Show(true,run);
             var texture=(Texture2D)typeof(EdenRoadFog).GetField("texture",F).GetValue(fog);
-            Assert(texture.GetPixel(0,0).a>.99f,"Undiscovered terrain must be opaque");
+            Assert(fog.TerrainVisible&&texture.GetPixel(0,0).r<.01f&&texture.GetPixel(0,0).g<.01f,"Unknown terrain uses grading, not opaque clouds");
             Assert(run.EdenSeen.SetEquals(new[]{BoardSpace.Start,BoardSpace.Warrior,BoardSpace.Fork,BoardSpace.WorkLane}),"Original daytime discovery distance");
             Assert(run.TryRoll(2),"Roll");Assert(run.TryChooseRoute(BoardSpace.Warrior),"Choose road");
             Assert(run.TryStep(out var destination,false,true)&&destination==BoardSpace.Warrior&&run.RemainingSteps==1,"One edge one move");

@@ -214,9 +214,9 @@ namespace InvisibleWars
 
         internal void RefreshExplorationChests(BoardRun run)
         {
-            SetTreasureDiscovered(run.EdenSeen.Contains(run.EdenChestSpace));
+            SetTreasureDiscovered(run.ChestVisible(run.EdenChestSpace));
             foreach (var entry in extraChests)
-                entry.Value.forceRenderingOff = !run.EdenSeen.Contains(entry.Key);
+                entry.Value.forceRenderingOff = !run.ChestVisible(entry.Key);
         }
 
         internal void OpenExplorationChest(BoardSpace site)

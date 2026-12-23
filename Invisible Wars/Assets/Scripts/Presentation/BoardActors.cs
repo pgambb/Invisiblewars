@@ -304,15 +304,27 @@ namespace InvisibleWars
             {
                 if(!edenEnemyArt.TryGetValue(marker.Key,out var art))
                     edenEnemyArt[marker.Key] = art = marker.Value.GetComponentsInChildren<Renderer>(true);
-                bool visible = run.EdenInSight.Contains(edenAnimating.TryGetValue(marker.Key, out var current) ? current : marker.Key.Space);
-                foreach(var part in art) if(part != null) part.forceRenderingOff = !visible;
+                bool visible = !marker.Key.Defeated && run.CanDetect(edenAnimating.TryGetValue(marker.Key, out var current) ? current : marker.Key.Space);
+                if(run.Chapter==BoardChapter.Genesis)
+                {
+                    var fade=marker.Value.GetComponent<EncounterVisibilityFade>()??marker.Value.gameObject.AddComponent<EncounterVisibilityFade>();
+                    fade.Show(visible,IsPaused?0:Time.unscaledDeltaTime,reducedMotion?.Invoke()==true);
+                }
+                else foreach(var part in art) if(part != null) part.forceRenderingOff = !visible;
             }
-            bool bossHidden = !run.EdenSeen.Contains(GrovePad);
-            if (campCommander) campCommander.forceRenderingOff = bossHidden;
-            if (bossMarker) bossMarker.forceRenderingOff = bossHidden;
-            if (groveMarker) groveMarker.forceRenderingOff = bossHidden;
+            bool bossHidden = run.Chapter==BoardChapter.Genesis ? !run.CanDetect(GrovePad) : !run.EdenSeen.Contains(GrovePad);
+            foreach(var boss in new[]{campCommander,bossMarker,groveMarker,groveRam})if(boss)
+            {
+                if(run.Chapter==BoardChapter.Genesis&&!groveAnimating)
+                {
+                    var fade=boss.GetComponent<EncounterVisibilityFade>()??boss.gameObject.AddComponent<EncounterVisibilityFade>();
+                    fade.Show(!bossHidden,IsPaused?0:Time.unscaledDeltaTime,reducedMotion?.Invoke()==true);
+                }
+                else if(run.Chapter==BoardChapter.Genesis) { /* Grove choreography owns its visual state. */ }
+                else if(boss!=groveRam) boss.forceRenderingOff=bossHidden;
+            }
             if (idolDestination && run.Idol?.NextSpace is BoardSpace next)
-                idolDestination.forceRenderingOff = !run.EdenInSight.Contains(next);
+                idolDestination.forceRenderingOff = !run.CanDetect(next)||!run.CanDetect(run.Idol.Bearer.Space);
         }
 
         private SpriteRenderer idolBadge;
@@ -358,6 +370,7 @@ namespace InvisibleWars
 
         internal IEnumerator PulseIdolVisit(BoardSpace square, int amount, bool reduced)
         {
+            if(edenObserver?.Chapter==BoardChapter.Genesis&&!edenObserver.CanDetect(square))yield break;
             if (idolPulse == null)
             {
                 idolPulse = new GameObject("Idol visit").AddComponent<TextMeshPro>();
@@ -515,7 +528,7 @@ namespace InvisibleWars
                     var start = marker.transform.position;
                     var end = Position(space);
                     edenAnimating[walker] = space;
-                    if (edenObserver?.EdenInSight.Contains(space) == true && start != end)
+                    if (edenObserver!=null && (edenObserver.CanDetect(space)||(edenObserver.Chapter==BoardChapter.Genesis&&edenObserver.CanDetect((BoardSpace)System.Array.FindIndex(spaces,p=>Vector3.Distance(p.position,start)<.1f)))) && start != end)
                     {
                         marker.flipX = end.x > start.x;
                         for (float t = 0; t < 1; t += IsPaused ? 0 : Time.unscaledDeltaTime * 4)
@@ -526,6 +539,8 @@ namespace InvisibleWars
                             yield return null;
                         }
                     }
+                    if(edenObserver?.Chapter==BoardChapter.Genesis&&!edenObserver.CanDetect(space))
+                        marker.GetComponent<EncounterVisibilityFade>()?.Show(false,0,true);
                     marker.transform.position = end;
                 }
                 edenAnimating.Remove(walker);

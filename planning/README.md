@@ -4,7 +4,7 @@ Updated 23 December 2026 for the post-release-78 checkpoint. Start here for open
 
 ## Active delivery queue
 
-See [current delivery priorities](Delivery_Priorities_2026-12-23.md). Next development is original Unclean Spirit and Roaring Lion, followed by the Eden visibility prototype. Tactical boss balance playtesting runs alongside that work. The [22 December queue](Delivery_Priorities_2026-12-22.md) is historical; completed Spear, Log, trivia and UI work must not be reopened merely because its older entries say queued.
+See [current delivery priorities](Delivery_Priorities_2026-12-23.md). Next development is the Eden visibility prototype, followed by original Unclean Spirit and Roaring Lion. All campaign maps must reach Eden's standard before class progression/broad balance work; [Sinai recommendations](Sinai_Map_Update_Recommendations.md) preserve pursuit and tactical battles. Tactical boss balance playtesting runs alongside that work. The [22 December queue](Delivery_Priorities_2026-12-22.md) is historical; completed Spear, Log, trivia and UI work must not be reopened merely because its older entries say queued.
 
 ## Decisions for Peter
 
@@ -40,4 +40,4 @@ See [current delivery priorities](Delivery_Priorities_2026-12-23.md). Next devel
 
 - **Next darkness-creature art:** resume [Powers of Darkness](Powers_of_Darkness_Proposal.md) with original Unclean Spirit and Roaring Lion models, then their map/combat clips and rule integration. Pilferer remains the approved benchmark. The rest of the roster is not complete; do not describe reskinned placeholders as finished creatures. Abaddon remains an isolated concept/prototype.
 
-- [Queued Eden visibility redesign](Eden_Visibility_Redesign.md): always-visible landscape/wildlife, three exploration treatments, independent graph-based encounter detection; Peter explicitly requested this for later.
+- [Queued Eden visibility redesign](Eden_Visibility_Redesign.md): always-visible landscape/wildlife, three exploration treatments, independent graph-based encounter detection; Initially deferred; Peter subsequently promoted this ahead of further map migrations.

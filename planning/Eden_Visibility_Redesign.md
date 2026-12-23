@@ -1,6 +1,6 @@
-# Eden visibility redesign - queued for later
+# Eden visibility redesign - next development priority
 
-Peter supplied this follow-up on 23 December 2026 while the first Eden wildlife pass was being verified. **Record for later; do not replace current visibility behavior during that pass.** Prototype on rebuilt Eden before migrating other chapters.
+Peter supplied this follow-up on 23 December 2026 while the first Eden wildlife pass was being verified. Originally requested for later while the wildlife pass finished. After release 79 Peter promoted this to the next development priority, ahead of other map migrations. The Eden prototype is now implemented locally and undergoing graphics and gameplay-handoff verification. Other chapters retain their existing policy pending evaluation.
 
 This supersedes the earlier design requirement to hide all terrain and wildlife beneath opaque exploration clouds when this phase is implemented. Preserve combat, movement costs, encounter generation, saves and progression.
 
@@ -33,3 +33,19 @@ Deferred concepts: Archaeologist Treasure Sense (+2 spaces for treasure); Schola
 Audit `EdenRoadFog`, `AdventureEnvironment.CanActivate`, `AdventureScenery`, `BoardActors`, chest/merchant/story markers, input hit tests and route preview code before implementation. Keep separate explored/current-detection sets and do not overload a single visibility flag. Preserve saved exploration and chest-collection data with backward-compatible loading.
 
 Compare discovered/remembered/unexplored terrain in day/night and at every zoom. Verify graph-distance boundaries, moving enemies entering/leaving range, remembered chests, hidden bosses, all interaction leaks, paused/menu behavior and save round trips. Wildlife must no longer disappear solely because terrain is unexplored. Review the Eden prototype before extending it across the campaign.
+
+## Local prototype, 23 December 2026
+
+Eden now grades the visible landscape instead of drawing opaque clouds. A separate terrain-history set remembers areas previously in detection range without discovering gameplay nodes. Existing node/route permissions remain unchanged. Encounter detection uses three graph edges; hidden encounter presentation and Sling/Scout target eligibility use the same gate. Enemy presentation fades over 0.3 seconds. Chests are remembered within the current board run until collected, with a centralized configuration switch. Campaign checkpoint format and restart semantics are unchanged; this does not add mid-board exploration persistence.
+
+Ambient wildlife can activate on camera in unexplored terrain, independently of encounter detection. Map hiding still disables wildlife and the terrain grade during combat. Three tree canopies were repositioned; all 36 landing zones passed projected clearance checks. Generation and validation now reject scenery that obscures a landing marker or standing character.
+
+This remains an Eden-only evaluation. No class detection bonuses, nighttime range reduction, other-board migration, cleanup or release packaging is included.
+
+### Verification evidence
+
+Unity 6000.3.30f1 with graphics passed `work/eden-visibility-final.log`: 76 directed road traversals and existing movement/discovery invariants; habitat and landing clearance; GPU brightness at 78/90/100 percent; graph detection, independent terrain memory, chest-memory switch, hidden target eligibility and fade timing; nine wildlife actors with 240 habitat/road checks; pause, reduced motion, camera culling and battle hiding; day/night scenery and render depth. The staged Grove completion verified the final boss handoff; it did not simulate a combat victory or measure balance.
+
+Preview artifacts are under `work/balance-v2/visual-review/EdenVisibility-*.png`. The changes are local, not yet included in a packaged release. Player saves/settings and unrelated artifacts are preserved.
+
+The final run also covered all four supported zoom settings and on-camera ambient activation in unexplored terrain. Visual comparison exposed shared-material scenery texture substitution; explicit per-renderer texture bindings now preserve trees, shelters and thickets across zooms and lighting. Final day/overview captures were visually reviewed after this fix.

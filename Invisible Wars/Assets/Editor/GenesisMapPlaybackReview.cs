@@ -18,6 +18,8 @@ namespace InvisibleWars.Editor
         static readonly string Folder=Path.GetFullPath("../work/balance-v2/visual-review");
         static GenesisMapPlaybackReview(){EditorApplication.update+=Tick;if(SessionState.GetBool(Key,false))Isolate();}
         public static void RunWildlife(){SessionState.SetBool("IW.GenesisWildlife",true);Run();}
+        public static void RunVisibility(){SessionState.SetBool("IW.GenesisVisibility",true);Run();}
+        public static void RunVisibilityAcceptance(){GenesisMapQA.Run();SessionState.SetBool("IW.GenesisVisibility",true);SessionState.SetBool("IW.GenesisWildlife",true);RunGroveTransition();}
         public static void RunAll() { GenesisMapQA.Run(); Run(); }
         public static void RunLegacyResume(){SessionState.SetBool("IW.GenesisLegacyResume",true);Run();}
         public static void RunGroveTransition(){SessionState.SetBool("IW.GenesisGroveTransition",true);Run();}
@@ -77,6 +79,12 @@ namespace InvisibleWars.Editor
             var run=Get(c,"run");
             typeof(BoardPrototypeController).GetField("edenPreparedRoll",F).SetValue(c,run.GetType().GetProperty("RollNumber",F).GetValue(run));
             Call(c,"UpdateEdenMap");
+            if(SessionState.GetBool("IW.GenesisVisibility",false))
+            {
+                var test=(IEnumerator)typeof(BoardPrototypeController).GetMethod("EdenVisibilityCheck",F).Invoke(c,null);
+                while(test.MoveNext()){if(test.Current is string filename)Capture(Camera.main,filename+".png");yield return null;}
+                SessionState.EraseBool("IW.GenesisVisibility");if(!SessionState.GetBool("IW.GenesisGroveTransition",false))yield break;
+            }
             foreach(var road in c.GetComponentsInChildren<LineRenderer>())
                 if(road.name.Contains("Start to Warrior Trail"))
                 {
@@ -121,7 +129,7 @@ namespace InvisibleWars.Editor
             var initialSeen=new System.Collections.Generic.HashSet<BoardSpace>(seen);
             var scenery=c.GetComponent<AdventureScenery>();
             foreach(var prop in network.Definition.scenery)
-                if(scenery.Find(prop.id).forceRenderingOff==initialSeen.Contains(prop.discoverAt))throw new Exception("Scenery discovery mismatch: "+prop.id);
+                if(scenery.Find(prop.id).forceRenderingOff)throw new Exception("Landscape scenery hidden: "+prop.id);
             for(int i=0;i<spaces.Length;i++)seen.Add((BoardSpace)i);
             Call(c,"UpdateEdenMap");
             if(SessionState.GetBool("IW.GenesisWildlife",false))
@@ -134,20 +142,16 @@ namespace InvisibleWars.Editor
             Capture(camera,"GenesisScenery-day-overview.png");
             camera.transform.position=new Vector3(-7.8f,4.35f,-10);camera.orthographicSize=4;
             Capture(camera,"GenesisScenery-ford.png");
-            var sight=(System.Collections.Generic.HashSet<BoardSpace>)run.GetType().GetProperty("EdenInSight",F).GetValue(run);
-            var originalSight=new System.Collections.Generic.HashSet<BoardSpace>(sight);
             var markers=(System.Collections.Generic.Dictionary<BoardEncounter,SpriteRenderer>)Get(actor,"markers");
             var reveal=typeof(BoardActors).GetMethod("RevealEdenActors",F);
-            sight.Clear();reveal.Invoke(actor,new[]{run});
+            var detect=run.GetType().GetMethod("CanDetect",F);
+            for(float elapsed=0;elapsed<.4f;elapsed+=Time.unscaledDeltaTime){reveal.Invoke(actor,new[]{run});yield return null;}
             foreach(var pair in markers)
+            {
+                bool visible=!(bool)pair.Key.GetType().GetProperty("Defeated",F).GetValue(pair.Key)&&(bool)detect.Invoke(run,new object[]{pair.Key.Space});
                 foreach(var part in pair.Value.GetComponentsInChildren<Renderer>(true))
-                    if(!part.forceRenderingOff)throw new Exception("Enemy or label visible outside current sight: "+part.name);
-            foreach(var pair in markers){sight.Add(pair.Key.Space);break;}
-            reveal.Invoke(actor,new[]{run});
-            foreach(var pair in markers)
-                foreach(var part in pair.Value.GetComponentsInChildren<Renderer>(true))
-                    if(part.forceRenderingOff==sight.Contains(pair.Key.Space))throw new Exception("Enemy sight transition mismatch: "+part.name);
-            sight.Clear();sight.UnionWith(originalSight);reveal.Invoke(actor,new[]{run});
+                    if(part.forceRenderingOff==visible)throw new Exception("Encounter detection mismatch: "+part.name);
+            }
             // Isolated rendering diagnostic: temporarily suppress fog to see the entire canopy.
             // This never changes exploration data or normal gameplay visibility.
             var fog=(Component)Get(c,"edenFog");var fogRenderer=fog.GetComponent<Renderer>();
@@ -184,7 +188,7 @@ namespace InvisibleWars.Editor
             camera.transform.position=new Vector3(0,0,-10);camera.orthographicSize=16;
             yield return null;
             Capture(camera,"GenesisScenery-concealed-overview.png");
-            Debug.Log("GenesisSceneryReview PASS: terrain replacement, scenery discovery, day/night tint; overview, ford and concealed zoom-out captures.");
+            Debug.Log("GenesisSceneryReview PASS: terrain replacement, visible scenery, day/night tint; overview, ford and concealed zoom-out captures.");
             if(SessionState.GetBool("IW.GenesisPerformance",false))
             {
                 var rows=new System.Collections.Generic.List<string>{"zoom\torthographic_size\tmedian_camera_render_cpu_ms\tp95_camera_render_cpu_ms\teditor_draw_calls\tallocated_engine_bytes"};
