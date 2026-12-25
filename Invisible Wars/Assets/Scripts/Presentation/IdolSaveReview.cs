@@ -56,6 +56,7 @@ namespace InvisibleWars
                 }
             }
             battleStage.SetField(chapter,run.AtNight);
+            ClearFormation();
             CloseBattleView();battle=null;activeEncounter=null;
             prototypeAudio.SetCombat(false);
             int position=music.timeSamples;
@@ -111,6 +112,9 @@ namespace InvisibleWars
             StartBattle(bearer);if(enemyIntroPanel.activeSelf)BeginBattle();
             for(int i=0;i<35;i++)yield return i==30?"idol-save-bearer":null;
             if(battleEnemyName!="Idol Bearer"||!run.Idol.Standing)throw new Exception("Idol encounter not reproducible");
+            if(tactics?.Foes.Count!=1||tactics.Focus.Data.Rank!=1||Title(tactics.Focus)!="Idol Bearer"||
+                !tactics.Options().Any()||battlePanel.activeSelf)
+                throw new Exception("Idol Bearer did not enter tactical combat as a solo lieutenant");
             if(UnityEditor.SessionState.GetBool("IW.IdolAtmosphereReview",false)){
                 UnityEditor.SessionState.EraseBool("IW.IdolAtmosphereReview");
                 var atmosphere=IdolAtmosphereCheck();
@@ -118,6 +122,8 @@ namespace InvisibleWars
             }
             if(UnityEditor.SessionState.GetBool("IW.GuardianReview",false)){
                 UnityEditor.SessionState.EraseBool("IW.GuardianReview");
+                ClearFormation();
+                BeginLegacyReviewBattle(); // This fixture specifically drives the archived guardian playback.
                 foreach(var scenario in new[]{"miss","blocked","hit","victory"}){
                     TickElior();
                     if(!soloElior||battle.Elior==null)throw new Exception("Guardian missing from idol battle");

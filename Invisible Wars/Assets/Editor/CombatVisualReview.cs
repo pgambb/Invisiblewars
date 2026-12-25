@@ -217,9 +217,24 @@ namespace InvisibleWars.Editor
             Tactical();
         }
         public static void Tactical(){SessionState.SetBool(TacKey,true);Run();}
+        public static void CampaignMigration(){SessionState.SetBool("IW.CampaignMigration",true);Tactical();}
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.CampaignMigration",false))
+            {
+                SessionState.EraseBool("IW.CampaignMigration");
+                foreach(var method in new[]{"CampaignMigrationCheck","CampaignBossCheck"})
+                {
+                    var check=(System.Collections.IEnumerator)Call(c,method);
+                    while(check.MoveNext())
+                    {
+                        if(check.Current is string shot)Capture(c,shot,1280,720);
+                        yield return null;
+                    }
+                }
+                yield break;
+            }
             if(SessionState.GetBool("IW.ScriptureReview",false)){
                 SessionState.EraseBool("IW.ScriptureReview");Time.captureFramerate=30;
                 var check=(System.Collections.IEnumerator)Call(c,"ScriptureReviewCheck");

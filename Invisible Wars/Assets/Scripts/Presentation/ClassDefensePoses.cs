@@ -32,6 +32,19 @@ namespace InvisibleWars
         private static readonly Vector2 LightShieldAnchor = new Vector2(.329f,.505f);
         private static readonly Vector2 LightShieldSize = new Vector2(.25f,.38f);
         private const float LightShieldTilt = -8f;
+
+        internal RawImage CreateTacticalLightShield(RawImage caster)
+        {
+            var ward=NewDefenseProp("Minister light shield", "WardKite");
+            var rect=ward.rectTransform;
+            rect.SetParent(caster.rectTransform,false);
+            rect.anchorMin=rect.anchorMax=new Vector2(.79f,.29f);
+            rect.pivot=new Vector2(.5f,0);
+            rect.anchoredPosition=Vector2.zero;
+            rect.sizeDelta=LightShieldSize*caster.rectTransform.rect.height;
+            rect.localRotation=Quaternion.Euler(0,0,LightShieldTilt);
+            return ward;
+        }
         private Vector3 CoverContactPoint()
         {
             if (overheadDefense && heroOccupation is (HeroOccupation.FutureWarrior or HeroOccupation.ProdigalSon))

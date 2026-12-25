@@ -1375,6 +1375,11 @@ namespace InvisibleWars
         internal void FinishItemAction(Treasure item, BoardRun run)
         {
             if (!CostsAttack(item) || IsFinished) return;
+            FinishSpentItemAction(run);
+        }
+
+        private void FinishSpentItemAction(BoardRun run)
+        {
             if (Gathering)
             {
                 // Spending the opening on an item leaves the draw uncontested.
@@ -1404,7 +1409,7 @@ namespace InvisibleWars
             {
                 Treasure.BronzeSerpent => Poisoned,
                 Treasure.FigPoultice => !IsAngelTrial && poulticeQuestions == 0,
-                Treasure.JordanStone => HasExposure || QuestionEffect is FearSpecial.DirtyTricks or FearSpecial.WordsOfDoubt
+                Treasure.JordanStone => HasExposure || PilfererEffect==FearSpecial.WordsOfDoubt || QuestionEffect is FearSpecial.DirtyTricks or FearSpecial.WordsOfDoubt
                     or FearSpecial.LoadedChoice or FearSpecial.Pressure,
                 Treasure.HearthCake or Treasure.OilAndWine => WarriorHealth < HeroMaxHealth,
                 Treasure.ElijahWater => Faith < MaxFaith,
@@ -1434,7 +1439,9 @@ namespace InvisibleWars
                     break;
                 case Treasure.BronzeSerpent: Poisoned = false; break;
                 case Treasure.FigPoultice: poulticeQuestions = 4; break;
-                case Treasure.JordanStone: CleanseExposure(false); QuestionEffect = FearSpecial.None; break;
+                case Treasure.JordanStone: CleanseExposure(false); QuestionEffect = FearSpecial.None;
+                    if(PilfererEffect==FearSpecial.WordsOfDoubt)PilfererEffect=FearSpecial.None;
+                    break;
                 case Treasure.OilAndWine: WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + 3); break;
                 case Treasure.MannaJar:
                     Faith = Math.Min(MaxFaith, Faith + 2);

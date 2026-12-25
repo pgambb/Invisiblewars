@@ -9,12 +9,14 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
 
-        private bool CanFightFormation => !constructFighting && battle!=null && (activeEncounter!=null||battle.IsBoss) &&
-            (battle.IsBoss||activeEncounter?.Darkness!=null||BoardRun.UsesExploration(chapter)&&chapter!=BoardChapter.Moses) && !altarDefense &&
-            !battle.IsPickpocket && !battle.GroveSpirit && !battle.IsAngelTrial &&
-            (activeEncounter==null||activeEncounter!=run.Idol?.Bearer) && battle.Frogs==null && (race==null||battle.IsBoss) && crossingSpirit<0;
+        private bool CanFightFormation => !constructFighting && battle!=null &&
+            (activeEncounter!=null||battle.IsBoss||battle.IsAngelTrial);
         // A roaming shadow is a single contact. Theft still follows the pickpocket sequence.
-        private int FormationSize => battle?.IsBoss==true ? 3 : nightOpponent || activeEncounter?.Darkness!=null ? 1 : T.Limit(run.HeroLevel);
+        private bool IdolBearerFormation => activeEncounter!=null&&activeEncounter==run.Idol?.Bearer;
+        private bool ScriptedSoloFormation => IdolBearerFormation || battle?.GroveSpirit==true || battle?.IsPickpocket==true || battle?.IsAngelTrial==true || crossingSpirit>=0 || race!=null ||
+            altarDefense || !BoardRun.UsesExploration(chapter) || chapter==BoardChapter.Moses;
+        private int FormationSize => battle?.IsBoss==true || battle?.Frogs!=null ? 3 : nightOpponent || activeEncounter?.Darkness!=null ||
+            ScriptedSoloFormation ? 1 : T.Limit(run.HeroLevel);
 
         private static T.Spec DarknessSpec(string creature,int level,int? rank=null,T.Role? role=null)=>
             new T.Spec(creature=="RoaringLion"?BasicEnemy.FutureThug:BasicEnemy.FalseProphet,level,rank??(creature=="RoaringLion"?1:0),role??(creature=="RoaringLion"?T.Role.Brute:T.Role.Corruptor)){Supernatural=true,Creature=creature};
@@ -31,8 +33,13 @@ namespace InvisibleWars
             var random=new System.Random(seed);
             var roster=BoardEncounters.RosterFor(chapter);
             var specs=boss?T.BossFormation(run.HeroLevel,battle.BossLevel,seed):new T.Spec[FormationSize];
-            if(!boss){
-                specs[0]=leader.Darkness!=null?DarknessSpec(leader.Darkness,leader.Level):new T.Spec(leader.Enemy,leader.Level);
+            if(battle.Frogs!=null)
+                for(int i=0;i<specs.Length;i++)specs[i]=DarknessSpec("UncleanSpirit",1,0,T.Role.Brute);
+            else if(battle.IsAngelTrial)specs[0]=new T.Spec(BasicEnemy.Warrior,1);
+            else if(!boss){
+                specs[0]=leader.Darkness!=null?DarknessSpec(leader.Darkness,leader.Level):
+                    new T.Spec(leader.Enemy,leader.Level,battle.GroveSpirit?2:ScriptedSoloFormation?battle.FormationRank:0,
+                        battle.IsPickpocket?T.Role.Skirmisher:null);
                 // Additional fighters belong to this contact only. Never consume another map token.
                 for(int i=1;i<specs.Length;i++)
                     specs[i]=new T.Spec(roster[random.Next(roster.Count)],Math.Max(1,leader.Level-1));
@@ -41,12 +48,13 @@ namespace InvisibleWars
             var balance=new T.Balance();
             var t=new T(occupation,run.HeroLevel,chapter,specs,specs.Length-1,seed,balance,
                 battle.WarriorHealth,battle.Faith,run.Fear,gear.Weapon,gear.Armor,gear.Storage.chestResistance,occupation==HeroOccupation.BibleScholar?run.Companion(run.HeroLevel):null,
-                occupation==HeroOccupation.ProdigalSon?run.DanielParty():null,campaignBoss:boss?battle:null)
+                occupation==HeroOccupation.ProdigalSon&&!battle.IsAngelTrial?run.DanielParty():null,campaignBoss:boss||ScriptedSoloFormation?battle:null)
                 {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill,Armor=gear.Worn(false)};
             t.Hero.Max=battle.HeroMaxHealth;
             t.Hero.HP=battle.WarriorHealth;
             t.MaxFaith=battle.MaxFaith;
             t.Faith=battle.Faith;
+            if(battle.IsAngelTrial){t.Defense=false;t.NeedQuestion=true;}
             // Creature contacts retain their rank-scaled profile; ordinary contacts retain campaign HP.
             if(specs[0].Creature==null)
                 t.Foes[0].HP=t.Foes[0].Max=Math.Max(1,(battle.EnemyHealth*(boss?80:balance.hp[specs.Length-1])+50)/100);
@@ -57,15 +65,22 @@ namespace InvisibleWars
             boardPanel.SetActive(false);
             battlePanel.SetActive(false);
             SetBattleStageLayout(true);
-            battleStage.Show(run.Position,occupation,boss?(BasicEnemy?)null:leader.Enemy,chapter,equipmentClip:EquippedCombatClip);
+            battleStage.Show(run.Position,occupation,boss?(BasicEnemy?)null:leader?.Enemy,chapter,
+                angelTrial:battle.IsAngelTrial,chariot:leader?.IsPatrol==true,enemyLevel:leader?.Level??1,weaponRank:gear.Weapon,equipmentClip:EquippedCombatClip,
+                groveSpirit:battle.GroveSpirit,crossingSpirit:crossingSpirit);
+            if(battle.IsPickpocket)battleStage.UsePilferer();
             battleStage.SetField(chapter,run.AtNight);
-            prototypeAudio.SetCombat(true,boss,false);
+            prototypeAudio.SetCombat(true,boss||battle.GroveSpirit,crossingSpirit>=0);
             theater=battleStage.CreateTacticalField();
             LogGenesis("formation",string.Join(", ",t.Foes.Select(Title)));
             NewPhase();
         }
         private static bool FormationSupply(Treasure item)=>item is Treasure.HearthCake or Treasure.ElijahWater
-            or Treasure.PiercingSpear or Treasure.OilAndWine or Treasure.ElijahGirdle or Treasure.ScribesBookmark or Treasure.LampOil;
+            or Treasure.PiercingSpear or Treasure.OilAndWine or Treasure.ElijahGirdle or Treasure.ScribesBookmark or Treasure.LampOil
+            or Treasure.MannaJar or Treasure.HolyOil or Treasure.ElishaOil or Treasure.Remedy or Treasure.PrayerCloth
+            or Treasure.BrassSerpent or Treasure.BronzeSerpent or Treasure.PaulHandkerchief or Treasure.TravelersCloak
+            or Treasure.SmoothStone or Treasure.HedgeOfProtection or Treasure.SeamlessCoat or Treasure.JosephCoat
+            or Treasure.FigPoultice or Treasure.GoliathSword or Treasure.JordanStone;
         private void FormationItems()
         {
             if(PouchCovered||playingMoves||reviewing||trivia!=null)return;
@@ -109,10 +124,20 @@ namespace InvisibleWars
         {
             var t=tactics;
             int hp=t.Hero.HP,paid=t.Spent;
+            bool siegeDefense=t.Siege&&t.Defense;
             t.Resolve(tactic,question?chosenValue:1,correct);
+            if(battle.IsPickpocket&&question)
+            {
+                var thief=t.Foes[0];
+                battle.PrepareTacticalTheft(thief,t.Hero.HP);
+                feedback+=ResolvePickpocket(correct);
+                thief.Fear=battle.TacticalThiefFear;
+                t.World=run.Fear;
+            }
             if(t.Spent>paid)RecordFaithPaid(t.Spent-paid);
             run.RecordWarriorDamage(Math.Max(0,hp-t.Hero.HP));
-            gear=gear.WithWear(t.Armor.wear);
+            if(siegeDefense)t.Armor=gear.Worn(false);
+            else gear=gear.WithWear(t.Armor.wear);
             battle.SyncFormation(t,question);
             if(t.Finished)feedback=(t.Won?"Victory":"Defeat")+"   ·   "+feedback;
         }

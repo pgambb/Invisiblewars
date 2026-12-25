@@ -117,6 +117,9 @@ namespace InvisibleWars
         private bool overheadStones;
         private RawImage departingSpirit;
         private Texture2D freedVillager;
+        internal Texture2D TacticalFreedVillager=>freedVillager;
+        internal (Texture2D idle,Texture2D[] attack,Texture2D[] hit,Texture2D[] fall) TacticalSoloEnemyArt()=>
+            (enemyIdle,enemySwing,enemyHit,enemyFall);
         private bool rescuingVillager;
         private Texture2D borrowedFace;
         private Material auraMaterial;
@@ -1705,14 +1708,14 @@ namespace InvisibleWars
             return image;
         }
 
-        private void DrawMinisterLight(float elapsed, AttackFrameTiming timing, int pose, Vector3 target, bool reduced)
+        internal void DrawMinisterLight(float elapsed, AttackFrameTiming timing, int pose, Vector3 target, bool reduced, RawImage caster=null)
         {
             float charge = Mathf.InverseLerp(.46f,timing.Release,elapsed);
             float fade = 1f - Mathf.InverseLerp(timing.Impact+.045f,timing.Impact+.22f,elapsed);
             holyLight.gameObject.SetActive(charge > 0 && fade > 0);
             if (!holyLight.gameObject.activeSelf) return;
             holyLight.SetAsLastSibling();
-            Vector3 start = holyLight.InverseTransformPoint(fingerPositions[pose].WorldPoint(hero.rectTransform,true));
+            Vector3 start = holyLight.InverseTransformPoint(fingerPositions[pose].WorldPoint((caster?caster:hero).rectTransform,true));
             Vector3 end = holyLight.InverseTransformPoint(target);
             float travel = Mathf.InverseLerp(timing.Release,timing.Impact,elapsed);
             Vector3 delta = (end - start) * travel;
@@ -1731,6 +1734,9 @@ namespace InvisibleWars
                 layer.color = tint;
             }
         }
+
+        internal void ClearMinisterLight()=>holyLight.gameObject.SetActive(false);
+        internal bool MinisterLightVisible=>holyLight.gameObject.activeInHierarchy;
 
         private static IEnumerator FallAndFade(RawImage fighter, Texture2D[] frames)
         {

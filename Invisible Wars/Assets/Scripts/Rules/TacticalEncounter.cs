@@ -192,7 +192,7 @@ namespace InvisibleWars
                 MaxFaith=HeroOccupations.MaxFaith(hero,level);
                 Faith=faith<0?MaxFaith:Math.Min(MaxFaith,faith);
                 AddGuardian(guardian);WalkWith(escort);
-                foreach(var data in group) Spawn(data,data.Rank==3?campaignBoss:null);
+                foreach(var data in group) Spawn(data,Foes.Count==0?campaignBoss:null);
                 Focus=Foes[0];
                 Begin();
             }
@@ -213,7 +213,7 @@ namespace InvisibleWars
                 card.AssignFearMoves(data.Type,chapter,rng.Next(),data.Type==BasicEnemy.Bowman && data.Job==Role.Archer);
                 card.EnemyUsesRangedWeapon=data.Job==Role.Archer;
                 card.WeaponUpgrade=Weapon;
-                if(campaignBoss!=null){card=unit.Card=campaignBoss.FormationBossCard();unit.HP=unit.Max=campaignBoss.EnemyHealth;}
+                if(campaignBoss!=null){card=unit.Card=campaignBoss.FormationLeaderCard();unit.HP=unit.Max=campaignBoss.EnemyHealth;}
                 unit.Guard=card.TableGuard; unit.Soak=card.EnemySoak;
                 unit.Bonus=card.EnemyAccuracyBonus+card.VeteranAim;
                 unit.Fear=card.localFear; unit.Cap=card.fearCapacity;
@@ -318,7 +318,13 @@ namespace InvisibleWars
                     {
                         if(x.Data.Creature=="RoaringLion"&&x.Fear>=3&&(Round==1||rng.Next(100)<35)){x.Pouncing=true;x.Cost=3;dmg+=2;}
                         else if(x.Prepared){x.Cost=2;dmg+=3;}
-                        else if(x.Data.Creature==null&&role!=Role.Invoker && rng.Next(100)<(x.Data.Rank==0?MinionSpecialChance(x.Level)+x.Card.VeteranSpecial:50))
+                        else if(x.Card.IsPickpocket&&Book?.HasStolenItem!=true&&
+                            (Book?.PilfererEffect??FearSpecial.None)==FearSpecial.None&&rng.Next(100)<35)
+                        {
+                            var move=x.Card.assignedFear.Where(m=>x.Card.GiftFearCost(m)<=x.Fear).OrderBy(_=>rng.Next()).FirstOrDefault();
+                            if(move!=FearSpecial.None){x.Power=move;x.Cost=x.Card.GiftFearCost(move);}
+                        }
+                        else if(!x.Card.IsPickpocket&&x.Data.Creature==null&&role!=Role.Invoker && rng.Next(100)<(x.Data.Rank==0?MinionSpecialChance(x.Level)+x.Card.VeteranSpecial:50))
                         {
                             var move=x.Card.assignedFear.FirstOrDefault(m=>IsTableWeapon(m)&&x.Card.GiftFearCost(m)<=x.Fear);
                             if(move!=FearSpecial.None)
@@ -351,6 +357,8 @@ namespace InvisibleWars
             internal void Next()
             {
                 if(Finished)return;
+                if(Siege){ReadSiegePhase();return;}
+                if(Book?.IsAngelTrial==true){Round++;return;}
                 // Retain isolation through the next offensive action, regardless of initiative.
                 // A lone remaining captive returns so the encounter cannot stall.
                 bool alone=!Living.Any(x=>!x.InPit);

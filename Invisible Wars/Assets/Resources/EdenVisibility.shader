@@ -12,11 +12,13 @@ Shader "InvisibleWars/EdenVisibility"
             #include "UnityCG.cginc"
             sampler2D _MainTex, _VisibilityMask;
             float4 _ViewRect;
+            float _TravelBlend;
             fixed4 frag(v2f_img i):SV_Target
             {
                 float2 world=_ViewRect.xy+i.uv*_ViewRect.zw;
                 float2 maskUV=(world+float2(27,15.25))/float2(54,30.5);
-                float2 state=tex2D(_VisibilityMask,maskUV).rg;
+                float3 mask=tex2D(_VisibilityMask,maskUV).rgb;
+                float2 state=float2(mask.r,lerp(mask.g,mask.b,_TravelBlend));
                 float4 landscape=tex2D(_MainTex,i.uv);
                 float brightness=lerp(lerp(.78,.90,state.r),1,state.g);
                 float saturation=lerp(lerp(.65,.88,state.r),1,state.g);

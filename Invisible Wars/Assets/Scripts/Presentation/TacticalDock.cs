@@ -21,7 +21,9 @@ namespace InvisibleWars
         {
             if(a==null)return "—";
             if(a==tactics.Hero)return HeroOccupations.Name(occupation);
+            if(tactics.Siege&&a.Id>=4)return a.Id switch {4=>"Dragon",5=>"Beast",_=>"False Prophet"};
             if(!constructFighting&&battle?.IsBoss==true&&a.Data?.Rank==3)return battleEnemyName;
+            if(!constructFighting&&a==tactics.Foes[0]&&(IdolBearerFormation||battle?.IsAngelTrial==true||battle?.IsPickpocket==true||battle?.GroveSpirit==true||race!=null||crossingSpirit>=0))return battleEnemyName;
             if(a.Name=="Roaring Lion")return a.Name;
             if(a.Id<4)return tactics.Ghost(a)?a.Name+" · Spirit":a.Name;
             string root=Clean(a.Name.Substring(a.Name.IndexOf(' ')+1));
@@ -95,6 +97,13 @@ namespace InvisibleWars
             dock.Hp.text=$"HP      {hero.HP}/{hero.Max}";SetBarFill(dock.Life,(float)hero.HP/hero.Max);
             dock.Faith.text=$"Faith   {t.Faith}/{t.MaxFaith}";SetBarFill(dock.Resource,(float)t.Faith/Math.Max(1,t.MaxFaith));
             dock.Extra.text=string.Join("    ",t.Friends.Skip(1).Where(x=>x.Alive).Select(x=>$"{Title(x)} {(x.Stun>0?"Stunned":x.HP+"/"+x.Max)}"));
+            if(t.Siege)
+            {
+                dock.Extra.text=$"Altar {run.AltarHp}/12 HP";
+                if(t.Defense&&t.Book.CanRedirect)
+                    TacButton(control,t.Book.Protecting?"Protect Altar: On":"Protect Altar: Off",.012f,.98f,.221f,1.39f,()=>
+                    {t.Book.SetProtection(!t.Book.Protecting);DisplayTactics();},t.Book.Protecting);
+            }
             if(!t.Defense)
             {
                 dock.Enemy.text=$"{Title(enemy)}      {enemy.HP}/{enemy.Max} HP";SetBarFill(dock.TargetLife,(float)enemy.HP/enemy.Max);
@@ -106,7 +115,7 @@ namespace InvisibleWars
                 int i=0;
                 foreach(var a in t.Living.OrderByDescending(x=>x.Order)){
                     float y=.754f-.249f*i++;
-                    string target=a.Target==null||a.Target==a?"":" > "+(a.Target==hero?"Hero":Title(a.Target));
+                    string target=t.SiegeTargetsAltar(a)?" > Altar":a.Target==null||a.Target==a?"":" > "+(a.Target==hero?"Hero":Title(a.Target));
                     TacButton(intentDock,Title(a)+target+"    "+PlanName(a),0,y,1,y+.235f,()=>SelectUnit(a),a==enemy);
                 }
             }
@@ -130,7 +139,10 @@ namespace InvisibleWars
                 string label=new[]{"Easy","Medium","Hard","Very Hard"}[i];
                 if(!t.Defense)label+="\n"+t.Forecast(tactic,(int)tier+1);
                 var btn=TacButton(control,label,x,.075f,x+.1255f,.455f,()=>AskTactics(v));
-                btn.interactable=(tactic!=S.Drive||v>=3)&&t.Faith>=t.Cost(tactic)&&(!constructFighting?CombatCountAt(tier)>0:tacticalDeck==null||tacticalDeck.CountAt(tier)>0);
+                bool locked=t.Book?.IsPickpocket==true&&t.Book.LocksTier(tier,QuestionDifficulty.VeryHard);
+                locked|=t.Book?.IsAngelTrial==true&&tier!=QuestionDifficulty.VeryHard;
+                if(locked)btn.GetComponentInChildren<TMP_Text>().text=label+"\nLocked";
+                btn.interactable=!locked&&!t.Locked(tactic)&&(tactic!=S.Drive||v>=3)&&t.Faith>=t.Cost(tactic)&&(!constructFighting?CombatCountAt(tier)>0:tacticalDeck==null||tacticalDeck.CountAt(tier)>0);
             }
         }
         private QuestionDifficulty QuestionTier(int v)=>(QuestionDifficulty)Math.Max(0,v-1-(tactic==S.Survey||tactics.Survey?1:0));

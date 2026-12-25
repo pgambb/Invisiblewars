@@ -74,5 +74,15 @@ namespace InvisibleWars
             localFear -= own;
             return true;
         }
+
+        internal int TacticalThiefFear=>localFear;
+
+        internal void PrepareTacticalTheft(Tactical.Unit thief,int heroHealth)
+        {
+            localFear=thief.Fear;
+            EnemyHealth=thief.HP;
+            WarriorHealth=heroHealth;
+            EnemyStunTurns=thief.Stun;
+        }
     }
 }

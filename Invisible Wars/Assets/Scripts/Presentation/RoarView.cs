@@ -71,6 +71,7 @@ namespace InvisibleWars
                 frames=Enumerable.Range(0,45).Select(i=>Resources.Load<Texture2D>("ProvokingRoar/"+clip+"/"+i.ToString("000"))).ToArray();
                 roarClips[clip]=frames;
             }
+            if(f.Celestial)frames=battleStage.TacticalCelestialRoar;
             var labels=new List<GameObject>();
             int beats=0;bool heard=false,tagged=false;
             try{

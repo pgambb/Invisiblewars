@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace InvisibleWars
 {
@@ -28,6 +29,13 @@ namespace InvisibleWars
             apronWard = true;
         }
 
+        internal sealed partial class Tactical
+        {
+            internal bool CanOfferApron=>Defense&&Book!=null&&!Book.ItemsDisabled&&!Book.RejectStatus&&Faith>=6&&
+                Pending.Any(foe=>foe.Plan is Move.Curse or Move.Taunt||
+                    foe.Card.IsPickpocket&&PilfererDisruption(foe.Power));
+        }
+
         internal int WeakenBeforeFight(int amount)
         {
             int damage = Math.Max(0, Math.Min(EnemyHealth - 1, amount));
@@ -47,6 +55,7 @@ namespace InvisibleWars
             var statuses = new List<(string, Action)>();
             if(PilfererEffect!=FearSpecial.None)statuses.Add((PilfererStatus,()=>PilfererEffect=FearSpecial.None));
             if(statusFormation?.Taunter!=null)statuses.Add(("Taunted",statusFormation.ClearTaunt));
+            if(statusFormation?.Hero.Curse>0)statuses.Add(("Cursed",()=>statusFormation.Hero.Curse=0));
             if (ShockRank > 0) statuses.Add(("Shocked", () => ShockRank = 0));
             if (ChillRate > 0) statuses.Add(("Chilled", () => ChillRate = 0));
             if (Netted) statuses.Add(("Cargo net", () => Netted = false));
@@ -178,6 +187,16 @@ namespace InvisibleWars
                 EnemyHealth = Math.Max(0, EnemyHealth - 1);
             }
             ResolvePoultice();
+        }
+
+        internal int ApplyTacticalTreasureProtection(int damage)
+        {
+            if(damage<=0)return damage;
+            if(josephWard){josephWard=false;return 0;}
+            if(hedgeReady){hedgeReady=false;damage--;}
+            int absorbed=Math.Min(damage,TemporaryHealth);
+            TemporaryHealth-=absorbed;
+            return damage-absorbed;
         }
     }
 }

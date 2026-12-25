@@ -47,6 +47,18 @@ namespace InvisibleWars
                 Skill.Miracle=>"Working of Miracles",_=>s.ToString()};
             internal IEnumerable<Skill> Options()
             {
+                if(Book?.IsAngelTrial==true){yield return Skill.Attack;yield break;}
+                if(Siege&&Defense)
+                {
+                    yield return Skill.Block;
+                    if(Book.CanTableClassReaction)
+                    {
+                        if(Class==H.Minister)yield return Skill.Light;
+                        if(Class==H.BibleScholar)yield return Skill.Rebuke;
+                        if(Class==H.ProdigalSon)yield return Skill.Bearer;
+                    }
+                    yield break;
+                }
                 if(Book!=null)
                 {
                     if(Class==H.BibleScholar)
@@ -80,7 +92,7 @@ namespace InvisibleWars
                     if(Class==H.Archaeologist&&!LogArmed&&LogWait==0&&Living.Any(x=>!x.InPit))yield return Skill.Trap;
                     if(Boxer)
                     {
-                        yield return Skill.Flurry;
+                        if(!Foes.Any(x=>x.Data.Rank==3))yield return Skill.Flurry;
                         if(Level>=2&&Sword?.Alive==true&&Sword.Stun==0)
                         {
                             yield return Skill.Team;
@@ -121,7 +133,7 @@ namespace InvisibleWars
                 Skill.Trap=>Living.Where(x=>!x.InPit),
                 Skill.Flurry=>Targets(Aim.Selected,Focus,Second),
                 _=>Targets(Aim.Single,Focus)};
-            internal int Strike(int v,Skill s)=>v+TrainingAt(Level)+(SpearReady(s)?2:0)+(s==Skill.Power?3:0)+(s is Skill.Team or Skill.Triple?B.comboStrike:0);
+            internal int Strike(int v,Skill s)=>v+TrainingAt(Level)+(Book?.BlessedAttacks==true?1:0)+(SpearReady(s)?2:0)+(s==Skill.Power?3:0)+(s is Skill.Team or Skill.Triple?B.comboStrike:0);
             internal int SwordDamage=>Pair!=null?AllyPower(Level):Math.Max(1,(2*(AllyPower(Level)-1)*B.swordDamage+99)/100);
             int Damage(Unit x,int strike,int weapon,int bonus=0,int lowered=0,bool pierce=false)
             {
@@ -150,6 +162,14 @@ namespace InvisibleWars
                     int remaining=Math.Max(1,(amount*(4-x.WardTier)+2)/4);
                     caption+=$" · Dark Shield −{amount-remaining} · hit";
                     amount=remaining;x.WardRounds=x.WardTier=0;WardsBroken++;
+                }
+                if(x.Card?.GroveSpirit==true&&Book?.BlessedAttacks!=true&&Class!=H.Minister&&
+                    !(a==Hero&&(groveBlessedAction||SpearAction)))amount=(amount+1)/2;
+                if(x==Hero&&a.Data!=null&&amount>=x.HP&&Faith>=6&&Book?.ItemsDisabled==false&&Book.LethalTreasure?.Invoke()==true)
+                {
+                    Pay(6);
+                    amount=x.HP-1;
+                    caption+=" · Scarlet Cord";
                 }
                 int dealt=Math.Min(amount,x.HP);
                 if(dealt==x.HP)Cancel(x);
@@ -211,6 +231,7 @@ namespace InvisibleWars
                 if(s==Skill.Triple)LostCover=true;
                 if(!correct){Log(Hero,Focus,"Miss",Cue.Swing);if((Pair==null||team)&&Sword?.Alive==true&&(!Hold||team))Log(Sword,team?Focus:Pin??Focus,"Miss",Cue.Swing);return;}
                 int weapon=BaseDamage+(rng.Next(100)<UpgradeChance(Level,Faith)?Weapon:0);
+                if(Book?.stoneReady==true){weapon+=2;Book.stoneReady=false;}
                 int strike=Strike(v,s),lower=0;
                 if(s==Skill.Triple)
                 {
@@ -253,7 +274,7 @@ namespace InvisibleWars
                         if(!team&&s is Skill.Attack or Skill.Flurry or Skill.Disrupt or Skill.Drive or Skill.Rebuke)
                             Contact(Hero,x);
                         if(s==Skill.Disrupt)x.Fear=Math.Max(0,x.Fear-2);
-                        if(x==Focus&&(s==Skill.Throw||KnowsDouble&&Level>=6&&Book?.Readied==true))
+                        if(!Siege&&x==Focus&&(s==Skill.Throw||KnowsDouble&&Level>=6&&Book?.Readied==true))
                         {FollowTarget=x;ThrowFollow=s==Skill.Throw;FollowDamage=ThrowFollow?Damage(x,strike,weapon):n;}
                         if(s==Skill.Trap)
                         {
@@ -268,7 +289,7 @@ namespace InvisibleWars
                     var t=OffensiveTarget(Pin??Focus);
                     if(t.Alive){Independent(Sword,t,v,SwordDamage,bonusSword,"Sword");bonusSword=0;}
                 }
-                int gain=Math.Min(MaxFaith-Faith,reward);
+                int gain=Book?.JosephWard==true?0:Math.Min(MaxFaith-Faith,reward);
                 Faith+=gain;Recovered+=gain;
             }
             internal readonly System.Collections.Generic.HashSet<Unit> CleaveCritical=new();
@@ -351,8 +372,7 @@ namespace InvisibleWars
                     {
                         if(Class==H.FutureWarrior&&correct&&!dodge&&!counter&&n<x.Damage&&Known(AdvancedSkill.Riposte))
                             Book.NoteShieldBlock(x.Damage-n,rng.Next(100));
-                        int temp=Math.Min(n,Book.TemporaryHealth);
-                        Book.TemporaryHealth-=temp;n-=temp;
+                        n=Book.ApplyTacticalTreasureProtection(n);
                     }
                     int saved=Armor.Protection(n,ChestResistance.None);Armor.wear+=saved;n-=saved;
                     if(n>0&&Book?.miracleActive==true)
@@ -383,7 +403,9 @@ namespace InvisibleWars
                         Pack.LoseInventory();Faith=0;t.HP=t.Max;n=0;Log(Hero,Hero,"Resurrection",Cue.Rescue);
                     }
                 }
-                Hit(x,t,n,(pressure>0?$"Outnumbered +{pressure} · ":"")+(x.Data.Creature!=null?CreatureStrike(x):x.Major && x.Power!=FearSpecial.None ? FearSpecials.Name(x.Power) : x.Card.EnemyUsesRangedWeapon?"Shot":"Strike"),cue:cue);
+                int landed=Hit(x,t,n,(pressure>0?$"Outnumbered +{pressure} · ":"")+(x.Data.Creature!=null?CreatureStrike(x):x.Major && x.Power!=FearSpecial.None ? FearSpecials.Name(x.Power) : x.Card.EnemyUsesRangedWeapon?"Shot":"Strike"),cue:cue);
+                if(t==Hero&&landed>0&&x.Card.IsPickpocket&&Book?.CanPilfererDisrupt(x.Power)==true&&!Book.RejectStatus&&Hero.Alive)
+                    Book.PilfererEffect=x.Power;
                 if(counter&&correct&&Hero.Alive)Hit(Hero,x,Damage(x,v+TrainingAt(Level),BaseDamage),"Counter");
                 if(!correct)x.Fear=Math.Min(x.Cap,x.Fear+1);
             }
@@ -437,7 +459,7 @@ namespace InvisibleWars
                             int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Heal Other +"+heal,Cue.Support);break;
                         case Move.Taunt:
                             roarReady[x]=Round+RoarCooldown;
-                            if(correct&&v>=(int)x.Card.FearCounterTier+1)
+                            if(Book?.RejectStatus==true||correct&&v>=(int)x.Card.FearCounterTier+1)
                                 Log(x,Hero,"Provoking Roar resisted",Cue.Taunt);
                             else if(ApplyRoar(x))Log(x,Hero,"Provoking Roar - Taunted for 2 offensive turns",Cue.Taunt);
                             else Log(x,Hero,"Provoking Roar - Immune",Cue.Taunt);
@@ -448,7 +470,12 @@ namespace InvisibleWars
                         case Move.Reinforce:
                             if(!reinforced&&Foes.Count<4){reinforced=x.Used=true;Log(x,Spawn(new Spec(x.Data.Type,x.Level,0,Role.Brute)),"Reinforcement",Cue.Support);}
                             break;
-                        case Move.Curse:if(!correct)t.Curse=2;Log(x,t,x.Data.Creature!=null?(correct?"Unclean Influence resisted":"Unclean Influence · −1 Faith recovery"):(correct?"Resisted":"Curse −1 Faith gain"),x.Data.Creature!=null?Cue.Creature:Cue.None);break;
+                        case Move.Curse:
+                            bool resisted=correct||Book?.RejectStatus==true;
+                            if(!resisted)t.Curse=2;
+                            Log(x,t,x.Data.Creature!=null?(resisted?"Unclean Influence resisted":"Unclean Influence · −1 Faith recovery"):
+                                resisted?"Resisted":"Curse −1 Faith gain",x.Data.Creature!=null?Cue.Creature:Cue.None);
+                            break;
                         case Move.Drain:if(!correct&&Faith>0)Faith--;Log(x,t,correct?"Resisted":"Sabotage");break;
                     }
                 }
@@ -457,13 +484,26 @@ namespace InvisibleWars
             }
             internal void Resolve(Skill s,int v,bool correct)
             {
+                if(Siege&&Defense){ResolveSiegeDefense(s,v,correct);return;}
+                if(Book?.IsAngelTrial==true)
+                {
+                    Events.Clear();
+                    if(!Book.TryResolveQuestion(correct,(QuestionDifficulty)(v-1),Board))return;
+                    Questions++;
+                    Hero.HP=Book.WarriorHealth;Faith=Book.Faith;
+                    Focus.HP=Book.EnemyHealth;
+                    Finished=Won=Book.Turn==BattleTurn.Victory;
+                    return;
+                }
                 EnforceTaunt();
                 int price=s==Skill.Prayer&&prayerQuote>0?prayerQuote:Cost(s);
                 if(Finished||!Options().Contains(s)||price>Faith||v<1||v>4)throw new InvalidOperationException("Invalid tactical action "+s);
                 CleaveCritical.Clear();Waves.Clear();Events.Clear();aidHit=false;CompanionRoll=null;Rolls.Clear();contacts.Clear();
                 Correct=correct;SpearAction=SpearReady(s);Book?.BeginSpearAttack(QualifiesForSpear(s),correct);
+                groveBlessedAction=s is Skill.Truth or Skill.Throw||Book?.ScholarScan==true&&Book.ScanActive||HasField;
                 bool offensiveTurn=!Defense&&s!=Skill.Prayer;
                 if(offensiveTurn)offensiveSerial++;
+                if(!Defense&&NeedQuestion&&Book?.IsPickpocket==true)Book.PilfererEffect=FearSpecial.None;
                 Rebuke=s!=Skill.Rebuke?RebukeResult.None:correct?RebukeResult.Resisted:RebukeResult.Missed;
                 if(Book!=null){Book.ActivatedAdvancedSkill=AdvancedSkill.None;Book.LastGiftHealing=0;}
                 foreach(var x in Foes)x.before=x.HP;
@@ -511,8 +551,10 @@ namespace InvisibleWars
                 }
                 Report=string.Join("    ·    ",Events.Select(e=>e.to.Name+" "+e.text));
                 if(Rebuke!=RebukeResult.None)Report="Scriptural Rebuke · "+RebukeText+"   "+Report;
+                if(Siege)CompleteSiegeOffense();
                 CompleteEncounter();
             }
+            bool groveBlessedAction;
             void CompleteEncounter()
             {
                 Finished=!Hero.Alive||!Living.Any();

@@ -142,5 +142,65 @@ namespace InvisibleWars
             }
             return result + (harm > 0 ? $" Altar lost {harm} HP." : " Altar protected.");
         }
+
+        internal sealed partial class Tactical
+        {
+            internal bool Siege=>Book?.Frogs!=null;
+            internal bool SiegeTargetsAltar(Unit unit)=>Siege&&Book.Frogs[Foes.IndexOf(unit)].Altar&&!Book.Protecting;
+
+            void ReadSiegePhase()
+            {
+                Round=Book.RoundNumber;
+                Defense=Book.EnemyAction;
+                NeedQuestion=!Finished;
+                for(int i=0;i<Foes.Count;i++)
+                {
+                    var unit=Foes[i];var spirit=Book.Frogs[i];
+                    unit.HP=spirit.Hp;unit.Max=4;unit.Guard=1;unit.Soak=0;unit.Fear=spirit.Fear;unit.Cap=3;
+                    unit.Target=Defense&&unit.Alive?Hero:null;
+                    unit.Plan=Defense&&unit.Alive?Move.Strike:Move.Hold;
+                    unit.Done=!unit.Alive;
+                    unit.Damage=spirit.Damage;
+                }
+                if(!Focus.Alive||Defense)Focus=Foes[Book.Target];
+            }
+
+            void ResolveSiegeDefense(Skill skill,int value,bool correct)
+            {
+                Events.Clear();Correct=correct;Questions++;
+                var attackers=Living.ToArray();
+                var source=attackers.FirstOrDefault(x=>!SiegeTargetsAltar(x))??attackers.First();
+                int hp=Hero.HP;
+                if(skill!=Skill.Block)Book.TryTableClassReaction();
+                Report=Book.ResolveTabletop(correct,(QuestionDifficulty)(value-1),Board);
+                ReadBook();
+                Log(source,Hero,Report,skill==Skill.Light&&correct?Cue.Block:Cue.Attack);
+                for(int i=0;i<Foes.Count;i++)
+                {
+                    var foe=Foes[i];
+                    if(foe.Alive&&Book.Frogs[i].Hp==0){foe.HP=0;Log(foe,foe,"Dispersed");}
+                }
+                Incoming+=Math.Max(0,hp-Hero.HP);
+                CompleteEncounter();
+            }
+
+            void CompleteSiegeOffense()
+            {
+                Book.WarriorHealth=Hero.HP;Book.Faith=Faith;
+                Book.AdvanceTableAction(Board);
+                ReadBook();
+            }
+
+            void UpdateSiegeHealth()
+            {
+                for(int i=0;i<Foes.Count;i++)Book.Frogs[i].Hp=Foes[i].HP;
+                int total=Book.Frogs.Sum(spirit=>spirit.Hp);
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+                Book.enemyHealthBalance=total;
+#else
+                Book.hpBalance=total;
+#endif
+            }
+        }
     }
 }

@@ -1572,6 +1572,14 @@ namespace InvisibleWars
             ResetDoubtLabels();
             HighlightResolvedAnswers(attempt);
 
+            if(!apronResolved&&!attempt.IsCorrect&&tactics?.CanOfferApron==true&&treasures.Count(Treasure.PaulApron)>0)
+            {
+                OpenBoardConfirmation("Spend 6 Faith to ward off the incoming harmful status with Paul’s Work Apron?",
+                    ()=>{battle.ReactWithApron();ShowQuestionResult(attempt,apronResolved:true);},
+                    ()=>ShowQuestionResult(attempt,apronResolved:true));
+                return;
+            }
+
             if (tactics==null && battle != null && !attempt.IsCorrect)
             {
                 battleStage.ClearPowerUp();

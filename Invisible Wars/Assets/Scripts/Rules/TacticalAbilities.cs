@@ -102,6 +102,7 @@ namespace InvisibleWars
             {
                 if(Book==null||Finished)return;
                 Book.SyncFormation(this);
+                if(Siege){ReadSiegePhase();return;}
                 var scanTarget=Scanned??Focus;
                 Book.FormationScanCost=scanTarget.Card.IsBoss?11:scanTarget.Level+6;
                 Book.PrepareReadiness();
@@ -196,6 +197,22 @@ namespace InvisibleWars
                 if(b==null||!NeedQuestion)return;
                 var tier=(QuestionDifficulty)(v-1);
                 b.WarriorHealth=Hero.HP;b.Faith=Faith;
+                if(Hero.Alive&&b.bleedQuestions>0&&Living.FirstOrDefault(x=>!x.InPit) is Unit bleeding)
+                {
+                    b.bleedQuestions--;
+                    if(bleeding.HP==1)Cancel(bleeding);
+                    bleeding.HP--;
+                    Log(bleeding,bleeding,"Goliath’s Sword −1"+(bleeding.Alive?"":" · Fallen"));
+                }
+                if(Siege)UpdateSiegeHealth();
+                else b.EnemyHealth=Living.Sum(x=>x.HP);
+                b.ResolvePoultice();
+                if(b.WarriorHealth>Hero.HP)
+                {
+                    int healed=b.WarriorHealth-Hero.HP;
+                    Hero.HP=b.WarriorHealth;
+                    Log(Hero,Hero,"Fig Poultice +"+healed+" HP");
+                }
                 if(!Defense&&correct)
                 {
                     int worldBefore=Board?.Fear??0;

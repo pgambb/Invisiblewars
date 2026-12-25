@@ -131,7 +131,7 @@ namespace InvisibleWars
         private static Texture2D ItemArt(Treasure item) => PrototypeArt.ReadTexture(
             item == Treasure.HolyOil ? "HolyOil" : "Improvised" + BattleStage.ImprovisedProp(item));
 
-        private IEnumerator EscapeToBoard()
+        private IEnumerator EscapeToBoard(bool alreadyAnimated=false)
         {
             if (chaseMoving) yield break;
             chaseMoving = moving = true;
@@ -144,7 +144,7 @@ namespace InvisibleWars
             }
 #endif
             recoverySpace = run.Position;
-            yield return battleStage.ThiefMotion(ThiefMove.Fled,reduceStoryMotion,()=>{});
+            if(!alreadyAnimated)yield return battleStage.ThiefMotion(ThiefMove.Fled,reduceStoryMotion,()=>{});
             LeaveRegularEncounter();
             boardPanel.SetActive(true);
             var fugitive = boardActors.CreateFugitive(spaces[(int)recoverySpace].position);

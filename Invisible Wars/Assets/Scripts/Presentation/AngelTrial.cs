@@ -81,6 +81,11 @@ namespace InvisibleWars
             if (!angelOffer.activeSelf || MenuIsOpen || !acceptAngelTrial.interactable)
                 return;
             angelOffer.SetActive(false);
+            StartAngelTrialEncounter();
+        }
+
+        private void StartAngelTrialEncounter()
+        {
             angelTrialAttempted = true;
             run.FinishMovement();
             battle = new TriviaBattle(false, AngelTrialQuestions, warriorHealth, warriorFaith, occupation, constructFighting ? constructEnemyLevel : 1);
@@ -90,10 +95,11 @@ namespace InvisibleWars
             battle.ConfigureHero(run.HeroLevel, FaithCapacityBonus, hipInjury, 0);
             battle.MapFaithReservation = BoardFaithReservation;
             battle.BeginAngelTrial();
+            activeEncounter = null;
             battleOpponent = null;
             battleEnemyName = "The Angel";
             fearCheckedForQuestion = false;
-            OpenBattleView();
+            EnterCampaignBattle();
         }
 
         private IEnumerator FinishAngelTrial()

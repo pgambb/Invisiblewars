@@ -31,6 +31,8 @@ namespace InvisibleWars
             public StunnedVisual StunFx;
             public bool Knight,Elior,Ethereal;
             public string Creature;
+            public bool Celestial;
+            public bool Freed;
             public AngelicSpirit Spirit;
             public Color Tint=Color.white;
             public Texture2D Idle;
@@ -146,6 +148,19 @@ namespace InvisibleWars
                     if(Resources.Load<Texture2D>("CombatGuard/"+prefix+"Stance_00")&&a!=t.Shield&&a!=t.Sword)
                         f.Guard=new BattleStage.GuardLoop(prefix,a==t.Hero&&t.Boxer?45:prefix=="BoardWarrior"?66:44);
                      }
+                    if(!constructFighting&&boss)
+                    {
+                        (f.Idle,f.Attack,f.Hit,f.Fall)=battleStage.TacticalSoloEnemyArt();
+                        var watch=battleStage.TacticalCelestialIdle;
+                        f.Celestial=watch!=null;
+                        f.Guard=f.Celestial?new BattleStage.GuardLoop(watch,10):null;
+                        LogGenesis("boss-art",f.Celestial?"Celestial/"+BattleStage.CelestialNames[(int)chapter]:f.Idle?.name??"Missing");
+                    }
+                    if(!constructFighting&&!ally&&!boss&&t.Foes.Count==1&&ScriptedSoloFormation)
+                    {
+                        (f.Idle,f.Attack,f.Hit,f.Fall)=battleStage.TacticalSoloEnemyArt();
+                        f.Guard=battle.IsPickpocket?new BattleStage.GuardLoop(NightPilfererArt.Frames("Idle"),20):null;
+                    }
                     if(!ally&&!boss&&a.Data.Creature!=null){
                         f.Creature=a.Data.Creature;
                         f.Idle=DarknessCreatureArt.Frames(f.Creature,"Idle")[0];
@@ -191,7 +206,7 @@ namespace InvisibleWars
                 if(boss)f.Foot.z*=1.19f;
                 else if(a.Data?.Rank==2)f.Foot.z*=1.19f;
                 var pos=f.Foot;
-                bool show=!f.Pit&&(a.Alive||t.Ghost(a))&&!(t.Finished&&a!=t.Hero&&ally);
+                bool show=f.Freed||!f.Pit&&(a.Alive||t.Ghost(a))&&!(t.Finished&&a!=t.Hero&&ally);
                 f.Shade.gameObject.SetActive(show);f.Image.gameObject.SetActive(show);
                 Position(f,pos);
                 if(entering&&show&&(a==t.Sword||a==t.Shield))
@@ -206,11 +221,12 @@ namespace InvisibleWars
         private void Position(Figure f,Vector3 foot)
         {
             if(!f.Image.texture)return;
-            float h=(f.Elior?.405f:.338f)*foot.z,w=h*f.Image.texture.width/f.Image.texture.height*theater.rect.height/Mathf.Max(1,theater.rect.width);
+            float h=(f.Celestial?.53f:f.Elior?.405f:.338f)*foot.z;
+            float w=h*f.Image.texture.width/f.Image.texture.height*theater.rect.height/Mathf.Max(1,theater.rect.width);
             // The Knight's mirrored boot centers are (.409,.216) and (.549,.250)
             // in every equipment set. Keep their midpoint on the formation anchor.
             float x=foot.x+(f.Knight?.021f*w:0);
-            float bottom=foot.y-(f.Creature!=null?.299f*h:f.Knight?.233f*h:.068f*foot.z);
+            float bottom=foot.y-(f.Celestial?.22f*h:f.Creature!=null?.299f*h:f.Knight?.233f*h:.068f*foot.z);
             if((f.Elior||f.Ethereal)&&f.Spirit)bottom+=h*(.068f+.014f*Mathf.Sin(Time.time*1.8f));
             RpgUi.Place(f.Image.rectTransform,x-w/2,bottom,x+w/2,bottom+h);
             if(f.Ward)

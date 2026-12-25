@@ -12,6 +12,14 @@ namespace InvisibleWars
         private float chargeClock, pulse;
         private bool wasDrawing;
         private float wingPhase;
+        internal Texture2D[] TacticalCelestialIdle=>celestialIdle;
+        internal Texture2D[] TacticalCelestialRoar=>converge;
+
+        internal Texture2D[] TacticalCelestialStrike(FearSpecial move)
+        {
+            if(celestialIdle==null)return null;
+            return CelestialStrikeIndex(move) switch {1=>overhead,2=>rush,_=>slashFrames};
+        }
         internal static Texture2D CelestialArt(BoardChapter chapter,string take,int frame) =>
             Resources.Load<Texture2D>("Celestial/"+CelestialNames[(int)chapter]+"/"+take+"_"+frame.ToString("00"));
         private void LoadCelestial(bool boss, BoardChapter chapter)
@@ -54,11 +62,12 @@ namespace InvisibleWars
         private void SelectCelestialStrike(FearSpecial move)
         {
             if (celestialIdle==null) return;
-            int index=FearSpecials.IsOverhead(move) || move==FearSpecial.SplinteringBlow || activeChapter==BoardChapter.Wilderness
-                ? 1 : move==FearSpecial.None ? 0 : 2;
+            int index=CelestialStrikeIndex(move);
             enemySwing=index==1?overhead:index==2?rush:slashFrames;
             attackContact=bladeContacts[index];
         }
+        private int CelestialStrikeIndex(FearSpecial move)=>FearSpecials.IsOverhead(move)||move==FearSpecial.SplinteringBlow||activeChapter==BoardChapter.Wilderness
+            ?1:move==FearSpecial.None?0:2;
         internal Vector3 CrystalCentre => celestialIdle==null ? enemy.transform.position :
             enemy.rectTransform.TransformPoint(Vector3.Scale(enemy.rectTransform.rect.size,new Vector2(-.03f,.091f)));
         internal void AnimateCelestial(bool draw,float urgency,bool reduced)

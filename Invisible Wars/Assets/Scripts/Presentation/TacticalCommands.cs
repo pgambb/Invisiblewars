@@ -30,6 +30,8 @@ namespace InvisibleWars
             if(playingMoves||reviewing||cardQuestion||trivia!=null||!t.Options().Contains(tactic)||t.Locked(tactic)||t.Faith<t.Cost(tactic)||tactic==S.Drive&&v<3)return;
             CloseFlyout();
             var tier=QuestionTier(v);
+            if(t.Book?.IsAngelTrial==true&&tier!=QuestionDifficulty.VeryHard)return;
+            if(t.Book?.IsPickpocket==true&&t.Book.LocksTier(tier,QuestionDifficulty.VeryHard))return;
             chosenValue=(int)tier+1;
             if(tactic==S.Throw&&(!projectile.HasValue||treasures.Count(projectile.Value)<1))return;
             t.SetQuestion(tactic);
@@ -225,6 +227,12 @@ namespace InvisibleWars
                     tactic==S.Reinforced&&occupation is (HeroOccupation.ProdigalSon or HeroOccupation.Archaeologist));
                 bool staff=reaction&&occupation==HeroOccupation.BibleScholar&&!evade&&!deflect;
                 bool staffContact=staff&&e.cue==T.Cue.Block;
+                bool ministerBeam=occupation==HeroOccupation.Minister&&e.from==t.Hero&&e.to.Id>=4&&
+                    e.cue is (T.Cue.Attack or T.Cue.Swing)&&tactic==S.Attack;
+                bool ministerGuard=occupation==HeroOccupation.Minister&&reaction&&tactic==S.Light&&t.Correct;
+                if(ministerBeam)travel=false;
+                var ministerTiming=AttackFrameTiming.ForHero(HeroOccupation.Minister);
+                var lightShield=ministerGuard?battleStage.CreateTacticalLightShield(target.Image):null;
                 bool protect=e.cue==T.Cue.Support&&e.from.Plan==T.Move.Protect;
                 var screen=target.Foot;
                 screen.x-=.074f*screen.z;screen.y-=.012f;
@@ -277,6 +285,8 @@ namespace InvisibleWars
                     prototypeAudio.PlayFearCharge();
                 }
                 float duration=spell?1.38f:volley?1.85f:bow?1.42f:.82f;
+                if(ministerBeam)duration=ministerTiming.Duration;
+                float impact=ministerBeam?ministerTiming.Impact/duration:.42f;
                 if(archaeologistEvade)duration=ArchaeologistEvasion.Duration(dodgeClip);
                 while(elapsed<duration)
                 {
@@ -296,6 +306,11 @@ namespace InvisibleWars
                     {
                         float beat=deflect?.32f:evade?.29f:.42f;
                         target.Image.texture=BattleStage.StaffGuardFrame(target.StaffGuard,u*.82f,beat*.82f,reduceStoryMotion);
+                        if(lightShield)
+                        {
+                            lightShield.color=new Color(1,1,1,brace);
+                            lightShield.rectTransform.localScale=Vector3.one*(.55f+.45f*brace);
+                        }
                         var step=target.Foot;
                         if(archaeologistEvade)target.Image.texture=ArchaeologistEvasion.Frame(EquippedCombatClip,dodgeClip,u,reduceStoryMotion,target.Idle);
                         if(!reduceStoryMotion&&!archaeologistEvade)
@@ -321,7 +336,7 @@ namespace InvisibleWars
                         released=true;
                         PlayTacticalCue(e.from,T.Cue.Attack);
                     }
-                    if(!heard && u>=.42f)
+                    if(!heard && u>=impact)
                     {
                         heard=true;
                         if(guarded)
@@ -349,7 +364,7 @@ namespace InvisibleWars
                     if(e.cue==T.Cue.Cast)battleStage.TacticalTechnique(tactic==S.Fire?CombatTechnique.CallFireDown:CombatTechnique.SwordOfTruth,target.Image,u,reduceStoryMotion);
                     float rise=target.Foot.y+(spell?.169f:staffContact?.005f:.07f)+.09f*u;
                     RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
-                    number.gameObject.SetActive(bow?heard:u>.36f);
+                    number.gameObject.SetActive(bow||ministerBeam?heard:u>.36f);
                     if(saved)
                     {
                         RpgUi.Place(saved,screen.x-.12f,rise+.064f,screen.x+.092f,rise+.129f);
@@ -362,10 +377,19 @@ namespace InvisibleWars
                     }
                     if(e.from==t.Sword)point.y+=.08f*Mathf.Sin(Mathf.PI*2*Mathf.Min(.5f,u));
                     var frames=actor.Creature!=null?DarknessCreatureArt.Frames(actor.Creature,e.from.Pouncing?"Pounce":"Attack"):actor.Attack;
+                    if(actor.Celestial)frames=battleStage.TacticalCelestialStrike(e.from.Power)??frames;
                     if(bow)
                     {
                         actor.Image.texture=BowPose(actor,volley,u);
                         FlyArrows(shafts,actor,target,u,volley,archaeologistEvade&&t.Correct&&!dodgeDamage,dodgeClip==ArchaeologistEvasion.Clip.PinnedHat);
+                    }
+                    else if(ministerBeam)
+                    {
+                        int pose=ministerTiming.Frame(elapsed);
+                        actor.Image.texture=frames[pose]??actor.Idle;
+                        var aim=target.Image.rectTransform.position;
+                        if(e.text=="Miss")aim+=target.Image.rectTransform.TransformVector(Vector3.up*target.Image.rectTransform.rect.height*.41f);
+                        battleStage.DrawMinisterLight(elapsed,ministerTiming,pose,aim,reduceStoryMotion,actor.Image);
                     }
                     else if(spell)actor.Image.texture=actor.Idle;
                     else if(protect){point=Vector3.Lerp(start,screen,brace);actor.Image.texture=actor.Idle;}
@@ -385,7 +409,7 @@ namespace InvisibleWars
                         var aim=(guarded?defender:target).Image.rectTransform;
                         battleStage.TrackLash(actor.Image,aim,extension,reduceStoryMotion);
                     }
-                    if(!dummyHit&&u>.42f&&u<.77f)
+                    if(!dummyHit&&u>impact&&u<Mathf.Min(1,impact+.35f))
                     {
                         target.Image.color=e.text.Contains("−")?new Color(1,.53f,.43f):new Color(.7f,1,.9f);
                         if(!archaeologistEvade&&(!reaction||!t.Correct&&u>.57f)&&actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
@@ -398,6 +422,8 @@ namespace InvisibleWars
                     elapsed+=Time.deltaTime;yield return null;
                 }
                 if(travelingRoll)target.Image.transform.SetSiblingIndex(rollLayer);
+                if(ministerBeam)battleStage.ClearMinisterLight();
+                if(lightShield)Destroy(lightShield.gameObject);
                 if(dodgeDust)Destroy(dodgeDust.gameObject);
                 if(spell)Destroy(spell.gameObject);
                 if(lash)battleStage.HideExtendedWhip();
@@ -419,7 +445,7 @@ namespace InvisibleWars
                 if(dummyHit)continue;
                 target.Image.color=target.Tint;target.Image.texture=target.Idle;
                 Position(target,target.Foot);
-                if(e.hp<=0&&e.to.Id is not (1 or 2))
+                if(e.hp<=0&&e.to.Id is not (1 or 2)&&!(IdolBearerFormation&&e.to==t.Foes[0]&&battleStage.TacticalFreedVillager))
                 {
                     if(target.Creature!=null)prototypeAudio.PlayCreature(target.Creature,"Defeat");
                     for(int n=0;n<target.Fall.Length;n++){
@@ -433,7 +459,32 @@ namespace InvisibleWars
                     target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);
                 }
             }
-            foreach(var angel in t.Friends.Skip(1).Where(x=>!x.Alive&&!t.Ghost(x)||t.Finished))
+            if(t.Finished&&t.Won&&IdolBearerFormation&&battleStage.TacticalFreedVillager)
+            {
+                var bearer=cast[t.Foes[0]];
+                bearer.Freed=true;
+                bearer.Image.gameObject.SetActive(true);
+                bearer.Shade.gameObject.SetActive(true);
+                for(float elapsed=0;elapsed<.64f;)
+                {
+                    if(MenuIsOpen){yield return null;continue;}
+                    float phase=elapsed/.64f;
+                    bearer.Image.color=Color.Lerp(Color.white,new Color(.65f,.84f,1),Mathf.Sin(Mathf.PI*phase));
+                    if(phase>=.5f){bearer.Image.texture=battleStage.TacticalFreedVillager;if(bearer.Light)bearer.Light.Identity=AngelicSpirit.Kind.Human;}
+                    elapsed+=Time.deltaTime;
+                    yield return null;
+                }
+                bearer.Image.texture=bearer.Idle=battleStage.TacticalFreedVillager;
+                bearer.Image.color=Color.white;
+            }
+            if(!constructFighting&&!follow&&battle?.IsPickpocket==true&&!t.Finished&&battle.ThiefAction!=ThiefMove.None)
+            {
+                var thief=cast[t.Foes[0]];
+                yield return battleStage.ThiefMotion(battle.ThiefAction,reduceStoryMotion,
+                    ()=>{if(stolenItem.HasValue)battleStage.SetThiefItem(ItemArt(stolenItem.Value),thief.Image);},thief.Image,cast[t.Hero].Image,thief.Shade);
+                if(battle.ThiefAction==ThiefMove.Fled)thief.Shade.gameObject.SetActive(false);
+            }
+            foreach(var angel in t.Friends.Skip(1).Where(x=>!x.Alive&&!t.Ghost(x)||t.Finished||battle?.ThiefAction==ThiefMove.Fled))
             {
                 var f=cast[angel];
                 if(!f.Image.gameObject.activeSelf)continue;
@@ -484,6 +535,12 @@ namespace InvisibleWars
         }
         private void AdvanceTactics()
         {
+            if(!constructFighting&&battle?.IsPickpocket==true&&battle.ThiefAction==ThiefMove.Fled)
+            {
+                ClearFormation();
+                StartCoroutine(EscapeToBoard(alreadyAnimated:true));
+                return;
+            }
             if(tactics.Finished){if(constructFighting)ReturnToConstruct();else FinishFormation();return;}
             readingExpanded=false;currentLearning=null;
             tactics.ResolveFollow(false);tactics.Next();NewPhase();

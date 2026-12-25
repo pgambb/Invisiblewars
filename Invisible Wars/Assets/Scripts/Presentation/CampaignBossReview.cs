@@ -7,6 +7,102 @@ using T=InvisibleWars.TriviaBattle.Tactical;
 using S=InvisibleWars.TriviaBattle.Tactical.Skill;
 namespace InvisibleWars {
     public sealed partial class BoardPrototypeController {
+        private IEnumerator CampaignMigrationCheck()
+        {
+            Time.captureFramerate=30;
+            void Check(bool valid,string label){if(!valid)throw new Exception("Campaign migration: "+label);}
+            void Open(BoardEncounter encounter)
+            {
+                if(tactics!=null)ClearFormation();
+                CloseBattleView();battle=null;activeEncounter=null;
+                warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+                StartBattle(encounter);
+                if(enemyIntroPanel.activeSelf)BeginBattle();
+                Check(tactics!=null&&!battlePanel.activeSelf,"legacy controls entered");
+            }
+            saveId=null;constructFighting=false;occupation=HeroOccupation.Minister;chapter=BoardChapter.Genesis;
+            occupationBackdrop.SetActive(false);race=null;crossingSpirit=-1;
+            run=new BoardRun(90210,chapter);run.SimulationLevel=6;
+            Open(run.Encounters.All.First(e=>!e.Defeated));
+            var t=tactics;var foe=t.Foes[0];
+            while(playingMoves)yield return null;
+            t.Defense=false;t.NeedQuestion=true;tactic=S.Attack;
+            t.Events.Clear();t.Events.Add((t.Hero,foe,"Strike −1",T.Cue.Attack,foe.HP-1,t.Hero.Fear,t.Faith));
+            StartCoroutine(PlayTactics());
+            bool lit=false;
+            while(playingMoves)
+            {
+                bool beam=battleStage.MinisterLightVisible;
+                if(beam&&!lit){lit=true;yield return "migration-minister-beam";}
+                else yield return null;
+            }
+            Check(lit,"Minister beam not presented");
+            t.Defense=true;t.NeedQuestion=true;t.Correct=true;tactic=S.Light;foe.Plan=T.Move.Strike;
+            t.Events.Clear();t.Events.Add((foe,t.Hero,"Blocked · 0",T.Cue.Block,t.Hero.HP,foe.Fear,t.Faith));
+            StartCoroutine(PlayTactics());
+            bool shield=false;
+            while(playingMoves)
+            {
+                bool ward=cast[t.Hero].Image.transform.Find("Minister light shield");
+                if(ward&&!shield){shield=true;yield return "migration-minister-shield";}
+                else yield return null;
+            }
+            Check(shield,"Minister shield not presented");
+            occupation=HeroOccupation.ProdigalSon;
+            Check(run.Idol.RaiseForPlaytest(run),"idol fixture");
+            Open(run.Idol.Bearer);
+            t=tactics;t.Defense=false;t.NeedQuestion=true;t.PrepareBook();
+            Check(t.Foes.Count==1&&t.Focus.Data.Rank==1&&Title(t.Focus)=="Idol Bearer"&&t.Options().Contains(S.Flurry),"Idol Bearer formation or Flurry");
+            int oil=treasures.Count(Treasure.HolyOil);
+            Check(treasures.TryAdd(Treasure.HolyOil)&&UseBlocked(Treasure.HolyOil)=="","Holy Oil tactical eligibility");
+            int strike=t.Strike(2,S.Attack);
+            ApplyBattleTreasure(Treasure.HolyOil);
+            Check(t.Book.BlessedAttacks&&t.Strike(2,S.Attack)==strike+1&&treasures.Count(Treasure.HolyOil)==oil,"Holy Oil tactical effect");
+            yield return "migration-idol-bearer";
+            run.Idol.Shatter();run.RaiseAltar();
+            swarmOpponent=new BoardEncounter(run.Position,BasicEnemy.Warrior,1,FearSpecial.None,false);
+            Open(swarmOpponent);
+            t=tactics;
+            Check(t.Siege&&t.Foes.Count==3&&t.Foes.All(x=>x.HP==4),"siege formation and spirit health");
+            for(int i=0;i<4&&!t.Defense;i++){t.Resolve(S.Attack,1,false);t.Next();}
+            Check(t.Defense,"siege defense was never reached");
+            var before=t.Questions;t.Resolve(S.Block,3,true);
+            Check(t.Questions==before+1&&run.AltarHp<=12,"siege shared defense resolution");
+            yield return "migration-altar-siege";
+            pendingThief=new BoardEncounter(run.Position,BasicEnemy.RopeCutter,3,FearSpecial.CutTheSeconds,false);
+            Open(pendingThief);
+            t=tactics;
+            Check(t.Book.IsPickpocket&&t.Focus.Guard==t.Book.PilfererEvasion&&t.Focus.Soak==0&&
+                cast[t.Focus].Idle==NightPilfererArt.Frames("Idle")[0],"Pilferer dodge profile and original art");
+            t.Book.PrepareTacticalTheft(t.Focus,t.Hero.HP);
+            t.Book.ResolveThiefRound(run,false,0,()=>true);
+            Check(t.Book.ThiefAction==ThiefMove.Grab,"Pilferer theft lost after migration");
+            var thief=t.Focus;var actor=cast[thief];var home=actor.Image.rectTransform.anchoredPosition;
+            bool moved=false,settled=false;
+            IEnumerator Grab()
+            {
+                playingMoves=true;
+                yield return battleStage.ThiefMotion(ThiefMove.Grab,false,()=>{},actor.Image,cast[t.Hero].Image,actor.Shade);
+                playingMoves=false;
+                settled=true;
+            }
+            StartCoroutine(Grab());
+            while(!settled){moved|=Vector2.Distance(home,actor.Image.rectTransform.anchoredPosition)>5;yield return null;}
+            Check(moved&&actor.Image.rectTransform.anchoredPosition==home,"Pilferer tactical scurry and return");
+            pendingThief=null;
+            ClearFormation();CloseBattleView();battle=null;activeEncounter=null;
+            chapter=BoardChapter.Jacob;run=new BoardRun(90412,chapter);run.SimulationLevel=6;
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+            StartAngelTrialEncounter();t=tactics;
+            Check(t?.Book.IsAngelTrial==true&&t.Options().SequenceEqual(new[]{S.Attack}),"angel trial tactical challenge");
+            int remaining=t.Focus.HP;
+            t.Resolve(S.Attack,3,true);
+            Check(t.Focus.HP==remaining,"incorrect angel-trial difficulty accepted");
+            t.Resolve(S.Attack,4,true);
+            Check(t.Focus.HP==remaining-1&&battle.TrialCorrect==1,"angel-trial reward tracking");
+            ClearFormation();CloseBattleView();battle=null;activeEncounter=null;
+            Debug.Log("CampaignMigration PASS: Minister beam and shield, Idol Bearer and Flurry, tactical Holy Oil, altar siege, Pilferer theft playback, and the Angel Trial.");
+        }
         public static void BossSupportRankQA(){
             int mixed=0,doubleLieutenant=0;
             foreach(BoardChapter board in Enum.GetValues(typeof(BoardChapter)))
@@ -27,6 +123,7 @@ namespace InvisibleWars {
             Debug.Log($"PASS BossSupportRankQA: {mixed+doubleLieutenant} formations across seven chapters; {mixed} lieutenant/minion, {doubleLieutenant} two-lieutenant; deterministic ranks, valid caps and lieutenant stats.");
         }
         IEnumerator CampaignBossCheck(){
+            Time.captureFramerate=30;
             BossSupportRankQA();TriviaBattle.CampaignEscortQA();
             saveId=null;constructFighting=false;occupation=HeroOccupation.ProdigalSon;
             occupationBackdrop.SetActive(false);
@@ -39,20 +136,25 @@ namespace InvisibleWars {
                 int hp=battle.EnemyHealth,guard=battle.TableGuard,soak=battle.EnemySoak;
                 var moves=battle.AssignedMoves.ToArray();
                 BeginBattle();
-                int wait=0;while(playingMoves){if(++wait>400)throw new Exception("Boss initial phase stalled");yield return null;}
+                float deadline=Time.realtimeSinceStartup+30;
+                while(playingMoves){if(Time.realtimeSinceStartup>deadline)throw new Exception("Boss initial phase stalled: "+board);yield return null;}
                 var t=tactics;if(t==null||t.Foes.Count!=3)throw new Exception("Boss not tactical: "+board);
                 var boss=t.Foes[0];
                 if(boss.Max!=Math.Max(1,(hp*80+50)/100)||boss.Guard!=guard||boss.Soak!=soak||!boss.Card.IsBoss||boss.Card==battle||!boss.Card.AssignedMoves.SequenceEqual(moves))throw new Exception($"Boss configuration changed: {board}, HP {boss.Max}/{hp}, Guard {boss.Guard}/{guard}, Soak {boss.Soak}/{soak}");
-                if(t.Foes[1].Data.Job!=T.Role.Guardian||t.Foes[2].Data.Job!=T.Role.Mender)throw new Exception("Boss support roles missing");
+                if(t.Foes[1].Data.Job!=T.Role.Guardian&&t.Foes[1].Data.Creature!="RoaringLion"||t.Foes[2].Data.Job!=T.Role.Mender)
+                    throw new Exception("Boss support roles missing");
                 if(t.Foes.Skip(1).Count(x=>x.Data.Rank==1)<1||t.Foes.Skip(1).Any(x=>x.Data.Rank is not (0 or 1)))throw new Exception("Campaign boss support rank mismatch");
                 if(Title(boss)!=battleEnemyName)throw new Exception("Boss identity changed");
+                if(board!=BoardChapter.Moses&&(!cast[boss].Celestial||cast[boss].Idle!=BattleStage.CelestialArt(board,"Watch",0)||
+                    cast[boss].Attack[0]!=BattleStage.CelestialArt(board,"Strike",0)||cast[boss].Fall[0]!=BattleStage.CelestialArt(board,"Fall",0)))
+                    throw new Exception("Tactical boss fell back to the old model: "+board);
                 t.First=t.NeedQuestion=true;t.Defense=false;t.Focus=boss;t.Faith=t.MaxFaith;
-                if(!t.Options().Contains(S.Flurry))throw new Exception("Boss Flurry unavailable");
-                tactic=S.Flurry;DisplayTactics();
+                if(t.Options().Contains(S.Flurry))throw new Exception("Flurry offered during a boss fight");
+                tactic=S.Attack;DisplayTactics();
                 yield return "boss-"+board;
                 if(board==BoardChapter.Genesis){
                     t.SetQuestion(tactic);int paid=t.Spent;t.Resolve(tactic,4,true);
-                    if(t.Spent-paid!=t.Cost(S.Flurry)||!t.Events.Any(e=>e.from==t.Hero&&e.to==boss))throw new Exception("Boss Flurry did not resolve");
+                    if(t.Spent-paid!=t.Cost(S.Attack)||!t.Events.Any(e=>e.from==t.Hero&&e.to==boss))throw new Exception("Boss attack did not resolve");
                     StartCoroutine(PlayTactics());while(playingMoves)yield return null;
                     // Force a missed follow-up without another question; presentation must say Miss.
                     t.Finished=false;t.NeedQuestion=true;t.Defense=false;tactic=S.Attack;
@@ -85,13 +187,14 @@ namespace InvisibleWars {
                 if(boss.Alive||t.Finished||!t.Living.Any())throw new Exception("Boss death prematurely ended the support fight: "+board);
                 foreach(var foe in t.Living)foe.HP=1;
                 t.Focus=t.Living.First();t.Second=t.Living.Last();t.Defense=false;t.First=t.NeedQuestion=true;t.Faith=t.MaxFaith;
-                tactic=S.Flurry;DisplayTactics();t.SetQuestion(tactic);t.Resolve(tactic,4,true);
+                tactic=S.Attack;DisplayTactics();t.SetQuestion(tactic);t.Resolve(tactic,4,true);
+                if(!t.Finished){t.Focus=t.Living.First();t.SetQuestion(tactic);t.Resolve(tactic,4,true);}
                 if(!t.Finished||!t.Won)throw new Exception("Final supports did not finish encounter: "+board);
                 battle.SyncFormation(t);StartCoroutine(PlayTactics());while(playingMoves)yield return null;
                 AdvanceTactics();
                 if(tactics!=null||battle.Turn!=BattleTurn.Victory||!storyEndingButton.gameObject.activeInHierarchy)throw new Exception("Boss completion handoff failed: "+board);
                 yield return "boss-complete-"+board;
-                Debug.Log("PASS campaign tactical boss "+board+": support formation, configured stats/loadout, Flurry available, completion handoff");
+                Debug.Log("PASS campaign tactical boss "+board+": support formation, configured stats/loadout, approved boss art, Flurry restriction, completion handoff");
             }
             // Legacy special encounters still need correct miss and wave timing.
             CloseBattleView();chapter=BoardChapter.Genesis;run=new BoardRun(37,chapter);run.SimulationLevel=6;

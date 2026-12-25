@@ -318,7 +318,8 @@ namespace InvisibleWars
             foreach(var a in plates.Keys.OrderByDescending(x=>cast[x].Foot.y))
             {
                 var f=cast[a].Foot;
-                float w=156*scale, h=PlateHeight*scale, head=(f.y+(a==tactics.Companion&&tactics.Guardian.Ghost?.333f:.225f)*f.z)*size.y, arrow=a==tactics.Focus?31*scale:0;
+                float lift=cast[a].Celestial?.295f:a==tactics.Companion&&tactics.Guardian.Ghost?.333f:.225f;
+                float w=156*scale, h=PlateHeight*scale, head=(f.y+lift*f.z)*size.y, arrow=a==tactics.Focus?31*scale:0;
                 float y=Mathf.Max(head-9*scale,head+12*scale+dy);
                 Rect best=default;float min=float.MaxValue;
                 for(int i=-10;i<=10;i++)for(int j=-8;j<=10;j++)
@@ -331,7 +332,8 @@ namespace InvisibleWars
                     if(obstacles.Any(o=>o.Overlaps(padded)))continue;
                     min=score;best=padded;
                 }
-                if(min==float.MaxValue)best=new Rect(f.x*size.x-w/2,y,w,h);
+                if(min==float.MaxValue)best=new Rect(Mathf.Clamp(f.x*size.x-w/2,9*scale,size.x-w-9*scale)-8*scale,
+                    Mathf.Clamp(y,.265f*size.y,size.y-h-arrow-9*scale)-6*scale,w+16*scale,h+arrow+13*scale);
                 plateBounds[a]=best;obstacles.Add(best);
                 var r=plates[a];r.anchorMin=r.anchorMax=r.pivot=Vector2.zero;
                 r.sizeDelta=new Vector2(156,PlateHeight);r.localScale=Vector3.one*scale;

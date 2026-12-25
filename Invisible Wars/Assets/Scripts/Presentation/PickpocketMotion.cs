@@ -36,7 +36,7 @@ namespace InvisibleWars
             }
             enemy.texture=frames[frames.Length-1];
         }
-        internal void SetThiefItem(Texture2D art)
+        internal void SetThiefItem(Texture2D art,RawImage actor=null)
         {
             if (art && !thiefLoot)
             {
@@ -49,30 +49,34 @@ namespace InvisibleWars
                 thiefLoot.raycastTarget = false;
             }
             if(thiefLoot && pilferer){
-                var r=thiefLoot.rectTransform;r.SetParent(enemy.rectTransform,false);
+                var r=thiefLoot.rectTransform;r.SetParent((actor?actor:enemy).rectTransform,false);
                 r.anchorMin=r.anchorMax=new Vector2(.41f,.48f);r.anchoredPosition=Vector2.zero;r.sizeDelta=new Vector2(36,36);
             }
             if (thiefLoot) { thiefLoot.texture = art; thiefLoot.gameObject.SetActive(art != null); }
         }
 
-        internal IEnumerator ThiefMotion(ThiefMove move, bool reduced, Action atGrip)
+        internal IEnumerator ThiefMotion(ThiefMove move, bool reduced, Action atGrip, RawImage actor=null, RawImage victim=null, RawImage shadow=null)
         {
             thiefRun ??= PrototypeArt.ReadFrames("NightThiefRun",6);
             thiefGrab ??= PrototypeArt.ReadFrames("NightThiefGrab",8);
             thiefSlip ??= PrototypeArt.ReadFrames("NightThiefSlip",10);
             if(pilfererFinished || move==ThiefMove.None)yield break;
+            var image=actor?actor:enemy;
+            var body=actor?actor.rectTransform:enemyFrame;
+            var defender=victim?victim.rectTransform:heroFrame;
+            var shadowHome=shadow?shadow.rectTransform.anchoredPosition:Vector2.zero;
             bool grab = move is ThiefMove.Grab or ThiefMove.MissedGrab;
             bool failed = move is ThiefMove.MissedGrab or ThiefMove.Stumbled;
-            var home = enemyFrame.anchoredPosition;
-            var layout = (RectTransform)enemyFrame.parent;
-            Vector2 offset = grab ? (Vector2)(layout.InverseTransformPoint(heroFrame.position) -
-                layout.InverseTransformPoint(enemyFrame.position)) * 1.02f : Vector2.right * layout.rect.width * .13f;
+            var home = body.anchoredPosition;
+            var layout = (RectTransform)body.parent;
+            Vector2 offset = grab ? (Vector2)(layout.InverseTransformPoint(defender.position) -
+                layout.InverseTransformPoint(body.position)) * 1.02f : Vector2.right * layout.rect.width * .13f;
             if (reduced) offset = Vector2.zero;
-            Rect facing = enemy.uvRect;
+            Rect facing = image.uvRect;
             striking = true;
             try
             {
-                if (!grab && !pilferer) enemy.uvRect = new Rect(facing.x+facing.width,facing.y,-facing.width,facing.height);
+                if (!grab && !pilferer) image.uvRect = new Rect(facing.x+facing.width,facing.y,-facing.width,facing.height);
                 yield return Pose(pilferer&&!grab?NightPilfererArt.Frames("Escape"):thiefRun, .22f, home, home+offset);
                 if (grab)
                 {
@@ -83,14 +87,14 @@ namespace InvisibleWars
                 {
                     pilfererFinished=pilferer;
                     var puff = new GameObject("Escape smoke", typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
-                    puff.rectTransform.SetParent(enemyFrame,false);
+                    puff.rectTransform.SetParent(body,false);
                     puff.rectTransform.anchorMin = Vector2.zero;
                     puff.rectTransform.anchorMax = Vector2.one;
                     puff.rectTransform.offsetMin = puff.rectTransform.offsetMax = Vector2.zero;
                     puff.texture = PrototypeArt.ReadTexture("NightThiefSmoke");
                     puff.raycastTarget = false;
                     if (thiefLoot) thiefLoot.gameObject.SetActive(false);
-                    enemy.enabled = false;
+                    image.enabled = false;
                     try {
                         for(float t=0;t<1;t+=Time.unscaledDeltaTime/.45f) {
                             while (menuIsOpen?.Invoke()==true || Time.timeScale==0) yield return null;
@@ -102,15 +106,16 @@ namespace InvisibleWars
                 }
                 else
                 {
-                    if(!pilferer)enemy.uvRect = new Rect(enemy.uvRect.x+enemy.uvRect.width,facing.y,-enemy.uvRect.width,facing.height);
+                    if(!pilferer)image.uvRect = new Rect(image.uvRect.x+image.uvRect.width,facing.y,-image.uvRect.width,facing.height);
                     yield return Pose(pilferer&&grab?NightPilfererArt.Frames("Retreat"):thiefRun,.20f,home+offset,home);
                 }
             }
             finally
             {
-                enemyFrame.anchoredPosition=home;
-                enemy.uvRect=facing;
-                enemy.texture=enemyIdle;
+                body.anchoredPosition=home;
+                if(shadow)shadow.rectTransform.anchoredPosition=shadowHome;
+                image.uvRect=facing;
+                image.texture=enemyIdle;
                 striking=false;
             }
             IEnumerator Pose(Texture2D[] frames,float duration,Vector2 from,Vector2 to,Action contact=null)
@@ -119,9 +124,10 @@ namespace InvisibleWars
                 for(float t=0;t<1;t+=Time.unscaledDeltaTime/duration)
                 {
                     while (menuIsOpen?.Invoke()==true || Time.timeScale==0) yield return null;
-                    enemy.texture=reduced?enemyIdle:frames[Mathf.Min(frames.Length-1,(int)(t*frames.Length))];
+                    image.texture=reduced?enemyIdle:frames[Mathf.Min(frames.Length-1,(int)(t*frames.Length))];
                     if(!contacted && t>=.5f){contacted=true;contact?.Invoke();}
-                    enemyFrame.anchoredPosition=Vector2.Lerp(from,to,Mathf.SmoothStep(0,1,t));
+                    body.anchoredPosition=Vector2.Lerp(from,to,Mathf.SmoothStep(0,1,t));
+                    if(shadow)shadow.rectTransform.anchoredPosition=shadowHome+body.anchoredPosition-home;
                     yield return null;
                 }
                 enemyFrame.anchoredPosition=to;
