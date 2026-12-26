@@ -47,16 +47,32 @@ namespace InvisibleWars
             public int Cost,Icon;
             public Action Run;
             public Treasure? Item;
+            public S? Preview;
         }
         private readonly Dictionary<string,Button> categories=new();
         private RectTransform flyout,flyHint,flyButton;
         private float flyStart;
         private int flyRows;
         private Color flyOriginal;
+        private ManuscriptButton flyPrimary;
         private readonly Vector3[] flyCorners=new Vector3[4];
+        private bool previewingTargets;
+        private void PreviewTargets(S? skill)
+        {
+            if(tactics==null||tactics.Defense||playingMoves||reviewing||cardQuestion)return;
+            foreach(var pair in rings)
+                if(pair.Value&&pair.Key.Id>=4)pair.Value.gameObject.SetActive(Highlighted(pair.Key,skill));
+        }
         private void CloseFlyout()
         {
-            if(flyButton)flyButton.GetComponent<Image>().color=flyOriginal;
+            if(previewingTargets){PreviewTargets(null);previewingTargets=false;}
+            if(flyButton&&flyButton.TryGetComponent<ManuscriptButton>(out var origin))
+            {
+                origin.Expand(false);
+                if(flyPrimary)flyPrimary.Refresh(true);
+                flyPrimary=null;
+            }
+            else if(flyButton)flyButton.GetComponent<Image>().color=flyOriginal;
             if(flyout){flyout.gameObject.SetActive(false);Destroy(flyout.gameObject);}
             flyout=flyButton=flyHint=null;
         }
@@ -86,9 +102,9 @@ namespace InvisibleWars
             bool below=above<Mathf.Min(natural.y*k,a.y-12*k);
             float h=pinned?natural.y*k:Mathf.Min(natural.y*k,below?a.y-12*k:above);
             float start=Mathf.Clamp((a.x+b.x-w)*.5f,5*k,view.width-w-5*k);
-            // Keep a clear strip around each combatant's center. Extra space
-            // goes equally to both sides, including in three-foe battles.
-            if(!pinned&&tactics!=null&&flyButton.name is "Skills" or "Reactions")
+            // Prefer the space between formations. When the list cannot fit
+            // there, keep the enemies visible instead of falling back over them.
+            if(!pinned&&tactics!=null)
             {
                 float left=0,right=view.width;
                 foreach(var pair in cast)
@@ -99,9 +115,28 @@ namespace InvisibleWars
                     if(pair.Key.Id<4)left=Mathf.Max(left,(foot.x+margin)*view.width);
                     else right=Mathf.Min(right,(foot.x-margin)*view.width);
                 }
-                if(right-left>=w)start=(left+right-w)*.5f;
+                float column=right-left>=w?(left+right-w)*.5f:right-w;
+                start=Mathf.Clamp(column,5*k,view.width-w-5*k);
             }
-            float y=below?a.y-h-6*k:b.y+10*k;
+            // Leave space for the explanation on the command side of automatic lists.
+            const float hintHeight=139;
+            float spare=(below?a.y-12*k:above)-h;
+            float gap=!pinned&&spare>=hintHeight*k?hintHeight*k:0;
+            float y=below?a.y-h-6*k-gap:b.y+10*k+gap;
+            // Leave the companion's face visible when the gap between teams is
+            // narrower than the list. Scroll whole rows, keeping the hint clear.
+            if(!pinned&&!below&&tactics!=null)
+            {
+                foreach(var friend in tactics.Friends)
+                {
+                    if(friend==tactics.Hero||!friend.Alive||!cast.TryGetValue(friend,out var figure))continue;
+                    var foot=figure.Foot;
+                    if((foot.x+.04f*foot.z)*view.width<=start||(foot.x-.04f*foot.z)*view.width>=start+w)continue;
+                    float limit=(foot.y+.12f*foot.z)*view.height;
+                    int rows=Mathf.FloorToInt(((limit-y)/k-60)/70);
+                    if(rows>=3)h=Mathf.Min(h,(60+70*rows)*k);
+                }
+            }
             if(pinned)
             {
                 var bounds=CombatWindowBounds(LayoutPart.CombatList,natural);
@@ -110,16 +145,24 @@ namespace InvisibleWars
             }
             float ease=reduceStoryMotion?1:Mathf.SmoothStep(0,1,(Time.unscaledTime-flyStart)/.15f);
             flyout.localScale=Vector3.one*k;
-            flyout.sizeDelta=new Vector2(548,h/k);
+            var extent=new Vector2(548,h/k);
+            if(flyout.sizeDelta!=extent)
+            {
+                flyout.sizeDelta=extent;
+                // A resize can hide a row without moving the scroll position.
+                var scroll=flyout.GetComponentInChildren<ScrollRect>();
+                if(scroll)scroll.onValueChanged.Invoke(scroll.normalizedPosition);
+            }
             flyout.anchoredPosition=new Vector2(start,Mathf.Max(0,y-(1-ease)*20*k));
             if(flyHint){
-                // Use the wider margin, shrinking the hint only if necessary.
-                float bottom=flyout.anchoredPosition.y;
-                float left=start/k,right=(view.width-start-w)/k;
-                float hintWidth=Mathf.Min(404,Mathf.Max(left,right)-6);
-                flyHint.sizeDelta=new Vector2(hintWidth,170);
-                float x=right>=left?554:-hintWidth-6;
-                flyHint.anchoredPosition=new Vector2(x,Mathf.Clamp(h/k-176,-bottom/k,(view.height-bottom)/k-170));
+                float bottom=flyout.anchoredPosition.y/k,top=h/k;
+                float roomAbove=view.height/k-bottom-top;
+                // Pinned lists can sit immediately over the dock. Use the opposite
+                // edge if showing the hint here would conceal the command row.
+                bool hitsCommand=bottom-hintHeight<b.y/k&&bottom>a.y/k;
+                bool under=bottom>=hintHeight&&(!hitsCommand&&!below||roomAbove<hintHeight);
+                flyHint.sizeDelta=new Vector2(530,hintHeight);
+                flyHint.anchoredPosition=new Vector2(10,under?-hintHeight:top);
             }
         }
         private static int CombatIcon(string title,int fallback)=>title switch
@@ -147,12 +190,21 @@ namespace InvisibleWars
                 list=list.OrderBy(c=>CombatSkillOrder(c.Name)).ThenBy(c=>c.Name,System.StringComparer.Ordinal).ToList();
             CloseFlyout();
             if(detail)detail.gameObject.SetActive(false);
-            var origin=categories[key];flyOriginal=origin.image.color;origin.image.color=Patina;
+            var origin=categories[key];
+            if(origin is ManuscriptButton tab)
+            {
+                tab.Expand(true);
+                if(tactic==Basic&&categories.TryGetValue(tactics.Label(Basic),out var basic)&&basic is ManuscriptButton primary)
+                {
+                    flyPrimary=primary;
+                    primary.Refresh(false);
+                }
+            }
+            else {flyOriginal=origin.image.color;origin.image.color=Patina;}
             flyButton=(RectTransform)origin.transform;
             flyRows=Mathf.Clamp(list.Count,1,5);flyStart=Time.unscaledTime;
-            var panel=flyout=GearPanel(layoutScreen,"Commands "+title,0,0,0,0,Coffee);
+            var panel=flyout=GearPanel(layoutScreen,"Commands "+title,0,0,0,0,Color.clear);
             panel.pivot=Vector2.zero;panel.GetComponent<Image>().raycastTarget=true;
-            RpgUi.Frame(panel,RpgUi.Gold);
             TrackFlyout();
             if(!panel)return;
             flyHint=BuildCombatList(panel,title,list,flyRows,false);
@@ -160,14 +212,25 @@ namespace InvisibleWars
         }
         private void CombatListSample(RectTransform frame)
         {
-            frame.GetComponent<Image>().color=Coffee;
             var list=new List<Choice>();
-            const H hero=H.Minister;
-            foreach(var ability in new[]{HeroOccupations.MasterAbility(hero),HeroOccupations.Defense(hero),
-                HeroOccupations.Action(hero,1,6),HeroOccupations.Action(hero,2,6)})
-                list.Add(new Choice{Name=ability.Name,Icon=26,Cost=ability.Cost});
-            list.Insert(1,new Choice{Name="Cast Out",Cost=T.CastOutCost});
-            BuildCombatList(frame,"Minister Skills",list,list.Count,true);
+            // Use inert level-six fixtures even when Arrange UI opens outside combat.
+            // Choices() prepares the active battle book and must stay out of previews.
+            var hero=occupation;
+            void Ability(HeroAbility ability)=>list.Add(new Choice{Name=ability.Name,Cost=ability.Cost,Icon=20});
+            if(hero==H.Minister)list.Add(new Choice{Name="Cast Out",Cost=T.CastOutCost});
+            foreach(var technique in FormationTechniques(hero))
+                list.Add(new Choice{Name=technique.ToString(),Cost=ruleset.TechniqueCost(technique)});
+            Ability(HeroOccupations.Action(hero,1,6));
+            if(hero!=H.FutureWarrior)Ability(HeroOccupations.Action(hero,2,6));
+            if(hero==H.BibleScholar)Ability(HeroOccupations.Action(hero,3,6));
+            if(hero is H.Minister or H.Archaeologist)Ability(HeroOccupations.Defense(hero,6));
+            if(hero is H.Minister or H.Archaeologist or H.FutureWarrior)Ability(HeroOccupations.MasterAbility(hero));
+            if(hero==H.ProdigalSon)
+            {
+                list.Add(new Choice{Name="Call Sword",Cost=ruleset.aid,Icon=28});
+                list.Add(new Choice{Name="Call Shield",Cost=ruleset.aid,Icon=9});
+            }
+            BuildCombatList(frame,HeroOccupations.Name(hero)+" Skills",list,list.Count,true);
             MakePreviewInert(frame);
         }
         private static void MakePreviewInert(RectTransform frame)
@@ -178,12 +241,16 @@ namespace InvisibleWars
         }
         private RectTransform BuildCombatList(RectTransform panel,string title,List<Choice> list,int rows,bool preview)
         {
-            var head=GearPanel(panel,"Heading",0,1,1,1,Color.clear);
-            head.offsetMin=new Vector2(10,-50);head.offsetMax=new Vector2(-10,-4);
-            ShopText(head,title,.06f,0,.9f,1,28,RpgUi.Gold).fontStyle=FontStyles.Bold;
-            TacButton(head,"×",.907f,0,1,1,()=>{if(!preview)CloseFlyout();});
+            panel.GetComponent<Image>().color=Color.clear;
+            var head=InkArt(panel,"row",0,1,1,1).rectTransform;
+            head.offsetMin=new Vector2(16,-53);head.offsetMax=new Vector2(0,0);
+            var heading=ShopText(head,title,.08f,.05f,.79f,.95f,26,RpgUi.Gold);
+            heading.fontStyle=FontStyles.Bold;
+            var close=InkButton(head,"Close list",.796f,.06f,.901f,.94f,()=>{if(!preview)CloseFlyout();});
+            var cross=ShopText((RectTransform)close.transform,"×",0,0,1,1,27,Parchment);
+            close.Bind(InkSprite("row"),InkSprite("row-selected"),cross,null,null,null);
             var view=GearPanel(panel,"Viewport",0,0,1,1,Color.clear);
-            view.offsetMin=new Vector2(11,10);view.offsetMax=new Vector2(-11,-50);
+            view.offsetMin=new Vector2(21,10);view.offsetMax=new Vector2(-11,-50);
             view.GetComponent<Image>().raycastTarget=true;
             view.gameObject.AddComponent<RectMask2D>();
             var scroll=view.gameObject.AddComponent<ScrollRect>();
@@ -193,7 +260,7 @@ namespace InvisibleWars
             content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,70*Math.Max(1,list.Count));
             content.anchoredPosition=Vector2.zero;
             scroll.viewport=view;scroll.content=content;
-            var track=GearPanel(view,"Scroll",.983f,0,1,1,Leather);
+            var track=GearPanel(view,"Scroll",.983f,0,1,1,new Color32(12,22,46,225));
             var thumb=GearPanel(track,"Thumb",0,0,1,1,Brass);
             void ScrollMark(Vector2 pos){
                 float size=Mathf.Clamp01(view.rect.height/content.rect.height);
@@ -202,24 +269,32 @@ namespace InvisibleWars
                 RpgUi.Place(thumb,0,y,1,y+size);
             }
             scroll.onValueChanged.AddListener(ScrollMark);ScrollMark(Vector2.up);
-            var hint=GearPanel(panel,"Hint",0,0,0,0,Coffee);hint.pivot=Vector2.zero;hint.sizeDelta=new Vector2(404,170);
-            RpgUi.Frame(hint,Brass);
-            var text=ShopText(hint,"",.04f,.04f,.96f,.96f,21,Parchment,TextAlignmentOptions.Left);
-            foreach(var g in hint.GetComponentsInChildren<Graphic>())g.raycastTarget=false;
+            var vine=InkArt(panel,"vine",0,0,.16f,1).rectTransform;
+            vine.offsetMin=new Vector2(0,4);vine.offsetMax=new Vector2(0,-2);
+            var hint=InkArt(panel,"tooltip",0,0,0,0).rectTransform;
+            hint.pivot=Vector2.zero;
+            var text=ShopText(hint,"",.054f,.12f,.85f,.92f,21,Parchment,TextAlignmentOptions.Left);
+            text.fontSizeMin=14;
             hint.gameObject.SetActive(false);
-            if(list.Count==0)ShopText(content,"Nothing learned yet.",0,0,1,1,23,Parchment);
+            if(list.Count==0)
+            {
+                var empty=InkArt(content,"row",0,0,1,1);
+                ShopText(empty.rectTransform,"Nothing learned yet.",.05f,0,.85f,1,23,Parchment);
+            }
             int i=0;
             foreach(var choice in list)
             {
                 bool enabled=string.IsNullOrEmpty(choice.Reason);
-                var btn=TacButton(content,"",0,1,1,1,()=>{if(!preview&&enabled&&flyout==panel){CloseFlyout();choice.Run();}});
-                btn.name=choice.Name;btn.interactable=enabled;
+                var btn=InkButton(content,choice.Name,0,1,1,1,()=>{if(!preview&&enabled&&flyout==panel){CloseFlyout();choice.Run();}});
+                btn.interactable=enabled;
                 var r=(RectTransform)btn.transform;r.offsetMin=new Vector2(0,-70*i-66);r.offsetMax=new Vector2(0,-70*i-2);i++;
-                var ink=enabled?Parchment:new Color(.62f,.58f,.55f);
-                if(choice.Item.HasValue)SupplyArt(PouchIcon(r,.073f,.5f,49),choice.Item.Value);
+                var glow=InkArt(r,"selection-light",0,-.17f,.94f,1.17f);
+                var cursor=InkArt(r,"cursor",.025f,.315f,.071f,.685f);
+                if(!enabled)InkArt(r,"lock",.022f,.25f,.08f,.75f);
+                if(choice.Item.HasValue)SupplyArt(PouchIcon(r,.126f,.5f,45),choice.Item.Value);
                 else{
                     int n=CombatIcon(choice.Name,choice.Icon);
-                    var icon=Stamp(r,Resources.Load<Texture2D>("StatusAtlas"),.025f,.12f,.12f,.88f);
+                    var icon=Stamp(r,Resources.Load<Texture2D>("StatusAtlas"),.078f,.14f,.17f,.86f);
                     icon.uvRect=new Rect(n%4*.25f,(3-n/4)*.25f,.25f,.25f);
                     if(n is 16 or 17){icon.texture=DiscernmentIcon(n-16);icon.uvRect=new Rect(0,0,1,1);}
                     if(n==33){icon.texture=Resources.Load<Texture2D>("Serpent/Cobra");icon.uvRect=new Rect(0,0,1,1);}
@@ -230,12 +305,20 @@ namespace InvisibleWars
                     if(choice.Name=="Cast Out")SwineIcon(icon);
                     icon.color=enabled?Color.white:Color.gray;
                 }
-                ShopText(r,choice.Name,.14f,.02f,.746f,.98f,24,ink,TextAlignmentOptions.Left);
-                ShopText(r,choice.Cost+" Faith",.75f,.02f,.97f,.98f,21,enabled?RpgUi.Gold:ink,TextAlignmentOptions.Right);
+                var label=ShopText(r,choice.Name,.182f,.05f,.709f,.95f,24,Parchment,TextAlignmentOptions.Left);
+                var cost=ShopText(r,choice.Cost+" Faith",.710f,.05f,.886f,.95f,21,RpgUi.Gold,TextAlignmentOptions.Right);
+                label.fontStyle=cost.fontStyle=FontStyles.Bold;
+                btn.Bind(InkSprite("row"),InkSprite("row-selected"),label,cost,cursor,glow);
+                if(preview){btn.Refresh(i==1);continue;}
                 var hook=r.gameObject.AddComponent<CommandHover>();
                 hook.Show=on=>{
                     if(!panel||panel!=flyout)return;
-                    text.text=choice.Name+"\n"+choice.Hint+(enabled?"":"\n<color=#FFBD88>"+choice.Reason+"</color>");
+                    if(enabled&&choice.Preview is S.CastOut or S.Cleave or S.Darkness or S.Fire or S.Trap)
+                    {
+                        PreviewTargets(on?choice.Preview:null);
+                        previewingTargets=on;
+                    }
+                    text.text=enabled?choice.Hint:"<color=#FFCE91>"+choice.Reason+"</color>\n"+choice.Hint;
                     hint.gameObject.SetActive(on);
                 };
             }

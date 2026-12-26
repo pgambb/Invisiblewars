@@ -71,10 +71,10 @@ namespace InvisibleWars
             var t=tactics;var b=t.Book;
             t.PrepareBook();
             var entries=new List<Choice>();
-            void Add(string name,int price,string hint,int icon,Action runChoice,string reason=null,Treasure? item=null)
+            void Add(string name,int price,string hint,int icon,Action runChoice,string reason=null,Treasure? item=null,S? preview=null)
             {
                 if(price>t.Faith&&item==null)reason="Requires "+price+" Faith. Available: "+t.Faith+".";
-                entries.Add(new Choice{Name=name,Cost=price,Hint=hint,Icon=icon,Run=runChoice,Reason=reason,Item=item});
+                entries.Add(new Choice{Name=name,Cost=price,Hint=hint,Icon=icon,Run=runChoice,Reason=reason,Item=item,Preview=preview});
             }
             void Done(string label,CombatTechnique cue=CombatTechnique.SteadyMind,string art=null,bool foe=false){
                 if(!constructFighting&&b.Faith<t.Faith)RecordFaithPaid(t.Faith-b.Faith);
@@ -178,7 +178,7 @@ namespace InvisibleWars
                     _=>occupation switch{H.BibleScholar=>24,H.Minister=>26,H.Archaeologist=>22,H.ProdigalSon=>20,_=>28}},()=>{
                     if(s!=S.Throw){ChooseSkill(s);return;}
                     OpenList(key,"Choose ammunition",ammo.Select(x=>new Choice{Name=TreasureInventory.Name(x),Item=x,Hint="Spent when you start the question.",Run=()=>ChooseSkill(s,x)}).ToList());
-                },reason);
+                },reason,preview:s);
             }
             if(t.Boxer&&t.Pair==null)
             foreach(bool sword in new[]{true,false})

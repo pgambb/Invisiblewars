@@ -2,6 +2,16 @@
 
 Peter's Minister battlefield mockup is the visual reference for expanding skills. Use an illuminated manuscript style, with midnight-blue ink, gold leaf, ivory type, painted strokes, vine ornaments and illustrated portraits. Keep the field readable while the player chooses. Metaphor and Expedition 33 are references for how menus can belong to a game's art direction. Make original Invisible Wars artwork. The sample names, prices and effects in the mockup are illustrative. Always read real costs, locks, targets and forecasts from combat rules.
 
+## Approved Minister concept and first Unity pass
+
+Peter approved the [battlefield concept](../art/manuscript/review/minister.png) and requested shared Unity integration. The [art package](../art/manuscript/README.md) includes the [cutscene comparison](../art/manuscript/review/heroes.png). Character identity comes from the five origin scenes for each hero and HeroBiographies.cs. Pastor Jonah Bell is 52, with short silver-streaked curls, a greying beard, clerical collar, ivory armor and gold stole. The dock uses HeroArt in CombatDockView.cs for all five portraits, class emblems and enamel colors. Match Elias to Bread3, Màiri to Mairi1, Mateo to Mateo4 and Daniel to ProdigalSonOrigin1. Keep the equipped combat sprites separate. Arrange UI refreshes the dock and list when the active hero changes and uses inert level-six examples outside battle.
+
+The shared controls use ManuscriptButton.cs and the sprites under Assets/Resources/Manuscript. The old InkRibbon mesh has been retired. Keep the exported layer sources separate from labels, prices, live skill icons and hit testing. The Specials tab still uses the internal Skills key. Gifts and conditional Orders stay visible. Inspect toggles the focused combatant’s details. The current dock keeps tier forecasts and target information on screen while choosing. The typeface remains the campaign TMP font.
+
+The dock, lists and turn order use their existing Arrange UI entries. In automatic placement, combat lists prefer the space between teams and prioritize visible foes if there is too little room. Users can pin a list, and Reset window restores automatic placement. Hover previews use the existing Affected calculation without committing a move. Gold marks the main focus and the dashed ring shows additional targets. Keep checking crowded formations, custom positions and skill hints on small screens.
+
+For isolated Unity captures set IW_VISUAL_REVIEW_DIR to a fresh absolute output directory for each run. The default folder is unchanged. Use WindowLayoutDemo, TacticalHud, InitiativeDemo, NightThiefDemo and CampaignMigration on separate Unity processes, one at a time. Scan the logs for exceptions even when a check reports PASS.
+
 ## Resizing and consistency for every combat UI change
 
 Peter wants every modified window connected to **Menu → Arrange UI**. Replace every instance of the same window type in the same pass, including older paths still reachable through special encounters. Keep one renderer and one layout setting for each type. Share visuals, sizing and interaction rules across heroes. Let each encounter supply its own legal actions, prices, locks and callbacks.

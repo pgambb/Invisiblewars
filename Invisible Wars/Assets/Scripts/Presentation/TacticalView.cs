@@ -298,15 +298,14 @@ namespace InvisibleWars
         private RectTransform turnRibbon;
         private RoundLabels CreateRoundRibbon(RectTransform parent,bool sample=false)
         {
-            var ribbon=new GameObject("Round",typeof(RectTransform),typeof(CanvasRenderer),typeof(InkRibbon)).GetComponent<InkRibbon>();
-            ribbon.transform.SetParent(parent,false);
-            ribbon.raycastTarget=false;
-            var panel=ribbon.rectTransform;
-            if(sample)RpgUi.Place(panel,0,0,1,1);
-            else PlaceCombatFrame(panel,LayoutPart.TurnOrder);
-            var title=ShopText(panel,"",.128f,.63f,.91f,.90f,23,Parchment,TextAlignmentOptions.Left);
-            var phase=ShopText(panel,"",.128f,.36f,.91f,.63f,24,new Color32(255,213,121,255),TextAlignmentOptions.Left);
-            var bonus=ShopText(panel,"",.128f,.10f,.91f,.36f,21,Parchment,TextAlignmentOptions.Left);
+            var panel=InkArt(parent,"initiative",0,0,1,1).rectTransform;
+            panel.name="Round";
+            InkArt(panel,"star",.004f,.13f,.124f,.87f);
+            if(!sample)PlaceCombatFrame(panel,LayoutPart.TurnOrder);
+            var title=ShopText(panel,"",.135f,.63f,.852f,.90f,23,Parchment,TextAlignmentOptions.Left);
+            var phase=ShopText(panel,"",.135f,.36f,.852f,.63f,24,new Color32(255,213,121,255),TextAlignmentOptions.Left);
+            var bonus=ShopText(panel,"",.135f,.10f,.852f,.36f,21,Parchment,TextAlignmentOptions.Left);
+            phase.fontStyle=FontStyles.Bold;
             title.textWrappingMode=phase.textWrappingMode=bonus.textWrappingMode=TextWrappingModes.NoWrap;
             return new RoundLabels{Frame=panel,Title=title,Phase=phase,Bonus=bonus};
         }
@@ -374,7 +373,7 @@ namespace InvisibleWars
             else if(constructFighting)TacButton(tagLayer,"Leave",.802f,.932f,.885f,.986f,ReturnToConstruct);
 
             control=GearPanel(layoutScreen,"Tactics",0,0,1,1,Coffee);
-            RpgUi.Frame(control,Brass);
+            if(reviewing||cardQuestion||!t.NeedQuestion)RpgUi.Frame(control,Brass);
             PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
             if(reviewing)ReviewTactics();
             else if(cardQuestion)ShowTacticalQuestion();

@@ -17,7 +17,8 @@ namespace InvisibleWars.Editor
     {
         const string Key="InvisibleWars.VisualReview";
         const BindingFlags F=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
-        static readonly string Folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../work/balance-v2/visual-review"));
+        static readonly string Folder=Path.GetFullPath(Environment.GetEnvironmentVariable("IW_VISUAL_REVIEW_DIR") ??
+            Path.Combine(Application.dataPath,"../../work/balance-v2/visual-review"));
         static readonly string[] Cases={"knight-melee","knight-night","knight-four","knight-three","knight-rain","scholar-projectile","archaeologist-block","minister-shield",
             "minister-power","archaeologist-power","prodigal-power","prodigal-block","prodigal-attack","prodigal-skills","aid-attack","aid-rescue","question","question-expanded","knight-angel","knight-angel-low","knight-angel-mid","gather-attack","altar-siege","altar-charge","question-verse"};
         static int index;
@@ -192,6 +193,14 @@ namespace InvisibleWars.Editor
                 int now=Time.frameCount;
                 while(Time.frameCount<=now+3)yield return null;
                 foreach(int width in new[]{1280,1920,2560})Capture(c,"hud-"+key,width,width*9/16);
+                if(key is "knight" or "scholar" or "minister" or "archaeologist" or "prodigal")
+                {
+                    Call(c,"CheckHeroLayout",key,true);
+                    yield return null;
+                    Capture(c,"hero-"+key+"-arrange",1280,720);
+                    Call(c,"CheckHeroLayout",key,false);
+                    yield return null;
+                }
             }
             var support=(System.Collections.IEnumerator)Call(c,"SupportPhaseCheck");
             while(support.MoveNext())yield return null;

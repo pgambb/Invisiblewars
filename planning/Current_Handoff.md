@@ -8,6 +8,14 @@ Use E:\InvisibleWars and feature/tabletop-strike-parry-dodge. Run `git -c safe.d
 
 Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Trivia_Standard.md) in full and follow the [SQL library workflow](../tools/question_library/README.md). Keep the complete KJV text. Five-book questions use canonical KJV order. The Scholar change below edits gameplay only.
 
+## Local work after release 94
+
+Peter approved the [Minister concept](../art/manuscript/review/minister.png) and authorized [shared Unity integration](Combat_UI_Consistency.md#approved-minister-concept-and-first-unity-pass). This working tree has the first pass, including the shared dock, Inspect, combat lists, target rings, initiative and Arrange UI previews. All five heroes use [illustrated portraits and class insignia](../art/manuscript/review/heroes.png) based on their own origin scenes. The same editor can switch heroes between campaigns without keeping the old portrait or Specials preview. The HUD check also exposed a missing target after the hero defeated the last available foe. The independent Sword follow-up now checks for a target before reading its state.
+
+Review [the five Unity combat and Arrange UI captures](../work/iw-manuscript-check/22/heroes.html). Unity 6000.3.30f1 passed staged checks in work/iw-manuscript-21.log (saved layouts, 4:3 to ultrawide, Inspect and Genesis boss), 22 (each hero selects and cancels a skill, keeps Faith, switches portraits, resizes the dock and list at 80%, 100% and 150%, and checks scrolling) 23 (initiative, Haste and timing) and 24 (campaign migration, class powers, aid, orders and all seven boss handoffs). The earlier Night Pilferer and Abraham check is in log 13. Automatic lists can scroll earlier to leave room for a companion’s face. They may still overlap friendly artwork when space is tight. The separate review parchment is pending.
+
+Review the Unity captures under work/iw-manuscript-check before expanding scope. The art package, Unity sprites and matching metadata are local. Keep the approved portraits tied to each cutscene. No new release, push or ZIP in this pass.
+
 ## Shipped checkpoint
 
 Release 94 builds on release 93 (`a0fda04d`). Every timed campaign combat answer contributes to the next opposed roll, including shared defenses and siege. The Angel Trial is exempt. A correct answer earns 2 points through 40% of the adjusted allowance, 1 through 70%, then 0. A miss costs 1 point and a timeout costs 2. The sign of the block total gives +1 to the leading side. The total resets on the roll. Inspect the hero for score, accuracy and average time used. The Prodigal Son gets Quickened +1. The trial caps the combined net advantage at two on either side. Swinging Log still wins outright.
@@ -43,7 +51,7 @@ Scholar passive Discernment now places one randomly chosen book at levels 1-6 or
 
 ## Resume here
 
-Peter approved the [26 December combat plan](Invisible_Wars_Plan.md#approved-combat-plan-26-december-2026) after his v90 Sower victory. The four-round cadence and timing modifier trials are implemented. Check real playtest feedback on time pressure, difficulty choice, the bonus cap, targeted defenses and warning visibility. Keep direct attacker counts. Next prepare the reusable illuminated manuscript art package before expanding the skill menus. Review a replacement for Offering with the Minister skills.
+Peter approved the [26 December combat plan](Invisible_Wars_Plan.md#approved-combat-plan-26-december-2026) after his v90 Sower victory. The four-round cadence and timing modifier trials are implemented. Check real playtest feedback on time pressure, difficulty choice, the bonus cap, targeted defenses and warning visibility. Keep direct attacker counts. The reusable art package is approved and shared Unity integration has started. Review the live captures before expanding the skill menus. Review a replacement for Offering with the Minister skills.
 
 The plan covers accuracy and speed, enemy Haste, Quickened, the Knight's Zealous Heart, the Archaeologist's automatic ranged device, Haymaker, durability and all seven armor traits, Guard breaks, telegraphed attacks and defensive rewards. Trial values are adjustable. Keep the portable build and Git naming convention. Avoid treating old queue entries as new requests.
 

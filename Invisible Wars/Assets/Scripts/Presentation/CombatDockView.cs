@@ -9,21 +9,62 @@ namespace InvisibleWars
         private sealed class CombatDockView
         {
             internal RectTransform Party,Target,Life,Resource,TargetLife;
-            internal TMP_Text Hero,Hp,Faith,Extra,Enemy,Stats,Intent;
+            internal TMP_Text Hero,Hp,Faith,Armor,Extra,Enemy,Stats,Intent;
         }
-        private CombatDockView BuildCombatDock(RectTransform parent,bool targetSummary=true)
+        private static (string portrait,string emblem,Color32 enamel) HeroArt(HeroOccupation hero)=>hero switch
         {
-            parent.GetComponent<Image>().color=Coffee;
+            HeroOccupation.FutureWarrior=>("elias","knight",new Color32(24,142,148,255)),
+            HeroOccupation.BibleScholar=>("mairi","scholar",new Color32(128,77,169,255)),
+            HeroOccupation.Archaeologist=>("mateo","archaeologist",new Color32(204,144,78,255)),
+            HeroOccupation.Minister=>("jonah-bell","bible",new Color32(255,255,255,255)),
+            HeroOccupation.ProdigalSon=>("daniel","prodigal",new Color32(164,52,70,255)),
+            _=>throw new System.ArgumentOutOfRangeException(nameof(hero))
+        };
+
+        private CombatDockView BuildCombatDock(RectTransform parent,HeroOccupation hero,bool targetSummary=true)
+        {
+            parent.GetComponent<Image>().color=Color.clear;
             var v=new CombatDockView();
-            v.Party=GearPanel(parent,"Party",.016f,.04f,.222f,.96f,Color.clear);
-            v.Target=GearPanel(parent,"Target",.24f,.04f,.445f,.96f,Color.clear);
-            foreach(float x in new[]{.23f,.453f})GearPanel(parent,"Rule",x,.09f,x+.001f,.91f,Brass);
-            TMP_Text Line(RectTransform r,float y,int size=23)=>ShopText(r,"",0,y,1,y+.238f,size,Parchment,TextAlignmentOptions.Left);
-            v.Hero=Line(v.Party,.75f,25);v.Hp=Line(v.Party,.5f);v.Faith=Line(v.Party,.25f);v.Extra=Line(v.Party,0,21);
-            v.Life=DockBar(v.Party,.44f,.575f,.99f,1,1);v.Resource=DockBar(v.Party,.44f,.325f,.99f,1,1,true);
-            if(targetSummary){
-                v.Enemy=Line(v.Target,.75f,26);v.Stats=Line(v.Target,.25f);v.Intent=Line(v.Target,0,21);
-                v.TargetLife=DockBar(v.Target,0,.57f,.99f,1,1);
+            v.Party=GearPanel(parent,"Party",0,0,.254f,1,Color.clear);
+            InkArt(v.Party,"resource-ink",-.02f,-.04f,1.04f,1.045f);
+            var seal=GearPanel(v.Party,"Portrait",0,.085f,.322f,.985f,Color.clear);
+            var art=HeroArt(hero);
+            bool minister=hero==HeroOccupation.Minister;
+            if(minister)InkArt(seal,"rays",0,0,1,1);
+            else
+            {
+                InkArt(seal,"medallion",.059f,.059f,.941f,.941f);
+                InkArt(seal,"enamel",.059f,.059f,.941f,.941f).color=art.enamel;
+            }
+            float inset=minister ? .1375f:.035f;
+            InkArt(seal,art.portrait,inset,minister ? .109f:.021f,1-inset,minister ? .834f:.951f).preserveAspect=true;
+            if(minister)InkArt(seal,"lily",.01f,-.05f,.88f,.315f);
+            else InkArt(seal,art.emblem,.005f,-.014f,.342f,.323f).preserveAspect=true;
+            v.Hero=ShopText(v.Party,"",.32f,.704f,.855f,.916f,27,Parchment,TextAlignmentOptions.Left);
+            v.Hero.fontStyle=FontStyles.Bold;
+            InkArt(v.Party,"armor",.785f,.25f,.975f,.78f);
+            v.Armor=ShopText(v.Party,"",.806f,.347f,.954f,.569f,21,Parchment);
+            v.Armor.fontStyle=FontStyles.Bold;
+            RectTransform Meter(string key,float y,out TMP_Text label)
+            {
+                var track=InkArt(v.Party,key+"-track",.30f,y,.8f,y+.258f).rectTransform;
+                label=ShopText(track,"",.11f,.32f,.89f,.96f,22,Parchment,TextAlignmentOptions.Left);
+                var lane=GearPanel(track,"Fill bounds",.073f,.095f,.927f,.266f,Color.clear);
+                return InkArt(lane,key+"-fill",0,0,1,1).rectTransform;
+            }
+            v.Life=Meter("hp",.45f,out v.Hp);
+            v.Resource=Meter("faith",.185f,out v.Faith);
+            v.Extra=ShopText(v.Party,"",.205f,.006f,.949f,.19f,20,Parchment);
+            v.Extra.fontSizeMin=12;
+            v.Target=GearPanel(parent,"Target",.254f,.04f,.459f,.96f,Color.clear);
+            if(targetSummary)
+            {
+                InkArt(v.Target,"row",-.014f,-.02f,1.065f,1.025f);
+                TMP_Text Line(float y,int size)=>ShopText(v.Target,"",.061f,y,.909f,y+.239f,size,Parchment,TextAlignmentOptions.Left);
+                v.Enemy=Line(.708f,25);v.Stats=Line(.277f,22);v.Intent=Line(.067f,21);
+                v.Enemy.fontStyle=FontStyles.Bold;
+                var lane=GearPanel(v.Target,"HP",.061f,.572f,.874f,.654f,Color.black);
+                v.TargetLife=InkArt(lane,"hp-fill",0,0,1,1).rectTransform;
             }
             return v;
         }

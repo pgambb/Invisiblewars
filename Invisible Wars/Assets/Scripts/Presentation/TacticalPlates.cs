@@ -16,22 +16,21 @@ namespace InvisibleWars
         private readonly Dictionary<U,RectTransform> plates=new(),rings=new();
         private readonly Dictionary<U,Rect> plateBounds=new();
         private Vector2 previousView;
-        private static Texture2D halo,triangle,bow;
+        private static Texture2D triangle,bow;
         private static Texture2D Marker(int shape)
         {
             var tex=new Texture2D(128,64,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp};
             for(int i=0;i<128;i++)for(int j=0;j<64;j++)
             {
                 float x=i/63.5f-1,y=j/31.5f-1;
-                float d=Mathf.Abs(Mathf.Sqrt(x*x+y*y)-.76f);
-                float alpha=.56f*Mathf.Exp(-d*13)+Mathf.Clamp01(1.8f-d*48);
-                var tint=Color.Lerp(new Color(1,.57f,.02f),new Color(1,1,.69f),Mathf.Clamp01(1-d*32));
+                float alpha;
+                Color tint;
                 if(shape==1)
                 {
                     float edge=Mathf.Min(.76f-y,(y+.91f)*.54f-Mathf.Abs(x));
                     alpha=Mathf.Clamp01(edge*60);tint=edge<.09f?Color.white:new Color(1,.74f-.19f*y,.08f);
                 }
-                if(shape==2)
+                else
                 {
                     float u=(x+y)*.707f,v=(x-y)*.707f;
                     float wood=Mathf.Abs(u-.5f+.98f*v*v);
@@ -276,7 +275,12 @@ namespace InvisibleWars
             ShopText(box,$"{Title(a)}   ·   Lv {a.Level}    {MeterText(a)}",.04f,.689f,.96f,.97f,23,Parchment,TextAlignmentOptions.Left);
             ShopText(box,role+"\n"+stat+"\n"+plan+(target==null||target==a||a.Done?"":"   ›   "+Title(target))+a.State+known+((a.Done&&t.CanSelectEnemy(a))||explanation==""?"":"\n"+explanation),.04f,.036f,.96f,.709f,21,RpgUi.Ivory,TextAlignmentOptions.Left);
         }
-        private bool Highlighted(U a)=>a==tactics.Focus&&(tactics.Defense||tactic!=S.Darkness)||!tactics.Defense&&a.Id>=4&&tactics.Affected(tactic).Contains(a);
+        private bool Highlighted(U a,S? preview=null)
+        {
+            var skill=preview??tactic;
+            return a==tactics.Focus&&(tactics.Defense||skill!=S.Darkness)||
+                !tactics.Defense&&a.Id>=4&&tactics.Affected(skill).Contains(a);
+        }
         private void MakePlates()
         {
             var t=tactics;
@@ -285,8 +289,8 @@ namespace InvisibleWars
             {
                 if(t.Finished&&a.Id is 1 or 2)continue;
                 var f=cast[a].Foot;
-                var ring=Stamp(tagLayer,halo??=Marker(0),f.x-.061f*f.z,f.y-.022f,f.x+.061f*f.z,f.y+.025f);
-                ring.color=new Color(1,1,1,a==t.Focus?1:.58f);
+                var ring=Stamp(tagLayer,InkSprite(a==t.Focus?"target-primary":"target-secondary").texture,
+                    f.x-.078f*f.z,f.y-.029f,f.x+.078f*f.z,f.y+.032f);
                 rings[a]=ring.rectTransform;ring.gameObject.SetActive(Highlighted(a));
                 var hit=GearPanel(tagLayer,"Model "+Title(a),f.x-.052f*f.z,f.y,f.x+.052f*f.z,f.y+.205f*f.z,Color.clear);BindUnit(hit,a);
                 var r=plates[a]=GearPanel(tagLayer,"Nameplate "+Title(a),0,0,1,1,Color.clear);

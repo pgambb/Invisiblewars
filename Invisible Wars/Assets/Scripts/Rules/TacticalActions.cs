@@ -321,7 +321,8 @@ namespace InvisibleWars
                 else if(!team&&Sword?.Alive==true&&!Hold)
                 {
                     var t=OffensiveTarget(Pin??Focus);
-                    if(t.Alive){Independent(Sword,t,v,SwordDamage,bonusSword,"Sword");bonusSword=0;}
+                    // The hero may have defeated the last eligible foe.
+                    if(t?.Alive==true){Independent(Sword,t,v,SwordDamage,bonusSword,"Sword");bonusSword=0;}
                 }
                 int gain=Book?.JosephWard==true?0:Math.Min(MaxFaith-Faith,reward);
                 Faith+=gain;Recovered+=gain;

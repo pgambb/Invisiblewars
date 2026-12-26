@@ -66,39 +66,69 @@ namespace InvisibleWars
             frame.anchorMin=frame.anchorMax=frame.pivot=Vector2.zero;
             frame.sizeDelta=new Vector2(1900,174);
             frame.localScale=new Vector3(size.x/1920*Mathf.Min(1,scale),size.y/1080*scale,1);
+            // The dock scales independently on each axis. Keep the portrait circular.
+            if(part==LayoutPart.ActionDock&&frame.Find("Party/Portrait") is RectTransform seal)
+            {
+                var s=frame.localScale;
+                float side=Mathf.Min(s.x,s.y);
+                if(side>0)seal.localScale=new Vector3(side/s.x,side/s.y,1);
+            }
             frame.anchoredPosition=Vector2.Scale(size-Vector2.Scale(frame.rect.size,frame.localScale),new Vector2(Mathf.Clamp01(pos.x),Mathf.Clamp01(pos.y)));
         }
         private void TacticalSample(RectTransform frame,LayoutPart part)
         {
-            frame.GetComponent<Image>().color=part==LayoutPart.Plates?Color.clear:Coffee;
+            frame.GetComponent<Image>().color=Color.clear;
             if(part==LayoutPart.Plates){PlateArt(frame,"Warrior",null,13);return;}
-            var dock=BuildCombatDock(frame);
-            dock.Hero.text="Minister     Armor 8/8";
+            var dock=BuildCombatDock(frame,occupation);
+            dock.Hero.text=HeroOccupations.Name(occupation);dock.Armor.text="8/8";
             dock.Hp.text="HP      10/10";dock.Faith.text="Faith   8/12";
             SetBarFill(dock.Resource,8f/12);
-            dock.Enemy.text="Bowman     7/7 HP";dock.Stats.text="Guard 1     Soak 0";dock.Intent.text="Shot 2";
-            string[] names={"Attack","Skills","Gifts","Items"};
-            for(int i=0;i<4;i++){
-                DockCommand(frame,names[i],i,names.Length,()=>{},i==0);
-                DockTier(frame,TierNames[i],i,()=>{});
-            }
+            dock.Enemy.text="Warrior     7/7 HP";dock.Stats.text="Guard 1     Soak 0";dock.Intent.text="Strike 2";
+            string[] names={"Attack","Skills","Gifts","Items","Inspect"};
+            for(int i=0;i<names.Length;i++)
+                DockCommand(frame,i==1?"Specials":names[i],i,names.Length,()=>{},i==1,names[i],occupation).name=names[i];
+            for(int i=0;i<4;i++)DockTier(frame,TierNames[i],i,()=>{});
             MakePreviewInert(frame);
         }
         private static readonly string[] TierNames={"Easy","Medium","Hard","Very Hard"};
-        private Button DockCommand(RectTransform frame,string label,int i,int count,Action click,bool selected)
+        private Button DockCommand(RectTransform frame,string label,int i,int count,Action click,bool selected,string key,HeroOccupation hero)
         {
             float width=.526f/count,x=.464f+i*width;
-            return TacButton(frame,label,x,.53f,x+width-.006f,.92f,click,selected);
+            var button=InkButton(frame,label,x,.493f,x+width,.985f,click);
+            var r=(RectTransform)button.transform;
+            string icon=key switch {
+                "Attack"=>"attack","Skills"=>HeroArt(hero).emblem,"Items"=>"items","Orders"=>"orders",
+                "Inspect"=>"inspect","Gifts"=>"gifts","Reactions"=>"armor",_=>null};
+            var glow=InkArt(r,"selection-light",0,-.075f,1,1.075f);
+            var star=InkArt(r,"star",.38f,.706f,.55f,1.04f);
+            bool withIcon=icon!=null&&label.Length<=9;
+            if(withIcon)InkArt(r,icon,.118f,.32f,.323f,.806f).preserveAspect=true;
+            var text=ShopText(r,label,withIcon ? .327f : .102f,.201f,.85f,.782f,24,Parchment);
+            text.fontSizeMin=12;
+            text.fontStyle=FontStyles.Bold;
+            button.Bind(InkSprite("tab"),InkSprite("tab-selected"),text,null,star,glow);
+            button.Refresh(selected);
+            return button;
+        }
+        private Button DockRow(RectTransform parent,string label,float x,float y,float right,float top,Action click,bool selected=false)
+        {
+            var button=InkButton(parent,label,x,y,right,top,click);
+            var text=ShopText((RectTransform)button.transform,label,.058f,.04f,.885f,.96f,23,Parchment);
+            text.fontSizeMin=12;
+            button.Bind(InkSprite("row"),InkSprite("row-selected"),text,null,null,null);
+            button.Refresh(selected);
+            return button;
         }
         private Button DockTier(RectTransform frame,string label,int i,Action click)
         {
             float x=.464f+i*.1315f;
-            return TacButton(frame,label,x,.075f,x+.1255f,.455f,click);
+            return DockRow(frame,label,x,.075f,x+.1255f,.455f,click);
         }
-        private RectTransform DockBar(RectTransform p,float x,float y,float end,int value,int max,bool faith=false)
+        private void InspectFocus()
         {
-            var r=GearPanel(p,"Track",x,y,end,y+.09f,Color.black);
-            return GearPanel(r,"Value",0,.08f,Mathf.Clamp01((float)value/Math.Max(1,max)),.92f,faith?new Color32(45,216,204,255):new Color32(220,61,65,255));
+            CloseFlyout();
+            var unit=tactics.Focus;
+            HoverUnit(unit,hovered!=unit||!detail||!detail.gameObject.activeSelf);
         }
         private S Basic=>tactics.Defense?S.Block:S.Attack;
         private Treasure? projectile;
@@ -109,8 +139,8 @@ namespace InvisibleWars
         private void Commands()
         {
             var t=tactics;var hero=t.Hero;var enemy=t.Focus;
-            var dock=BuildCombatDock(control,!t.Defense);partyDock=dock.Party;intentDock=dock.Target;
-            dock.Hero.text=Title(hero)+"     Armor "+t.Armor.HP+"/"+t.Armor.MaxHP;
+            var dock=BuildCombatDock(control,occupation,!t.Defense);partyDock=dock.Party;intentDock=dock.Target;
+            dock.Hero.text=Title(hero);dock.Armor.text=t.Armor.HP+"/"+t.Armor.MaxHP;
             dock.Hp.text=$"HP      {hero.HP}/{hero.Max}";SetBarFill(dock.Life,(float)hero.HP/hero.Max);
             dock.Faith.text=$"Faith   {t.Faith}/{t.MaxFaith}";SetBarFill(dock.Resource,(float)t.Faith/Math.Max(1,t.MaxFaith));
             dock.Extra.text=string.Join("    ",t.Friends.Skip(1).Where(x=>x.Alive).Select(x=>$"{Title(x)} {(x.Stun>0?"Stunned":x.HP+"/"+x.Max)}"));
@@ -118,7 +148,7 @@ namespace InvisibleWars
             {
                 dock.Extra.text=$"Altar {run.AltarHp}/12 HP";
                 if(t.Defense&&t.Book.CanRedirect)
-                    TacButton(control,t.Book.Protecting?"Protect Altar: On":"Protect Altar: Off",.012f,.98f,.221f,1.39f,()=>
+                    DockRow(control,t.Book.Protecting?"Protect Altar: On":"Protect Altar: Off",.012f,.98f,.221f,1.39f,()=>
                     {t.Book.SetProtection(!t.Book.Protecting);DisplayTactics();},t.Book.Protecting);
             }
             if(t.Defense&&string.IsNullOrEmpty(dock.Extra.text)&&t.NeedQuestion)
@@ -141,18 +171,22 @@ namespace InvisibleWars
                 foreach(var a in t.Living.OrderByDescending(x=>x.Order)){
                     float y=.754f-.249f*i++;
                     string target=t.SiegeTargetsAltar(a)?" > Altar":a.Target==null||a.Target==a?"":" > "+(a.Target==hero?"Hero":Title(a.Target));
-                    TacButton(intentDock,Title(a)+target+"    "+PlanName(a),0,y,1,y+.235f,()=>SelectUnit(a),a==enemy);
+                    string intent=a.Plan==T.Move.Haste&&!a.Done
+                        ? $"Haste +1 · {DifficultyName(a.Card.FearCounterTier)}+"
+                        : PlanName(a);
+                    DockRow(intentDock,Title(a)+target+"   "+intent,0,y,1,y+.235f,()=>SelectUnit(a),a==enemy);
                 }
             }
             categories.Clear();
             var names=new List<string>{t.Label(Basic),t.Defense?"Reactions":"Skills","Gifts","Items"};
             if(t.Pair!=null||t.Guardian!=null||t.Sword?.Alive==true||t.Shield?.Alive==true)names.Add("Orders");
+            names.Add("Inspect");
             for(int i=0;i<names.Count;i++)
             {
                 string key=names[i];
                 bool basic=i==0,selected=tactic!=Basic;
-                string caption=basic&&selected?"Cancel":i==1&&selected?t.Label(tactic)+" · "+t.Cost(tactic):key;
-                var btn=DockCommand(control,caption,i,names.Count,()=>{if(basic)ChooseSkill(Basic);else ToggleList(key);},basic?!selected:i==1&&selected);
+                string caption=basic&&selected?"Cancel":i==1&&selected?t.Label(tactic)+" · "+t.Cost(tactic):key=="Skills"?"Specials":key;
+                var btn=DockCommand(control,caption,i,names.Count,()=>{if(basic)ChooseSkill(Basic);else if(key=="Inspect")InspectFocus();else ToggleList(key);},basic?!selected:i==1&&selected,key,occupation);
                 btn.name=key;
                 categories[key]=btn;
             }

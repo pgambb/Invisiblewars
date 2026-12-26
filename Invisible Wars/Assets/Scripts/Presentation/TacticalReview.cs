@@ -859,11 +859,26 @@ namespace InvisibleWars
             layout=new LayoutSettings();LoadLayout();
             if(JsonUtility.ToJson(layout)!=saved)throw new Exception("Window layout save/load");
             yield return null;
+            var focus=tactics.Focus;
+            categories["Inspect"].onClick.Invoke();
+            if(!detail||hovered!=focus)throw new Exception("Inspect failed to open the selected target");
+            categories["Inspect"].onClick.Invoke();
+            if(hovered!=null||tactics.Focus!=focus)throw new Exception("Inspect changed the target");
             ToggleList("Skills");
             for(int frame=0;frame<10;frame++)yield return null;
             CheckMinisterIcons();
             yield return "formation";
+            var bind=flyout.GetComponentsInChildren<ManuscriptButton>().Single(b=>b.name=="Cast Out");
+            bind.OnPointerEnter(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current));
+            bind.GetComponent<CommandHover>().OnPointerEnter(null);
+            if(!flyHint.gameObject.activeSelf||bind.image.sprite!=InkSprite("row-selected"))
+                throw new Exception("Missing focused skill or explanation");
+            if(tactics.CastTargets().Count()!=2||tactics.Foes.Any(x=>rings[x].gameObject.activeSelf!=tactics.CastTargets().Contains(x)))
+                throw new Exception("Cast Out preview does not match valid targets");
+            yield return "selected";
             CloseFlyout();
+            if(tactics.Focus!=focus||tactics.Foes.Any(x=>rings[x].gameObject.activeSelf!=Highlighted(x)))
+                throw new Exception("Closing the list changed the target");
             foreach(var key in new[]{"Items","Gifts","Reactions","Orders"})
             {
                 if(key=="Items")ToggleList(key);else HudCase(key.ToLowerInvariant());
@@ -887,12 +902,19 @@ namespace InvisibleWars
             float start=flyout.anchoredPosition.x,end=start+flyout.rect.width*flyout.localScale.x;
             if(start<width*(cast[tactics.Hero].Foot.x+.04f)||end>width*(tactics.Foes.Min(f=>cast[f].Foot.x)-.04f))
                 throw new Exception("Automatic skill list covers a fighter");
+            var immune=flyout.GetComponentsInChildren<ManuscriptButton>().Single(b=>b.name=="Cast Out");
+            immune.GetComponent<CommandHover>().OnPointerEnter(null);
+            if(immune.interactable||!immune.transform.Find("lock")||!flyHint.GetComponentInChildren<TMPro.TMP_Text>().text.Contains("immune"))
+                throw new Exception("Missing boss lock or reason");
             yield return "campaign-boss";
             Debug.Log("PASS migration, editor controls, automatic reset, persisted layout, shared formation and campaign boss windows and icons");
         }
 
         private void CheckMinisterIcons()
         {
+            TickTauntMarks();
+            if(rings[tactics.Focus].GetComponent<UnityEngine.UI.RawImage>().texture!=InkSprite("target-primary").texture)
+                throw new Exception("Missing primary target artwork");
             var buttons=flyout.GetComponentsInChildren<UnityEngine.UI.Button>();
             foreach(var entry in new[]{("Blessed",10),("Divine Intervention",9),("Rebuke Darkness",26)})
             {
@@ -908,7 +930,7 @@ namespace InvisibleWars
         private void CheckWindowBounds()
         {
             var ribbon=turnRibbon;
-            if(!flyout||!ribbon.GetComponent<InkRibbon>())throw new Exception("Missing shared windows");
+            if(!flyout||!ribbon||ribbon.GetComponent<UnityEngine.UI.Image>().sprite!=InkSprite("initiative"))throw new Exception("Missing shared windows");
             var old=layout;
             try
             {
@@ -1596,9 +1618,12 @@ namespace InvisibleWars
             if(menu!=null){
                 categories[menu].onClick.Invoke();
                 if(!flyout)throw new Exception("No flyout "+menu);
-                if(key=="scholar"){
+                // The level-six Minister has both learned abilities in addition to the five base entries.
+                if(key=="minister"){
                     var scroll=flyout.GetComponentInChildren<UnityEngine.UI.ScrollRect>();
                     Canvas.ForceUpdateCanvases();
+                    if(scroll.content.rect.height<=scroll.viewport.rect.height)
+                        throw new Exception("Expected more than five Minister skills for scrolling");
                     scroll.OnScroll(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){scrollDelta=new Vector2(0,-2)});
                     if(scroll.content.anchoredPosition.y<=0)throw new Exception("Wheel did not move");
                     categories[menu].onClick.Invoke();
@@ -1633,6 +1658,50 @@ namespace InvisibleWars
                 var trigger=plates[unit].GetComponent<UnityEngine.EventSystems.EventTrigger>();
                 trigger.OnPointerEnter(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current));
                 if(!detail||hovered!=unit)throw new Exception("hover failed");
+            }
+        }
+        private void CheckHeroLayout(string key,bool open)
+        {
+            if(LayoutKey!="CombatLayout.v1.InventoryQA")throw new Exception("Use the isolated review layout");
+            if(!open)
+            {
+                layout.actionSize=layout.listSize=0;
+                editingPart=LayoutPart.ActionDock;
+                CloseLayoutEditor();CloseExitMenu();
+                Debug.Log("PASS "+key+" skill selection, cancel, live and resized Arrange UI portrait, class emblem and skill list");
+                return;
+            }
+            var (portrait,skill)=key switch
+            {
+                "knight"=>("elias","Cleave"),"minister"=>("jonah-bell","Cast Out"),
+                "scholar"=>("mairi","White Serpent"),"archaeologist"=>("mateo","Guided Survey"),
+                "prodigal"=>("daniel","Flurry"),_=>throw new ArgumentException(key)
+            };
+            void Verify(RectTransform dock,RectTransform list)
+            {
+                Canvas.ForceUpdateCanvases();
+                var image=dock.Find("Party/Portrait/"+portrait) as RectTransform;
+                if(!image||!image.gameObject.activeInHierarchy||image.GetComponent<UnityEngine.UI.Image>().sprite!=InkSprite(portrait)
+                    ||!dock.Find("Skills/"+HeroArt(occupation).emblem)||!list.Find("Viewport/Content/"+skill))
+                    throw new Exception("Wrong portrait, class emblem or skills for "+key);
+                var extent=Vector2.Scale(image.rect.size,image.lossyScale);
+                if(extent.y<=0||Mathf.Abs(extent.x/extent.y-1)>.025f)throw new Exception("Distorted portrait "+key);
+            }
+            Verify(control,flyout);
+            var button=flyout.Find("Viewport/Content/"+skill).GetComponent<UnityEngine.UI.Button>();
+            int faith=tactics.Faith;
+            if(!button.interactable)throw new Exception("Unexpected lock on "+skill);
+            button.onClick.Invoke();
+            if(flyout||tactic==Basic||tactics.Label(tactic)!=skill)throw new Exception("Selection failed "+skill);
+            categories[tactics.Label(Basic)].onClick.Invoke();
+            if(tactic!=Basic||tactics.Faith!=faith)throw new Exception("Cancel failed "+skill);
+            OpenExitMenu();OpenLayoutEditor();
+            editingPart=LayoutPart.CombatList;
+            foreach(int steps in new[]{-4,10,0})
+            {
+                layout.actionSize=layout.listSize=steps;
+                RefreshLayoutEditor();
+                Verify(samples[(int)LayoutPart.ActionDock],samples[(int)LayoutPart.CombatList]);
             }
         }
         private void HudArrange(bool save)
@@ -1670,6 +1739,27 @@ namespace InvisibleWars
                     var foot=cast[a].Foot;
                     var face=new Rect((foot.x-.04f*foot.z)*view.x,(foot.y+.12f*foot.z)*view.y,.08f*foot.z*view.x,.1f*foot.z*view.y);
                     if(rect.Overlaps(face))throw new Exception("Face collision "+key+" "+a.Name);
+                }
+            }
+            if(flyout&&layout.positions[(int)LayoutPart.CombatList].x<0)
+            {
+                var scroll=flyout.GetComponentInChildren<UnityEngine.UI.ScrollRect>();
+                if(scroll.content.rect.height>scroll.viewport.rect.height+1)
+                {
+                    if(!scroll.viewport.Find("Scroll").gameObject.activeInHierarchy)
+                        throw new Exception("Invisible scroll indicator "+key);
+                    float saved=scroll.verticalNormalizedPosition;
+                    scroll.verticalNormalizedPosition=0;
+                    if(scroll.content.anchoredPosition.y+scroll.viewport.rect.height<scroll.content.rect.height-1)
+                        throw new Exception("Last skill unreachable "+key);
+                    scroll.verticalNormalizedPosition=saved;
+                }
+                float end=flyout.anchoredPosition.x+flyout.rect.width*flyout.localScale.x;
+                foreach(var foe in tactics.Living)
+                {
+                    var foot=cast[foe].Foot;
+                    if(end>(foot.x-.04f*foot.z)*view.x+1)
+                        throw new Exception("Automatic "+key+" list obscures "+Title(foe));
                 }
             }
             var docks=new[]{control};

@@ -290,9 +290,29 @@ namespace InvisibleWars
             RpgUi.Place((RectTransform)resumeButton.transform,.12f,.43f,.49f,.53f);
         }
 
+        private HeroOccupation? layoutSampleHero;
+
         private void OpenLayoutEditor()
         {
             if (!layoutEditor) BuildLayoutEditor();
+            // A second campaign can open the same editor with a different hero.
+            // Keep the draggable frames and their saved positions across switches.
+            if(layoutSampleHero!=occupation)
+            {
+                foreach(var part in new[]{LayoutPart.ActionDock,LayoutPart.CombatList})
+                {
+                    var frame=samples[(int)part];
+                    for(int i=frame.childCount-1;i>=0;i--)
+                    {
+                        var child=frame.GetChild(i);
+                        child.gameObject.SetActive(false);
+                        child.SetParent(null,false);
+                        Destroy(child.gameObject);
+                    }
+                    PopulateSample(frame,part);
+                }
+                layoutSampleHero=occupation;
+            }
             string clip = EquippedCombatClip;
             heroIdlePreview = PrototypeArt.ReadTexture(clip + "Guard_00");
             previewHero.texture = heroIdlePreview;
@@ -365,11 +385,10 @@ namespace InvisibleWars
                 var frame = samples[i] = AddPanel(PartNames[i],sampleScreen,Vector2.zero,Vector2.one);
                 // Retain indices for saved layouts. These slots have no separate campaign window.
                 if(part is LayoutPart.Commands or LayoutPart.PartyDock or LayoutPart.IntentDock){frame.gameObject.SetActive(false);continue;}
-                if(part==LayoutPart.TurnOrder)frame.GetComponent<Image>().color=Color.clear;
-                else if(part==LayoutPart.ActionDock)RpgUi.Frame(frame,Brass);
+                if(part is LayoutPart.TurnOrder or LayoutPart.CombatList or LayoutPart.ActionDock)frame.GetComponent<Image>().color=Color.clear;
                 else RpgUi.Frame(frame,RpgUi.Gold);
                 frame.gameObject.AddComponent<LayoutDragHandle>().Move = delta => MovePart(part,delta);
-                PopulateSample(frame,part);
+                if(part is not (LayoutPart.ActionDock or LayoutPart.CombatList))PopulateSample(frame,part);
             }
             Button Control(string name,int col,int count,float y,Action click)
                 => AddButton(name,layoutEditor,.02f+.96f*col/count,.02f+.96f*(col+1)/count-.005f,
