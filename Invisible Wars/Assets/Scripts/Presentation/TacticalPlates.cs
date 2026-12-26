@@ -180,7 +180,7 @@ namespace InvisibleWars
             if(a==tactics.Sword)return tactics.Hold?12:13;
             if(a.Id<4)return 9;
             if(a.Done)return 4;
-            if(a.Major||a.Plan==T.Move.Gather)return 3;
+            if(a.Major||a.Plan is T.Move.Gather or T.Move.Haste)return 3;
             return a.Plan switch {
                 T.Move.Strike=>a.Card.EnemyUsesRangedWeapon?-1:13,T.Move.Protect=>9,T.Move.Mend=>7,T.Move.Cleanse=>17,T.Move.Empower=>13,
                 T.Move.Curse or T.Move.Drain or T.Move.Taunt=>2,T.Move.Prepare=>8,T.Move.Rally or T.Move.Reinforce=>14,_=>12};
@@ -249,6 +249,7 @@ namespace InvisibleWars
             string stat=a.Id>=4?$"Strike {(a.Direct?a.Strike:"+"+a.Bonus)}    Guard {a.Guard}    Soak {a.Soak}    Fear {a.Fear}/{a.Cap}":
                 a==t.Hero?$"Strike +{TriviaBattle.TrainingAt(t.Level)}    Faith {t.Faith}/{t.MaxFaith}    Armor {t.Armor.HP}":a==t.Shield?$"Parry +{a.Bonus}    Guard {a.Guard}":$"Strike +{a.Bonus}    Guard {a.Guard}";
             string explanation=a.Id<4?"":a.Plan switch {
+                T.Move.Haste=>$"{T.HasteCost} Fear - enemy +1 on next roll. Correct {DifficultyName(a.Card.FearCounterTier)} or higher to stop. {T.HasteCooldown} rounds to recharge.",
                 T.Move.Taunt=>"5 Fear - Taunt for 2 offensive turns. Cleanse or pit the taunter to break it.",
                 T.Move.Mend=>"1 Fear · Restore up to 3 HP",T.Move.Cleanse=>"1 Fear · Free ally from stun",
                 T.Move.Empower=>"1 Fear · +2 damage on next strike, up to group cap",T.Move.Protect=>"Intercept up to 2 HP",T.Move.Rally=>"+1 Strike next round",
@@ -256,6 +257,12 @@ namespace InvisibleWars
                 T.Move.Prepare=>"Charge an interruptible attack",T.Move.Gather=>"Draw from World Fear",
                 T.Move.Reinforce=>"Call one reinforcement",T.Move.Hold=>"No attack this phase",
                 _=>a.Card.IncomingAttackKind+"   ·   "+a.Damage+" incoming damage"};
+            if(a==t.Hero&&t.Book?.IsAngelTrial!=true)
+            {
+                var order=t.Initiative;
+                explanation=$"Initiative score {order.Score:+0;-0;0}   Accuracy {order.Accuracy:P0}   Time used {order.MeanElapsed:P0}"+
+                    "\nCorrect by 40% / 70% earns 2 / 1. Wrong -1, timeout -2. Roll bonus capped at 2.";
+            }
             if(a.Id>=4&&!t.CanSelectEnemy(a)){
                 explanation=$"Taunted - {t.TauntTurns} turns remaining.\nYou must attack {Title(t.Taunter)} or remove Taunt. Genuine AOE still works.";
                 plan="Target locked";

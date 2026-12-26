@@ -34,6 +34,7 @@ namespace InvisibleWars
         private string PlanName(U a)
         {
             if(a.Bound)return "Cast Out "+a.BanishTurns;
+            if(a.Plan==T.Move.Haste)return a.Done?"Spent":$"Haste +1 - stop on {DifficultyName(a.Card.FearCounterTier)}+";
             if(a.Plan==T.Move.Taunt)return "Provoking Roar - 5 Fear";
             if(a.Plan==T.Move.DarkShield)return "Dark Shield → "+Title(a.Target);
             if(a.Done)return "Spent";

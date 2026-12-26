@@ -300,8 +300,8 @@ namespace InvisibleWars
                     if(s==Skill.Cleave&&strike>=2*x.Guard)CleaveCritical.Add(x);
                     bool landed=Hit(Hero,x,n,team?"Finisher":Label(s),cue:s==Skill.Truth?Cue.Cast:Cue.Attack,
                         bypassProtection:s==Skill.Power&&Class==H.FutureWarrior)>0;
-                    if(x.Alive&&x.Pending&&x.Plan==Move.Taunt&&v>=(int)x.Card.FearCounterTier+1){
-                        Cancel(x);Log(Hero,x,"Provoking Roar interrupted",Cue.Rebuke);
+                    if(x.Alive&&x.Pending&&x.Plan is Move.Taunt or Move.Haste&&v>=(int)x.Card.FearCounterTier+1){
+                        Cancel(x);Log(Hero,x,x.Plan==Move.Haste?"Haste interrupted":"Provoking Roar interrupted",Cue.Rebuke);
                     }
                     if(landed&&x.Alive)
                     {
@@ -460,7 +460,7 @@ namespace InvisibleWars
                 {
                     if(!Hero.Alive)break;
                     if(!x.Pending)continue;
-                    if(x.NeedsCleanse || x.Data.Creature!=null&&x.Fear<x.Cost || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower or Move.Taunt)
+                    if(x.NeedsCleanse || x.Data.Creature!=null&&x.Fear<x.Cost || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower or Move.Taunt or Move.Haste)
                     {Cancel(x);continue;}
                     if(s==Skill.Rebuke&&correct&&x==Focus&&rng.Next(100)<x.Card.RebukeChance)
                     {
@@ -491,6 +491,15 @@ namespace InvisibleWars
                             t.Empowered=true;Log(x,t,"Dark Empowerment +2",Cue.Support);break;
                         case Move.Mend:
                             int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Heal Other +"+heal,Cue.Support);break;
+                        case Move.Haste:
+                            if(Book?.RejectStatus==true||correct&&v>=(int)x.Card.FearCounterTier+1)
+                                Log(x,x,"Haste resisted",Cue.Support);
+                            else
+                            {
+                                Initiative.BankHaste();
+                                Log(x,x,$"Haste +1 for round {Initiative.NextRoll}",Cue.Support);
+                            }
+                            break;
                         case Move.Taunt:
                             roarReady[x]=Round+RoarCooldown;
                             if(Book?.RejectStatus==true||correct&&v>=(int)x.Card.FearCounterTier+1)

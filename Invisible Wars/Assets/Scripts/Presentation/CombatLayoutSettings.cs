@@ -437,7 +437,10 @@ namespace InvisibleWars
             {
                 var ribbon=CreateRoundRibbon(frame,true);
                 ribbon.Title.text=RoundTitle(4,3,5);
-                ribbon.Phase.text=PhaseText(false,false,"Enemy",1,false);
+                ribbon.Phase.text=PhaseText(false,false,"Enemy");
+                var sample=new TriviaBattle.InitiativeOrder();
+                sample.BankParry(3);
+                ribbon.Bonus.text=RollBonus(sample);
                 return;
             }
             if(part==LayoutPart.CombatList){CombatListSample(frame);return;}

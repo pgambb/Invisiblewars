@@ -12,13 +12,14 @@ namespace InvisibleWars
 
         private readonly HashSet<string> validAnswers = new HashSet<string>(StringComparer.Ordinal);
         private readonly string correctAnswerId;
-        private readonly double timeLimit;
+        internal double Allowance { get; private set; }
         private double? deadline;
         private readonly double clockSpeed;
 
         public TriviaAttempt(BibleQuestion question, double timeLimit = TimeLimitSeconds, double clockSpeed = 1d)
         {
             this.clockSpeed = Math.Max(1d, clockSpeed);
+            Allowance = timeLimit;
             if (question == null || question.Review != QuestionReview.Reviewed ||
                 !(question.Format switch { QuestionFormat.TrueFalse => question.Choices.Count == 2,
                     QuestionFormat.BookOrder => question.Choices.Count == 5 && question.WordOrder.Count == 5 && BibleBookOrder.Valid(question),
@@ -39,14 +40,12 @@ namespace InvisibleWars
                     throw new ArgumentException("The verse needs distinct word IDs from its bank.");
                 wordCount = question.WordOrder.Count;
                 correctAnswerId = string.Join("|", question.WordOrder);
-                this.timeLimit = timeLimit;
                 return;
             }
             if (!validAnswers.Contains(question.CorrectAnswerId))
                 throw new ArgumentException("The correct answer ID must identify one of the choices.", nameof(question));
 
             correctAnswerId = question.CorrectAnswerId;
-            this.timeLimit = timeLimit;
         }
 
         private readonly int wordCount;
@@ -71,16 +70,21 @@ namespace InvisibleWars
 
         public void StartTimer(double now)
         {
-            deadline ??= now + timeLimit / clockSpeed;
+            deadline ??= now + Allowance / clockSpeed;
         }
 
         public double SecondsRemaining(double now) => deadline.HasValue
             ? Math.Max(0d, (deadline.Value - now) * clockSpeed)
-            : timeLimit;
+            : Allowance;
 
         internal bool TimerRunning(double now) => !IsFinished && deadline.HasValue && now < deadline.Value;
 
-        internal void AddTime(double seconds) => deadline += seconds / clockSpeed;
+        internal void AddTime(double seconds)
+        {
+            if(!deadline.HasValue||IsFinished)return;
+            deadline+=seconds/clockSpeed;
+            Allowance+=seconds;
+        }
 
         public bool TryExpire(double now)
         {

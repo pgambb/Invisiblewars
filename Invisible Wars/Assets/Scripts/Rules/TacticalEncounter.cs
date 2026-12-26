@@ -12,7 +12,7 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
-            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield, Taunt, Croak, RoaringFear }
+            internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield, Taunt, Croak, RoaringFear, Haste }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
             internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine, Serpent, CastOut }
             [Serializable] internal sealed class Balance
@@ -229,11 +229,30 @@ namespace InvisibleWars
                 return unit;
             }
             bool bossDebris(Unit a,FearSpecial move)=>a.Data.Rank==3&&chapter==BoardChapter.Genesis&&move==FearSpecial.FallingDebris;
+            internal const int HasteCost=4,HasteCooldown=8;
+            int hasteReady;
+            internal Unit HasteCaster=>Pending.FirstOrDefault(x=>x.Plan==Move.Haste);
+
+            // Assign once after all strike slots have been filled. Never convert an
+            // attack, rescue, heal, guard, scripted action or committed ward.
+            void PlanHaste(List<Unit> queue)
+            {
+                if(Round<hasteReady||Initiative.NextRoll-Round>2||Initiative.Haste||Initiative.LogBanked||
+                    Siege||Living.Count()<2)return;
+                var caster=queue.FirstOrDefault(x=>!x.Done&&!x.NeedsCleanse&&x.Wait==0&&x.Fear>=HasteCost&&
+                    x.Data.Creature==null&&x.Data.Job is Role.Corruptor or Role.Mender or Role.Commander or Role.Saboteur&&
+                    x.Plan is Move.Empower or Move.Curse or Move.Drain or Move.Rally or Move.Hold);
+                if(caster==null)return;
+                caster.Plan=Move.Haste;caster.Target=Hero;caster.Cost=HasteCost;
+                // Interrupting the attempt buys the full group cooldown.
+                hasteReady=Round+HasteCooldown;
+            }
+
             void Begin()
             {
                 Round++; First=true; Called=false; roundDamage=0;
                 budget=B.intercept[(Level-1)/3]+bonusCover; bonusCover=0;
-                Initiative.BeginRound(Round,()=>rng.Next(1,7));
+                Initiative.BeginRound(Round,()=>rng.Next(1,7),Boxer);
                 Defense=!Initiative.HeroFirst;
                 var live=Living.Where(x=>!x.InPit).ToList();
                 var stunned=live.Where(a=>!a.Bound&&a.Stun>0&&a.PitRound!=Round).OrderByDescending(a=>a.Stun).ToList();
@@ -347,6 +366,13 @@ namespace InvisibleWars
                     x.Damage=Math.Min(remaining,extra+(slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary)));
                     slots--;remaining-=x.Damage;
                 }
+#if UNITY_EDITOR
+                int attackers=queue.Count(x=>x.Direct);
+#endif
+                PlanHaste(queue);
+#if UNITY_EDITOR
+                if(attackers!=queue.Count(x=>x.Direct))throw new InvalidOperationException("Haste changed the strike count");
+#endif
                 Phase();
             }
             void Phase()
@@ -356,7 +382,7 @@ namespace InvisibleWars
                 foreach(var a in Foes)a.Card.FirstAdvancedSkill=Learned;
                 if(Pin?.Alive!=true||Pin.InPit)Pin=null;
                 if(Protect==1&&Sword?.Alive!=true)Protect=0;
-                NeedQuestion=!Defense||Pending.Any(x=>x.Direct||x.Plan is Move.Curse or Move.Drain or Move.Taunt or Move.RoaringFear);
+                NeedQuestion=!Defense||Pending.Any(x=>x.Direct||x.Plan is Move.Curse or Move.Drain or Move.Taunt or Move.RoaringFear or Move.Haste);
                 ReleaseLog();
             }
             internal void Next()

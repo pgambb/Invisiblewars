@@ -135,6 +135,14 @@ namespace InvisibleWars
             tactics.Level=tactics.Hero.Level=run.HeroLevel;
             int previousHP=tactics.Foes.Sum(x=>x.HP);
             int spent=tactics.Spent;
+            // Before resolution, since a siege answer can roll the next block immediately.
+            if(!battle.IsAngelTrial)
+            {
+                var order=tactics.Initiative;
+                order.RecordAnswer(attempt);
+                if(GenesisLogging)LogGenesis("initiative",FormattableString.Invariant(
+                    $"round={tactics.Round} next={order.NextRoll} answers={order.Answers} accuracy={order.Accuracy:F3} meanElapsed={order.MeanElapsed:F3} score={order.Score} net={order.Net}"));
+            }
             ResolveFormation(true,attempt.IsCorrect);
             if(tactics.DefenseFaithEarned>0&&currentLearning!=null)currentLearning.Outcome+="  ·  +1 Faith";
             LogGenesis("answer",$"{tactics.Round} | {tactic} | {activeQuestion.Difficulty} | {activeQuestion.Id} | {result} | {tactics.Report}");

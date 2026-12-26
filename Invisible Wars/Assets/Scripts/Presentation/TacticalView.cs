@@ -293,7 +293,7 @@ namespace InvisibleWars
         private sealed class RoundLabels
         {
             internal RectTransform Frame;
-            internal TMP_Text Title,Phase;
+            internal TMP_Text Title,Phase,Bonus;
         }
         private RectTransform turnRibbon;
         private RoundLabels CreateRoundRibbon(RectTransform parent,bool sample=false)
@@ -304,19 +304,31 @@ namespace InvisibleWars
             var panel=ribbon.rectTransform;
             if(sample)RpgUi.Place(panel,0,0,1,1);
             else PlaceCombatFrame(panel,LayoutPart.TurnOrder);
-            var title=ShopText(panel,"",.128f,.5f,.9f,.898f,24,Parchment,TextAlignmentOptions.Left);
-            var phase=ShopText(panel,"",.128f,.108f,.9f,.5f,25,new Color32(255,213,121,255),TextAlignmentOptions.Left);
-            title.textWrappingMode=phase.textWrappingMode=TextWrappingModes.NoWrap;
-            return new RoundLabels{Frame=panel,Title=title,Phase=phase};
+            var title=ShopText(panel,"",.128f,.63f,.91f,.90f,23,Parchment,TextAlignmentOptions.Left);
+            var phase=ShopText(panel,"",.128f,.36f,.91f,.63f,24,new Color32(255,213,121,255),TextAlignmentOptions.Left);
+            var bonus=ShopText(panel,"",.128f,.10f,.91f,.36f,21,Parchment,TextAlignmentOptions.Left);
+            title.textWrappingMode=phase.textWrappingMode=bonus.textWrappingMode=TextWrappingModes.NoWrap;
+            return new RoundLabels{Frame=panel,Title=title,Phase=phase,Bonus=bonus};
+        }
+
+        private static string RollBonus(TriviaBattle.InitiativeOrder order)
+        {
+            if(order.LogBanked)return "Swinging Log wins the next roll";
+            string edge=order.Net==0?"Even roll":order.Net>0?$"Hero +{order.Net}":$"Enemy +{-order.Net}";
+            var effects=new List<string>{edge};
+            if(order.Answers>0)effects.Add($"Answers {Math.Sign(order.Score):+0;-0;0}");
+            if(order.Quickened)effects.Add("Quickened +1");
+            if(order.Parry>0)effects.Add($"Parry +{order.Parry}");
+            if(order.Haste)effects.Add("Haste +1 enemy");
+            if(effects.Count==1)return "Even roll  \u00b7  Fast, correct answers help";
+            return string.Join("  \u00b7  ",effects);
         }
         private static string RoundTitle(int round,int fear,int nextRoll)=>
             $"Round {round}  \u00b7  World Fear {fear}"+(nextRoll>0?$"  \u00b7  Next roll R{nextRoll}":"");
-        private static string PhaseText(bool defense,bool acted,string next,int parry,bool log)
+        private static string PhaseText(bool defense,bool acted,string next)
         {
             string side=defense?"Enemy":"Hero";
             string text=(acted?side+" acted":"Now  "+side)+"  \u203a  "+(next==null?"Enemy skips":"Next  "+next);
-            if(parry>0)text+=$"  \u00b7  Parry +{parry}";
-            if(log)text+="  \u00b7  Log wins roll";
             return text;
         }
         private static string NextSide(TriviaBattle.InitiativeOrder order,int round,bool first,bool defense)=>
@@ -339,7 +351,13 @@ namespace InvisibleWars
                 // Siege resolves the book before review. Other formations advance on Continue.
                 if(t.Siege&&reviewing)next=t.Book.EnemyAction?"Enemy":"Hero";
                 else if(t.First&&!t.Defense&&!t.Siege&&!t.Pending.Any())next=null;
-                ribbon.Phase.text=PhaseText(t.Defense,reviewing,next,order.Parry,order.LogBanked);
+                ribbon.Phase.text=PhaseText(t.Defense,reviewing,next);
+                ribbon.Bonus.text=RollBonus(order);
+                if(t.HasteCaster is U caster)
+                {
+                    ribbon.Bonus.text=$"Haste incoming!  Stop with {DifficultyName(caster.Card.FearCounterTier)} or higher";
+                    ribbon.Bonus.color=new Color32(255,181,115,255);
+                }
             }
         }
         private void DisplayTactics()

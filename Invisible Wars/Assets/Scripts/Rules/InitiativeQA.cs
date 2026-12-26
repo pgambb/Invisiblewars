@@ -17,6 +17,38 @@ namespace InvisibleWars
                 if(!ok)throw new Exception("Initiative: "+message);
             }
 
+            var pace=new InitiativeOrder();
+            pace.BeginRound(1,()=>1,true); // Quickened wins equal raw dice.
+            Check(pace.HeroFirst&&pace.Quickened,"Quickened opening");
+            pace.RecordAnswer(true,false,9,15);
+            pace.RecordAnswer(true,false,18,30);
+            pace.RecordAnswer(true,false,3,10);
+            pace.RecordAnswer(true,false,2.99,10);
+            pace.RecordAnswer(false,false,8,10);
+            pace.RecordAnswer(false,true,0,10);
+            Check(pace.Score==2&&pace.Answers==6&&Math.Abs(pace.Accuracy-4d/6)<1e-9&&
+                Math.Abs(pace.MeanElapsed-3.401/6)<1e-9,"normalized time, boundaries, accuracy or timeout");
+            pace.BankParry(4);
+            Check(pace.Net==2,"stack cap");
+            pace.BeginRound(4,()=>throw new Exception("early roll"),true);
+            Check(pace.Answers==6,"early reset");
+            var tied=new Queue<int>(new[]{1,3,2,3});
+            pace.BeginRound(5,tied.Dequeue,true);
+            Check(tied.Count==0&&pace.HeroFirst&&pace.Score==0&&pace.Answers==0&&pace.MeanElapsed==0&&pace.Accuracy==0&&pace.Net==1,"modified tie, block reset");
+            pace.RecordAnswer(false,true,0,15);
+            Check(pace.Net==0,"Quickened offset");
+            pace.BankHaste();pace.BankHaste();
+            Check(pace.Net==-1,"Haste stacked");
+            pace.BeginRound(9,()=>2,true);
+            Check(!pace.HeroFirst&&!pace.Haste&&pace.Net==1,"enemy edge did not expire");
+            var hostile=new InitiativeOrder();
+            hostile.BeginRound(1,new Queue<int>(new[]{6,1}).Dequeue);
+            hostile.RecordAnswer(false,false,5,15);
+            hostile.BankHaste();hostile.BankLog();
+            Check(hostile.Net==-2,"negative stack");
+            hostile.BeginRound(5,()=>3);
+            Check(hostile.HeroFirst&&hostile.LogWon&&hostile.EnemyRoll==5&&hostile.Net==0,"guarantee over hostile edge");
+            UnityEngine.Debug.Log("PASS normalized answer timing, accuracy, timeouts, Quickened, Haste, ties, cap and Log override");
             var dice=new Queue<int>(new[]{3,3,2,6, 1,3,4,5, 1,6, 1,6});
             var order=new InitiativeOrder();
             for(int round=1;round<=16;round++)
@@ -97,6 +129,46 @@ namespace InvisibleWars
                 Check(t.Initiative.NextRoll==9&&t.First&&t.Defense!=t.Initiative.HeroFirst,"supply forced order");
             }
             Check(heroTwice>0&&enemyTwice>0&&parries>0&&automatic==192,"missing cases");
+
+            for(int test=0;test<4;test++)
+            {
+                var party=new[]{new T.Spec(BasicEnemy.RopeCutter,6),new T.Spec(BasicEnemy.RopeCutter,6),
+                    new T.Spec(BasicEnemy.RopeCutter,6)};
+                var t=new T(H.FutureWarrior,7,BoardChapter.Jacob,party,6,71,new T.Balance());
+                t.Hero.HP=t.Hero.Max=1000;
+                void ToRound(int next)
+                {
+                    while(t.Round<next)
+                    {
+                        foreach(var x in t.Foes){x.Fear=x.Cap=6;x.Wait=0;}
+                        t.Next();
+                    }
+                }
+                ToRound(3);
+                var caster=t.HasteCaster;
+                Check(caster!=null&&caster.Cost==4&&t.Pending.Count(x=>x.Plan==T.Move.Haste)==1,"missing or duplicate Haste");
+                Check(t.Pending.Count(x=>x.Direct)==2,"Haste changed strike count "+string.Join(",",t.Foes.Select(x=>x.Plan)));
+                t.Focus=caster;
+                if(test==3)
+                {
+                    t.Defense=false;t.NeedQuestion=true;
+                    t.Resolve(S.Attack,4,true);
+                    Check(!caster.Pending&&!t.Initiative.Haste&&caster.Fear==6,"Haste interruption");
+                }
+                else
+                {
+                    if(!t.Defense)t.Next();
+                    if(test==2)caster.Fear=3;
+                    t.Resolve(S.Block,4,test==1);
+                    Check(t.Initiative.Haste==(test==0)&&caster.Fear==(test==2?3:2),"Haste cost, resist or resource denial");
+                }
+                ToRound(5);
+                Check(!t.Initiative.Haste,"Haste carried past the roll");
+                for(int r=6;r<=10;r++){ToRound(r);Check(t.HasteCaster==null,"group cooldown bypassed");}
+                ToRound(11);
+                Check(t.HasteCaster!=null,"Haste cooldown did not recover");
+            }
+            UnityEngine.Debug.Log("PASS Haste telegraph, 4 Fear, resistance, interrupt, resource denial, strike count and eight-round cooldown");
 
             var board=new BoardRun(22);
             board.RaiseAltar();

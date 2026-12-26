@@ -210,9 +210,9 @@ namespace InvisibleWars
             ProvokingRoarQA();
             // Same two random streams per seed. These are synthetic answer rates, not a replay.
             foreach(int tier in new[]{2,3})
-            foreach(string plan in new[]{"Attack","Cleave","Truth","Power","Mixed","Mender"})
+            foreach(string plan in new[]{"Attack","Cleave","Truth","Power","Mixed","Mender","Mixed-fast","Mixed-steady","Mixed-late"})
             {
-                int wins=0,left=0,rounds=0,casts=0;
+                int wins=0,left=0,rounds=0,casts=0,hastePlans=0;
                 int doubleHero=0,doubleEnemy=0,strikes=0,damaging=0,peak=0,wearCorrect=0,wearWrong=0,spent=0;
                 int firstDown=0,firstQuestions=0,firstAttacks=0,winQuestions=0,winAttacks=0;
                 for(int seed=1;seed<=256;seed++)
@@ -227,12 +227,13 @@ namespace InvisibleWars
                     for(int step=0;step<256&&!t.Finished;step++)
                     {
                         t.PrepareBook();
+                        if(t.First&&t.HasteCaster!=null)hastePlans++;
                         var action=S.Block;
                         if(!t.Defense)
                         {
                             t.Focus=t.OffensiveTarget(t.Living.Last());
                             bool Ready(S s)=>t.Options().Contains(s)&&!t.Locked(s)&&t.Faith>=t.Cost(s);
-                            action=plan switch {
+                            action=(plan.StartsWith("Mixed-")?"Mixed":plan) switch {
                                 "Mender" when t.Focus==t.Foes[2]&&Ready(S.Power)=>S.Power,
                                 "Mender" when t.Focus==t.Foes[2]&&Ready(S.Truth)=>S.Truth,
                                 "Mender" or "Cleave" or "Mixed" when t.Affected(S.Cleave).Count()==2 && Ready(S.Cleave)=>S.Cleave,
@@ -248,6 +249,12 @@ namespace InvisibleWars
                         if(!defense&&t.NeedQuestion)attacks++;
                         if(previousDefense==defense){if(defense)doubleEnemy++;else doubleHero++;}
                         previousDefense=defense;
+                        if(t.NeedQuestion&&plan.StartsWith("Mixed-"))
+                        {
+                            // Identical answer streams to Mixed. Vary only fraction of the clock used.
+                            double remaining=plan=="Mixed-fast"?.7:plan=="Mixed-steady"?.45:.1;
+                            t.Initiative.RecordAnswer(right,false,remaining,1);
+                        }
                         int armor=t.Armor.HP,hp=t.Hero.HP;
                         t.Resolve(action,defense?4:tier,right);
                         if(defense)
@@ -273,7 +280,7 @@ namespace InvisibleWars
                     left+=t.Living.Sum(x=>x.HP);
                 }
                 string Pace(int total,int attacks,int count)=>count==0?"n/a":$"{(double)total/count:F1} ({(double)attacks/count:F1} offense)";
-                UnityEngine.Debug.Log($"Sower trial tier={tier} {plan} wins={wins}/256 remaining={left/256.0:F1} rounds={rounds/256.0:F1} casts={casts} first={firstDown} {Pace(firstQuestions,firstAttacks,firstDown)} victory={Pace(winQuestions,winAttacks,wins)} consecutiveHero={doubleHero} consecutiveEnemy={doubleEnemy} strikes={strikes} damaging={damaging} peak={peak} wearRight={wearCorrect} wearWrong={wearWrong} spent={spent}");
+                UnityEngine.Debug.Log($"Sower trial tier={tier} {plan} wins={wins}/256 remaining={left/256.0:F1} rounds={rounds/256.0:F1} casts={casts} first={firstDown} {Pace(firstQuestions,firstAttacks,firstDown)} victory={Pace(winQuestions,winAttacks,wins)} consecutiveHero={doubleHero} consecutiveEnemy={doubleEnemy} strikes={strikes} damaging={damaging} peak={peak} wearRight={wearCorrect} wearWrong={wearWrong} spent={spent} hastePlans={hastePlans}");
             }
         }
 

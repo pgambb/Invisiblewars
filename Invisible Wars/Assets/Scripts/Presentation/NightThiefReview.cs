@@ -145,12 +145,22 @@ namespace InvisibleWars
                 if(!questionPanel.activeInHierarchy||control.gameObject.activeInHierarchy||battlePanel.activeSelf||flyout)
                     throw new Exception("Pilferer commands overlap the opening question");
                 yield return "thief-"+reviewChapter+(unnatural?"-unnatural-question":"-night-question");
-                trivia.TrySubmit(activeQuestion.CorrectAnswerId,TriviaClock);
+                for(int i=0;i<90&&!trivia.TimerRunning(AnswerClock);i++)yield return null;
+                double pausedAt=AnswerClock;
+                OpenExitMenu();
+                for(int i=0;i<12;i++)yield return null;
+                if(!MenuIsOpen||AnswerClock!=pausedAt)throw new Exception("Menu consumed question time");
+                CloseExitMenu();
+                if(!trivia.TrySubmit(activeQuestion.CorrectAnswerId,AnswerClock))throw new Exception("Pilferer answer rejected");
+                double elapsed=1-trivia.SecondsAtAnswer/trivia.Allowance;
                 ShowQuestionResult(trivia);
                 float deadline=Time.realtimeSinceStartup+40;
                 while(Time.realtimeSinceStartup<deadline&&(!reviewing||playingMoves))yield return null;
                 if(!reviewing||playingMoves||tactics==null||!tactics.Book.IsPickpocket)
                     throw new Exception("Pilferer tactical review stalled");
+                var order=tactics.Initiative;
+                if(order.Answers!=1||order.Accuracy!=1||order.Score!=2||Math.Abs(order.MeanElapsed-elapsed)>1e-8)
+                    throw new Exception("Pilferer initiative timing");
                 AdvanceTactics();
                 while(playingMoves&&Time.realtimeSinceStartup<deadline)yield return null;
                 for(int i=0;i<25;i++)yield return null;
@@ -199,6 +209,7 @@ namespace InvisibleWars
             yield return "thief-Abraham-boss-skills";
             CloseFlyout();layout.actionSize=bossSize;layout.positions[(int)LayoutPart.ActionDock]=bossPos;
             Debug.Log("PASS Abraham boss: four equal-width difficulty cells contained at all Arrange sizes, disabled tiers and Warrior skill flyout");
+            Debug.Log("PASS six campaign opening questions, paused clocks, single scoring and review");
             Debug.Log("PASS thief UI: Genesis/Noah/Abraham, natural/unnatural night, shared tier bounds, locked tiers, Arrange sizes and Warrior icons");
         }
     }

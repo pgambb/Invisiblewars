@@ -945,6 +945,22 @@ namespace InvisibleWars
         {
             saveId=null;
             occupationBackdrop?.SetActive(false);
+            var card=questions.First(q=>q.Format==QuestionFormat.MultipleChoice);
+            var clockTest=new TriviaBattle.InitiativeOrder();
+            foreach(var timer in new[]{new TriviaAttempt(card,15),new TriviaAttempt(card,30),new TriviaAttempt(card,10,1.5)})
+            {
+                timer.StartTimer(200);
+                bool accelerated=timer.Allowance==10;
+                if(accelerated)timer.AddTime(5);
+                double elapsed=timer.Allowance*.4/(accelerated?1.5:1);
+                if(!timer.TrySubmit(card.CorrectAnswerId,200+elapsed))throw new Exception("Timer input");
+                clockTest.RecordAnswer(timer);
+            }
+            if(clockTest.Score!=6||Math.Abs(clockTest.MeanElapsed-.4)>1e-8)throw new Exception("Extended or accelerated question timing");
+            var timeout=new TriviaAttempt(card,8);
+            timeout.StartTimer(10);timeout.TryExpire(18);clockTest.RecordAnswer(timeout);
+            if(clockTest.Score!=4||clockTest.Accuracy!=.75)throw new Exception("Timeout accuracy");
+            Debug.Log("PASS 15s, 30s, shortened, accelerated and extended answer clocks and timeout");
             testSeed=42;
             foreach(var hero in new[]{HeroOccupation.Minister,HeroOccupation.FutureWarrior,HeroOccupation.Archaeologist,
                 HeroOccupation.BibleScholar,HeroOccupation.ProdigalSon})
@@ -964,6 +980,13 @@ namespace InvisibleWars
                 }
                 while(t.Round<4||t.First)t.Next();
                 if(hero==HeroOccupation.FutureWarrior)t.Initiative.BankParry(4);
+                if(hero==HeroOccupation.ProdigalSon)
+                {
+                    if(!t.Initiative.Quickened)throw new Exception("Quickened unavailable");
+                    t.Initiative.BankParry(4);
+                    t.Initiative.BankHaste();
+                }
+                t.Initiative.RecordAnswer(hero!=HeroOccupation.BibleScholar,false,10,15);
                 if(hero==HeroOccupation.Archaeologist)t.Initiative.BankLog();
                 NewPhase();
                 yield return null;
@@ -973,7 +996,20 @@ namespace InvisibleWars
                 yield return null;
                 yield return "roll-"+hero;
             }
-            Debug.Log("PASS Initiative ribbon across five heroes, next roll, bonuses and Minister skills");
+            reviewHero=HeroOccupation.BibleScholar;
+            ReviewFormation(4);
+            var fight=tactics;
+            var caster=fight.Foes[2];
+            caster.Data.Job=T.Role.Saboteur;
+            while(fight.Round<3){caster.Fear=caster.Cap=5;caster.Wait=0;fight.Next();}
+            if(fight.HasteCaster!=caster)throw new Exception("Missing Haste warning");
+            fight.Focus=caster;
+            if(!fight.Defense)fight.Next();
+            NewPhase();
+            yield return null;
+            yield return "haste-warning";
+            if(!fight.Options().Contains(S.Rebuke))throw new Exception("Cannot choose Scriptural Rebuke");
+            Debug.Log("PASS Initiative ribbon across five heroes, next roll, bonuses, Haste warning, Rebuke and Minister skills");
         }
 
         private System.Collections.IEnumerator DefenseFaithCheck()

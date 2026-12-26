@@ -32,7 +32,7 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             internal bool CanOfferApron=>Defense&&Book!=null&&!Book.ItemsDisabled&&!Book.RejectStatus&&Faith>=6&&
-                Pending.Any(foe=>foe.Plan is Move.Curse or Move.Taunt||
+                Pending.Any(foe=>foe.Plan is Move.Curse or Move.Taunt or Move.Haste||
                     foe.Card.IsPickpocket&&PilfererDisruption(foe.Power));
         }
 

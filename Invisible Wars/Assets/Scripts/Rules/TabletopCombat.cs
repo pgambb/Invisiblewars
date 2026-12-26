@@ -22,6 +22,15 @@ namespace InvisibleWars
             internal int HeroRoll { get; private set; }
             internal int EnemyRoll { get; private set; }
             internal int Parry { get; private set; }
+            internal bool Quickened { get; private set; }
+            internal bool Haste { get; private set; }
+            internal int Score { get; private set; }
+            internal int Answers { get; private set; }
+            int correctAnswers;
+            double elapsedTotal;
+            internal double Accuracy => Answers==0 ? 0 : (double)correctAnswers/Answers;
+            internal double MeanElapsed => Answers==0 ? 0 : elapsedTotal/Answers;
+            internal int Net => Math.Clamp(Parry + Math.Sign(Score) + (Quickened?1:0) - (Haste?1:0),-2,2);
             internal bool LogBanked { get; private set; }
             internal bool LogWon { get; private set; }
             internal bool HeroFirst => LogWon || HeroRoll > EnemyRoll;
@@ -29,11 +38,35 @@ namespace InvisibleWars
             internal void BankParry(int tier) => Parry = Math.Max(Parry, tier - 2);
             internal void BankLog() => LogBanked = true;
 
-            internal void BeginRound(int round, Func<int> d6)
+            internal void BankHaste() => Haste = true;
+
+            // The running timer already excludes pauses and applies clock acceleration.
+            // Both values are in timer seconds, including any extra time purchased.
+            internal void RecordAnswer(TriviaAttempt answer)
+            {
+                if(answer.IsFinished)RecordAnswer(answer.IsCorrect,answer.HasTimedOut,answer.SecondsAtAnswer,answer.Allowance);
+            }
+
+            internal void RecordAnswer(bool correct,bool timeout,double remaining,double allowance)
+            {
+                if(allowance<=0)return;
+                double elapsed=timeout?1:Math.Clamp(1-remaining/allowance,0,1);
+                Answers++;
+                elapsedTotal+=elapsed;
+                if(correct&&!timeout)correctAnswers++;
+                Score+=timeout?-2:!correct?-1:elapsed<=.4+1e-9?2:elapsed<=.7+1e-9?1:0;
+            }
+
+            internal void BeginRound(int round, Func<int> d6, bool quickened=false)
             {
                 if (round < NextRoll) return;
                 NextRoll = round + Duration;
-                do { HeroRoll = d6() + Parry; EnemyRoll = d6(); } while (HeroRoll == EnemyRoll);
+                Quickened=quickened;
+                int edge=Net;
+                do { HeroRoll = d6() + Math.Max(0,edge); EnemyRoll = d6() + Math.Max(0,-edge); } while (HeroRoll == EnemyRoll);
+                Score=Answers=correctAnswers=0;
+                elapsedTotal=0;
+                Haste=false;
                 LogWon = LogBanked;
                 LogBanked = false;
                 Parry = 0;
@@ -187,7 +220,7 @@ namespace InvisibleWars
         {
             RoundNumber++;
             FrogRound();
-            Order.BeginRound(RoundNumber, () => RollDie(6));
+            Order.BeginRound(RoundNumber, () => RollDie(6), Occupation==HeroOccupation.ProdigalSon);
             actionsLeft = 2;
             EnemyAction = !Order.HeroFirst;
             PrepareTableAction(run);

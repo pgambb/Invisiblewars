@@ -10,6 +10,12 @@ Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Tri
 
 ## Shipped checkpoint
 
+Release 94 builds on release 93 (`a0fda04d`). Every timed campaign combat answer contributes to the next opposed roll, including shared defenses and siege. The Angel Trial is exempt. A correct answer earns 2 points through 40% of the adjusted allowance, 1 through 70%, then 0. A miss costs 1 point and a timeout costs 2. The sign of the block total gives +1 to the leading side. The total resets on the roll. Inspect the hero for score, accuracy and average time used. The Prodigal Son gets Quickened +1. The trial caps the combined net advantage at two on either side. Swinging Log still wins outright.
+
+Haste can replace a non-striking support action in the last two rounds before a roll. An eligible caster needs 4 Fear and another living foe. The group cooldown is eight rounds from announcement. A correct defense at the indicated tier, a qualifying hit, Scriptural Rebuke or a status ward can stop it. Haste never stacks and leaves Choking Smoke alone. Test warnings at small sizes and how often players see Haste.
+
+See [timing trials](Jacob_Solo_Trials.md#release-94-initiative-modifiers-26-december-2026), `work/v94-rules-03.log`, `work/v94-ribbon-01.log`, `work/v94-campaign-01.log`, `work/v94-thief-01.log` and `work/release94-campaign-build.log`. The campaign tests cover staged completion in all seven chapters. Capture examples are under `work/balance-v2/visual-review/initiative-*.png`.
+
 Release 93 retires the duplicate chapter dock and boss overlay. Campaign battles, including solo contacts and bosses, use one tactical HUD. Arrange UI opens at the combat dock. Turn order and Combat lists have independent placement and 80–150% resizing. Reset window returns lists to automatic placement. Minister icons use the same artwork in the preview, ordinary fights and bosses. Forced questions also withdraw commands. The internal Construct's test controls are excluded from the campaign build.
 
 Unity 6000.3.30f1 passed all seven campaign boss handoffs, the Angel Trial, siege, Idol Bearer, Pilferer and companion playback in `work/v93-campaign-01.log`. These are staged functional checks. Check `work/v93-ui-07.log`, `work/v93-thief-03.log`, `work/balance-v2/visual-review/window-campaign-boss-1280.png` and `work/release93-campaign-build.log`. The old window-chapter capture is obsolete. Keep one renderer for each window and remove replaced paths. The manuscript art package and Minister Offering replacement are still design work.
@@ -37,7 +43,7 @@ Scholar passive Discernment now places one randomly chosen book at levels 1-6 or
 
 ## Resume here
 
-Peter approved the [26 December combat plan](Invisible_Wars_Plan.md#approved-combat-plan-26-december-2026) after his v90 Sower victory. The first initiative pass and synthetic comparison are complete. Check player feedback on pacing, round boundaries, bonus visibility and targeted defenses. Next evaluate normalized answer time and accuracy separately before adding roll modifiers. Keep direct attacker counts. Review the reusable UI art package before a full skill menu redesign.
+Peter approved the [26 December combat plan](Invisible_Wars_Plan.md#approved-combat-plan-26-december-2026) after his v90 Sower victory. The four-round cadence and timing modifier trials are implemented. Check real playtest feedback on time pressure, difficulty choice, the bonus cap, targeted defenses and warning visibility. Keep direct attacker counts. Next prepare the reusable illuminated manuscript art package before expanding the skill menus. Review a replacement for Offering with the Minister skills.
 
 The plan covers accuracy and speed, enemy Haste, Quickened, the Knight's Zealous Heart, the Archaeologist's automatic ranged device, Haymaker, durability and all seven armor traits, Guard breaks, telegraphed attacks and defensive rewards. Trial values are adjustable. Keep the portable build and Git naming convention. Avoid treating old queue entries as new requests.
 

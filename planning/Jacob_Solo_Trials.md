@@ -2,6 +2,23 @@
 
 The recorded level 6 Future Knight entered an encounter at 25 HP, 15 Faith, World Fear 3, weapon +1 and armor +2 with **0/16 durability**. The chapter save also held a 16/16 spare of the same rank. Combat logging stopped at formation, so the actual damage, skills used and cause of defeat are unknown. Coverage recorded 125 correct answers in 161 enemy questions across the chapter, plus one correct board event.
 
+## Release 94 initiative modifiers, 26 December 2026
+
+The level 8 Future Knight has a +2 sword, fresh +2 armor, 46 HP, 17 Faith and World Fear 52. Reuse the release 92 Sower fight and mixed policy. Each row covers 256 identical starting seeds per attack tier. Sample correct answers at 85% for Medium attacks, 55% for Hard attacks and 60% for Very Hard defenses. Hold elapsed time fixed at the indicated fraction on both sides. The comparison rows omit timing points entirely. The trials do not model human timing, difficulty choice, timeouts or equipment changes.
+
+| Time used | Wins before Haste, Medium / Hard | Wins with Haste, Medium / Hard | Hard questions to first defeat / victory | Hard Haste plans |
+| --- | --- | --- | --- | --- |
+| No timing points | 181 / 115 | 182 / 115 | 14.2 / 38.8 | 17 |
+| 30% | 181 / 118 | 182 / 119 | 14.1 / 39.2 | 19 |
+| 55% | 182 / 115 | 183 / 116 | 14.1 / 39.6 | 18 |
+| 90% | 178 / 107 | 179 / 107 | 14.3 / 38.3 | 19 |
+
+The last two columns include Haste. First defeat means an enemy fell. Victory averages include only wins. Haste counts plans, including resisted and interrupted attempts. In the Medium mixed runs it was planned just 1–2 times per 256 starts. Healing and existing attacks take precedence. Check other formations before changing frequency. The count of planned direct attacks was checked before and after planning Haste on every ordinary tactical round.
+
+With tied opposed d6 rolls rerolled, net +1 wins 21/31, +2 wins 26/32, +3 wins 30/33 and +4 wins 33/34. The trial caps the net modifier at two in either direction after combining answers, Parry, Quickened and Haste. Swinging Log still guarantees the next roll. Lightweight armor is pending. Keep an eye on incentives to choose Easy, how forgiving late correct answers feel and whether players can identify a Haste caster. An answer after 70% earns zero. Only mistakes and timeouts subtract points.
+
+Run `InvisibleWars.TriviaBattle.InitiativeQA`. See `work/v94-pace-01.log` for the first comparison and `work/v94-rules-03.log` for the integrated results. Check weapon rank, affordability, unused skills, first enemy down, total questions and victory separately for bosses and ordinary groups in opted-in playtests. The new initiative log rows include accuracy and mean elapsed fraction within the current four-round block.
+
 ## Sower of Strife and skill usage, 26 December 2026
 
 In the logged Jacob run, the first 19 victories used 149 combat questions. The Sower group survived all 37 subsequent questions. The Knight entered at level 8 with 46 HP, 17 Faith, a +2 sword, fresh +2 armor and World Fear 52. Of 18 attacks, 10 were correct. Of 19 Blocks, 10 were correct. The False Prophet restored 17 enemy HP over six turns. The player selected no Medium attacks in this boss fight. The Medium problem was confirmed independently against Guard 3 in the combat rules.
