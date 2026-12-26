@@ -122,9 +122,14 @@ namespace InvisibleWars
             };
         }
 
+        // The rod can be switched off. Other boons keep their item until the effect ends.
+        private bool ActivePouchBoon(Treasure item) => battle == null && item != Treasure.BuddingRod &&
+            boardEffects.Boon != BoardBoon.None && ItemBoon(item) == boardEffects.Boon;
+
         private string UseBlocked(Treasure item)
         {
             if (treasures.Count(item) <= 0) return "No copies remaining.";
+            if (ActivePouchBoon(item)) return ActiveBoardEffect;
             if (battle != null && PouchContext(item) == "Map") return "Map only.";
             if (item == Treasure.Fieldstone) return "Choose Improvised Weapon in an encounter to throw this stone.";
             if(tactics!=null && item is (Treasure.ScarletCord or Treasure.PaulApron))return "Activates when its condition occurs.";
@@ -229,21 +234,24 @@ namespace InvisibleWars
             convertSelected.gameObject.SetActive(convert);
             convertSelected.interactable=convert && OilConversionBlock(item)==null;
             RpgUi.Place((RectTransform)useSelected.transform,convert?.646f:.67f,.111f,convert?.811f:.95f,.199f);
-            useSelected.interactable=arranging ? CanArrangeStack(item) : UseBlocked(item).Length==0;
-            useSelected.GetComponentInChildren<TMP_Text>().text=arranging ? (swapSource.HasValue?"Swap":"Move") : "Use Item";
+            bool active = ActivePouchBoon(item);
+            string blocked = UseBlocked(item);
+            useSelected.interactable=arranging ? CanArrangeStack(item) : blocked.Length==0;
+            useSelected.GetComponentInChildren<TMP_Text>().text=arranging ? (swapSource.HasValue?"Swap":"Move") : active ? "Active" : "Use Item";
             string kind = TreasureInventory.IsTreasure(item) ? "Treasure" : "Item";
             string storage = TreasureInventory.StartingCharges(item) > 1 && TreasureInventory.IsTreasure(item) ? "Charges" :
                 item == Treasure.Fieldstone ? "Fieldstones (max 5)" : treasures.InBackpack(item) ? "In backpack" : "In pouch";
             pouchItemName.text = TreasureInventory.Name(item);
             SupplyArt(pouchIcon,item);
             pouchIcon.enabled = true;
-            pouchDetails.text=$"<color=#93DFD1>{kind} · {PouchContext(item)} · Faith {PouchCost(item)}</color>\n{storage}  ×{treasures.Count(item)}\n{TreasureInventory.Description(item)}";
-            string blocked=UseBlocked(item);
-            if(blocked.Length>0) pouchDetails.text+="\n<color=#F3AD95>"+blocked+"</color>";
+            string status = active ? "Active" : $"Faith {PouchCost(item)}";
+            string description = active ? ActiveBoardEffect : TreasureInventory.Description(item);
+            pouchDetails.text=$"<color=#93DFD1>{kind} · {PouchContext(item)} · {status}</color>\n{storage}  ×{treasures.Count(item)}\n{description}";
+            if(!active && blocked.Length>0) pouchDetails.text+="\n<color=#F3AD95>"+blocked+"</color>";
             if (occupation == HeroOccupation.Minister && Convertible(item))
                 pouchDetails.text += "\nMake Holy Oil · " + (battle == null ? "4 Faith and one board round" : "8 Faith") +
                     ". " + OilConversionBlock(item);
-            if (battle?.Tabletop == true && PouchContext(item) != "Map" && UseBlocked(item) == "")
+            if (battle?.Tabletop == true && PouchContext(item) != "Map" && blocked.Length == 0)
                 pouchDetails.text += battle.CostsAttack(item) ? "\nUses your attack." : "\nFree question aid.";
             string connection = PouchScripture(item);
             if (connection.Length > 0) pouchDetails.text += "\n<color=#DBC195>" + connection + "</color>";

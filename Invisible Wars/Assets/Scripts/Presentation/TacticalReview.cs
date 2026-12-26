@@ -729,6 +729,84 @@ namespace InvisibleWars
             Debug.Log("PASS solo Roaring Lion, lieutenant health, melee profile and ground contacts");
         }
 
+        private System.Collections.IEnumerator WidowOilCheck()
+        {
+            saveId=null;
+            prayer=null;
+            constructFighting=false;
+            occupationBackdrop?.SetActive(false);
+            occupation=reviewHero=HeroOccupation.FutureWarrior;
+            run.SimulationLevel=7;
+            gear=new HeroGear(1,2,7,default,new GearStorage());
+            warriorHealth=HeroMaxHealth;
+            edenPreparedRoll=run.RollNumber;
+            RestoreBoardRenderers();
+            boardPanel.SetActive(true);
+            UpdateBoardDock();
+            yield return null;
+
+            const Treasure oil=Treasure.WidowOil;
+            foreach(int start in new[]{16,10})
+            {
+                treasures=new TreasureInventory();
+                treasures.Configure(7,occupation);
+                treasures.TryAdd(oil);
+                boardEffects=new EnvironmentalFear();
+                activeBoonItem=null;
+                warriorFaith=9;
+                OpenInventory(1);
+                InspectStack(oil);
+                if(useSelected.interactable || !pouchDetails.text.Contains("Requires 10 Faith; you have 9."))
+                    throw new Exception("Missing low Faith warning");
+                warriorFaith=start;
+                RefreshCharacter();
+                if(!useSelected.interactable)throw new Exception("Oil unavailable with sufficient Faith");
+                nextPouchUse=0;
+                useSelected.onClick.Invoke();
+                yield return null;
+                if(warriorFaith!=start-10 || boardEffects.Boon!=BoardBoon.WidowOil || useSelected.interactable ||
+                    !pouchDetails.text.Contains("Active") || !pouchDetails.text.Contains("1 Faith per space") ||
+                    pouchDetails.text.Contains("Requires"))
+                    throw new Exception($"Oil activation from {start} left {warriorFaith}: {pouchDetails.text}");
+                yield return "oil-active-"+start;
+                ClosePouch();
+                if(!ApplyBoardStep(default) || warriorFaith!=start-9)throw new Exception("Oil step recovery");
+                warriorFaith=16;
+                OpenInventory(1);
+                InspectStack(oil);
+                nextPouchUse=0;
+                PressPouchUse(oil);
+                if(useSelected.interactable || warriorFaith!=16 || !pouchDetails.text.Contains("Active"))
+                    throw new Exception("Active oil offered a second payment");
+                ClosePouch();
+            }
+            // Replace the oil through the confirmation UI, then check the free rod toggle.
+            OpenInventory(1);
+            foreach(var item in new[]{Treasure.WidowMeal,Treasure.BoardManna,Treasure.BuddingRod})
+            {
+                warriorFaith=BoardMaxFaith;
+                if(!treasures.TryAdd(item))throw new Exception("Cannot add "+item);
+                RefreshCharacter();
+                InspectStack(item);
+                nextPouchUse=0;
+                useSelected.onClick.Invoke();
+                if(!boardEffectPrompt.activeSelf)throw new Exception("Missing replacement prompt for "+item);
+                FinishBoardConfirmation(true);
+                if(activeBoonItem!=item || boardEffects.Boon!=ItemBoon(item))throw new Exception("Replacement failed for "+item);
+                if(item!=Treasure.BuddingRod && (useSelected.interactable || !pouchDetails.text.Contains("Active") ||
+                    !pouchDetails.text.Contains("1 HP per space") || pouchDetails.text.Contains("Requires")))
+                    throw new Exception("Incorrect active healing effect for "+item);
+            }
+            warriorFaith=0;
+            RefreshCharacter();
+            if(!useSelected.interactable)throw new Exception("Rod toggle disabled");
+            nextPouchUse=0;
+            useSelected.onClick.Invoke();
+            if(boardEffects.Boon!=BoardBoon.None || warriorFaith!=0)throw new Exception("Free rod toggle failed");
+            ClosePouch();
+            Debug.Log("PASS WidowOil low Faith, activation from 16 and 10, step recovery, reopening, meal, manna and rod");
+        }
+
         private System.Collections.IEnumerator DefenseFaithCheck()
         {
             TriviaBattle.DefenseFaithQA();

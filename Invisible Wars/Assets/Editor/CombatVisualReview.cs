@@ -219,15 +219,17 @@ namespace InvisibleWars.Editor
             Tactical();
         }
         public static void Tactical(){SessionState.SetBool(TacKey,true);Run();}
+        public static void WidowOilDemo(){SessionState.SetBool("IW.WidowOil",true);Tactical();}
         public static void DefenseFaithDemo(){SessionState.SetBool("IW.DefenseFaith",true);Tactical();}
         public static void CampaignMigration(){SessionState.SetBool("IW.CampaignMigration",true);Tactical();}
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
-            if(SessionState.GetBool("IW.DefenseFaith",false))
+            bool oil=SessionState.GetBool("IW.WidowOil",false);
+            if(oil || SessionState.GetBool("IW.DefenseFaith",false))
             {
-                SessionState.EraseBool("IW.DefenseFaith");
-                var check=(System.Collections.IEnumerator)Call(c,"DefenseFaithCheck");
+                SessionState.EraseBool(oil?"IW.WidowOil":"IW.DefenseFaith");
+                var check=(System.Collections.IEnumerator)Call(c,oil?"WidowOilCheck":"DefenseFaithCheck");
                 while(check.MoveNext())
                 {
                     if(check.Current is string shot)Capture(c,"defense-faith-"+shot,1280,720);
