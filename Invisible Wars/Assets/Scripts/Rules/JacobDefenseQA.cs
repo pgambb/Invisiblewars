@@ -213,11 +213,13 @@ namespace InvisibleWars
             foreach(string plan in new[]{"Attack","Cleave","Truth","Power","Mixed","Mender"})
             {
                 int wins=0,left=0,rounds=0,casts=0;
+                int doubleHero=0,doubleEnemy=0,strikes=0,damaging=0,peak=0,wearCorrect=0,wearWrong=0,spent=0;
                 int firstDown=0,firstQuestions=0,firstAttacks=0,winQuestions=0,winAttacks=0;
                 for(int seed=1;seed<=256;seed++)
                 {
                     var t=SowerTrial(seed);
-                    int attacks=0;
+                    int attacks=0,between=0;
+                    bool? previousDefense=null;
                     bool first=true;
                     var answers=new Random(seed+30000);
                     if(seed==1&&plan=="Attack"&&tier==2)
@@ -244,7 +246,20 @@ namespace InvisibleWars
                         bool defense=t.Defense;
                         bool right=t.NeedQuestion&&answers.Next(100)<(defense?60:tier==2?85:55);
                         if(!defense&&t.NeedQuestion)attacks++;
+                        if(previousDefense==defense){if(defense)doubleEnemy++;else doubleHero++;}
+                        previousDefense=defense;
+                        int armor=t.Armor.HP,hp=t.Hero.HP;
                         t.Resolve(action,defense?4:tier,right);
+                        if(defense)
+                        {
+                            var hits=t.Events.Where(e=>e.to==t.Hero&&t.Foes.Contains(e.from)&&e.from.Direct&&e.cue!=T.Cue.None).ToArray();
+                            strikes+=hits.Length;
+                            foreach(var hit in hits){if(hit.hp<hp)damaging++;hp=hit.hp;}
+                            between+=hits.Length;
+                            peak=Math.Max(peak,between);
+                            if(right)wearCorrect+=armor-t.Armor.HP;else wearWrong+=armor-t.Armor.HP;
+                        }
+                        else between=0;
                         if(first&&t.Foes.Any(x=>!x.Alive))
                         {
                             first=false;firstDown++;firstQuestions+=t.Questions;firstAttacks+=attacks;
@@ -254,11 +269,11 @@ namespace InvisibleWars
                     }
                     if(!t.Finished)throw new Exception("Sower stalemate "+seed);
                     if(t.Won){wins++;winQuestions+=t.Questions;winAttacks+=attacks;}
-                    rounds+=t.Round;
+                    rounds+=t.Round;spent+=t.Spent;
                     left+=t.Living.Sum(x=>x.HP);
                 }
                 string Pace(int total,int attacks,int count)=>count==0?"n/a":$"{(double)total/count:F1} ({(double)attacks/count:F1} offense)";
-                UnityEngine.Debug.Log($"Sower trial tier={tier} {plan} wins={wins}/256 remaining={left/256.0:F1} rounds={rounds/256.0:F1} casts={casts} first={firstDown} {Pace(firstQuestions,firstAttacks,firstDown)} victory={Pace(winQuestions,winAttacks,wins)}");
+                UnityEngine.Debug.Log($"Sower trial tier={tier} {plan} wins={wins}/256 remaining={left/256.0:F1} rounds={rounds/256.0:F1} casts={casts} first={firstDown} {Pace(firstQuestions,firstAttacks,firstDown)} victory={Pace(winQuestions,winAttacks,wins)} consecutiveHero={doubleHero} consecutiveEnemy={doubleEnemy} strikes={strikes} damaging={damaging} peak={peak} wearRight={wearCorrect} wearWrong={wearWrong} spent={spent}");
             }
         }
 

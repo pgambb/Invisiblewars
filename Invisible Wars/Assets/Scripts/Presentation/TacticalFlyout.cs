@@ -83,8 +83,23 @@ namespace InvisibleWars
             bool below=above<122*k;
             float h=Mathf.Min((60+flyRows*70)*k,below?a.y-12*k:above);
             float start=Mathf.Clamp((a.x+b.x-w)*.5f,5*k,view.width-w-5*k);
+            // Prefer open ground for tactical choices when the full list fits
+            // between the two sides. Keep the dock anchor in crowded formations.
+            if(tactics!=null&&flyButton.name is "Skills" or "Reactions")
+            {
+                float left=0,right=view.width;
+                foreach(var pair in cast)
+                {
+                    if(!pair.Key.Alive)continue;
+                    var foot=pair.Value.Foot;
+                    float margin=.07f*foot.z;
+                    if(pair.Key.Id<4)left=Mathf.Max(left,(foot.x+margin)*view.width);
+                    else right=Mathf.Min(right,(foot.x-margin)*view.width);
+                }
+                if(right-left>=w)start=Mathf.Clamp(start,left,right-w);
+            }
             float y=below?a.y-h-6*k:b.y+10*k;
-            float ease=Mathf.SmoothStep(0,1,(Time.unscaledTime-flyStart)/.15f);
+            float ease=reduceStoryMotion?1:Mathf.SmoothStep(0,1,(Time.unscaledTime-flyStart)/.15f);
             flyout.localScale=Vector3.one*k;
             flyout.sizeDelta=new Vector2(548,h/k);
             flyout.anchoredPosition=new Vector2(start,Mathf.Max(0,y-(1-ease)*20*k));

@@ -2663,8 +2663,10 @@ namespace InvisibleWars
         {
             battle.NormalizeTableReaction();
             bool reaction = battle.EnemyAction && !battle.CounterCommitted;
-            string first = battle.HeroInitiative > battle.EnemyInitiative ? "hero first" : "enemy first";
-            string header = $"Round {battle.RoundNumber} | Initiative {battle.HeroInitiative} vs {battle.EnemyInitiative} ({first})";
+            var order = battle.Order;
+            string first = order.HeroFirst ? "hero first" : "enemy first";
+            string header = $"Round {battle.RoundNumber} | {first} | Roll in round {order.NextRoll}" +
+                (order.Parry>0 ? $" (Parry +{order.Parry})" : "");
             int minimum = Mathf.Max(1, battle.TableGuard - battle.HitBonus);
             var allowed = System.Linq.Enumerable.Range(0,4).Where(i => TierAvailable((QuestionDifficulty)i)).ToArray();
             string threshold = allowed.Any(i => i + 1 >= minimum) ? $"Hit on {DifficultyName((QuestionDifficulty)(minimum - 1))}+" : "No available tier can hit";

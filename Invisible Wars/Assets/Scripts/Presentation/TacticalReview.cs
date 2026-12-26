@@ -807,6 +807,41 @@ namespace InvisibleWars
             Debug.Log("PASS WidowOil low Faith, activation from 16 and 10, step recovery, reopening, meal, manna and rod");
         }
 
+        private System.Collections.IEnumerator InitiativeCheck()
+        {
+            saveId=null;
+            occupationBackdrop?.SetActive(false);
+            testSeed=42;
+            foreach(var hero in new[]{HeroOccupation.Minister,HeroOccupation.FutureWarrior,HeroOccupation.Archaeologist,
+                HeroOccupation.BibleScholar,HeroOccupation.ProdigalSon})
+            {
+                reviewHero=hero;
+                ReviewFormation(hero==HeroOccupation.Minister?2:4);
+                var t=tactics;
+                if(hero==HeroOccupation.Minister)
+                {
+                    if(t.Defense)t.Next();
+                    NewPhase();
+                    ToggleList("Skills");
+                    for(int i=0;i<12;i++)yield return null;
+                    if(!flyout)throw new Exception("Minister skill list missing");
+                    yield return "skills";
+                    CloseFlyout();
+                }
+                while(t.Round<4||t.First)t.Next();
+                if(hero==HeroOccupation.FutureWarrior)t.Initiative.BankParry(4);
+                if(hero==HeroOccupation.Archaeologist)t.Initiative.BankLog();
+                NewPhase();
+                yield return null;
+                yield return "boundary-"+hero;
+                t.Next();
+                NewPhase();
+                yield return null;
+                yield return "roll-"+hero;
+            }
+            Debug.Log("PASS Initiative ribbon across five heroes, next roll, bonuses and Minister skills");
+        }
+
         private System.Collections.IEnumerator DefenseFaithCheck()
         {
             TriviaBattle.DefenseFaithQA();

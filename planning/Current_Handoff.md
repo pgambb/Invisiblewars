@@ -10,7 +10,11 @@ Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Tri
 
 ## Shipped checkpoint
 
-Release 90 gameplay commit 35321bfa follows releases 87–89. The next check-in records planning only. Use Git and the built release marker for the latest package. Main Campaign Windows `Invisible Wars v0.0.0.90 (35321bfa).zip` and `Invisible Wars.zip` in `Invisible Wars/Builds` passed verification with 237 entries and identical SHA-256. See `work/release90-campaign-build.log`. Prior versioned ZIPs remain available.
+Release 92 is the four-round initiative trial. Release 91 (`bbeb4398`) recorded the approved plan after the release 90 gameplay change (`35321bfa`). Look up the Git-derived version in `Invisible Wars/Builds/Main Campaign/release.txt` and verify against HEAD and the ZIP before delivery. The dedicated campaign build log is `work/release92-campaign-build.log`.
+
+Initiative uses opposed d6 rolls with ties rerolled at rounds 1, 5, 9 and every fourth round thereafter. Preserve both phases including skipped phases. A paid item consumes the hero phase. Each roll consumes the strongest banked Parry bonus (+1 Hard or +2 Very Hard). An all-stun Swinging Log wins that next block even on a losing roll. The altar siege uses the same rule through its own phase controller. The Angel Trial has no opposing phase. Attack slots, damage budgets, Outnumbered, shared defense and target rules are unchanged.
+
+Unity 6000.3.30f1 passed `InvisibleWars.TriviaBattle.InitiativeQA` including both consecutive orders, ties, skipped phases, shared attacks, Parry, Log, supplies, siege and Sower trials. See [results](Jacob_Solo_Trials.md#release-92-initiative-trial-26-december-2026). `InvisibleWars.Editor.CombatVisualReview.InitiativeDemo` covers five heroes at 1280×720 and 1024×768. See `work/v92-ui-03.log` and `work/balance-v2/visual-review/initiative-*.png`. The upper-left ribbon shows current and next sides, next roll and banked rewards. Skills and Reactions can use open space between formations. The new ribbon is a first visual study. Read [Peter's Minister reference and shared UI direction](Combat_UI_Consistency.md) before adding controls or replacing the dock.
 
 Release 90 keeps a valid target through shared defenses, restores the previous selection after Taunt, improves +2 basic Attack and Cleave against armor and gives Sword of Truth I and II different single-target roles. Read [Sower trials and skill use](Jacob_Solo_Trials.md). The 26 December Sower loss was 18 attacks and 19 defenses without an enemy down. Test the mixed strategy and focus the mender first. Initial 256-seed simulations are synthetic. The fight may still run long.
 
@@ -27,7 +31,7 @@ Scholar passive Discernment now places one randomly chosen book at levels 1-6 or
 
 ## Resume here
 
-Peter approved the [26 December combat plan](Invisible_Wars_Plan.md#approved-combat-plan-26-december-2026) after his v90 Sower victory. The design is recorded. No new combat rules were implemented at this checkpoint. Start a fresh chat here. For the first implementation pass isolate four-round initiative and visible order, then measure it before layering bonuses. Preserve the number of direct attackers. Solo heroes get control tools instead.
+Peter approved the [26 December combat plan](Invisible_Wars_Plan.md#approved-combat-plan-26-december-2026) after his v90 Sower victory. The first initiative pass and synthetic comparison are complete. Check player feedback on pacing, round boundaries, bonus visibility and targeted defenses. Next evaluate normalized answer time and accuracy separately before adding roll modifiers. Keep direct attacker counts. Review the reusable UI art package before a full skill menu redesign.
 
 The plan covers accuracy and speed, enemy Haste, Quickened, the Knight's Zealous Heart, the Archaeologist's automatic ranged device, Haymaker, durability and all seven armor traits, Guard breaks, telegraphed attacks and defensive rewards. Trial values are adjustable. Keep the portable build and Git naming convention. Avoid treating old queue entries as new requests.
 

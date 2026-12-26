@@ -220,11 +220,27 @@ namespace InvisibleWars.Editor
         }
         public static void Tactical(){SessionState.SetBool(TacKey,true);Run();}
         public static void WidowOilDemo(){SessionState.SetBool("IW.WidowOil",true);Tactical();}
+        public static void InitiativeDemo(){SessionState.SetBool("IW.Initiative",true);Tactical();}
         public static void DefenseFaithDemo(){SessionState.SetBool("IW.DefenseFaith",true);Tactical();}
         public static void CampaignMigration(){SessionState.SetBool("IW.CampaignMigration",true);Tactical();}
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.Initiative",false))
+            {
+                SessionState.EraseBool("IW.Initiative");
+                var check=(System.Collections.IEnumerator)Call(c,"InitiativeCheck");
+                while(check.MoveNext())
+                {
+                    if(check.Current is string shot)
+                    {
+                        Capture(c,"initiative-"+shot,1280,720);
+                        Capture(c,"initiative-"+shot,1024,768);
+                    }
+                    yield return null;
+                }
+                yield break;
+            }
             bool oil=SessionState.GetBool("IW.WidowOil",false);
             if(oil || SessionState.GetBool("IW.DefenseFaith",false))
             {
@@ -1044,7 +1060,7 @@ namespace InvisibleWars.Editor
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
                 // Match the overlay canvas above high-order scenery when rendering into a camera.
-                if(name.StartsWith("defense-faith-"))
+                if(name.StartsWith("defense-faith-")||name.StartsWith("initiative-"))
                 {
                     canvas.sortingOrder=short.MaxValue;
                     if(Get(c,"tactics")!=null)Call(c,"ArrangePlates");
@@ -1056,7 +1072,24 @@ namespace InvisibleWars.Editor
                     Call(c,"ArrangePlates");
                     Canvas.ForceUpdateCanvases();
                 }
-                if(name=="boss-skills")Call(c,"TrackFlyout");
+                if(name=="boss-skills"||name=="initiative-skills")Call(c,"TrackFlyout");
+                if(name=="initiative-skills")
+                {
+                    var menu=(RectTransform)Get(c,"flyout");
+                    float view=((RectTransform)Get(c,"layoutScreen")).rect.width;
+                    if(menu.anchoredPosition.x<.29f*view||menu.anchoredPosition.x+menu.rect.width*menu.localScale.x>.61f*view)
+                        throw new Exception("Minister list obscures the hero or Bowman");
+                }
+                if(name.StartsWith("initiative-"))
+                {
+                    var ribbon=((RectTransform)Get(c,"tagLayer")).Find("Round");
+                    foreach(var text in ribbon.GetComponentsInChildren<TMPro.TMP_Text>())
+                    {
+                        text.ForceMeshUpdate();
+                        if(text.isTextOverflowing||text.textInfo.lineCount!=1)
+                            throw new Exception("Initiative ribbon overflow at "+width+" "+text.text);
+                    }
+                }
                 if(name.StartsWith("hud-"))Call(c,"CheckHud",name.Substring(4));
                 if(name.StartsWith("status-"))Call(c,"UpdateEffectRows");
                 if(name=="inventory-arrange" || name.EndsWith("-arrange"))

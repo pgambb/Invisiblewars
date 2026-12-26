@@ -1388,18 +1388,8 @@ namespace InvisibleWars
                 AdvanceTableAction(run);
                 return;
             }
-            // If the enemy already acted, start a new round with the enemy first.
-            // Otherwise consume just the hero's half of the current round.
-            if (--actionsLeft == 0)
-            {
-                RoundNumber++;
-                FrogRound();
-                actionsLeft = 2;
-                HeroInitiative = RollDie(5);
-                EnemyInitiative = HeroInitiative + RollDie(6 - HeroInitiative);
-            }
-            EnemyAction = true;
-            PrepareTableAction(run);
+            if (--actionsLeft == 0) BeginTableRound(run);
+            else { EnemyAction = true; PrepareTableAction(run); }
         }
 
         public bool CanUseTreasure(Treasure item, BoardRun run = null) => CanSpendItemAction(item) && Journey != JourneyQuiz.Shore &&

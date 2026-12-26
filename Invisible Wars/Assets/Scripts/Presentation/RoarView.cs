@@ -26,7 +26,7 @@ namespace InvisibleWars
                 var icon=RoarGraphic(plate,2);RpgUi.Place(icon.rectTransform,1.03f,.22f,1.27f,.85f);
                 ShopText(plate,t.TauntTurns.ToString(),1.24f,.23f,1.44f,.83f,21,RoarRed).raycastTarget=false;
             }
-            var bar=GearPanel(tagLayer,"Taunted",.28f,.865f,.72f,.925f,new Color(.12f,.015f,.025f,.94f));
+            var bar=GearPanel(tagLayer,"Taunted",.377f,.865f,.74f,.925f,new Color(.12f,.015f,.025f,.94f));
             ShopText(bar,$"TAUNTED · {t.TauntTurns} offensive turns · {Title(source)}",.01f,0,.99f,1,21,RoarRed).raycastTarget=false;
             bar.gameObject.AddComponent<CanvasGroup>().blocksRaycasts=false;
         }

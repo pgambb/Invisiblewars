@@ -18,6 +18,26 @@ In the logged Jacob run, the first 19 victories used 149 combat questions. The S
 
 Two correct Easy Sword of Truth answers spent 6 Faith for zero damage. Both correct uses of Sword of Truth II in the run dealt 9 damage each, but it cost 7 Faith even on a miss. Cleave and Attack accounted for 87 of 98 offensive choices. Brace, Driving Strike, Counter, Parry and Dodge deserve a closer look. Old logs cannot say when they were affordable or selectable. In other recent formation logs the Minister used Shield of Faith for 22 of 24 Noah defenses. The Archaeologist used Trap on 4 of 41 Genesis attacks and the Scholar used White Serpent on 20 of 99 Genesis attacks. These are mixed releases, chapters and levels. Do not infer a weak skill from raw counts alone.
 
+### Release 92 initiative trial, 26 December 2026
+
+The Sower group acts twice in succession about a quarter as often under four-round initiative. The peak remains four strikes between hero actions. Mixed wins and mean questions barely changed. A player still needs a way to handle a dangerous boundary.
+
+Unity ran the level 8 Knight setup and policies below on the same 256 starting seeds per policy, with +2 weapon and fresh +2 armor. Columns compare release 91 with release 92. All fights ended in victory or defeat. First-down averages include fights with a takedown. Victory averages include wins only. Fewer initiative rolls shift later random draws, so an individual seed does not replay the same attacks. These are synthetic boss fights. No new player observations or ordinary-group win rates are included.
+
+| Attack policy | Wins of 256 | Questions to first down | Questions on victory | Consecutive enemy phases |
+| --- | --- | --- | --- | --- |
+| Medium Attack | 99 → 110 | 12.1 → 12.0 | 45.0 → 44.9 | 1,481 → 361 |
+| Medium Cleave | 162 → 174 | 12.2 → 12.2 | 38.1 → 38.9 | 1,373 → 325 |
+| Medium Sword I | 210 → 211 | 7.4 → 7.7 | 37.4 → 37.4 | 1,359 → 307 |
+| Medium Sword II | 217 → 213 | 6.9 → 7.0 | 36.9 → 36.6 | 1,334 → 298 |
+| Medium mixed | 178 → 181 | 11.5 → 11.5 | 36.4 → 36.5 | 1,304 → 321 |
+| Medium mender first | 213 → 207 | 6.1 → 6.4 | 38.2 → 38.0 | 1,348 → 315 |
+| Hard mixed | 117 → 115 | 13.8 → 14.2 | 39.2 → 38.7 | 1,356 → 327 |
+
+Across the Medium mixed runs, consecutive hero phases fell from 1,300 to 303. Direct strikes went from 5,399 to 5,438, damaging strikes from 3,283 to 3,390, wear on correct defenses from 2,004 to 1,963 and wear on wrong defenses from 1,783 to 1,841. Special casts went from 3,118 to 3,101 and Faith spent from 11,078 to 11,037. Changing order alone gives little evidence of shorter fights or lower total pressure. These policies always Block. Check actual opportunities for Parry, Counter and Dodge in future opt-in sessions before judging usage. Compare weapon ranks separately.
+
+See `work/v92-before.log` and `work/v92-rules-03.log`. Reproduce the current rules checks and Sower trials with `InvisibleWars.TriviaBattle.InitiativeQA`.
+
 ### Release 90 combat trial
 
 - Preserve a valid selection across turns, including shared defense. Select a specific incoming attacker manually for targeted reactions. Taunt temporarily takes offensive priority. Return to the previous eligible foe when it clears. Defeated or unreachable targets still require a fallback.

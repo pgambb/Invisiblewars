@@ -53,14 +53,10 @@ namespace InvisibleWars
             }
             internal void AfterSupply(bool removedTaunt=false)
             {
-                if(Siege){Book.FinishSpentItemAction(Board);ReadSiegePhase();return;}
-                // Supplies and cleansing are not offensive turns. Keep duration and immunity intact.
-                if(First){Next();return;}
-                // Item bookkeeping may briefly enter offense before forcing defense.
-                deferLogRelease=true;
-                try{Next();}finally{deferLogRelease=false;}
-                Defense=true;
-                Phase();
+                // A paid supply spends the hero phase without changing priority
+                // or advancing offensive-only effects such as Taunt.
+                if(Siege){Book.FinishSpentItemAction(Board);ReadBook();}
+                Next();
             }
         }
     }

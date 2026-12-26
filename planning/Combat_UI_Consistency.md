@@ -1,4 +1,33 @@
-# Shared combat UI - 22 December 2026
+# Combat interface direction, 26 December 2026
+
+Peter's Minister battlefield mockup is the visual reference for expanding skills. Use an illuminated manuscript style, with midnight-blue ink, gold leaf, ivory type, painted strokes, vine ornaments and illustrated portraits. Keep the field readable while the player chooses. Metaphor and Expedition 33 are references for how menus can belong to a game's art direction. Make original Invisible Wars artwork. The sample names, prices and effects in the mockup are illustrative. Always read real costs, locks, targets and forecasts from combat rules.
+
+## Build the art package before replacing the dock
+
+Prepare reusable transparent layers for the round ribbon, portrait frame, HP and Faith bars, durability shield, command tabs, skill rows, icons, scroll ends, tooltip, target ring, selection light and review parchment. Separate ink, ornaments and highlights from dynamic text. Provide idle, hover, selected, pressed and disabled states. Check stretched centers and intact ends at small and wide sizes. Review the Minister set in context before assembling the full interface. Gold borders on generic buttons would miss the painted silhouette and texture.
+
+| Shared layout | Accent | Motif |
+| --- | --- | --- |
+| Future Knight | Teal, silver and gold | Shield and radiant sword |
+| Minister | Midnight blue and gold | Open Bible and heavenly rays |
+| Bible Scholar | Royal purple and gold | Scrolls and olive branches |
+| Archaeologist | Bronze and sandstone | Ancient inscriptions |
+| Prodigal Son | Burgundy and amber | Broken chains and returning light |
+
+## Current controls and expansion checks
+
+The current dock already shares targeting, skill lists, actual Faith prices, difficulty forecasts and disabled reasons. It puts command categories and four difficulty choices on screen together. Inspection relies on hover. The scrollable list shows at most five rows and a separate hover hint. More skills will make scrolling, discovering restrictions and seeing the target harder. Check these issues before adding another permanent button.
+
+1. Prototype Attack, Specials, Items and Inspect. Preserve access to Gifts, Orders, companion commands and hero-specific reactions. Make inspection discoverable without hovering. Keep the round, World Fear, current side, next side or undecided roll, next roll round and banked bonuses together.
+2. Expand Specials over open ground. Show an icon, name, price and concise effect. Make selection visible in shape and text as well as gold. Test more than five entries, scrolling, long names, low Faith, disabled reasons and returning from a submenu.
+3. Place an ornamental ring beneath the selected target. Distinguish secondary targets and gaps. Show which attacker a targeted defense will affect. Verify shared defense, Taunt and restoration of a prior valid selection with four foes.
+4. Show Easy through Very Hard when choosing difficulty. Keep trivia and review uncluttered. Withdraw commands during attacks. Preserve the submitted answer, correct answer and Scripture evidence.
+5. Trial 150–250 ms transitions for painting the list, lighting a choice, forming the ring, unfolding parchment, a gold sweep on success and darkening ink on error. Keep focus, input, accessibility and question time independent of transitions. Reduced motion should show the final state immediately.
+6. Compare all five classes, ordinary groups and bosses, summons and escorts, darkness, Taunt and the altar siege. Test small, 4:3, widescreen and ultrawide layouts, custom dock positions and size extremes. Keep every command reachable and the intended target visible. Follow the character model standard before any character or animation work.
+
+## Earlier implementation notes
+
+## Shared combat UI - 22 December 2026
 
 The normal encounter screenshot is the presentation authority. Both screenshots already used the same flyout widget, but different adapters supplied its entries and separate dock builders could drift in layout and opacity. The boss screenshot had only 1 Faith, so disabled 2-6 Faith skills were expected.
 

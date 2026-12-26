@@ -10,7 +10,35 @@ namespace InvisibleWars
         internal int LastDecoyLoss;
         internal bool LastDecoyCritical;
         private bool incomingCritical;
-        internal int RoundNumber, HeroInitiative, EnemyInitiative, EnemyStrike, IncomingWeapon;
+        internal int RoundNumber, EnemyStrike, IncomingWeapon;
+        internal readonly InitiativeOrder Order = new();
+
+        // Only a round opener can spend these rewards. A weaker counter cannot
+        // erase a stronger one, and several counters cannot stack beyond +2.
+        internal sealed class InitiativeOrder
+        {
+            const int Duration = 4;
+            internal int NextRoll { get; private set; } = 1;
+            internal int HeroRoll { get; private set; }
+            internal int EnemyRoll { get; private set; }
+            internal int Parry { get; private set; }
+            internal bool LogBanked { get; private set; }
+            internal bool LogWon { get; private set; }
+            internal bool HeroFirst => LogWon || HeroRoll > EnemyRoll;
+
+            internal void BankParry(int tier) => Parry = Math.Max(Parry, tier - 2);
+            internal void BankLog() => LogBanked = true;
+
+            internal void BeginRound(int round, Func<int> d6)
+            {
+                if (round < NextRoll) return;
+                NextRoll = round + Duration;
+                do { HeroRoll = d6() + Parry; EnemyRoll = d6(); } while (HeroRoll == EnemyRoll);
+                LogWon = LogBanked;
+                LogBanked = false;
+                Parry = 0;
+            }
+        }
         internal bool EnemyAction, TableDodge, LastTableDefense, LastTableAvoided, LastTableDodged;
         internal FearSpecial TableMove, LastTableMove;
         private int actionsLeft;
@@ -159,10 +187,9 @@ namespace InvisibleWars
         {
             RoundNumber++;
             FrogRound();
-            do { HeroInitiative = RollDie(6) + initiativeReward; EnemyInitiative = RollDie(6); } while (HeroInitiative == EnemyInitiative);
-            initiativeReward = 0;
+            Order.BeginRound(RoundNumber, () => RollDie(6));
             actionsLeft = 2;
-            EnemyAction = EnemyInitiative > HeroInitiative;
+            EnemyAction = !Order.HeroFirst;
             PrepareTableAction(run);
         }
         private void PrepareTableAction(BoardRun run)

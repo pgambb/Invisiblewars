@@ -8,6 +8,8 @@ Peter approved this direction after the release 90 playtest. These are planned c
 
 **Keep the existing number of attackers.** Give solo heroes ways to interrupt, weaken, stun or temporarily remove one or more enemies. Preserve shared defense, Outnumbered, the player's target choice across turns, Taunt and its return to the prior valid target. Measure how much pressure players can prevent through their decisions.
 
+**Implementation update, release 92.** The first cadence trial banks the strongest Parry reward and lets a qualifying Swinging Log win the next four-round block. See [Jacob results](Jacob_Solo_Trials.md#release-92-initiative-trial-26-december-2026) and [Peter's combat UI direction](Combat_UI_Consistency.md). Review the reusable illuminated manuscript art package before replacing the command interface for new skills. Performance modifiers and the remaining experiments are pending.
+
 ### 1. Initiative and turn order
 
 - Roll at the start of rounds 1, 5, 9, 13, 17 and so on. A round includes both sides' phases. Count completed rounds even when a phase requires no question. Do not count individual actors, questions, follow-ups, menu actions or automatic effects as rounds.

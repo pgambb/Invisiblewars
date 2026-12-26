@@ -35,7 +35,19 @@ namespace InvisibleWars
                 if(t.LogFace==1){misses++;if(t.Foes.Any(x=>x.HP!=100))throw new Exception("Natural one hit");}
                 else {hits++;if(t.Foes.Any(x=>x.HP!=100-(tier+1)))throw new Exception("Guard blocked log or soak applied incorrectly");}
                 bool award=t.Events.Any(e=>e.text.StartsWith("All enemies stunned"));
-                if(award){awards++;t.First=false;t.Next();if(t.Defense||t.HeroRoll<=t.GroupRoll)throw new Exception("All-stunned initiative not awarded");}
+                if(award)
+                {
+                    awards++;
+                    bool first=t.Initiative.HeroFirst;
+                    while(t.Round<5)
+                    {
+                        if(!t.Initiative.LogBanked||t.Initiative.HeroFirst!=first)throw new Exception("Log changed the current order");
+                        t.Next();
+                    }
+                    if(t.Defense||!t.Initiative.LogWon||t.Initiative.LogBanked)throw new Exception("All-stunned initiative not awarded");
+                    while(t.Round<9){if(!t.Initiative.HeroFirst)throw new Exception("Short log guarantee");t.Next();}
+                    if(t.Initiative.LogWon)throw new Exception("Log won two rolls");
+                }
             }
             int pitReleases=0,dodged=0;
             for(int seed=1;seed<=40;seed++){

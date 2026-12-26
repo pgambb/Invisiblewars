@@ -132,7 +132,7 @@ namespace InvisibleWars
             internal Unit Hero=>Friends[0];
             internal Unit Sword,Shield,Focus,Pin;
             internal bool Hold,Ready,Called,Servants,LostCover,Finished,Won,Defense,First,NeedQuestion,MiracleUsed,Revived;
-            internal int Protect,Round,HeroRoll,GroupRoll,Faith,MaxFaith,World,Questions,Spent,Recovered,Actions,Interrupted,Healing,Covered,Incoming,Worst,Combos,Intercepted,SwordHits,BashHits,Targeted,Calls;
+            internal int Protect,Round,Faith,MaxFaith,World,Questions,Spent,Recovered,Actions,Interrupted,Healing,Covered,Incoming,Worst,Combos,Intercepted,SwordHits,BashHits,Targeted,Calls;
             internal int Score,Silver,Loot;
             internal string Report;
             internal readonly Dictionary<Skill,int> Usage=new();
@@ -162,7 +162,9 @@ namespace InvisibleWars
             }
             readonly int initial;
             bool aidHit;
-            int initiative,rotation,budget,roundDamage,bonusCover,bonusSword;
+            readonly InitiativeOrder formationOrder=new();
+            internal InitiativeOrder Initiative=>Siege?Book.Order:formationOrder;
+            int rotation,budget,roundDamage,bonusCover,bonusSword;
             bool reinforced;
             internal int Delay;
             internal bool Boxer=>Class==H.ProdigalSon;
@@ -231,9 +233,8 @@ namespace InvisibleWars
             {
                 Round++; First=true; Called=false; roundDamage=0;
                 budget=B.intercept[(Level-1)/3]+bonusCover; bonusCover=0;
-                do {HeroRoll=rng.Next(1,7)+initiative;GroupRoll=rng.Next(1,7);} while(HeroRoll==GroupRoll);
-                initiative=0; Defense=GroupRoll>HeroRoll;
-                if(logInitiative){logInitiative=false;HeroRoll=6;GroupRoll=1;Defense=false;}
+                Initiative.BeginRound(Round,()=>rng.Next(1,7));
+                Defense=!Initiative.HeroFirst;
                 var live=Living.Where(x=>!x.InPit).ToList();
                 var stunned=live.Where(a=>!a.Bound&&a.Stun>0&&a.PitRound!=Round).OrderByDescending(a=>a.Stun).ToList();
                 foreach(var x in live)
@@ -361,7 +362,7 @@ namespace InvisibleWars
             internal void Next()
             {
                 if(Finished)return;
-                if(Siege){ReadSiegePhase();return;}
+                if(Siege){ReadSiegePhase();ReleaseLog();return;}
                 if(Book?.IsAngelTrial==true){Round++;return;}
                 // Retain isolation through the next offensive action, regardless of initiative.
                 // A lone remaining captive returns so the encounter cannot stall.

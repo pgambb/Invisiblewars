@@ -94,7 +94,7 @@ namespace InvisibleWars
                 Check(parry.TrySelectTableReaction(TableReaction.Parry),"direct attack");
                 parry.RandomIndex=_=>0;
                 parry.ResolveTabletop(true,(QuestionDifficulty)(answer-1),run);
-                Check(parry.initiativeReward==Math.Max(0,answer-2),"counter initiative");
+                Check(parry.Order.Parry==Math.Max(0,answer-2),"counter initiative");
             }
             for(int n=0;n<=4;n++)
             {

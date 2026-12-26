@@ -8,7 +8,6 @@ namespace InvisibleWars
         internal sealed partial class Tactical
         {
             int logTier,logReadyRound;
-            bool logInitiative,deferLogRelease;
             internal bool LogArmed=>logTier>0;
             internal int LogWait=>Math.Max(0,logReadyRound-Round);
             internal bool LogPresentation;
@@ -24,7 +23,7 @@ namespace InvisibleWars
             }
             void ReleaseLog()
             {
-                if(Defense||!LogArmed||deferLogRelease)return;
+                if(Defense||!LogArmed)return;
                 int tier=logTier;logTier=0;logReadyRound=Round+3;
                 LogPresentation=true;Events.Clear();LogTargets.Clear();
                 LogTargets.AddRange(Living.Where(x=>!x.InPit));
@@ -45,10 +44,11 @@ namespace InvisibleWars
                     }
                 }
                 if(stunned.Count>0&&Living.Any()&&Living.All(x=>stunned.Contains(x)||x.Stun>0||x.NeedsCleanse)){
-                    logInitiative=true;
-                    Log(Hero,Hero,"All enemies stunned - next initiative awarded",Cue.Skip);
+                    Initiative.BankLog();
+                    Log(Hero,Hero,$"All enemies stunned - hero first from round {Initiative.NextRoll}",Cue.Skip);
                 }
                 Report=string.Join(" / ",Events.Select(e=>e.to.Name+" "+e.text));
+                if(Siege)UpdateSiegeHealth();
                 CompleteEncounter();
                 if(!Finished&&!Living.Any(x=>!x.InPit))foreach(var captive in Living)captive.PitRound=captive.PitReleaseOffense=0;
                 if(!Finished&&(!Focus.Alive||Focus.InPit))Focus=Living.First(x=>!x.InPit);

@@ -370,7 +370,7 @@ namespace InvisibleWars
                     {
                         if(c.Disarming)n=Math.Min(n,2+x.Level/4);
                         else Hit(Hero,x,c.ParryWeaponDamage-(c.poweredDefense?1:0),"Riposte");
-                        initiative=Math.Max(0,v-2);
+                        Initiative.BankParry(v);
                     }
                 }
                 if(t==Hero)

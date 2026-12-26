@@ -22,7 +22,7 @@ namespace InvisibleWars
 
         private static string FormationHint(S skill)=>skill switch
         {
-            S.Trap=>"Set a one-use swinging log. It rolls d6 + 2 and automatically strikes all available enemies next offensive phase. Dodge only; soak applies. Can stun. Two-round cooldown after release.",
+            S.Trap=>"Swings at all foes next offense. d6 + 2 vs Dodge. Soak applies. Stun all to win the next roll. Two-round cooldown.",
             S.Cleave=>"Strike the selected foe and one adjacent foe. Gaps stop Cleave. The cost stays the same for one target.",
             S.Flurry=>"Strike twice or pick a second enemy to split the blows.",
             _=>throw new ArgumentOutOfRangeException(nameof(skill))
@@ -176,7 +176,8 @@ namespace InvisibleWars
                     S.Serpent=>TriviaBattle.Coil.Description,S.Fire=>Brimstone.Rules.Description,
                     S.Cleave or S.Flurry or S.Trap=>FormationHint(s),S.ExposeII=>"Ignore Guard and add 4 damage.",
                     S.Dodge=>"Evade eligible incoming strikes.",S.Counter=>"Take the incoming hit and counterattack.",
-                    S.Parry=>occupation==H.Archaeologist?"Disarm a melee attacker.":"Deflect a melee strike with a chance to retaliate.",
+                    S.Parry=>(occupation==H.Archaeologist?"Disarm a melee attacker.":"Deflect a melee strike and try to counter.")+
+                        " On success, bank +1 on Hard or +2 on Very Hard for the next roll. Best bonus only.",
                     S.Disrupt=>"Remove 2 Fear on a hit.",S.Power=>b.PowerStrike.Description,S.Reinforced=>t.Focus.Card.PowerDefense.Description,
                     _=>t.Label(s)};
                 Add(t.Label(s),t.Cost(s),desc,s switch{S.CastOut=>9,S.Serpent=>33,S.Fire=>3,S.Prayer=>18,S.Reinforced or S.Light or S.Bearer=>9,

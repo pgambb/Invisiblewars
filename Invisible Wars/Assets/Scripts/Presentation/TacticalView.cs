@@ -290,6 +290,39 @@ namespace InvisibleWars
             CloseFlyout();
             foreach(var r in new[]{tagLayer,control,detail})if(r){r.gameObject.SetActive(false);Destroy(r.gameObject);}
         }
+        private const float RoundRibbonWidth=.371f;
+        private void ShowTurnOrder()
+        {
+            var t=tactics;
+            var ribbon=new GameObject("Round",typeof(RectTransform),typeof(CanvasRenderer),typeof(InkRibbon)).GetComponent<InkRibbon>();
+            ribbon.transform.SetParent(tagLayer,false);
+            ribbon.raycastTarget=false;
+            var panel=ribbon.rectTransform;
+            RpgUi.Place(panel,0,.889f,RoundRibbonWidth,1);
+            var order=t.Initiative;
+            string heading=$"Round {t.Round}  \u00b7  World Fear {t.World}";
+            bool trial=t.Book?.IsAngelTrial==true;
+            bool ended=t.Finished||!constructFighting&&battle?.ThiefAction==ThiefMove.Fled;
+            if(!trial&&!ended)heading+=$"  \u00b7  Next roll R{order.NextRoll}";
+            ShopText(panel,heading,.128f,.5f,.9f,.898f,24,Parchment,TextAlignmentOptions.Left).textWrappingMode=TextWrappingModes.NoWrap;
+            string phase;
+            if(ended)phase=t.Finished?t.Won?"Victory":"Defeat":"Enemy escaped";
+            else if(trial)phase="Angel trial";
+            else
+            {
+                string side=t.Defense?"Enemy":"Hero";
+                string next=t.Defense?"Hero":"Enemy";
+                // Siege resolves the book before review. Other formations advance on Continue.
+                if(t.Siege&&reviewing)next=t.Book.EnemyAction?"Enemy":"Hero";
+                else if(!t.First&&t.Round+1==order.NextRoll)
+                    next=order.LogBanked?"Hero":"Initiative roll";
+                bool skipped=t.First&&!t.Defense&&!t.Siege&&!t.Pending.Any();
+                phase=(reviewing?side+" acted":"Now  "+side)+"  \u203a  "+(skipped?"Enemy skips":"Next  "+next);
+                if(order.Parry>0)phase+=$"  \u00b7  Parry +{order.Parry}";
+                if(order.LogBanked)phase+="  \u00b7  Log wins roll";
+            }
+            ShopText(panel,phase,.128f,.108f,.9f,.5f,25,new Color32(255,213,121,255),TextAlignmentOptions.Left).textWrappingMode=TextWrappingModes.NoWrap;
+        }
         private void DisplayTactics()
         {
             tactics.EnforceTaunt();
@@ -298,10 +331,8 @@ namespace InvisibleWars
             tagLayer=GearPanel(layoutScreen,"Intentions",0,0,1,1,Color.clear);
             MakePlates();
             ShowTauntStatus();
-            if(t.LogArmed)ShopText(tagLayer,"LOG READY - releases next offensive phase",.30f,.89f,.70f,.94f,22,RpgUi.Gold);
-            var ribbon=GearPanel(tagLayer,"Round",.014f,.928f,.24f,.988f,Coffee);
-            RpgUi.Frame(ribbon,Brass);
-            ShopText(ribbon,$"Round {t.Round}      ·      World Fear {t.World}",.02f,0,.98f,1,25,Parchment);
+            ShowTurnOrder();
+            if(t.LogArmed&&!t.Finished)ShopText(tagLayer,"LOG READY - releases next offensive phase",.38f,.93f,.76f,.99f,22,RpgUi.Gold);
             if(!constructFighting && !reviewing && NeedsQuestions)TacButton(tagLayer,"Reset board",.77f,.932f,.89f,.986f,OpenResetFromBattle);
             else if(constructFighting)TacButton(tagLayer,"Leave",.802f,.932f,.885f,.986f,ReturnToConstruct);
 

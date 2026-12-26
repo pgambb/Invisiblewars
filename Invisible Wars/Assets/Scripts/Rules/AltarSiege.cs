@@ -152,6 +152,7 @@ namespace InvisibleWars
             void ReadSiegePhase()
             {
                 Round=Book.RoundNumber;
+                First=Book.actionsLeft==2;
                 Defense=Book.EnemyAction;
                 NeedQuestion=!Finished&&(!Defense||Book.Frogs.Any(f=>f.Active));
                 for(int i=0;i<Foes.Count;i++)
@@ -160,7 +161,7 @@ namespace InvisibleWars
                     unit.HP=spirit.Hp;unit.Max=4;unit.Guard=unit.Bound?0:1;unit.Soak=0;unit.Fear=spirit.Fear;unit.Cap=3;
                     unit.Target=Defense&&unit.Alive?Hero:null;
                     unit.Plan=Defense&&unit.Alive?Move.Strike:Move.Hold;
-                    unit.Done=!unit.Alive||unit.Bound;
+                    unit.Done=!spirit.Active;
                     unit.Damage=spirit.Damage;
                 }
                 if(!Focus.Alive)Focus=Foes[Book.Target];
@@ -169,7 +170,8 @@ namespace InvisibleWars
             void ResolveSiegeDefense(Skill skill,int value,bool correct)
             {
                 Events.Clear();Correct=correct;
-                var attackers=Living.Where(x=>!x.Bound).ToArray();
+                var attackers=Living.Where(x=>Book.Frogs[Foes.IndexOf(x)].Active).ToArray();
+                foreach(var unit in Living.Where(x=>x.Stun>0)){unit.Stun--;unit.StunPose=false;}
                 if(attackers.Length==0)
                 {
                     TickBanishment();
@@ -210,7 +212,7 @@ namespace InvisibleWars
                 for(int i=0;i<Foes.Count;i++){
                     var frog=Book.Frogs[i];
                     frog.Hp=Foes[i].HP;
-                    frog.Banished=Foes[i].Bound;
+                    frog.Banished=Foes[i].Bound||Foes[i].Stun>0;
                     if(frog.Banished)frog.Charged=false;
                 }
                 int total=Book.Frogs.Sum(spirit=>spirit.Hp);

@@ -14,7 +14,6 @@ namespace InvisibleWars
         internal bool LastParryCounterTriggered { get; private set; }
         internal int LastParryCounterDamage { get; private set; }
         private BasicEnemy? opponentType;
-        private int initiativeReward;
         internal bool LastDisarmed { get; private set; }
         internal bool Disarming => Occupation == HeroOccupation.Archaeologist;
         internal string ParryLabel => Disarming ? "Disarm" : "Parry";
@@ -116,7 +115,7 @@ namespace InvisibleWars
             bool counter = RollReaction();
             string result = $" Parry counter {LastParryChance}%, roll {LastParryPercentRoll}.";
             if (!counter) return result;
-            initiativeReward = Math.Max(0, tier - 2);
+            Order.BankParry(tier);
             LastParryCounterTriggered = true;
             int damage = Math.Max(1, ParryWeaponDamage - (poweredDefense ? 1 : 0));
             // Bypass Guard, charging soak and armor, but retain spirit resistance and temporary rampart HP.

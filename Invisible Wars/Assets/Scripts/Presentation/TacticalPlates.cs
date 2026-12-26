@@ -314,7 +314,7 @@ namespace InvisibleWars
             if(size.x<=0||size.y<=0)return;
             float scale=Mathf.Min(size.x/1920,size.y/1080)*(1+.05f*layout.plateSize);
             float dy=144*(layout.positions[(int)LayoutPart.Plates].y-.5f)*size.y/1080;
-            var obstacles=new List<Rect>{new(0,size.y*.92f,size.x*.247f,size.y*.08f),new(size.x*.374f,size.y*.811f,size.x*.252f,size.y*.183f),new(size.x*.892f,size.y*.917f,size.x*.108f,size.y*.083f)};
+            var obstacles=new List<Rect>{new(0,size.y*.889f,size.x*RoundRibbonWidth,size.y*.111f),new(size.x*.374f,size.y*.811f,size.x*.252f,size.y*.183f),new(size.x*.892f,size.y*.917f,size.x*.108f,size.y*.083f)};
             plateBounds.Clear();
             foreach(var a in plates.Keys)
             {
