@@ -38,31 +38,43 @@ namespace InvisibleWars
         Transform[] stops;
         public AdventureMapDefinition Definition { get; private set; }
         public int Count => routes.Count;
-        public void Initialize(Transform[] spaces)
+        public void Initialize(Transform[] spaces,BoardChapter chapter=BoardChapter.Genesis)
         {
             stops = spaces;
-            Definition = Resources.Load<AdventureMapDefinition>("GenesisAdventureMap");
-            if (!Definition || Definition.chapter != BoardChapter.Genesis || Definition.version != 1)
-                throw new InvalidOperationException("Genesis adventure-map definition is missing or has the wrong chapter.");
+            Definition = Resources.Load<AdventureMapDefinition>(chapter+"AdventureMap");
+            if(!Definition && chapter!=BoardChapter.Genesis)
+            {
+                generated=CampaignLandscape.Create(chapter,transform,spaces);
+                Definition=generated;
+            }
+            if (!Definition || Definition.chapter != chapter || Definition.version != 1)
+                throw new InvalidOperationException(chapter+" adventure-map definition is missing or has the wrong chapter.");
             foreach (var road in Definition.roads)
             {
                 if (road == null || (int)road.from < 0 || (int)road.to < 0 || (int)road.from >= spaces.Length || (int)road.to >= spaces.Length || road.from == road.to)
-                    throw new InvalidOperationException("Invalid Genesis road endpoints.");
+                    throw new InvalidOperationException("Invalid adventure road endpoints.");
                 if (!float.IsFinite(road.controlA.x) || !float.IsFinite(road.controlA.y) || !float.IsFinite(road.controlB.x) || !float.IsFinite(road.controlB.y) || !float.IsFinite(road.width) || road.width <= 0)
-                    throw new InvalidOperationException("Genesis road has invalid geometry.");
+                    throw new InvalidOperationException("Adventure road has invalid geometry.");
                 bool legal = false;
-                foreach (var next in BoardRun.Roads(BoardChapter.Genesis)[(int)road.from]) if (next == road.to) legal = true;
+                foreach (var next in BoardRun.Exits(road.from,chapter)) if (next == road.to) legal = true;
+                foreach (var next in BoardRun.Exits(road.to,chapter)) if (next == road.from) legal = true;
                 if (!legal) throw new InvalidOperationException("Presentation cannot add a movement connection.");
                 var key = Ordered(road.from, road.to);
-                if (routes.ContainsKey(key)) throw new InvalidOperationException("Duplicate Genesis road.");
+                if (routes.ContainsKey(key)) throw new InvalidOperationException("Duplicate adventure road.");
                 Vector3 a = spaces[(int)road.from].position, d = spaces[(int)road.to].position;
                 Vector3 b = transform.TransformPoint(road.controlA), c = transform.TransformPoint(road.controlB);
                 routes.Add(key, road.from == key.Item1 ? new Route(a,b,c,d,road.width) : new Route(d,c,b,a,road.width));
             }
             for (int i = 0; i < spaces.Length; i++)
-                foreach (var next in BoardRun.Roads(BoardChapter.Genesis)[i])
+                foreach (var next in BoardRun.Exits((BoardSpace)i,chapter))
                     if (!routes.ContainsKey(Ordered((BoardSpace)i, next)))
-                        throw new InvalidOperationException($"Missing Genesis road {i} to {next}.");
+                        throw new InvalidOperationException($"Missing {chapter} road {i} to {next}.");
+        }
+        AdventureMapDefinition generated;
+        void OnDestroy()
+        {
+            if(!generated)return;
+            if(Application.isPlaying)Destroy(generated);else DestroyImmediate(generated);
         }
         static (BoardSpace, BoardSpace) Ordered(BoardSpace a, BoardSpace b) => (int)a < (int)b ? (a,b) : (b,a);
         public Route Get(BoardSpace a, BoardSpace b) => routes.TryGetValue(Ordered(a,b), out var route) ? route : null;

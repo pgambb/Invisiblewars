@@ -237,11 +237,12 @@ namespace InvisibleWars
 #if NOAH_WEAPON_TRIAL
             if (chapter == BoardChapter.Noah) occupation = trialHero;
 #endif
-            if (chapter == BoardChapter.Genesis)
             {
-                var roads=gameObject.AddComponent<AdventureRoads>();roads.Initialize(spaces);
+                var roads=gameObject.AddComponent<AdventureRoads>();roads.Initialize(spaces,chapter);
                 gameObject.AddComponent<AdventureEnvironment>().Initialize(roads);
                 adventureScenery=gameObject.AddComponent<AdventureScenery>();adventureScenery.Initialize(roads,spaces);
+                if(chapter==BoardChapter.Wilderness)
+                    adventureScenery.ApplyTerrain(transform.Find("Illustrated Board Terrain").GetComponent<SpriteRenderer>());
             }
             CreateControls();
 #if UNITY_EDITOR
@@ -759,7 +760,7 @@ namespace InvisibleWars
                 Destroy(edenWildlife.gameObject);
                 edenWildlife = null;
             }
-            if (chapter == BoardChapter.Genesis)
+            if (BoardRun.UsesExploration(chapter))
             {
                 var wildlife = new GameObject("Eden habitat wildlife");
                 wildlife.transform.SetParent(transform, false);

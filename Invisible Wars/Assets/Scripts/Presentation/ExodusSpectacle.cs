@@ -11,18 +11,18 @@ namespace InvisibleWars
         private Func<bool> paused, reduced;
         private Transform scenery;
         private Sprite[] luciferCharge;
-        private SpriteRenderer terrain, moses, lucifer, pillar, sphere, bed;
-        private readonly List<SpriteRenderer> waves = new(), marks = new();
+        private SpriteRenderer terrain, moses, lucifer, sphere;
+        private readonly List<SpriteRenderer> marks = new();
         private readonly List<Sprite> owned = new();
         private Sprite soft, rest;
         private Texture2D brush;
-        private float opening;
+        private RedSeaWater sea;
+        internal float Opening => sea.Part;
+        internal float CameraShake => reduced()?0:sea.Shake;
         private bool watersReturned;
         private GameObject army;
-        private SpriteRenderer cloudFace;
-        private readonly List<Texture2D> textures = new();
-        private Sprite water, sand, smoke;
-        private Vector3 shore, far, normal;
+        private DivinePillars presence;
+        private Vector3 shore, far;
         private readonly SpriteRenderer[] spirits = new SpriteRenderer[3];
         private AudioSource effects, surf;
 
@@ -33,16 +33,14 @@ namespace InvisibleWars
                 scenery.gameObject.SetActive(false);
                 Destroy(scenery.gameObject);
                 foreach (var sprite in owned)
-                    if (sprite != soft && sprite != water && sprite != sand && sprite != smoke) Destroy(sprite);
-                owned.RemoveAll(sprite => sprite != soft && sprite != water && sprite != sand && sprite != smoke);
+                    if (sprite != soft) Destroy(sprite);
+                owned.RemoveAll(sprite => sprite != soft);
             }
-            waves.Clear();
             marks.Clear();
             spaces = points;
             paused = menu;
             reduced = reduce;
             settledSpirits = 0;
-            opening = 0;
             watersReturned = false;
             scenery = new GameObject("Red Sea and pillar").transform;
             scenery.SetParent(transform, false);
@@ -54,8 +52,6 @@ namespace InvisibleWars
             terrain = transform.Find("Illustrated Board Terrain")?.GetComponent<SpriteRenderer>();
             shore = Point(ExodusRoute.Shore);
             far = Point(BoardSpace.Boss);
-            Vector3 axis = (far - shore).normalized;
-            normal = new Vector3(-axis.y, axis.x);
             if (soft == null)
             {
                 brush = new Texture2D(64, 64);
@@ -68,41 +64,11 @@ namespace InvisibleWars
                 brush.Apply();
                 soft = SpriteFor(brush);
             }
-            if (water == null)
-            {
-                var wallArt = Resources.Load<Texture2D>("MosesRegions/SeaWall");
-                water = Sprite.Create(wallArt, new Rect(0, 0, wallArt.width, wallArt.height),
-                    Vector2.one * .5f, wallArt.width, 0, SpriteMeshType.FullRect);
-                owned.Add(water);
-                var bedArt = Resources.Load<Texture2D>("MosesRegions/SeaFloor");
-                sand = Sprite.Create(bedArt, new Rect(0, 0, bedArt.width, bedArt.height),
-                    Vector2.one * .5f, bedArt.width, 0, SpriteMeshType.FullRect);
-                owned.Add(sand);
-                smoke = LandscapeBrush(2);
-            }
-            float angle = Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg;
-            Vector3 middle = (far + shore) / 2;
-            float length = Vector3.Distance(shore, far);
-            bed = Shape("Seabed", middle, new Vector2(length * 1.08f, 1), new Color(.84f,.77f,.65f), -3);
-            bed.sprite = sand;
-            bed.transform.localScale += Vector3.up*3;
-            bed.transform.rotation = Quaternion.Euler(0,0,angle);
-            for (int i=0;i<2;i++)
-            {
-                var wave = Shape("Sea swell", middle, new Vector2(length * 1.04f, 3.4f),
-                    Color.white,-2);
-                wave.sprite = water;
-                wave.flipX = i == 1;
-                wave.transform.rotation = bed.transform.rotation;
-                waves.Add(wave);
-            }
-            pillar = Shape("Pillar", shore + Vector3.up, new Vector2(.6f,2.1f),Color.white,3);
-            pillar.sprite = smoke;
-            pillar.transform.localScale = new Vector3(.8f,8.4f,1);
-            cloudFace = Shape("Cloud toward the army",shore, new Vector2(.7f,2.1f),new Color(.31f,.33f,.39f,.9f),2);
-            cloudFace.sprite = smoke;
-            cloudFace.transform.localScale = new Vector3(.9f,8.4f,1);
-            cloudFace.enabled = false;
+            sea = scenery.gameObject.AddComponent<RedSeaWater>();
+            sea.Build(points);
+            var manifestation = new GameObject("Exodus divine presence");
+            manifestation.transform.SetParent(scenery,false);
+            presence = manifestation.AddComponent<DivinePillars>();
             army = new GameObject("Pursuing host");
             army.transform.SetParent(scenery, false);
             for (int i = 0; i < 13; i++)
@@ -118,6 +84,7 @@ namespace InvisibleWars
                 torch.transform.SetParent(army.transform,true);
             }
             army.SetActive(false);
+            presence.Build(shore,Point(ExodusRoute.LastCamp),army.transform.GetChild(army.transform.childCount/2).position);
             Figure("MosesArcher",Point(BoardSpace.CreekBridge)+Vector3.up*.52f,.41f);
             Figure("MosesArcher",Point(BoardSpace.Reeds)+Vector3.up*.57f,.38f);
             Vector3 nearRock = Point(ExodusRoute.LastCamp) + new Vector3(-.75f, 1.35f);
@@ -132,46 +99,10 @@ namespace InvisibleWars
             lucifer.transform.localScale *= 1.75f;
             lucifer.enabled = false;
             sphere = Shape("Gathering darkness",lucifer.transform.position + Vector3.left*.28f,Vector2.zero,new Color(.17f,.03f,.25f),10);
-            SetWaves();
+            sea.Tick(Color.white,false,reduced());
         }
 
         private Vector3 Point(BoardSpace space) => spaces[(int)space].position;
-        // Keep the long layers in local coordinates so both water walls follow the illustrated shoreline.
-        private Sprite LandscapeBrush(int kind)
-        {
-            const int width = 256, height = 64;
-            var texture = new Texture2D(width,height,TextureFormat.RGBA32,false) { wrapMode = TextureWrapMode.Clamp };
-            for (int y = 0; y < height; y++)
-            for (int x = 0; x < width; x++)
-            {
-                float u = x / (width - 1f), v = y / (height - 1f);
-                float grain = Mathf.PerlinNoise(u*27, v*9);
-                float ripples = Mathf.PerlinNoise(u*16, v*48+grain*2);
-                float border = Mathf.Min(u,1-u)*9;
-                float contour = Mathf.Sin(u*Mathf.PI)*.37f+.07f*grain;
-                float alpha = Mathf.Clamp01((contour-Mathf.Abs(v-.5f))*10)*Mathf.Clamp01(border);
-                float light = kind == 0 ? .58f+.42f*ripples : .68f+.32f*grain;
-                if (kind == 2) alpha *= Mathf.PerlinNoise(u*7,v*5)*1.4f;
-                if (kind == 0)
-                {
-                    float crest = .73f + .08f*Mathf.Sin(u*49 + grain*2) + .11f*grain;
-                    float foot = .13f + .10f*Mathf.Sin(u*21);
-                    float heightAboveFoot = Mathf.InverseLerp(foot,crest,v);
-                    float foam = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.77f,1,heightAboveFoot + .12f*ripples));
-                    var face = Color.Lerp(new Color(.07f,.21f,.32f),new Color(.12f,.51f,.61f),heightAboveFoot);
-                    face = Color.Lerp(face, new Color(.79f,.91f,.9f),foam);
-                    face *= .78f + .34f * grain + .16f * ripples;
-                    face.a = Mathf.Clamp01((crest-v)*23)*Mathf.Clamp01((v-foot)*19)*Mathf.Clamp01(border);
-                    texture.SetPixel(x,y,face);
-                }
-                else texture.SetPixel(x,y,new Color(light,light,light,alpha));
-            }
-            texture.Apply();
-            textures.Add(texture);
-            var sprite = Sprite.Create(texture,new Rect(0,0,width,height),Vector2.one*.5f,width,0,SpriteMeshType.FullRect);
-            owned.Add(sprite);
-            return sprite;
-        }
         private Sprite SpriteFor(Texture2D t)
         {
             var sprite = Sprite.Create(t,new Rect(0,0,t.width,t.height),Vector2.one*.5f,t.height,0,SpriteMeshType.FullRect);
@@ -213,45 +144,31 @@ namespace InvisibleWars
         }
         internal void UpdateLandscape(int phase, bool atShore)
         {
-            if (paused()) { if (surf.isPlaying) surf.Pause(); return; }
+            if (paused())
+            {
+                if (surf.isPlaying) surf.Pause();
+                presence.Tick(phase==2,true,reduced());
+                sea.Tick(terrain.color,true,reduced());
+                return;
+            }
             if (atShore && !watersReturned && !surf.isPlaying && surf.clip != null) { surf.UnPause(); if (!surf.isPlaying) surf.Play(); }
             Color light = phase switch { 1 => new Color(1,.78f,.65f), 2 => new Color(.53f,.61f,.78f), 3 => new Color(.92f,.83f,.81f), _ => Color.white };
+            light = Color.Lerp(light, new Color(.12f,.22f,.38f),sea.Shade);
             if (terrain != null) terrain.color = Color.Lerp(terrain.color,light,Time.deltaTime*3);
-            pillar.color = phase == 2 ? new Color(1,.59f,.21f,.87f) : new Color(.92f,.93f,.95f,.84f);
-            if (!reduced()) pillar.transform.localScale = new Vector3(.62f+.045f*Mathf.Sin(Time.time*2),8.4f,1);
-            if (atShore && !watersReturned) SetWaves();
-        }
-        private void SetWaves()
-        {
-            bed.enabled = opening > .001f;
-            float reach = Mathf.SmoothStep(0f, 1f, opening);
-            float length = Vector3.Distance(shore, far) * reach;
-            var center = Vector3.Lerp(shore, far, reach * .5f);
-            bed.transform.position = center;
-            bed.transform.localScale = new Vector3(length * 1.045f, 4.5f * Mathf.Sqrt(reach) / sand.bounds.size.y, 1);
-            for (int i=0;i<waves.Count;i++)
-            {
-                waves[i].enabled = opening > .001f;
-                var tint = i == 0 ? new Color(.54f,.72f,.84f) : new Color(.37f,.54f,.70f);
-                tint.a = Mathf.SmoothStep(0,1,opening*3);
-                waves[i].color = tint;
-                float drift = reduced() ? 0 : .026f*Mathf.Sin(Time.time*1.4f+i);
-                waves[i].transform.localScale = new Vector3(length, (2.3f * Mathf.Sqrt(reach)) / water.bounds.size.y, 1);
-                waves[i].transform.position = center + normal*((i%2==0?1:-1)*(.1f+Mathf.Sqrt(reach)*2.05f)+drift);
-            }
+            presence.Tick(phase==2,false,reduced());
+            sea.Tick(terrain.color,false,reduced());
         }
         internal IEnumerator Shore()
         {
             army.SetActive(true);
-            cloudFace.enabled = true;
-            cloudFace.transform.position = Point(ExodusRoute.LastCamp) + Vector3.up + Vector3.left*.32f;
             Sound("Hooves",Point(ExodusRoute.LastCamp),.24f);
-            Vector3 from = pillar.transform.position;
-            yield return Animate(reduced()? .35f:1.7f,t=>pillar.transform.position=Vector3.Lerp(from,Point(ExodusRoute.LastCamp)+Vector3.up,t));
+            yield return Animate(reduced()? .35f:1.7f,presence.MoveBehind);
         }
         internal IEnumerator PartSea()
         {
-            yield return Animate(reduced()? .55f:3.2f,t=>{opening=t;SetWaves();});
+            yield return Animate(reduced()? .3f:2.6f,t=>{sea.Gather(t);surf.volume=.23f+.38f*t;});
+            Sound("SkyThunder",shore,.38f);
+            yield return Animate(reduced()? .7f:6.2f,t=>{sea.Open(t);surf.volume=.61f-.29f*t;});
             lucifer.enabled = true;
         }
         internal IEnumerator ReleaseSpirits()
@@ -319,7 +236,8 @@ namespace InvisibleWars
         internal IEnumerator ReturnWaters()
         {
             lucifer.enabled = false;
-            yield return Animate(reduced() ? .55f : 2.1f,t=>{ opening=1-t; SetWaves(); });
+            Sound("SkyThunder",far,.3f);
+            yield return Animate(reduced()? .75f:4.6f,t=>{sea.Close(t);surf.volume=(.32f+.55f*Mathf.Sin(Mathf.PI*t))*(1-t);});
             army.SetActive(false);
             watersReturned = true;
             surf.Stop();
@@ -348,7 +266,6 @@ namespace InvisibleWars
         private void OnDestroy()
         {
             foreach(var sprite in owned) Destroy(sprite);
-            foreach(var t in textures) Destroy(t);
             if (brush!=null) Destroy(brush);
         }
     }

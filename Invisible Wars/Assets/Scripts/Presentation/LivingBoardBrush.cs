@@ -44,6 +44,16 @@ namespace InvisibleWars
 
         private void BuildBrush()
         {
+            var scenery=GetComponentInParent<AdventureRoads>()?.Definition.scenery;
+            bool OverlapsScenery(Vector2 spot)
+            {
+                if(scenery==null)return false;
+                foreach(var prop in scenery)
+                    if(Mathf.Abs(spot.x-prop.position.x)<prop.Width*.5f+.34f &&
+                       spot.y>prop.position.y-prop.height*prop.pivot.y-.6f &&
+                       spot.y<prop.position.y+prop.height*(1-prop.pivot.y))return true;
+                return false;
+            }
             for (int i = 0; i < spaces.Length; i++)
             {
                 Vector2 origin = spaces[i].position;
@@ -54,7 +64,7 @@ namespace InvisibleWars
                     bool outside = BoardRun.UsesExploration(chapter)
                         ? Mathf.Abs(spot.x) > 26f || Mathf.Abs(spot.y) > 14f
                         : Mathf.Abs(spot.x) > 7.8f || spot.y < -3.2f || spot.y > .48f;
-                    if (outside ||
+                    if (outside || OverlapsScenery(spot) ||
                         bushes.Exists(p => Vector2.Distance(p,spot)<1.82f) || RouteClearance(spot)<.88f) continue;
                     bushes.Add(spot);
                     var leaves = Add("Wayside bush " + bushes.Count,25,spot,.71f + .045f*(i%4));

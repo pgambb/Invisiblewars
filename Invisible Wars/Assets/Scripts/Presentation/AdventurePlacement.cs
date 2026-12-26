@@ -46,7 +46,7 @@ namespace InvisibleWars
         }
         public static bool LandingZonesClear(AdventureMapDefinition.Scenery prop,Transform[] spaces,Transform mapRoot)
         {
-            float width=prop.height*prop.texture.width/prop.texture.height;
+            float width=prop.Width;
             var art=new Rect(prop.position.x-width*prop.pivot.x,prop.position.y-prop.height*prop.pivot.y,width,prop.height);
             foreach(var stop in spaces)
             {
@@ -77,7 +77,7 @@ namespace InvisibleWars
                 if(!LandingZonesClear(prop,spaces,roads.transform))errors.Add(prop.id+": obscures a landing zone.");
                 if(RoadClearance(prop,roads)<ActorClearance)errors.Add(prop.id+": blocks a road corridor.");
                 if(StreamDistance(prop.position,map)<map.streamHalfWidth+prop.footprintRadius)errors.Add(prop.id+": occupies the stream.");
-                float width=prop.height*prop.texture.width/prop.texture.height;
+                float width=prop.Width;
                 if(prop.position.x-width*prop.pivot.x < -27 || prop.position.x+width*(1-prop.pivot.x)>27 || prop.position.y-prop.height*prop.pivot.y < -15.1875f || prop.position.y+prop.height*(1-prop.pivot.y)>15.1875f)errors.Add(prop.id+": artwork extends outside terrain.");
             }
             for(int i=0;i<map.scenery.Length;i++)for(int j=i+1;j<map.scenery.Length;j++)

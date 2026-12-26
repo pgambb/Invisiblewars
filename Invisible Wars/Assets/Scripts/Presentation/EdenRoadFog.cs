@@ -44,7 +44,7 @@ namespace InvisibleWars
             sprite = Sprite.Create(texture, new Rect(0, 0, Width, Height), Vector2.one * .5f,
                 PixelsPerUnit, 0, SpriteMeshType.FullRect);
             layer.sprite = sprite;
-            transparentTerrain=chapter==BoardChapter.Genesis;
+            transparentTerrain=BoardRun.UsesExploration(chapter);
             if(transparentTerrain)
             {
                 visibilityMaterial=new Material(Resources.Load<Shader>("EdenVisibility"));

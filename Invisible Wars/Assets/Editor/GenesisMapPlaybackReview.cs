@@ -31,7 +31,7 @@ namespace InvisibleWars.Editor
         {
             SessionState.SetBool(Key,true);SessionState.EraseBool("IW.LoadingCaptured");Isolate();
             if(SessionState.GetBool("IW.GenesisLegacyResume",false))GenesisCampaignCompatibilityQA.PrepareResumeFixture();
-            EditorSceneManager.OpenScene("Assets/Scenes/GeneratedBoardPrototype.unity");EditorApplication.EnterPlaymode();
+            EditorSceneManager.OpenScene("Assets/Scenes/"+SessionState.GetString("IW.WalkScene","GeneratedBoardPrototype")+".unity");EditorApplication.EnterPlaymode();
         }
         static void Isolate()
         {
@@ -48,7 +48,7 @@ namespace InvisibleWars.Editor
             try
             {
                 if(started==0)started=EditorApplication.timeSinceStartup;
-                if(EditorApplication.timeSinceStartup-started>180)throw new Exception("Genesis playback timed out");
+                if(EditorApplication.timeSinceStartup-started>360)throw new Exception("Genesis playback timed out");
                 var controller=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
                 if(Camera.main)Camera.main.aspect=1600f/900f;
                 var loading=UnityEngine.Object.FindFirstObjectByType<StartupLoadingView>();
@@ -65,8 +65,315 @@ namespace InvisibleWars.Editor
             }
             catch(Exception ex){Debug.LogException(ex);SessionState.EraseBool(Key);SessionState.EraseBool("IW.GenesisLegacyResume");SessionState.EraseBool("IW.GenesisGroveTransition");SessionState.EraseBool("IW.GenesisPerformance");EditorApplication.Exit(1);}
         }
+        public static void RunNoahValley()
+        {
+            SessionState.SetString("IW.WalkScene","NoahValley");
+            RunCampaignWalking();
+        }
+        public static void RunSinai()
+        {
+            SessionState.SetString("IW.WalkScene","WildernessPursuit");
+            RunCampaignWalking();
+        }
+        public static void RunJosephFields()
+        {
+            SessionState.SetString("IW.WalkScene","JosephCanaan");
+            RunCampaignWalking();
+        }
+        public static void RunExodusCoast()
+        {
+            SessionState.SetString("IW.WalkScene","MosesExodus");
+            RunCampaignWalking();
+        }
+        public static void RunJacobValley()
+        {
+            SessionState.SetString("IW.WalkScene","JacobNight");
+            RunCampaignWalking();
+        }
+        public static void RunAbrahamWilderness()
+        {
+            SessionState.SetString("IW.WalkScene","AbrahamWilderness");
+            RunCampaignWalking();
+        }
+        public static void RunCampaignWalking(){SessionState.SetBool("IW.CampaignWalk",true);Run();}
+        static IEnumerator CampaignWalk(BoardPrototypeController c)
+        {
+            Time.captureFramerate=30;
+            AudioListener.pause=true;
+            var single=SessionState.GetString("IW.WalkScene","");
+            SessionState.EraseString("IW.WalkScene");
+            foreach(string scene in single.Length>0?new[]{single}:new[]{"GeneratedBoardPrototype","NoahValley","AbrahamWilderness","JacobNight","JosephCanaan","MosesExodus","WildernessPursuit"})
+            {
+                if(c.gameObject.scene.name!=scene)
+                {
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
+                    yield return null;
+                    c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
+                    while(c.gameObject.scene.name!=scene || !(bool)Get(c,"initializationComplete"))
+                    {
+                        yield return null;
+                        c=UnityEngine.Object.FindFirstObjectByType<BoardPrototypeController>();
+                    }
+                }
+                c.enabled=false;
+                c.StopAllCoroutines();
+                typeof(BoardPrototypeController).GetField("storyRunning",F).SetValue(c,false);
+                if(Get(c,"occupationBackdrop") is GameObject backdrop)backdrop.SetActive(false);
+                ((GameObject)Get(c,"boardPanel")).SetActive(true);
+                Call(c,"RestoreBoardRenderers");
+                var roads=c.GetComponent<AdventureRoads>();
+                var actors=c.GetComponent<BoardActors>();
+                var stops=(Transform[])Get(c,"spaces");
+                var hero=(Transform)Get(c,"hero");
+                if(!roads || roads.Count==0)throw new Exception(scene+" missing roads");
+                foreach(var edge in roads.Definition.roads)
+                {
+                    Vector3 prev=stops[(int)edge.from].position;
+                    for(int i=0;i<=40;i++)
+                    {
+                        var point=roads.At(edge.from,edge.to,i/40f);
+                        if(Vector3.Distance(point,roads.At(edge.to,edge.from,1-i/40f))>.001f ||
+                           i==0 && Vector3.Distance(point,prev)>.001f ||
+                           i==40 && Vector3.Distance(point,stops[(int)edge.to].position)>.001f)
+                            throw new Exception(scene+" disconnected "+edge.from+" to "+edge.to);
+                        prev=point;
+                    }
+                }
+                var first=roads.Definition.roads[0];
+                hero.position=stops[(int)first.from].position;
+                int frames=0;
+                foreach(var end in new[]{first.to,first.from})
+                {
+                    var goal=stops[(int)end].position;
+                    var walk=actors.MoveHero(goal);
+                    var last=hero.position;
+                    while(walk.MoveNext())
+                    {
+                        if(Vector3.Distance(last,hero.position)>.082f || ++frames>1500)throw new Exception(scene+" skipped or stalled");
+                        last=hero.position;
+                        yield return null;
+                    }
+                    if(hero.position!=goal || Vector3.Distance(last,goal)>.082f)throw new Exception(scene+" landing failed");
+                }
+                if(frames<38)throw new Exception(scene+" walk too short");
+                if(scene!="WildernessPursuit")
+                {
+                    var run=Get(c,"run");
+                    typeof(BoardPrototypeController).GetField("edenPreparedRoll",F).SetValue(c,run.GetType().GetProperty("RollNumber",F).GetValue(run));
+                    Call(c,"UpdateEdenMap");
+                    var playback=c.EdenWalkingCheck();
+                    while(playback.MoveNext())yield return null;
+                }
+                else
+                {
+                    var trail=(Vector3[])Get(c,"wildView").GetType().GetProperty("AscendingTrail",F).GetValue(Get(c,"wildView"));
+                    hero.position=stops[10].position;
+                    var ascent=actors.MoveHero(stops[45].position,trail);
+                    var previous=hero.position;
+                    while(ascent.MoveNext())
+                    {
+                        float step=Vector3.Distance(previous,hero.position);
+                        if(step>.082f)throw new Exception("Ascent jump");
+                        previous=hero.position;
+                        yield return null;
+                    }
+                    if(hero.position!=stops[45].position)throw new Exception("Nebo landing");
+                    var chase=RecordMapSequence(c,true);
+                    while(chase.MoveNext())
+                    {
+                        yield return null;
+                    }
+                    Camera.main.orthographicSize=10.5f;Camera.main.transform.position=new Vector3(0,0,-10);
+                }
+                Capture(Camera.main,"Walk-"+scene+".png");
+                if(scene is "JosephCanaan" or "MosesExodus")
+                {
+                    bool coast=scene=="MosesExodus";
+                    var scenery=c.GetComponent<AdventureScenery>();
+                    if(!scenery.HasTerrain || !scenery.Find(coast?"Camp":"Village") ||
+                        stops.Length!=(coast?51:60) || roads.Count!=(coast?51:63))
+                        throw new Exception(scene+" landscape or road network changed");
+                    if(single.Length>0)
+                    {
+                        var film=RecordApproach(c,actors,stops,coast?"ExodusApproach.mp4":"JosephMarket.mp4",coast
+                            ? new[]{BoardSpace.Warrior,BoardSpace.TetherLines,BoardSpace.BurntCart,BoardSpace.SplitStone,BoardSpace.Fork}
+                            : new[]{BoardSpace.Warrior,BoardSpace.TetherLines,BoardSpace.WorkLane,BoardSpace.SawPit,BoardSpace.BurntCart});
+                        while(film.MoveNext())yield return null;
+                    }
+                    var camera=Camera.main;
+                    camera.transform.position=new Vector3(0,0,-10);camera.orthographicSize=15.18f;
+                    Capture(camera,coast?"Exodus-Coast.png":"Joseph-Fields.png");
+                    if(coast&&single.Length>0)
+                    {
+                        var crossing=RecordMapSequence(c);
+                        while(crossing.MoveNext())yield return null;
+                    }
+                }
+                if(scene is "NoahValley" or "AbrahamWilderness" or "JacobNight")
+                {
+                    bool abraham=scene=="AbrahamWilderness";
+                    bool jacob=scene=="JacobNight";
+                    var label=jacob?"Jacob":abraham?"Abraham":"Noah";
+                    if(single.Length>0)
+                    {
+                        var film=RecordApproach(c,actors,stops,jacob?"JacobCamp.mp4":abraham?"AbrahamCamp.mp4":"NoahGate.mp4",jacob
+                            ? new[]{BoardSpace.CampLantern,BoardSpace.TetherLines,BoardSpace.GiftDroves,BoardSpace.WorkLane,BoardSpace.NightWatch}
+                            : abraham
+                            ? new[]{BoardSpace.Warrior,BoardSpace.TetherLines,BoardSpace.WorkLane,BoardSpace.SawPit}
+                            : new[]{BoardSpace.Fork,BoardSpace.UpperRoute,BoardSpace.WorkLane});
+                        while(film.MoveNext())yield return null;
+                    }
+                    var scenery=c.GetComponent<AdventureScenery>();
+                    if(jacob)
+                    {
+                        int crossings=Array.FindAll(roads.Definition.roads,edge=>edge.crossing).Length;
+                        if(crossings!=4 || stops.Length!=60 || roads.Count!=63)throw new Exception("Jacob road network changed");
+                        if(single.Length>0)
+                        {
+                            var run=Get(c,"run");
+                            void CheckAngel(bool visible)
+                            {
+                                var angel=actors.transform.Find("Jabbok angel marker");
+                                var ladder=actors.transform.Find("Ladder Landmark").GetComponent<SpriteRenderer>();
+                                foreach(var part in angel.GetComponentsInChildren<SpriteRenderer>(true))
+                                    if(part.forceRenderingOff==visible)throw new Exception("Visibility mismatch on "+part.name);
+                                if(ladder.forceRenderingOff==visible)throw new Exception("Ladder visibility mismatch");
+                            }
+                            CheckAngel(false);
+                            run.GetType().GetProperty("EdenMinutes",F).SetValue(run,22*60);
+                            var reduced=typeof(BoardPrototypeController).GetField("reduceStoryMotion",F);
+                            var saved=reduced.GetValue(c);
+                            reduced.SetValue(c,true);
+                            Call(c,"UpdateNightLight");
+                            reduced.SetValue(c,saved);
+                            run.GetType().GetProperty("Position",F).SetValue(run,BoardSpace.Reeds);
+                            hero.position=stops[(int)BoardSpace.Reeds].position;
+                            Call(run,"RevealEdenArrival");
+                            Call(c,"UpdateEdenMap");
+                            var ford=RecordApproach(c,actors,stops,"JacobFord.mp4",new[]{BoardSpace.CreekBridge,BoardSpace.MoonPool,BoardSpace.JabbokBank});
+                            CheckAngel(true);
+                            while(ford.MoveNext())yield return null;
+                            CheckAngel(true);
+                            Capture(Camera.main,"Jacob-NightFord.png");
+                            run.GetType().GetProperty("EdenMinutes",F).SetValue(run,13*60);
+                            reduced.SetValue(c,true);
+                            Call(c,"UpdateNightLight");
+                            reduced.SetValue(c,saved);
+                            Call(c,"UpdateEdenMap");
+                        }
+                    }
+                    foreach(var id in jacob?new[]{"TravelingCamp","Bluff","Jabbok","Moon"}:abraham?new[]{"Camp","Village","Well","Waystation"}:new[]{"Ark","TowerWest","TowerEast"})
+                        if(!scenery.HasTerrain || !scenery.Find(id))throw new Exception(label+" landmark missing "+id);
+                    var camera=Camera.main;
+                    foreach(var stop in jacob?new[]{BoardSpace.Start,BoardSpace.Ravine,BoardSpace.JabbokBank,BoardSpace.Shallows}:abraham?new[]{BoardSpace.Start,BoardSpace.WadiShelf,BoardSpace.Rejoin,BoardSpace.BramblePass}:new[]{BoardSpace.Fork,BoardSpace.Boss,BoardSpace.CreekBank})
+                    {
+                        var p=stops[(int)stop].position;
+                        camera.transform.position=new Vector3(Mathf.Clamp(p.x,-18,18),Mathf.Clamp(p.y,-10,10),-10);
+                        camera.orthographicSize=5;
+                        Capture(camera,label+"-"+stop+".png");
+                    }
+                    camera.transform.position=new Vector3(0,0,-10);camera.orthographicSize=15.18f;
+                    Capture(camera,jacob?"Jacob-Valley.png":abraham?"Abraham-Wilderness.png":"Noah-Valley.png");
+                }
+                Debug.Log($"CampaignWalking PASS {scene} roads={roads.Count} frames={frames}");
+            }
+        }
+        static void WriteFrame(Camera camera,RenderTexture target,Texture2D frame,UnityEditor.Media.MediaEncoder movie)
+        {
+            var old=camera.targetTexture;var active=RenderTexture.active;
+            try
+            {
+                camera.targetTexture=target;camera.Render();RenderTexture.active=target;
+                frame.ReadPixels(new Rect(0,0,1280,720),0,0);
+                frame.Apply();
+                if(!movie.AddFrame(frame))throw new Exception("Map frame rejected");
+            }
+            finally{camera.targetTexture=old;RenderTexture.active=active;}
+        }
+
+        static IEnumerator RecordMapSequence(BoardPrototypeController c,bool sinai=false)
+        {
+            var target=RenderTexture.GetTemporary(1280,720,24);
+            var frame=new Texture2D(1280,720,TextureFormat.RGBA32,false);
+            var track=new UnityEditor.Media.VideoTrackAttributes{frameRate=new UnityEditor.Media.MediaRational(30),width=1280,height=720,includeAlpha=false};
+            try
+            {
+                using var movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,sinai?"Sinai-Chase.mp4":"Exodus-Pillars.mp4"),track);
+                // EditorApplication.update drives the fixture, including nested animation iterators.
+                var stack=new System.Collections.Generic.Stack<IEnumerator>();
+                int percent=25;
+                stack.Push(sinai?c.SinaiChaseReview():c.ExodusWalkingCheck());
+                while(stack.Count>0)
+                {
+                    var action=stack.Peek();
+                    if(!action.MoveNext()){stack.Pop();continue;}
+                    if(action.Current is IEnumerator child){stack.Push(child);continue;}
+                    if(!sinai)c.FrameExodusReview();
+                    if(!sinai && percent<=100 && c.ExodusOpening>=percent*.01f)
+                    {
+                        Capture(Camera.main,"Pillars-Sea-"+percent+".png");
+                        percent+=25;
+                    }
+                    if(action.Current is string name)Capture(Camera.main,(sinai?"":"Presence-")+name+".png");
+                    WriteFrame(Camera.main,target,frame,movie);
+                    yield return null;
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(frame);
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
+        static IEnumerator RecordApproach(BoardPrototypeController c,BoardActors actors,Transform[] stops,string filename,BoardSpace[] path)
+        {
+            var camera=Camera.main;
+            var run=Get(c,"run");
+            var hero=(Transform)Get(c,"hero");
+            var target=RenderTexture.GetTemporary(1280,720,24);
+            var frame=new Texture2D(1280,720,TextureFormat.RGBA32,false);
+            var wildlife=c.GetComponentInChildren<EdenWildlife>();
+            if(!wildlife || wildlife.Count<3)throw new Exception("Missing wildlife");
+            var track=new UnityEditor.Media.VideoTrackAttributes{frameRate=new UnityEditor.Media.MediaRational(30),width=1280,height=720,includeAlpha=false};
+            typeof(BoardPrototypeController).GetField("moving",F).SetValue(c,true);
+            try
+            {
+                using var movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,filename),track);
+                foreach(var stop in path)
+                {
+                    run.GetType().GetProperty("Position",F).SetValue(run,stop);
+                    var walk=actors.MoveHero(stops[(int)stop].position);
+                    var last=hero.position;
+                    while(walk.MoveNext())
+                    {
+                        if(Vector3.Distance(last,hero.position)>.082f)throw new Exception("Map walker skipped a step");
+                        last=hero.position;
+                        Call(c,"UpdateEdenMap");
+                        wildlife.Tick(true,false,false,((SpriteRenderer)Get(c,"nightTerrain")).color,1f/30,camera);
+                        WriteFrame(camera,target,frame,movie);
+                        yield return null;
+                    }
+                    Call(run,"RevealEdenArrival");
+                }
+                Debug.Log($"Walk recording {filename} wildlife={wildlife.Count} visible={wildlife.VisibleCount}");
+            }
+            finally
+            {
+                typeof(BoardPrototypeController).GetField("moving",F).SetValue(c,false);
+                UnityEngine.Object.DestroyImmediate(frame);
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
         static IEnumerator Check(BoardPrototypeController c)
         {
+            if(SessionState.GetBool("IW.CampaignWalk",false))
+            {
+                SessionState.EraseBool("IW.CampaignWalk");
+                var test=CampaignWalk(c);
+                while(test.MoveNext())yield return null;
+                yield break;
+            }
             c.enabled=false;AudioListener.pause=true;
             if(SessionState.GetBool("IW.LoadingCaptured",false))
             {

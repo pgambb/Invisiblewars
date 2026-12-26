@@ -75,6 +75,8 @@ namespace InvisibleWars
                 roadMaterial = new Material(Resources.Load<Shader>("AdventureRoad"));
                 roadMaterial.mainTexture = strip.texture;
                 assets.Add(roadMaterial);
+                if(board==BoardChapter.Noah)AddCreek(adventureRoads.Definition);
+                if(board==BoardChapter.Jacob)AddJabbok(adventureRoads.Definition);
             }
             for (int i = 0; i < spaces.Length; i++)
             {
@@ -133,6 +135,7 @@ namespace InvisibleWars
         {
             if(!adventureRoads)return;
             roadMaterial.SetColor("_MapTint",tint);
+            if(creekMaterial)creekMaterial.SetColor("_MapTint",tint);
             foreach(var tile in tiles)tile.color=tint;
             foreach(var plank in edenFord)
             {
@@ -157,7 +160,7 @@ namespace InvisibleWars
                 if (ExodusRoute.BeyondShore((BoardSpace)i))
                     tiles[i].gameObject.SetActive(opened);
             foreach (var (edge, trail) in trails)
-                if (ExodusRoute.BeyondShore(edge.To))
+                if (ExodusRoute.BeyondShore(edge.From) || ExodusRoute.BeyondShore(edge.To))
                     trail.gameObject.SetActive(opened);
         }
 
@@ -297,21 +300,112 @@ namespace InvisibleWars
                 legacy.gameObject.SetActive(false);
         }
 
-        private static bool IsCrossing(BoardChapter board, BoardSpace from, BoardSpace to) => board switch
+        internal static bool IsCrossing(BoardChapter board, BoardSpace from, BoardSpace to) => board switch
         {
             BoardChapter.Genesis => from == BoardSpace.CreekBank && to == BoardSpace.CreekBridge,
             BoardChapter.Noah => from == BoardSpace.CreekBank && to == BoardSpace.CreekBridge ||
                                  from == BoardSpace.Reeds && to == BoardSpace.BrokenCrossing,
-            BoardChapter.Jacob => from == BoardSpace.TravelersTent && to == BoardSpace.TimberRuts ||
-                                  from == BoardSpace.HighTrail && to == BoardSpace.MossRock ||
-                                  from == BoardSpace.MossRock && to == BoardSpace.SupportBeams ||
-                                  from == BoardSpace.SupportBeams && to == BoardSpace.LimestoneGate ||
-                                  from == BoardSpace.LimestoneGate && to == BoardSpace.WadiShelf,
+            BoardChapter.Jacob => (from,to) is (BoardSpace.HighTrail,BoardSpace.MossRock)
+                or (BoardSpace.StoneCistern,BoardSpace.BrokenCrossing)
+                or (BoardSpace.Reeds,BoardSpace.Shallows)
+                or (BoardSpace.MoonPool,BoardSpace.JabbokBank),
             _ => false
         };
 
+        private Material creekMaterial;
+        private void AddCreek(AdventureMapDefinition map)
+        {
+            // Water and bank share the habitat boundary. The ford renders over both.
+            var surface=MakeSprite("Valley creek",128,(x,y)=>{
+                float angle=x*Mathf.PI*2;
+                float noise=Mathf.PerlinNoise(7+Mathf.Cos(angle)*.7f+y*5,7+Mathf.Sin(angle)*.7f+y*3);
+                float glint=Mathf.PerlinNoise(11+Mathf.Cos(angle)*3+y*22,11+Mathf.Sin(angle)*3+y*4);
+                float d=Mathf.Abs(2*y-1)+.18f*(noise-.5f);
+                var water=Color.Lerp(new Color32(24,59,62,255),new Color32(128,170,148,255),noise*.44f+glint*.27f+d*.44f);
+                var bank=Color.Lerp(new Color32(74,77,38,255),new Color32(209,181,118,255),noise);
+                var color=Color.Lerp(water,bank,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.48f,.58f,d)));
+                color.a=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.52f,.95f,d));
+                return color;
+            });
+            surface.texture.wrapModeU=TextureWrapMode.Repeat;
+            creekMaterial=new Material(roadMaterial){mainTexture=surface.texture};
+            assets.Add(creekMaterial);
+            var line=new GameObject("Bedrock creek").AddComponent<LineRenderer>();
+            line.transform.SetParent(transform,false);
+            line.useWorldSpace=false;
+            line.sharedMaterial=creekMaterial;
+            line.textureMode=LineTextureMode.Tile;
+            line.sortingOrder=-2;
+            line.widthMultiplier=map.streamHalfWidth*4;
+            line.widthCurve=new AnimationCurve(new Keyframe(0,.88f),new Keyframe(.46f,1),new Keyframe(.74f,.82f),new Keyframe(.93f,.45f),new Keyframe(1,0));
+            line.numCapVertices=0;
+            line.numCornerVertices=5;
+            line.positionCount=map.stream.Length;
+            for(int i=0;i<map.stream.Length;i++)line.SetPosition(i,map.stream[i]);
+        }
+
+        private Sprite timberDeck;
+        private void AddJabbok(AdventureMapDefinition map)
+        {
+            // Fixed transverse UVs keep the painted banks aligned through the bends.
+            var water=Resources.Load<Texture2D>("JabbokRiver");
+            creekMaterial=new Material(roadMaterial){mainTexture=water};
+            assets.Add(creekMaterial);
+            var vertices=new List<Vector3>();
+            var uv=new List<Vector2>();
+            var colors=new List<Color>();
+            var triangles=new List<int>();
+            float[] rows={0,.17f,.83f,1};
+            for(int i=0;i<map.stream.Length;i++)
+            {
+                var point=map.stream[i];
+                float u=Mathf.PingPong(i/16f,1);
+                foreach(float v in rows)
+                {
+                    int k=vertices.Count;
+                    vertices.Add(point+Vector2.up*((v-.5f)*4*map.streamHalfWidth));
+                    uv.Add(new Vector2(u,v));
+                    colors.Add(new Color(1,1,1,v==0||v==1?0:1));
+                    if(i>0&&v>0)
+                    {
+                        int a=k-rows.Length;
+                        triangles.AddRange(new[]{a-1,a,k,k,k-1,a-1});
+                    }
+                }
+            }
+            var mesh=new Mesh{name="Jabbok banks"};
+            mesh.SetVertices(vertices);mesh.SetUVs(0,uv);mesh.SetColors(colors);mesh.SetTriangles(triangles,0);
+            assets.Add(mesh);
+            var river=new GameObject("Jabbok River").AddComponent<MeshRenderer>();
+            river.transform.SetParent(transform,false);
+            river.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
+            river.sharedMaterial=creekMaterial;
+            river.sortingOrder=-2;
+
+            timberDeck=MakeSprite("Ford timbers",256,(x,y)=>{
+                float board=Mathf.Floor(x*17);
+                float join=Mathf.Repeat(x*17,1);
+                float edge=Mathf.Abs(y-.5f)*2;
+                float grain=Mathf.PerlinNoise(x*96,y*5);
+                float value=.76f+grain*.28f+.09f*Mathf.Sin(board*4);
+                if(join<.08f || edge>.87f)value*=.42f;
+                else if(join<.15f)value*=1.22f;
+                if(edge>.92f+.06f*Mathf.Sin(board*7))return Color.clear;
+                return new Color(.73f*value,.50f*value,.29f*value,1);
+            });
+        }
+
         private void AddCrossing(Vector2 start, Vector2 end)
         {
+            if(timberDeck)
+            {
+                var deck=AddSprite("Ford timbers",timberDeck,(start+end)*.5f,1);
+                var delta=end-start;
+                deck.transform.localScale=new Vector3(delta.magnitude*.67f,.74f,1);
+                deck.transform.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg);
+                edenFord.Add(deck);
+                return;
+            }
             AddTrail("Ford decking", Vector2.Lerp(start, end, .12f), Vector2.Lerp(start, end, .88f),
                 trailWidth * 1.48f, new Color32(139, 123, 99, 255), 0);
             Vector2 direction = (end - start).normalized;

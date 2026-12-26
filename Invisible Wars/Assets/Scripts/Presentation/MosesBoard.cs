@@ -371,7 +371,8 @@ namespace InvisibleWars
             var far = spaces[(int)BoardSpace.Boss].position;
             var center = (near + far) * .5f;
             float size = Mathf.Max(4.5f, (Mathf.Abs(far.x - near.x) * .5f + 3f) / boardCamera.aspect);
-            FrameInsideMap(center + Vector3.up * .5f, size);
+            float shake = exodus.CameraShake;
+            FrameInsideMap(center + Vector3.up * (.5f + shake), size + Mathf.Abs(shake)*.35f);
         }
 
         private IEnumerator OpenMosesSea()
@@ -383,12 +384,18 @@ namespace InvisibleWars
             yield return exodus.PartSea();
             yield return exodus.ReleaseSpirits();
             frameExodus = false;
-            run.SeaOpened = true;
-            foreach (var space in ExodusRoute.Finale) run.EdenSeen.Add(space);
-            boardPath.SetSeaRoute(true);
+            RevealMosesCrossing();
             moving = false;
             boardPanel.SetActive(true);
             AdvanceCrossing();
+        }
+
+        private void RevealMosesCrossing()
+        {
+            run.SeaOpened = true;
+            foreach (var space in ExodusRoute.Finale) run.EdenSeen.Add(space);
+            boardPath.SetSeaRoute(true);
+            boardPath.RevealEdenPaths(run.EdenSeen);
         }
 
         private void ShowMosesDefeat(string reason)

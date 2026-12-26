@@ -10,11 +10,12 @@ namespace InvisibleWars
         private Transform[] route;
         private TMP_FontAsset font;
         private readonly Dictionary<string,Sprite> sprites=new();
-        private readonly SpriteRenderer[] people=new SpriteRenderer[7], dust=new SpriteRenderer[7];
+        private readonly SpriteRenderer[] people=new SpriteRenderer[7];
         private readonly Sprite[][] strides=new Sprite[7][];
         private readonly TMP_Text[] badges=new TMP_Text[7];
         private readonly string[] signs={"STAFF","I  TABLET","II  SPRING","III  SERPENT","IV  GRAPES","SANDAL","SHIELD"};
-        private readonly SpriteRenderer[] pickups=new SpriteRenderer[4], snakes=new SpriteRenderer[2],clouds=new SpriteRenderer[5];
+        private readonly SpriteRenderer[] pickups=new SpriteRenderer[4], snakes=new SpriteRenderer[2];
+        private DivinePillars summit;
         private readonly int[] pickupNodes=new int[4],snakeNodes=new int[2];
         private SpriteRenderer calf,escort,exit;
         private Sprite[] calfFrames,escortFrames;
@@ -42,6 +43,7 @@ namespace InvisibleWars
         private AudioClip rumble;
         internal void Initialize(Transform[] spaces,WildernessRace race,TMP_FontAsset boardFont)
         {
+            network=GetComponentInParent<AdventureRoads>();
             route=spaces;font=boardFont;
             mistTexture=new Texture2D(48,32,TextureFormat.RGBA32,false);
             var pixels=new Color[48*32];
@@ -55,19 +57,26 @@ namespace InvisibleWars
             {
                 strides[i]=Frames(clips[i]);
                 people[i]=Make(signs[i],strides[i][0],i==0?1.72f:1.14f,7);
+                people[i].gameObject.AddComponent<AdventureDepthSort>();
                 badges[i]=Label(signs[i],people[i].transform,.57f,1.55f);
-                dust[i]=Make("Footfall dust",mist,1.05f,6);
-                dust[i].color=new Color(.9f,.73f,.51f,.78f);
             }
             calfFrames=Frames("WildCalf");escortFrames=Frames("WildEscort");
             calf=Make("Molten calf",calfFrames[0],1.32f,7);
             escort=Make("Moses",escortFrames[0],1.28f,8);
+            calf.gameObject.AddComponent<AdventureDepthSort>();
+            escort.gameObject.AddComponent<AdventureDepthSort>();
             string[] props={"WildTablets","WildSpring","WildPole","WildVine"};
             string[] names={"Broken Tablets","Struck Rock","Bronze Serpent","Eshcol"};
             for(int i=0;i<4;i++)
             {
                 var prop=Make(names[i],Art(props[i]),2.05f,3);
-                prop.transform.position=i==1 ? route[10].position+new Vector3(.76f,-.42f) : route[10*i+2].position*1.14f;
+                // Reserve the landing disc and the space above it for the arriving party.
+                prop.transform.position=i switch {
+                    0=>route[2].position+new Vector3(0,1.87f),
+                    1=>route[10].position+new Vector3(1.52f,-.72f),
+                    2=>route[22].position+new Vector3(0,-1.88f),
+                    _=>route[32].position+new Vector3(-1.93f,.48f)
+                };
                 Label(names[i],prop.transform,.51f,1.38f);
             }
             for(int i=0;i<2;i++)snakes[i]=Make("Adder",Art("WildAdder"),.72f,5);
@@ -75,15 +84,18 @@ namespace InvisibleWars
                 pickups[i]=Make(i<2?"Fresh water":"Grapes",i<2?mist:Art("WildGrapes"),.70f,4);
                 if(i<2)pickups[i].color=new Color(.26f,.98f,1,.95f);}
             exit=Make("Nebo gate",mist,2.7f,3);exit.color=new Color(1,.83f,.37f,.63f);
-            exit.transform.position=route[45].position;Label("Mount Nebo",exit.transform,.23f,1.1f);
-            for(int i=0;i<5;i++)clouds[i]=Make("Summit cloud",mist,2.6f+i*.2f,-2);
+            exit.transform.position=route[45].position;Label("Mount Nebo",exit.transform,.52f,1.1f);
+            var presence=new GameObject("Fire and cloud over Mount Sinai");
+            presence.transform.SetParent(transform,false);
+            summit=presence.AddComponent<DivinePillars>();
+            summit.BuildSummit(new Vector3(0,-.94f,0));
             thunder=gameObject.AddComponent<AudioSource>();thunder.playOnAwake=false;
             var boltObject=new GameObject("Sinai lightning");
             boltObject.transform.SetParent(transform,false);
             bolt=boltObject.AddComponent<LineRenderer>();
             boltMaterial=new Material(Shader.Find("Sprites/Default"));
             bolt.sharedMaterial=boltMaterial;
-            bolt.sortingOrder=2;
+            bolt.sortingOrder=3;
             bolt.startWidth=.068f;
             bolt.endWidth=.014f;
             bolt.startColor=new Color(.83f,.89f,1);
@@ -174,24 +186,25 @@ namespace InvisibleWars
             ascent.startColor=ascent.endColor=gateOpened?new Color(1,.79f,.39f):new Color(.51f,.41f,.31f,.82f);
             Pose(state,state.runners,WildernessRace.CalfPath[state.calf],1,reduced,hero);
         }
+        AdventureRoads network;
+        internal const int PursuitSight=4;
         internal void Pose(WildernessRace s,int[] from,int oldCalf,float t,bool reduced,Vector3 hero)
         {
             int frame=reduced?0:Mathf.FloorToInt(Time.unscaledTime*12)%6;
             for(int i=0;i<7;i++)
             {
                 int dest=s.runners[i];int d=WildernessRace.Distance(s.hero,dest);
-                bool seen=dest>=0 && d<=4;
-                people[i].gameObject.SetActive(seen);dust[i].gameObject.SetActive(dest>=0&&d>4&&d<=6);
+                bool seen=dest>=0 && d<=PursuitSight;
+                people[i].gameObject.SetActive(seen);
                 if(dest<0)continue;
                 Vector3 a=route[from[i]<0?dest:from[i]].position,b=route[dest].position;
-                Vector3 pos=Vector3.Lerp(a,b,t);
+                Vector3 pos=network?network.Between(a,b,t):Vector3.Lerp(a,b,t);
                 people[i].transform.position=pos+Vector3.up*.20f;
                 if(a.x!=b.x)people[i].flipX=b.x>a.x;
                 people[i].sprite=strides[i][a!=b?frame:0];
                 badges[i].text=signs[i]+(dest>=40?"  >":"");
-                dust[i].transform.position=pos;
             }
-            calf.transform.position=Vector3.Lerp(route[oldCalf].position,route[WildernessRace.CalfPath[s.calf]].position,t);
+            calf.transform.position=network?network.At((BoardSpace)oldCalf,(BoardSpace)WildernessRace.CalfPath[s.calf],t):Vector3.Lerp(route[oldCalf].position,route[WildernessRace.CalfPath[s.calf]].position,t);
             calf.sprite=calfFrames[frame];escort.gameObject.SetActive(s.moses);
             escort.transform.position=hero+new Vector3(-.48f,.24f);escort.sprite=escortFrames[frame];
         }
@@ -248,11 +261,11 @@ namespace InvisibleWars
                 strikeAt=clock;
                 nextStrike=clock+storm.Next(18,36);
                 thunderPending=true;
-                float x=(float)storm.NextDouble()*2f-1f;
+                float x=storm.Next(2)==0?-1.75f:1.29f;
                 for(int i=0;i<6;i++)
                 {
                     float kink=i==0 ? 0 : (float)storm.NextDouble()*.45f-.225f;
-                    bolt.SetPosition(i,new Vector3(x+kink+i*.08f,3.2f-i*.31f,0));
+                    bolt.SetPosition(i,new Vector3(x+kink+i*.08f,3.05f-i*.62f,0));
                 }
             }
             float age=clock-strikeAt;
@@ -263,9 +276,7 @@ namespace InvisibleWars
                 thunderPending=false;
                 thunder.PlayOneShot(rumble,.72f);
             }
-            for(int i=0;i<clouds.Length;i++){
-                clouds[i].transform.position=new Vector2((i-2)*.84f+(reduced?0:.25f*Mathf.Sin(clock*.3f+i)),2.85f+.30f*Mathf.Cos(i));
-                clouds[i].color=flash?new Color(.75f,.74f,.86f,.38f):new Color(.22f,.22f,.33f,.65f);}
+            summit.Tick(true,false,reduced,volume);
             gateProgress=Mathf.MoveTowards(gateProgress,gateOpened?1:0,reduced?1:Time.deltaTime*1.6f);
             gateStones.transform.position=gateRest+new Vector3(.5f,-.3f)*gateProgress;
             gateStones.color=new Color(1,1,1,1-gateProgress);

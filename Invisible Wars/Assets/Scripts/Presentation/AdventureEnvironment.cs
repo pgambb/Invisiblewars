@@ -35,10 +35,10 @@ namespace InvisibleWars
             }
             foreach(var prop in map.scenery)
             {
-                float width=prop.height*prop.texture.width/prop.texture.height;
+                float width=prop.Width;
                 if(prop.kind==AdventureMapDefinition.SceneryKind.ShadeTree && local.x>prop.position.x-width*prop.pivot.x && local.x<prop.position.x+width*(1-prop.pivot.x) && local.y>prop.position.y && local.y<prop.position.y+prop.height*(1-prop.pivot.y))flags|=AdventureTerrain.TreeCanopy;
                 if(Vector2.Distance(local,prop.position)<prop.footprintRadius)
-                    flags|=prop.kind==AdventureMapDefinition.SceneryKind.ShepherdShelter?AdventureTerrain.Buildings:AdventureTerrain.RestrictedTerrain;
+                    flags|=prop.kind is AdventureMapDefinition.SceneryKind.ShepherdShelter or AdventureMapDefinition.SceneryKind.Building?AdventureTerrain.Buildings:AdventureTerrain.RestrictedTerrain;
             }
             return flags;
         }

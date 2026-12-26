@@ -9,7 +9,6 @@ namespace InvisibleWars
     {
         private AdventureRoads adventureRoads;
         private Vector3 Travel(Vector3 a, Vector3 b, float t) => adventureRoads ? adventureRoads.Between(a,b,t) : Vector3.Lerp(a,b,t);
-        private const float StepSeconds = 0.32f;
         private readonly List<Sprite> sprites = new List<Sprite>();
         private readonly Dictionary<BoardEncounter, SpriteRenderer> markers = new Dictionary<BoardEncounter, SpriteRenderer>();
         private readonly Dictionary<BasicEnemy, Sprite> enemySprites = new Dictionary<BasicEnemy, Sprite>();
@@ -83,7 +82,7 @@ namespace InvisibleWars
             }
             heroImage = hero.gameObject.AddComponent<SpriteRenderer>();
             heroImage.sortingOrder = 8;
-            if(chapter==BoardChapter.Genesis && GetComponent<AdventureRoads>())hero.gameObject.AddComponent<AdventureDepthSort>();
+            if(GetComponent<AdventureRoads>())hero.gameObject.AddComponent<AdventureDepthSort>();
             if (markerMaterial != null)
                 heroImage.sharedMaterial = markerMaterial;
             SetOccupation(HeroOccupation.FutureWarrior);
@@ -116,7 +115,7 @@ namespace InvisibleWars
                 {
                     var post = new GameObject("Misleading signpost at " + space).AddComponent<SpriteRenderer>();
                     post.transform.SetParent(transform, false);
-                    post.sprite = sign;
+                    post.sprite = sign;localLandmarks.Add((post,space));
                     post.sortingOrder = 4;
                     post.transform.position = Position(space) + new Vector3(-.28f, .11f, 0);
                 }
@@ -139,15 +138,17 @@ namespace InvisibleWars
             bossFlightFrames = null;
             if (chapter == BoardChapter.Jacob)
             {
-                var angel = CreateMarker("Wrestle the Angel", CreateSprite(PrototypeArt.ReadTexture("BoardFallenAngel"), .77f));
+                var angel = CreateMarker("Jabbok angel marker", CreateSprite(PrototypeArt.ReadTexture("BoardFallenAngel"), .77f));
                 angel.color = new Color(0.80f, 0.91f, 1f);
-                angel.transform.position = Position(BoardSpace.JabbokBank);
+                angel.transform.position = Position(BoardSpace.JabbokBank)+new Vector3(-.64f,-.28f,0);
                 var ladder = new GameObject("Ladder Landmark").AddComponent<SpriteRenderer>();
                 ladder.transform.SetParent(transform, false);
                 ladder.transform.position = angel.transform.position + new Vector3(0.27f, 0.16f);
                 ladder.transform.rotation = Quaternion.Euler(0f, 0f, -11f);
                 ladder.sortingOrder = 6;
                 ladder.sprite = CreateLadder();
+                foreach(var part in angel.GetComponentsInChildren<SpriteRenderer>(true))localLandmarks.Add((part,BoardSpace.JabbokBank));
+                localLandmarks.Add((ladder,BoardSpace.JabbokBank));
             }
         }
 
@@ -297,30 +298,32 @@ namespace InvisibleWars
         private BoardRun edenObserver;
         private readonly Dictionary<BoardEncounter,BoardSpace> edenAnimating = new();
 
+        readonly List<(SpriteRenderer icon,BoardSpace space)> localLandmarks=new();
         internal void RevealEdenActors(BoardRun run)
         {
             edenObserver = run;
+            foreach(var (icon,space) in localLandmarks)icon.forceRenderingOff=!run.CanDetect(space);
             foreach(var marker in markers)
             {
                 if(!edenEnemyArt.TryGetValue(marker.Key,out var art))
                     edenEnemyArt[marker.Key] = art = marker.Value.GetComponentsInChildren<Renderer>(true);
                 bool visible = !marker.Key.Defeated && run.CanDetect(edenAnimating.TryGetValue(marker.Key, out var current) ? current : marker.Key.Space);
-                if(run.Chapter==BoardChapter.Genesis)
+                if(run.Explores)
                 {
                     var fade=marker.Value.GetComponent<EncounterVisibilityFade>()??marker.Value.gameObject.AddComponent<EncounterVisibilityFade>();
                     fade.Show(visible,IsPaused?0:Time.unscaledDeltaTime,reducedMotion?.Invoke()==true);
                 }
                 else foreach(var part in art) if(part != null) part.forceRenderingOff = !visible;
             }
-            bool bossHidden = run.Chapter==BoardChapter.Genesis ? !run.CanDetect(GrovePad) : !run.EdenSeen.Contains(GrovePad);
+            bool bossHidden = run.Explores ? !run.CanDetect(GrovePad) : !run.EdenSeen.Contains(GrovePad);
             foreach(var boss in new[]{campCommander,bossMarker,groveMarker,groveRam})if(boss)
             {
-                if(run.Chapter==BoardChapter.Genesis&&!groveAnimating)
+                if(run.Explores&&!groveAnimating)
                 {
                     var fade=boss.GetComponent<EncounterVisibilityFade>()??boss.gameObject.AddComponent<EncounterVisibilityFade>();
                     fade.Show(!bossHidden,IsPaused?0:Time.unscaledDeltaTime,reducedMotion?.Invoke()==true);
                 }
-                else if(run.Chapter==BoardChapter.Genesis) { /* Grove choreography owns its visual state. */ }
+                else if(run.Explores) { /* Grove choreography owns its visual state. */ }
                 else if(boss!=groveRam) boss.forceRenderingOff=bossHidden;
             }
             if (idolDestination && run.Idol?.NextSpace is BoardSpace next)
@@ -370,7 +373,7 @@ namespace InvisibleWars
 
         internal IEnumerator PulseIdolVisit(BoardSpace square, int amount, bool reduced)
         {
-            if(edenObserver?.Chapter==BoardChapter.Genesis&&!edenObserver.CanDetect(square))yield break;
+            if(edenObserver?.Explores==true&&!edenObserver.CanDetect(square))yield break;
             if (idolPulse == null)
             {
                 idolPulse = new GameObject("Idol visit").AddComponent<TextMeshPro>();
@@ -466,15 +469,36 @@ namespace InvisibleWars
 
         internal static float MapWalkSpeed=2.4f;
         internal static float MapWalkDelta=>Time.captureDeltaTime>0?Time.captureDeltaTime:Mathf.Min(Time.unscaledDeltaTime,.05f);
+        internal float WalkProgress { get; private set; }
         internal bool HeroWalking { get; private set; }
-        public IEnumerator MoveHero(Vector3 destination)
+        public IEnumerator MoveHero(Vector3 destination,Vector3[] trail=null)
         {
             adventureRoads ??= GetComponent<AdventureRoads>();
             Transform actor=heroImage.transform;Vector3 from=actor.position;
-            float distance=0;var previous=from;
-            for(int i=1;i<=32;i++){var point=Travel(from,destination,i/32f);distance+=Vector3.Distance(previous,point);previous=point;}
+            float distance=0;
+            float[] lengths=null;
+            if(trail!=null && trail.Length>0)
+            {
+                lengths=new float[trail.Length];
+                for(int i=0;i<trail.Length;i++)
+                    lengths[i]=distance+=Vector3.Distance(i==0?from:trail[i-1],trail[i]);
+                destination=trail[trail.Length-1];
+            }
+            else
+            {
+                var previous=from;
+                for(int i=1;i<=32;i++){var point=Travel(from,destination,i/32f);distance+=Vector3.Distance(previous,point);previous=point;}
+            }
+            Vector3 Sample(float progress)
+            {
+                if(lengths==null)return Travel(from,destination,progress);
+                float at=progress*distance;
+                int i=0;
+                while(i<lengths.Length-1 && lengths[i]<at)i++;
+                return Vector3.Lerp(i==0?from:trail[i-1],trail[i],Mathf.InverseLerp(i==0?0:lengths[i-1],lengths[i],at));
+            }
             if(distance<.001f)yield break;
-            float duration=adventureRoads?Mathf.Max(.65f,distance/MapWalkSpeed):StepSeconds;
+            float duration=Mathf.Max(.65f,distance/MapWalkSpeed);
             int Nearest(Vector3 p){int found=0;float best=float.MaxValue;for(int i=0;i<spaces.Length;i++){float d=(spaces[i].position-p).sqrMagnitude;if(d<best){best=d;found=i;}}return found;}
             var observer=edenObserver;
             if(adventureRoads)observer?.BeginEdenPresentationTravel((BoardSpace)Nearest(from),(BoardSpace)Nearest(destination));
@@ -484,14 +508,14 @@ namespace InvisibleWars
                 for(float elapsed=0;elapsed<duration;elapsed+=IsPaused?0:MapWalkDelta)
                 {
                     if(IsPaused){yield return null;continue;}
-                    float progress=elapsed/duration;actor.position=Travel(from,destination,progress);
-                    heroImage.flipX=Travel(from,destination,Mathf.Min(1,progress+.01f)).x>actor.position.x;
+                    float progress=WalkProgress=elapsed/duration;actor.position=Sample(progress);
+                    heroImage.flipX=Sample(Mathf.Min(1,progress+.01f)).x>actor.position.x;
                     int frame=(int)(elapsed*10)%heroWalk.Length;
                     SetMarkerSprite(heroImage,reducedMotion?.Invoke()==true?heroIdle:heroWalk[frame]??heroIdle);
                     if(adventureRoads)observer?.ProgressEdenPresentationTravel(progress);
                     yield return null;
                 }
-                actor.position=destination;
+                actor.position=destination;WalkProgress=1;
                 if(adventureRoads)observer?.ProgressEdenPresentationTravel(1);
             }
             finally
@@ -504,36 +528,9 @@ namespace InvisibleWars
         public IEnumerator MovePatrols()
         {
             adventureRoads ??= GetComponent<AdventureRoads>();
-            if (chariot != null)
-            {
-                foreach (var (patrol, route) in boardEncounters.ChariotMoves)
-                {
-                    if (!markers.TryGetValue(patrol, out var marker)) continue;
-                    SetMarkerSprite(marker, chariot);
-                    bool steady = reducedMotion?.Invoke() == true;
-                    foreach (var space in route)
-                    {
-                        var start = marker.transform.position;
-                        var end = Position(space);
-                        marker.flipX = end.x > start.x;
-                        float distance = Vector3.Distance(end, heroImage.transform.position);
-                        GetComponent<ExodusSpectacle>()?.Sound("Hooves", end, Mathf.Lerp(.5f,.09f,Mathf.Clamp01(distance/7)));
-                        for (float t = 0; t < 1; t += IsPaused ? 0 : Time.deltaTime * 4)
-                        {
-                            float gait = steady ? 0 : Mathf.Abs(Mathf.Sin(t * 2 * Mathf.PI)) * .035f;
-                            marker.transform.position = Vector3.Lerp(start, end, t) + Vector3.up * gait;
-                            if (!steady) SetMarkerSprite(marker, chariotWalk[(int)(t * chariotWalk.Length)] ?? chariot);
-                            yield return null;
-                        }
-                        marker.transform.position = end;
-                        SetMarkerSprite(marker, chariot);
-                    }
-                }
-                yield break;
-            }
-            // Genesis resolves all patrol decisions before playback. Animate that one
+            // Exploration resolves all patrol decisions before playback. Animate that one
             // hour together so the hero doesn't wait for a queue of distant walkers.
-            bool eden=edenObserver?.Chapter==BoardChapter.Genesis;
+            bool eden=edenObserver?.Explores==true;
             var camera=eden?Camera.main:null;
             bool InView(Vector3 a,Vector3 b)
             {
@@ -548,35 +545,41 @@ namespace InvisibleWars
                 if (walker.Darkness!=null || walker.Defeated || !markers.TryGetValue(walker, out var marker)) yield break;
                 bool pilferer=walker==boardEncounters.NightThief;
                 if(pilferer)thiefStride??=System.Array.ConvertAll(NightPilfererArt.Frames("Run"),frame=>CreateSprite(frame,.69f));
-                var idle = pilferer?PilfererMarker:enemySprites[walker.Enemy];
-                var frames = pilferer?thiefStride:patrolWalks[walker.Enemy];
+                var idle = chariot ? chariot : pilferer?PilfererMarker:enemySprites[walker.Enemy];
+                var frames = chariot ? chariotWalk : pilferer?thiefStride:patrolWalks[walker.Enemy];
                 foreach (var space in path)
                 {
                     var start = marker.transform.position;
                     var end = Position(space);
                     edenAnimating[walker] = space;
-                    if (edenObserver!=null && start!=end && InView(start,end) && (edenObserver.CanDetect(space)||(eden&&edenObserver.CanDetect((BoardSpace)System.Array.FindIndex(spaces,p=>Vector3.Distance(p.position,start)<.1f)))))
+                    if (start!=end && InView(start,end) && (!eden || edenObserver.CanDetect(space)||(eden&&edenObserver.CanDetect((BoardSpace)System.Array.FindIndex(spaces,p=>Vector3.Distance(p.position,start)<.1f)))))
                     {
                         marker.flipX = end.x > start.x;
-                        for (float t = 0; t < 1; t += IsPaused ? 0 : Time.unscaledDeltaTime * 4)
+                        if(chariot)
+                        {
+                            float distance=Vector3.Distance(end,heroImage.transform.position);
+                            GetComponent<ExodusSpectacle>()?.Sound("Hooves",end,Mathf.Lerp(.5f,.09f,Mathf.Clamp01(distance/7)));
+                        }
+                        for (float t = 0; t < 1; t += IsPaused ? 0 : MapWalkDelta * 4)
                         {
                             marker.transform.position = Travel(start, end, t);
                             if (adventureRoads) marker.flipX = Travel(start,end,Mathf.Min(1,t+.01f)).x > marker.transform.position.x;
-                            SetMarkerSprite(marker, frames[(int)(t * frames.Length) % frames.Length] ?? idle);
+                            SetMarkerSprite(marker, reducedMotion?.Invoke()==true ? idle : frames[(int)(t * frames.Length) % frames.Length] ?? idle);
                             yield return null;
                         }
                     }
-                    if(edenObserver?.Chapter==BoardChapter.Genesis&&!edenObserver.CanDetect(space))
+                    if(edenObserver?.Explores==true&&!edenObserver.CanDetect(space))
                         marker.GetComponent<EncounterVisibilityFade>()?.Show(false,0,true);
                     marker.transform.position = end;
                 }
                 edenAnimating.Remove(walker);
                 SetMarkerSprite(marker, idle);
             }
+            var routes=chariot?boardEncounters.ChariotMoves:boardEncounters.EdenMoves;
             if(eden)
             {
                 var walking=new List<IEnumerator>();
-                foreach(var (walker,path) in boardEncounters.EdenMoves)walking.Add(Patrol(walker,path));
+                foreach(var (walker,path) in routes)walking.Add(Patrol(walker,path));
                 while(walking.Count>0)
                 {
                     for(int i=walking.Count-1;i>=0;i--)
@@ -584,7 +587,8 @@ namespace InvisibleWars
                     if(walking.Count>0)yield return null;
                 }
             }
-            else foreach(var (walker,path) in boardEncounters.EdenMoves)yield return Patrol(walker,path);
+            else foreach(var (walker,path) in routes)yield return Patrol(walker,path);
+            if(chariot)yield break;
             var moves = new List<(SpriteRenderer Marker, Sprite Idle, Sprite[] Walk, Vector3 Start, Vector3 End, float Duration)>();
             float totalSeconds = 0f;
             foreach (var (encounter, marker) in markers)

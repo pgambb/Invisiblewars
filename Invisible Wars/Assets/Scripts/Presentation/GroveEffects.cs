@@ -75,7 +75,7 @@ namespace InvisibleWars
 
         internal IEnumerator RecallIdol(TravelingIdol idol,bool reduced,Func<bool> paused)
         {
-            if(edenObserver?.Chapter==BoardChapter.Genesis&&(!edenObserver.CanDetect(idol.Bearer.Space)||!edenObserver.CanDetect(GrovePad))){ShowIdol(null);yield break;}
+            if(edenObserver?.Explores==true&&(!edenObserver.CanDetect(idol.Bearer.Space)||!edenObserver.CanDetect(GrovePad))){ShowIdol(null);yield break;}
             Vector3 start=idolBadge ? idolBadge.transform.position : Position(idol.Bearer.Space);
             Vector3 finish=Position(GrovePad)+Vector3.up*.22f;
             Vector3 sky=(start+finish)*.5f+Vector3.up*3;

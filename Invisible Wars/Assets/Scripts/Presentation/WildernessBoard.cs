@@ -61,10 +61,13 @@ namespace InvisibleWars
         private void FollowWilderness(bool snap)
         {
             float halfY=boardCamera.orthographicSize, halfX=halfY*boardCamera.aspect;
+            halfY=Mathf.Min(halfY,Mathf.Min(10.63f,18.9f/boardCamera.aspect));
+            boardCamera.orthographicSize=halfY;
+            halfX=halfY*boardCamera.aspect;
             float x=Mathf.Max(0,18.9f-halfX), y=Mathf.Max(0,10.63f-halfY);
             Vector3 focus = hero.position;
-            if (wildChoosing && race.hero == 0)
-                focus = Vector3.Lerp(focus, spaces[4].position, .38f);
+            if (wildChoosing && race.hero<40 && race.hero%10==0)
+                focus = Vector3.Lerp(focus, spaces[race.hero+4].position, .38f);
             var target=new Vector3(Mathf.Clamp(focus.x,-x,x),Mathf.Clamp(focus.y,-y,y),boardCamera.transform.position.z);
             var p=boardCamera.transform.position;
             if(reduceStoryMotion && !snap && Mathf.Abs(target.x-p.x)<1.4f && Mathf.Abs(target.y-p.y)<.8f)return;
@@ -75,6 +78,7 @@ namespace InvisibleWars
             bool onBoard=boardPanel.activeInHierarchy && !storyRunning && !MenuIsOpen;
             if(wildMap!=null)wildMap.gameObject.SetActive(onBoard);
             if(wildView==null || !onBoard)return;
+            adventureScenery.Reveal(run,nightTerrain,true);
             FollowWilderness(false);
             wildView.Ambience(reduceStoryMotion,hero.position,prototypeAudio.MusicMuted ? 0f : prototypeAudio.MusicVolume);
             locationLabel.gameObject.SetActive(true);
@@ -220,8 +224,8 @@ namespace InvisibleWars
             {
                 while(MenuIsOpen)yield return null;
                 bool walking=walk!=null && walk.MoveNext();
-                elapsed+=Time.unscaledDeltaTime;
-                float t=reduceStoryMotion?1:Mathf.Clamp01(elapsed/.21f);
+                elapsed+=BoardActors.MapWalkDelta;
+                float t=walk==null?Mathf.Clamp01(elapsed/.65f):walking?boardActors.WalkProgress:1;
                 wildView.Pose(race,previous,oldCalf,t,reduceStoryMotion,hero.position);
                 if(!walking && t>=1)break;
                 yield return null;
@@ -273,13 +277,7 @@ namespace InvisibleWars
         private IEnumerator EnterNebo()
         {
             message.text="The map is whole. Escort Moses to Mount Nebo.";
-            foreach(var point in wildView.AscendingTrail)
-            {
-                Vector3 from=hero.position;
-                int steps=Mathf.Max(1,Mathf.CeilToInt(Vector3.Distance(from,point)/.9f));
-                for(int i=1;i<=steps;i++)
-                    yield return boardActors.MoveHero(Vector3.Lerp(from,point,(float)i/steps));
-            }
+            yield return boardActors.MoveHero(spaces[45].position,wildView.AscendingTrail);
             race.hero=45;run.EscapeStep((BoardSpace)45);
             wildMap.SetVerticesDirty();wildView.Refresh(race,hero.position,reduceStoryMotion);
             wildBusy=moving=false;StartBattle(null);

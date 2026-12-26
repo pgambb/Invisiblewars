@@ -1,0 +1,1313 @@
+fileFormatVersion: 2
+guid: e97cc50a70e6714439758317b5676860
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 730447087552373836
+    second: JacobLandmarks_0
+  - first:
+      213: -266664873594577585
+    second: JacobLandmarks_1
+  - first:
+      213: 2805905541493435073
+    second: JacobLandmarks_2
+  - first:
+      213: -8905853281483980271
+    second: JacobLandmarks_3
+  - first:
+      213: -1503973314754105662
+    second: JacobLandmarks_4
+  - first:
+      213: -6526022086481103112
+    second: JacobLandmarks_5
+  - first:
+      213: -2645447246051457526
+    second: JacobLandmarks_6
+  - first:
+      213: -1688655006670961501
+    second: JacobLandmarks_7
+  - first:
+      213: 6492871430769953895
+    second: JacobLandmarks_8
+  - first:
+      213: 6834806123145761441
+    second: JacobLandmarks_9
+  - first:
+      213: 1925811345171810712
+    second: JacobLandmarks_10
+  - first:
+      213: 2290347167667463540
+    second: JacobLandmarks_11
+  - first:
+      213: -6929235027628687921
+    second: JacobLandmarks_12
+  - first:
+      213: -3760316919044891675
+    second: JacobLandmarks_13
+  - first:
+      213: -4929968869424669512
+    second: JacobLandmarks_14
+  - first:
+      213: 7842399793425112790
+    second: JacobLandmarks_15
+  - first:
+      213: -3952797020637831417
+    second: JacobLandmarks_16
+  - first:
+      213: -3969629829836857729
+    second: JacobLandmarks_17
+  - first:
+      213: -2071592291279339170
+    second: JacobLandmarks_18
+  - first:
+      213: -8309699185063084455
+    second: JacobLandmarks_19
+  - first:
+      213: -4233665668071554457
+    second: JacobLandmarks_20
+  - first:
+      213: 5740846088040304773
+    second: JacobLandmarks_21
+  - first:
+      213: 3787250538254359882
+    second: JacobLandmarks_22
+  - first:
+      213: -7304604888742817423
+    second: JacobLandmarks_23
+  - first:
+      213: -4898153073269480502
+    second: JacobLandmarks_24
+  - first:
+      213: 7413358543655320725
+    second: JacobLandmarks_25
+  - first:
+      213: -5142187297630470356
+    second: JacobLandmarks_26
+  - first:
+      213: -5909541941618657478
+    second: JacobLandmarks_27
+  - first:
+      213: -5387913687807625452
+    second: JacobLandmarks_28
+  - first:
+      213: 8523829476746074838
+    second: JacobLandmarks_29
+  - first:
+      213: -5737514390404723849
+    second: JacobLandmarks_30
+  - first:
+      213: 672229471055406609
+    second: JacobLandmarks_31
+  - first:
+      213: 6103687099298460695
+    second: JacobLandmarks_32
+  - first:
+      213: 6249518241077615909
+    second: JacobLandmarks_33
+  - first:
+      213: 7066977853391503517
+    second: JacobLandmarks_34
+  - first:
+      213: 1479259004574390915
+    second: JacobLandmarks_35
+  - first:
+      213: 5164741113840237254
+    second: JacobLandmarks_36
+  - first:
+      213: 850285617332569080
+    second: JacobLandmarks_37
+  - first:
+      213: 3712500457506892167
+    second: JacobLandmarks_38
+  - first:
+      213: 1931037762716457099
+    second: JacobLandmarks_39
+  - first:
+      213: -7680807749250168907
+    second: JacobLandmarks_40
+  - first:
+      213: 4391066752186722821
+    second: JacobLandmarks_41
+  - first:
+      213: -3390102945463297993
+    second: JacobLandmarks_42
+  - first:
+      213: 2338884054322243204
+    second: JacobLandmarks_43
+  - first:
+      213: -2708880448984357068
+    second: JacobLandmarks_44
+  - first:
+      213: -8123784373874546626
+    second: JacobLandmarks_45
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: JacobLandmarks_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 375
+        width: 1053
+        height: 649
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4427cc81c1132a00800000000000000
+      internalID: 730447087552373836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1013
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4d1257d5bd9c4cf0800000000000000
+      internalID: -266664873594577585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_2
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 1015
+        width: 21
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ca2402493490f620800000000000000
+      internalID: 2805905541493435073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_3
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 1017
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 112866f20ad086480800000000000000
+      internalID: -8905853281483980271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_4
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 1017
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ce2a661d30d02be0800000000000000
+      internalID: -1503973314754105662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_5
+      rect:
+        serializedVersion: 2
+        x: 1310
+        y: 991
+        width: 31
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f6b0fa1d79ee65a0800000000000000
+      internalID: -6526022086481103112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_6
+      rect:
+        serializedVersion: 2
+        x: 1023
+        y: 525
+        width: 513
+        height: 491
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a064113febb794bd0800000000000000
+      internalID: -2645447246051457526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_7
+      rect:
+        serializedVersion: 2
+        x: 1342
+        y: 993
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a44133e731b098e0800000000000000
+      internalID: -1688655006670961501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_8
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 509
+        width: 27
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76c43536a205b1a50800000000000000
+      internalID: 6492871430769953895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_9
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 0
+        width: 549
+        height: 528
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a294c6e4fb1ade50800000000000000
+      internalID: 6834806123145761441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_10
+      rect:
+        serializedVersion: 2
+        x: 1048
+        y: 0
+        width: 479
+        height: 532
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 899026d073bd9ba10800000000000000
+      internalID: 1925811345171810712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_11
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 519
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 475242d3d92f8cf10800000000000000
+      internalID: 2290347167667463540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 493
+        height: 502
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcd7ffc747966df90800000000000000
+      internalID: -6929235027628687921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_13
+      rect:
+        serializedVersion: 2
+        x: 501
+        y: 453
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5eb10756faba0dbc0800000000000000
+      internalID: -3760316919044891675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_14
+      rect:
+        serializedVersion: 2
+        x: 1068
+        y: 423
+        width: 23
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bc5530fe6b359bb0800000000000000
+      internalID: -4929968869424669512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_15
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 423
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6de53b1bf0dc5dc60800000000000000
+      internalID: 7842399793425112790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_16
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 415
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70fd8a37d08d429c0800000000000000
+      internalID: -3952797020637831417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_17
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 419
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7e97c6a3ba09e8c0800000000000000
+      internalID: -3969629829836857729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_18
+      rect:
+        serializedVersion: 2
+        x: 1002
+        y: 429
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e518bde69c93043e0800000000000000
+      internalID: -2071592291279339170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_19
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 409
+        width: 15
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95e36fb2e940eac80800000000000000
+      internalID: -8309699185063084455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 327
+        width: 63
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76204dc718ffe35c0800000000000000
+      internalID: -4233665668071554457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_21
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 401
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58055dbc9159baf40800000000000000
+      internalID: 5740846088040304773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_22
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 389
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4dde008c440f8430800000000000000
+      internalID: 3787250538254359882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_23
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 407
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17117ed1e84d0aa90800000000000000
+      internalID: -7304604888742817423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_24
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 333
+        width: 47
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac3e84c3bb3460cb0800000000000000
+      internalID: -4898153073269480502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_25
+      rect:
+        serializedVersion: 2
+        x: 1500
+        y: 373
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59cbe2b515a81e660800000000000000
+      internalID: 7413358543655320725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_26
+      rect:
+        serializedVersion: 2
+        x: 1478
+        y: 353
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2fb534b5e743a8b0800000000000000
+      internalID: -5142187297630470356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_27
+      rect:
+        serializedVersion: 2
+        x: 1096
+        y: 329
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a373c880ae61dfda0800000000000000
+      internalID: -5909541941618657478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_28
+      rect:
+        serializedVersion: 2
+        x: 1490
+        y: 305
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 417f2cd1c094a35b0800000000000000
+      internalID: -5387913687807625452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_29
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 291
+        width: 13
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6da14777fb9ba4670800000000000000
+      internalID: 8523829476746074838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_30
+      rect:
+        serializedVersion: 2
+        x: 1017
+        y: 289
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77b0c328f014060b0800000000000000
+      internalID: -5737514390404723849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_31
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 283
+        width: 21
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1166ecd642d345900800000000000000
+      internalID: 672229471055406609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_32
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 287
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 714b1ddf317a4b450800000000000000
+      internalID: 6103687099298460695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_33
+      rect:
+        serializedVersion: 2
+        x: 1052
+        y: 295
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52d51c89abfbab650800000000000000
+      internalID: 6249518241077615909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_34
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 198
+        width: 33
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9004fa4ae2f21260800000000000000
+      internalID: 7066977853391503517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_35
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 203
+        width: 59
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38a547a2a32678410800000000000000
+      internalID: 1479259004574390915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_36
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 193
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ca7d47dda8dca740800000000000000
+      internalID: 5164741113840237254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_37
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 195
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f34bb29342dccb00800000000000000
+      internalID: 850285617332569080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_38
+      rect:
+        serializedVersion: 2
+        x: 1048
+        y: 187
+        width: 23
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7896c261f73758330800000000000000
+      internalID: 3712500457506892167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_39
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 193
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8854963d9c6cca10800000000000000
+      internalID: 1931037762716457099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_40
+      rect:
+        serializedVersion: 2
+        x: 1495
+        y: 199
+        width: 8
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b740e5fb0a486590800000000000000
+      internalID: -7680807749250168907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_41
+      rect:
+        serializedVersion: 2
+        x: 1495
+        y: 145
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50a2e1d32f330fc30800000000000000
+      internalID: 4391066752186722821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_42
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 83
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73897a7255fe3f0d0800000000000000
+      internalID: -3390102945463297993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_43
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 55
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 486e3bcc7a2657020800000000000000
+      internalID: 2338884054322243204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_44
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 23
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 437694b759f186ad0800000000000000
+      internalID: -2708880448984357068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JacobLandmarks_45
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 21
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e38a6535725824f80800000000000000
+      internalID: -8123784373874546626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      JacobLandmarks_0: 730447087552373836
+      JacobLandmarks_1: -266664873594577585
+      JacobLandmarks_10: 1925811345171810712
+      JacobLandmarks_11: 2290347167667463540
+      JacobLandmarks_12: -6929235027628687921
+      JacobLandmarks_13: -3760316919044891675
+      JacobLandmarks_14: -4929968869424669512
+      JacobLandmarks_15: 7842399793425112790
+      JacobLandmarks_16: -3952797020637831417
+      JacobLandmarks_17: -3969629829836857729
+      JacobLandmarks_18: -2071592291279339170
+      JacobLandmarks_19: -8309699185063084455
+      JacobLandmarks_2: 2805905541493435073
+      JacobLandmarks_20: -4233665668071554457
+      JacobLandmarks_21: 5740846088040304773
+      JacobLandmarks_22: 3787250538254359882
+      JacobLandmarks_23: -7304604888742817423
+      JacobLandmarks_24: -4898153073269480502
+      JacobLandmarks_25: 7413358543655320725
+      JacobLandmarks_26: -5142187297630470356
+      JacobLandmarks_27: -5909541941618657478
+      JacobLandmarks_28: -5387913687807625452
+      JacobLandmarks_29: 8523829476746074838
+      JacobLandmarks_3: -8905853281483980271
+      JacobLandmarks_30: -5737514390404723849
+      JacobLandmarks_31: 672229471055406609
+      JacobLandmarks_32: 6103687099298460695
+      JacobLandmarks_33: 6249518241077615909
+      JacobLandmarks_34: 7066977853391503517
+      JacobLandmarks_35: 1479259004574390915
+      JacobLandmarks_36: 5164741113840237254
+      JacobLandmarks_37: 850285617332569080
+      JacobLandmarks_38: 3712500457506892167
+      JacobLandmarks_39: 1931037762716457099
+      JacobLandmarks_4: -1503973314754105662
+      JacobLandmarks_40: -7680807749250168907
+      JacobLandmarks_41: 4391066752186722821
+      JacobLandmarks_42: -3390102945463297993
+      JacobLandmarks_43: 2338884054322243204
+      JacobLandmarks_44: -2708880448984357068
+      JacobLandmarks_45: -8123784373874546626
+      JacobLandmarks_5: -6526022086481103112
+      JacobLandmarks_6: -2645447246051457526
+      JacobLandmarks_7: -1688655006670961501
+      JacobLandmarks_8: 6492871430769953895
+      JacobLandmarks_9: 6834806123145761441
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

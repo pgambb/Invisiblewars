@@ -34,9 +34,9 @@ namespace InvisibleWars
                 while(walk.MoveNext())
                 {
                     if(frames==0){Check(run.EdenTravelActive,"No presentation travel state");Check(run.EdenTravelProgress==0,"Started beyond departure");run.RefreshEncounterDetection();Check(run.EdenDetected.SetEquals(startDetected),"Destination revealed before walking");}
-                    if(frames==18){paused=true;previous=hero.position;}
-                    if(frames>18&&frames<24){Check(hero.position==previous,"Moved while paused");pausedChecked=true;}
-                    if(frames==24)paused=false;
+                    if(frames==10){paused=true;previous=hero.position;}
+                    if(frames>10&&frames<16){Check(hero.position==previous,"Moved while paused");pausedChecked=true;}
+                    if(frames==16)paused=false;
                     if(!paused){Check(Vector3.Distance(previous,hero.position)<=BoardActors.MapWalkSpeed*Mathf.Max(BoardActors.MapWalkDelta,1f/30)*1.5f+.01f,"Position jumped");elapsed+=BoardActors.MapWalkDelta;}
                     var watch=System.Diagnostics.Stopwatch.StartNew();
                     UpdateEdenMap();
@@ -52,7 +52,7 @@ namespace InvisibleWars
                 }
                 Check(!run.EdenTravelActive&&!boardActors.HeroWalking,"Travel state not cleared");
                 Check(Vector3.Distance(hero.position,spaces[(int)destination].position)<.001f,"Did not reach arrival");
-                Check(elapsed>=distance/BoardActors.MapWalkSpeed-.1f&&frames>30,$"Walk too short: {distance:F2}u, {elapsed:F2}s, {frames} frames");
+                Check(elapsed>=distance/BoardActors.MapWalkSpeed-.1f&&frames>=(chapter==BoardChapter.Genesis?31:26),$"Walk too short: {distance:F2}u, {elapsed:F2}s, {frames} frames");
                 Check(textures.Count>=4&&pausedChecked,"Missing animated gait or pause coverage");
                 Check(blended,"Shader did not blend visibility while walking");
                 run.RevealEdenArrival();
@@ -60,9 +60,12 @@ namespace InvisibleWars
                 UpdateEdenMap();
                 Debug.Log($"Eden map arrival update: {timer.Elapsed.TotalMilliseconds:F2} ms");
                 yield return "EdenWalking-arrival";
-                var patrol=boardActors.CheckConcurrentPatrols(start,destination);
-                while(patrol.MoveNext())yield return null;
-                Debug.Log($"EdenWalking PASS: {distance:F2} world units, {elapsed:F2}s, {frames} frames, {textures.Count} gait textures, curved travel, paused position, delayed encounter detection and continuous terrain masks. Isolated presentation fixture; no save writes.");
+                if(chapter==BoardChapter.Genesis)
+                {
+                    var patrol=boardActors.CheckConcurrentPatrols(start,destination);
+                    while(patrol.MoveNext())yield return null;
+                }
+                Debug.Log($"EdenWalking PASS: {chapter} {distance:F2} world units, {elapsed:F2}s, {frames} frames, {textures.Count} gait textures, road travel, paused position, delayed encounter detection and continuous terrain masks. Isolated presentation fixture; no save writes.");
             }
             finally{(walk as IDisposable)?.Dispose();pauseField.SetValue(boardActors,oldPause);moving=false;}
         }

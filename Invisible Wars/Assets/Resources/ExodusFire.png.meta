@@ -1,0 +1,1625 @@
+fileFormatVersion: 2
+guid: e8d6d5c5b8f38fe48a010dc9220630c3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5153844176069359858
+    second: ExodusFire_0
+  - first:
+      213: 4047288224008820772
+    second: ExodusFire_1
+  - first:
+      213: 142177724636284953
+    second: ExodusFire_2
+  - first:
+      213: 3118410119709672775
+    second: ExodusFire_3
+  - first:
+      213: 178161812160759678
+    second: ExodusFire_4
+  - first:
+      213: -6254296941425765997
+    second: ExodusFire_5
+  - first:
+      213: -6220565958079948890
+    second: ExodusFire_6
+  - first:
+      213: -2458702667432987379
+    second: ExodusFire_7
+  - first:
+      213: -3172083013288285231
+    second: ExodusFire_8
+  - first:
+      213: -8315034773475520414
+    second: ExodusFire_9
+  - first:
+      213: 4212778297295517332
+    second: ExodusFire_10
+  - first:
+      213: -4932943411813193853
+    second: ExodusFire_11
+  - first:
+      213: -7378716561223106039
+    second: ExodusFire_12
+  - first:
+      213: -2391376017493404831
+    second: ExodusFire_13
+  - first:
+      213: 5332293056592651863
+    second: ExodusFire_14
+  - first:
+      213: 7736138351127524893
+    second: ExodusFire_15
+  - first:
+      213: 7666693703052812160
+    second: ExodusFire_16
+  - first:
+      213: 4226658722829473771
+    second: ExodusFire_17
+  - first:
+      213: -2237450518981349182
+    second: ExodusFire_18
+  - first:
+      213: -1485243249029072918
+    second: ExodusFire_19
+  - first:
+      213: 3911790129141758584
+    second: ExodusFire_20
+  - first:
+      213: 9005445933169152413
+    second: ExodusFire_21
+  - first:
+      213: 1331853523488325097
+    second: ExodusFire_22
+  - first:
+      213: -5313392582495953058
+    second: ExodusFire_23
+  - first:
+      213: 3418394741250494492
+    second: ExodusFire_24
+  - first:
+      213: 6366378235778025946
+    second: ExodusFire_25
+  - first:
+      213: -8724639003116586104
+    second: ExodusFire_26
+  - first:
+      213: 3869462070971873485
+    second: ExodusFire_27
+  - first:
+      213: -6423621151428965894
+    second: ExodusFire_28
+  - first:
+      213: -686548793734722773
+    second: ExodusFire_29
+  - first:
+      213: 2899067694438506621
+    second: ExodusFire_30
+  - first:
+      213: 2882954074849616233
+    second: ExodusFire_31
+  - first:
+      213: 1664147922037469785
+    second: ExodusFire_32
+  - first:
+      213: 1879930093415782195
+    second: ExodusFire_33
+  - first:
+      213: 6607810587960974294
+    second: ExodusFire_34
+  - first:
+      213: -501493223630582622
+    second: ExodusFire_35
+  - first:
+      213: 8883076172454032346
+    second: ExodusFire_36
+  - first:
+      213: -1709968265412526812
+    second: ExodusFire_37
+  - first:
+      213: 3722275498932139224
+    second: ExodusFire_38
+  - first:
+      213: 5352792921399203076
+    second: ExodusFire_39
+  - first:
+      213: -5790254033674185347
+    second: ExodusFire_40
+  - first:
+      213: 6277584211734463917
+    second: ExodusFire_41
+  - first:
+      213: 7198575051121143642
+    second: ExodusFire_42
+  - first:
+      213: -7929224728931497982
+    second: ExodusFire_43
+  - first:
+      213: 9102306725033363679
+    second: ExodusFire_44
+  - first:
+      213: -4804496877725955405
+    second: ExodusFire_45
+  - first:
+      213: -7590684004487995745
+    second: ExodusFire_46
+  - first:
+      213: -6091880783391932890
+    second: ExodusFire_47
+  - first:
+      213: -5986791195672693188
+    second: ExodusFire_48
+  - first:
+      213: 7974533701756984274
+    second: ExodusFire_49
+  - first:
+      213: -7906746275428586971
+    second: ExodusFire_50
+  - first:
+      213: -5508123457470195438
+    second: ExodusFire_51
+  - first:
+      213: -1073363549817445272
+    second: ExodusFire_52
+  - first:
+      213: 1344018196870972774
+    second: ExodusFire_53
+  - first:
+      213: 6470619956989298681
+    second: ExodusFire_54
+  - first:
+      213: 4258528398657172017
+    second: ExodusFire_55
+  - first:
+      213: 7712025670035946081
+    second: ExodusFire_56
+  - first:
+      213: 1300822163143124412
+    second: ExodusFire_57
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ExodusFire_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1932
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f8745ec8f1268740800000000000000
+      internalID: 5153844176069359858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_1
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 1932
+        width: 186
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 428daaf323bda2830800000000000000
+      internalID: 4047288224008820772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_2
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 2280
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9184be323ed19f100800000000000000
+      internalID: 142177724636284953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_3
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 1932
+        width: 187
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74547495b71d64b20800000000000000
+      internalID: 3118410119709672775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_4
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 1932
+        width: 184
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e77c1666935f87200800000000000000
+      internalID: 178161812160759678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_5
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 1932
+        width: 187
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 391518681164439a0800000000000000
+      internalID: -6254296941425765997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_6
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 1932
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a7d1c6183c1ca9a0800000000000000
+      internalID: -6220565958079948890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_7
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 1932
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d05f95363fee0edd0800000000000000
+      internalID: -2458702667432987379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_8
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 1932
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dba6ea4e4f7af3d0800000000000000
+      internalID: -3172083013288285231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_9
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 1548
+        width: 186
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26098ffadef0b9c80800000000000000
+      internalID: -8315034773475520414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_10
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 1548
+        width: 185
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49636c78a8bc67a30800000000000000
+      internalID: 4212778297295517332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_11
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 1878
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38765c15a1aaa8bb0800000000000000
+      internalID: -4932943411813193853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_12
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 1548
+        width: 184
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9024106b168899990800000000000000
+      internalID: -7378716561223106039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_13
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 1548
+        width: 184
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 163dae0ae2020ded0800000000000000
+      internalID: -2391376017493404831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_14
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 1548
+        width: 185
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 756ac74884c100a40800000000000000
+      internalID: 5332293056592651863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_15
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 1548
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d167b30b7d84c5b60800000000000000
+      internalID: 7736138351127524893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_16
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 1548
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08fdf249d41956a60800000000000000
+      internalID: 7666693703052812160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_17
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 1548
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be79e01f6bb18aa30800000000000000
+      internalID: 4226658722829473771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_18
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1164
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c07a958b9af2f0e0800000000000000
+      internalID: -2237450518981349182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_19
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 1164
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae73398522b536be0800000000000000
+      internalID: -1485243249029072918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_20
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 1164
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87abf5b9568794630800000000000000
+      internalID: 3911790129141758584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_21
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 1164
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9198820d55c9fc70800000000000000
+      internalID: 9005445933169152413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_22
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 1164
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9edbf5029b1bb7210800000000000000
+      internalID: 1331853523488325097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_23
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 1164
+        width: 187
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5f122809990346b0800000000000000
+      internalID: -5313392582495953058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_24
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 1164
+        width: 185
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c109c4ed7e3907f20800000000000000
+      internalID: 3418394741250494492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_25
+      rect:
+        serializedVersion: 2
+        x: 1350
+        y: 1164
+        width: 184
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad9c351664be95850800000000000000
+      internalID: 6366378235778025946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_26
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 780
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88bb7b14d0bdbe680800000000000000
+      internalID: -8724639003116586104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_27
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 1116
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc83024904713b530800000000000000
+      internalID: 3869462070971873485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_28
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 1122
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af90469b896bad6a0800000000000000
+      internalID: -6423621151428965894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_29
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 780
+        width: 186
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2b08747283e876f0800000000000000
+      internalID: -686548793734722773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_30
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 780
+        width: 187
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7061da45be8b3820800000000000000
+      internalID: 2899067694438506621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_31
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 780
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9612d2fd47f420820800000000000000
+      internalID: 2882954074849616233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_32
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 780
+        width: 187
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9527fb2d7bd381710800000000000000
+      internalID: 1664147922037469785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_33
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 780
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3375d9ca57ad61a10800000000000000
+      internalID: 1879930093415782195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_34
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 780
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6db9a7658b8a3bb50800000000000000
+      internalID: 6607810587960974294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_35
+      rect:
+        serializedVersion: 2
+        x: 1346
+        y: 780
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2accb34f1965a09f0800000000000000
+      internalID: -501493223630582622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_36
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 1059
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad3fbdbd6b6074b70800000000000000
+      internalID: 8883076172454032346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_37
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 396
+        width: 186
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42d35e22ce8f448e0800000000000000
+      internalID: -1709968265412526812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_38
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 731
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d47df548dd28a330800000000000000
+      internalID: 3722275498932139224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_39
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 396
+        width: 187
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 405993c3dc0f84a40800000000000000
+      internalID: 5352792921399203076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_40
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 396
+        width: 183
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d75d39b62a2e4afa0800000000000000
+      internalID: -5790254033674185347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_41
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 396
+        width: 185
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da5880c94957e1750800000000000000
+      internalID: 6277584211734463917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_42
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 396
+        width: 181
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5fa01b8ed976e360800000000000000
+      internalID: 7198575051121143642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_43
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 727
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2088bcfae1cb5f190800000000000000
+      internalID: -7929224728931497982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_44
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 396
+        width: 181
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd843468db3e15e70800000000000000
+      internalID: 9102306725033363679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_45
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 396
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bacba68b8ff25db0800000000000000
+      internalID: -4804496877725955405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_46
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 396
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9ed0467d1978a690800000000000000
+      internalID: -7590684004487995745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_47
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 709
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62e35e324ba457ba0800000000000000
+      internalID: -6091880783391932890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_48
+      rect:
+        serializedVersion: 2
+        x: 1137
+        y: 713
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c363e7d7025aaeca0800000000000000
+      internalID: -5986791195672693188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_49
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 698
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2db1b9e962c3bae60800000000000000
+      internalID: 7974533701756984274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_50
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 12
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52aafeb7728954290800000000000000
+      internalID: -7906746275428586971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_51
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 12
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2191e7216e63f83b0800000000000000
+      internalID: -5508123457470195438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_52
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 12
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8646742d985aa11f0800000000000000
+      internalID: -1073363549817445272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_53
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 12
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 665c72cdd69e6a210800000000000000
+      internalID: 1344018196870972774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_54
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 12
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f786ec61924cc950800000000000000
+      internalID: 6470619956989298681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_55
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 12
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 132bfd31405591b30800000000000000
+      internalID: 4258528398657172017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_56
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 12
+        width: 187
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16abf21ac7e960b60800000000000000
+      internalID: 7712025670035946081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusFire_57
+      rect:
+        serializedVersion: 2
+        x: 1346
+        y: 12
+        width: 187
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb5e9168dd27d0210800000000000000
+      internalID: 1300822163143124412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ExodusFire_0: 5153844176069359858
+      ExodusFire_1: 4047288224008820772
+      ExodusFire_10: 4212778297295517332
+      ExodusFire_11: -4932943411813193853
+      ExodusFire_12: -7378716561223106039
+      ExodusFire_13: -2391376017493404831
+      ExodusFire_14: 5332293056592651863
+      ExodusFire_15: 7736138351127524893
+      ExodusFire_16: 7666693703052812160
+      ExodusFire_17: 4226658722829473771
+      ExodusFire_18: -2237450518981349182
+      ExodusFire_19: -1485243249029072918
+      ExodusFire_2: 142177724636284953
+      ExodusFire_20: 3911790129141758584
+      ExodusFire_21: 9005445933169152413
+      ExodusFire_22: 1331853523488325097
+      ExodusFire_23: -5313392582495953058
+      ExodusFire_24: 3418394741250494492
+      ExodusFire_25: 6366378235778025946
+      ExodusFire_26: -8724639003116586104
+      ExodusFire_27: 3869462070971873485
+      ExodusFire_28: -6423621151428965894
+      ExodusFire_29: -686548793734722773
+      ExodusFire_3: 3118410119709672775
+      ExodusFire_30: 2899067694438506621
+      ExodusFire_31: 2882954074849616233
+      ExodusFire_32: 1664147922037469785
+      ExodusFire_33: 1879930093415782195
+      ExodusFire_34: 6607810587960974294
+      ExodusFire_35: -501493223630582622
+      ExodusFire_36: 8883076172454032346
+      ExodusFire_37: -1709968265412526812
+      ExodusFire_38: 3722275498932139224
+      ExodusFire_39: 5352792921399203076
+      ExodusFire_4: 178161812160759678
+      ExodusFire_40: -5790254033674185347
+      ExodusFire_41: 6277584211734463917
+      ExodusFire_42: 7198575051121143642
+      ExodusFire_43: -7929224728931497982
+      ExodusFire_44: 9102306725033363679
+      ExodusFire_45: -4804496877725955405
+      ExodusFire_46: -7590684004487995745
+      ExodusFire_47: -6091880783391932890
+      ExodusFire_48: -5986791195672693188
+      ExodusFire_49: 7974533701756984274
+      ExodusFire_5: -6254296941425765997
+      ExodusFire_50: -7906746275428586971
+      ExodusFire_51: -5508123457470195438
+      ExodusFire_52: -1073363549817445272
+      ExodusFire_53: 1344018196870972774
+      ExodusFire_54: 6470619956989298681
+      ExodusFire_55: 4258528398657172017
+      ExodusFire_56: 7712025670035946081
+      ExodusFire_57: 1300822163143124412
+      ExodusFire_6: -6220565958079948890
+      ExodusFire_7: -2458702667432987379
+      ExodusFire_8: -3172083013288285231
+      ExodusFire_9: -8315034773475520414
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

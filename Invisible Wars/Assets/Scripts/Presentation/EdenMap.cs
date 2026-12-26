@@ -240,7 +240,7 @@ namespace InvisibleWars
                     var tile = new GameObject($"Eden {col+1}, {row+1}").AddComponent<SpriteRenderer>();
                     tile.transform.SetParent(edenPainting.transform,false);
                     tile.transform.localPosition = new Vector3((x+w*.5f-art.pivot.x)/ppu,(y+h*.5f-art.pivot.y)/ppu,0);
-                    if (chapter != BoardChapter.Genesis && BoardRun.UsesExploration(chapter))
+                    if (chapter != BoardChapter.Genesis && adventureScenery?.HasTerrain!=true)
                     {
                         var texture = Resources.Load<Texture2D>($"{chapter}Regions/Region{row*3+col}");
                         tile.sprite = Sprite.Create(texture, new Rect(0,0,texture.width,texture.height), Vector2.one*.5f, texture.width*ppu/w, 0, SpriteMeshType.FullRect);
@@ -248,8 +248,16 @@ namespace InvisibleWars
                     }
                     else
                     {
-                    tile.sprite = Sprite.Create(art.texture,new Rect(rect.x+x,rect.y+y,w,h),
-                        Vector2.one*.5f,ppu,0,SpriteMeshType.FullRect);
+                        tile.sprite = Sprite.Create(art.texture,new Rect(rect.x+x,rect.y+y,w,h),
+                            Vector2.one*.5f,ppu,0,SpriteMeshType.FullRect);
+                        if (chapter == BoardChapter.Moses && col > 0)
+                        {
+                            // Move the shared tile seam east so the surf sits just beyond
+                            // the shore stop. Keep the outer bounds and crossing axis fixed.
+                            float shift = rect.width * .031f;
+                            tile.transform.localPosition += Vector3.right * (shift * .5f / ppu);
+                            tile.transform.localScale = new Vector3(1 + (col == 1 ? shift : -shift) / w, 1, 1);
+                        }
                     }
                     tile.sortingOrder = edenPainting.sortingOrder;
                     tile.sharedMaterial = edenPainting.sharedMaterial;
@@ -373,9 +381,8 @@ namespace InvisibleWars
             boardActors.RevealEdenActors(run);
             foreach(var landmark in edenLandmarks)
                 foreach(var part in landmark.Value)
-                    if(part != null) part.forceRenderingOff = chapter==BoardChapter.Genesis
-                        ? part.name=="Inn Art" ? false : !run.EdenSeen.Contains(landmark.Key)||!run.CanDetect(landmark.Key)
-                        : !run.EdenSeen.Contains(landmark.Key);
+                    if(part != null) part.forceRenderingOff = part.name!="Inn Art" &&
+                        (!run.EdenSeen.Contains(landmark.Key)||run.Explores&&!run.CanDetect(landmark.Key));
             prototypeArt.RefreshExplorationChests(run);
             followingEden = true;
         }

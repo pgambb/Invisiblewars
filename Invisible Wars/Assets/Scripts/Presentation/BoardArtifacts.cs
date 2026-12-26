@@ -77,7 +77,7 @@ namespace InvisibleWars
             if (slingTargets != null) slingTargets.gameObject.SetActive(false);
         }
 
-        private bool SlingEligible(BoardEncounter enemy) => (chapter!=BoardChapter.Genesis||run.CanDetect(enemy.Space)) && !enemy.Defeated && !(run.Idol?.Standing == true && enemy == run.Idol.Bearer);
+        private bool SlingEligible(BoardEncounter enemy) => (!run.Explores||run.CanDetect(enemy.Space)) && !enemy.Defeated && !(run.Idol?.Standing == true && enemy == run.Idol.Bearer);
 
         private bool CanUseArtifact(Treasure item) => item switch
         {

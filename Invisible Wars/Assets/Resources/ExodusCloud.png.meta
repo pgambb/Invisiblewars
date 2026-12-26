@@ -1,0 +1,1417 @@
+fileFormatVersion: 2
+guid: b4c1306b3ff3a264ba9e2434c2f967cd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4355422502261244570
+    second: ExodusCloud_0
+  - first:
+      213: 3402403059047717168
+    second: ExodusCloud_1
+  - first:
+      213: 6602021781313676812
+    second: ExodusCloud_2
+  - first:
+      213: -4044509211975652390
+    second: ExodusCloud_3
+  - first:
+      213: 3328232919453583263
+    second: ExodusCloud_4
+  - first:
+      213: 6117727076226772834
+    second: ExodusCloud_5
+  - first:
+      213: 1472191774213484920
+    second: ExodusCloud_6
+  - first:
+      213: 2590788387518414564
+    second: ExodusCloud_7
+  - first:
+      213: 5945352020375373287
+    second: ExodusCloud_8
+  - first:
+      213: -6083810756218051092
+    second: ExodusCloud_9
+  - first:
+      213: -2505649802431011076
+    second: ExodusCloud_10
+  - first:
+      213: 1348906973314397727
+    second: ExodusCloud_11
+  - first:
+      213: 1927709261722994170
+    second: ExodusCloud_12
+  - first:
+      213: 8217807170156804536
+    second: ExodusCloud_13
+  - first:
+      213: -518038189603595255
+    second: ExodusCloud_14
+  - first:
+      213: -3286669878267170182
+    second: ExodusCloud_15
+  - first:
+      213: 8639937106537873301
+    second: ExodusCloud_16
+  - first:
+      213: 2091022997720213220
+    second: ExodusCloud_17
+  - first:
+      213: 3381902373964735920
+    second: ExodusCloud_18
+  - first:
+      213: -6440326390387576691
+    second: ExodusCloud_19
+  - first:
+      213: -515342226625151032
+    second: ExodusCloud_20
+  - first:
+      213: 5254398735513627246
+    second: ExodusCloud_21
+  - first:
+      213: -9217477282350017806
+    second: ExodusCloud_22
+  - first:
+      213: -4888947735369432160
+    second: ExodusCloud_23
+  - first:
+      213: -7371311155626848673
+    second: ExodusCloud_24
+  - first:
+      213: 7326039818904545972
+    second: ExodusCloud_25
+  - first:
+      213: -467020749270510661
+    second: ExodusCloud_26
+  - first:
+      213: 5111517630444898339
+    second: ExodusCloud_27
+  - first:
+      213: 3697496593340754487
+    second: ExodusCloud_28
+  - first:
+      213: -6519296818840508145
+    second: ExodusCloud_29
+  - first:
+      213: 3866504101869719051
+    second: ExodusCloud_30
+  - first:
+      213: -3301974908986464910
+    second: ExodusCloud_31
+  - first:
+      213: 7222002587366432131
+    second: ExodusCloud_32
+  - first:
+      213: 4107013964150105807
+    second: ExodusCloud_33
+  - first:
+      213: -5243531433839990280
+    second: ExodusCloud_34
+  - first:
+      213: -3613659528517331419
+    second: ExodusCloud_35
+  - first:
+      213: -2257264704975804246
+    second: ExodusCloud_36
+  - first:
+      213: -579540644822031292
+    second: ExodusCloud_37
+  - first:
+      213: -6538792602828727916
+    second: ExodusCloud_38
+  - first:
+      213: -356516126053049816
+    second: ExodusCloud_39
+  - first:
+      213: 2789626809730811997
+    second: ExodusCloud_40
+  - first:
+      213: -7078231709048279114
+    second: ExodusCloud_41
+  - first:
+      213: 8437856434481162646
+    second: ExodusCloud_42
+  - first:
+      213: -2592629218113167161
+    second: ExodusCloud_43
+  - first:
+      213: -295344565625740583
+    second: ExodusCloud_44
+  - first:
+      213: -6951328999007151539
+    second: ExodusCloud_45
+  - first:
+      213: 1841794432027869250
+    second: ExodusCloud_46
+  - first:
+      213: -4580957777597001919
+    second: ExodusCloud_47
+  - first:
+      213: -430534547464652587
+    second: ExodusCloud_48
+  - first:
+      213: 4682353085905038991
+    second: ExodusCloud_49
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ExodusCloud_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1932
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a92460690b1917c30800000000000000
+      internalID: 4355422502261244570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_1
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 1932
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 039dd353e83c73f20800000000000000
+      internalID: 3402403059047717168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_2
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 1932
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c06e792c4d71f9b50800000000000000
+      internalID: 6602021781313676812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_3
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 1932
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adb6569ec440fd7c0800000000000000
+      internalID: -4044509211975652390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_4
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 1932
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f97cacdd432403e20800000000000000
+      internalID: 3328232919453583263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_5
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 1932
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26f294bdc5886e450800000000000000
+      internalID: 6117727076226772834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_6
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 1932
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8713f3f5e964e6410800000000000000
+      internalID: 1472191774213484920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_7
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 1932
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4eefd36df4454f320800000000000000
+      internalID: 2590788387518414564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_8
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 1548
+        width: 186
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e50027a922228250800000000000000
+      internalID: 5945352020375373287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_9
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 1548
+        width: 186
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce52ce2c956f19ba0800000000000000
+      internalID: -6083810756218051092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_10
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 1548
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf6629ab7c42a3dd0800000000000000
+      internalID: -2505649802431011076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_11
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 1548
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f16b373deb748b210800000000000000
+      internalID: 1348906973314397727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_12
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 1548
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af5ca3f2c5990ca10800000000000000
+      internalID: 1927709261722994170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_13
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 1548
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b9bad9d4148b0270800000000000000
+      internalID: 8217807170156804536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_14
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 1548
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90c5790e20f8fc8f0800000000000000
+      internalID: -518038189603595255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_15
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 1548
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a72b8e3c8276362d0800000000000000
+      internalID: -3286669878267170182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_16
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1164
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59ff7e4a50937e770800000000000000
+      internalID: 8639937106537873301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_17
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 1164
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e62944765ec40d10800000000000000
+      internalID: 2091022997720213220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_18
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 1164
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b5e7318a4eeeee20800000000000000
+      internalID: 3381902373964735920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_19
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 1164
+        width: 188
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d80ff5f254d5f96a0800000000000000
+      internalID: -6440326390387576691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_20
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 1164
+        width: 187
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cfbf3ca9f229d8f0800000000000000
+      internalID: -515342226625151032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_21
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 1164
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6a2d8a9fcf5be840800000000000000
+      internalID: 5254398735513627246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_22
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 1501
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f25b4c7f31f41080800000000000000
+      internalID: -9217477282350017806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_23
+      rect:
+        serializedVersion: 2
+        x: 1162
+        y: 1164
+        width: 181
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a3cadbffe7f62cb0800000000000000
+      internalID: -4888947735369432160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_24
+      rect:
+        serializedVersion: 2
+        x: 1353
+        y: 1164
+        width: 182
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5eccff0f87d3b990800000000000000
+      internalID: -7371311155626848673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_25
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 780
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ba2c2876625ba560800000000000000
+      internalID: 7326039818904545972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_26
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 780
+        width: 189
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb39ef85a1fc489f0800000000000000
+      internalID: -467020749270510661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_27
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 1105
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32880d1f332cfe640800000000000000
+      internalID: 5111517630444898339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_28
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 780
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73aea4cbf85205330800000000000000
+      internalID: 3697496593340754487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_29
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 780
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f096daf751ec685a0800000000000000
+      internalID: -6519296818840508145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_30
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 780
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0e098abef498a530800000000000000
+      internalID: 3866504101869719051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_31
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 780
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 275eb9c90570d22d0800000000000000
+      internalID: -3301974908986464910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_32
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 780
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38d9de2e615b93460800000000000000
+      internalID: 7222002587366432131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_33
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 780
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc66cb4c07b0ff830800000000000000
+      internalID: 4107013964150105807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_34
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 396
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f96f5d31fb3b37b0800000000000000
+      internalID: -5243531433839990280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_35
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 396
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 526d4870ec3b9ddc0800000000000000
+      internalID: -3613659528517331419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_36
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 396
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa8e3e7d5b59ca0e0800000000000000
+      internalID: -2257264704975804246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_37
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 396
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4446b74aade05f7f0800000000000000
+      internalID: -579540644822031292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_38
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 396
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 499117095ca8145a0800000000000000
+      internalID: -6538792602828727916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_39
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 396
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82ad8e5e8766d0bf0800000000000000
+      internalID: -356516126053049816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_40
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 396
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5849e9adceb6b620800000000000000
+      internalID: 2789626809730811997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_41
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 396
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bf654043c115cd90800000000000000
+      internalID: -7078231709048279114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_42
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 12
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6996ef2b8b9491570800000000000000
+      internalID: 8437856434481162646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_43
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 12
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c0e0146671250cd0800000000000000
+      internalID: -2592629218113167161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_44
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 12
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d2298faea9b6ebf0800000000000000
+      internalID: -295344565625740583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_45
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 12
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4a9e49ea1be78f90800000000000000
+      internalID: -6951328999007151539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_46
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 12
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2404056174e5f8910800000000000000
+      internalID: 1841794432027869250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_47
+      rect:
+        serializedVersion: 2
+        x: 961
+        y: 12
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14f84471c2b2d60c0800000000000000
+      internalID: -4580957777597001919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_48
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 12
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d8f5d23c1f660af0800000000000000
+      internalID: -430534547464652587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ExodusCloud_49
+      rect:
+        serializedVersion: 2
+        x: 1345
+        y: 12
+        width: 190
+        height: 368
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8ee25ec25f0bf040800000000000000
+      internalID: 4682353085905038991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ExodusCloud_0: 4355422502261244570
+      ExodusCloud_1: 3402403059047717168
+      ExodusCloud_10: -2505649802431011076
+      ExodusCloud_11: 1348906973314397727
+      ExodusCloud_12: 1927709261722994170
+      ExodusCloud_13: 8217807170156804536
+      ExodusCloud_14: -518038189603595255
+      ExodusCloud_15: -3286669878267170182
+      ExodusCloud_16: 8639937106537873301
+      ExodusCloud_17: 2091022997720213220
+      ExodusCloud_18: 3381902373964735920
+      ExodusCloud_19: -6440326390387576691
+      ExodusCloud_2: 6602021781313676812
+      ExodusCloud_20: -515342226625151032
+      ExodusCloud_21: 5254398735513627246
+      ExodusCloud_22: -9217477282350017806
+      ExodusCloud_23: -4888947735369432160
+      ExodusCloud_24: -7371311155626848673
+      ExodusCloud_25: 7326039818904545972
+      ExodusCloud_26: -467020749270510661
+      ExodusCloud_27: 5111517630444898339
+      ExodusCloud_28: 3697496593340754487
+      ExodusCloud_29: -6519296818840508145
+      ExodusCloud_3: -4044509211975652390
+      ExodusCloud_30: 3866504101869719051
+      ExodusCloud_31: -3301974908986464910
+      ExodusCloud_32: 7222002587366432131
+      ExodusCloud_33: 4107013964150105807
+      ExodusCloud_34: -5243531433839990280
+      ExodusCloud_35: -3613659528517331419
+      ExodusCloud_36: -2257264704975804246
+      ExodusCloud_37: -579540644822031292
+      ExodusCloud_38: -6538792602828727916
+      ExodusCloud_39: -356516126053049816
+      ExodusCloud_4: 3328232919453583263
+      ExodusCloud_40: 2789626809730811997
+      ExodusCloud_41: -7078231709048279114
+      ExodusCloud_42: 8437856434481162646
+      ExodusCloud_43: -2592629218113167161
+      ExodusCloud_44: -295344565625740583
+      ExodusCloud_45: -6951328999007151539
+      ExodusCloud_46: 1841794432027869250
+      ExodusCloud_47: -4580957777597001919
+      ExodusCloud_48: -430534547464652587
+      ExodusCloud_49: 4682353085905038991
+      ExodusCloud_5: 6117727076226772834
+      ExodusCloud_6: 1472191774213484920
+      ExodusCloud_7: 2590788387518414564
+      ExodusCloud_8: 5945352020375373287
+      ExodusCloud_9: -6083810756218051092
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

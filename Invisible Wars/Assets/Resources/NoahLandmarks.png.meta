@@ -1,0 +1,923 @@
+fileFormatVersion: 2
+guid: f5a30ad486d02e846928efb0877b7f97
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2461639140737726729
+    second: NoahLandmarks_0
+  - first:
+      213: 7694052194678230033
+    second: NoahLandmarks_1
+  - first:
+      213: -7685449620483832771
+    second: NoahLandmarks_2
+  - first:
+      213: 4520376967765247672
+    second: NoahLandmarks_3
+  - first:
+      213: 8393552402793956830
+    second: NoahLandmarks_4
+  - first:
+      213: -1635044652143296849
+    second: NoahLandmarks_5
+  - first:
+      213: 3732140492484305834
+    second: NoahLandmarks_6
+  - first:
+      213: 5513151688122216885
+    second: NoahLandmarks_7
+  - first:
+      213: -7136886286807382695
+    second: NoahLandmarks_8
+  - first:
+      213: 8710703198662797816
+    second: NoahLandmarks_9
+  - first:
+      213: 8125269263743482141
+    second: NoahLandmarks_10
+  - first:
+      213: 5232548285781746357
+    second: NoahLandmarks_11
+  - first:
+      213: 554400806910564620
+    second: NoahLandmarks_12
+  - first:
+      213: 6641182512964441669
+    second: NoahLandmarks_13
+  - first:
+      213: 2025748957108253889
+    second: NoahLandmarks_14
+  - first:
+      213: -3606883113308811925
+    second: NoahLandmarks_15
+  - first:
+      213: -8227053979889026059
+    second: NoahLandmarks_16
+  - first:
+      213: -8356092394783475156
+    second: NoahLandmarks_17
+  - first:
+      213: 7521773081130852427
+    second: NoahLandmarks_18
+  - first:
+      213: -7364602493311277032
+    second: NoahLandmarks_19
+  - first:
+      213: -1131098312821869630
+    second: NoahLandmarks_20
+  - first:
+      213: -8491803693887256207
+    second: NoahLandmarks_21
+  - first:
+      213: 3494521881719668741
+    second: NoahLandmarks_22
+  - first:
+      213: -5353705945835569676
+    second: NoahLandmarks_23
+  - first:
+      213: 6679453294523357156
+    second: NoahLandmarks_24
+  - first:
+      213: -2745900277434023254
+    second: NoahLandmarks_25
+  - first:
+      213: -7877344195340384984
+    second: NoahLandmarks_26
+  - first:
+      213: 8728847374076120036
+    second: NoahLandmarks_27
+  - first:
+      213: -7732973731442873658
+    second: NoahLandmarks_28
+  - first:
+      213: 8894999487943614315
+    second: NoahLandmarks_29
+  - first:
+      213: 7664036563607348832
+    second: NoahLandmarks_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: NoahLandmarks_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 465
+        width: 467
+        height: 556
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f6412b6e3086ddd0800000000000000
+      internalID: -2461639140737726729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_1
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 981
+        width: 9
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11c4c1bc4b3c6ca60800000000000000
+      internalID: 7694052194678230033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_2
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 988
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3486e71a4cc75590800000000000000
+      internalID: -7685449620483832771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_3
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 988
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b64186f6ea9bbe30800000000000000
+      internalID: 4520376967765247672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_4
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 992
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed5092c7073eb7470800000000000000
+      internalID: 8393552402793956830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_5
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 991
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: faeb81d3d872f49e0800000000000000
+      internalID: -1635044652143296849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_6
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 935
+        width: 39
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa3e062110a3bc330800000000000000
+      internalID: 3732140492484305834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_7
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 527
+        width: 1068
+        height: 489
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b1be5b1046a28c40800000000000000
+      internalID: 5513151688122216885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_8
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 973
+        width: 7
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9554d782cbfa4fc90800000000000000
+      internalID: -7136886286807382695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_9
+      rect:
+        serializedVersion: 2
+        x: 490
+        y: 963
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f9a72c6862a2e870800000000000000
+      internalID: 8710703198662797816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_10
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 964
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1974d98851c2c070800000000000000
+      internalID: 8125269263743482141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_11
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 940
+        width: 41
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b2a91451febd9840800000000000000
+      internalID: 5232548285781746357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_12
+      rect:
+        serializedVersion: 2
+        x: 1038
+        y: 965
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c091817b890a1b700800000000000000
+      internalID: 554400806910564620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_13
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 975
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54618cd1f483a2c50800000000000000
+      internalID: 6641182512964441669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_14
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 945
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c43e8091f7ec1c10800000000000000
+      internalID: 2025748957108253889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_15
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 940
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6d8fd42be6c1fdc0800000000000000
+      internalID: -3606883113308811925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_16
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 806
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fb30cc7ef1a3dd80800000000000000
+      internalID: -8227053979889026059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_17
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 801
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2a769a4d32390c80800000000000000
+      internalID: -8356092394783475156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_18
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 737
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4066e5e3c4b26860800000000000000
+      internalID: 7521773081130852427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_19
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 0
+        width: 1034
+        height: 544
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 818a93a3d0dabc990800000000000000
+      internalID: -7364602493311277032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_20
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 528
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c3753ac3188d40f0800000000000000
+      internalID: -1131098312821869630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_21
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 531
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 179008b288d072a80800000000000000
+      internalID: -8491803693887256207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_22
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 529
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5000bbbf2290f7030800000000000000
+      internalID: 3494521881719668741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_23
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 535
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fdf292bec0d3b5b0800000000000000
+      internalID: -5353705945835569676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_24
+      rect:
+        serializedVersion: 2
+        x: 1392
+        y: 529
+        width: 23
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e790e1d16f22bc50800000000000000
+      internalID: 6679453294523357156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_25
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 466
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa206eefe3a94e9d0800000000000000
+      internalID: -2745900277434023254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_26
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 463
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8254047b03d0ea290800000000000000
+      internalID: -7877344195340384984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_27
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 469
+        width: 21
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4eb88667078132970800000000000000
+      internalID: 8728847374076120036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_28
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 431
+        width: 77
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6caabefbc55fea490800000000000000
+      internalID: -7732973731442873658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_29
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 505
+        height: 466
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6f192418e2617b70800000000000000
+      internalID: 8894999487943614315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoahLandmarks_30
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 13
+        width: 25
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 066eb6716a02c5a60800000000000000
+      internalID: 7664036563607348832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      NoahLandmarks_0: -2461639140737726729
+      NoahLandmarks_1: 7694052194678230033
+      NoahLandmarks_10: 8125269263743482141
+      NoahLandmarks_11: 5232548285781746357
+      NoahLandmarks_12: 554400806910564620
+      NoahLandmarks_13: 6641182512964441669
+      NoahLandmarks_14: 2025748957108253889
+      NoahLandmarks_15: -3606883113308811925
+      NoahLandmarks_16: -8227053979889026059
+      NoahLandmarks_17: -8356092394783475156
+      NoahLandmarks_18: 7521773081130852427
+      NoahLandmarks_19: -7364602493311277032
+      NoahLandmarks_2: -7685449620483832771
+      NoahLandmarks_20: -1131098312821869630
+      NoahLandmarks_21: -8491803693887256207
+      NoahLandmarks_22: 3494521881719668741
+      NoahLandmarks_23: -5353705945835569676
+      NoahLandmarks_24: 6679453294523357156
+      NoahLandmarks_25: -2745900277434023254
+      NoahLandmarks_26: -7877344195340384984
+      NoahLandmarks_27: 8728847374076120036
+      NoahLandmarks_28: -7732973731442873658
+      NoahLandmarks_29: 8894999487943614315
+      NoahLandmarks_3: 4520376967765247672
+      NoahLandmarks_30: 7664036563607348832
+      NoahLandmarks_4: 8393552402793956830
+      NoahLandmarks_5: -1635044652143296849
+      NoahLandmarks_6: 3732140492484305834
+      NoahLandmarks_7: 5513151688122216885
+      NoahLandmarks_8: -7136886286807382695
+      NoahLandmarks_9: 8710703198662797816
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -47,7 +47,7 @@ namespace InvisibleWars
             for (int i=1; i<race.runners.Length; i++)
             {
                 int node = race.runners[i];
-                if (node<0 || WildernessRace.Distance(race.hero,node)>4) continue;
+                if (node<0 || WildernessRace.Distance(race.hero,node)>WildernessView.PursuitSight) continue;
                 Pin(mesh,Point(node),2.5f,new Color32(236,118,92,255));
             }
             int mosesNode = race.moses ? race.hero : race.runners[0];

@@ -26,7 +26,7 @@ namespace InvisibleWars
         private int[] travelFromDistances,travelToDistances;
         internal void BeginEdenPresentationTravel(BoardSpace from,BoardSpace to)
         {
-            if(Chapter!=BoardChapter.Genesis)return;
+            if(!Explores)return;
             EdenTravelActive=true;EdenTravelFrom=from;EdenTravelTo=to;EdenTravelProgress=0;
             travelFromDistances=EdenDistances(from,Chapter);travelToDistances=EdenDistances(to,Chapter);
             detectionRange=-1;
@@ -37,7 +37,7 @@ namespace InvisibleWars
         {EdenTravelActive=false;detectionRange=-1;RefreshEncounterDetection();}
         internal void RefreshEncounterDetection()
         {
-            if(Chapter!=BoardChapter.Genesis)return;
+            if(!Explores)return;
             int radius=EdenVisibilityPolicy.Range();float progress=EdenTravelActive?EdenTravelProgress:-1;
             if(detectionPosition==Position&&detectionRange==radius&&detectionTravelProgress==progress)return;
             detectionPosition=Position;detectionRange=radius;detectionTravelProgress=progress;
@@ -51,10 +51,10 @@ namespace InvisibleWars
             if(ChestSpaces!=null)foreach(var chest in ChestSpaces)if(EdenDetected.Contains(chest))RememberedChests.Add(chest);
         }
         internal bool CanDetect(BoardSpace space)
-        {RefreshEncounterDetection();return Chapter==BoardChapter.Genesis?EdenDetected.Contains(space):EdenInSight.Contains(space);}
+        {RefreshEncounterDetection();return Explores?EdenDetected.Contains(space):EdenInSight.Contains(space);}
         internal bool ChestVisible(BoardSpace space)
         {
-            if(Chapter!=BoardChapter.Genesis)return EdenSeen.Contains(space);
+            if(!Explores)return EdenSeen.Contains(space);
             RefreshEncounterDetection();
             return !ChestOpened(space)&&(EdenDetected.Contains(space)||EdenVisibilityPolicy.RememberDiscoveredChests&&RememberedChests.Contains(space));
         }

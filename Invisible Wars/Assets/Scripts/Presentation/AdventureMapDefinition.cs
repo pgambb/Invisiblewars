@@ -14,12 +14,18 @@ namespace InvisibleWars
             [Range(.2f, .8f)] public float width = .46f;
             public bool crossing;
         }
-        public enum SceneryKind { ShadeTree, ShepherdShelter, ThornThicket }
+        public enum SceneryKind { ShadeTree, ShepherdShelter, ThornThicket, Building, Timber, Quarry, Rock, Reeds, Cart }
         [Serializable] public sealed class Scenery
         {
             public string id;
             public SceneryKind kind;
             public Texture2D texture;
+            // Optional normalized atlas window. Older definitions use the whole texture.
+            public Rect atlas;
+            public Rect Source => atlas.width>0 && atlas.height>0
+                ? new Rect(atlas.x*texture.width,atlas.y*texture.height,atlas.width*texture.width,atlas.height*texture.height)
+                : new Rect(0,0,texture.width,texture.height);
+            public float Width => height*Source.width/Source.height;
             public Vector2 position;
             public Vector2 pivot = new Vector2(.5f,.12f);
             public float height = 3;
