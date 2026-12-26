@@ -79,10 +79,9 @@ namespace InvisibleWars
             if(tactics!=null){ClearTacticalUI();cast.Clear();tactics=null;}
             occupationBackdrop?.SetActive(false);run.SimulationLevel=6;
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
-            StartBattle(null);if(enemyIntroPanel.activeSelf)BeginBattle();
+            StartBattle(null);PreparePlaybackStage();
             if(!battle.Tabletop)battle.StartTabletop(true,run,true);
-            for(int n=0;n<4&&battle.EnemyAction;n++)NextBossHud();
-            ShowBattleTurn();
+            for(int n=0;n<4&&battle.EnemyAction;n++)AdvancePlaybackTurn();
             if(!battle.TryUseTreasure(Treasure.PiercingSpear,run))throw new Exception("Chapter Spear activation");
             StartCoroutine(SummonSpear());while(playingMoves)yield return null;
             for(int i=0;i<20;i++)yield return i==10?"spear-boss-charge":null;

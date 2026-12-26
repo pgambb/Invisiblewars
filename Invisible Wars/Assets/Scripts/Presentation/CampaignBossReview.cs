@@ -354,7 +354,7 @@ namespace InvisibleWars {
             }
             // Legacy special encounters still need correct miss and wave timing.
             CloseBattleView();chapter=BoardChapter.Genesis;run=new BoardRun(37,chapter);run.SimulationLevel=6;
-            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;StartBattle(null);BeginLegacyReviewBattle();
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;StartBattle(null);PreparePlaybackStage();
             for(int i=0;i<30;i++)yield return null;
             var party=battle.EscortFight;
             var legacyWave=new TriviaBattle.FearWave(FearSpecial.LightningStorm);

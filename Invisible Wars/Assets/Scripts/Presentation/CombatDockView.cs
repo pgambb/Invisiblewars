@@ -5,7 +5,7 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
-        // Both rules engines use this presentation. No boss-specific colors or row geometry.
+        // Shared by the campaign, tactical simulator and Arrange UI.
         private sealed class CombatDockView
         {
             internal RectTransform Party,Target,Life,Resource,TargetLife;
@@ -14,7 +14,6 @@ namespace InvisibleWars
         private CombatDockView BuildCombatDock(RectTransform parent,bool targetSummary=true)
         {
             parent.GetComponent<Image>().color=Coffee;
-            RpgUi.Frame(parent,Brass);
             var v=new CombatDockView();
             v.Party=GearPanel(parent,"Party",.016f,.04f,.222f,.96f,Color.clear);
             v.Target=GearPanel(parent,"Target",.24f,.04f,.445f,.96f,Color.clear);

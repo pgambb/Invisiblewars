@@ -116,7 +116,6 @@ namespace InvisibleWars
             if(!q){DisplayTactics();return;}
             if(choice!=null)LogGenesis("skill-choice",choice);
             if(tactic==T.Skill.Throw)treasures.TryConsume(projectile.Value);
-            OnlyPlates();
             nextQuestionSeconds=Math.Max(1,(q.IsOrdered?30d:TriviaAttempt.TimeLimitSeconds)
                 -tactics.Delay-battle.TimerPenalty-BoardQuestionPenalty()+battle.BonusTreasureSeconds+battle.ConsumeGiftTime());
             OpenQuestion(q);

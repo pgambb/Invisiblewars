@@ -20,6 +20,14 @@ Peter accepted Cleave, checked in release 77 as a recovery point, and explicitly
 - Investigate a visual Unity map editor with node/curve editing, asset placement, terrain restrictions, encounters/patrols/story objectives, exploration and day/night previews, movement simulation, validation, save/load, undo/redo and editor-only diagnostics.
 - Validate connectivity, objective reachability, crossings, overlaps, object/spawn accessibility, unintended shortcuts, visibility leaks, story progression and route distances over multiple seeds. Evaluate performance, memory and package-size costs.
 
+## Keep move pads clear of the bottom HUD
+
+On 26 December 2026 Peter reported that the Abraham health and action bar covered move pads. He had to zoom in to select them. Use Abraham as the regression case for future boards and camera work.
+
+- Reserve the actual screen area occupied by the health bar, controls and projecting buttons. At route selection, keep the hero and the full clickable area of every legal, visible next step clear of those controls. Repeat after each planned step, branch change and undo. A player should never have to zoom to click a visible route.
+- Test with the real HUD enabled at the initial and widest views, along the southern edge and corners, in 4:3, 16:9 and ultrawide layouts. Check larger UI settings. Project pad bounds to screen space and verify actual pointer selection. Keep HUD clicks from selecting the map underneath.
+- In `EdenMap.UpdateEdenMap`, the current 18% clearance is based on the hero. `UpdateEdenPlanner` ignores pointer input over UI. Check the full set of selectable pads against the rendered HUD when framing the map. Preserve painted bounds, exploration visibility, saved zoom preferences, route costs and logical connections.
+
 ## Deferred investigation and prototype
 
 The complete brief preserves all 17 architectural assessment questions. Identify the actual source files, classes, methods and art-generation pipelines before asserting how the existing map system works; the brief's description of nine images is an observation to verify. Compare Unity splines, custom curves and alternatives with explicit tradeoffs and migration phases.

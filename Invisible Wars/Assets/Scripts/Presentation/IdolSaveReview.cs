@@ -123,7 +123,7 @@ namespace InvisibleWars
             if(UnityEditor.SessionState.GetBool("IW.GuardianReview",false)){
                 UnityEditor.SessionState.EraseBool("IW.GuardianReview");
                 ClearFormation();
-                BeginLegacyReviewBattle(); // This fixture specifically drives the archived guardian playback.
+                PreparePlaybackStage(); // This fixture specifically drives the archived guardian playback.
                 foreach(var scenario in new[]{"miss","blocked","hit","victory"}){
                     TickElior();
                     if(!soloElior||battle.Elior==null)throw new Exception("Guardian missing from idol battle");

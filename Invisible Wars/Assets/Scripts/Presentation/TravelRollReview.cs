@@ -15,18 +15,15 @@ namespace InvisibleWars
             for(int i=0;i<10;i++)yield return null;
             if(control.GetComponent<UnityEngine.UI.Image>().color!=Coffee)throw new Exception("Formation dock style");
             yield return "shared-dock-formation";
-            CloseFlyout();ClearTacticalUI();cast.Clear();tactics=null;saveId=null;constructFighting=false;
+            CloseFlyout();ClearFormation();CloseBattleView();saveId=null;constructFighting=false;
             occupation=HeroOccupation.Archaeologist;run.SimulationLevel=6;
-            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;StartBattle(null);
-            if(enemyIntroPanel.activeSelf)BeginBattle();
-            for(int i=0;i<4&&battle.EnemyAction;i++)NextBossHud();
-            ShowBattleTurn();
-            for(int i=0;i<15;i++)yield return null;
-            if(!bossCompact||!bossStrip||bossStrip.GetComponent<UnityEngine.UI.Image>().color!=Coffee)throw new Exception("Chapter failed shared dock");
-            ChapterList(1);
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;foreach(var step in StartReviewBoss())yield return step;
+            if(control.GetComponent<UnityEngine.UI.Image>().color!=Coffee)throw new Exception("Boss dock style");
+            ToggleList("Skills");
+            if(!flyout)throw new Exception("Missing boss skills");
             for(int i=0;i<10;i++)yield return null;
             yield return "shared-dock-chapter";
-            Debug.Log("PASS normal/chapter common dock renderer and skill flyout, chapter callbacks retained");
+            Debug.Log("PASS formation and campaign boss dock and skill flyout");
         }
         private bool debugTravelRoll;
         private IEnumerator TravelRollDebugCheck(){debugTravelRoll=true;var check=TravelRollCheck();try{while(check.MoveNext())yield return check.Current;}finally{debugTravelRoll=false;}}

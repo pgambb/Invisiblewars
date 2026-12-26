@@ -220,12 +220,33 @@ namespace InvisibleWars.Editor
         }
         public static void Tactical(){SessionState.SetBool(TacKey,true);Run();}
         public static void WidowOilDemo(){SessionState.SetBool("IW.WidowOil",true);Tactical();}
+        public static void WindowLayoutDemo()
+        {
+            SessionState.SetBool(LayoutTest,true);
+            SessionState.SetBool("IW.WindowLayout",true);
+            Tactical();
+        }
         public static void InitiativeDemo(){SessionState.SetBool("IW.Initiative",true);Tactical();}
         public static void DefenseFaithDemo(){SessionState.SetBool("IW.DefenseFaith",true);Tactical();}
         public static void CampaignMigration(){SessionState.SetBool("IW.CampaignMigration",true);Tactical();}
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.WindowLayout",false))
+            {
+                SessionState.EraseBool("IW.WindowLayout");
+                var check=(System.Collections.IEnumerator)Call(c,"WindowLayoutCheck");
+                while(check.MoveNext())
+                {
+                    if(check.Current is string shot)
+                        foreach(var size in new[]{new Vector2Int(1024,768),new Vector2Int(1280,720),new Vector2Int(2560,1080)})
+                            Capture(c,"window-"+shot,size.x,size.y);
+                    yield return null;
+                }
+                PlayerPrefs.DeleteKey(ReviewPrefs);
+                SessionState.EraseBool(LayoutTest);
+                yield break;
+            }
             if(SessionState.GetBool("IW.Initiative",false))
             {
                 SessionState.EraseBool("IW.Initiative");
@@ -351,42 +372,15 @@ namespace InvisibleWars.Editor
             if(SessionState.GetBool("IW.BossHud",false))
             {
                 SessionState.EraseBool("IW.BossHud");
-                Call(c,"CheckBossHud");
-                while(Time.frameCount<last+40)yield return null;
-                for(int turn=0;turn<2;turn++)
+                var boss=(System.Collections.IEnumerator)Call(c,"BossHudCheck");
+                while(boss.MoveNext())
                 {
-                    bool defense=(bool)Get(Get(c,"battle"),"EnemyAction");
-                    string shot=defense?"boss-defense":"boss-attack";
-                    if(!defense)
-                    {
-                        Call(c,"SwitchSkillDrawer",true);
-                        last=Time.frameCount;
-                        while(Time.frameCount<last+14)yield return null;
-                        if(!((RectTransform)Get(c,"flyout")))throw new Exception("Missing shared skill menu");
-                        var trap=((RectTransform)Get(c,"flyout")).GetComponentsInChildren<Button>(true).Single(b=>b.name=="Trap");
-                        if(trap.interactable)throw new Exception("Trap allowed against boss");
-                        Debug.Log("PASS Trap visible and boss immune");
-                        Capture(c,"boss-skills",1280,720);
-                        Call(c,"SwitchSkillDrawer",false);
-                        yield return null;
+                    if(boss.Current is string shot){
+                        Capture(c,shot,1280,720);
+                        Capture(c,shot,1920,1080);
                     }
-                    Capture(c,shot,1280,720);
-                    Capture(c,shot,1920,1080);
-                    for(int index=defense?1:2;index<=3;index++)
-                    {
-                        Call(c,"ChapterList",index);
-                        if(!((RectTransform)Get(c,"flyout")))throw new Exception("Missing command list "+index);
-                        Call(c,"CloseFlyout");
-                    }
-                    if(turn==1) break;
-                    Call(c,"NextBossHud");
-                    last=Time.frameCount;
-                    while(Time.frameCount<last+35)yield return null;
+                    yield return null;
                 }
-                if(!(bool)Get(c,"bossCompact"))throw new Exception("Missing boss dock");
-                foreach(string name in new[]{"playerShade","foeShade"})
-                    if(!((RawImage)Get(Get(c,"battleStage"),name)).isActiveAndEnabled)throw new Exception("Hidden "+name);
-                Debug.Log("PASS chapter boss dock, action transition and both shadows");
                 var lash=(System.Collections.IEnumerator)Call(c,"CheckCampaignWhip");
                 while(lash.MoveNext())
                 {
@@ -1060,6 +1054,11 @@ namespace InvisibleWars.Editor
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
                 // Match the overlay canvas above high-order scenery when rendering into a camera.
+                if(name.StartsWith("window-"))
+                {
+                    canvas.sortingOrder=short.MaxValue;
+                    if(!name.EndsWith("-arrange"))Call(c,"CheckWindowBounds");
+                }
                 if(name.StartsWith("defense-faith-")||name.StartsWith("initiative-"))
                 {
                     canvas.sortingOrder=short.MaxValue;
@@ -1072,7 +1071,8 @@ namespace InvisibleWars.Editor
                     Call(c,"ArrangePlates");
                     Canvas.ForceUpdateCanvases();
                 }
-                if(name=="boss-skills"||name=="initiative-skills")Call(c,"TrackFlyout");
+                if(name is "boss-skills" or "boss-attack" or "boss-defense")Call(c,"CheckTacticalDockBounds");
+                if(name=="initiative-skills")Call(c,"TrackFlyout");
                 if(name=="initiative-skills")
                 {
                     var menu=(RectTransform)Get(c,"flyout");
@@ -1132,8 +1132,8 @@ namespace InvisibleWars.Editor
                     }
                     foreach(var label in panel.GetComponentsInChildren<TMPro.TMP_Text>()){label.ForceMeshUpdate();if(label.isTextOverflowing)throw new Exception("Book-order label overflow: "+label.text);}
                 }
-                if(name.StartsWith("thief-") && !name.EndsWith("question")){Call(c,"BossDisplay",true);Call(c,"TrackFlyout");Canvas.ForceUpdateCanvases();Call(c,"CheckChapterDockBounds");}
-                if(width==2560 && !name.StartsWith("book-order-") && !name.StartsWith("thief-") && !name.StartsWith("aid-") && !name.StartsWith("hud-"))
+                if(name.StartsWith("thief-") && !name.EndsWith("question"))Call(c,"CheckTacticalDockBounds");
+                if(width==2560 && !name.StartsWith("window-") && !name.StartsWith("book-order-") && !name.StartsWith("thief-") && !name.StartsWith("aid-") && !name.StartsWith("hud-"))
                 {
                     var frame=(RectTransform)((GameObject)Get(c,name.StartsWith("question")?"questionPanel":"battlePanel")).transform;
                     Vector2 pixels=frame.rect.size*frame.localScale.x*canvas.scaleFactor;

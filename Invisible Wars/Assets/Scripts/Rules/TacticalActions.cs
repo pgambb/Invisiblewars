@@ -25,6 +25,7 @@ namespace InvisibleWars
                 return true;
             }
             void Pay(int n){Faith-=n;Spent+=n;}
+            internal const int CastOutCost=6;
             internal int Cost(Skill s)=>s switch {
                 Skill.Team or Skill.Truth=>HeroOccupations.Action(Class,1,Level).Cost,
                 Skill.Triple or Skill.Darkness or Skill.Rebuke=>HeroOccupations.Action(Class,2,Level).Cost,
@@ -32,7 +33,7 @@ namespace InvisibleWars
                 Skill.Survey or Skill.Prayer=>HeroOccupations.Action(Class,1,Level).Cost,
                 Skill.Expose=>HeroOccupations.Action(Class,2,Level).Cost,Skill.ExposeII=>5,
                 Skill.Power=>Book.PowerStrike.Cost,Skill.Disrupt=>Book.Disruption.Cost,
-                Skill.CastOut=>6,Skill.Serpent=>Coil.Cost,Skill.FaultLine=>3,Skill.Fire=>Brimstone.Rules.faith, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
+                Skill.CastOut=>CastOutCost,Skill.Serpent=>Coil.Cost,Skill.FaultLine=>3,Skill.Fire=>Brimstone.Rules.faith, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
                 Skill.Light or Skill.Bearer=>1, Skill.Miracle=>12,Skill.Fieldcraft=>HeroOccupations.FieldcraftCost,
                 _=>0};
             internal string Label(Skill s)=>s switch {

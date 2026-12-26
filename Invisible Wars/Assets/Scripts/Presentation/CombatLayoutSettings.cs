@@ -22,7 +22,7 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
         private enum LayoutPart { Commands, Question, Result, Hero, Enemy, Pouch, Inventory, Merchant, MapEffects, HeroEffects, EnemyEffects
-            , PartyDock, IntentDock, ActionDock, Plates, Victory
+            , PartyDock, IntentDock, ActionDock, Plates, Victory, TurnOrder, CombatList
 
         }
         private static string LayoutKey =>
@@ -33,11 +33,11 @@ namespace InvisibleWars
         [Serializable] private class LayoutSettings
         {
             public int size, inventorySteps, merchantSteps, mapSteps, heroSteps, enemySteps;
-            public int partySize, intentSize, actionSize, plateSize, victorySteps;
+            public int partySize, intentSize, actionSize, plateSize, victorySteps, turnSize, listSize;
 
             public bool locked = true, linked = true;
             public Vector2[] positions = { new(1,0), new(1,0), new(1,0), new(0,0), new(.5f,1), new(.5f,.5f), new(.5f,.5f), new(.29f,.5f), -Vector2.one, -Vector2.one, -Vector2.one
-                , new(.008f,.011f), new(.41f,.011f), new(.5f,.011f), new(.5f,.5f), new(.5f,.5f)
+                , new(.008f,.011f), new(.41f,.011f), new(.5f,.011f), new(.5f,.5f), new(.5f,.5f), new(0,1), -Vector2.one
 
             };
         }
@@ -48,7 +48,7 @@ namespace InvisibleWars
         private Button arrangeButton, sizeButton, lockButton, linkButton, partButton, previewButton;
         private Button[] placementButtons;
         private TMP_Text layoutHint;
-        private LayoutPart editingPart = LayoutPart.Commands;
+        private LayoutPart editingPart = LayoutPart.ActionDock;
         private Vector2 lastLayoutSize;
         private float lastCanvasScale;
         private bool readingExpanded;
@@ -64,7 +64,7 @@ namespace InvisibleWars
         private float LayoutScale => (layout.size == 2 ? 1.4f : layout.size == 1 ? 1.2f : layout.size == 3 ? SmallFrameScale : 1f)
             / Mathf.Max(1f, layoutCanvas.scaleFactor / 1.35f);
         private static readonly string[] PartNames = { "Commands", "Question", "Result", "Hero nameplate", "Enemy nameplate", "Inn vault", "Character & Inventory", "Merchant Window", "Map status icons", "Hero status icons", "Enemy status icons"
-            , "Party information", "Tactical information", "Combat command dock", "Combatant nameplates", "Victory Rewards"
+            , "Party information", "Tactical information", "Combat command dock", "Combatant nameplates", "Victory Rewards", "Turn order", "Combat lists"
 
         };
 
@@ -73,35 +73,42 @@ namespace InvisibleWars
             try
             {
                 if (!PlayerPrefs.HasKey(LayoutKey)) return;
-                var data = JsonUtility.FromJson<LayoutSettings>(PlayerPrefs.GetString(LayoutKey, "{}"));
-                if (data?.positions?.Length == 5)
-                {
-                    Array.Resize(ref data.positions, 6);
-                    data.positions[5] = Vector2.one * .5f;
-                }
-                if (data?.positions?.Length == 6)
-                {
-                    Array.Resize(ref data.positions,7);
-                    data.positions[6]=Vector2.one*.5f;
-                }
-                if(data?.positions?.Length is 7 or 11 or 15)
-                {
-                    var extended=new LayoutSettings().positions;
-                    Array.Copy(data.positions,extended,data.positions.Length);
-                    data.positions=extended;
-                }
-                if (data?.positions?.Length == samples.Length)
-                {
-                    data.inventorySteps=Mathf.Clamp(data.inventorySteps,-2,10);
-                    data.size = Mathf.Clamp(data.size, 0, 3);
-                    foreach (var pos in data.positions)
-                        if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return;
-                    layout = data;
-                    for(var p=LayoutPart.Merchant;(int)p<samples.Length;p++)
-                        Steps(p)=Mathf.Clamp(Steps(p),p==LayoutPart.Merchant?-2:-4,10);
-                }
+                ReadLayout(PlayerPrefs.GetString(LayoutKey, "{}"));
             }
             catch (ArgumentException) { layout = new LayoutSettings(); }
+        }
+
+        private void ReadLayout(string json)
+        {
+            var data = JsonUtility.FromJson<LayoutSettings>(json);
+            if (data?.positions?.Length == 5)
+            {
+                Array.Resize(ref data.positions, 6);
+                data.positions[5] = Vector2.one * .5f;
+            }
+            if (data?.positions?.Length == 6)
+            {
+                Array.Resize(ref data.positions,7);
+                data.positions[6]=Vector2.one*.5f;
+            }
+            if(data?.positions?.Length is 7 or 11 or 15 or 16)
+            {
+                // Release 92 lists inherited the dock size, clamped to 85-125%.
+                data.listSize=Mathf.Clamp(data.actionSize,-3,5);
+                var extended=new LayoutSettings().positions;
+                Array.Copy(data.positions,extended,data.positions.Length);
+                data.positions=extended;
+            }
+            if (data?.positions?.Length == samples.Length)
+            {
+                data.inventorySteps=Mathf.Clamp(data.inventorySteps,-2,10);
+                data.size = Mathf.Clamp(data.size, 0, 3);
+                foreach (var pos in data.positions)
+                    if (!float.IsFinite(pos.x) || !float.IsFinite(pos.y)) return;
+                layout = data;
+                for(var p=LayoutPart.Merchant;(int)p<samples.Length;p++)
+                    Steps(p)=Mathf.Clamp(Steps(p),p==LayoutPart.Merchant?-2:-4,10);
+            }
         }
 
         private void PersistLayout()
@@ -132,6 +139,8 @@ namespace InvisibleWars
         {
             switch(part)
             {
+                case LayoutPart.TurnOrder:return ref layout.turnSize;
+                case LayoutPart.CombatList:return ref layout.listSize;
                 case LayoutPart.Victory:return ref layout.victorySteps;
                 case LayoutPart.Merchant:return ref layout.merchantSteps;
                 case LayoutPart.MapEffects:return ref layout.mapSteps;
@@ -148,6 +157,8 @@ namespace InvisibleWars
 
         private Vector2 SampleSize(LayoutPart part) => part switch
         {
+            LayoutPart.TurnOrder => new(712,120),
+            LayoutPart.CombatList => new(548,410),
             LayoutPart.Victory => new(1260,826),
             LayoutPart.Merchant => new(998,734),
             >= LayoutPart.MapEffects => new(178,40),
@@ -164,7 +175,7 @@ namespace InvisibleWars
         {
             Vector2 screen = layoutScreen.rect.size;
             // Keep the Menu button accessible in the upper right.
-            if (part < LayoutPart.Pouch)
+            if (part < LayoutPart.Pouch || part is LayoutPart.TurnOrder or LayoutPart.CombatList)
                 screen.y -= 76 * Mathf.InverseLerp(.5f, .8f, layout.positions[PositionIndex(part)].x);
             return Vector2.Max(Vector2.one, screen);
         }
@@ -172,6 +183,11 @@ namespace InvisibleWars
         private float FrameScale(LayoutPart part, Vector2 natural)
         {
             var area = FrameArea(part);
+            if(part is LayoutPart.TurnOrder or LayoutPart.CombatList)
+            {
+                var view=layoutScreen.rect.size;
+                return Mathf.Min(view.x/1920f,view.y/1080f)*(1+.05f*Steps(part));
+            }
             if (part>=LayoutPart.Inventory)
                 return Mathf.Min(area.x/natural.x,area.y/natural.y,1f+.05f*Steps(part));
             float scale = Mathf.Min(LayoutScale, area.x / Mathf.Max(1, natural.x));
@@ -188,12 +204,33 @@ namespace InvisibleWars
             return scale;
         }
 
+        // The same canvas-space rectangle drives the editor, both renderers
+        // and the area that tactical nameplates must avoid.
+        private Vector2 CombatWindowPosition(LayoutPart part)
+        {
+            var pos=layout.positions[(int)part];
+            if(part==LayoutPart.CombatList&&pos.x<0)return new Vector2(.44f,.38f);
+            return new Vector2(Mathf.Clamp01(pos.x),Mathf.Clamp01(pos.y));
+        }
+        private Rect CombatWindowBounds(LayoutPart part,Vector2 natural)
+        {
+            var extent=natural*FrameScale(part,natural);
+            return new Rect(Vector2.Scale(FrameArea(part)-extent,CombatWindowPosition(part)),extent);
+        }
         private void PlaceCombatFrame(RectTransform rect, LayoutPart part, bool sample = false)
         {
             if (!rect || !layoutScreen) return;
-            if(bossCompact && part==LayoutPart.Commands && !sample){PlaceTacticalPanel(rect,LayoutPart.ActionDock);return;}
             Vector2 screen = layoutScreen.rect.size;
             if (screen.x <= 0 || screen.y <= 0) return;
+            if(part is LayoutPart.TurnOrder or LayoutPart.CombatList)
+            {
+                var natural=SampleSize(part);
+                rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.zero;
+                rect.sizeDelta=natural;
+                rect.localScale=Vector3.one*FrameScale(part,natural);
+                rect.anchoredPosition=CombatWindowBounds(part,natural).position;
+                return;
+            }
             if(part is >=LayoutPart.PartyDock and <=LayoutPart.Plates){PlaceTacticalPanel(rect,part);return;}
 
             if(part is >=LayoutPart.MapEffects and <=LayoutPart.EnemyEffects)
@@ -225,6 +262,7 @@ namespace InvisibleWars
 
         private void RefreshBattleFrames()
         {
+            if(turnRibbon)PlaceCombatFrame(turnRibbon,LayoutPart.TurnOrder);
             if(tactics!=null&&control&&control.gameObject.activeSelf)
                 PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
             if (lootWindow && lootPanel.activeSelf) PlaceCombatFrame(lootWindow,LayoutPart.Victory);
@@ -325,7 +363,11 @@ namespace InvisibleWars
             {
                 var part = (LayoutPart)i;
                 var frame = samples[i] = AddPanel(PartNames[i],sampleScreen,Vector2.zero,Vector2.one);
-                RpgUi.Frame(frame,RpgUi.Gold);
+                // Retain indices for saved layouts. These slots have no separate campaign window.
+                if(part is LayoutPart.Commands or LayoutPart.PartyDock or LayoutPart.IntentDock){frame.gameObject.SetActive(false);continue;}
+                if(part==LayoutPart.TurnOrder)frame.GetComponent<Image>().color=Color.clear;
+                else if(part==LayoutPart.ActionDock)RpgUi.Frame(frame,Brass);
+                else RpgUi.Frame(frame,RpgUi.Gold);
                 frame.gameObject.AddComponent<LayoutDragHandle>().Move = delta => MovePart(part,delta);
                 PopulateSample(frame,part);
             }
@@ -334,7 +376,7 @@ namespace InvisibleWars
                     ()=>click(),y,y+.065f);
             sizeButton = Control("Size",0,6,.095f,()=>{ if(editingPart>=LayoutPart.Inventory) Steps(editingPart)--; else layout.size=(layout.size+1)%4; RefreshLayoutEditor(); });
             lockButton = Control("Lock",1,6,.095f,()=>{ layout.locked=!layout.locked; RefreshLayoutEditor(); });
-            partButton = Control("Panel",2,6,.095f,()=>{ editingPart=(LayoutPart)(((int)editingPart+1)%samples.Length); if(editingPart==LayoutPart.PartyDock)editingPart=LayoutPart.ActionDock; RefreshLayoutEditor(); });
+            partButton = Control("Panel",2,6,.095f,()=>{ editingPart=(LayoutPart)(((int)editingPart+1)%samples.Length); if(editingPart==LayoutPart.Commands)editingPart=LayoutPart.Question; if(editingPart==LayoutPart.PartyDock)editingPart=LayoutPart.ActionDock; RefreshLayoutEditor(); });
             linkButton = Control("Link",3,6,.095f,()=>{
                 if(editingPart>=LayoutPart.Inventory) { Steps(editingPart)++; RefreshLayoutEditor(); return; }
                 if (layout.linked) layout.positions[1]=layout.positions[2]=layout.positions[0];
@@ -367,7 +409,7 @@ namespace InvisibleWars
                 var delta=moves[i]*16;
                 placementButtons[i+3]=Control(new[]{"Nudge left","Nudge right","Nudge up","Nudge down"}[i],i+3,8,.017f,()=>MovePart(editingPart,delta));
             }
-            placementButtons[7]=Control("Restore defaults",7,8,.017f,()=>{ layout=new LayoutSettings(); editingPart=LayoutPart.Commands; RefreshLayoutEditor(); });
+            placementButtons[7]=Control("Restore defaults",7,8,.017f,()=>{ layout=new LayoutSettings(); editingPart=LayoutPart.ActionDock; RefreshLayoutEditor(); });
             layoutHint=AddText("Layout instruction",layoutEditor,new Vector2(.02f,.162f),new Vector2(.98f,.216f));
         }
 
@@ -391,6 +433,14 @@ namespace InvisibleWars
                 var label=DockText(title,parent,boxed?.04f:x,boxed?.04f:y,boxed?.96f:right,boxed?.96f:top,size,RpgUi.Ivory);
                 label.text=title;
             }
+            if(part==LayoutPart.TurnOrder)
+            {
+                var ribbon=CreateRoundRibbon(frame,true);
+                ribbon.Title.text=RoundTitle(4,3,5);
+                ribbon.Phase.text=PhaseText(false,false,"Enemy",1,false);
+                return;
+            }
+            if(part==LayoutPart.CombatList){CombatListSample(frame);return;}
             if(part==LayoutPart.Victory){VictorySample(frame);return;}
             if(part>=LayoutPart.PartyDock){TacticalSample(frame,part);return;}
 
@@ -415,15 +465,6 @@ namespace InvisibleWars
                 Label("Who built the ark?",.035f,.57f,.96f,.83f,28);
                 string[] names={"Noah","Moses","David","Joshua"};
                 for(int i=0;i<4;i++){float x=.03f+i%2*.47f,y=.29f-i/2*.25f;Label(names[i],x,y,x+.46f,y+.23f,22,true);}
-            }
-            else if(part==LayoutPart.Commands)
-            {
-                Label("Incoming weapon strike",.025f,.84f,.98f,.97f,24);
-                Label("Choose a reaction, then a question difficulty.",.025f,.65f,.98f,.83f,20);
-                string[] commands={"Block","Dodge","Parry","Counter","Details","Pouch"};
-                for(int i=0;i<commands.Length;i++){float x=.02f+i*.16f;Label(commands[i],x,.43f,x+.15f,.63f,20,true);}
-                string[] tiers={"Easy","Medium","Hard","Very Hard"};
-                for(int i=0;i<tiers.Length;i++){float x=.02f+.24f*i;Label(tiers[i],x,.05f,x+.23f,.41f,22,true);}
             }
             else if(part==LayoutPart.Result)
             {
@@ -455,6 +496,7 @@ namespace InvisibleWars
             var travel = FrameArea(part) - SampleSize(part) * FrameScale(part, SampleSize(part));
             int index=PositionIndex(part);
             var pos=layout.positions[index];
+            if(part==LayoutPart.CombatList)pos=CombatWindowPosition(part);
             if(part>=LayoutPart.MapEffects && pos.x<0)
                 pos=IconFraction(part,true,travel);
             if(travel.x>0) pos.x=Mathf.Clamp01(pos.x+delta.x/travel.x);
@@ -480,6 +522,9 @@ namespace InvisibleWars
             layoutHint.text=playing?"Sample turn":layout.locked?"Unlock positions to move panels. Size changes all panels.":"Drag a panel or select its name and use the nudge controls.";
             if(inventory) layoutHint.text=$"{PartNames[(int)editingPart]}   |   {100+Steps(editingPart)*5}%   |   "+
                 (layout.locked?"Unlock positions to drag.":"Drag the window or use the nudge controls.")+"   Done saves changes.";
+            if(editingPart==LayoutPart.CombatList)
+                layoutHint.text=$"Combat lists   |   {100+layout.listSize*5}%   |   Skills, Reactions, Gifts, Items and Orders. "+
+                    (layout.positions[(int)editingPart].x<0?"Auto placement. Unlock and drag to pin.":"Reset window restores auto placement.");
             var size=layoutScreen.rect.size;
             sampleScreen.sizeDelta=size;
             sampleScreen.localScale=Vector3.one*Mathf.Min(sampleArea.rect.width/size.x,sampleArea.rect.height/size.y);
@@ -494,7 +539,7 @@ namespace InvisibleWars
             if(elapsed>6){previewStarted=-1;RefreshLayoutEditor();return;}
             int phase=previewStarted<0?(editingPart<=LayoutPart.Result?(int)editingPart:editingPart>=LayoutPart.Pouch?-2:0):
                 elapsed<1.3f?0:elapsed<3?1:elapsed<4.4f?-1:2;
-            for(int i=0;i<3;i++)samples[i].gameObject.SetActive(i==phase);
+            for(int i=1;i<3;i++)samples[i].gameObject.SetActive(i==phase);
             samples[(int)LayoutPart.Hero].gameObject.SetActive(true);
             samples[(int)LayoutPart.Enemy].gameObject.SetActive(true);
             samples[(int)LayoutPart.Pouch].gameObject.SetActive(previewStarted<0 && editingPart==LayoutPart.Pouch);
@@ -502,7 +547,12 @@ namespace InvisibleWars
             for(var p=LayoutPart.Merchant;p<=LayoutPart.EnemyEffects;p++)
                 samples[(int)p].gameObject.SetActive(previewStarted<0 && editingPart==p);
             samples[(int)LayoutPart.Victory].gameObject.SetActive(previewStarted<0&&editingPart==LayoutPart.Victory);
-            bool tacticsPage=editingPart is >=LayoutPart.PartyDock and <=LayoutPart.Plates&&previewStarted<0;
+            bool tacticalPreview=editingPart is LayoutPart.TurnOrder or LayoutPart.CombatList;
+            bool previewDock=previewStarted>=0&&phase==0;
+            samples[(int)LayoutPart.TurnOrder].gameObject.SetActive(previewDock||previewStarted<0&&
+                (tacticalPreview||editingPart is LayoutPart.ActionDock or LayoutPart.Plates));
+            samples[(int)LayoutPart.CombatList].gameObject.SetActive(previewStarted<0&&editingPart==LayoutPart.CombatList);
+            bool tacticsPage=previewDock||(tacticalPreview||editingPart is >=LayoutPart.PartyDock and <=LayoutPart.Plates)&&previewStarted<0;
             for(var p=LayoutPart.PartyDock;p<=LayoutPart.Plates;p++)samples[(int)p].gameObject.SetActive(tacticsPage&&p>=LayoutPart.ActionDock);
             if(tacticsPage)
             {

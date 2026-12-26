@@ -10,6 +10,12 @@ Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Tri
 
 ## Shipped checkpoint
 
+Release 93 retires the duplicate chapter dock and boss overlay. Campaign battles, including solo contacts and bosses, use one tactical HUD. Arrange UI opens at the combat dock. Turn order and Combat lists have independent placement and 80–150% resizing. Reset window returns lists to automatic placement. Minister icons use the same artwork in the preview, ordinary fights and bosses. Forced questions also withdraw commands. The internal Construct's test controls are excluded from the campaign build.
+
+Unity 6000.3.30f1 passed all seven campaign boss handoffs, the Angel Trial, siege, Idol Bearer, Pilferer and companion playback in `work/v93-campaign-01.log`. These are staged functional checks. Check `work/v93-ui-07.log`, `work/v93-thief-03.log`, `work/balance-v2/visual-review/window-campaign-boss-1280.png` and `work/release93-campaign-build.log`. The old window-chapter capture is obsolete. Keep one renderer for each window and remove replaced paths. The manuscript art package and Minister Offering replacement are still design work.
+
+**Map follow-up.** Peter had to zoom in on Abraham to click move pads behind the bottom health bar. See [HUD clearance checks](Adventure_Map_Standard.md#keep-move-pads-clear-of-the-bottom-hud) before the next map or camera change. This combat release leaves the map camera unchanged.
+
 Release 92 is the four-round initiative trial. Release 91 (`bbeb4398`) recorded the approved plan after the release 90 gameplay change (`35321bfa`). Look up the Git-derived version in `Invisible Wars/Builds/Main Campaign/release.txt` and verify against HEAD and the ZIP before delivery. The dedicated campaign build log is `work/release92-campaign-build.log`.
 
 Initiative uses opposed d6 rolls with ties rerolled at rounds 1, 5, 9 and every fourth round thereafter. Preserve both phases including skipped phases. A paid item consumes the hero phase. Each roll consumes the strongest banked Parry bonus (+1 Hard or +2 Very Hard). An all-stun Swinging Log wins that next block even on a losing roll. The altar siege uses the same rule through its own phase controller. The Angel Trial has no opposing phase. Attack slots, damage budgets, Outnumbered, shared defense and target rules are unchanged.

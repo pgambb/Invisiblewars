@@ -1215,6 +1215,8 @@ namespace InvisibleWars
 
         private void OpenQuestion(BibleQuestion selectedQuestion)
         {
+            // Includes forced openings such as the Night Pilferer, which bypass the tier buttons.
+            if(tactics!=null&&tagLayer){CloseFlyout();OnlyPlates();}
             if (onBattleStage && (battle == null || innStay != null || trapQuestion != null || InMosesQuiz))
                 SetBattleStageLayout(false);
             if (!preserveQuestionOpening)
@@ -2506,15 +2508,21 @@ namespace InvisibleWars
 
         private void EnterCampaignBattle()
         {
-            if(CanFightFormation){BeginFormation();return;}
-            if(!constructFighting&&occupation==HeroOccupation.ProdigalSon)
-                battle.JoinDaniel(run,chapter,battleOpponent??BasicEnemy.Warrior,EnemyLoadoutSeed(activeEncounter,battle.BossLevel));
-            if(battle.Tabletop&&occupation==HeroOccupation.BibleScholar&&battle.Frogs==null&&!battle.IsAngelTrial&&!battle.IsPickpocket)
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+            if(constructFighting)
             {
-                battle.Elior=run.Companion(run.HeroLevel);
-                battle.Elior.StartFight();
+                CreateConstructControls();
+                if(battle.Tabletop&&occupation==HeroOccupation.BibleScholar&&battle.Frogs==null&&!battle.IsAngelTrial&&!battle.IsPickpocket)
+                {
+                    battle.Elior=run.Companion(run.HeroLevel);
+                    battle.Elior.StartFight();
+                }
+                PrepareSimulationStage();
+                ShowBattleTurn();
+                return;
             }
-            OpenBattleView();
+#endif
+            BeginFormation();
         }
 
         private void UseSafePassage()
@@ -2527,11 +2535,9 @@ namespace InvisibleWars
             ResumeAfterEncounter("Safe Passage cleared the encounter.");
         }
 
-        private void OpenBattleView()
-        {
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
-            if (constructFighting) CreateConstructControls();
-#endif
+        private void PrepareSimulationStage()
+        {
             if (activeEncounter != null) activeEncounter.Fought = true;
             HideBoardRenderers();
             battleStage.Show(run.Position, occupation, battleOpponent, chapter, battle.IsAngelTrial, activeEncounter?.IsPatrol == true, activeEncounter?.Level ?? 1, gear.Weapon, EquippedCombatClip, battle.GroveSpirit, crossingSpirit);
@@ -2545,8 +2551,8 @@ namespace InvisibleWars
             prototypeAudio.SetCombat(true, battle.IsBoss || battle.GroveSpirit, crossingSpirit >= 0);
             SetBattleStageLayout(true);
             battleVitals.transform.parent.gameObject.SetActive(true);
-            ShowBattleTurn();
         }
+#endif
 
         private void CloseBattleView()
         {
@@ -2580,7 +2586,6 @@ namespace InvisibleWars
         private void SetBattleStageLayout(bool visible)
         {
             var questionRect = (RectTransform)questionPanel.transform;
-            if (!visible && bossShown!=null) BossDisplay(false);
             if (!visible && dummy)Destroy(dummy.gameObject);
             onBattleStage = visible;
             if (visible) RefreshBattleFrames();
@@ -2812,13 +2817,7 @@ namespace InvisibleWars
                 if(!reaction&&battle.PrayerReady)preview="Heal "+battle.PrayerPreview(i+1)+" HP";
                 if(snake)preview=battle.SnakePreview(i+1).Forecast;
                 if(fire)preview=battle.FireForecast(i+1);
-                if(UsesChapterDock)
-                {
-                    if(!reaction&&battle.ReadiedThrow.HasValue)preview=battle.ThrowBlocked(i+1)||!canHit?"Guarded":"Throw · 3 damage";
-                    else if(!snake&&!fire&&!reaction&&!battle.PrayerReady)preview=(canHit||battle.PiercingSpear?(crit?"Crit":"Hit"):"Miss")+" · Strike "+(i+1+battle.HitBonus);
-                    button.image.color=RpgUi.Deep;
-                }
-                else button.image.color = reaction ? new Color32(65,51,40,255) : !canHit ? RpgUi.Deep :
+                button.image.color = reaction ? new Color32(65,51,40,255) : !canHit ? RpgUi.Deep :
                     crit ? new Color32(104,77,38,255) : new Color32(66,80,64,255);
                 button.GetComponentInChildren<TMP_Text>().text = DifficultyName(tier) + (preview.Length > 0 ? "\n" + preview : "");
             }
@@ -3458,7 +3457,9 @@ namespace InvisibleWars
             pouchButton = AddButton("Treasure pouch", panel, .886f, .976f, ShowPouch, .045f, .34f);
             SetCommand(pouchButton, "Items", "Open the treasure pouch.", "pouch");
 
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
             CreateCommandTabs(panel);
+#endif
             BuildNativeBattleLayout();
             battlePanel.SetActive(false);
         }

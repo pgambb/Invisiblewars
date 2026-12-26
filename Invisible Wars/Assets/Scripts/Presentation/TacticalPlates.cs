@@ -69,13 +69,13 @@ namespace InvisibleWars
             return fill;
         }
 
-        private void BuildMeters(RectTransform root,U unit,PlateMeters chapter,bool player)
+        private void BuildMeters(RectTransform root,U unit)
         {
-            bool hero=player || unit!=null && unit==tactics?.Hero;
+            bool hero=unit!=null && unit==tactics?.Hero;
             bool fear=unit==null || unit.Id>=4 && unit.Cap>0;
             bool guardian=unit!=null&&(unit==tactics?.Companion||unit.Id is 1 or 2&&unit.Cap>0);
             bool secondary=hero||fear||guardian;
-            var bars=chapter??new PlateMeters();
+            var bars=new PlateMeters();
             bars.Health=Meter(root,"Health",secondary?9.8f:0,13,
                 secondary?new Color32(231,47,46,255):new Color32(19,192,161,255));
             if(secondary)bars.Resource=Meter(root,hero||guardian?"Faith":"Fear",0,7.8f,hero||guardian?CyanFaith:VioletFear);
@@ -85,7 +85,6 @@ namespace InvisibleWars
                 GearPanel(bars.Lock,"Binding",0,.7f,1,1,new Color32(54,147,153,255));
                 GearPanel(bars.Lock,"Divider",0,0,.045f,1,new Color32(221,177,89,255));
             }
-            if(chapter!=null)return;
             if(unit==null){SetBarFill(bars.Health,.8f);SetBarFill(bars.Resource,.55f);return;}
             meters[unit]=bars;
             SetHealth(unit,unit.HP);
@@ -152,7 +151,7 @@ namespace InvisibleWars
                 if(!plates.ContainsValue((RectTransform)child))child.gameObject.SetActive(false);
             foreach(var r in new[]{control,partyDock,intentDock})if(r)r.gameObject.SetActive(false);
         }
-        private void PlateArt(RectTransform root,string name,U unit,int icon,PlateMeters chapter=null,bool player=false)
+        private void PlateArt(RectTransform root,string name,U unit,int icon)
         {
             var r=GearPanel(root,"Name",0,unit==null||unit==tactics?.Hero||unit.Cap>0?10f/PlateHeight:0,1,unit==null||unit==tactics?.Hero||unit.Cap>0?1:44f/PlateHeight,Color.clear);
             // Offset silhouettes keep the stroke on low-contrast skies, including fallback font shaders.
@@ -169,7 +168,7 @@ namespace InvisibleWars
                 Copy(Mathf.Cos(angle)*.0105f,Mathf.Sin(angle)*.04f-.007f,Color.black);
             }
             Copy(0,0,Color.white);
-            BuildMeters(root,unit,chapter,player);
+            BuildMeters(root,unit);
             var artwork=Stamp(r,icon<0?bow??=Marker(2):Resources.Load<Texture2D>("StatusAtlas"),-.025f,.065f,.223f,.945f);
             if(unit?.Bound==true)SwineIcon(artwork);
             else if(icon>=0)artwork.uvRect=new Rect(icon%4*.25f,(3-icon/4)*.25f,.25f,.25f);
@@ -314,7 +313,7 @@ namespace InvisibleWars
             if(size.x<=0||size.y<=0)return;
             float scale=Mathf.Min(size.x/1920,size.y/1080)*(1+.05f*layout.plateSize);
             float dy=144*(layout.positions[(int)LayoutPart.Plates].y-.5f)*size.y/1080;
-            var obstacles=new List<Rect>{new(0,size.y*.889f,size.x*RoundRibbonWidth,size.y*.111f),new(size.x*.374f,size.y*.811f,size.x*.252f,size.y*.183f),new(size.x*.892f,size.y*.917f,size.x*.108f,size.y*.083f)};
+            var obstacles=new List<Rect>{CombatWindowBounds(LayoutPart.TurnOrder,SampleSize(LayoutPart.TurnOrder)),new(size.x*.374f,size.y*.811f,size.x*.252f,size.y*.183f),new(size.x*.892f,size.y*.917f,size.x*.108f,size.y*.083f)};
             plateBounds.Clear();
             foreach(var a in plates.Keys)
             {

@@ -12,14 +12,12 @@ namespace InvisibleWars
         private Image nameLife;
         private bool pinned;
         private TriviaBattle inspectedEncounter;
-        private bool UsesChapterDock => tactics==null && battle?.Tabletop==true && !battle.IsAngelTrial &&
-            !InMosesQuiz && battleStage && battleStage.HasDepth && !battleStage.Previewing;
 
         private void FieldLabels()
         {
             if(tactics==null && flyout)TrackFlyout();
             if(!enemyHealthLabel || !battleStage)return;
-            bool active=onBattleStage && battle!=null && battleStage.HasDepth && !InMosesQuiz;
+            bool active=tactics==null && onBattleStage && battle!=null && battleStage.HasDepth && !InMosesQuiz;
             if(!active && !nameTag)return;
             if(!nameTag)
             {
@@ -30,9 +28,7 @@ namespace InvisibleWars
                 nameLife=Motif(nameTag.GetComponent<RectTransform>(),.04f,0,.96f,.11f,new Color32(219,82,100,255));
             }
             if(inspectedEncounter!=battle){inspectedEncounter=battle;pinned=false;}
-            bool chapter=active && UsesChapterDock;
-            BossDisplay(chapter);
-            bool visible=!chapter && active && !battleStage.Previewing && battle.Frogs==null && !MenuIsOpen && !battle.IsFinished && !questionPanel.activeInHierarchy;
+            bool visible=active && !battleStage.Previewing && battle.Frogs==null && !MenuIsOpen && !battle.IsFinished && !questionPanel.activeInHierarchy;
             nameTag.gameObject.SetActive(visible);
             bool hover=visible && UnityEngine.InputSystem.Mouse.current!=null &&
                 RectTransformUtility.RectangleContainsScreenPoint((RectTransform)nameTag.transform,

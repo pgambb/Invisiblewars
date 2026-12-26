@@ -56,22 +56,21 @@ namespace InvisibleWars
             StartConstructBattle();
             Debug.Log("Formation "+n+" seed "+testSeed);
         }
-        // Deliberately exercise the retained special-encounter renderer. Standard chapter
-        // bosses are covered through the actual tactical entry by CampaignBossCheck.
-        private void BeginLegacyReviewBattle(){
+        // Isolated animation checks need the actor stage only. HUD checks enter through BeginBattle.
+        private void PreparePlaybackStage(){
             enemyIntroPanel.SetActive(false);
             if(occupation==HeroOccupation.ProdigalSon)
                 battle.JoinDaniel(run,chapter,battleOpponent??BasicEnemy.Warrior,EnemyLoadoutSeed(activeEncounter,battle.BossLevel));
             if(occupation==HeroOccupation.BibleScholar){battle.Elior=run.Companion(run.HeroLevel);battle.Elior.StartFight();}
-            OpenBattleView();
+            PrepareSimulationStage();
+            battlePanel.SetActive(false);
         }
         private System.Collections.IEnumerator TeamCheck(){
             saveId=null;constructFighting=false;occupation=HeroOccupation.ProdigalSon;
             occupationBackdrop?.SetActive(false);run.SimulationLevel=6;
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
-            StartBattle(null);BeginLegacyReviewBattle();
-            for(int n=0;n<4&&battle.EnemyAction;n++)NextBossHud();
-            ShowBattleTurn();
+            StartBattle(null);PreparePlaybackStage();
+            for(int n=0;n<4&&battle.EnemyAction;n++)AdvancePlaybackTurn();
             foreach(int size in new[]{2,3}){
                 bool done=false;
                 System.Collections.IEnumerator Play(){yield return battleStage.Strike(true,false,false,()=>{},teamSize:size,reduced:false);done=true;}
@@ -101,26 +100,20 @@ namespace InvisibleWars
             occupationBackdrop?.SetActive(false);
             run.SimulationLevel=6;firstAdvancedSkill=AdvancedSkill.HoldTheLine;
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
-            StartBattle(null);BeginLegacyReviewBattle();
-            if(!battle.IsBoss||battle.EscortFight==null)throw new Exception("Missing boss companions");
-            for(int n=0;n<4&&battle.EnemyAction;n++)NextBossHud();
-            ShowBattleTurn();
+            foreach(var step in StartReviewBoss())yield return step;
+            if(tactics.Pair==null)throw new Exception("Missing boss companions");
             for(int i=0;i<25;i++)yield return i==21?"daniel-boss":null;
-            ChapterList(4);
+            ToggleList("Orders");
             for(int i=0;i<18;i++)yield return i==14?"daniel-orders":null;
             CloseFlyout();
-            if(!battle.GiveChapterOrder(T.Command.Press))throw new Exception("Press order");
-            battle.TryCommitFaith(0);
-            string report=battle.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
-            Debug.Log(report);
-            if(battle.EscortFight.Rolls.Count==0||battle.AttackAidPending)throw new Exception("Boss companion rolls");
-            bool done=false;
-            System.Collections.IEnumerator Animate(){yield return PresentAngels(battle.EscortFight);done=true;}
-            StartCoroutine(Animate());
-            for(int i=0;!done&&i<250;i++)yield return null;
-            if(!done)throw new Exception("Escort animation stalled");
+            if(!tactics.Order(T.Command.Press))throw new Exception("Press order");
+            tactics.SetQuestion(S.Attack);tactics.Resolve(S.Attack,4,true);
+            if(tactics.Rolls.Count==0)throw new Exception("Boss companion rolls");
+            feedback="Correct";StartCoroutine(PlayTactics());
+            for(int i=0;playingMoves&&i<500;i++)yield return null;
+            if(playingMoves)throw new Exception("Escort animation stalled");
+            ClearFormation();CloseBattleView();
             run.Angels.Sword.HP=3;run.Angels.Shield.Fear=1;
-            battleVitals.transform.parent.gameObject.SetActive(false);CloseBattleView();
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
             StartBattle(new BoardEncounter(run.Position,BasicEnemy.Bowman,1,FearSpecial.RangingShot,false));
             if(enemyIntroPanel.activeSelf)BeginBattle();
@@ -138,35 +131,22 @@ namespace InvisibleWars
             run.SimulationLevel=7;
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
             groveSummoned=false;
-            StartBattle(null);BeginLegacyReviewBattle();
-            if(!battle.IsBoss||tactics!=null)throw new Exception("Expected legacy boss fixture");
-            if(battle.EnemyAction)NextBossHud();
-            ShowBattleTurn();
-            for(int i=0;i<20;i++)yield return null;
-            var menu=combatSlots.Take(combatSlotCount).Where(x=>x.Learned&&!x.Gift).ToArray();
-            Debug.Log("Scholar boss skills "+string.Join(", ",menu.Select(x=>x.Ability.Name)));
-            if(menu.Any(x=>x.Ability.Name.StartsWith("Discernment"))||!menu.Any(x=>x.Ability.Name=="Call Fire Down"&&x.Cost==8))throw new Exception("Boss skills");
-            var snake=menu.Single(x=>x.Ability.Name=="White Serpent"&&x.Cost==5);
-            ChapterList(1);
+            foreach(var step in StartReviewBoss())yield return step;
+            var menu=Choices("Skills");
+            if(menu.Any(x=>x.Name.StartsWith("Discernment"))||!menu.Any(x=>x.Name=="Call Fire Down"&&x.Cost==8))throw new Exception("Boss skills");
+            var snake=menu.Single(x=>x.Name=="White Serpent"&&x.Cost==5);
+            ToggleList("Skills");
             for(int i=0;i<12;i++)yield return i==10?"snake-campaign-boss":null;
             CloseFlyout();
-            int faith=battle.Faith;
-            snake.Use();
-            for(int i=0;i<80&&!battlePanel.activeSelf;i++)yield return null;
-            if(battle.Faith!=faith-5)throw new Exception("Boss commit");
-            battle.ResolveTabletop(true,QuestionDifficulty.VeryHard,run);
-            if(battle.Serpent?.Success!=true||battle.SerpentWait<=0)throw new Exception("Boss resolution");
-            battlePanel.SetActive(false);
-            bool done=false;
-            System.Collections.IEnumerator Cast(){
-                yield return WithVenom(PresentCombatResult(null,null));
-                done=true;
-            }
-            StartCoroutine(Cast());
-            for(int i=0;!done&&i<150;i++)yield return i==46?"snake-campaign-coil":null;
-            if(!done)throw new Exception("Boss animation stalled");
-            battleVitals.transform.parent.gameObject.SetActive(false);
-            CloseBattleView();
+            int faith=tactics.Faith;
+            snake.Run();
+            if(tactic!=S.Serpent)throw new Exception("Boss selection");
+            tactics.SetQuestion(tactic);tactics.Resolve(tactic,4,true);
+            if(tactics.Faith!=faith-5||tactics.Serpent?.Success!=true||tactics.SerpentWait<=0)throw new Exception("Boss resolution");
+            feedback="Correct";StartCoroutine(PlayTactics());
+            for(int i=0;playingMoves&&i<400;i++)yield return i==46?"snake-campaign-coil":null;
+            if(playingMoves)throw new Exception("Boss animation stalled");
+            ClearFormation();CloseBattleView();
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
             StartBattle(new BoardEncounter(run.Position,BasicEnemy.Bowman,1,FearSpecial.RangingShot,false));
             if(enemyIntroPanel.activeSelf)BeginBattle();
@@ -184,7 +164,7 @@ namespace InvisibleWars
             feedback="Correct";StartCoroutine(PlayTactics());
             for(int i=0;playingMoves&&i<240;i++)yield return i==46?"snake-campaign-fire":null;
             if(playingMoves)throw new Exception("Fire stalled");
-            Debug.Log("PASS legacy Scholar boss renderer and formation casts, costs, menus and cooldowns");
+            Debug.Log("PASS campaign Scholar boss renderer and formation casts, costs, menus and cooldowns");
         }
 
         private System.Collections.IEnumerator WaveCheck(){
@@ -578,13 +558,15 @@ namespace InvisibleWars
 
         private System.Collections.IEnumerator CheckSoloDecoy()
         {
-            CheckBossHud();
+            saveId=null;constructFighting=false;occupation=HeroOccupation.Archaeologist;
+            run.SimulationLevel=3;occupationBackdrop?.SetActive(false);
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
+            StartBattle(null);PreparePlaybackStage();
             for(int i=0;i<40;i++)yield return null;
-            if(battle.EnemyAction)NextBossHud();
+            if(battle.EnemyAction)AdvancePlaybackTurn();
             battle.EnemyAction=false;
-            ShowBattleTurn();
             if(!battle.TryActivateSustained(CombatTechnique.Fieldcraft))throw new Exception("Boss deployment unavailable "+battle.Turn);
-            ShowBattleTurn();
+            SyncField(battleStage.DecoyStage,battle.FieldHealth,battle.FieldcraftImproved);
             for(int i=0;i<18;i++)yield return null;
             yield return "decoy-boss";
             var source=battle.RandomIndex;
@@ -609,19 +591,42 @@ namespace InvisibleWars
             Debug.Log("PASS chapter boss decoy");
         }
 
-        private void CheckBossHud()
+        private System.Collections.IEnumerable StartReviewBoss()
         {
-            saveId=null;
-            constructFighting=false;
-            occupation=HeroOccupation.Archaeologist;
-            run.SimulationLevel=3;
-            occupationBackdrop?.SetActive(false);
-            warriorHealth=HeroMaxHealth;
-            warriorFaith=BoardMaxFaith;
-            groveSummoned=false;
             StartBattle(null);
-            if(enemyIntroPanel.activeSelf) BeginBattle();
-            if(!battle.IsBoss || battle.GroveSpirit || tactics!=null)throw new Exception("Expected a chapter boss");
+            if(enemyIntroPanel.activeSelf)BeginBattle();
+            float deadline=Time.realtimeSinceStartup+30;
+            while(playingMoves&&Time.realtimeSinceStartup<deadline)yield return null;
+            if(playingMoves||tactics==null||tactics.Foes.Count!=3||!tactics.Foes[0].Card.IsBoss||battlePanel.activeSelf)
+                throw new Exception("Expected a campaign boss and two supports on the tactical HUD");
+            tactics.First=tactics.NeedQuestion=true;tactics.Defense=false;tactics.Focus=tactics.Foes[0];
+            NewPhase();
+        }
+
+        private System.Collections.IEnumerator BossHudCheck()
+        {
+            saveId=null;constructFighting=false;occupation=HeroOccupation.Archaeologist;
+            run.SimulationLevel=6;occupationBackdrop?.SetActive(false);
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;groveSummoned=false;
+            foreach(var step in StartReviewBoss())yield return step;
+            for(int i=0;i<25;i++)yield return null;
+            foreach(bool defense in new[]{false,true}){
+                tactics.Defense=defense;tactics.NeedQuestion=true;NewPhase();
+                yield return defense?"boss-defense":"boss-attack";
+                foreach(string key in new[]{defense?"Reactions":"Skills","Gifts","Items"}){
+                    categories[key].onClick.Invoke();
+                    if(!flyout)throw new Exception("Missing boss "+key);
+                    if(key=="Skills"){
+                        if(Choices(key).Any(x=>x.Name=="Fault Line"&&string.IsNullOrEmpty(x.Reason)))throw new Exception("Boss capture allowed");
+                        float opened=Time.unscaledTime;
+                        while(Time.unscaledTime-opened<.16f)yield return null;
+                        yield return "boss-skills";
+                    }
+                    CloseFlyout();
+                }
+            }
+            ClearFormation();
+            Debug.Log("PASS campaign boss attack, defense, skills, reactions, gifts and items");
         }
 
         private System.Collections.IEnumerator CheckCampaignWhip()
@@ -648,12 +653,11 @@ namespace InvisibleWars
             Time.captureFramerate=0;
         }
 
-        private void NextBossHud()
+        private void AdvancePlaybackTurn()
         {
             if(!battle.EnemyAction) battle.TryCommitFaith(0);
             // A miss avoids a random Call for Aid prompt between the two HUD captures.
             battle.ResolveTabletop(battle.EnemyAction,QuestionDifficulty.VeryHard,run);
-            ShowBattleTurn();
         }
 
         private System.Collections.IEnumerator CheckNightShadow()
@@ -805,6 +809,136 @@ namespace InvisibleWars
             if(boardEffects.Boon!=BoardBoon.None || warriorFaith!=0)throw new Exception("Free rod toggle failed");
             ClosePouch();
             Debug.Log("PASS WidowOil low Faith, activation from 16 and 10, step recovery, reopening, meal, manna and rod");
+        }
+
+        private System.Collections.IEnumerator WindowLayoutCheck()
+        {
+            if(LayoutKey!="CombatLayout.v1.InventoryQA")throw new Exception("Use the isolated review layout");
+            saveId=null;
+            occupationBackdrop?.SetActive(false);
+            foreach(int length in new[]{5,6,7,11,15,16})
+            {
+                var old=new LayoutSettings{actionSize=8,inventorySteps=3};
+                old.positions[0]=new Vector2(.23f,.49f);
+                Array.Resize(ref old.positions,length);
+                layout=new LayoutSettings();
+                ReadLayout(JsonUtility.ToJson(old));
+                if(layout.positions.Length!=samples.Length||layout.positions[0]!=old.positions[0]||
+                    layout.listSize!=5||layout.inventorySteps!=3||layout.positions[(int)LayoutPart.CombatList].x>=0)
+                    throw new Exception("Layout migration "+length);
+            }
+            layout=new LayoutSettings();
+            reviewHero=HeroOccupation.Minister;testSeed=42;
+            ReviewFormation(2);
+            if(tactics.Defense)tactics.Next();
+            NewPhase();
+            OpenExitMenu();
+            OpenLayoutEditor();
+            yield return null;
+            lockButton.onClick.Invoke();
+            for(int i=0;i<samples.Length&&editingPart!=LayoutPart.TurnOrder;i++)partButton.onClick.Invoke();
+            if(editingPart!=LayoutPart.TurnOrder)throw new Exception("Cannot reach turn order");
+            for(int i=0;i<10;i++)linkButton.onClick.Invoke();
+            MovePart(editingPart,new Vector2(32,-16));
+            if(layout.turnSize!=10||linkButton.interactable)throw new Exception("Turn order resize");
+            yield return "turn-arrange";
+            partButton.onClick.Invoke();
+            if(editingPart!=LayoutPart.CombatList)throw new Exception("Cannot reach combat lists");
+            for(int i=0;i<4;i++)sizeButton.onClick.Invoke();
+            MovePart(editingPart,new Vector2(-80,16));
+            if(layout.listSize!=-4||sizeButton.interactable||layout.positions[(int)editingPart].x<0)
+                throw new Exception("Combat list resize");
+            previewButton.onClick.Invoke();
+            if(layout.listSize!=0||layout.positions[(int)editingPart].x>=0)throw new Exception("Automatic reset");
+            linkButton.onClick.Invoke();
+            MovePart(editingPart,new Vector2(10,4));
+            yield return "list-arrange";
+            string saved=JsonUtility.ToJson(layout);
+            CloseLayoutEditor();
+            CloseExitMenu();
+            layout=new LayoutSettings();LoadLayout();
+            if(JsonUtility.ToJson(layout)!=saved)throw new Exception("Window layout save/load");
+            yield return null;
+            ToggleList("Skills");
+            for(int frame=0;frame<10;frame++)yield return null;
+            CheckMinisterIcons();
+            yield return "formation";
+            CloseFlyout();
+            foreach(var key in new[]{"Items","Gifts","Reactions","Orders"})
+            {
+                if(key=="Items")ToggleList(key);else HudCase(key.ToLowerInvariant());
+                if(!flyout)throw new Exception(key+" list missing");
+                yield return "formation-"+key;
+                CloseFlyout();
+            }
+            ClearFormation();CloseBattleView();
+            saveId=null;constructFighting=false;occupation=HeroOccupation.Minister;
+            chapter=BoardChapter.Genesis;run=new BoardRun(90210,chapter){SimulationLevel=6};
+            race=null;crossingSpirit=-1;groveSummoned=false;altarDefense=false;
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+            // Verify automatic placement independently of the pinned list in the formation test.
+            layout.positions[(int)LayoutPart.CombatList]=new LayoutSettings().positions[(int)LayoutPart.CombatList];
+            layout.turnSize=layout.listSize=0;
+            foreach(var step in StartReviewBoss())yield return step;
+            categories["Skills"].onClick.Invoke();
+            for(int i=0;i<10;i++)yield return null;
+            CheckMinisterIcons();
+            float width=layoutScreen.rect.width;
+            float start=flyout.anchoredPosition.x,end=start+flyout.rect.width*flyout.localScale.x;
+            if(start<width*(cast[tactics.Hero].Foot.x+.04f)||end>width*(tactics.Foes.Min(f=>cast[f].Foot.x)-.04f))
+                throw new Exception("Automatic skill list covers a fighter");
+            yield return "campaign-boss";
+            Debug.Log("PASS migration, editor controls, automatic reset, persisted layout, shared formation and campaign boss windows and icons");
+        }
+
+        private void CheckMinisterIcons()
+        {
+            var buttons=flyout.GetComponentsInChildren<UnityEngine.UI.Button>();
+            foreach(var entry in new[]{("Blessed",10),("Divine Intervention",9),("Rebuke Darkness",26)})
+            {
+                var image=buttons.Single(b=>b.name==entry.Item1).GetComponentInChildren<UnityEngine.UI.RawImage>();
+                int k=entry.Item2%20;
+                int rows=entry.Item2>=20?3:4;
+                if(image.texture.name!=(rows==3?"GearAtlas":"StatusAtlas") ||
+                    image.uvRect!=new Rect(k%4*.25f,(rows-1-k/4)/(float)rows,.25f,1f/rows))
+                    throw new Exception("Unexpected skill art for "+entry.Item1);
+            }
+        }
+
+        private void CheckWindowBounds()
+        {
+            var ribbon=turnRibbon;
+            if(!flyout||!ribbon.GetComponent<InkRibbon>())throw new Exception("Missing shared windows");
+            var old=layout;
+            try
+            {
+                layout=JsonUtility.FromJson<LayoutSettings>(JsonUtility.ToJson(old));
+                foreach(int step in new[]{-4,0,10})
+                foreach(var point in new[]{Vector2.zero,Vector2.one,Vector2.one*.5f})
+                {
+                    layout.listSize=layout.turnSize=step;
+                    layout.positions[(int)LayoutPart.TurnOrder]=layout.positions[(int)LayoutPart.CombatList]=point;
+                    PlaceCombatFrame(ribbon,LayoutPart.TurnOrder);
+                    TrackFlyout();
+                    foreach(var window in new[]{ribbon,flyout})
+                    {
+                        var end=window.anchoredPosition+Vector2.Scale(window.rect.size,window.localScale);
+                        var size=layoutScreen.rect.size;
+                        float scale=Mathf.Min(size.x/1920,size.y/1080)*(1+.05f*step);
+                        if(!Mathf.Approximately(window.localScale.x,scale)||end.x>size.x+.01f||end.y>size.y+.01f||
+                            window.anchoredPosition.x<0||window.anchoredPosition.y<0)
+                            throw new Exception("Window off screen or incorrect scale "+window.name);
+                    }
+                }
+            }
+            finally
+            {
+                layout=old;
+                PlaceCombatFrame(ribbon,LayoutPart.TurnOrder);
+                TrackFlyout();
+                if(tactics!=null)ArrangePlates();
+                Canvas.ForceUpdateCanvases();
+            }
         }
 
         private System.Collections.IEnumerator InitiativeCheck()
@@ -1182,7 +1316,7 @@ namespace InvisibleWars
                 Time.timeScale=1;reduceStoryMotion=false;
                 ClearTacticalUI();cast.Clear();tactics=null;saveId=null;constructFighting=false;
                 occupation=HeroOccupation.Archaeologist;run.SimulationLevel=6;
-                warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;StartBattle(null);BeginLegacyReviewBattle();
+                warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;StartBattle(null);PreparePlaybackStage();
                 foreach(string scenario in new[]{"melee","ranged","heavy","partial","failed"}){
                     bool ranged=scenario=="ranged",correct=scenario!="failed",damaged=scenario is "partial" or "failed";
                     battleStage.Show(run.Position,occupation,ranged?BasicEnemy.Bowman:BasicEnemy.Warrior,chapter,equipmentClip:EquippedCombatClip);

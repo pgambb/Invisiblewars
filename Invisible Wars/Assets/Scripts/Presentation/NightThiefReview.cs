@@ -100,20 +100,26 @@ namespace InvisibleWars
             }
             Debug.Log("PASS BookOrder UI: five slots, drag/drop placement callback, swap, grading and correct/wrong/timeout review");
         }
-        private void CheckChapterDockBounds(){
-            if(!bossCompact)throw new Exception("Missing shared chapter dock");
-            var panel=(RectTransform)battlePanel.transform;var corners=new Vector3[4];
-            foreach(var button in difficultyButtons){
+        private Button[] ReviewTiers()=>control.GetComponentsInChildren<Button>()
+            .Where(b=>b.transform.parent==control&&Mathf.Abs(((RectTransform)b.transform).anchorMin.y-.075f)<.001f).ToArray();
+        private void CheckTacticalDockBounds(){
+            if(tactics==null||!control||battlePanel.activeSelf)throw new Exception("Missing tactical dock");
+            RefreshBattleFrames();
+            ArrangePlates();
+            TrackFlyout();
+            Canvas.ForceUpdateCanvases();
+            var tiers=ReviewTiers();
+            if(tiers.Length!=4)throw new Exception("Expected four difficulty buttons");
+            var corners=new Vector3[4];
+            foreach(var button in tiers){
                 var rect=(RectTransform)button.transform;rect.GetWorldCorners(corners);
                 foreach(var corner in corners){
-                    var local=(Vector2)panel.InverseTransformPoint(corner);
-                    if(local.x<panel.rect.xMin-1||local.x>panel.rect.xMax+1||local.y<panel.rect.yMin-1||local.y>panel.rect.yMax+1)
+                    var local=(Vector2)control.InverseTransformPoint(corner);
+                    if(local.x<control.rect.xMin-1||local.x>control.rect.xMax+1||local.y<control.rect.yMin-1||local.y>control.rect.yMax+1)
                         throw new Exception("Difficulty button outside dock: "+button.name+" "+local);
                 }
-                float width=rect.rect.width*rect.localScale.x*nativeTiers.localScale.x;
-                if(Mathf.Abs(width-panel.rect.width*.1255f)>.1f)throw new Exception("Chapter tier differs from normal dock width");
-                float height=rect.rect.height*rect.localScale.y*nativeTiers.localScale.y;
-                if(Mathf.Abs(height-panel.rect.height*.38f)>.1f)throw new Exception("Chapter tier differs from normal dock height");
+                if(Mathf.Abs(rect.rect.width-control.rect.width*.1255f)>.1f||
+                    Mathf.Abs(rect.rect.height-control.rect.height*.38f)>.1f)throw new Exception("Difficulty size mismatch");
             }
         }
         private IEnumerator NightThiefCheck()
@@ -136,61 +142,60 @@ namespace InvisibleWars
                 trapQuestion=questions.First(q=>q.Format==QuestionFormat.MultipleChoice);theftSeconds=15;
                 BeginTrapQuestion();
                 for(int i=0;i<15;i++)yield return null;
+                if(!questionPanel.activeInHierarchy||control.gameObject.activeInHierarchy||battlePanel.activeSelf||flyout)
+                    throw new Exception("Pilferer commands overlap the opening question");
                 yield return "thief-"+reviewChapter+(unnatural?"-unnatural-question":"-night-question");
                 trivia.TrySubmit(activeQuestion.CorrectAnswerId,TriviaClock);
                 ShowQuestionResult(trivia);
                 float deadline=Time.realtimeSinceStartup+40;
-                while(Time.realtimeSinceStartup<deadline&&combatView!=CombatView.Review&&combatView!=CombatView.Defense)yield return null;
-                if(combatView!=CombatView.Review&&combatView!=CombatView.Defense)throw new Exception("Thief review stalled: "+combatView+" menu="+MenuIsOpen+" finished="+trivia.IsFinished);
-                if(combatView==CombatView.Review)CloseQuestion();
+                while(Time.realtimeSinceStartup<deadline&&(!reviewing||playingMoves))yield return null;
+                if(!reviewing||playingMoves||tactics==null||!tactics.Book.IsPickpocket)
+                    throw new Exception("Pilferer tactical review stalled");
+                AdvanceTactics();
+                while(playingMoves&&Time.realtimeSinceStartup<deadline)yield return null;
                 for(int i=0;i<25;i++)yield return null;
                 yield return "thief-"+reviewChapter+(unnatural?"-unnatural-commands":"-night-commands");
-                Debug.Log("THIEF UI "+reviewChapter+" "+unnatural+" tabletop="+battle.Tabletop+" depth="+battleStage.HasDepth+" dock="+bossCompact+" uses="+UsesChapterDock+" outcomes="+nativeOutcomes.GetComponentsInChildren<Button>().Length);
-                if(!bossCompact)throw new Exception("Thief command dock fell back to legacy UI");
-                battle.EnemyAction=false;ShowBattleTurn();
-                for(int i=0;i<5;i++)yield return null;
-                ChapterList(1);for(int i=0;i<5;i++)yield return null;
+                tactics.Defense=false;tactics.NeedQuestion=true;NewPhase();
+                ToggleList("Skills");for(int i=0;i<5;i++)yield return null;
                 foreach(string skill in new[]{"Cleave","Double Strike","Driving Strike","Sword of Truth","Sword of Truth II"})
-                    if(ChapterIcon(skill)!=28)throw new Exception("Wrong Warrior icon: "+skill);
-                if(ChapterIcon("Lay on Hands")!=18)throw new Exception("Wrong healing icon");
+                    if(CombatIcon(skill,-1)!=28)throw new Exception("Wrong Warrior icon: "+skill);
+                if(CombatIcon("Lay on Hands",-1)!=18)throw new Exception("Wrong healing icon");
                 yield return "thief-"+reviewChapter+(unnatural?"-unnatural-skills":"-night-skills");
                 CloseFlyout();
                 int savedSize=layout.actionSize;var savedPos=layout.positions[(int)LayoutPart.ActionDock];
                 foreach(int size in new[]{-4,0,10}){
                     layout.actionSize=size;layout.positions[(int)LayoutPart.ActionDock]=new Vector2(1,0);
-                    difficultyLocks[0].SetLocked(true,"Locked by Fear",true);
-                    difficultyLocks[1].SetLocked(true,"Locked by Fear",true);
+                    PlaceTacticalPanel(control,LayoutPart.ActionDock);
+                    foreach(var button in ReviewTiers().Take(2))button.interactable=false;
                     for(int i=0;i<3;i++)yield return null;
-                    CheckChapterDockBounds();
+                    CheckTacticalDockBounds();
                     if(size==0)yield return "thief-"+reviewChapter+"-locked-commands";
                 }
                 layout.actionSize=savedSize;layout.positions[(int)LayoutPart.ActionDock]=savedPos;
-                difficultyLocks[0].SetLocked(false);difficultyLocks[1].SetLocked(false);
+                ClearFormation();
                 // ResetBoard rebuilds chapter scenery; discard only dead fixture references.
                 hiddenBoardRenderers.RemoveAll(renderer=>!renderer);
                 CloseBattleView();battle=null;
-                if(!nativeTiers.GetComponent<HorizontalLayoutGroup>().enabled)throw new Exception("Legacy layout ownership not restored");
                 for(int i=0;i<2;i++)yield return null;
             }
             chapter=BoardChapter.Abraham;run=new BoardRun(encounterSeed,chapter);run.SimulationLevel=7;
             occupation=HeroOccupation.FutureWarrior;warriorHealth=9;warriorFaith=3;
-            StartBattle(null);if(enemyIntroPanel.activeSelf)BeginBattle();
-            for(int i=0;i<4&&battle.EnemyAction;i++)NextBossHud();
-            if(!battle.IsBoss)throw new Exception("Abraham fixture is not a boss");
-            ShowBattleTurn();
+            foreach(var step in StartReviewBoss())yield return step;
             int bossSize=layout.actionSize;var bossPos=layout.positions[(int)LayoutPart.ActionDock];
             foreach(int size in new[]{-4,0,10}){
                 layout.actionSize=size;layout.positions[(int)LayoutPart.ActionDock]=new Vector2(1,0);
                 for(int i=0;i<5;i++)yield return null;
-                CheckChapterDockBounds();
+                PlaceTacticalPanel(control,LayoutPart.ActionDock);
+                CheckTacticalDockBounds();
                 yield return "thief-Abraham-boss-size-"+size;
             }
             layout.actionSize=0;
             // Disabled tiers must retain the same geometry as available tiers.
-            difficultyButtons[2].interactable=false;difficultyButtons[3].interactable=false;
+            PlaceTacticalPanel(control,LayoutPart.ActionDock);
+            foreach(var button in ReviewTiers().Skip(2))button.interactable=false;
             for(int i=0;i<3;i++)yield return null;
             yield return "thief-Abraham-boss-disabled-tiers";
-            ChapterList(1);for(int i=0;i<5;i++)yield return null;
+            ToggleList("Skills");for(int i=0;i<5;i++)yield return null;
             yield return "thief-Abraham-boss-skills";
             CloseFlyout();layout.actionSize=bossSize;layout.positions[(int)LayoutPart.ActionDock]=bossPos;
             Debug.Log("PASS Abraham boss: four equal-width difficulty cells contained at all Arrange sizes, disabled tiers and Warrior skill flyout");

@@ -290,38 +290,57 @@ namespace InvisibleWars
             CloseFlyout();
             foreach(var r in new[]{tagLayer,control,detail})if(r){r.gameObject.SetActive(false);Destroy(r.gameObject);}
         }
-        private const float RoundRibbonWidth=.371f;
+        private sealed class RoundLabels
+        {
+            internal RectTransform Frame;
+            internal TMP_Text Title,Phase;
+        }
+        private RectTransform turnRibbon;
+        private RoundLabels CreateRoundRibbon(RectTransform parent,bool sample=false)
+        {
+            var ribbon=new GameObject("Round",typeof(RectTransform),typeof(CanvasRenderer),typeof(InkRibbon)).GetComponent<InkRibbon>();
+            ribbon.transform.SetParent(parent,false);
+            ribbon.raycastTarget=false;
+            var panel=ribbon.rectTransform;
+            if(sample)RpgUi.Place(panel,0,0,1,1);
+            else PlaceCombatFrame(panel,LayoutPart.TurnOrder);
+            var title=ShopText(panel,"",.128f,.5f,.9f,.898f,24,Parchment,TextAlignmentOptions.Left);
+            var phase=ShopText(panel,"",.128f,.108f,.9f,.5f,25,new Color32(255,213,121,255),TextAlignmentOptions.Left);
+            title.textWrappingMode=phase.textWrappingMode=TextWrappingModes.NoWrap;
+            return new RoundLabels{Frame=panel,Title=title,Phase=phase};
+        }
+        private static string RoundTitle(int round,int fear,int nextRoll)=>
+            $"Round {round}  \u00b7  World Fear {fear}"+(nextRoll>0?$"  \u00b7  Next roll R{nextRoll}":"");
+        private static string PhaseText(bool defense,bool acted,string next,int parry,bool log)
+        {
+            string side=defense?"Enemy":"Hero";
+            string text=(acted?side+" acted":"Now  "+side)+"  \u203a  "+(next==null?"Enemy skips":"Next  "+next);
+            if(parry>0)text+=$"  \u00b7  Parry +{parry}";
+            if(log)text+="  \u00b7  Log wins roll";
+            return text;
+        }
+        private static string NextSide(TriviaBattle.InitiativeOrder order,int round,bool first,bool defense)=>
+            !first&&round+1==order.NextRoll?(order.LogBanked?"Hero":"Initiative roll"):defense?"Hero":"Enemy";
+
         private void ShowTurnOrder()
         {
             var t=tactics;
-            var ribbon=new GameObject("Round",typeof(RectTransform),typeof(CanvasRenderer),typeof(InkRibbon)).GetComponent<InkRibbon>();
-            ribbon.transform.SetParent(tagLayer,false);
-            ribbon.raycastTarget=false;
-            var panel=ribbon.rectTransform;
-            RpgUi.Place(panel,0,.889f,RoundRibbonWidth,1);
+            var ribbon=CreateRoundRibbon(tagLayer);
+            turnRibbon=ribbon.Frame;
             var order=t.Initiative;
-            string heading=$"Round {t.Round}  \u00b7  World Fear {t.World}";
             bool trial=t.Book?.IsAngelTrial==true;
             bool ended=t.Finished||!constructFighting&&battle?.ThiefAction==ThiefMove.Fled;
-            if(!trial&&!ended)heading+=$"  \u00b7  Next roll R{order.NextRoll}";
-            ShopText(panel,heading,.128f,.5f,.9f,.898f,24,Parchment,TextAlignmentOptions.Left).textWrappingMode=TextWrappingModes.NoWrap;
-            string phase;
-            if(ended)phase=t.Finished?t.Won?"Victory":"Defeat":"Enemy escaped";
-            else if(trial)phase="Angel trial";
+            ribbon.Title.text=RoundTitle(t.Round,t.World,trial||ended?0:order.NextRoll);
+            if(ended)ribbon.Phase.text=t.Finished?t.Won?"Victory":"Defeat":"Enemy escaped";
+            else if(trial)ribbon.Phase.text="Angel trial";
             else
             {
-                string side=t.Defense?"Enemy":"Hero";
-                string next=t.Defense?"Hero":"Enemy";
+                string next=NextSide(order,t.Round,t.First,t.Defense);
                 // Siege resolves the book before review. Other formations advance on Continue.
                 if(t.Siege&&reviewing)next=t.Book.EnemyAction?"Enemy":"Hero";
-                else if(!t.First&&t.Round+1==order.NextRoll)
-                    next=order.LogBanked?"Hero":"Initiative roll";
-                bool skipped=t.First&&!t.Defense&&!t.Siege&&!t.Pending.Any();
-                phase=(reviewing?side+" acted":"Now  "+side)+"  \u203a  "+(skipped?"Enemy skips":"Next  "+next);
-                if(order.Parry>0)phase+=$"  \u00b7  Parry +{order.Parry}";
-                if(order.LogBanked)phase+="  \u00b7  Log wins roll";
+                else if(t.First&&!t.Defense&&!t.Siege&&!t.Pending.Any())next=null;
+                ribbon.Phase.text=PhaseText(t.Defense,reviewing,next,order.Parry,order.LogBanked);
             }
-            ShopText(panel,phase,.128f,.108f,.9f,.5f,25,new Color32(255,213,121,255),TextAlignmentOptions.Left).textWrappingMode=TextWrappingModes.NoWrap;
         }
         private void DisplayTactics()
         {

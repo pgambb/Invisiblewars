@@ -28,7 +28,7 @@ namespace InvisibleWars
             _=>throw new ArgumentOutOfRangeException(nameof(skill))
         };
 
-        private List<Choice> AngelOrders(T t,bool solo)
+        private List<Choice> AngelOrders(T t)
         {
             var entries=new List<Choice>();
             void Order(T.Unit unit,T.Command command,string label,string hint){
@@ -45,13 +45,6 @@ namespace InvisibleWars
                 entries.Add(new Choice{Name=label,Cost=price,Icon=unit==t.Sword?28:9,
                     Hint=$"{(boost?"Daniel":unit.Name)} · {available}/{(boost?t.MaxFaith:unit.Cap)} Faith. "+hint,Reason=why,
                     Run=()=>{
-                        if(solo){
-                            if(battle.GiveChapterOrder(command)){
-                                prototypeAudio.PlayTechnique(unit==t.Sword?CombatTechnique.SwordOfTruth:CombatTechnique.ShieldOfFaith);
-                                ShowBattleTurn(label);
-                            }
-                            return;
-                        }
                         int before=t.Faith;
                         if(!t.Order(command))return;
                         if(!constructFighting&&before>t.Faith){
@@ -64,7 +57,7 @@ namespace InvisibleWars
                     }});
             }
             Order(t.Shield,T.Command.Line,"Hold the Line","Spend Daniel's Faith now. +15 points on Shamar's interception roll this volley, one catch maximum. "+
-                    string.Join(", ",t.Living.Select(x=>$"{(solo?battleEnemyName:Title(x))} {t.CoverChance(x,false)}% to {t.CoverChance(x,true)}%")));
+                    string.Join(", ",t.Living.Select(x=>$"{Title(x)} {t.CoverChance(x,false)}% to {t.CoverChance(x,true)}%")));
             Order(t.Shield,T.Command.Bulwark,"Heavenly Bulwark","Once per encounter. Reduce incoming damage by 2 per hit for the party on the next volley.");
             Order(t.Sword,T.Command.Press,"Press the Attack","+1 accuracy and damage on the next independent strike.");
             Order(t.Sword,T.Command.Disrupt,"Disrupting Strike","Drain 2 Fear on a damaging hit.");
@@ -92,7 +85,7 @@ namespace InvisibleWars
             if(key=="Orders"&&t.Guardian!=null)return GuardianChoices(t,t.Book);
             if(key=="Orders")
             {
-                if(t.Pair!=null)entries.AddRange(AngelOrders(t,false));
+                if(t.Pair!=null)entries.AddRange(AngelOrders(t));
                 void Sword(string name,T.Unit pin,bool hold=false)=>Add(name,0,"Set Sword's attack assignment.",28,()=>{
                     t.Hold=hold;t.Pin=pin;DisplayTactics();});
                 if(t.Sword?.Alive==true){

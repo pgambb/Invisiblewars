@@ -68,12 +68,13 @@ namespace InvisibleWars
             }
         }
 
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
         private void CreateCommandTabs(RectTransform panel)
         {
             attackTab = AddButton("Attack", panel,.02f,.19f, () => SwitchSkillDrawer(false),.48f,.70f);
             skillsTab = AddButton("Skills", panel,.02f,.19f, () => SwitchSkillDrawer(!skillsOpen),.25f,.46f);
         }
-
+#endif
         private void SelectTableDefense(bool dodge)
         {
             if (MenuIsOpen || trivia != null || !battle.TrySelectTableReaction(dodge ? TableReaction.Dodge : TableReaction.Block)) return;
@@ -107,8 +108,10 @@ namespace InvisibleWars
         {
             if(skillsOpen) CloseFlyout();
             bool hero = choosing && !(battle.Tabletop && battle.EnemyAction && !battle.CounterCommitted);
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
             attackTab.gameObject.SetActive(hero);
             skillsTab.gameObject.SetActive(hero && !battle.CounterCommitted);
+#endif
             commandReminder.gameObject.SetActive(false);
             saveFaithButton.gameObject.SetActive(false);
             if (choosing && battle.Tabletop && battle.EnemyAction && !battle.CounterCommitted) return;
@@ -135,16 +138,25 @@ namespace InvisibleWars
                     difficultyButtons[i].interactable = TierAvailable((QuestionDifficulty)i);
             }
             pouchButton.GetComponentInChildren<TMP_Text>(true).text = "Items";
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
             attackTab.image.color = RpgUi.Faith;
             skillsTab.image.color = RpgUi.Deep;
+#endif
         }
 
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
         private void SwitchSkillDrawer(bool open)
         {
-            if(open) ChapterList(1);
-            else CloseFlyout();
+            CloseFlyout();
+            if(!open||!battlePanel.activeInHierarchy||MenuIsOpen||AdvancementOpen||pouchPanel.activeSelf||trivia!=null)return;
+            combatPickerSource=categories["Skills"]=skillsTab;
+            var entries=combatSlots.Take(combatSlotCount).Where(slot=>slot.Learned).Select(slot=>new Choice{
+                Name=slot.Ability.Name,Cost=slot.Cost,Hint=slot.Details,Icon=26,Run=slot.Use,
+                Reason=slot.Use!=null?null:string.IsNullOrEmpty(slot.Reason)?"Unavailable this turn.":slot.Reason
+            }).ToList();
+            OpenList("Skills",HeroOccupations.Name(occupation)+" Skills",entries);
         }
-
+#endif
         private bool CloseCommandDrawer()
         {
             if (mapDrawer && mapDrawer.gameObject.activeInHierarchy)
@@ -153,10 +165,15 @@ namespace InvisibleWars
                 mapActions.Select();
                 return true;
             }
-            if (!skillsOpen || !battlePanel.activeInHierarchy) return false;
-            SwitchSkillDrawer(false);
-            skillsTab.Select();
-            return true;
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+            if (skillsOpen && battlePanel.activeInHierarchy)
+            {
+                SwitchSkillDrawer(false);
+                skillsTab.Select();
+                return true;
+            }
+#endif
+            return false;
         }
     }
 }

@@ -71,14 +71,28 @@ namespace InvisibleWars
         {
             frame.GetComponent<Image>().color=part==LayoutPart.Plates?Color.clear:Coffee;
             if(part==LayoutPart.Plates){PlateArt(frame,"Warrior",null,13);return;}
-            ShopText(frame,"Bible Scholar\nHP 10/10     Faith 8/12\nArmor 8/8",.01f,.05f,.22f,.95f,26,Parchment);
-            ShopText(frame,"Bowman 1    7/7 HP\nGuard 1     Soak 0\nShot 2",.23f,.05f,.44f,.95f,26,Parchment);
-            for(int i=0;i<8;i++){
-                float x=.46f+.134f*(i%4),y=i<4?.53f:.07f;
-                var r=GearPanel(frame,"Sample",x,y,x+.127f,y+.39f,Leather);
-                RpgUi.Frame(r,Brass);
-                ShopText(r,new[]{"Attack","Skills","Gifts","Items","Easy","Medium","Hard","Very Hard"}[i],0,0,1,1,24,Parchment);
+            var dock=BuildCombatDock(frame);
+            dock.Hero.text="Minister     Armor 8/8";
+            dock.Hp.text="HP      10/10";dock.Faith.text="Faith   8/12";
+            SetBarFill(dock.Resource,8f/12);
+            dock.Enemy.text="Bowman     7/7 HP";dock.Stats.text="Guard 1     Soak 0";dock.Intent.text="Shot 2";
+            string[] names={"Attack","Skills","Gifts","Items"};
+            for(int i=0;i<4;i++){
+                DockCommand(frame,names[i],i,names.Length,()=>{},i==0);
+                DockTier(frame,TierNames[i],i,()=>{});
             }
+            MakePreviewInert(frame);
+        }
+        private static readonly string[] TierNames={"Easy","Medium","Hard","Very Hard"};
+        private Button DockCommand(RectTransform frame,string label,int i,int count,Action click,bool selected)
+        {
+            float width=.526f/count,x=.464f+i*width;
+            return TacButton(frame,label,x,.53f,x+width-.006f,.92f,click,selected);
+        }
+        private Button DockTier(RectTransform frame,string label,int i,Action click)
+        {
+            float x=.464f+i*.1315f;
+            return TacButton(frame,label,x,.075f,x+.1255f,.455f,click);
         }
         private RectTransform DockBar(RectTransform p,float x,float y,float end,int value,int max,bool faith=false)
         {
@@ -132,24 +146,23 @@ namespace InvisibleWars
             categories.Clear();
             var names=new List<string>{t.Label(Basic),t.Defense?"Reactions":"Skills","Gifts","Items"};
             if(t.Pair!=null||t.Guardian!=null||t.Sword?.Alive==true||t.Shield?.Alive==true)names.Add("Orders");
-            float dx=.526f/names.Count;
             for(int i=0;i<names.Count;i++)
             {
-                string key=names[i];float x=.464f+i*dx;
+                string key=names[i];
                 bool basic=i==0,selected=tactic!=Basic;
                 string caption=basic&&selected?"Cancel":i==1&&selected?t.Label(tactic)+" · "+t.Cost(tactic):key;
-                var btn=TacButton(control,caption,x,.53f,x+dx-.006f,.92f,()=>{if(basic)ChooseSkill(Basic);else ToggleList(key);},basic?!selected:i==1&&selected);
+                var btn=DockCommand(control,caption,i,names.Count,()=>{if(basic)ChooseSkill(Basic);else ToggleList(key);},basic?!selected:i==1&&selected);
                 btn.name=key;
                 categories[key]=btn;
             }
             for(int i=0;i<4;i++)
             {
-                int v=i+1;float x=.464f+i*.1315f;
+                int v=i+1;
                 var tier=QuestionTier(v);
-                string label=new[]{"Easy","Medium","Hard","Very Hard"}[i];
+                string label=TierNames[i];
                 if(!t.Defense)label+="\n"+t.Forecast(tactic,(int)tier+1);
                 else if(tactic==S.Light&&!t.Siege)label+=$"\nAbsorb {t.FaithShieldPool((int)tier+1)}";
-                var btn=TacButton(control,label,x,.075f,x+.1255f,.455f,()=>AskTactics(v));
+                var btn=DockTier(control,label,i,()=>AskTactics(v));
                 bool locked=t.Book?.IsPickpocket==true&&t.Book.LocksTier(tier,QuestionDifficulty.VeryHard);
                 locked|=t.Book?.IsAngelTrial==true&&tier!=QuestionDifficulty.VeryHard;
                 if(locked)btn.GetComponentInChildren<TMP_Text>().text=label+"\nLocked";

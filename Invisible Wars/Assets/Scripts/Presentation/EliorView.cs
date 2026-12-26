@@ -31,15 +31,15 @@ namespace InvisibleWars
             var g=book.Elior;
             foreach(var spec in EliorState.Orders){
                 if(g.Level<spec.level)continue;
-                book.GuardianOrderReady(spec.order,t==null?run:t.Board,out string reason);
-                if(spec.order==GuardianOrder.Cleanse&&t?.Hero.Curse>0)reason=g.Reason(spec.order,t.Faith,false,true);
+                book.GuardianOrderReady(spec.order,t.Board,out string reason);
+                if(spec.order==GuardianOrder.Cleanse&&t.Hero.Curse>0)reason=g.Reason(spec.order,t.Faith,false,true);
                 bool summon=spec.order==GuardianOrder.Summon;
                 list.Add(new Choice{Name=spec.title,Cost=spec.cost,Icon=spec.icon,
                     Hint=(summon?"Màiri":"Elior")+"'s Faith · "+spec.hint,Reason=reason,Run=()=>{
-                        if(!(t==null?book.Issue(spec.order,run):t.Issue(spec.order)))return;
+                        if(!t.Issue(spec.order))return;
                         if(summon&&!constructFighting)RecordFaithPaid(10);
-                        if(t==null){RefreshChapterDock();TickElior();}else DisplayTactics();
-                        var art=t==null?soloElior:cast[t.Companion].Image;
+                        DisplayTactics();
+                        var art=cast[t.Companion].Image;
                         if(art)StartCoroutine(EliorMove(art,summon?"Summon":"Pray",spec.order switch{
                             GuardianOrder.Shelter or GuardianOrder.Intercede or GuardianOrder.Vigil=>CombatTechnique.ShieldOfFaith,
                             GuardianOrder.Counsel=>CombatTechnique.SteadyMind,
