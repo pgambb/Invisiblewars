@@ -14,7 +14,7 @@ namespace InvisibleWars
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
             internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield, Taunt, Croak, RoaringFear }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
-            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine, Serpent }
+            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine, Serpent, CastOut }
             [Serializable] internal sealed class Balance
             {
                 public int[] budgets = {1,2,3,4,5,6,8}, costs = {1,2,4,6}, caps = {4,2,1,1};
@@ -43,6 +43,7 @@ namespace InvisibleWars
             {
                 public BasicEnemy Type;
                 public bool Supernatural;
+                internal Host? HostOverride;
                 public string Creature;
                 public Role Job;
                 public int Level, Rank;
@@ -99,6 +100,8 @@ namespace InvisibleWars
                 public bool Prepared,Used,Done,Evade;
                 public bool Pouncing,Devouring;
                 public int PitRound,PitReleaseOffense;
+                public int BanishTurns,BanishTotal,StoredGuard;
+                public bool Bound=>Alive&&BanishTurns>0;
                 public bool InPit=>PitRound>0;
                 public int WardTier,WardRounds;
                 public int WardCost=>WardTier switch{3=>8,2=>5,1=>2,_=>0};
@@ -113,7 +116,7 @@ namespace InvisibleWars
                 public bool Alive=>HP>0&&!Ghost;
                 public bool Dark=>Data!=null && (Data.Supernatural || Data.Rank>=2 || Data.Job is Role.Invoker or Role.Corruptor || Data.Type==BasicEnemy.FalseProphet);
                 public bool Direct=>Plan==Move.Strike;
-                public bool Pending=>Alive&&!InPit&&!Done&&Target?.Alive==true&&!Target.InPit;
+                public bool Pending=>Alive&&!Bound&&!InPit&&!Done&&Target?.Alive==true&&!Target.InPit;
                 public bool Major=>Cost>0&&Direct;
                 public readonly Venom Poison=new();
                 public int BurningTurns;
@@ -124,7 +127,7 @@ namespace InvisibleWars
                     (Target==null?"":" › "+Target.Name);
             }
             internal readonly List<Unit> Foes=new(),Friends=new();
-            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss, Renew, Manifest, Ignite, Coil, Venom, Wave, Skip, Taunt, LogSetup, LogStrike, Creature }
+            internal enum Cue { None, Attack, Guard, Block, Shield, Parry, Charge, Rebuke, Rescue, Cast, Swing, Support, Pit, PitMiss, Renew, Manifest, Ignite, Coil, Venom, Wave, Skip, Taunt, LogSetup, LogStrike, Creature, Banish, CastMiss, ReturnSpirit }
             internal readonly List<(Unit from, Unit to,string text,Cue cue,int hp,int fear,int faith)> Events=new();
             internal Unit Hero=>Friends[0];
             internal Unit Sword,Shield,Focus,Pin;
@@ -232,13 +235,14 @@ namespace InvisibleWars
                 initiative=0; Defense=GroupRoll>HeroRoll;
                 if(logInitiative){logInitiative=false;HeroRoll=6;GroupRoll=1;Defense=false;}
                 var live=Living.Where(x=>!x.InPit).ToList();
-                var stunned=live.Where(a=>a.Stun>0&&a.PitRound!=Round).OrderByDescending(a=>a.Stun).ToList();
+                var stunned=live.Where(a=>!a.Bound&&a.Stun>0&&a.PitRound!=Round).OrderByDescending(a=>a.Stun).ToList();
                 foreach(var x in live)
                 {
                     if(x.WardRounds>0&&--x.WardRounds==0){x.WardTier=0;WardsExpired++;}
                     x.NeedsCleanse=false;x.StunPose=false;
                     x.Order=rng.Next(1,7); x.Done=false; x.Plan=Move.Hold; x.Target=null;
                     x.Damage=x.Cost=0;x.Pouncing=x.Devouring=false; x.Card.TableMove=x.Power=FearSpecial.None;
+                    if(x.Bound){x.Done=true;continue;}
                     x.Evade=x.Data.Job==Role.Skirmisher&&rng.Next(5)==0;
                     if(x.Wait>0)x.Wait--;
                     if(x.Stun>0){x.Stun--;x.Done=true;x.StunPose=true;}
@@ -263,15 +267,15 @@ namespace InvisibleWars
                 foreach(var x in queue)
                 {
                     var role=x.Data.Job;
-                    var hurt=live.Where(a=>a!=x&&a.HP<a.Max).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenBy(a=>a.HP).FirstOrDefault();
-                    var ally=live.Where(a=>a!=x).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenBy(a=>a.HP).FirstOrDefault();
+                    var hurt=live.Where(a=>!a.Bound&&a!=x&&a.HP<a.Max).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenBy(a=>a.HP).FirstOrDefault();
+                    var ally=live.Where(a=>!a.Bound&&a!=x).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenBy(a=>a.HP).FirstOrDefault();
                     if(!x.NeedsCleanse&&x.Data.Rank==3&&x.Wait==0&&World>0&&x.Fear<x.Cap&&rng.Next(100)<75*(x.Cap-x.Fear)/x.Cap)
                     {x.Plan=Move.Gather;x.Target=x;continue;}
-                    if(!x.NeedsCleanse && x.Wait==0 && live.Count>1)
+                    if(!x.NeedsCleanse && x.Wait==0 && ally!=null)
                     {
                         if(SupportCaster(x)&&!support&&x.Fear>0)
                         {
-                            var poisoned=live.FirstOrDefault(a=>a!=x&&a.Poison.Turns>0);
+                            var poisoned=live.FirstOrDefault(a=>!a.Bound&&a!=x&&a.Poison.Turns>0);
                             if(poisoned!=null){
                                 x.Plan=Move.Cleanse;x.Target=poisoned;x.Cost=1;x.Order=7;
                                 support=true;continue;
@@ -280,7 +284,7 @@ namespace InvisibleWars
                             if(hurt==null&&x.Fear>=2&&wardRoll.Next(100)<(roarAlly!=null&&roarAlly!=x?70:35)&&
                                 CastWard(x,live.Where(a=>a!=x&&a.WardTier==0&&!a.Done).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenByDescending(a=>a.Bonus).FirstOrDefault()))
                             {support=true;continue;}
-                            var striker=live.FirstOrDefault(a=>a!=x&&!a.Empowered&&
+                            var striker=live.FirstOrDefault(a=>!a.Bound&&a!=x&&!a.Empowered&&
                                 a.Data.Job is Role.Brute or Role.Archer or Role.Skirmisher or Role.Guardian);
                             if(hurt!=null || striker!=null && Round%2==1)
                             {

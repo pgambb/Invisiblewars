@@ -32,7 +32,8 @@ namespace InvisibleWars
             public bool Knight,Elior,Ethereal;
             public string Creature;
             public bool Celestial;
-            public bool Freed;
+            public bool Freed,released;
+            public Captive captive;
             public AngelicSpirit Spirit;
             public Color Tint=Color.white;
             public Texture2D Idle;
@@ -185,7 +186,7 @@ namespace InvisibleWars
                     {
                         f.Light=f.Image.gameObject.AddComponent<TacticalLight>();
                         f.Light.Bind(f.Image,occupation,!ally,reduceStoryMotion);
-                        if(!ally)f.Light.Identity=f.Creature!=null?AngelicSpirit.Kind.Demon:boss?AngelicSpirit.Kind.Fallen:AngelicSpirit.Enemy(a.Data.Type);
+                        if(!ally)f.Light.Identity=T.HostFor(a.Data) switch{T.Host.Spirit=>AngelicSpirit.Kind.Demon,T.Host.Fallen=>AngelicSpirit.Kind.Fallen,T.Host.Possessed=>AngelicSpirit.Kind.Possessed,_=>AngelicSpirit.Kind.Human};
                     }
                     f.Knight=a==t.Hero&&occupation==HeroOccupation.FutureWarrior;
                     if(f.Knight)battleStage.KnightContacts(f.Shade);
@@ -213,7 +214,7 @@ namespace InvisibleWars
                 else if(a.Data?.Rank==2)f.Foot.z*=1.19f;
                 var pos=f.Foot;
                 bool show=f.Freed||!f.Pit&&(a.Alive||t.Ghost(a))&&!(t.Finished&&a!=t.Hero&&ally);
-                f.Shade.gameObject.SetActive(show);f.Image.gameObject.SetActive(show);
+                f.Shade.gameObject.SetActive(show&&f.captive==null);f.Image.gameObject.SetActive(show);
                 Position(f,pos);
                 if(entering&&show&&(a==t.Sword||a==t.Shield))
                     AngelicSpirit.Arrive(f.Image,t.Pair==null||t.Ghost(a)?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human);
@@ -226,6 +227,7 @@ namespace InvisibleWars
         }
         private void Position(Figure f,Vector3 foot)
         {
+            if(f.captive!=null){PigAt(f.captive,foot);return;}
             if(!f.Image.texture)return;
             float h=(f.Celestial?.53f:f.Elior?.405f:.338f)*foot.z;
             float w=h*f.Image.texture.width/f.Image.texture.height*theater.rect.height/Mathf.Max(1,theater.rect.width);
@@ -265,6 +267,7 @@ namespace InvisibleWars
                 {
                     var f=pair.Value;
                     if(!pair.Key.Alive&&!pair.Key.Ghost){f.StunFx.ResetPose();continue;}
+                    if(f.captive!=null){BoundIdle(f,pair.Key);continue;}
                     if(f.StunFx.TickPose(f.Idle,pair.Key.Alive,Time.deltaTime,reduceStoryMotion)){Position(f,f.Foot);continue;}
                     f.Guard?.Tick(f.Image,f.Idle,Time.deltaTime,reduceStoryMotion);
                     if(f.Elior&&praying!=f.Image)f.Image.texture=reduceStoryMotion?EliorFrame(f.Spirit?"Ghost":"Guard",0):EliorPose(f.Spirit);

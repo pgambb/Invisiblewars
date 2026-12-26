@@ -59,10 +59,11 @@ namespace InvisibleWars
     internal sealed class SpiritFrog
     {
         internal int Hp = 4, Fear = 1;
-        internal bool Altar, Charged;
+        internal bool Altar, Charged, Banished;
+        internal bool Active=>Hp>0&&!Banished;
         internal readonly int Kind;
         internal SpiritFrog(int kind) => Kind=kind;
-        internal int Damage => Hp == 0 ? 0 : !Charged ? 1 : Kind==0 ? 3 : Kind==1 ? 2 : 1;
+        internal int Damage => !Active ? 0 : !Charged ? 1 : Kind==0 ? 3 : Kind==1 ? 2 : 1;
     }
 
     public sealed partial class TriviaBattle
@@ -101,35 +102,35 @@ namespace InvisibleWars
             for (int i=0;i<3;i++)
             {
                 var f=Frogs[(RoundNumber+i)%3];
-                f.Charged = f.Hp > 0 && f.Fear == 3 && !(f.Altar ? altar : hero);
+                f.Charged = f.Active && f.Fear == 3 && !(f.Altar ? altar : hero);
                 if (f.Charged) { if (f.Altar) altar = true; else hero = true; }
             }
         }
         internal bool CanRedirect => EnemyAction && !classReaction && !poweredDefense &&
-            Frogs != null && Frogs.Any(f => f.Hp > 0 && f.Altar) && Frogs.Any(f => f.Hp > 0 && !f.Altar);
+            Frogs != null && Frogs.Any(f => f.Active && f.Altar) && Frogs.Any(f => f.Active && !f.Altar);
         private void FrogAttack()
         {
             heroDie = RollDie(4);
             altarDie = RollDie(4);
-            SetProtection(!Frogs.Any(f => f.Hp > 0 && !f.Altar));
+            SetProtection(!Frogs.Any(f => f.Active && !f.Altar));
         }
         internal void SetProtection(bool protect)
         {
             Protecting = protect;
-            var group = Frogs.Where(f => f.Hp > 0 && (protect || !f.Altar)).ToArray();
+            var group = Frogs.Where(f => f.Active && (protect || !f.Altar)).ToArray();
             IncomingWeapon = group.Sum(f => f.Damage);
             EnemyStrike = (group.All(f => f.Altar) ? altarDie : heroDie) + group.Length - 1;
             EnemyUsesRangedWeapon = group.Any(f => f.Charged && f.Kind==2);
             TableParry = TableDodge = false;
-            if (!group.Contains(Frogs[Target])) Target = Array.IndexOf(Frogs, group[0]);
+            if (group.Length>0&&!group.Contains(Frogs[Target])) Target = Array.IndexOf(Frogs, group[0]);
         }
         private string ResolveSwarm(int value, bool correct, BoardRun run)
         {
             LastChorus = Frogs.Any(f=>f.Charged);
-            devoured = !Protecting && Frogs[1].Altar && Frogs[1].Charged;
-            LastAltarTargets = Frogs.Select(f => f.Altar && !Protecting).ToArray();
+            devoured = !Protecting && Frogs[1].Active && Frogs[1].Altar && Frogs[1].Charged;
+            LastAltarTargets = Frogs.Select(f => f.Active && f.Altar && !Protecting).ToArray();
             int harm = Protecting ? 0 : Frogs.Where(f => f.Altar).Sum(f => f.Damage);
-            foreach (var f in Frogs.Where(f => f.Hp > 0))
+            foreach (var f in Frogs.Where(f => f.Active))
                 f.Fear = Math.Min(3, (f.Charged ? 0 : f.Fear) + (correct ? 0 : 1));
             string result = ResolveTableImpact(value, correct);
             if (devoured) result += " Beast devoured the next altar blessing.";
@@ -152,14 +153,14 @@ namespace InvisibleWars
             {
                 Round=Book.RoundNumber;
                 Defense=Book.EnemyAction;
-                NeedQuestion=!Finished;
+                NeedQuestion=!Finished&&(!Defense||Book.Frogs.Any(f=>f.Active));
                 for(int i=0;i<Foes.Count;i++)
                 {
                     var unit=Foes[i];var spirit=Book.Frogs[i];
-                    unit.HP=spirit.Hp;unit.Max=4;unit.Guard=1;unit.Soak=0;unit.Fear=spirit.Fear;unit.Cap=3;
+                    unit.HP=spirit.Hp;unit.Max=4;unit.Guard=unit.Bound?0:1;unit.Soak=0;unit.Fear=spirit.Fear;unit.Cap=3;
                     unit.Target=Defense&&unit.Alive?Hero:null;
                     unit.Plan=Defense&&unit.Alive?Move.Strike:Move.Hold;
-                    unit.Done=!unit.Alive;
+                    unit.Done=!unit.Alive||unit.Bound;
                     unit.Damage=spirit.Damage;
                 }
                 if(!Focus.Alive||Defense)Focus=Foes[Book.Target];
@@ -167,8 +168,18 @@ namespace InvisibleWars
 
             void ResolveSiegeDefense(Skill skill,int value,bool correct)
             {
-                Events.Clear();Correct=correct;Questions++;
-                var attackers=Living.ToArray();
+                Events.Clear();Correct=correct;
+                var attackers=Living.Where(x=>!x.Bound).ToArray();
+                if(attackers.Length==0)
+                {
+                    TickBanishment();
+                    for(int i=0;i<Foes.Count;i++)Book.Frogs[i].Banished=Foes[i].Bound;
+                    Book.AdvanceTableAction(Board);
+                    ReadBook();
+                    CompleteEncounter();
+                    return;
+                }
+                Questions++;
                 var source=attackers.FirstOrDefault(x=>!SiegeTargetsAltar(x))??attackers.First();
                 int hp=Hero.HP;
                 if(skill!=Skill.Block)Book.TryTableClassReaction();
@@ -180,6 +191,9 @@ namespace InvisibleWars
                     var foe=Foes[i];
                     if(foe.Alive&&Book.Frogs[i].Hp==0){foe.HP=0;Log(foe,foe,"Dispersed");}
                 }
+                TickBanishment();
+                for(int i=0;i<Foes.Count;i++)Book.Frogs[i].Banished=Foes[i].Bound;
+                if(Book.EnemyAction&&Hero.Alive&&Living.Any())Book.SetProtection(!Book.Frogs.Any(f=>f.Active&&!f.Altar));
                 Incoming+=Math.Max(0,hp-Hero.HP);
                 CompleteEncounter();
             }
@@ -193,7 +207,12 @@ namespace InvisibleWars
 
             void UpdateSiegeHealth()
             {
-                for(int i=0;i<Foes.Count;i++)Book.Frogs[i].Hp=Foes[i].HP;
+                for(int i=0;i<Foes.Count;i++){
+                    var frog=Book.Frogs[i];
+                    frog.Hp=Foes[i].HP;
+                    frog.Banished=Foes[i].Bound;
+                    if(frog.Banished)frog.Charged=false;
+                }
                 int total=Book.Frogs.Sum(spirit=>spirit.Hp);
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
                 Book.enemyHealthBalance=total;

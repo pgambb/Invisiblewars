@@ -699,6 +699,11 @@ namespace InvisibleWars
             Play(springSounds[variant],.55f+.08f*Mathf.Min(3,force));
         }
 
+        internal void CastSound(string effect)
+        {
+            var clip=Resources.Load<AudioClip>("PrototypeAudio/CastOut"+effect);
+            if(clip)Play(clip,effect=="Command"?.82f:.38f);
+        }
         internal void PlayDeclaration(bool voice)
         {
             var clip=Resources.Load<AudioClip>("PrototypeAudio/Minister"+(voice?"Declaration":"Authority"));

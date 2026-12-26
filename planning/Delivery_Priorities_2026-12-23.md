@@ -22,6 +22,20 @@ Peter revised this order after release 79: visibility first; every campaign map 
 
 ## Parallel playtest track - starts with this release
 
+### Minister — Cast Out eligibility
+
+Peter clarified that **all normal enemies are possessed**, including Egyptians. Use `Tactical.HostFor` for Cast Out eligibility and tactical spirit-release presentation. The former five-enemy purple list and older missing Egyptian liberation art are obsolete. Unclean spirits enter swine directly. Fallen angels and the angel trial are immune. The Egyptian commander is a human boss. Rebuke Darkness has separate targeting rules.
+
+The Minister can use Cast Out for 6 Faith and one question. It checks the focused foe and one adjacent eligible slot, preferring the next slot. Each target rolls separately. Correct answers give 90/70/45/20 percent by rank, plus 0/5/10/15 by difficulty and 2 points per level difference, capped at 95%. Reaching twice Guard grants a third enemy offensive phase instead of two. Eligible bosses always return after one phase. The four-round cooldown starts on every attempt. No immediate damage. The pig shares HP and Soak with its host, loses Guard and Dodge and cannot act or receive a cleanse. Damage does not break confinement. The pig moves toward the edge but cannot escape prematurely.
+
+Run `InvisibleWars.TriviaBattle.CastOutQA` for isolated rules checks and `InvisibleWars.Editor.CombatVisualReview.CastOutDemo` with graphics for the staged Jacob and Egypt demonstration. Art and sound sources are in `art/blender/cast_out*`. Review live four-enemy fights before further tuning. The earlier Jacob balance trials predate Cast Out.
+
+### First solo progression check — Jacob and Esau, 25 December
+
+Peter reported getting stuck with the Future Knight once four-enemy groups became common. Prioritize the Knight, Minister and Archaeologist. Measure consecutive fights between recovery opportunities as well as isolated wins. Compare armor wear, incoming melee pressure, remaining HP and Faith, useful area targets, and access to repair or rest. Keep combat logging opt-in.
+
+Run `InvisibleWars.TriviaBattle.JacobSoloQA` in the Unity editor to compare basic attacks with Cleave, Rebuke Darkness or Trap against the recorded group. See [Jacob solo trials](Jacob_Solo_Trials.md) for limitations. Check a real route with logging enabled before tuning. Compare class-specific crowd control with temporary allies if the current tools fall short. Preserve the distinct class signatures in [the character standard](Character_Model_Standard.md).
+
 Test the new Eden boss formation with Prodigal Son and Future Knight: boss-first vs support-first tactics, companion misses/stun timing, Flurry cleanup, and successful chapter transition with surviving supports. Compare real HP/Faith/armor attrition and actual Fear/stun frequency before tuning the provisional boss HP or support strength. Existing forced-volley and staged-low-HP tests prove rules/transitions, not live difficulty.
 
 Continue read-only campaign telemetry and Jacob question-demand monitoring. If a real question shortage recurs, it takes priority over cosmetic work; follow the full KJV standard and SQL review workflow before any trivia changes. Player-reported regressions likewise interrupt this queue.

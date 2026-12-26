@@ -7,7 +7,7 @@ namespace InvisibleWars
     internal sealed class MinisterAuthority : MaskableGraphic
     {
         internal Vector2 book,palm;
-        internal Vector2[] targets,feet;
+        internal Vector2[] targets,feet,wings;
         internal bool[] struck;
         internal float clock,height;
         internal bool backdrop,still;
@@ -58,6 +58,7 @@ namespace InvisibleWars
                 Ray(Vector2.up*r.yMin,Vector2.up*r.yMax,r.width,r.width,Color.black,.20f*Ramp(0,.4f,t)*fade);
                 float power=Ramp(.36f,.84f,t)*fade;
                 Vector2 center=book+new Vector2(-.07f,.64f)*h;
+                center.y=Mathf.Min(center.y,r.yMax-.56f*h);
                 Glow(center,h,Gold,.36f*power);
                 for(int i=0;i<34;i++)
                 {
@@ -103,8 +104,11 @@ namespace InvisibleWars
                         for(int j=0;j<3;j++)
                         {
                             Vector2 inset=dir*r*j*.16f;
-                            Quad(p-inset,q-inset,q-inset-dir*r*.32f,p-inset-dir*r*.32f,Tint(Gold,strength*.61f),Tint(Gold,0));
-                            Ray(p-inset,q-inset,h*.008f,h*.008f,White,strength);
+                            // A broad pressure front with a bright lip and softer ripples behind it.
+                            float reach=r*(j==0?.62f:.28f);
+                            Quad(p-inset,q-inset,q-inset-dir*reach,p-inset-dir*reach,Tint(Gold,strength*(j==0?.87f:.44f)),Tint(Gold,0));
+                            float lip=h*(j==0?.019f:.005f);
+                            Ray(p-inset,q-inset,lip,lip,White,strength/(1+j));
                         }
                         if(!still&&i%5==0)Ray(p,p-dir*h*(.12f+.42f*Mathf.Abs(Mathf.Sin(i))),h*.004f,0,White,strength,0);
                     }
@@ -122,6 +126,25 @@ namespace InvisibleWars
                 Cross(end+Vector2.up*h*.067f,.37f*h,burst);
                 if(still||age>.55f)continue;
                 float f=Ramp(0,.53f,age);
+                if(wings[k].x>0)
+                {
+                    // Separate trails lift from both pinions and the breastplate.
+                    // Stagger their release so the silhouette breaks up from within.
+                    for(int j=0;j<72;j++)
+                    {
+                        float u=Ramp(.15f*Mathf.Repeat(j*.618034f,1),.51f,age);
+                        if(u<=0||u>=1)continue;
+                        float side=j%2==0?1:-1;
+                        float span=j%3==0?.055f:.13f+.21f*Mathf.Repeat(j*.41421f,1);
+                        var root=Vector2.Scale(wings[k],new Vector2(side*span,.025f+.09f*Mathf.Sin(j*2.14f)-span*.19f));
+                        var drift=h*new Vector2(side*(.06f+span)*u+.035f*Mathf.Sin(9*u+j),u*(.24f+.37f*span));
+                        var tip=end+root+drift;
+                        float a=Mathf.Sin(u*Mathf.PI);
+                        Glow(tip,h*.073f,Smoke,a*.52f);
+                        Ray(tip,tip+Axis(1.57f-side*.65f+u*Mathf.Sin(j))*h*.094f,h*.014f*a,0,
+                            j%4==0?new Color(.66f,.22f,.91f):Smoke,a,0);
+                    }
+                }
                 for(int i=0;i<48;i++)
                 {
                     Vector2 d=Axis(i*2.4f);

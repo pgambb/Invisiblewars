@@ -48,6 +48,9 @@ namespace InvisibleWars
                 layer.palm=Anchor(hero.Image,.765f,.59f);
                 layer.targets=images.Select(im=>Anchor(im,.50f,.53f)).ToArray();
                 layer.feet=units.Select(f=>Rect.NormalizedToPoint(theater.rect,f.Foot)).ToArray();
+                // Celestial wings extend well beyond the torso. Anchor the breakup
+                // to each sprite's own bounds, including the current boss scale.
+                layer.wings=units.Select(f=>f.Celestial?f.Image.rectTransform.rect.size:Vector2.zero).ToArray();
                 layer.struck=hits.Select(e=>e.cue!=T.Cue.Swing&&e.hp<e.to.before).ToArray();
                 return layer;
             }
@@ -55,11 +58,14 @@ namespace InvisibleWars
             for(int i=0;i<hits.Length;i++)
             {
                 var image=images[i];
-                var ghost=ghosts[i]=battleStage.TacticalArt("Displaced shadow",image.texture);
-                ghost.uvRect=image.uvRect;ghost.raycastTarget=false;ghost.color=Color.clear;
-                ghost.transform.SetSiblingIndex(image.transform.GetSiblingIndex());
-                var r=image.rectTransform;
-                RpgUi.Place(ghost.rectTransform,r.anchorMin.x,r.anchorMin.y,r.anchorMax.x,r.anchorMax.y);
+                if(units[i].captive==null && !units[i].Celestial && back.struck[i] && !reduceStoryMotion)
+                {
+                    var ghost=ghosts[i]=battleStage.TacticalArt("Displaced shadow",image.texture);
+                    ghost.uvRect=image.uvRect;ghost.raycastTarget=false;ghost.color=Color.clear;
+                    ghost.transform.SetSiblingIndex(image.transform.GetSiblingIndex());
+                    var r=image.rectTransform;
+                    RpgUi.Place(ghost.rectTransform,r.anchorMin.x,r.anchorMin.y,r.anchorMax.x,r.anchorMax.y);
+                }
                 var foot=units[i].Foot;
                 var label=labels[i]=GearPanel(layoutScreen,"Rebuke result",foot.x-.106f,foot.y+.09f,foot.x+.106f,foot.y+.165f,Color.clear);
                 ShopText(label,hits[i].text,0,0,1,1,24,Color.white);
@@ -107,6 +113,7 @@ namespace InvisibleWars
                             front.targets[i]=Anchor(im,.50f,.52f);
                             front.feet[i]=Rect.NormalizedToPoint(theater.rect,point);
                             var g=ghosts[i];
+                            if(!g)continue;
                             float u=Mathf.Clamp01(age/.4f);
                             g.rectTransform.anchoredPosition=front.feet[i]-origins[i]+new Vector2(.41f*u,.36f*u)*im.rectTransform.rect.height;
                             g.rectTransform.localScale=new Vector3(1.05f,1.05f+.19f*u,1);
@@ -136,7 +143,7 @@ namespace InvisibleWars
             foreach(var e in hits.Where(e=>e.hp==0))
             {
                 var f=cast[e.to];
-                if(!f.Image.gameObject.activeSelf)continue;
+                if(f.captive!=null||!f.Image.gameObject.activeSelf)continue;
                 if(f.Creature!=null)prototypeAudio.PlayCreature(f.Creature,"Defeat");
                 foreach(var pose in f.Fall)
                 {

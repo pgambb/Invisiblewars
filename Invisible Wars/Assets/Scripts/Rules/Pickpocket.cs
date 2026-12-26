@@ -34,6 +34,7 @@ namespace InvisibleWars
         private static bool PilfererDisruption(FearSpecial move)=>move is FearSpecial.CutTheSeconds or FearSpecial.PlayerStunFaith or FearSpecial.WordsOfDoubt;
         private bool CanPilfererDisrupt(FearSpecial move)=>IsPickpocket && PilfererDisruption(move) && !HasStolenItem &&
             PilfererEffect==FearSpecial.None && !Rushed && !faithGiftActive && move!=blockedMove;
+        bool thiefBound;
         private void ApplyPilfererPressure()
         {
             if(IsPickpocket && PilfererDisruption(TableMove) && !LastTableAvoided && !RejectStatus && !HasStolenItem &&
@@ -46,7 +47,7 @@ namespace InvisibleWars
             ThiefAction = ThiefMove.None;
             bool coolingDown = Rushed;
             Rushed = false;
-            if (!IsPickpocket || EnemyHealth <= 0 || WarriorHealth <= 0) return;
+            if (!IsPickpocket || thiefBound || EnemyHealth <= 0 || WarriorHealth <= 0) return;
             localFear = Math.Min(fearCapacity, localFear + 1);
             if (HasStolenItem)
             {
@@ -82,7 +83,7 @@ namespace InvisibleWars
             localFear=thief.Fear;
             EnemyHealth=thief.HP;
             WarriorHealth=heroHealth;
-            EnemyStunTurns=thief.Stun;
+            EnemyStunTurns=thief.Stun;thiefBound=thief.Bound;
         }
     }
 }

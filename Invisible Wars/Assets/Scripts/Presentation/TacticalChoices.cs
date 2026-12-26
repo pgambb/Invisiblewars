@@ -144,6 +144,7 @@ namespace InvisibleWars
                 Learn(S.Power,t.HasPower);Learn(S.Disrupt,t.HasDisrupt);
                 Learn(S.FaultLine,t.Known(A.FaultLine));Learn(S.Drive,t.Known(A.DrivingStrike));Learn(S.Offer,t.Known(A.Offering));Learn(S.Throw,t.Known(A.ImprovisedWeapon));
             }
+            Learn(S.CastOut,!t.Defense&&occupation==H.Minister&&t.Book?.IsAngelTrial!=true);
             Learn(S.Fire,!t.Defense&&occupation==H.BibleScholar&&t.Level>=4);
             Learn(S.Serpent,occupation==H.BibleScholar&&!t.Defense);
             foreach(var s in learned)
@@ -151,6 +152,7 @@ namespace InvisibleWars
                 var ammo=TreasureInventory.Pool.Where(x=>AdvancedSkills.CanImprovise(x)&&treasures.Count(x)>0).ToArray();
                 string reason=t.Locked(s)?"Faith ability locked.":!t.NeedQuestion?"No incoming attack.":s==S.Throw&&ammo.Length==0?"No throwable supplies.":
                     t.Options().Contains(s)?null:s switch {
+                        S.CastOut=>t.CastWait>0?$"Ready in {t.CastWait} rounds.":"Select a possessed enemy or unclean spirit. Fallen angels are immune.",
                         S.Trap=>t.LogArmed?"Log set; releases automatically next offensive phase.":$"Ready in {t.LogWait} rounds.",
                         S.Serpent=>$"Ready in {t.SerpentWait} rounds.",S.Fire=>$"Ready in {t.FireWait} rounds.",S.FaultLine=>t.Usage.ContainsKey(s)?"Already used this encounter.":"Select a non-boss enemy.",S.Team=>"Requires Sword.",S.Triple=>"Requires Sword and Shield.",S.Dodge=>"No dodgeable strike.",
                         S.Parry=>"Select an eligible melee strike targeting you.",S.Rebuke=>"Select an interruptible Fear action.",
@@ -158,17 +160,23 @@ namespace InvisibleWars
                         S.Bearer=>"Requires an incoming attack without a summoned Shield.",_=>"Select an eligible attack or target."};
                 string desc=s switch{
                     S.Prayer or S.Survey or S.Truth or S.Team=>HeroOccupations.Action(occupation,1,t.Level).Description,
-                    S.Expose or S.Rebuke or S.Darkness or S.Triple=>HeroOccupations.Action(occupation,2,t.Level).Description,
+                    S.CastOut=>"Bind your target and one neighbor for 2 enemy phases. * Critical binds for 3. Damage never breaks it. Cooldown 4 rounds.",
+                    S.Darkness=>t.Level>=5
+                        ? "All dark foes. If none are present, strike your target and, against 3 or more foes, the weakest other foe. +2 damage per hit."
+                        : "Strike all dark foes, or your target if none are dark. +2 damage per hit.",
+                    S.Expose or S.Rebuke or S.Triple=>HeroOccupations.Action(occupation,2,t.Level).Description,
                     S.FaultLine=>AdvancedSkills.Description(A.FaultLine),S.Drive=>AdvancedSkills.Description(A.DrivingStrike),S.Offer=>AdvancedSkills.Description(A.Offering),
                     S.Throw=>"Throw a supply for 3 damage. Shielded warriors gain projectile Guard. A hit can open a whip follow-up.",
-                    S.Light or S.Bearer=>HeroOccupations.Defense(occupation,t.Level).Description,
+                    S.Light when !t.Siege=>$"A correct answer absorbs up to {t.FaithShieldPool(1)} damage on Easy or Medium and {t.FaithShieldPool(4)} on Hard or Very Hard, shared across incoming strikes.",
+                    S.Light=>"Raise the Shield of Faith against the incoming attack.",
+                    S.Bearer=>HeroOccupations.Defense(occupation,t.Level).Description,
                     S.Serpent=>TriviaBattle.Coil.Description,S.Fire=>Brimstone.Rules.Description,
                     S.Cleave or S.Flurry or S.Trap=>FormationHint(s),S.ExposeII=>"Ignore Guard and add 4 damage.",
                     S.Dodge=>"Evade eligible incoming strikes.",S.Counter=>"Take the incoming hit and counterattack.",
                     S.Parry=>occupation==H.Archaeologist?"Disarm a melee attacker.":"Deflect a melee strike with a chance to retaliate.",
                     S.Disrupt=>"Remove 2 Fear on a hit.",S.Power=>b.PowerStrike.Description,S.Reinforced=>t.Focus.Card.PowerDefense.Description,
                     _=>t.Label(s)};
-                Add(t.Label(s),t.Cost(s),desc,s switch{S.Serpent=>33,S.Fire=>3,S.Prayer=>18,S.Reinforced or S.Light or S.Bearer=>9,
+                Add(t.Label(s),t.Cost(s),desc,s switch{S.CastOut=>9,S.Serpent=>33,S.Fire=>3,S.Prayer=>18,S.Reinforced or S.Light or S.Bearer=>9,
                     S.Dodge=>19,S.Rebuke=>9,S.FaultLine=>13,S.Trap=>5,S.Expose or S.ExposeII or S.Survey=>16,
                     _=>occupation switch{H.BibleScholar=>24,H.Minister=>26,H.Archaeologist=>22,H.ProdigalSon=>20,_=>28}},()=>{
                     if(s!=S.Throw){ChooseSkill(s);return;}

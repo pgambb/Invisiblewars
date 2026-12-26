@@ -28,6 +28,13 @@ namespace InvisibleWars
             {
                 if(s==Skill.Serpent)return SnakePreview(Focus,v).Forecast;
                 if(s==Skill.Fire)return Brimstone.Rules.Base(v,Level)+" DMG · All enemies"+(Level>=Brimstone.Rules.igniteLevel?" · "+Brimstone.Rules.Chance(Level,v)+"% ignite":"");
+                if(s==Skill.CastOut)return string.Join(" / ",CastTargets().Select(x=>CastChance(x,v)+"%"+(CastDuration(x,v)==3?"*":"")));
+                if(s==Skill.Darkness)
+                {
+                    var targets=Affected(s).ToArray();
+                    int hits=targets.Count(x=>SpearReady(s)||Strike(v,s)>=x.Guard);
+                    return $"{hits}/{targets.Length} vs Guard";
+                }
                 if(s==Skill.FaultLine)return PitChance(v)+"% pit";
                 if(s==Skill.Trap)return $"Set log: {LogPower(v)} damage before soak, {v*10}% base stun";
                 if(s==Skill.Throw)return Preview(Focus,s,v)==0?"Guarded":"3 damage";
@@ -39,7 +46,7 @@ namespace InvisibleWars
                     Skill.Disrupt=>"−2 Fear",Skill.Survey=>"Tier "+v,
                     Skill.Cleave=>"Adjacent",Skill.Flurry=>"Flurry",Skill.Team or Skill.Triple=>"Combo",
                     Skill.Truth=>"+"+HeroOccupations.ActionDamageBonus(Class,1,Level)+" dmg",
-                    Skill.Expose=>"+2 dmg",Skill.ExposeII=>"+4 dmg",Skill.Darkness=>"+2 dmg",
+                    Skill.Expose=>"+2 dmg",Skill.ExposeII=>"+4 dmg",
                     Skill.Drive when v<3=>"Hard required",_=>"Strike "+strike};
                 return grade+" · "+effect;
             }

@@ -171,7 +171,8 @@ namespace InvisibleWars
             Copy(0,0,Color.white);
             BuildMeters(root,unit,chapter,player);
             var artwork=Stamp(r,icon<0?bow??=Marker(2):Resources.Load<Texture2D>("StatusAtlas"),-.025f,.065f,.223f,.945f);
-            if(icon>=0)artwork.uvRect=new Rect(icon%4*.25f,(3-icon/4)*.25f,.25f,.25f);
+            if(unit?.Bound==true)SwineIcon(artwork);
+            else if(icon>=0)artwork.uvRect=new Rect(icon%4*.25f,(3-icon/4)*.25f,.25f,.25f);
             var ink=artwork.gameObject.AddComponent<Outline>();ink.effectColor=Color.black;ink.effectDistance=Vector2.one*1.45f;
         }
         private int IntentArt(U a)
@@ -269,7 +270,7 @@ namespace InvisibleWars
             ShopText(box,$"{Title(a)}   ·   Lv {a.Level}    {MeterText(a)}",.04f,.689f,.96f,.97f,23,Parchment,TextAlignmentOptions.Left);
             ShopText(box,role+"\n"+stat+"\n"+plan+(target==null||target==a||a.Done?"":"   ›   "+Title(target))+a.State+known+((a.Done&&t.CanSelectEnemy(a))||explanation==""?"":"\n"+explanation),.04f,.036f,.96f,.709f,21,RpgUi.Ivory,TextAlignmentOptions.Left);
         }
-        private bool Highlighted(U a)=>a==tactics.Focus||!tactics.Defense&&a.Id>=4&&tactics.Affected(tactic).Contains(a);
+        private bool Highlighted(U a)=>a==tactics.Focus&&(tactics.Defense||tactic!=S.Darkness)||!tactics.Defense&&a.Id>=4&&tactics.Affected(tactic).Contains(a);
         private void MakePlates()
         {
             var t=tactics;
@@ -285,6 +286,11 @@ namespace InvisibleWars
                 var r=plates[a]=GearPanel(tagLayer,"Nameplate "+Title(a),0,0,1,1,Color.clear);
                 PlateArt(r,Title(a),a,IntentArt(a));
                 if(a.Poison!=null)PoisonBadge(r,a.Poison);
+                if(a.Bound){
+                    var badge=GearPanel(r,"Cast Out timer",.14f,-.70f,.86f,-.03f,new Color(.18f,.04f,.27f,.96f));
+                    ShopText(badge,"Cast Out  "+a.BanishTurns,0,0,1,1,18,RpgUi.Gold);
+                    foreach(var g in badge.GetComponentsInChildren<Graphic>())g.raycastTarget=false;
+                }
                 if(tactic==T.Skill.Fire&&!reviewing&&!playingMoves&&a.Id>=4&&t.Affected(tactic).Contains(a)){
                     var fire=GearPanel(r,"Fire forecast",-.16f,a.WardTier>0?-1.33f:-.66f,1.16f,a.WardTier>0?-.7f:0,new Color(.16f,.046f,.014f,.94f));
                     string forecast=t.FirePower(a,1)==0?"Immune":string.Join(" / ",Enumerable.Range(1,4).Select(v=>t.FirePreview(a,v)))+" HP";
@@ -297,7 +303,7 @@ namespace InvisibleWars
                     ShopText(notice,$"−{25*a.WardTier}%  ·  {a.WardRounds}r",0,0,1,1,18,new Color(.91f,.77f,1f));
                     foreach(var g in notice.GetComponentsInChildren<Graphic>())g.raycastTarget=false;
                 }
-                if(a==t.Focus)Stamp(r,triangle??=Marker(1),.51f,1.04f,.716f,1.55f);
+                if(a==t.Focus&&Highlighted(a))Stamp(r,triangle??=Marker(1),.51f,1.04f,.716f,1.55f);
                 BindUnit(r,a);
             }
             ArrangePlates();

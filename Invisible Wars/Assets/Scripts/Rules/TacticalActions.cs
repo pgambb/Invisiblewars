@@ -32,13 +32,13 @@ namespace InvisibleWars
                 Skill.Survey or Skill.Prayer=>HeroOccupations.Action(Class,1,Level).Cost,
                 Skill.Expose=>HeroOccupations.Action(Class,2,Level).Cost,Skill.ExposeII=>5,
                 Skill.Power=>Book.PowerStrike.Cost,Skill.Disrupt=>Book.Disruption.Cost,
-                Skill.Serpent=>Coil.Cost,Skill.FaultLine=>3,Skill.Fire=>Brimstone.Rules.faith, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
+                Skill.CastOut=>6,Skill.Serpent=>Coil.Cost,Skill.FaultLine=>3,Skill.Fire=>Brimstone.Rules.faith, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
                 Skill.Light or Skill.Bearer=>1, Skill.Miracle=>12,Skill.Fieldcraft=>HeroOccupations.FieldcraftCost,
                 _=>0};
             internal string Label(Skill s)=>s switch {
                 Skill.Reinforced=>Focus.Card.PowerDefense.Name,Skill.Block when Class==H.Minister=>"Take hit",
                 Skill.Team=>"Team Up",Skill.Triple=>"Triple Team Up",Skill.Truth=>"Sword of Truth",Skill.Light=>"Shield of Faith",
-                Skill.Serpent=>"White Serpent",Skill.Fire=>"Call Fire Down",Skill.Rebuke=>"Scriptural Rebuke",Skill.Darkness=>"Rebuke Darkness",
+                Skill.CastOut=>"Cast Out",Skill.Serpent=>"White Serpent",Skill.Fire=>"Call Fire Down",Skill.Rebuke=>"Scriptural Rebuke",Skill.Darkness=>"Rebuke Darkness",
                 Skill.Bearer=>"Shield Bearer",Skill.Parry when Class==H.Archaeologist=>"Disarm",
                 Skill.Survey or Skill.Prayer=>HeroOccupations.Action(Class,1,Level).Name,
                 Skill.Expose=>"Expose Weakness",Skill.ExposeII=>"Expose Weakness II",
@@ -88,7 +88,8 @@ namespace InvisibleWars
                         yield return Skill.FaultLine;
                     if(Class==H.FutureWarrior){yield return Skill.Truth;yield return Skill.Cleave;}
                     if(Class==H.BibleScholar&&Level>=4&&FireWait==0)yield return Skill.Fire;
-                    if(Class==H.Minister&&(Book!=null||Level>=2&&Living.Any(a=>a.Dark)))yield return Skill.Darkness;
+                    if(Class==H.Minister&&CastWait==0&&CanBind(OffensiveTarget(Focus)))yield return Skill.CastOut;
+                    if(Class==H.Minister&&(Book!=null||Level>=2&&Living.Any(a=>a.Dark)||Level>=5&&Living.Count(a=>!a.InPit)>=3))yield return Skill.Darkness;
                     if(Class==H.Archaeologist&&!LogArmed&&LogWait==0&&Living.Any(x=>!x.InPit))yield return Skill.Trap;
                     if(Boxer)
                     {
@@ -127,9 +128,23 @@ namespace InvisibleWars
                     Aim.Adjacent=>new[]{target,live.FirstOrDefault(x=>x.Id==target.Id+1)??live.FirstOrDefault(x=>x.Id==target.Id-1)}.Where(x=>x?.Alive==true&&!x.InPit),
                     _=>live.Where(x=>x==target)};
             }
+            IEnumerable<Unit> RebukeTargets()
+            {
+                var active=Living.Where(x=>!x.InPit).ToArray();
+                var dark=active.Where(x=>x.Dark).ToArray();
+                if(dark.Length>0)return dark;
+                var primary=OffensiveTarget(Focus);
+                if(primary==null)return Array.Empty<Unit>();
+                if(Level<5||active.Length<3)return new[]{primary};
+                // Stable formation order breaks ties. Preview and resolution consume no RNG.
+                var other=active.Where(x=>x!=primary).OrderBy(x=>x.HP).First();
+                return new[]{primary,other};
+            }
+            internal int FaithShieldPool(int tier)=>2+(tier+1)/2+TrainingAt(Level);
             internal IEnumerable<Unit> Affected(Skill s)=>s switch {
+                Skill.CastOut=>CastTargets(),
                 Skill.Cleave=>Targets(Aim.Adjacent,Focus),
-                Skill.Fire=>Targets(Aim.All,Focus),Skill.Darkness=>Living.Any(x=>x.Dark&&!x.InPit)?Living.Where(x=>x.Dark&&!x.InPit):Targets(Aim.Single,Focus),
+                Skill.Fire=>Targets(Aim.All,Focus),Skill.Darkness=>RebukeTargets(),
                 Skill.Trap=>Living.Where(x=>!x.InPit),
                 Skill.Flurry=>Targets(Aim.Selected,Focus,Second),
                 _=>Targets(Aim.Single,Focus)};
@@ -190,6 +205,7 @@ namespace InvisibleWars
             }
             void Offense(Skill s,int v,bool correct)
             {
+                if(s==Skill.CastOut){Banish(v,correct);return;}
                 if(s==Skill.Trap){SetLog(v,correct);return;}
                 if(s==Skill.Serpent){Constrict(v,correct);return;}
                 if(s==Skill.Fire){InvokeFire(v,correct);return;}
@@ -411,7 +427,7 @@ namespace InvisibleWars
             }
             void Enemies(Skill s,int v,bool correct)
             {
-                int pool=!correct?0:s==Skill.Light?2+(v+1)/2+TrainingAt(Level):s==Skill.Bearer?2:0;
+                int pool=!correct?0:s==Skill.Light?FaithShieldPool(v):s==Skill.Bearer?2:0;
                 if(s==Skill.Reinforced)
                 {
                     if(correct)pool=Focus.Card.PowerProtection(v);
@@ -521,7 +537,7 @@ namespace InvisibleWars
                 {
                     Questions++;Pay(price);prayerQuote=0;Usage.TryGetValue(s,out int count);Usage[s]=count+1;
                 }
-                if(Defense)Enemies(s,v,correct);
+                if(Defense){Enemies(s,v,correct);TickBanishment();}
                 else
                 {
                     Offense(s,v,correct);

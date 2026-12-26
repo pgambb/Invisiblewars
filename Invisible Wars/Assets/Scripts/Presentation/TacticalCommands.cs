@@ -138,6 +138,7 @@ namespace InvisibleWars
                 yield return RainFire(true);
                 SetFaith(t.Faith);
             }
+            else if(tactic==S.CastOut&&!t.Defense)yield return CommandSpirits();
             else if(t.NeedQuestion&&tactic!=S.Cleave&&tactic!=S.Darkness)yield return PlayCommandCue();
             var declarations=new HashSet<int>();
             if(!spear&&!follow&&!logRelease&&occupation==HeroOccupation.Minister&&tactic==S.Darkness)
@@ -163,6 +164,8 @@ namespace InvisibleWars
                 Figure target=dummyTarget;
                 if(!dummyHit&&!cast.TryGetValue(e.to,out target))continue;
                 if(dummyHit&&!dummy)continue;
+                if(e.cue is T.Cue.Banish or T.Cue.CastMiss)continue;
+                if(e.cue==T.Cue.ReturnSpirit){yield return ReleaseHost(e.to,false);continue;}
                 if(e.cue==T.Cue.Creature){yield return PresentCreatureCall(e.from,e.text);SetFear(e.from,e.fear);SetFaith(t.Faith);foreach(var ally in t.Friends.Where(a=>a!=t.Hero&&a.Alive))SetFear(ally,ally.Fear);continue;}
                 if(e.cue==T.Cue.Taunt){yield return PresentRoar(e.from,e.text);SetFear(e.from,e.fear);continue;}
                 if(e.cue==T.Cue.Skip){yield return StatusPulse(target.Image.rectTransform,e.text,Brass);continue;}
@@ -457,7 +460,7 @@ namespace InvisibleWars
                 if(dummyHit)continue;
                 target.Image.color=target.Tint;target.Image.texture=target.Idle;
                 Position(target,target.Foot);
-                if(e.hp<=0&&e.to.Id is not (1 or 2)&&!(IdolBearerFormation&&e.to==t.Foes[0]&&battleStage.TacticalFreedVillager))
+                if(target.captive==null&&e.hp<=0&&e.to.Id is not (1 or 2)&&!(IdolBearerFormation&&e.to==t.Foes[0]&&battleStage.TacticalFreedVillager))
                 {
                     if(target.Creature!=null)prototypeAudio.PlayCreature(target.Creature,"Defeat");
                     for(int n=0;n<target.Fall.Length;n++){
@@ -471,6 +474,7 @@ namespace InvisibleWars
                     target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);
                 }
             }
+            yield return LiberateFallen();
             if(t.Finished&&t.Won&&IdolBearerFormation&&battleStage.TacticalFreedVillager)
             {
                 var bearer=cast[t.Foes[0]];

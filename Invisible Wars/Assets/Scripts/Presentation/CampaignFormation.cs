@@ -44,7 +44,14 @@ namespace InvisibleWars
                 for(int i=1;i<specs.Length;i++)
                     specs[i]=new T.Spec(roster[random.Next(roster.Count)],Math.Max(1,leader.Level-1));
             }
-            if(boss)ApplyDarknessBoss(specs,seed);
+            if(boss)
+            {
+                ApplyDarknessBoss(specs,seed);
+                if(chapter==BoardChapter.Moses)specs[0].HostOverride=T.Host.Possessed;
+            }
+            else if(battle.GroveSpirit||crossingSpirit>=0)specs[0].HostOverride=T.Host.Spirit;
+            else if(battle.IsAngelTrial)specs[0].HostOverride=T.Host.Fallen;
+            if(battle.Frogs!=null)foreach(var frog in specs)frog.HostOverride=T.Host.Spirit;
             var balance=new T.Balance();
             var t=new T(occupation,run.HeroLevel,chapter,specs,specs.Length-1,seed,balance,
                 battle.WarriorHealth,battle.Faith,run.Fear,gear.Weapon,gear.Armor,gear.Storage.chestResistance,occupation==HeroOccupation.BibleScholar?run.Companion(run.HeroLevel):null,

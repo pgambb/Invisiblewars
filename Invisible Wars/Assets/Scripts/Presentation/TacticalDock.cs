@@ -20,6 +20,7 @@ namespace InvisibleWars
         private string Title(U a)
         {
             if(a==null)return "—";
+            if(a.Bound)return "Bound spirit "+(a.Id-3);
             if(a==tactics.Hero)return HeroOccupations.Name(occupation);
             if(tactics.Siege&&a.Id>=4)return a.Id switch {4=>"Dragon",5=>"Beast",_=>"False Prophet"};
             if(!constructFighting&&battle?.IsBoss==true&&a.Data?.Rank==3)return battleEnemyName;
@@ -32,6 +33,7 @@ namespace InvisibleWars
         }
         private string PlanName(U a)
         {
+            if(a.Bound)return "Cast Out "+a.BanishTurns;
             if(a.Plan==T.Move.Taunt)return "Provoking Roar - 5 Fear";
             if(a.Plan==T.Move.DarkShield)return "Dark Shield → "+Title(a.Target);
             if(a.Done)return "Spent";
@@ -138,6 +140,7 @@ namespace InvisibleWars
                 var tier=QuestionTier(v);
                 string label=new[]{"Easy","Medium","Hard","Very Hard"}[i];
                 if(!t.Defense)label+="\n"+t.Forecast(tactic,(int)tier+1);
+                else if(tactic==S.Light&&!t.Siege)label+=$"\nAbsorb {t.FaithShieldPool((int)tier+1)}";
                 var btn=TacButton(control,label,x,.075f,x+.1255f,.455f,()=>AskTactics(v));
                 bool locked=t.Book?.IsPickpocket==true&&t.Book.LocksTier(tier,QuestionDifficulty.VeryHard);
                 locked|=t.Book?.IsAngelTrial==true&&tier!=QuestionDifficulty.VeryHard;

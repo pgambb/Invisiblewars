@@ -166,6 +166,7 @@ namespace InvisibleWars
                     else if(n>=20){int k=n-20;icon.texture=Resources.Load<Texture2D>("GearAtlas");icon.uvRect=new Rect(k%4*.25f,(2-k/4)/3f,.25f,1f/3);}
                     if(n==18)SupplyArt(icon,Treasure.HealingScroll);
                     if(n==19)SupplyArt(icon,Treasure.RunningShoes);
+                    if(choice.Name=="Cast Out")SwineIcon(icon);
                     icon.color=enabled?Color.white:Color.gray;
                 }
                 ShopText(r,choice.Name,.14f,.02f,.746f,.98f,24,ink,TextAlignmentOptions.Left);

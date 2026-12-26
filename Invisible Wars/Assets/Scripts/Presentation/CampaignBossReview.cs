@@ -131,6 +131,72 @@ namespace InvisibleWars {
             if(mixed==0||doubleLieutenant==0)throw new Exception("Missing boss support variant");
             Debug.Log($"PASS BossSupportRankQA: {mixed+doubleLieutenant} formations across seven chapters; {mixed} lieutenant/minion, {doubleLieutenant} two-lieutenant; deterministic ranks, valid caps and lieutenant stats.");
         }
+        IEnumerator CastOutCheck()
+        {
+            TriviaBattle.CastOutQA();
+            saveId=null;constructFighting=false;occupation=HeroOccupation.Minister;
+            occupationBackdrop.SetActive(false);race=null;crossingSpirit=-1;altarDefense=false;
+            if(!UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Any(a=>a.isActiveAndEnabled))
+                new GameObject("Cast Out listener",typeof(AudioListener));
+            AudioListener.volume=1;
+            foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+                if(source.name=="Gameplay Sound Effects"){source.mute=false;source.volume=1;source.ignoreListenerPause=true;}
+            chapter=BoardChapter.Jacob;
+            run=new BoardRun(90210,chapter){SimulationLevel=6};
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;encounterSeed=0;
+            StartBattle(run.Encounters.All.First(e=>!e.Defeated&&e.Enemy==BasicEnemy.ArmedInfiltrator));
+            if(enemyIntroPanel.activeSelf)BeginBattle();
+            while(playingMoves)yield return null;
+            var t=tactics;
+            t.First=t.NeedQuestion=true;t.Defense=false;t.Focus=t.Foes[0];t.Faith=t.MaxFaith;
+            battleStage.SetField(chapter,false);
+            foreach(var x in t.Foes){
+                x.Max=x.HP=24;x.Guard=3;x.Evade=false;x.WardTier=x.WardRounds=0;x.ProtectedBy=null;
+            }
+            t.Focus.HP=2;
+            tactic=S.CastOut;DisplayTactics();
+            for(int i=0;i<18;i++)yield return null;
+            t.SetQuestion(tactic);t.Resolve(tactic,4,true);
+            if(t.Foes.Count(x=>x.Bound)!=2)throw new Exception("Staged cast resisted");
+            StartCoroutine(PlayTactics());
+            while(playingMoves)yield return null;
+            if(t.Foes.Count(x=>cast[x].captive!=null)!=2)throw new Exception("Swine missing");
+            for(int i=0;i<23;i++)yield return null;
+            for(int phase=0;phase<3;phase++){
+                reviewing=false;t.Defense=phase!=1;t.NeedQuestion=true;
+                foreach(var x in t.Foes)x.Done=true;
+                tactic=t.Defense?S.Block:S.Attack;
+                t.Focus=t.Foes[0].Alive?t.Foes[0]:t.Foes[1];
+                DisplayTactics();
+                for(int i=0;i<13;i++)yield return null;
+                t.SetQuestion(tactic);t.Resolve(tactic,4,true);
+                if(t.Defense&&phase==0){DisplayTactics();continue;}
+                StartCoroutine(PlayTactics());
+                while(playingMoves)yield return null;
+            }
+            if(t.Foes[0].Alive||t.Foes[1].HP!=24||t.Foes.Any(x=>x.Bound||cast[x].captive!=null))
+                throw new Exception("Cast Out release mismatch "+string.Join(",",t.Foes.Select(x=>$"{x.HP} {x.Bound} {cast[x].captive!=null}")));
+            for(int i=0;i<10;i++)yield return null;
+            ClearFormation();CloseBattleView();battle=null;activeEncounter=null;
+            chapter=BoardChapter.Moses;
+            run=new BoardRun(90210,chapter){SimulationLevel=6};
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+            StartBattle(run.Encounters.All.First(x=>!x.Defeated&&!x.IsPatrol));
+            if(enemyIntroPanel.activeSelf)BeginBattle();
+            while(playingMoves)yield return null;
+            t=tactics;t.Defense=false;t.First=t.NeedQuestion=true;
+            t.Focus=t.Foes[0];t.Focus.Guard=1;t.Focus.HP=1;t.Focus.Evade=false;t.Faith=t.MaxFaith;
+            if(!t.Options().Contains(S.CastOut))throw new Exception("Egyptian immune to Cast Out");
+            reviewing=false;tactic=S.Attack;battleStage.SetField(chapter,false);DisplayTactics();
+            for(int i=0;i<14;i++)yield return null;
+            t.SetQuestion(tactic);t.Resolve(tactic,4,true);
+            StartCoroutine(PlayTactics());
+            while(playingMoves)yield return null;
+            if(!cast[t.Focus].released)throw new Exception("Egyptian spirit release missing");
+            Debug.Log("Cast Out playback PASS");
+            for(int i=0;i<10;i++)yield return null;
+        }
+
         IEnumerator MinisterCheck()
         {
             saveId=null;constructFighting=false;occupation=HeroOccupation.Minister;
@@ -143,14 +209,15 @@ namespace InvisibleWars {
             foreach(var prefix in new[]{"LeatherBible","LeatherBibleVestment","GiltBible","GiltBibleVestment"})
                 if(PrototypeArt.ReadFrames(prefix+"Declare",12).Concat(PrototypeArt.ReadFrames(prefix+"Shelter",5)).Any(x=>!x))
                     throw new Exception("Missing Minister frame for "+prefix);
-            foreach(bool boss in new[]{false,true})
+            foreach(string scenario in new[]{"human","crowd","angel"})
             {
+                bool boss=scenario=="angel",crowd=scenario=="crowd";
                 if(tactics!=null)ClearFormation();
                 CloseBattleView();battle=null;activeEncounter=null;
-                chapter=BoardChapter.Genesis;
-                run=new BoardRun(90210,chapter);run.SimulationLevel=boss?6:2;
+                chapter=crowd?BoardChapter.Jacob:BoardChapter.Genesis;
+                run=new BoardRun(90210,chapter);run.SimulationLevel=boss||crowd?6:2;
                 warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
-                var leader=boss?null:run.Encounters.All.First(e=>!e.Defeated&&e.Enemy==BasicEnemy.Warrior);
+                var leader=boss?null:run.Encounters.All.First(e=>!e.Defeated&&e.Enemy==(crowd?BasicEnemy.ArmedInfiltrator:BasicEnemy.Warrior));
                 encounterSeed=0;
                 StartBattle(leader);
                 if(enemyIntroPanel.activeSelf)BeginBattle();
@@ -162,11 +229,21 @@ namespace InvisibleWars {
                 // Stage a last surviving human. A living dark support would take priority.
                 foreach(var x in t.Foes)
                 {
-                    x.Max=24;x.HP=boss||x==t.Focus?24:0;x.Guard=1;x.Evade=false;
+                    x.Max=24;x.HP=boss||crowd||x==t.Focus?24:0;x.Guard=1;x.Evade=false;
+                    if(crowd)
+                    {
+                        x.Data.Job=T.Role.Brute;
+                        x.ProtectedBy=null;
+                        if(x==t.Foes[2])x.HP=14;
+                    }
+                    if(!boss)x.WardTier=x.WardRounds=0;
                     if(!x.Alive){cast[x].Image.gameObject.SetActive(false);cast[x].Shade.gameObject.SetActive(false);}
                 }
                 tactic=S.Darkness;DisplayTactics();
-                for(int i=0;i<9;i++)yield return null;
+                if(crowd&&(t.Foes.Count!=4||!t.Affected(tactic).SequenceEqual(new[]{t.Focus,t.Foes[2]})||
+                    t.Foes.Count(x=>rings[x].gameObject.activeSelf)!=2))
+                    throw new Exception($"Expected two Rebuke target rings at level {t.Level}, got "+string.Join(",",t.Foes.Select(x=>$"{x.Name} dark={x.Dark} ring={rings[x].gameObject.activeSelf} hp={x.HP}")));
+                for(int i=0;i<(crowd?25:9);i++)yield return null;
                 tactic=S.Darkness;
                 int paid=t.Spent,questions=t.Questions;
                 var selected=t.Focus;
@@ -182,11 +259,23 @@ namespace InvisibleWars {
                 while(playingMoves)
                 {
                     if(++count>200||actor.rectTransform.anchoredPosition!=home)throw new Exception("Rebuke stalled or traveled");
-                    if(step<3&&declarationTime>=times[step])yield return "minister-"+(boss?"angel":"human")+"-"+step++;
+                    if(step<3&&declarationTime>=times[step])
+                    {
+                        var wave=theater.GetComponentsInChildren<MinisterAuthority>().Single(layer=>!layer.backdrop);
+                        if(crowd&&wave.struck.Count(x=>x)!=2)throw new Exception("Missing crowd hit");
+                        if(wave.wings.Any(size=>size.x>0)!=boss)throw new Exception("Wrong Rebuke impact profile");
+                        if(step==2&&!reduceStoryMotion)
+                        {
+                            int shadows=theater.GetComponentsInChildren<UnityEngine.UI.RawImage>().Count(im=>im.name=="Displaced shadow");
+                            if(shadows!=wave.wings.Where((size,i)=>size.x==0&&wave.struck[i]).Count())
+                                throw new Exception("Unexpected Rebuke silhouette count");
+                        }
+                        yield return "minister-"+scenario+"-"+step++;
+                    }
                     else yield return null;
                 }
                 if(step!=3||!hp.SequenceEqual(t.Foes.Select(x=>x.HP)))throw new Exception("Rebuke events missing or changed health");
-                Debug.Log("Minister declaration PASS boss="+boss+" frames="+count);
+                Debug.Log("Minister declaration PASS "+scenario+" frames="+count);
             }
         }
         IEnumerator CampaignBossCheck(){

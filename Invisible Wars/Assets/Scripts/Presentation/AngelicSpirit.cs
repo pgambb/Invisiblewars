@@ -65,9 +65,7 @@ namespace InvisibleWars
             return aura;
         }
         bool Holy=>kind==Kind.Holy||kind==Kind.Archangel;
-        internal static Kind Enemy(BasicEnemy? type)=>type switch{
-            BasicEnemy.PossessedScout or BasicEnemy.Hewer or BasicEnemy.PitchBearer or BasicEnemy.RopeCutter or BasicEnemy.ScaffoldWrecker=>Kind.Possessed,
-            _=>Kind.Human};
+        internal static Kind Enemy(BasicEnemy? type)=>type.HasValue?Kind.Possessed:Kind.Human;
         internal float Age=>Time.time-start;
         internal float? Transition;
         void LateUpdate()
