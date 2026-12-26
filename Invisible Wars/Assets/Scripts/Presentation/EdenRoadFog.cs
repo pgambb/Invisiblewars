@@ -24,10 +24,10 @@ namespace InvisibleWars
         private bool transparentTerrain;
         private Material visibilityMaterial;
         private readonly byte[] current = new byte[Width * Height];
-        private int visibilityHash;
         private readonly byte[] travelStart=new byte[Width*Height],travelEnd=new byte[Width*Height],travelMemory=new byte[Width*Height];
-        private BoardRun travelMaskRun;
-        private int travelMaskKey=-1;
+        private readonly HashSet<BoardSpace> paintedMemory=new();
+        private readonly HashSet<BoardSpace> paintedRange=new();
+        private (BoardSpace from,BoardSpace to,int range)? travelMaskKey;
         internal Material TerrainMaterial => visibilityMaterial;
         internal bool TerrainVisible => transparentTerrain;
         internal bool MapVisible => layer && layer.enabled && layer.gameObject.activeInHierarchy && !layer.forceRenderingOff;
@@ -113,31 +113,47 @@ namespace InvisibleWars
         {
             run.RefreshEncounterDetection();
             run.EdenTerrainExplored.UnionWith(run.EdenSeen);
-            int hash=17;foreach(var p in run.EdenTerrainExplored)hash^=((int)p+1)*7919;
-            foreach(var p in run.EdenDetected)hash^=((int)p+1)*104729;
             visibilityMaterial.SetFloat("_TravelBlend",run.EdenTravelActive?Mathf.SmoothStep(0,1,run.EdenTravelProgress):0);
-            if(run.EdenTravelActive)hash^=1048573+((int)run.EdenTravelFrom*397)+(int)run.EdenTravelTo*7919;
-            if(lastRun==run&&visibilityHash==hash)return;
-            lastRun=run;visibilityHash=hash;
-            System.Array.Clear(clear,0,clear.Length);System.Array.Clear(current,0,current.Length);
+            var key=(run.EdenTravelFrom,run.EdenTravelTo,EdenVisibilityPolicy.Range());
+            // Detection changes mid-edge, but the two terrain endpoints are fixed.
+            if(lastRun==run && (run.EdenTravelActive ? travelMaskKey==key :
+                travelMaskKey==null && paintedMemory.SetEquals(run.EdenTerrainExplored) && paintedRange.SetEquals(run.EdenDetected)))return;
+            if(lastRun!=run || !paintedMemory.IsSubsetOf(run.EdenTerrainExplored))
+            {
+                paintedMemory.Clear();
+                System.Array.Clear(travelMemory,0,travelMemory.Length);
+            }
+            lastRun=run;
+            foreach(var stop in run.EdenTerrainExplored)
+            {
+                if(!paintedMemory.Add(stop))continue;
+                StampTerrain(travelMemory,(int)stop,(int)stop);
+                foreach(var next in roads[(int)stop])
+                    if(paintedMemory.Contains(next))StampTerrain(travelMemory,(int)stop,(int)next);
+            }
             void Paint(byte[] mask,HashSet<BoardSpace> spaces)
             {
                 foreach(var stop in spaces)
                 {
-                    Stroke(mask,(int)stop,(int)stop,4.6f);
-                    foreach(var next in roads[(int)stop])if((int)next>(int)stop&&spaces.Contains(next))Stroke(mask,(int)stop,(int)next,4.6f);
+                    StampTerrain(mask,(int)stop,(int)stop);
+                    foreach(var next in roads[(int)stop])if((int)next>(int)stop&&spaces.Contains(next))StampTerrain(mask,(int)stop,(int)next);
                 }
             }
             if(run.EdenTravelActive)
             {
-                int key=(int)run.EdenTravelFrom*397+(int)run.EdenTravelTo;
-                if(travelMaskRun!=run||travelMaskKey!=key)
+                travelMaskKey=key;
+                System.Array.Clear(travelStart,0,travelStart.Length);
+                System.Array.Clear(travelEnd,0,travelEnd.Length);
+                HashSet<BoardSpace> Range(BoardSpace origin)
                 {
-                    travelMaskRun=run;travelMaskKey=key;
-                    System.Array.Clear(travelStart,0,travelStart.Length);System.Array.Clear(travelEnd,0,travelEnd.Length);System.Array.Clear(travelMemory,0,travelMemory.Length);
-                    HashSet<BoardSpace> Range(BoardSpace origin){var set=new HashSet<BoardSpace>();var distances=BoardRun.EdenDistances(origin,run.Chapter);for(int i=0;i<distances.Length;i++)if(distances[i]<=EdenVisibilityPolicy.Range())set.Add((BoardSpace)i);return set;}
-                    Paint(travelStart,Range(run.EdenTravelFrom));Paint(travelEnd,Range(run.EdenTravelTo));Paint(travelMemory,run.EdenTerrainExplored);
+                    var set=new HashSet<BoardSpace>();
+                    var distances=BoardRun.EdenDistances(origin,run.Chapter);
+                    for(int i=0;i<distances.Length;i++)
+                        if(distances[i]<=EdenVisibilityPolicy.Range())set.Add((BoardSpace)i);
+                    return set;
                 }
+                Paint(travelStart,Range(run.EdenTravelFrom));
+                Paint(travelEnd,Range(run.EdenTravelTo));
                 for(int i=0;i<pixels.Length;i++)
                 {
                     clear[i]=System.Math.Max(travelMemory[i],travelStart[i]);
@@ -146,12 +162,58 @@ namespace InvisibleWars
             }
             else
             {
-                travelMaskKey=-1;
-                Paint(clear,run.EdenTerrainExplored);
+                travelMaskKey=null;
+                paintedRange.Clear();paintedRange.UnionWith(run.EdenDetected);
+                System.Array.Copy(travelMemory,clear,clear.Length);
+                System.Array.Clear(current,0,current.Length);
                 Paint(current,run.EdenDetected);
                 for(int i=0;i<pixels.Length;i++)pixels[i]=new Color32(clear[i],current[i],0,255);
             }
             texture.SetPixels32(pixels);texture.Apply(false);
+        }
+
+        // Reuse a feathered brush instead of projecting each pixel onto every tiny road segment.
+        const int BrushRadius=56;
+        static readonly byte[,] terrainBrush=MakeBrush();
+        static byte[,] MakeBrush()
+        {
+            var brush=new byte[113,113];
+            for(int y=-BrushRadius;y<=BrushRadius;y++)
+            for(int x=-BrushRadius;x<=BrushRadius;x++)
+            {
+                float t=Mathf.InverseLerp(4.6f*PixelsPerUnit,1.84f*PixelsPerUnit,Mathf.Sqrt(x*x+y*y));
+                brush[y+BrushRadius,x+BrushRadius]=(byte)Mathf.RoundToInt(255*Mathf.SmoothStep(0,1,t));
+            }
+            return brush;
+        }
+        void StampTerrain(byte[] mask,int from,int to)
+        {
+            void Stamp(Vector3 world)
+            {
+                Vector2 p=(Vector2)transform.InverseTransformPoint(world)*PixelsPerUnit;
+                int left=Mathf.RoundToInt(p.x)+Width/2-BrushRadius,top=Mathf.RoundToInt(p.y)+Height/2-BrushRadius;
+                int right=Mathf.Min(Width,left+113),bottom=Mathf.Min(Height,top+113);
+                for(int y=Mathf.Max(0,top);y<bottom;y++)
+                for(int x=Mathf.Max(0,left);x<right;x++)
+                {
+                    int i=y*Width+x;
+                    byte value=terrainBrush[y-top,x-left];
+                    if(mask[i]<value)mask[i]=value;
+                }
+            }
+            if(from==to){Stamp(stops[from].position);return;}
+            var points=adventureRoads?adventureRoads.Get((BoardSpace)from,(BoardSpace)to)?.points:null;
+            points??=new[]{stops[from].position,stops[to].position};
+            var previous=points[0];
+            for(int i=1;i<points.Length;i++)
+            {
+                var next=points[i];
+                float distance=Vector3.Distance(previous,next);
+                if(distance<.45f)continue;
+                int count=Mathf.CeilToInt(distance/.55f);
+                for(int j=1;j<=count;j++)Stamp(Vector3.Lerp(previous,next,(float)j/count));
+                previous=next;
+            }
         }
 
         internal bool IsFullyDiscovered(Bounds worldBounds)

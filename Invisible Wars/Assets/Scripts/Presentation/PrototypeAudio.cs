@@ -699,6 +699,11 @@ namespace InvisibleWars
             Play(springSounds[variant],.55f+.08f*Mathf.Min(3,force));
         }
 
+        internal void PlayDeclaration(bool voice)
+        {
+            var clip=Resources.Load<AudioClip>("PrototypeAudio/Minister"+(voice?"Declaration":"Authority"));
+            if(clip)Play(clip,voice?.76f:.48f);
+        }
         private AudioClip wardRise,wardShatter;
         private int wardRiseFrame=-1,wardShatterFrame=-1;
         internal void PlayWard(bool broken)

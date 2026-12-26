@@ -78,7 +78,7 @@ namespace InvisibleWars
                 string sheet=tactic switch{
                     S.Survey=>"GuidedSurvey",
                     S.Expose or S.ExposeII=>"ExposeWeakness",S.Prayer=>"HealingPrayer",
-                    S.Darkness=>"RebukeDarkness",S.Drive=>"DrivingStrike",S.Offer=>"Offering",
+                    S.Drive=>"DrivingStrike",S.Offer=>"Offering",
                     S.Throw=>"ImprovisedWeapon",S.Dodge=>"Dodge",S.Parry or S.Counter=>"Riposte",
                     S.Disrupt=>"FaultLine",_=>null};
                 C sound=tactic switch{
@@ -86,7 +86,7 @@ namespace InvisibleWars
                     S.Trap or S.Survey or S.Throw or S.Expose or S.ExposeII or S.Dodge=>C.Fieldcraft,
                     S.Light or S.Bearer=>C.ShieldOfFaith,
                     S.Reinforced=>occupation==HeroOccupation.BibleScholar?C.SteadyMind:C.ShieldOfFaith,
-                    S.Prayer or S.Offer or S.Darkness=>C.DivineIntervention,
+                    S.Prayer or S.Offer=>C.DivineIntervention,
                     _=>C.DoubleStrike};
                 prototypeAudio.PlayTechnique(sound,casting:tactic is S.Fire or S.Truth);
                 var target=self?hero:foe;

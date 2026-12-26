@@ -531,9 +531,21 @@ namespace InvisibleWars
                 }
                 yield break;
             }
-            foreach (var (walker, path) in boardEncounters.EdenMoves)
+            // Genesis resolves all patrol decisions before playback. Animate that one
+            // hour together so the hero doesn't wait for a queue of distant walkers.
+            bool eden=edenObserver?.Chapter==BoardChapter.Genesis;
+            var camera=eden?Camera.main:null;
+            bool InView(Vector3 a,Vector3 b)
             {
-                if (walker.Darkness!=null || walker.Defeated || !markers.TryGetValue(walker, out var marker)) continue;
+                if(!camera)return true;
+                var p=camera.WorldToViewportPoint(a);
+                var q=camera.WorldToViewportPoint(b);
+                return Mathf.Max(p.x,q.x)>=-.12f && Mathf.Min(p.x,q.x)<=1.12f &&
+                       Mathf.Max(p.y,q.y)>=-.15f && Mathf.Min(p.y,q.y)<=1.15f;
+            }
+            IEnumerator Patrol(BoardEncounter walker,List<BoardSpace> path)
+            {
+                if (walker.Darkness!=null || walker.Defeated || !markers.TryGetValue(walker, out var marker)) yield break;
                 bool pilferer=walker==boardEncounters.NightThief;
                 if(pilferer)thiefStride??=System.Array.ConvertAll(NightPilfererArt.Frames("Run"),frame=>CreateSprite(frame,.69f));
                 var idle = pilferer?PilfererMarker:enemySprites[walker.Enemy];
@@ -543,7 +555,7 @@ namespace InvisibleWars
                     var start = marker.transform.position;
                     var end = Position(space);
                     edenAnimating[walker] = space;
-                    if (edenObserver!=null && (edenObserver.CanDetect(space)||(edenObserver.Chapter==BoardChapter.Genesis&&edenObserver.CanDetect((BoardSpace)System.Array.FindIndex(spaces,p=>Vector3.Distance(p.position,start)<.1f)))) && start != end)
+                    if (edenObserver!=null && start!=end && InView(start,end) && (edenObserver.CanDetect(space)||(eden&&edenObserver.CanDetect((BoardSpace)System.Array.FindIndex(spaces,p=>Vector3.Distance(p.position,start)<.1f)))))
                     {
                         marker.flipX = end.x > start.x;
                         for (float t = 0; t < 1; t += IsPaused ? 0 : Time.unscaledDeltaTime * 4)
@@ -561,6 +573,18 @@ namespace InvisibleWars
                 edenAnimating.Remove(walker);
                 SetMarkerSprite(marker, idle);
             }
+            if(eden)
+            {
+                var walking=new List<IEnumerator>();
+                foreach(var (walker,path) in boardEncounters.EdenMoves)walking.Add(Patrol(walker,path));
+                while(walking.Count>0)
+                {
+                    for(int i=walking.Count-1;i>=0;i--)
+                        if(!walking[i].MoveNext())walking.RemoveAt(i);
+                    if(walking.Count>0)yield return null;
+                }
+            }
+            else foreach(var (walker,path) in boardEncounters.EdenMoves)yield return Patrol(walker,path);
             var moves = new List<(SpriteRenderer Marker, Sprite Idle, Sprite[] Walk, Vector3 Start, Vector3 End, float Duration)>();
             float totalSeconds = 0f;
             foreach (var (encounter, marker) in markers)
@@ -581,6 +605,12 @@ namespace InvisibleWars
                 if ((encounter.IsPatrol || encounter == boardEncounters.NightThief) && !encounter.Defeated && marker.transform.position != destination)
                 {
                     Vector3 start = marker.transform.position;
+                    if(eden && (!InView(start,destination) || !edenObserver.CanDetect(encounter.Space) &&
+                        !edenObserver.CanDetect((BoardSpace)System.Array.FindIndex(spaces,p=>Vector3.Distance(p.position,start)<.1f))))
+                    {
+                        marker.transform.position=destination;
+                        continue;
+                    }
                     float duration = Mathf.Clamp(Vector3.Distance(start, destination) / 8f, 0.38f, 1.15f);
                     if (!Mathf.Approximately(start.x, destination.x))
                         marker.flipX = destination.x > start.x;

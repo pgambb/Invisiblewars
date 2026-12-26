@@ -1736,7 +1736,14 @@ namespace InvisibleWars
         }
 
         internal void ClearMinisterLight()=>holyLight.gameObject.SetActive(false);
-        internal bool MinisterLightVisible=>holyLight.gameObject.activeInHierarchy;
+        internal bool MinisterLightVisible=>holyLight.gameObject.activeInHierarchy&&beamCore.rectTransform.sizeDelta.x>1&&beamCore.color.a>.8f;
+
+        internal void ShieldHazard(FearSpecial move,RectTransform source,RectTransform shield,float elapsed,float impact,bool reduced)
+        {
+            hazardPieces[0].transform.parent.SetAsLastSibling();
+            AnimateHazard(move,source,shield,elapsed,impact,reduced);
+        }
+        internal void EndShieldHazard()=>hazardPieces[0].transform.parent.gameObject.SetActive(false);
 
         private static IEnumerator FallAndFade(RawImage fighter, Texture2D[] frames)
         {

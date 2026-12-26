@@ -138,14 +138,17 @@ namespace InvisibleWars
                 yield return RainFire(true);
                 SetFaith(t.Faith);
             }
-            else if(t.NeedQuestion&&tactic!=S.Cleave)yield return PlayCommandCue();
+            else if(t.NeedQuestion&&tactic!=S.Cleave&&tactic!=S.Darkness)yield return PlayCommandCue();
+            var declarations=new HashSet<int>();
+            if(!spear&&!follow&&!logRelease&&occupation==HeroOccupation.Minister&&tactic==S.Darkness)
+                yield return DeclareRebuke(declarations);
             var cleaveEvents=new HashSet<int>();
             if(!spear&&!follow&&!logRelease&&!t.Defense&&tactic==S.Cleave&&occupation==HeroOccupation.FutureWarrior)yield return PlayCleave(cleaveEvents);
             var flurryEvents=new HashSet<int>();
             if(!spear&&!follow&&!t.Defense&&tactic==S.Flurry)yield return PlayFlurry(flurryEvents);
             for(int index=0;index<t.Events.Count;index++)
             {
-                if(flurryEvents.Contains(index)||spearEvents.Contains(index)||cleaveEvents.Contains(index))continue;
+                if(declarations.Contains(index)||flurryEvents.Contains(index)||spearEvents.Contains(index)||cleaveEvents.Contains(index))continue;
                 // Hit logs the absorbed portion immediately before the protected hit.
                 // Play one incoming swing with two recipients, never a self-attack.
                 var absorbed=t.Events[index];
@@ -228,11 +231,13 @@ namespace InvisibleWars
                 bool staff=reaction&&occupation==HeroOccupation.BibleScholar&&!evade&&!deflect;
                 bool staffContact=staff&&e.cue==T.Cue.Block;
                 bool ministerBeam=occupation==HeroOccupation.Minister&&e.from==t.Hero&&e.to.Id>=4&&
-                    e.cue is (T.Cue.Attack or T.Cue.Swing)&&tactic==S.Attack;
-                bool ministerGuard=occupation==HeroOccupation.Minister&&reaction&&tactic==S.Light&&t.Correct;
-                if(ministerBeam)travel=false;
+                    e.cue is (T.Cue.Attack or T.Cue.Swing)&&tactic!=S.Throw;
+                bool ministerGuard=occupation==HeroOccupation.Minister&&reaction&&tactic is (S.Light or S.Reinforced)&&t.Correct;
+                bool canopy=ministerGuard&&FearSpecials.IsOverhead(e.from.Power);
+                if(ministerBeam||canopy)travel=false;
+                if(ministerGuard&&!canopy&&travel)end.x=meet.x+.134f*target.Foot.z;
                 var ministerTiming=AttackFrameTiming.ForHero(HeroOccupation.Minister);
-                var lightShield=ministerGuard?battleStage.CreateTacticalLightShield(target.Image):null;
+                var lightShield=ministerGuard?battleStage.CreateTacticalLightShield(target.Image,canopy):null;
                 bool protect=e.cue==T.Cue.Support&&e.from.Plan==T.Move.Protect;
                 var screen=target.Foot;
                 screen.x-=.074f*screen.z;screen.y-=.012f;
@@ -286,6 +291,7 @@ namespace InvisibleWars
                 }
                 float duration=spell?1.38f:volley?1.85f:bow?1.42f:.82f;
                 if(ministerBeam)duration=ministerTiming.Duration;
+                if(ministerGuard)duration=Mathf.Max(duration,canopy?1.65f:1.18f);
                 float impact=ministerBeam?ministerTiming.Impact/duration:.42f;
                 if(archaeologistEvade)duration=ArchaeologistEvasion.Duration(dodgeClip);
                 while(elapsed<duration)
@@ -308,8 +314,13 @@ namespace InvisibleWars
                         target.Image.texture=BattleStage.StaffGuardFrame(target.StaffGuard,u*.82f,beat*.82f,reduceStoryMotion);
                         if(lightShield)
                         {
-                            lightShield.color=new Color(1,1,1,brace);
-                            lightShield.rectTransform.localScale=Vector3.one*(.55f+.45f*brace);
+                            float lift=Mathf.SmoothStep(0,1,Mathf.Min(u/.28f,(1-u)/.32f));
+                            target.Image.texture=canopy?target.Shelter[Mathf.RoundToInt(lift*4)]:target.Attack[Mathf.RoundToInt(lift*8)]??target.Idle;
+                            float appear=Mathf.SmoothStep(0,1,Mathf.Min((u-.10f)/.24f,(1-u)/.30f));
+                            float pulse=reduceStoryMotion?0:Mathf.Max(0,1-Mathf.Abs(u-impact)*12);
+                            lightShield.color=new Color(.75f+.25f*pulse,.93f,1,appear);
+                            lightShield.rectTransform.localScale=Vector3.one*(reduceStoryMotion?1:.18f+.82f*appear+.09f*pulse);
+                            if(canopy&&!bow)battleStage.ShieldHazard(e.from.Power,actor.Image.rectTransform,lightShield.rectTransform,elapsed,duration*impact,reduceStoryMotion);
                         }
                         var step=target.Foot;
                         if(archaeologistEvade)target.Image.texture=ArchaeologistEvasion.Frame(EquippedCombatClip,dodgeClip,u,reduceStoryMotion,target.Idle);
@@ -388,7 +399,7 @@ namespace InvisibleWars
                         int pose=ministerTiming.Frame(elapsed);
                         actor.Image.texture=frames[pose]??actor.Idle;
                         var aim=target.Image.rectTransform.position;
-                        if(e.text=="Miss")aim+=target.Image.rectTransform.TransformVector(Vector3.up*target.Image.rectTransform.rect.height*.41f);
+                        if(e.cue==T.Cue.Swing)aim+=target.Image.rectTransform.TransformVector(Vector3.up*target.Image.rectTransform.rect.height*.41f);
                         battleStage.DrawMinisterLight(elapsed,ministerTiming,pose,aim,reduceStoryMotion,actor.Image);
                     }
                     else if(spell)actor.Image.texture=actor.Idle;
@@ -423,6 +434,7 @@ namespace InvisibleWars
                 }
                 if(travelingRoll)target.Image.transform.SetSiblingIndex(rollLayer);
                 if(ministerBeam)battleStage.ClearMinisterLight();
+                if(canopy&&!bow)battleStage.EndShieldHazard();
                 if(lightShield)Destroy(lightShield.gameObject);
                 if(dodgeDust)Destroy(dodgeDust.gameObject);
                 if(spell)Destroy(spell.gameObject);

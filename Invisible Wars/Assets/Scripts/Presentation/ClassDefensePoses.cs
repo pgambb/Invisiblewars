@@ -33,16 +33,17 @@ namespace InvisibleWars
         private static readonly Vector2 LightShieldSize = new Vector2(.25f,.38f);
         private const float LightShieldTilt = -8f;
 
-        internal RawImage CreateTacticalLightShield(RawImage caster)
+        internal RawImage CreateTacticalLightShield(RawImage caster,bool overhead)
         {
             var ward=NewDefenseProp("Minister light shield", "WardKite");
             var rect=ward.rectTransform;
             rect.SetParent(caster.rectTransform,false);
-            rect.anchorMin=rect.anchorMax=new Vector2(.79f,.29f);
-            rect.pivot=new Vector2(.5f,0);
+            rect.anchorMin=rect.anchorMax=overhead?new Vector2(.5f,.84f):new Vector2(.87f,.52f);
+            rect.pivot=new Vector2(.5f,.5f);
             rect.anchoredPosition=Vector2.zero;
-            rect.sizeDelta=LightShieldSize*caster.rectTransform.rect.height;
-            rect.localRotation=Quaternion.Euler(0,0,LightShieldTilt);
+            rect.sizeDelta=(overhead?new Vector2(.20f,.68f):new Vector2(.32f,.55f))*caster.rectTransform.rect.height;
+            rect.localRotation=Quaternion.Euler(0,0,overhead?96:LightShieldTilt);
+            ward.color=Color.clear;
             return ward;
         }
         private Vector3 CoverContactPoint()

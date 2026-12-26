@@ -37,7 +37,7 @@ namespace InvisibleWars
                 _=>0};
             internal string Label(Skill s)=>s switch {
                 Skill.Reinforced=>Focus.Card.PowerDefense.Name,Skill.Block when Class==H.Minister=>"Take hit",
-                Skill.Team=>"Team Up",Skill.Triple=>"Triple Team Up",Skill.Truth=>"Sword of Truth",Skill.Light=>"Light Shield",
+                Skill.Team=>"Team Up",Skill.Triple=>"Triple Team Up",Skill.Truth=>"Sword of Truth",Skill.Light=>"Shield of Faith",
                 Skill.Serpent=>"White Serpent",Skill.Fire=>"Call Fire Down",Skill.Rebuke=>"Scriptural Rebuke",Skill.Darkness=>"Rebuke Darkness",
                 Skill.Bearer=>"Shield Bearer",Skill.Parry when Class==H.Archaeologist=>"Disarm",
                 Skill.Survey or Skill.Prayer=>HeroOccupations.Action(Class,1,Level).Name,

@@ -326,7 +326,8 @@ namespace InvisibleWars
                         }
                         else if(!x.Card.IsPickpocket&&x.Data.Creature==null&&role!=Role.Invoker && rng.Next(100)<(x.Data.Rank==0?MinionSpecialChance(x.Level)+x.Card.VeteranSpecial:50))
                         {
-                            var move=x.Card.assignedFear.FirstOrDefault(m=>IsTableWeapon(m)&&x.Card.GiftFearCost(m)<=x.Fear);
+                            // Scripted opponents such as Jacob's Angel Trial have no weapon loadout.
+                            var move=x.Card.assignedFear?.FirstOrDefault(m=>IsTableWeapon(m)&&x.Card.GiftFearCost(m)<=x.Fear)??FearSpecial.None;
                             if(move!=FearSpecial.None)
                             {
                                 x.Card.TableMove=x.Power=move;x.Cost=x.Card.GiftFearCost(move);

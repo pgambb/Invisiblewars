@@ -27,7 +27,7 @@ namespace InvisibleWars {
             var t=tactics;var foe=t.Foes[0];
             while(playingMoves)yield return null;
             t.Defense=false;t.NeedQuestion=true;tactic=S.Attack;
-            t.Events.Clear();t.Events.Add((t.Hero,foe,"Strike −1",T.Cue.Attack,foe.HP-1,t.Hero.Fear,t.Faith));
+            t.SetQuestion(tactic);t.Resolve(tactic,2,true);
             StartCoroutine(PlayTactics());
             bool lit=false;
             while(playingMoves)
@@ -37,17 +37,26 @@ namespace InvisibleWars {
                 else yield return null;
             }
             Check(lit,"Minister beam not presented");
-            t.Defense=true;t.NeedQuestion=true;t.Correct=true;tactic=S.Light;foe.Plan=T.Move.Strike;
+            foreach(var power in new[]{FearSpecial.None,FearSpecial.ChillingRain})
+            {
+            t.Defense=true;t.NeedQuestion=true;t.Correct=true;tactic=power==FearSpecial.None?S.Light:S.Reinforced;foe.Plan=T.Move.Strike;
+            foe.Power=power;
             t.Events.Clear();t.Events.Add((foe,t.Hero,"Blocked · 0",T.Cue.Block,t.Hero.HP,foe.Fear,t.Faith));
             StartCoroutine(PlayTactics());
             bool shield=false;
             while(playingMoves)
             {
-                bool ward=cast[t.Hero].Image.transform.Find("Minister light shield");
-                if(ward&&!shield){shield=true;yield return "migration-minister-shield";}
+                var ward=cast[t.Hero].Image.transform.Find("Minister light shield");
+                if(ward&&!shield&&ward.localScale.x>=1&&cast[t.Hero].Image.texture==(power==FearSpecial.None?cast[t.Hero].Attack[8]:cast[t.Hero].Shelter[4]))
+                {
+                    var rect=(RectTransform)ward;
+                    Check(power==FearSpecial.None?rect.anchorMin.x>.8f:rect.anchorMin.y>.8f,"Minister ward direction");
+                    shield=true;yield return power==FearSpecial.None?"migration-minister-shield":"migration-minister-overhead";
+                }
                 else yield return null;
             }
             Check(shield,"Minister shield not presented");
+            }
             occupation=HeroOccupation.ProdigalSon;
             Check(run.Idol.RaiseForPlaytest(run),"idol fixture");
             Open(run.Idol.Bearer);
@@ -121,6 +130,64 @@ namespace InvisibleWars {
                 }
             if(mixed==0||doubleLieutenant==0)throw new Exception("Missing boss support variant");
             Debug.Log($"PASS BossSupportRankQA: {mixed+doubleLieutenant} formations across seven chapters; {mixed} lieutenant/minion, {doubleLieutenant} two-lieutenant; deterministic ranks, valid caps and lieutenant stats.");
+        }
+        IEnumerator MinisterCheck()
+        {
+            saveId=null;constructFighting=false;occupation=HeroOccupation.Minister;
+            occupationBackdrop.SetActive(false);race=null;crossingSpirit=-1;altarDefense=false;
+            if(!UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Any(a=>a.isActiveAndEnabled))
+                new GameObject("Minister review listener",typeof(AudioListener));
+            AudioListener.volume=1;
+            foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+                if(source.name=="Gameplay Sound Effects"){source.mute=false;source.volume=1;source.ignoreListenerPause=true;}
+            foreach(var prefix in new[]{"LeatherBible","LeatherBibleVestment","GiltBible","GiltBibleVestment"})
+                if(PrototypeArt.ReadFrames(prefix+"Declare",12).Concat(PrototypeArt.ReadFrames(prefix+"Shelter",5)).Any(x=>!x))
+                    throw new Exception("Missing Minister frame for "+prefix);
+            foreach(bool boss in new[]{false,true})
+            {
+                if(tactics!=null)ClearFormation();
+                CloseBattleView();battle=null;activeEncounter=null;
+                chapter=BoardChapter.Genesis;
+                run=new BoardRun(90210,chapter);run.SimulationLevel=boss?6:2;
+                warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+                var leader=boss?null:run.Encounters.All.First(e=>!e.Defeated&&e.Enemy==BasicEnemy.Warrior);
+                encounterSeed=0;
+                StartBattle(leader);
+                if(enemyIntroPanel.activeSelf)BeginBattle();
+                while(playingMoves)yield return null;
+                var t=tactics;
+                t.First=t.NeedQuestion=true;t.Defense=false;t.Focus=t.Foes[0];t.Faith=t.MaxFaith;
+                if(boss&&!cast[t.Focus].Celestial)throw new Exception("Expected celestial boss");
+                battleStage.SetField(chapter,boss);
+                // Stage a last surviving human. A living dark support would take priority.
+                foreach(var x in t.Foes)
+                {
+                    x.Max=24;x.HP=boss||x==t.Focus?24:0;x.Guard=1;x.Evade=false;
+                    if(!x.Alive){cast[x].Image.gameObject.SetActive(false);cast[x].Shade.gameObject.SetActive(false);}
+                }
+                tactic=S.Darkness;DisplayTactics();
+                for(int i=0;i<9;i++)yield return null;
+                tactic=S.Darkness;
+                int paid=t.Spent,questions=t.Questions;
+                var selected=t.Focus;
+                t.SetQuestion(tactic);t.Resolve(tactic,4,true);
+                if(t.Spent!=paid+3||t.Questions!=questions+1||!t.Events.Any(e=>e.from==t.Hero&&e.to==selected))
+                    throw new Exception($"Rebuke resolution boss={boss} spent={t.Spent-paid} questions={t.Questions-questions} focus={selected.Name} events="+string.Join(",",t.Events.Select(e=>e.to.Name+e.text)));
+                var hp=t.Foes.Select(x=>x.HP).ToArray();
+                var actor=cast[t.Hero].Image;
+                var home=actor.rectTransform.anchoredPosition;
+                declarationTime=0;StartCoroutine(PlayTactics());
+                int step=0,count=0;
+                var times=new[]{.8f,1.29f,1.55f};
+                while(playingMoves)
+                {
+                    if(++count>200||actor.rectTransform.anchoredPosition!=home)throw new Exception("Rebuke stalled or traveled");
+                    if(step<3&&declarationTime>=times[step])yield return "minister-"+(boss?"angel":"human")+"-"+step++;
+                    else yield return null;
+                }
+                if(step!=3||!hp.SequenceEqual(t.Foes.Select(x=>x.HP)))throw new Exception("Rebuke events missing or changed health");
+                Debug.Log("Minister declaration PASS boss="+boss+" frames="+count);
+            }
         }
         IEnumerator CampaignBossCheck(){
             Time.captureFramerate=30;

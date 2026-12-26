@@ -49,6 +49,8 @@ namespace InvisibleWars
             // Bow grip and chest in the same normalized formation space as Position().
             Vector2 launch=Vector2.Scale(actor.Foot,size)+new Vector2(-.064f,.117f)*size.y*actor.Foot.z;
             Vector2 aim=Vector2.Scale(target.Foot,size)+Vector2.up*((evading?.17f:.115f)*target.Foot.z*size.y);
+            if(target.Image.transform.Find("Minister light shield") is RectTransform ward)
+                aim=(Vector2)theater.InverseTransformPoint(ward.position)-theater.rect.min;
             for(int i=0;i<arrows.Length;i++)
             {
                 Vector2 origin=launch,hit=aim;

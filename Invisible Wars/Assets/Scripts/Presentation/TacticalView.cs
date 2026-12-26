@@ -37,6 +37,7 @@ namespace InvisibleWars
             public Color Tint=Color.white;
             public Texture2D Idle;
             public Texture2D[] Attack,Hit,Fall,IdleCycle,StaffGuard,DrawBow,SkyBow;
+            public Texture2D[] Shelter,Declaration;
             public BattleStage.GuardLoop Guard;
             public Vector3 Foot;
         }
@@ -131,6 +132,11 @@ namespace InvisibleWars
                     f.Idle=commander?Resources.Load<Texture2D>("Story/MosesCommander"):boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
                     if(a==t.Hero)
                         f.StaffGuard=PrototypeArt.ReadFrames(prefix+"Guard",7);
+                    if(a==t.Hero&&occupation==HeroOccupation.Minister)
+                    {
+                        f.Shelter=PrototypeArt.ReadFrames(prefix+"Shelter",5);
+                        f.Declaration=PrototypeArt.ReadFrames(prefix+"Declare",12);
+                    }
                     if(!ally && !boss && a.Data.Type==BasicEnemy.Bowman && a.Card.EnemyUsesRangedWeapon)
                     {
                         f.DrawBow=PrototypeArt.ReadFrames(prefix+"AttackReady",2);

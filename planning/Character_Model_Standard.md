@@ -4,6 +4,8 @@ Read this before creating, replacing, exporting or integrating any hero, compani
 
 ## Shared presentation
 
+Use class-specific visual signatures when authoring new abilities. Future Knight uses brilliant white and cyan cutting light and supernatural strength. Prodigal Son uses amber, physical impact and angelic intervention. Archaeologist uses earth, dust, mechanisms and terrain. Bible Scholar uses violet, white and gold biblical manifestations. Minister uses heavenly gold, radiant crosses, Scripture and spiritual authority. His Rebuke Darkness is a stationary declaration from the Bible with an outward palm.
+
 - Keep editable Blender sources and reproducible export scripts. Preserve the approved character identity, equipment and proportions across map, battle, team-up and special-action clips.
 - Use transparent actor renders with a consistent camera, reference scale and projected ground origin. Never recenter individual frames around their changing silhouette. Leave room for weapons, wings, sacks and effects.
 - Scale creatures deliberately relative to the human reference. Check both battlefield and map-marker readability. A distinct creature needs its own appropriate anatomy and movement, not merely a recolored human.

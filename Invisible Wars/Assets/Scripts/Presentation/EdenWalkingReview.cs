@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Linq;
 using UnityEngine;
 namespace InvisibleWars
 {
@@ -37,12 +38,14 @@ namespace InvisibleWars
                     if(frames>18&&frames<24){Check(hero.position==previous,"Moved while paused");pausedChecked=true;}
                     if(frames==24)paused=false;
                     if(!paused){Check(Vector3.Distance(previous,hero.position)<=BoardActors.MapWalkSpeed*Mathf.Max(BoardActors.MapWalkDelta,1f/30)*1.5f+.01f,"Position jumped");elapsed+=BoardActors.MapWalkDelta;}
+                    var watch=System.Diagnostics.Stopwatch.StartNew();
                     UpdateEdenMap();
+                    if(frames==0||watch.ElapsedMilliseconds>15)Debug.Log($"Eden map update frame {frames}: {watch.Elapsed.TotalMilliseconds:F2} ms");
                     if(frames==0)firstUpload=mask.updateCount;
                     if(run.EdenTravelProgress>.2f&&run.EdenTravelProgress<.75f)
                     {
                         blended|=edenFog.TerrainMaterial.GetFloat("_TravelBlend")>0;
-                        Check(mask.updateCount<=firstUpload+2,"Visibility texture uploaded repeatedly during one road segment");
+                        Check(mask.updateCount==firstUpload,"Visibility texture uploaded repeatedly during one road segment");
                     }
                     textures.Add(image.sprite.texture);previous=hero.position;frames++;
                     yield return frames==1?"EdenWalking-start":frames==45?"EdenWalking-mid":null;
@@ -52,10 +55,58 @@ namespace InvisibleWars
                 Check(elapsed>=distance/BoardActors.MapWalkSpeed-.1f&&frames>30,$"Walk too short: {distance:F2}u, {elapsed:F2}s, {frames} frames");
                 Check(textures.Count>=4&&pausedChecked,"Missing animated gait or pause coverage");
                 Check(blended,"Shader did not blend visibility while walking");
-                run.RevealEdenArrival();UpdateEdenMap();yield return "EdenWalking-arrival";
+                run.RevealEdenArrival();
+                var timer=System.Diagnostics.Stopwatch.StartNew();
+                UpdateEdenMap();
+                Debug.Log($"Eden map arrival update: {timer.Elapsed.TotalMilliseconds:F2} ms");
+                yield return "EdenWalking-arrival";
+                var patrol=boardActors.CheckConcurrentPatrols(start,destination);
+                while(patrol.MoveNext())yield return null;
                 Debug.Log($"EdenWalking PASS: {distance:F2} world units, {elapsed:F2}s, {frames} frames, {textures.Count} gait textures, curved travel, paused position, delayed encounter detection and continuous terrain masks. Isolated presentation fixture; no save writes.");
             }
             finally{(walk as IDisposable)?.Dispose();pauseField.SetValue(boardActors,oldPause);moving=false;}
+        }
+    }
+
+    public sealed partial class BoardActors
+    {
+        internal IEnumerator CheckConcurrentPatrols(BoardSpace from,BoardSpace to)
+        {
+            var sample=markers.Where(p=>!p.Key.Defeated&&!p.Key.IsPatrol&&p.Key.Darkness==null&&p.Key!=boardEncounters.NightThief).Take(2).ToArray();
+            if(sample.Length!=2)throw new Exception("Missing Eden patrol fixtures");
+            var old=sample.Select(p=>(p.Value.transform.position,p.Value.sprite,p.Value.flipX)).ToArray();
+            var paths=boardEncounters.EdenMoves.ToArray();
+            try
+            {
+                boardEncounters.EdenMoves.Clear();
+                foreach(var p in sample)
+                {
+                    p.Value.transform.position=Position(from);
+                    boardEncounters.EdenMoves[p.Key]=new List<BoardSpace>{to};
+                }
+                var walk=MovePatrols();
+                int frames=0;
+                while(walk.MoveNext())
+                {
+                    if(++frames>60||sample[0].Value.transform.position!=sample[1].Value.transform.position)
+                        throw new Exception("Genesis patrols stalled or ran sequentially");
+                    yield return null;
+                }
+                if(frames==0||sample.Any(p=>p.Value.transform.position!=Position(to)))throw new Exception("Visible patrol animation missing");
+                Debug.Log($"Eden parallel patrols PASS: two paths in {frames} frames");
+            }
+            finally
+            {
+                boardEncounters.EdenMoves.Clear();
+                foreach(var p in paths)boardEncounters.EdenMoves.Add(p.Key,p.Value);
+                for(int i=0;i<sample.Length;i++)
+                {
+                    var marker=sample[i].Value;
+                    marker.transform.position=old[i].position;
+                    marker.flipX=old[i].flipX;
+                    SetMarkerSprite(marker,old[i].sprite);
+                }
+            }
         }
     }
 }

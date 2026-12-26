@@ -111,6 +111,7 @@ namespace InvisibleWars.Editor
         public static void GuardianIdolDemo(){SessionState.SetBool("IW.GuardianReview",true);IdolSaveDemo();}
         public static void IdolSaveDemo(){SessionState.SetBool("IW.IdolSave",true);Tactical();}
         public static void TeamDemo(){SessionState.SetBool("IW.TeamDemo",true);Ward();}
+        public static void MinisterDemo(){SessionState.SetBool("IW.Minister",true);Ward();}
         public static void BossDemo(){SessionState.SetBool("IW.BossDemo",true);Ward();}
         public static void FlurryDemo(){SessionState.SetBool("IW.FlurryDemo",true);Ward();}
         public static void RoarDemo(){SessionState.SetBool("IW.RoarDemo",true);Ward();}
@@ -410,6 +411,7 @@ namespace InvisibleWars.Editor
                 SessionState.EraseBool("IW.ScholarBlock");
                 bool scholarCampaign=SessionState.GetBool("IW.ScholarCampaign",false);SessionState.EraseBool("IW.ScholarCampaign");
                 bool teamDemo=SessionState.GetBool("IW.TeamDemo",false);SessionState.EraseBool("IW.TeamDemo");
+                bool ministerDemo=SessionState.GetBool("IW.Minister",false);SessionState.EraseBool("IW.Minister");
                 bool bossDemo=SessionState.GetBool("IW.BossDemo",false);SessionState.EraseBool("IW.BossDemo");
                 bool flurryDemo=SessionState.GetBool("IW.FlurryDemo",false);SessionState.EraseBool("IW.FlurryDemo");
                 bool roarDemo=SessionState.GetBool("IW.RoarDemo",false);SessionState.EraseBool("IW.RoarDemo");
@@ -438,7 +440,7 @@ namespace InvisibleWars.Editor
                 SessionState.EraseBool("IW.FaultLine");
                 bool decoy=SessionState.GetBool("IW.Decoy",false);
                 SessionState.EraseBool("IW.Decoy");
-                var test=(System.Collections.IEnumerator)Call(c,bossDemo?"CampaignBossCheck":cleaveDemo?"CleaveCheck":stunDemo?"StunCheck":spearDemo?"SpearCheck":combatDock?"CombatDockCheck":travelDebug?"TravelRollDebugCheck":travelRoll?"TravelRollCheck":swingingLog?"SwingingLogCheck":archaeologistDodge?"ArchaeologistDodgeCheck":pilfererDemo?"PilfererCheck":roarDemo?"RoarCheck":teamDemo?"TeamCheck":flurryDemo?"FlurryCheck":waveDemo?"WaveCheck":daniel?"DanielCampaignCheck":escortDemo?"EscortCheck":rollReview?"CompanionDieCheck":scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
+                var test=(System.Collections.IEnumerator)Call(c,ministerDemo?"MinisterCheck":bossDemo?"CampaignBossCheck":cleaveDemo?"CleaveCheck":stunDemo?"StunCheck":spearDemo?"SpearCheck":combatDock?"CombatDockCheck":travelDebug?"TravelRollDebugCheck":travelRoll?"TravelRollCheck":swingingLog?"SwingingLogCheck":archaeologistDodge?"ArchaeologistDodgeCheck":pilfererDemo?"PilfererCheck":roarDemo?"RoarCheck":teamDemo?"TeamCheck":flurryDemo?"FlurryCheck":waveDemo?"WaveCheck":daniel?"DanielCampaignCheck":escortDemo?"EscortCheck":rollReview?"CompanionDieCheck":scholarCampaign?"ScholarCampaignCheck":snake?"SerpentCheck":rain?"FireRainCheck":elior?"EliorCheck":ward?"WardCheck":pit?"PitCheck":decoy?"DecoyCheck":guard?"ScholarBlockCheck":"CommandFeedbackCheck");
                 var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(AudioSettings.outputSampleRate),channelCount=2,language="eng"};
                 foreach(var source in UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
                     if(!spearDemo&&source.name!="Gameplay Sound Effects"&&source.name!="Battle Attack Sound")source.mute=true;
@@ -449,7 +451,7 @@ namespace InvisibleWars.Editor
                 using var audition=decoy?new BinaryWriter(File.Create(Path.Combine(Folder,"DecoyMix.pcm"))):null;
                 if(!AudioRenderer.Start())throw new Exception("Offline audio renderer did not start");
                 try{
-                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,bossDemo?"CampaignBoss.mp4":cleaveProbe?"CleaveAudioProbe.mp4":cleaveDemo?"CleaveRupture.mp4":stunDemo?"StunRecovery.mp4":spearDemo?"SpearOfJesus.mp4":combatDock?"CombatDock.mp4":travelDebug?"CombatRollDebug.mp4":travelRoll?"CombatRoll.mp4":swingingLog?"SwingingLog.mp4":archaeologistDodge?"ArchaeologistDodge.mp4":pilfererDemo?"NightPilferer.mp4":roarDemo?"ProvokingRoar.mp4":teamDemo?"TeamUp.mp4":flurryDemo?"Flurry.mp4":waveDemo?"FearWave.mp4":daniel?"DanielCampaign.mp4":escortDemo?"EscortDemo.mp4":rollReview?"CompanionDice.mp4":scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,ministerDemo?"MinisterRebuke.mp4":bossDemo?"CampaignBoss.mp4":cleaveProbe?"CleaveAudioProbe.mp4":cleaveDemo?"CleaveRupture.mp4":stunDemo?"StunRecovery.mp4":spearDemo?"SpearOfJesus.mp4":combatDock?"CombatDock.mp4":travelDebug?"CombatRollDebug.mp4":travelRoll?"CombatRoll.mp4":swingingLog?"SwingingLog.mp4":archaeologistDodge?"ArchaeologistDodge.mp4":pilfererDemo?"NightPilferer.mp4":roarDemo?"ProvokingRoar.mp4":teamDemo?"TeamUp.mp4":flurryDemo?"Flurry.mp4":waveDemo?"FearWave.mp4":daniel?"DanielCampaign.mp4":escortDemo?"EscortDemo.mp4":rollReview?"CompanionDice.mp4":scholarCampaign?"ScholarCampaign.mp4":snake?"WhiteSerpent.mp4":rain?"Brimstone.mp4":elior?"Elior.mp4":ward?"DarkShield.mp4":pit?"FaultLine.mp4":decoy?"Fieldcraft.mp4":guard?"StaffBlock.mp4":"Rebuke.mp4"),
                         new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(cleaveDemo?60:20),includeAlpha=false},format))
                     while(true){
                         while(last==Time.frameCount)yield return null;
