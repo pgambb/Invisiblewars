@@ -838,6 +838,9 @@ namespace InvisibleWars
             var t=tactics;
             t.Defense=false;t.NeedQuestion=true;t.Focus=t.Foes[0];t.Faith=6;
             ChooseSkill(S.Cleave);
+            var choice=FormationChoice().Split(new[]{" | "},StringSplitOptions.None);
+            if(choice[1]!="attack"||choice[2]!="Cleave"||!choice[4].Contains("Cleave:4")||!choice[4].Contains("Truth:3")||
+                !choice[4].Contains("Power:7")||choice[8]!="4")throw new Exception("Invalid skill choices: "+FormationChoice());
             yield return null;
             yield return "pair";
             t.Foes[1].HP=0;
@@ -848,7 +851,17 @@ namespace InvisibleWars
             ChooseSkill(S.Block);
             yield return null;
             yield return "block";
-            Debug.Log("PASS DefenseFaith equipment reminder, manual swap and tactical previews");
+            t.Defense=false;ChooseSkill(S.Attack);
+            SelectUnit(t.Foes[3]);
+            var selected=t.Focus;
+            if(selected!=t.Foes[3])throw new Exception("Could not select rear target");
+            t.First=true;t.Next();ChooseSkill(S.Block);
+            if(t.Focus!=selected||!FormationChoice().Contains(" | defense | Block | "))throw new Exception("Defensive target changed");
+            t.First=true;t.Next();ChooseSkill(S.Truth);
+            if(t.Focus!=selected)throw new Exception("Lost selected target on offense");
+            yield return null;
+            yield return "truth";
+            Debug.Log("PASS DefenseFaith equipment reminder, manual swap, tactical previews, target retention and skill choices");
         }
 
         private System.Collections.IEnumerator CampaignHudCheck(bool boxer)

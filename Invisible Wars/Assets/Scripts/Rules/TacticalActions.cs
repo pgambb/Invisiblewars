@@ -155,24 +155,40 @@ namespace InvisibleWars
                 int guard=Math.Max(1,x.Guard-lowered);
                 return strike<guard&&!pierce?0:Math.Max(0,weapon*(strike>=2*guard?2:1)+bonus-(pierce?0:x.Soak));
             }
-            internal int Preview(Unit x,Skill s,int v)=>s==Skill.Throw?(SpearReady(s)||Strike(v,s)>=x.Guard+x.Card.ProjectileGuard?3:0):s==Skill.Serpent?SnakePreview(x,v).Direct:s==Skill.Fire?FirePreview(x,v):Damage(x,Strike(v,s),BaseDamage,
-                s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):s==Skill.Darkness?2:0,pierce:SpearReady(s));
+            bool TruthStrike(Skill skill)=>Class==H.FutureWarrior && skill is (Skill.Truth or Skill.Power);
+            // A +2 weapon can bridge one point of armored Guard. Never promote a hit to a critical.
+            bool ArmorEdge(Unit x,Skill skill,int tier)=>Weapon>=2&&tier>=2&&x.Soak>0&&skill is (Skill.Attack or Skill.Cleave);
+            int GuardStrike(Unit x,Skill skill,int tier,int strike)
+            {
+                if(TruthStrike(skill))return Math.Max(strike,x.Guard);
+                return strike+1==x.Guard&&ArmorEdge(x,skill,tier)?strike+1:strike;
+            }
+            int WeaponHit(Unit x,Skill skill,int tier,int strike,int weapon,int bonus,bool spear)
+            {
+                // The reliable bonus scales with the question. Keep the normal weapon roll separate.
+                if(ArmorEdge(x,skill,tier)&&strike<2*x.Guard)bonus+=tier==2?1:2;
+                return Damage(x,GuardStrike(x,skill,tier,strike),weapon,bonus,
+                    pierce:spear||skill==Skill.Power&&Class==H.FutureWarrior);
+            }
+            internal int Preview(Unit x,Skill s,int v)=>s==Skill.Throw?(SpearReady(s)||Strike(v,s)>=x.Guard+x.Card.ProjectileGuard?3:0):s==Skill.Serpent?SnakePreview(x,v).Direct:s==Skill.Fire?FirePreview(x,v):WeaponHit(x,s,v,Strike(v,s),BaseDamage,
+                s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):s==Skill.Power&&Class==H.FutureWarrior?v+3:s==Skill.Darkness?2:0,SpearReady(s));
             void Log(Unit a,Unit b,string text,Cue cue=Cue.None)=>Events.Add((a,b,text,cue,b.HP,a.Fear,Faith));
             void Cancel(Unit x)
             {
                 if(x.Pending&&x.Plan!=Move.Hold)Interrupted++;
                 x.Done=true;x.Prepared=false;
             }
-            int Hit(Unit a,Unit x,int amount,string caption,bool cover=true,Cue cue=Cue.Attack)
+            int Hit(Unit a,Unit x,int amount,string caption,bool cover=true,Cue cue=Cue.Attack,bool bypassProtection=false)
             {
                 if(!x.Alive||x.InPit)return 0;
-                if(!(SpearAction&&a==Hero)&&cover&&x.ProtectedBy?.Alive==true&&!x.ProtectedBy.InPit&&amount>0)
+                bool checkProtection=!bypassProtection&&!(SpearAction&&a==Hero);
+                if(checkProtection&&cover&&x.ProtectedBy?.Alive==true&&!x.ProtectedBy.InPit&&amount>0)
                 {
                     var g=x.ProtectedBy;x.ProtectedBy=null;
                     int n=Math.Min(2,Math.Min(g.HP,amount));Covered+=n;amount-=n;
                     Hit(g,g,n,"Cover",false,Cue.Guard);
                 }
-                if(!(SpearAction&&a==Hero)&&amount>0&&x.WardTier>0)
+                if(checkProtection&&amount>0&&x.WardTier>0)
                 {
                     int remaining=Math.Max(1,(amount*(4-x.WardTier)+2)/4);
                     caption+=$" · Dark Shield −{amount-remaining} · hit";
@@ -266,14 +282,14 @@ namespace InvisibleWars
                 foreach(var x in affected)
                 {
                     int extra=s==Skill.Darkness?2:s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):0;
-                    int n=team&&!SpearAction?GroupHit(x,strike,weapon,strike>=2*Focus.Guard,extra,lower):Damage(x,strike,weapon,extra,lower,SpearAction);
+                    int n=team&&!SpearAction?GroupHit(x,strike,weapon,strike>=2*Focus.Guard,extra,lower):WeaponHit(x,s,v,strike,weapon,extra,SpearAction);
                     if(s is Skill.Expose or Skill.ExposeII)n=Math.Max(0,weapon*(strike>=2*x.Guard?2:1)+(s==Skill.Expose?2:4)-(SpearAction?0:x.Soak));
-                    if(s==Skill.Power&&strike>=x.Guard)n=Math.Max(0,weapon*(strike>=2*x.Guard?2:1)+ability-(SpearAction||Class is H.Archaeologist or H.ProdigalSon?0:x.Soak));
+                    if(s==Skill.Power&&Class!=H.FutureWarrior&&strike>=x.Guard)n=Math.Max(0,weapon*(strike>=2*x.Guard?2:1)+ability-(SpearAction||Class is H.Archaeologist or H.ProdigalSon?0:x.Soak));
                     else if(n>0&&x==Focus)n+=ability;
                     if(s==Skill.Throw)n=Preview(x,s,v);
                     if(s==Skill.Flurry&&affected.Length==1)n+=Damage(x,strike,1,pierce:SpearAction);
                     if(s==Skill.Team&&angel>0&&n>0)n+=Scale(n+angel,B.teamBonus);
-                    if(!SpearAction&&x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded",Cue.Swing);continue;}
+                    if(!SpearAction&&!TruthStrike(s)&&x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded",Cue.Swing);continue;}
                     if(n>0&&Book!=null)
                     {
                         if(Book.ScholarScan&&Scanned==x&&Book.ScanActive)n=(3*n+1)/2;
@@ -281,7 +297,8 @@ namespace InvisibleWars
                         if(Book.interpretation==3)Book.interpretation=0;
                     }
                     if(s==Skill.Cleave&&strike>=2*x.Guard)CleaveCritical.Add(x);
-                    bool landed=Hit(Hero,x,n,team?"Finisher":Label(s),cue:s==Skill.Truth?Cue.Cast:Cue.Attack)>0;
+                    bool landed=Hit(Hero,x,n,team?"Finisher":Label(s),cue:s==Skill.Truth?Cue.Cast:Cue.Attack,
+                        bypassProtection:s==Skill.Power&&Class==H.FutureWarrior)>0;
                     if(x.Alive&&x.Pending&&x.Plan==Move.Taunt&&v>=(int)x.Card.FearCounterTier+1){
                         Cancel(x);Log(Hero,x,"Provoking Roar interrupted",Cue.Rebuke);
                     }
@@ -536,7 +553,7 @@ namespace InvisibleWars
                 if(Finished||!Options().Contains(s)||price>Faith||v<1||v>4)throw new InvalidOperationException("Invalid tactical action "+s);
                 CleaveCritical.Clear();Waves.Clear();Events.Clear();aidHit=false;CompanionRoll=null;Rolls.Clear();contacts.Clear();
                 Correct=correct;SpearAction=SpearReady(s);Book?.BeginSpearAttack(QualifiesForSpear(s),correct);
-                groveBlessedAction=s is Skill.Truth or Skill.Throw||Book?.ScholarScan==true&&Book.ScanActive||HasField;
+                groveBlessedAction=TruthStrike(s)||s==Skill.Throw||Book?.ScholarScan==true&&Book.ScanActive||HasField;
                 bool offensiveTurn=!Defense&&s!=Skill.Prayer;
                 if(offensiveTurn)offensiveSerial++;
                 if(!Defense&&NeedQuestion&&Book?.IsPickpocket==true)Book.PilfererEffect=FearSpecial.None;

@@ -126,6 +126,142 @@ namespace InvisibleWars
             UnityEngine.Debug.Log("DefenseFaith PASS");
         }
 
+        static T SowerTrial(int seed)
+        {
+            const H hero=H.FutureWarrior;
+            const BoardChapter chapter=BoardChapter.Jacob;
+            var run=new BoardRun(seed,chapter){SimulationLevel=8};
+            var boss=new TriviaBattle(true,41,46,17,hero,8,FearSpecial.VenomThorns,FearSpecial.DreadBlade,
+                FearSpecial.DarkGuard,FearSpecial.Urgency,FearSpecial.CounterfeitReward,FearSpecial.PlayerStunFaith,FearSpecial.PlayerStunItems);
+            boss.ConfigureFearRank(FearRank.ChapterBoss,charges:true);
+            boss.AssignFearMoves(BasicEnemy.Warrior,chapter,seed);
+            boss.ConfigureHero(8,0,false,0);
+            boss.Inventory=new TreasureInventory();
+            boss.RandomIndex=new Random(seed+8123).Next;
+            boss.WeaponUpgrade=2;
+            boss.StartTabletop(true,run,true);
+            var t=new T(hero,8,chapter,T.BossFormation(8,8,seed),2,seed,new T.Balance(),46,17,52,2,2,campaignBoss:boss);
+            t.Foes[0].HP=t.Foes[0].Max=33;
+            t.Connect(boss,run);
+            return t;
+        }
+
+        static void CheckSowerActions()
+        {
+            void Check(bool value,string message)
+            {
+                if(!value)throw new Exception("Sower: "+message);
+            }
+            var t=SowerTrial(1);
+            var caster=t.Foes[1];
+            var chosen=t.Foes[2];
+            t.Defense=false;t.First=true;
+            t.SelectFocus(chosen);
+            foreach(var x in t.Foes)x.Done=true;
+            caster.Done=false;caster.Plan=T.Move.Strike;caster.Target=t.Hero;
+            t.Next();
+            Check(t.Defense&&t.Focus==chosen,"incoming attack changed focus");
+            t.SelectFocus(caster);
+            Check(t.Options().Contains(S.Counter),"manually targeting an incoming strike");
+            t.SelectFocus(chosen);
+            t.First=true;t.Next();
+            Check(!t.Defense&&t.Focus==chosen,"return to offense");
+            Check(t.ApplyRoar(caster)&&t.Focus==caster,"taunt lock");
+            t.SelectFocus(chosen);
+            Check(t.Focus==caster,"manual taunt escape");
+            t.Resolve(S.Attack,2,false);t.Resolve(S.Attack,2,false);
+            Check(t.Taunter==null&&t.Focus==chosen,"restore after two actions");
+            chosen.HP=0;t.First=true;t.Next();
+            Check(t.Focus.Alive&&t.Focus!=chosen,"dead target fallback");
+            Check(t.Preview(caster,S.Attack,3)==3,"Hard armored strike");
+            caster.Guard=4;
+            Check(t.Preview(caster,S.Attack,2)==0,"Medium bypassed two Guard points");
+            caster.Guard=2;
+            Check(t.Preview(caster,S.Cleave,4)==3,"extra bonus on critical hit");
+            foreach(var skill in new[]{S.Attack,S.Cleave,S.Truth,S.Power})
+            foreach(bool right in new[]{true,false})
+            {
+                t=SowerTrial(1);
+                t.Defense=false;t.NeedQuestion=true;
+                var foe=t.Focus=t.Foes[1];
+                foreach(var x in t.Foes){x.Done=true;x.Plan=T.Move.Hold;x.WardTier=0;x.ProtectedBy=null;}
+                Check(foe.Guard==3&&foe.Soak==1,"armored lieutenant fixture");
+                int tier=skill==S.Truth?1:2;
+                int expected=skill switch {S.Truth=>4,S.Power=>7,_=>2};
+                Check(t.Preview(foe,skill,tier)==expected&&!t.Forecast(skill,tier).StartsWith("Miss"),"preview "+skill);
+                Check(t.Preview(foe,S.Attack,1)==0,"Easy basic hit bypassed Guard");
+                if(skill==S.Power){foe.ProtectedBy=t.Foes[2];foe.WardTier=3;}
+                if(skill==S.Truth||skill==S.Power)foe.Evade=true;
+                int cost=t.Cost(skill);
+                t.SetQuestion(skill);t.Resolve(skill,tier,right);
+                int loss=foe.Max-foe.HP;
+                Check(t.Spent==cost&&(right?loss>=expected&&loss<=expected+2:loss==0),"damage or payment "+skill+" "+loss);
+                Check(t.Foes[0].HP==t.Foes[0].Max,"stray hit");
+                Check((t.Foes[2].HP<t.Foes[2].Max)==(right&&skill==S.Cleave),"adjacent target "+skill);
+            }
+            UnityEngine.Debug.Log("Sower PASS focus, taunt, defense, attack costs, Guard, Cleave, Truth and protected targets");
+        }
+
+        public static void SowerBalanceQA()
+        {
+            CheckSowerActions();
+            DefenseFaithQA();
+            SpearQA();
+            ProvokingRoarQA();
+            // Same two random streams per seed. These are synthetic answer rates, not a replay.
+            foreach(int tier in new[]{2,3})
+            foreach(string plan in new[]{"Attack","Cleave","Truth","Power","Mixed","Mender"})
+            {
+                int wins=0,left=0,rounds=0,casts=0;
+                int firstDown=0,firstQuestions=0,firstAttacks=0,winQuestions=0,winAttacks=0;
+                for(int seed=1;seed<=256;seed++)
+                {
+                    var t=SowerTrial(seed);
+                    int attacks=0;
+                    bool first=true;
+                    var answers=new Random(seed+30000);
+                    if(seed==1&&plan=="Attack"&&tier==2)
+                        UnityEngine.Debug.Log("Sower formation "+string.Join(", ",t.Foes.Select(x=>$"{x.Name} HP{x.HP} Guard{x.Guard} Soak{x.Soak}")));
+                    for(int step=0;step<256&&!t.Finished;step++)
+                    {
+                        t.PrepareBook();
+                        var action=S.Block;
+                        if(!t.Defense)
+                        {
+                            t.Focus=t.OffensiveTarget(t.Living.Last());
+                            bool Ready(S s)=>t.Options().Contains(s)&&!t.Locked(s)&&t.Faith>=t.Cost(s);
+                            action=plan switch {
+                                "Mender" when t.Focus==t.Foes[2]&&Ready(S.Power)=>S.Power,
+                                "Mender" when t.Focus==t.Foes[2]&&Ready(S.Truth)=>S.Truth,
+                                "Mender" or "Cleave" or "Mixed" when t.Affected(S.Cleave).Count()==2 && Ready(S.Cleave)=>S.Cleave,
+                                "Power" or "Mixed" when Ready(S.Power)=>S.Power,
+                                "Mender" or "Truth" or "Mixed" when Ready(S.Truth)=>S.Truth,
+                                _=>S.Attack
+                            };
+                            if(action!=S.Attack)casts++;
+                        }
+                        if(t.NeedQuestion)t.SetQuestion(action);
+                        bool defense=t.Defense;
+                        bool right=t.NeedQuestion&&answers.Next(100)<(defense?60:tier==2?85:55);
+                        if(!defense&&t.NeedQuestion)attacks++;
+                        t.Resolve(action,defense?4:tier,right);
+                        if(first&&t.Foes.Any(x=>!x.Alive))
+                        {
+                            first=false;firstDown++;firstQuestions+=t.Questions;firstAttacks+=attacks;
+                        }
+                        if(t.FollowTarget!=null)t.ResolveFollow(false);
+                        t.Next();
+                    }
+                    if(!t.Finished)throw new Exception("Sower stalemate "+seed);
+                    if(t.Won){wins++;winQuestions+=t.Questions;winAttacks+=attacks;}
+                    rounds+=t.Round;
+                    left+=t.Living.Sum(x=>x.HP);
+                }
+                string Pace(int total,int attacks,int count)=>count==0?"n/a":$"{(double)total/count:F1} ({(double)attacks/count:F1} offense)";
+                UnityEngine.Debug.Log($"Sower trial tier={tier} {plan} wins={wins}/256 remaining={left/256.0:F1} rounds={rounds/256.0:F1} casts={casts} first={firstDown} {Pace(firstQuestions,firstAttacks,firstDown)} victory={Pace(winQuestions,winAttacks,wins)}");
+            }
+        }
+
         sealed class JacobTotals
         {
             public int Wins,HP,Faith,Armor,Pressure,Questions,Defense,Correct,Refund,Spend;

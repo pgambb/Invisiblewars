@@ -163,7 +163,7 @@ namespace InvisibleWars
                     unit.Done=!unit.Alive||unit.Bound;
                     unit.Damage=spirit.Damage;
                 }
-                if(!Focus.Alive||Defense)Focus=Foes[Book.Target];
+                if(!Focus.Alive)Focus=Foes[Book.Target];
             }
 
             void ResolveSiegeDefense(Skill skill,int value,bool correct)

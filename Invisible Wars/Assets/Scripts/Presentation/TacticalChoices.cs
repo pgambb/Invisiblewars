@@ -85,6 +85,7 @@ namespace InvisibleWars
             }
             void Done(string label,CombatTechnique cue=CombatTechnique.SteadyMind,string art=null,bool foe=false){
                 if(!constructFighting&&b.Faith<t.Faith)RecordFaithPaid(t.Faith-b.Faith);
+                LogGenesis("skill-activation",label);
                 t.ReadBook();NewPhase();
                 InstantCue(foe?t.Focus:t.Hero,label,cue,art);
             }
@@ -159,7 +160,9 @@ namespace InvisibleWars
                         S.ExposeII=>"Readiness roll failed.",S.Disrupt=>"Target has no Fear.",S.Power or S.Drive or S.Throw or S.Offer=>"Used or disabled this encounter.",
                         S.Bearer=>"Requires an incoming attack without a summoned Shield.",_=>"Select an eligible attack or target."};
                 string desc=s switch{
-                    S.Prayer or S.Survey or S.Truth or S.Team=>HeroOccupations.Action(occupation,1,t.Level).Description,
+                    S.Truth=>$"One foe. Ignore Guard and evasion. +{HeroOccupations.ActionDamageBonus(occupation,1,t.Level)} damage.",
+                    S.Power when occupation==H.FutureWarrior=>"One foe. Ignore Guard, Soak, evasion, Cover and Dark Shield. +4 to 7 damage.",
+                    S.Prayer or S.Survey or S.Team=>HeroOccupations.Action(occupation,1,t.Level).Description,
                     S.CastOut=>"Bind your target and one neighbor for 2 enemy phases. * Critical binds for 3. Damage never breaks it. Cooldown 4 rounds.",
                     S.Darkness=>t.Level>=5
                         ? "All dark foes. If none are present, strike your target and, against 3 or more foes, the weakest other foe. +2 damage per hit."

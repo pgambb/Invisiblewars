@@ -95,12 +95,26 @@ namespace InvisibleWars
             ShowPouch();
             if(pouchPanel.activeSelf)ClearTacticalUI();
         }
+        // Record legal question actions for this target before payment or ammo consumption.
+        // Keep the existing question and answer rows compatible with older log readers.
+        private string FormationChoice()
+        {
+            var t=tactics;
+            var choices=t.Options().Where(s=>s!=T.Skill.Fieldcraft&&!t.Locked(s)&&
+                (s!=T.Skill.Throw||TreasureInventory.Pool.Any(item=>AdvancedSkills.CanImprovise(item)&&treasures.Count(item)>0)))
+                .Select(s=>s+":"+t.Cost(s));
+            return $"{GameVersion.Current} | {(t.Defense?"defense":"attack")} | {tactic} | {t.Faith} | {string.Join(",",choices)}"+
+                $" | {t.Focus.Id} | {t.Focus.Guard} | {t.Taunter?.Id} | {t.Living.Count()}";
+        }
+
         private void AskFormation(QuestionDifficulty tier)
         {
             if(trivia!=null||playingMoves||reviewing)return;
+            string choice=GenesisLogging?FormationChoice():null;
             tactics.SetQuestion(tactic);
             var q=DrawCombatQuestion(tier);
             if(!q){DisplayTactics();return;}
+            if(choice!=null)LogGenesis("skill-choice",choice);
             if(tactic==T.Skill.Throw)treasures.TryConsume(projectile.Value);
             OnlyPlates();
             nextQuestionSeconds=Math.Max(1,(q.IsOrdered?30d:TriviaAttempt.TimeLimitSeconds)
@@ -120,9 +134,17 @@ namespace InvisibleWars
             tactics.MaxFaith=battle.MaxFaith;
             tactics.Faith=battle.Faith;
             tactics.Level=tactics.Hero.Level=run.HeroLevel;
+            int previousHP=tactics.Foes.Sum(x=>x.HP);
+            int spent=tactics.Spent;
             ResolveFormation(true,attempt.IsCorrect);
             if(tactics.DefenseFaithEarned>0&&currentLearning!=null)currentLearning.Outcome+="  ·  +1 Faith";
             LogGenesis("answer",$"{tactics.Round} | {tactic} | {activeQuestion.Difficulty} | {activeQuestion.Id} | {result} | {tactics.Report}");
+            if(GenesisLogging)
+            {
+                // Net formation HP includes companions and healing during resolution.
+                int loss=previousHP-tactics.Foes.Sum(x=>x.HP);
+                LogGenesis("skill-impact",$"{tactic} | {tactics.Spent-spent} | {loss} | {tactics.Living.Count()} | {tactics.Questions}");
+            }
             questionPanel.SetActive(false);
             trivia=null;activeQuestion=null;
             combatView=CombatView.Commands;

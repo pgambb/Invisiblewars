@@ -34,8 +34,8 @@ namespace InvisibleWars
             if(t.Book?.IsPickpocket==true&&t.Book.LocksTier(tier,QuestionDifficulty.VeryHard))return;
             chosenValue=(int)tier+1;
             if(tactic==S.Throw&&(!projectile.HasValue||treasures.Count(projectile.Value)<1))return;
-            t.SetQuestion(tactic);
             if(!constructFighting){AskFormation(tier);return;}
+            t.SetQuestion(tactic);
             cardQuestion=tacticalDeck==null?SimulatedQuestion(tier):tacticalDeck.Draw(tier);
             if(!cardQuestion)return;
             answerSeed=Guid.NewGuid().GetHashCode();
@@ -526,7 +526,9 @@ namespace InvisibleWars
                 if(follow){
                     label=t.ThrowFollow?"Whip":"Double Strike - "+HeroOccupations.DoubleStrikeCost;
                     proceed=()=>{
-                        int before=t.Spent;t.ResolveFollow(true);
+                        int before=t.Spent;
+                        LogGenesis("skill-activation",t.ThrowFollow?"Whip":"Double Strike");
+                        t.ResolveFollow(true);
                         if(!constructFighting){RecordFaithPaid(t.Spent-before);battle.SyncFormation(t);}
                         reviewing=false;StartCoroutine(PlayTactics(true));
                     };

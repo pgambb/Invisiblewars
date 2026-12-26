@@ -194,7 +194,7 @@ namespace InvisibleWars
             {
                 if(!t.CanSelectEnemy(a)){HoverUnit(a,true);return;}
                 if(tactic==S.Flurry&&a!=t.Focus&&t.Taunter==null)t.Second=t.Second==a?null:a;
-                else {t.Focus=a;if(!t.Options().Contains(tactic))tactic=t.Defense?S.Block:S.Attack;}
+                else {t.SelectFocus(a);if(!t.Options().Contains(tactic))tactic=t.Defense?S.Block:S.Attack;}
             }
             else if(a==t.Sword)
             {

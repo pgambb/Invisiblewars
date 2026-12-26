@@ -2,6 +2,49 @@
 
 The recorded level 6 Future Knight entered an encounter at 25 HP, 15 Faith, World Fear 3, weapon +1 and armor +2 with **0/16 durability**. The chapter save also held a 16/16 spare of the same rank. Combat logging stopped at formation, so the actual damage, skills used and cause of defeat are unknown. Coverage recorded 125 correct answers in 161 enemy questions across the chapter, plus one correct board event.
 
+## Sower of Strife and skill usage, 26 December 2026
+
+In the logged Jacob run, the first 19 victories used 149 combat questions. The Sower group survived all 37 subsequent questions. The Knight entered at level 8 with 46 HP, 17 Faith, a +2 sword, fresh +2 armor and World Fear 52. Of 18 attacks, 10 were correct. Of 19 Blocks, 10 were correct. The False Prophet restored 17 enemy HP over six turns. The player selected no Medium attacks in this boss fight. The Medium problem was confirmed independently against Guard 3 in the combat rules.
+
+| Knight choice | Whole run, uses | Correct | Boss uses | Boss correct |
+|---|---:|---:|---:|---:|
+| Attack | 46 | 37 | 8 | 2 |
+| Cleave | 41 | 37 | 3 | 3 |
+| Sword of Truth | 6 | 5 | 5 | 4 |
+| Sword of Truth II | 4 | 2 | 1 | 1 |
+| Driving Strike | 1 | 0 | 1 | 0 |
+| Block | 87 | 61 | 19 | 10 |
+| Brace | 1 | 1 | 0 | 0 |
+
+Two correct Easy Sword of Truth answers spent 6 Faith for zero damage. Both correct uses of Sword of Truth II in the run dealt 9 damage each, but it cost 7 Faith even on a miss. Cleave and Attack accounted for 87 of 98 offensive choices. Brace, Driving Strike, Counter, Parry and Dodge deserve a closer look. Old logs cannot say when they were affordable or selectable. In other recent formation logs the Minister used Shield of Faith for 22 of 24 Noah defenses. The Archaeologist used Trap on 4 of 41 Genesis attacks and the Scholar used White Serpent on 20 of 99 Genesis attacks. These are mixed releases, chapters and levels. Do not infer a weak skill from raw counts alone.
+
+### Release 90 combat trial
+
+- Preserve a valid selection across turns, including shared defense. Select a specific incoming attacker manually for targeted reactions. Taunt temporarily takes offensive priority. Return to the previous eligible foe when it clears. Defeated or unreachable targets still require a fallback.
+- On Medium or higher, +2 or better weapons let basic Attack and Cleave overcome one point of Guard against armored foes. Non-critical hits against those foes add 1 damage on Medium or 2 on Hard and Very Hard, alongside the usual weapon roll. No extra critical bonus. The basic Attack rule applies to all classes. At level 8 versus Guard 3 and Soak 1 the +2 sword deals 2 or 4 on Medium and 3 or 5 on Hard, before other effects. Easy basic attacks can still miss.
+- Sword of Truth bypasses Guard and evasion. Sword of Truth II also ignores Soak, Cover and Dark Shield. Both need correct answers. Keep costs at 3 and 7 Faith. Cleave still costs 4 and can hit a neighbor. No new gear ranks, enemy stat changes, question edits or altered scoring.
+
+### Combat questions per fight
+
+Unity batch method `InvisibleWars.TriviaBattle.SowerBalanceQA` uses the level 8 Knight, the above starting resources and the live boss formation generator, including both mender ranks. Each policy gets the same 256 seeds. The model selects the rear living target unless taunted, blocks on Very Hard at 60% accuracy, answers Medium attacks at 85% or Hard attacks at 55%, and declines follow-ups. No items or midfight promotions. These are synthetic assumptions. A skill policy falls back to Attack when unavailable. Cleave requires a pair. Mixed prioritizes Cleave, then II, then I. Mender prioritizes II then I against the healer, then Cleave with a pair or I against one. The trials exercise live rules, not the player's exact decisions.
+
+| Medium policy | Earlier wins | New wins | Mean questions to first enemy down | Mean questions on wins | Offense on wins | Defense on wins |
+|---|---:|---:|---:|---:|---:|---:|
+| Attack | 0 | 99 | 12.1 | 45.0 | 26.5 | 18.5 |
+| Cleave | 0 | 162 | 12.2 | 38.1 | 22.6 | 15.5 |
+| Truth | 0 | 210 | 7.4 | 37.4 | 22.1 | 15.3 |
+| Truth II | 20 | 217 | 6.9 | 36.9 | 21.5 | 15.4 |
+| Mixed | 0 | 178 | 11.5 | 36.4 | 21.4 | 15.0 |
+| Mender | untested | 213 | 6.1 | 38.2 | 22.3 | 15.9 |
+
+First-down means exclude attempts with no takedown (one Attack attempt). Defense means use the difference of rounded totals. The stronger trial gave Medium the Hard bonus and won 244/256 Mixed fights. Keep the intermediate rule for live testing. Recheck if 36–38 questions still feels long, whether Hard earns enough extra damage for its risk, and how often Cover absorbs the whole hit. See `work/sower-baseline-01.log`, `work/sower-pace-02.log`, `work/sower-pace-04.log` and `work/sower-ui-01.log`.
+
+### Repeat after each balance playtest
+
+Run `python -B tools/analyze_skill_usage.py <PlaytestLogs>` with a log directory or a specific CampaignCombat TSV. Filter with `--hero FutureWarrior --board Jacob` or `--bosses`. Add `--pace` for attack, defense, first takedown and total question counts per formation. Use `python -B tools/test_analyze_skill_usage.py` for parser checks.
+
+With combat logging enabled, skill-choice records the current target, legal question actions, prices and Faith before committing. Availability is target-specific and does not promise a question in every tier. The selection percentage counts affordable offers, including unchosen skills. Uses count resolved answers or recorded utility activations. Skill-impact records net enemy HP lost during resolution, including companions and healing. Delayed effects and follow-ups can happen outside that interval. Some utilities are recorded separately and do not have offer counts. Older files cannot supply those denominators. A dash for the first takedown means none was observed. Older reports infer it from numbered enemies marked Fallen. Treat incomplete fights separately and keep all player data local.
+
 ## Defensive Faith playtest after release 86
 
 The local campaign trial grants **1 Faith per correct shared defense question**, after costs, capped at the current maximum. A failed answer, timeout, automatic phase, skipped question or defeated hero earns zero. A curse, active Joseph's Coat at submission or disabled combat recovery also prevents this award. A paid defense still requires the full price. The altar's separate round blessing still applies.

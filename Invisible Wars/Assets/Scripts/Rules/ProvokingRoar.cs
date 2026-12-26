@@ -12,7 +12,14 @@ namespace InvisibleWars
             internal bool ProvokingRoarEnabled=true;
             readonly Random roarRoll;
             readonly Dictionary<Unit,int> roarReady=new();
-            Unit taunter;
+            Unit taunter,focusBeforeRoar,pinBeforeRoar;
+            internal void SelectFocus(Unit target)
+            {
+                if(!CanSelectEnemy(target))return;
+                Focus=target;
+                // An explicit defensive selection during the lock becomes the new preference.
+                if(Taunter!=null&&Defense)focusBeforeRoar=target;
+            }
             int tauntTurns,tauntImmunity,offensiveSerial,immunityGrantedAt;
             internal Unit Taunter {
                 get {
@@ -38,6 +45,7 @@ namespace InvisibleWars
             {
                 if(caster==null||!Foes.Contains(caster)||!caster.Alive||caster.InPit||
                     Taunter!=null||TauntImmunity>0)return false;
+                focusBeforeRoar=Focus;pinBeforeRoar=Pin;
                 taunter=caster;tauntTurns=RoarDuration;
                 Pin=caster;Second=null;FollowTarget=null;
                 if(!Defense)Focus=caster;
@@ -46,6 +54,9 @@ namespace InvisibleWars
             internal void ClearTaunt()
             {
                 if(taunter==null)return;
+                if(Focus==taunter&&focusBeforeRoar?.Alive==true&&!focusBeforeRoar.InPit)Focus=focusBeforeRoar;
+                if(Pin==taunter)Pin=pinBeforeRoar?.Alive==true&&!pinBeforeRoar.InPit?pinBeforeRoar:null;
+                focusBeforeRoar=pinBeforeRoar=null;
                 taunter=null;tauntTurns=0;tauntImmunity=1;immunityGrantedAt=offensiveSerial;
             }
             internal bool CanSelectEnemy(Unit target)=>target?.Alive==true&&!target.InPit&&Foes.Contains(target)&&(Defense||Taunter==null||target==Taunter);

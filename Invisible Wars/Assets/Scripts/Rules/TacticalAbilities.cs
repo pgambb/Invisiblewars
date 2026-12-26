@@ -40,7 +40,10 @@ namespace InvisibleWars
                 if(s==Skill.Throw)return Preview(Focus,s,v)==0?"Guarded":"3 damage";
                 if(s==Skill.Prayer)return "Heal "+Math.Min(Hero.Max-Hero.HP,HeroOccupations.HealingPrayerRecovery(Level,Hero.Max,v))+" HP";
                 int strike=Strike(v,s);
-                string grade=strike>=2*Focus.Guard?"Crit":SpearReady(s)||strike>=Focus.Guard||s is Skill.Expose or Skill.ExposeII?"Hit":"Miss";
+                bool hit=SpearReady(s)||GuardStrike(Focus,s,v,strike)>=Focus.Guard||s is Skill.Expose or Skill.ExposeII;
+                string grade=strike>=2*Focus.Guard?"Crit":hit?"Hit":"Miss";
+                if(TruthStrike(s)||s==Skill.Attack&&ArmorEdge(Focus,s,v)&&hit)
+                    return $"{grade} · {Preview(Focus,s,v)} base";
                 string effect=s switch{
                     Skill.Power=>"+"+(v-1+(Class switch{H.Minister=>7,H.FutureWarrior=>4,H.Archaeologist=>3,_=>5}))+" dmg",Skill.Trap=>"Trap",
                     Skill.Disrupt=>"−2 Fear",Skill.Survey=>"Tier "+v,

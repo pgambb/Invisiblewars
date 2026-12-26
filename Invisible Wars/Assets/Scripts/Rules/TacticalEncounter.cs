@@ -356,7 +356,6 @@ namespace InvisibleWars
                 if(Pin?.Alive!=true||Pin.InPit)Pin=null;
                 if(Protect==1&&Sword?.Alive!=true)Protect=0;
                 NeedQuestion=!Defense||Pending.Any(x=>x.Direct||x.Plan is Move.Curse or Move.Drain or Move.Taunt or Move.RoaringFear);
-                if(Defense)Focus=Pending.FirstOrDefault(x=>x.Direct)??Focus;
                 ReleaseLog();
             }
             internal void Next()
