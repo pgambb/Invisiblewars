@@ -23,7 +23,7 @@ namespace InvisibleWars
             if (!nativeAnswers)
             {
                 FitFrame(panel, Vector2.right);
-                Stack(panel, false, 12);
+                Stack(panel, false, 32);
                 var frameSize = LayoutSize(panel, 1040, 0);
                 frameSize.minHeight = frameSize.preferredHeight = -1; // Let the vertical group supply its content height.
                 LayoutComponent<LayoutElement>(questionPlate).ignoreLayout = true;
@@ -34,6 +34,8 @@ namespace InvisibleWars
                 questionPlate.SetAsFirstSibling();
 
                 var heading = LayoutRow("Question heading and clock", panel, true);
+                InkHeading(heading);
+                heading.GetComponent<HorizontalLayoutGroup>().padding=new RectOffset(68,98,0,0);
                 questionHeading.transform.SetParent(heading, false);
                 LayoutSize(questionHeading.rectTransform, 700, 72, true);
                 var points = (RectTransform)questionPoints.transform.parent;
@@ -66,8 +68,14 @@ namespace InvisibleWars
             nativeVerseBlanks.gameObject.SetActive(verse);
             var answers = nativeAnswers.GetComponent<GridLayoutGroup>();
             answers.constraintCount = verse ? 4 : 2;
-            answers.cellSize = new Vector2(verse ? 248 : 504, 88);
+            answers.cellSize = new Vector2(verse ? 238 : 484, 88);
             foreach (var text in panel.GetComponentsInChildren<TMP_Text>(true)) ReadableBattleText(text);
+            foreach(var button in panel.GetComponentsInChildren<ManuscriptButton>(true))
+            {
+                var group=button.GetComponent<HorizontalLayoutGroup>();
+                if(group)group.padding=new RectOffset(18,28,4,4);
+            }
+            questionPrompt.margin=new Vector4(22,5,22,5);
             RefreshQuestionSizing();
         }
     }

@@ -28,7 +28,8 @@
         };
     }
 
-    internal enum ChestResistance { None, Burn, Poison }
+    // Serialized item property. Keep the original resistance IDs stable.
+    internal enum ChestResistance { None, Burn, Poison, Reinforced, Tempered, Blessed, Lightweight, Heavy }
 
     [System.Serializable]
     internal struct GearPiece
@@ -38,14 +39,44 @@
         public ChestResistance resistance;
 
         public int wear;
-        public int MaxHP => weapon ? 0 : 8 + rank * 4;
+        internal static int Durability(int rank) => rank switch
+        {
+            0 => 10, 1 => 15, 2 => 20, 3 => 26, 4 => 32, _ => 0
+        };
+        public int MaxHP => weapon ? 0 : resistance == ChestResistance.Reinforced
+            ? (5 * Durability(rank) + 2) / 4 : Durability(rank);
         public int HP => MaxHP - wear;
+        internal bool Lightweight => resistance == ChestResistance.Lightweight && HP > 0;
+        internal string Trait => resistance switch
+        {
+            ChestResistance.Reinforced => "+25% durability",
+            ChestResistance.Tempered => "25% chance to prevent wear",
+            ChestResistance.Blessed => "+1 armor HP per 4 perfect rounds",
+            ChestResistance.Lightweight => "+1 initiative while intact",
+            ChestResistance.Heavy => "25% chance to block 1 extra, costing 1 HP",
+            ChestResistance.Burn => "Blocks 2 fire, no poison",
+            ChestResistance.Poison => "Blocks 2 poison, no fire",
+            _ => "Standard armor"
+        };
+
+        // Previews only promise guaranteed protection and never consume a roll.
         public int Protection(int damage, ChestResistance type)
         {
-            int limit = resistance == ChestResistance.None || type == ChestResistance.None ? 1 :
-                type == resistance ? 2 : 0;
+            int limit = type == ChestResistance.None || resistance is not (ChestResistance.Burn or ChestResistance.Poison)
+                ? 1 : type == resistance ? 2 : 0;
             return System.Math.Clamp(damage, 0, System.Math.Min(limit, HP));
         }
+
+        internal int Absorb(int damage, ChestResistance type, System.Func<int> percent)
+        {
+            int blocked = Protection(damage, type);
+            if (blocked == 0) return 0;
+            if (resistance == ChestResistance.Heavy && damage > blocked && HP > blocked && percent() < 25)
+                blocked++;
+            if (resistance != ChestResistance.Tempered || percent() >= 25) wear += blocked;
+            return blocked;
+        }
+
         public bool Valid => wear >= 0 && wear <= MaxHP && rank is >= 0 and <= 4 && System.Enum.IsDefined(typeof(ChestResistance), resistance)
             && (!weapon || resistance == ChestResistance.None);
 
@@ -57,7 +88,14 @@
                 ChestResistance.Poison => "Apothecary's coat",
                 _ => HeroOccupations.ArmorName(hero)
             };
-            return $"{name} +{rank}" + (resistance == ChestResistance.None ? "" : $" ({resistance} resistance)");
+            string suffix = resistance switch
+            {
+                ChestResistance.None => "",
+                ChestResistance.Burn => " (Fire resistant)",
+                ChestResistance.Poison => " (Poison resistant)",
+                _ => $" ({resistance})"
+            };
+            return $"{name} +{rank}{suffix}";
         }
     }
 
@@ -79,6 +117,42 @@
         public GearSlot[] extra;
         public bool loanWeapon, loanArmor;
         public int reserveWear;
+        // Convert a copy, including arrays shared with a retry checkpoint. Retain
+        // absolute wear on usable pieces, and zero remaining HP on broken pieces.
+        internal bool UpgradeDurability(int rank)
+        {
+            static bool Convert(ref GearPiece piece)
+            {
+                if (!piece.Valid || (int)piece.resistance > (int)ChestResistance.Poison) return false;
+                if (piece.weapon) return true;
+                int oldMax = 8 + 4 * piece.rank;
+                if (piece.wear > oldMax) return false;
+                if (piece.wear == oldMax) piece.wear = piece.MaxHP;
+                return true;
+            }
+            var worn = new GearPiece { rank = rank, resistance = chestResistance, wear = armorWear };
+            var reserve = new GearPiece { wear = reserveWear };
+            if (!Valid || !Convert(ref worn) || !Convert(ref reserve)) return false;
+            var copy = this;
+            copy.armorWear = worn.wear;
+            copy.reserveWear = reserve.wear;
+            if (copy.carrying && !Convert(ref copy.parcel)) return false;
+            if (extra != null)
+            {
+                copy.extra = (GearSlot[])extra.Clone();
+                for (int i = 0; i < copy.extra.Length; i++)
+                    if (copy.extra[i].occupied && !Convert(ref copy.extra[i].piece)) return false;
+            }
+            if (vault != null)
+            {
+                copy.vault = (GearPiece[])vault.Clone();
+                for (int i = 0; i < copy.vault.Length; i++)
+                    if (!Convert(ref copy.vault[i])) return false;
+            }
+            this = copy;
+            return true;
+        }
+
         public int FirstCarried()
         {
             for (int i=0; i<CarryCapacity; ++i) if (At(i).HasValue) return i;
@@ -115,7 +189,7 @@
         public int Count => (vault?.Length ?? 0) + (supplies?.Length ?? 0);
         public int rentalChapter;
         public bool Valid => System.Enum.IsDefined(typeof(ChestResistance), chestResistance) &&
-            reserveWear is >= 0 and <= 8 && (!carrying || parcel.Valid) &&
+            reserveWear >= 0 && reserveWear <= GearPiece.Durability(0) && (!carrying || parcel.Valid) &&
             (extra == null || extra.Length < CarryCapacity && System.Array.TrueForAll(extra, slot => !slot.occupied || slot.piece.Valid)) &&
             rentalChapter >= 0 &&
             Count <= Capacity && (supplies == null || System.Array.TrueForAll(supplies, x =>

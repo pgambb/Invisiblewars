@@ -76,7 +76,7 @@ namespace InvisibleWars
                     if(trivia.TrySubmitWords(order,2))throw new Exception("Retry changed a finished attempt");
                 }
                 CaptureLearning(card,trivia);
-                resolvedReference=card.ScriptureReference;resolvedExplanation=card.Explanation;resolvedEffect="";resolvedDetails="";
+                resolvedEffect="";
                 onBattleStage=false;ReviewAnswer();
                 for(int i=0;i<4;i++)yield return null;
                 var scroll=learningPanel.GetComponentInChildren<ScrollRect>();
@@ -99,6 +99,22 @@ namespace InvisibleWars
                 yield return "book-order-review-"+outcome;
             }
             Debug.Log("PASS BookOrder UI: five slots, drag/drop placement callback, swap, grading and correct/wrong/timeout review");
+            // The review fixture advances directly, without the Continue callback.
+            reviewDock.gameObject.SetActive(false);
+            readingExpanded=false;
+            var cards=Resources.LoadAll<BibleQuestionBank>(string.Empty).SelectMany(bank=>bank.GetReviewedQuestions());
+            foreach(var format in new[]{QuestionFormat.MultipleChoice,QuestionFormat.TrueFalse,QuestionFormat.CompleteVerse})
+            {
+                var q=cards.Where(item=>item.Format==format).OrderByDescending(item=>item.Prompt.Length).First();
+                OpenQuestion(q);
+                for(int i=0;i<8;i++)yield return null;
+                if(!questionPanel.activeInHierarchy||reviewDock.gameObject.activeInHierarchy||
+                    questionPlate.GetComponent<Image>().sprite!=InkSprite("parchment")||
+                    answerButtons.Any(b=>b.gameObject.activeInHierarchy&&b is not ManuscriptButton))
+                    throw new Exception("Missing manuscript controls "+format);
+                yield return "book-order-page-"+format;
+            }
+            Debug.Log("PASS campaign manuscript pages for multiple choice, true/false and verse completion");
         }
         private Button[] ReviewTiers()=>control.GetComponentsInChildren<Button>()
             .Where(b=>b.transform.parent==control&&Mathf.Abs(((RectTransform)b.transform).anchorMin.y-.075f)<.001f).ToArray();

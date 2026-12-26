@@ -55,6 +55,7 @@ namespace InvisibleWars
             {
                 // A paid supply spends the hero phase without changing priority
                 // or advancing offensive-only effects such as Taunt.
+                ArmorPhase(false,true,!First);
                 if(Siege){Book.FinishSpentItemAction(Board);ReadBook();}
                 Next();
             }

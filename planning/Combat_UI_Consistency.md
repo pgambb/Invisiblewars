@@ -12,6 +12,26 @@ The dock, lists and turn order use their existing Arrange UI entries. In automat
 
 For isolated Unity captures set IW_VISUAL_REVIEW_DIR to a fresh absolute output directory for each run. The default folder is unchanged. Use WindowLayoutDemo, TacticalHud, InitiativeDemo, NightThiefDemo and CampaignMigration on separate Unity processes, one at a time. Scan the logs for exceptions even when a check reports PASS.
 
+## Chains of Judgment
+
+[Chains of Judgment](Chains_of_Judgment.md) adds the level 6 Scholar Special and contextual Release Chains to the shared lists. The price comes from Judgment/Ability.json. The selection preview shows the four difficulty chances and maximum skips on each eligible nameplate. The timer and Elior's maintained count follow the Plates setting. Placement reserves room for odds, badges, the Taunt banner and pinned lists. The two mesh layers sit in the actor stage beneath the HUD. Use JudgmentLayoutDemo to compare night and altar encounters, escorts, summons and Taunt at three sizes and aspect ratios.
+
+## Question and result pages
+
+Use ManuscriptPage.cs for the sliced parchment, heading art and PageButton. NativeQuestionLayout keeps the adaptive campaign grid, verse blanks, book ordering and timer tools. The Construct and the Question sample share the fixed grid. Both grids use the same paint and input states. Keep answer selection, drag/drop, time adjustments, scoring and the submitted answer in their original controllers.
+
+LearningReview.cs draws the scrollable reading and the Result sample. Keep the KJV source and highlight positions intact. RubricText changes the rendered highlight color on parchment. When the supplied explanation is the passage itself, show it once. Keep the reference, previous and next buttons, Continue and any follow-up choices outside the reading viewport. Tactical outcomes without a reading use the compact page. The old hidden result controls and duplicate page navigation have been removed.
+
+Use ScriptureDemo for passages and history, BookOrderDemo for ordering and long prompts, WindowLayoutDemo for the two inert page previews at three sizes and three aspect ratios, and NightThiefDemo for timed openings. Use a new capture directory for each run.
+
+## Manuscript transitions
+
+ManuscriptMotion.cs paints a decorative layer beneath the text. List strokes take 170 ms with up to 60 ms of stagger. Focus lights take 150 ms, target lights 200 ms, parchment folds 220 ms, a correct answer 250 ms and an incorrect answer 200 ms. A new highlight can replace the opening stroke immediately. Keep buttons and labels in their final position from the first frame. Exclude decoration from raycasts and layout. Keep Arrange UI previews still.
+
+The effects read the menu-aware clock. Opening the menu or enabling reduced motion settles them. Never wait for an effect before enabling a button, starting a question, registering an answer or showing the reading. Preserve the result label and color when effects are off.
+
+Run CombatVisualReview.ManuscriptDemo with a fresh IW_VISUAL_REVIEW_DIR. It captures a seven-second silent Minister sequence at 1280 × 720 and six stills. The same reviewed question is staged twice to compare success and error. The check observes each cue in progress, checks selection and Faith, then verifies immediate states with reduced motion. Use NightThiefDemo separately to check timed campaign interactions.
+
 ## Resizing and consistency for every combat UI change
 
 Peter wants every modified window connected to **Menu → Arrange UI**. Replace every instance of the same window type in the same pass, including older paths still reachable through special encounters. Keep one renderer and one layout setting for each type. Share visuals, sizing and interaction rules across heroes. Let each encounter supply its own legal actions, prices, locks and callbacks.
@@ -52,7 +72,7 @@ Prepare reusable transparent layers for the round ribbon, portrait frame, HP and
 
 ## Current controls and expansion checks
 
-The current dock already shares targeting, skill lists, actual Faith prices, difficulty forecasts and disabled reasons. It puts command categories and four difficulty choices on screen together. Inspection relies on hover. The scrollable list shows at most five rows and a separate hover hint. More skills will make scrolling, discovering restrictions and seeing the target harder. Check these issues before adding another permanent button.
+The current dock already shares targeting, skill lists, actual Faith prices, difficulty forecasts and disabled reasons. It puts command categories and four difficulty choices on screen together. Inspect toggles details without requiring hover. The scrollable list shows at most five rows and a separate hover hint. More skills will make scrolling, discovering restrictions and seeing the target harder. Check these issues before adding another permanent button.
 
 1. Prototype Attack, Specials, Items and Inspect. Preserve access to Gifts, Orders, companion commands and hero-specific reactions. Make inspection discoverable without hovering. Keep the round, World Fear, current side, next side or undecided roll, next roll round and banked bonuses together.
 2. Expand Specials over open ground. Show an icon, name, price and concise effect. Make selection visible in shape and text as well as gold. Test more than five entries, scrolling, long names, low Faith, disabled reasons and returning from a submenu.

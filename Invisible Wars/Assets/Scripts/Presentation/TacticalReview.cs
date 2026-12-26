@@ -853,6 +853,32 @@ namespace InvisibleWars
             linkButton.onClick.Invoke();
             MovePart(editingPart,new Vector2(10,4));
             yield return "list-arrange";
+            var previousPart=editingPart;
+            int previousSize=layout.size;
+            foreach(var part in new[]{LayoutPart.Question,LayoutPart.Result})
+            {
+                editingPart=part;
+                var sample=samples[(int)part];
+                foreach(int size in new[]{3,0,2})
+                {
+                    layout.size=size;
+                    RefreshLayoutEditor();
+                    Canvas.ForceUpdateCanvases();
+                    var ink=sample.GetComponentsInChildren<UnityEngine.UI.Image>();
+                    if(!ink.Any(image=>image.sprite==InkSprite("parchment"))||!sample.GetComponent<LayoutDragHandle>())
+                        throw new Exception("Missing draggable manuscript page "+part);
+                    if(!sample.GetComponentsInChildren<ManuscriptButton>().Any()||
+                        sample.GetComponentsInChildren<ManuscriptButton>().Any(button=>button.GetComponentInParent<CanvasGroup>().blocksRaycasts))
+                        throw new Exception("Interactive sample "+part);
+                    foreach(var button in sample.GetComponentsInChildren<ManuscriptButton>())
+                        if(((RectTransform)button.transform).rect.width<72)throw new Exception("Collapsed "+part+" button "+button.name);
+                    yield return part.ToString().ToLowerInvariant()+"-"+size+"-arrange";
+                }
+            }
+            layout.size=previousSize;
+            editingPart=previousPart;
+            RefreshLayoutEditor();
+            Debug.Log("PASS manuscript question and result samples at Small, Normal and Extra Large");
             string saved=JsonUtility.ToJson(layout);
             CloseLayoutEditor();
             CloseExitMenu();
@@ -1042,10 +1068,10 @@ namespace InvisibleWars
             occupationBackdrop?.SetActive(false);
             occupation=reviewHero=HeroOccupation.FutureWarrior;
             run.SimulationLevel=6;
-            var storage=new GearStorage{armorWear=16};
+            var storage=new GearStorage{armorWear=GearPiece.Durability(2)};
             storage.Put(0,new GearPiece{rank=2,wear=13});
             storage.Put(1,new GearPiece{weapon=true,rank=1});
-            storage.Put(7,new GearPiece{rank=2});
+            storage.Put(7,new GearPiece{rank=2,resistance=ChestResistance.Blessed});
             gear=new HeroGear(1,2,6,default,storage);
             warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
             edenPreparedRoll=run.RollNumber;
@@ -1060,7 +1086,7 @@ namespace InvisibleWars
             yield return "spare";
             gearAction.onClick.Invoke();
             ClosePouch();
-            if(gear.Worn(false).HP!=16||boardHeroIdentity.text.Contains("broken"))throw new Exception("Spare swap");
+            if(gear.Worn(false).HP!=GearPiece.Durability(2)||boardHeroIdentity.text.Contains("broken"))throw new Exception("Spare swap");
             ReviewFormation(4);
             var t=tactics;
             t.Defense=false;t.NeedQuestion=true;t.Focus=t.Foes[0];t.Faith=6;

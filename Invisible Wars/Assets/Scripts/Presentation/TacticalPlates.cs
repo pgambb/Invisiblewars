@@ -145,6 +145,8 @@ namespace InvisibleWars
             foreach(var plate in plates.Values){
                 var preview=plate.Find("Fire forecast");
                 if(preview)preview.gameObject.SetActive(false);
+                var odds=plate.Find("Chain forecast");
+                if(odds)odds.gameObject.SetActive(false);
             }
             foreach(Transform child in tagLayer)
                 if(!plates.ContainsValue((RectTransform)child))child.gameObject.SetActive(false);
@@ -261,6 +263,9 @@ namespace InvisibleWars
                 var order=t.Initiative;
                 explanation=$"Initiative score {order.Score:+0;-0;0}   Accuracy {order.Accuracy:P0}   Time used {order.MeanElapsed:P0}"+
                     "\nCorrect by 40% / 70% earns 2 / 1. Wrong -1, timeout -2. Roll bonus capped at 2.";
+                if(t.Armor.resistance!=ChestResistance.None)
+                    explanation+="\n"+(t.Armor.HP==0?"Armor broken":t.Armor.resistance==ChestResistance.Blessed?
+                        $"Blessed   {t.BlessedRounds}/4 perfect rounds toward +1 armor HP":t.Armor.Trait);
             }
             if(a.Id>=4&&!t.CanSelectEnemy(a)){
                 explanation=$"Taunted - {t.TauntTurns} turns remaining.\nYou must attack {Title(t.Taunter)} or remove Taunt. Genuine AOE still works.";
@@ -292,10 +297,28 @@ namespace InvisibleWars
                 var ring=Stamp(tagLayer,InkSprite(a==t.Focus?"target-primary":"target-secondary").texture,
                     f.x-.078f*f.z,f.y-.029f,f.x+.078f*f.z,f.y+.032f);
                 rings[a]=ring.rectTransform;ring.gameObject.SetActive(Highlighted(a));
+                ManuscriptMotion.Attach(this,ring.rectTransform,InkCue.Target,true);
                 var hit=GearPanel(tagLayer,"Model "+Title(a),f.x-.052f*f.z,f.y,f.x+.052f*f.z,f.y+.205f*f.z,Color.clear);BindUnit(hit,a);
                 var r=plates[a]=GearPanel(tagLayer,"Nameplate "+Title(a),0,0,1,1,Color.clear);
                 PlateArt(r,Title(a),a,IntentArt(a));
                 if(a.Poison!=null)PoisonBadge(r,a.Poison);
+                if(a.Chained||a==t.Companion&&t.Guardian.Maintaining>0)
+                {
+                    float top=a.WardTier>0||a.Poison.Turns>0?-.72f:-.03f;
+                    float edge=a==t.Companion?.29f:.08f;
+                    var badge=GearPanel(r,"Angelic binding",-edge,top-.62f,1+edge,top,new Color(.12f,.06f,.24f,.97f));
+                    JudgmentMesh.Icon(badge,.01f,0,.23f,1);
+                    ShopText(badge,a==t.Companion?t.Guardian.Status:$"Chained · {a.AngelicBinding}",.22f,0,.98f,1,19,RpgUi.Gold);
+                    foreach(var g in badge.GetComponentsInChildren<Graphic>())g.raycastTarget=false;
+                }
+                if(tactic==S.Chains&&!reviewing&&!playingMoves&&!cardQuestion&&t.ChainTargets().Contains(a))
+                {
+                    float top=a.WardTier>0||a.Poison.Turns>0?-.72f:-.03f;
+                    var odds=GearPanel(r,"Chain forecast",-.17f,top-1.05f,1.17f,top,new Color(.1f,.045f,.20f,.96f));
+                    string chances=string.Join(" / ",Enumerable.Range(1,4).Select(v=>t.BindingChance(a,(int)QuestionTier(v)+1)+"%"));
+                    ShopText(odds,chances+"\nMax "+t.BindingLimit(a)+(t.BindingLimit(a)==1?" action":" actions"),0,0,1,1,19,RpgUi.Gold);
+                    foreach(var g in odds.GetComponentsInChildren<Graphic>())g.raycastTarget=false;
+                }
                 if(a.Bound){
                     var badge=GearPanel(r,"Cast Out timer",.14f,-.70f,.86f,-.03f,new Color(.18f,.04f,.27f,.96f));
                     ShopText(badge,"Cast Out  "+a.BanishTurns,0,0,1,1,18,RpgUi.Gold);
@@ -325,6 +348,10 @@ namespace InvisibleWars
             float scale=Mathf.Min(size.x/1920,size.y/1080)*(1+.05f*layout.plateSize);
             float dy=144*(layout.positions[(int)LayoutPart.Plates].y-.5f)*size.y/1080;
             var obstacles=new List<Rect>{CombatWindowBounds(LayoutPart.TurnOrder,SampleSize(LayoutPart.TurnOrder)),new(size.x*.374f,size.y*.811f,size.x*.252f,size.y*.183f),new(size.x*.892f,size.y*.917f,size.x*.108f,size.y*.083f)};
+            if(flyout&&layout.positions[(int)LayoutPart.CombatList].x>=0)
+                obstacles.Add(new Rect(flyout.anchoredPosition,Vector2.Scale(flyout.rect.size,flyout.localScale)));
+            bool taunted=tactics?.Taunter!=null;
+            if(taunted)obstacles.Add(new Rect(.377f*size.x,.865f*size.y,.363f*size.x,.060f*size.y));
             plateBounds.Clear();
             foreach(var a in plates.Keys)
             {
@@ -336,24 +363,30 @@ namespace InvisibleWars
                 var f=cast[a].Foot;
                 float lift=cast[a].Celestial?.295f:a==tactics.Companion&&tactics.Guardian.Ghost?.333f:.225f;
                 float w=156*scale, h=PlateHeight*scale, head=(f.y+lift*f.z)*size.y, arrow=a==tactics.Focus?31*scale:0;
-                float y=Mathf.Max(head-9*scale,head+12*scale+dy);
+                bool forecast=plates[a].Find("Chain forecast");
+                bool badge=plates[a].Find("Angelic binding");
+                float margin=forecast?.17f*w:badge?(a==tactics.Companion?.29f:.08f)*w:0;
+                if(taunted&&a.Id<4)margin=Mathf.Max(margin,.44f*w);
+                float below=(forecast?1.08f:badge?.65f:0)*h;
+                if(below>0&&(a.WardTier>0||a.Poison.Turns>0))below+=.72f*h;
+                float y=Mathf.Max(head-9*scale,head+12*scale+dy)+below;
                 Rect best=default;float min=float.MaxValue;
                 for(int i=-10;i<=10;i++)for(int j=-8;j<=10;j++)
                 {
-                    float x=Mathf.Clamp(f.x*size.x-w*.5f+i*w*.16f,9*scale,size.x-w-9*scale);
+                    float x=Mathf.Clamp(f.x*size.x-w*.5f+i*w*.16f,9*scale+margin,size.x-w-9*scale-margin);
                     float bottom=Mathf.Clamp(y+j*h*.4f,.265f*size.y,size.y-h-arrow-9*scale);
                     float score=Mathf.Abs(x+w*.5f-f.x*size.x)+1.1f*Mathf.Abs(y-bottom);
                     if(score>=min)continue;
-                    var padded=new Rect(x-8*scale,bottom-6*scale,w+16*scale,h+arrow+13*scale);
+                    var padded=new Rect(x-8*scale-margin,bottom-6*scale-below,w+16*scale+2*margin,h+arrow+13*scale+below);
                     if(obstacles.Any(o=>o.Overlaps(padded)))continue;
                     min=score;best=padded;
                 }
-                if(min==float.MaxValue)best=new Rect(Mathf.Clamp(f.x*size.x-w/2,9*scale,size.x-w-9*scale)-8*scale,
-                    Mathf.Clamp(y,.265f*size.y,size.y-h-arrow-9*scale)-6*scale,w+16*scale,h+arrow+13*scale);
+                if(min==float.MaxValue)best=new Rect(Mathf.Clamp(f.x*size.x-w/2,9*scale+margin,size.x-w-9*scale-margin)-8*scale-margin,
+                    Mathf.Clamp(y,.265f*size.y,size.y-h-arrow-9*scale)-6*scale-below,w+16*scale+2*margin,h+arrow+13*scale+below);
                 plateBounds[a]=best;obstacles.Add(best);
                 var r=plates[a];r.anchorMin=r.anchorMax=r.pivot=Vector2.zero;
                 r.sizeDelta=new Vector2(156,PlateHeight);r.localScale=Vector3.one*scale;
-                r.anchoredPosition=best.position+new Vector2(8,6)*scale;r.SetAsLastSibling();
+                r.anchoredPosition=best.position+new Vector2(8*scale+margin,6*scale+below);r.SetAsLastSibling();
             }
         }
     }

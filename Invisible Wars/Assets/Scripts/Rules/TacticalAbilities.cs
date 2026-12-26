@@ -28,6 +28,7 @@ namespace InvisibleWars
             {
                 if(s==Skill.Serpent)return SnakePreview(Focus,v).Forecast;
                 if(s==Skill.Fire)return Brimstone.Rules.Base(v,Level)+" DMG · All enemies"+(Level>=Brimstone.Rules.igniteLevel?" · "+Brimstone.Rules.Chance(Level,v)+"% ignite":"");
+                if(s==Skill.Chains)return string.Join(" / ",ChainTargets().Select(x=>BindingChance(x,v)+"%"));
                 if(s==Skill.CastOut)return string.Join(" / ",CastTargets().Select(x=>CastChance(x,v)+"%"+(CastDuration(x,v)==3?"*":"")));
                 if(s==Skill.Darkness)
                 {

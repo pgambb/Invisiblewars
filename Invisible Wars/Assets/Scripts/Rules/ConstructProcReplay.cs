@@ -124,7 +124,7 @@ namespace InvisibleWars
                     var dice=new System.Random(seed);
                     b.RandomIndex=dice.Next;
                     var answers=new System.Random(seed+30000);
-                    var chest=new GearPiece{wear=prepared?0:8};
+                    var chest=new GearPiece{wear=prepared?0:GearPiece.Durability(0)};
                     b.PreviewArmor=d=>chest.Protection(d,ChestResistance.None);
                     b.AbsorbArmor=(d,t)=> {int n=chest.Protection(d,t); chest.wear+=n; blocked+=n; return n;};
                     var bag=new TreasureInventory();

@@ -252,7 +252,7 @@ namespace InvisibleWars
             SelectGear(selectedGear==NoGear || !gear.Piece(selectedGear).HasValue ? first : selectedGear);
         }
 
-        private string GearName(GearPiece piece) => piece.Label(occupation).Split('(')[0].TrimEnd();
+        private string GearName(GearPiece piece) => piece.Label(occupation);
 
         private void SelectGear(int slot)
         {
@@ -294,7 +294,7 @@ namespace InvisibleWars
             else
             {
                 string Soak(string name,ChestResistance kind) => Stat(name,item.Protection(2,kind),old.Protection(2,kind));
-                result+=Stat("Durability",item.HP,old.HP,"/"+item.MaxHP)+"\n"+Soak("Physical",ChestResistance.None)+
+                result+=item.Trait+"\n"+Stat("Durability",item.HP,old.HP,"/"+item.MaxHP)+"\n"+Soak("Physical",ChestResistance.None)+
                     "\n"+Soak("Burn",ChestResistance.Burn)+"\n"+Soak("Poison",ChestResistance.Poison);
             }
             gearInfo.text=result;

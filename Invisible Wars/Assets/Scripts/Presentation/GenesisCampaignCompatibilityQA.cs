@@ -81,7 +81,7 @@ namespace InvisibleWars
                 }
                 idolRun.Idol.Shatter();Require(!idolRun.Idol.Standing&&idolRun.Idol.NextSpace==null,"Idol removal left active destination");
             }
-            var summary=$"GenesisCampaignCompatibilityQA PASS: {restored.Count} copied player saves, {synthetic} synthetic checkpoints (versions 1-10, every hero), source bytes unchanged; 32 board scenarios, {chests} one-time chest claims, {steps} legal movement steps, {idolSteps} idol road steps; inn/final-site arrival and stationary altar regressions. No combat victory or cinematic completion claim.";
+            var summary=$"GenesisCampaignCompatibilityQA PASS: {restored.Count} copied player saves, {synthetic} synthetic checkpoints (versions 1-{CampaignCheckpoint.CurrentVersion}, every hero), source bytes unchanged; 32 board scenarios, {chests} one-time chest claims, {steps} legal movement steps, {idolSteps} idol road steps; inn/final-site arrival and stationary altar regressions. No combat victory or cinematic completion claim.";
             File.WriteAllText(Path.Combine(root,"result.txt"),summary);Debug.Log(summary);Debug.Log("Isolated evidence: "+root);
 
             void Walk(BoardRun run,BoardSpace destination)

@@ -22,8 +22,9 @@ namespace InvisibleWars
         internal int Max=>10+2*Level;
         internal int Cap=>3+Level;
         internal bool Stunned;
+        internal int Maintaining;
         internal bool Active=>HP>0&&!Ghost;
-        internal string Status=>Ghost?"Spirit":HP==0?"Fallen":Restoring?"Restoring":Intercede?"Intercede":Shelter?"Shelter":Vigil>0?"Vigil":"Guard";
+        internal string Status=>Ghost?"Spirit":HP==0?"Fallen":Maintaining>0?"Maintaining Chains · "+Maintaining:Restoring?"Restoring":Intercede?"Intercede":Shelter?"Shelter":Vigil>0?"Vigil":"Guard";
         internal static readonly (GuardianOrder order,int level,int cost,string title,string hint,int icon)[] Orders={
             (GuardianOrder.Summon,1,10,"Resummon Elior","Spend Màiri's Faith. Correct answers rebuild his spirit until full HP.",15),
             (GuardianOrder.Intercede,2,2,"Intercede","Catch the next damaging strike against Màiri.",9),
@@ -42,7 +43,7 @@ namespace InvisibleWars
         }
         internal void StartFight()
         {
-            Stunned=false;Vigil=Cooldown=0;
+            Stunned=false;Maintaining=Vigil=Cooldown=0;
             Intercede=Counsel=Shelter=Restoring=Ordered=Spent=Rescued=Bleeding=false;
         }
         internal void Travel()
@@ -59,6 +60,7 @@ namespace InvisibleWars
             var spec=Array.Find(Orders,x=>x.order==order);
             if(Level<spec.level)return "Requires level "+spec.level;
             if(Stunned)return "Stunned until the next action is skipped.";
+            if(Maintaining>0)return "Maintaining Chains. Release in Specials first.";
             if(Ordered)return "One order per round.";
             if(order==GuardianOrder.Summon)
                 return Active||Ghost?"Elior is already present.":available<10?"Màiri needs 10 Faith.":null;
@@ -95,7 +97,7 @@ namespace InvisibleWars
         internal bool AutoRestore()=>Active&&!Ordered&&HP*5<Max*2&&Order(GuardianOrder.Restore,0,false,false);
         internal bool Guard(int value,bool correct,int roll)
         {
-            if(!Active||Stunned||Restoring)return false;
+            if(!Active||Maintaining>0||Stunned||Restoring)return false;
             if(!Intercede&&roll>=(Vigil>0?75:correct?25+value*10:15))return false;
             Intercede=false;
             return true;
@@ -109,7 +111,7 @@ namespace InvisibleWars
         }
         internal bool Rescue(int damage,int hp)
         {
-            if(Level<15||!Active||Stunned||Restoring||Rescued||damage<hp||hp<=0)return false;
+            if(Level<15||Maintaining>0||!Active||Stunned||Restoring||Rescued||damage<hp||hp<=0)return false;
             Rescued=true;Hurt(Max+1);return true;
         }
         internal bool Answer(int value,bool correct,bool defense,bool aided)

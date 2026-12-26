@@ -234,7 +234,7 @@ namespace InvisibleWars
                     if (selected)
                     {
                         vaultDetail.text = $"{label}\n\n" + (piece.weapon ? $"Weapon bonus +{piece.rank}" :
-                            $"Chest armor  |  {piece.HP}/{piece.MaxHP} HP\nResistance: {piece.resistance}") +
+                            $"Chest armor  |  {piece.HP}/{piece.MaxHP} HP\n{piece.Trait}") +
                             (viewingWorn ? "\n\nCurrently equipped." : "\n\nReplaces " + gear.Worn(piece.weapon).Label(occupation));
                         SetVaultAction(vaultPrimary,viewingWorn ? "Unequip to vault" : CanStoreWorn(gear.Worn(piece.weapon)) ? "Swap equipped" : "Equip", VaultRented &&
                             (!viewingWorn || (CanStoreWorn(piece) && storage.Count < GearStorage.Capacity)));

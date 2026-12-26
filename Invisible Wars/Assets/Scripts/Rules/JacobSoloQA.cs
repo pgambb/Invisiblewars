@@ -31,7 +31,7 @@ namespace InvisibleWars
                     for(int fight=0;fight<4;fight++)
                     {
                         var t=new T(H.Minister,6,BoardChapter.Jacob,group,3,seed+fight*trials,new T.Balance(),health,faith,3,1,2);
-                        t.Armor.wear=16-remaining;
+                        t.Armor.wear=t.Armor.MaxHP-remaining;
                         t.Foes[0].HP=t.Foes[0].Max=6;
                         t.Connect(null,new BoardRun(seed,BoardChapter.Jacob){SimulationLevel=6});
                         bool prayed=false;
@@ -119,7 +119,7 @@ namespace InvisibleWars
                     for(int fight=0;fight<survived.Length;fight++)
                     {
                         var t=new T(hero,6,BoardChapter.Jacob,group,3,seed+fight*trials,settings,health,faith,3,1,2);
-                        t.Armor.wear=16-remaining;
+                        t.Armor.wear=t.Armor.MaxHP-remaining;
                         t.Foes[0].HP=t.Foes[0].Max=(18*settings.hp[3]+50)/100;
                         for(int phase=0;phase<256&&!t.Finished;phase++)
                         {

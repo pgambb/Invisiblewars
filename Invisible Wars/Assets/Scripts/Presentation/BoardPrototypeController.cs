@@ -1149,22 +1149,22 @@ namespace InvisibleWars
             rect.GetComponent<Image>().color = Color.clear;
             rect.GetComponent<Image>().raycastTarget = false;
             questionPlate = AddPanel("Question backing", rect, Vector2.zero, Vector2.one);
-            questionPlate.GetComponent<Image>().color = RpgUi.Deep;
-            RpgUi.Frame(questionPlate, RpgUi.Gold);
+            ManuscriptPage(questionPlate);
             questionPanel = rect.gameObject;
 
             questionHeading = AddText("Question Difficulty", rect, new Vector2(0.05f, 0.89f), new Vector2(0.67f, 0.98f));
-            questionHeading.fontSizeMax = 17f;
+            questionHeading.fontStyle = FontStyles.Bold;
+            questionHeading.color = RpgUi.Gold;
             questionHeading.alignment = TextAlignmentOptions.MidlineLeft;
             var pointsPanel = AddPanel("Points Panel", rect, new Vector2(0.685f, 0.895f), new Vector2(0.813f, 0.97f));
-            pointsPanel.GetComponent<Image>().color = new Color32(55, 45, 34, 255);
+            pointsPanel.GetComponent<Image>().color = Color.clear;
             questionPoints = AddText("Potential Points", pointsPanel, Vector2.zero, Vector2.one);
             questionPoints.color = RpgUi.Gold;
             questionPoints.fontSizeMax = 15f;
 
             questionPrompt = AddText("Question Prompt", rect, new Vector2(0.05f, 0.685f), new Vector2(0.95f, 0.845f));
             questionPrompt.alignment = TextAlignmentOptions.MidlineLeft;
-            questionPrompt.fontSizeMax = 26f;
+            questionPrompt.color = PageInk;
             questionPrompt.fontStyle = FontStyles.Bold;
 
             answerButtons = new Button[7];
@@ -1174,9 +1174,8 @@ namespace InvisibleWars
                 int choiceIndex = i;
                 float left = i % 2 == 0 ? 0.05f : 0.49f;
                 float bottom = 0.546f - i / 2 * 0.136f;
-                var button = AddButton($"Answer {i + 1}", rect, left, left + 0.42f,
+                var button = PageButton($"Answer {i + 1}", rect, left, left + 0.42f,
                     () => SubmitAnswer(choiceIndex), bottom, bottom + 0.119f);
-                button.GetComponent<Image>().color = new Color32(62, 49, 40, 255);
                 var label = button.GetComponentInChildren<TMP_Text>();
                 label.alignment = TextAlignmentOptions.MidlineLeft;
                 label.rectTransform.anchorMin = new Vector2(0.06f, 0.06f);
@@ -1192,8 +1191,8 @@ namespace InvisibleWars
             CreateVerseControls(rect);
             questionTimerFill = Meter(rect, "Question timer", 0.05f, 0.86f, 0.95f, 0.877f, RpgUi.Faith);
             questionClock = AddText("Question Countdown", rect, new Vector2(0.83f, 0.89f), new Vector2(0.95f, 0.97f));
-            oilClockButton = AddButton("Lamp Oil +3s", rect, .395f, .536f, () => UseTimeTreasure(Treasure.LampOil), .895f, .97f);
-            girdleClockButton = AddButton("Girdle +10s (14 Faith)", rect, .54f, .681f, () => UseTimeTreasure(Treasure.ElijahGirdle), .895f, .97f);
+            oilClockButton = PageButton("Lamp Oil +3s", rect, .395f, .536f, () => UseTimeTreasure(Treasure.LampOil), .895f, .97f);
+            girdleClockButton = PageButton("Girdle +10s (14 Faith)", rect, .54f, .681f, () => UseTimeTreasure(Treasure.ElijahGirdle), .895f, .97f);
             questionClock.fontSizeMax = 24f;
             questionClock.color = RpgUi.Ivory;
             questionPanel.SetActive(false);
@@ -1472,7 +1471,7 @@ namespace InvisibleWars
                 answerButtons[i].gameObject.SetActive(visible);
                 if (!visible)
                     continue;
-                answerButtons[i].image.color = new Color32(62,49,40,255);
+                ((ManuscriptButton)answerButtons[i]).AnswerState(false);
                 var rect = (RectTransform)answerButtons[i].transform;
                 int cell=battle?.Insight>0?i:shown;
                 float bottom = 0.546f - cell / 2 * 0.136f;
@@ -1489,7 +1488,7 @@ namespace InvisibleWars
             string answer = displayedChoices[slot].Id == prophecyEliminated
                 ? $"<s>{displayedChoices[slot].Text}</s> · Eliminated" : displayedChoices[slot].Text;
             answerButtons[slot].GetComponentInChildren<TMP_Text>(true).text =
-                $"<color=#D9B77F><b>{slot + 1}</b></color>   {answer}";
+                $"<b>{slot + 1}</b>   {answer}";
         }
 
         private void RefreshTimeTreasures(bool running)
@@ -1636,24 +1635,6 @@ namespace InvisibleWars
                 : innStay != null ? ResolveInnQuestion(attempt.IsCorrect) : ResolveBattleQuestion(attempt.IsCorrect, followUp);
             if (battle != null && !battle.IsAngelTrial && !InMosesQuiz)
                 questionHeading.text = $"{(battle.LastDefended ? "Defend question" : "Attack question")}  |  {DifficultyName(wisdomOriginalTier ?? activeQuestion.Difficulty)}";
-            if (!constructFighting && activeQuestion.Format == QuestionFormat.TrueFalse)
-                result += activeQuestion.CorrectAnswerId == "true" ? " - True" : " - False";
-            if (!attempt.IsCorrect && !attempt.HasTimedOut && activeQuestion.IsOrdered)
-            {
-                for (int i=0; i<filledWords.Length; i++)
-                {
-                    var chosen=displayedChoices[filledWords[i]];
-                    if (chosen.Id==activeQuestion.WordOrder[i]) continue;
-                    var expected=activeQuestion.Choices.First(c=>c.Id==activeQuestion.WordOrder[i]);
-                    result += $"  |  Blank {i+1}: {chosen.Text} (expected {expected.Text})";
-                    break;
-                }
-            }
-            resolvedReference = activeQuestion.ScriptureReference + " (" + activeQuestion.Translation + ")";
-            resolvedExplanation = activeQuestion.Explanation;
-            resolvedDetails = result + "\n" + questionPrompt.text;
-            if (!activeQuestion.IsOrdered)
-                resolvedDetails += "\nCorrect answer: " + activeQuestion.Choices.First(c => c.Id == activeQuestion.CorrectAnswerId).Text;
             if (battle?.IsPickpocket == true && (!constructFighting || !battle.Tabletop))
                 effect += ResolvePickpocket(attempt.IsCorrect);
             void PresentResolved()
@@ -2305,6 +2286,7 @@ namespace InvisibleWars
         {
             battle.WeaponUpgrade = gear.Weapon;
             battle.AbsorbArmor = AbsorbWithArmor;
+            battle.HasLightweightArmor = () => gear.Worn(false).Lightweight;
             battle.PreviewArmor = damage => gear.Worn(false).Protection(damage, ChestResistance.None);
             battle.ArmorUpgrade = gear.Armor;
             battle.Resistance = gear.Storage.chestResistance;
@@ -3523,7 +3505,7 @@ namespace InvisibleWars
             {
                 tactics.Hero.HP=battle.WarriorHealth;
                 tactics.Faith=battle.Faith;
-                if(battle.CostsAttack(item))tactics.AfterSupply(wasTaunted&&tactics.Taunter==null);
+                if(battle.CostsAttack(item))SpendSupplyPhase(wasTaunted&&tactics.Taunter==null);
                 ClosePouch();
                 return;
             }

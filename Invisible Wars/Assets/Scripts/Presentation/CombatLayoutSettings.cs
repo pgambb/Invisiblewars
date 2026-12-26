@@ -166,7 +166,7 @@ namespace InvisibleWars
             LayoutPart.Inventory => new(1152,594),
             LayoutPart.Commands => new(CommandWidth, CommandPreviewHeight),
             LayoutPart.Question => new(1040,508),
-            LayoutPart.Result => new(layout.size == 2 ? 940 : layout.size == 1 ? 990 : 1040, readingExpanded && !Arranging ? learningReviewHeight : 145),
+            LayoutPart.Result => new(layout.size == 2 ? 940 : layout.size == 1 ? 990 : 1040, Arranging ? ReviewPreviewHeight : readingExpanded ? learningReviewHeight : 145),
             LayoutPart.Hero => new(360,200),
             _ => new(360,180)
         };
@@ -272,6 +272,7 @@ namespace InvisibleWars
             if (characterWindow) PlaceCombatFrame((RectTransform)characterWindow.transform,LayoutPart.Inventory);
             if (!layoutScreen || !questionPanel || !reviewDock) return;
             RefreshQuestionSizing();
+            if(!Arranging&&readingExpanded)refreshReviewWidth?.Invoke();
             PlaceCombatFrame((RectTransform)questionPanel.transform, LayoutPart.Question);
             PlaceCombatFrame(reviewDock, LayoutPart.Result);
             if (!UsesCombatFrames) return;
@@ -385,7 +386,7 @@ namespace InvisibleWars
                 var frame = samples[i] = AddPanel(PartNames[i],sampleScreen,Vector2.zero,Vector2.one);
                 // Retain indices for saved layouts. These slots have no separate campaign window.
                 if(part is LayoutPart.Commands or LayoutPart.PartyDock or LayoutPart.IntentDock){frame.gameObject.SetActive(false);continue;}
-                if(part is LayoutPart.TurnOrder or LayoutPart.CombatList or LayoutPart.ActionDock)frame.GetComponent<Image>().color=Color.clear;
+                if(part is LayoutPart.Question or LayoutPart.Result or LayoutPart.TurnOrder or LayoutPart.CombatList or LayoutPart.ActionDock)frame.GetComponent<Image>().color=Color.clear;
                 else RpgUi.Frame(frame,RpgUi.Gold);
                 frame.gameObject.AddComponent<LayoutDragHandle>().Move = delta => MovePart(part,delta);
                 if(part is not (LayoutPart.ActionDock or LayoutPart.CombatList))PopulateSample(frame,part);
@@ -483,16 +484,17 @@ namespace InvisibleWars
             }
             else if(part==LayoutPart.Question)
             {
-                Label("Attack question    |    Hard",.035f,.84f,.96f,.97f,16);
-                Label("Who built the ark?",.035f,.57f,.96f,.83f,28);
+                FixedQuestion(frame,"Attack question    |    Hard","Who built the ark?",preview:true).text="15s";
                 string[] names={"Noah","Moses","David","Joshua"};
-                for(int i=0;i<4;i++){float x=.03f+i%2*.47f,y=.29f-i/2*.25f;Label(names[i],x,y,x+.46f,y+.23f,22,true);}
+                for(int i=0;i<names.Length;i++)FixedAnswer(frame,names[i],i,2,()=>{});
+                MakePreviewInert(frame);
             }
             else if(part==LayoutPart.Result)
             {
-                Label("Correct",.03f,.56f,.33f,.91f,24);Label("Enemy takes 3 damage",.03f,.13f,.35f,.51f,18);
-                Label("Genesis 6:14\nGod instructed Noah to build the ark.",.37f,.10f,.75f,.9f,18);
-                Label("Continue",.78f,.15f,.97f,.65f,20,true);
+                CreateLearningReview(frame,"Enemy takes 3 damage",()=>{},sample:new LearningEntry{
+                    Outcome="Correct",Answer="Noah",Reference="Genesis 6:14",
+                    Reading="God instructed Noah to build the ark.",Correct=true});
+                MakePreviewInert(frame);
             }
             else
             {

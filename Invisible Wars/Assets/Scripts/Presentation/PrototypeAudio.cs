@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace InvisibleWars
 {
-    public sealed class PrototypeAudio : MonoBehaviour
+    public sealed partial class PrototypeAudio : MonoBehaviour
     {
         private const float TravelVolume = 0.32f;
         private const float CombatVolume = 0.28f;

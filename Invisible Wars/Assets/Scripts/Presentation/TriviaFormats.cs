@@ -127,7 +127,7 @@ namespace InvisibleWars
             for (int i = 0; i < verseBlanks.Length; i++)
             {
                 int blank = i;
-                var button = AddButton("Verse blank " + (i + 1), parent, .04f + .23f*i, .26f + .23f*i,
+                var button = PageButton("Verse blank " + (i + 1), parent, .04f + .23f*i, .26f + .23f*i,
                     () => PlaceVerseWord(blank), .56f, .67f);
                 verseBlanks[i] = button;
                 button.gameObject.AddComponent<VerseDrop>().Place = word =>
@@ -143,7 +143,7 @@ namespace InvisibleWars
                 drag.Word = i;
                 drag.EnabledForQuestion = () => CanArrangeVerse && !FixedBook(drag.Word);
             }
-            verseSubmit = AddButton("Submit verse", parent, .33f, .67f, SubmitVerse, .19f, .285f);
+            verseSubmit = PageButton("Submit verse", parent, .33f, .67f, SubmitVerse, .19f, .285f);
             SetVerseVisible(false);
         }
 
@@ -249,7 +249,7 @@ namespace InvisibleWars
                 int placed = Array.IndexOf(filledWords, i);
                 button.GetComponentInChildren<TMP_Text>(true).text = displayedChoices[i].Text +
                     (placed >= 0 ? $" ({placed+1})" : "");
-                button.image.color = selectedWord == i ? RpgUi.Gold : new Color32(62,49,40,255);
+                ((ManuscriptButton)button).AnswerState(selectedWord == i);
             }
             verseSubmit.interactable = Array.IndexOf(filledWords,-1) < 0;
         }
@@ -279,13 +279,13 @@ namespace InvisibleWars
                         }
                     }
                     if (expected >= 0)
-                        sentence = sentence.Replace($"[{expected + 1}]", $"<color=#99F2B4><b>{choice.Text}</b></color>");
+                        sentence = sentence.Replace($"[{expected + 1}]", $"<color=#196145><b>{choice.Text}</b></color>");
                     int placed = attempt.IsAnswered ? Array.IndexOf(filledWords, i) : -1;
                     pickedWrong = placed >= 0 && placed != expected;
                     correct = expected >= 0 && !pickedWrong;
                     caption = pickedWrong ? $"Your position {placed + 1}" : $"Position {expected + 1}";
                     // Clear any pending word selection when the timer expires.
-                    button.image.color = new Color32(62, 49, 40, 255);
+                    ((ManuscriptButton)button).AnswerState(false);
                 }
 
                 if (!correct && !pickedWrong) continue;
@@ -296,7 +296,7 @@ namespace InvisibleWars
 
         private static void MarkResolvedChoice(Button button, string answer, bool correct, string caption)
         {
-            button.image.color = correct ? new Color32(51, 178, 94, 255) : new Color32(218, 74, 70, 255);
+            ((ManuscriptButton)button).AnswerState(false,correct);
             button.GetComponentInChildren<TMP_Text>(true).text = $"<b>{answer}</b>  ({caption})";
         }
 

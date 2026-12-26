@@ -47,7 +47,7 @@ namespace InvisibleWars
             var g=Elior;
             if(g==null||WarriorHealth<=0)return;
             if(!LastTableDefense&&g.Stunned){g.Stunned=false;GuardianEvent="Stunned · action lost";}
-            else if(g.Active&&!LastTableDefense&&!g.Spent&&EnemyHealth>0)
+            else if(g.Active&&g.Maintaining==0&&!LastTableDefense&&!g.Spent&&EnemyHealth>0)
             {
                 if(g.AutoRestore())GuardianEvent="Heavenly Restoration";
                 else if(correct)
@@ -80,6 +80,7 @@ namespace InvisibleWars
                 Companion.Max=Guardian.Max;Companion.HP=Guardian.HP;
                 Companion.Cap=Guardian.Cap;Companion.Fear=Guardian.Faith;
                 Companion.Stun=Guardian.Stunned?1:0;Companion.Level=Level;Companion.Done=!Guardian.Active;
+                SyncChains();
                 Companion.Name=Guardian.Ghost?"Elior · Spirit":"Elior";
             }
             internal bool Issue(GuardianOrder order)
@@ -100,7 +101,7 @@ namespace InvisibleWars
             {
                 var g=Guardian;
                 if(g?.Active!=true)return false;
-                bool catchHit=target==Hero&&damage>0&&g.Guard(value,correct,rng.Next(100));
+                bool catchHit=g.Maintaining==0&&target==Hero&&damage>0&&g.Guard(value,correct,rng.Next(100));
                 if(target!=Companion&&!catchHit)return false;
                 if(catchHit&&correct&&source.Card.IncomingAttackKind==TableAttackKind.Projectile)
                     damage=Math.Min(damage,RangedLoss(Class,source.Strike,source.Damage,value,true));
@@ -114,8 +115,9 @@ namespace InvisibleWars
             {
                 var g=Guardian;
                 if(g==null||!Hero.Alive)return;
+                SyncChains();
                 if(NeedQuestion&&!Defense&&g.Stunned){g.Stunned=false;Log(Companion,Companion,"Stunned · action lost",Cue.Skip);}
-                else if(NeedQuestion&&!Defense&&g.Active&&!g.Spent&&Living.Any())
+                else if(NeedQuestion&&!Defense&&g.Active&&g.Maintaining==0&&!g.Spent&&Living.Any())
                 {
                     if(g.AutoRestore()){SyncGuardian();Log(Companion,Companion,"Heavenly Restoration",Cue.Renew);}
                     else if(correct)

@@ -45,7 +45,7 @@ namespace InvisibleWars
                     activeQuestion=q;
                     trivia=ReviewAttempt(q,outcome,out string heading);
                     CaptureLearning(q,trivia);
-                    resolvedReference=q.ScriptureReference;resolvedExplanation=q.Explanation;resolvedDetails=outcome;resolvedEffect="Review verification";
+                    resolvedEffect="";
                     onBattleStage=false;ReviewAnswer();
                     for(int n=0;n<3;n++)yield return null;
                     var scroll=learningPanel.GetComponentInChildren<ScrollRect>();

@@ -78,7 +78,7 @@ namespace InvisibleWars
                 {
                     int hp=HeroOccupations.MaxHealth(hero,level),faith=HeroOccupations.MaxFaith(hero,level);
                     int weapon=fight=="baseWeapon"?0:fight=="plusOne"?1:level-1;
-                    var gear=new GearPiece{wear=worn?8:0};
+                    var gear=new GearPiece{wear=worn?GearPiece.Durability(0):0};
                     var rolls=new[]{new Random(seed+50123),new Random(seed+60123)};
                     (int,bool) Answer(bool defense)
                     {
@@ -166,7 +166,7 @@ namespace InvisibleWars
                         questions+=t.Questions;left=t.Hero.HP;gear=t.Armor;
                     }
                     if(left==hp)untouched++;
-                    lost+=hp-left;armorLost+=gear.wear-(worn?8:0);
+                    lost+=hp-left;armorLost+=gear.wear-(worn?GearPiece.Durability(0):0);
                 }
                 file.WriteLine(string.Join("\t",hero,level,fight,adjustment,worn,n,wins,untouched,lost,questions,stalls,armorLost,cast,broken,expired));
             }

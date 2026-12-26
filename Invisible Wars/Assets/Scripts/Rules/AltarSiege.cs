@@ -171,11 +171,12 @@ namespace InvisibleWars
             {
                 Events.Clear();Correct=correct;
                 var attackers=Living.Where(x=>Book.Frogs[Foes.IndexOf(x)].Active).ToArray();
+                foreach(var unit in Living.Where(x=>x.Chained&&x.Stun==0))SkipChainedAction(unit);
                 foreach(var unit in Living.Where(x=>x.Stun>0)){unit.Stun--;unit.StunPose=false;}
                 if(attackers.Length==0)
                 {
                     TickBanishment();
-                    for(int i=0;i<Foes.Count;i++)Book.Frogs[i].Banished=Foes[i].Bound;
+                    for(int i=0;i<Foes.Count;i++)Book.Frogs[i].Banished=Foes[i].Bound||Foes[i].Chained;
                     Book.AdvanceTableAction(Board);
                     ReadBook();
                     CompleteEncounter();
@@ -194,7 +195,7 @@ namespace InvisibleWars
                     if(foe.Alive&&Book.Frogs[i].Hp==0){foe.HP=0;Log(foe,foe,"Dispersed");}
                 }
                 TickBanishment();
-                for(int i=0;i<Foes.Count;i++)Book.Frogs[i].Banished=Foes[i].Bound;
+                for(int i=0;i<Foes.Count;i++)Book.Frogs[i].Banished=Foes[i].Bound||Foes[i].Chained;
                 if(Book.EnemyAction&&Hero.Alive&&Living.Any())Book.SetProtection(!Book.Frogs.Any(f=>f.Active&&!f.Altar));
                 Incoming+=Math.Max(0,hp-Hero.HP);
                 CompleteEncounter();
@@ -212,7 +213,7 @@ namespace InvisibleWars
                 for(int i=0;i<Foes.Count;i++){
                     var frog=Book.Frogs[i];
                     frog.Hp=Foes[i].HP;
-                    frog.Banished=Foes[i].Bound||Foes[i].Stun>0;
+                    frog.Banished=Foes[i].Bound||Foes[i].Chained||Foes[i].Stun>0;
                     if(frog.Banished)frog.Charged=false;
                 }
                 int total=Book.Frogs.Sum(spirit=>spirit.Hp);

@@ -55,8 +55,8 @@ namespace InvisibleWars
             var balance=new T.Balance();
             var t=new T(occupation,run.HeroLevel,chapter,specs,specs.Length-1,seed,balance,
                 battle.WarriorHealth,battle.Faith,run.Fear,gear.Weapon,gear.Armor,gear.Storage.chestResistance,occupation==HeroOccupation.BibleScholar?run.Companion(run.HeroLevel):null,
-                occupation==HeroOccupation.ProdigalSon&&!battle.IsAngelTrial?run.DanielParty():null,campaignBoss:boss||ScriptedSoloFormation?battle:null)
-                {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill,Armor=gear.Worn(false)};
+                occupation==HeroOccupation.ProdigalSon&&!battle.IsAngelTrial?run.DanielParty():null,campaignBoss:boss||ScriptedSoloFormation?battle:null,armorWear:gear.Storage.armorWear)
+                {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill};
             t.Hero.Max=battle.HeroMaxHealth;
             t.Hero.HP=battle.WarriorHealth;
             t.MaxFaith=battle.MaxFaith;
@@ -80,6 +80,7 @@ namespace InvisibleWars
             prototypeAudio.SetCombat(true,boss||battle.GroveSpirit,crossingSpirit>=0);
             theater=battleStage.CreateTacticalField();
             LogGenesis("formation",string.Join(", ",t.Foes.Select(Title)));
+            LogGenesis("armor",$"trait={t.Armor.resistance} maxHP={t.Armor.MaxHP}");
             NewPhase();
         }
         private static bool FormationSupply(Treasure item)=>item is Treasure.HearthCake or Treasure.ElijahWater
@@ -161,7 +162,6 @@ namespace InvisibleWars
         {
             var t=tactics;
             int hp=t.Hero.HP,paid=t.Spent;
-            bool siegeDefense=t.Siege&&t.Defense;
             t.Resolve(tactic,question?chosenValue:1,correct);
             if(battle.IsPickpocket&&question)
             {
@@ -173,10 +173,14 @@ namespace InvisibleWars
             }
             if(t.Spent>paid)RecordFaithPaid(t.Spent-paid);
             run.RecordWarriorDamage(Math.Max(0,hp-t.Hero.HP));
-            if(siegeDefense)t.Armor=gear.Worn(false);
-            else gear=gear.WithWear(t.Armor.wear);
+            gear=gear.WithWear(t.Armor.wear);
             battle.SyncFormation(t,question);
             if(t.Finished)feedback=(t.Won?"Victory":"Defeat")+"   ·   "+feedback;
+        }
+        private void SpendSupplyPhase(bool removedTaunt)
+        {
+            tactics.AfterSupply(removedTaunt);
+            gear=gear.WithWear(tactics.Armor.wear);
         }
         private void FinishFormation()
         {
@@ -187,6 +191,8 @@ namespace InvisibleWars
         }
         private void ClearFormation()
         {
+            if(tactics?.Guardian?.Maintaining>0)tactics.ReleaseChains();
+            ClearJudgment();
             ClearTacticalUI();
             foreach(var f in cast.Values.Where(f=>f.IdleCycle!=null))
                 foreach(var frame in f.IdleCycle.Concat(f.Attack).Concat(f.Hit))if(frame)Destroy(frame);

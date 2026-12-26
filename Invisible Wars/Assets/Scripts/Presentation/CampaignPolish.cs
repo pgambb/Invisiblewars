@@ -108,8 +108,7 @@ namespace InvisibleWars
             int ceiling = weapon ? (level >= 15 ? 4 : level >= 10 ? 3 : level >= 5 ? 2 : 1)
                 : (level >= 10 ? 4 : level >= 6 ? 3 : level >= 3 ? 2 : 1);
             foundGear = new GearPiece { weapon = weapon, rank = Random.Range(1, ceiling + 1) };
-            if (!weapon && Random.Range(0, 2) == 0)
-                foundGear.resistance = Random.Range(0, 2) == 0 ? ChestResistance.Burn : ChestResistance.Poison;
+            if (!weapon) foundGear.resistance = (ChestResistance)Random.Range(1, (int)ChestResistance.Heavy + 1);
             var worn = gear.Worn(weapon);
             if (worn.Equals(foundGear)) return false;
             rewardNext = next;
@@ -119,7 +118,7 @@ namespace InvisibleWars
             string outcome = !room ? "Carried gear is full." : keep ? "Your current piece will move to carried gear." : "Replaces your starting gear.";
             keepForInn.interactable = room;
             equipWeapon.interactable = room || !keep;
-            ShowReward("Equipment found", $"Found: {foundGear.Label(occupation)}\nWearing: {worn.Label(occupation)}\n{outcome}", true);
+            ShowReward("Equipment found", $"Found: {foundGear.Label(occupation)}{(weapon ? "" : $" · {foundGear.MaxHP} HP\n{foundGear.Trait}")}\nWearing: {worn.Label(occupation)}\n{outcome}", true);
             return true;
         }
 

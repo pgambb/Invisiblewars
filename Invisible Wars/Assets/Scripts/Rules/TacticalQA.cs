@@ -37,7 +37,7 @@ namespace InvisibleWars
             d.Resolve(S.Triple,4,false);
             Check(d.LostCover&&d.Spent==8&&d.Faith==start-6&&d.Foes.All(a=>a.HP==a.Max),"triple miss");
             d.Next();Check(d.LostCover,"initiative");
-            d=Test(1,15);Both(d);d.Defense=true;d.Hero.HP=1;d.Armor.wear=8;
+            d=Test(1,15);Both(d);d.Defense=true;d.Hero.HP=1;d.Armor.wear=d.Armor.MaxHP;
             d.Focus.Damage=9;d.Focus.Target=d.Hero;
             d.Resolve(S.Block,1,false);
             Check(d.Servants&&d.Hero.Alive&&!d.Shield.Alive&&!d.Sword.Alive&&!d.CanCall(true),"servants");
@@ -110,7 +110,7 @@ namespace InvisibleWars
                         m.ConfigureHero(l,0,false,0);m.ConfigureFearRank(FearRank.Minion);m.AssignFearMoves(BasicEnemy.Warrior,0,seed);
                         m.RandomIndex=new Random(seed).Next;
                         m.PreviewArmor=n=>t.Armor.Protection(n,0);
-                        m.AbsorbArmor=(n,k)=>{int p=t.Armor.Protection(n,k);t.Armor.wear+=p;return p;};
+                        m.AbsorbArmor=t.AbsorbArmor;
                         m.StartTabletop(true,run,true);
                         while(!m.IsFinished&&t.Questions<160)
                         {

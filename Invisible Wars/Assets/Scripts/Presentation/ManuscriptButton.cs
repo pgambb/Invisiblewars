@@ -13,6 +13,23 @@ namespace InvisibleWars
         private TMP_Text caption,price;
         private Image cursor,glowImage;
         private bool active,expanded;
+        private bool? verdict;
+        private ManuscriptMotion inkEffect;
+        internal BoardPrototypeController Owner;
+
+        internal void Paint(InkCue cue,float delay=0)
+        {
+            if(!isActiveAndEnabled||!Owner||!Owner.AllowManuscriptMotion)return;
+            if(inkEffect)inkEffect.Play(cue,delay);
+            else inkEffect=ManuscriptMotion.Attach(Owner,(RectTransform)transform,cue,delay:delay);
+        }
+
+        internal void AnswerState(bool chosen,bool? correct=null)
+        {
+            verdict=correct;
+            Refresh(chosen);
+            if(correct.HasValue)Paint(correct.Value?InkCue.Success:InkCue.Error);
+        }
 
         internal void Expand(bool open)
         {
@@ -36,10 +53,19 @@ namespace InvisibleWars
         protected override void DoStateTransition(SelectionState state,bool instant)
         {
             if(!idle||!image)return;
+            if(verdict.HasValue)
+            {
+                image.sprite=lit;
+                image.color=verdict.Value ? new Color32(116,255,172,255) : new Color32(255,137,123,255);
+                caption.color=new Color32(24,20,23,255);
+                return;
+            }
             bool locked=state==SelectionState.Disabled;
             bool focus=state is SelectionState.Highlighted or SelectionState.Pressed or SelectionState.Selected;
             bool gold=!locked&&(active||expanded||focus);
+            bool newlyLit=gold&&image.sprite!=lit;
             image.sprite=gold?lit:idle;
+            if(newlyLit)Paint(InkCue.Light);
             image.color=locked?new Color32(160,159,163,246):
                 state==SelectionState.Pressed?new Color32(218,200,178,255):Color.white;
             var ink=locked?new Color32(188,184,180,255):gold?new Color32(15,23,43,255):new Color32(255,240,211,255);
@@ -75,13 +101,14 @@ namespace InvisibleWars
             return art;
         }
 
-        private static ManuscriptButton InkButton(RectTransform parent,string name,float x,float y,float right,float top,Action run)
+        private ManuscriptButton InkButton(RectTransform parent,string name,float x,float y,float right,float top,Action run)
         {
             var obj=new GameObject(name,typeof(RectTransform),typeof(Image),typeof(ManuscriptButton));
             var rect=(RectTransform)obj.transform;
             rect.SetParent(parent,false);
             RpgUi.Place(rect,x,y,right,top);
             var button=obj.GetComponent<ManuscriptButton>();
+            button.Owner=this;
             button.targetGraphic=obj.GetComponent<Image>();
             button.onClick.AddListener(()=>run());
             return button;

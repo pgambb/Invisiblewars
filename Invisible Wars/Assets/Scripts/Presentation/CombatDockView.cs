@@ -69,7 +69,7 @@ namespace InvisibleWars
             return v;
         }
         private static int CombatSkillOrder(string name)=>name switch {
-            "Guided Survey"=>0,"Expose Weakness"=>1,"Expose Weakness II"=>2,"Fault Line"=>3,"Trap"=>4,
+            "Release Chains"=>-2,"Chains of Judgment"=>-1,"Guided Survey"=>0,"Expose Weakness"=>1,"Expose Weakness II"=>2,"Fault Line"=>3,"Trap"=>4,
             "Fieldcraft"=>5,"Improved Fieldcraft"=>6,"Summon Treasure"=>7,_=>20};
     }
 }

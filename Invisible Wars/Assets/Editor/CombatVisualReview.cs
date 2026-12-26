@@ -105,6 +105,101 @@ namespace InvisibleWars.Editor
             Tactical();
         }
         public static void ScholarCampaign(){SessionState.SetBool("IW.ScholarCampaign",true);Ward();}
+        public static void JudgmentDemo()
+        {
+            TriviaBattle.JudgmentQA();
+            SessionState.SetBool(LayoutTest,true);
+            SessionState.SetBool("IW.Judgment",true);
+            Tactical();
+        }
+        static System.Collections.IEnumerator JudgmentFilm(BoardPrototypeController c)
+        {
+            SessionState.EraseBool("IW.Judgment");
+            int previousRate=Time.captureFramerate;
+            Time.captureFramerate=30;
+            const int frameSamples=48000/30;
+            var format=new UnityEditor.Media.AudioTrackAttributes{sampleRate=new UnityEditor.Media.MediaRational(48000),channelCount=2,language="eng"};
+            // Render the exact one-shots scheduled by the live sound hooks.
+            // Batch audio devices can be silent. Keep campaign music out of this track.
+            int sample=0;
+            float peak=0;
+            var mix=new float[320*frameSamples];
+            var cues=new System.Collections.Generic.HashSet<string>();
+            PrototypeAudio.JudgmentReviewAudio=(clip,volume)=>{
+                cues.Add(clip.name);
+                float[] data=new float[clip.samples];
+                clip.GetData(data,0);
+                for(int i=0;i<data.Length&&i+sample<mix.Length;i++)mix[sample+i]+=volume*data[i];
+            };
+            var check=(System.Collections.IEnumerator)Call(c,"JudgmentCheck");
+            try
+            {
+                using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,"Chains-of-Judgment.mp4"),
+                    new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(30),includeAlpha=false},format))
+                {
+                    while(check.MoveNext())
+                    {
+                        int frame=(int)check.Current;
+                        if(frame<318)Capture(c,"tactical-film",1280,720);
+                        if(frame is 14 or 41 or 70 or 79 or 88 or 102 or 108 or 133 or 181 or 238 or 272 or 307 or 318)
+                            Capture(c,"judgment-"+frame,1280,720);
+                        if(frame is 41 or 133){
+                            Capture(c,"judgment-"+frame,1024,768);
+                            Capture(c,"judgment-"+frame,2560,1080);
+                        }
+                        if(frame<318)
+                        {
+                            using var buffer=new Unity.Collections.NativeArray<float>(frameSamples*2,Unity.Collections.Allocator.Temp);
+                            var audio=buffer;
+                            for(int i=0;i<frameSamples;i++)
+                            {
+                                float v=mix[sample++];
+                                peak=Mathf.Max(peak,Mathf.Abs(v));
+                                audio[2*i]=audio[2*i+1]=v;
+                            }
+                            movie.AddSamples(audio);
+                        }
+                        int last=Time.frameCount;
+                        while(Time.frameCount==last)yield return null;
+                    }
+                }
+                Debug.Log("Judgment audio peak "+peak+" "+string.Join(", ",cues));
+                if(peak<.001f)throw new Exception("Silent Judgment recording");
+            }
+            finally
+            {
+                PrototypeAudio.JudgmentReviewAudio=null;
+                Time.captureFramerate=previousRate;
+                SessionState.EraseBool(LayoutTest);
+            }
+        }
+        public static void JudgmentLayoutDemo()
+        {
+            TriviaBattle.JudgmentQA();
+            TriviaBattle.InitiativeQA();
+            SessionState.SetBool(LayoutTest,true);
+            SessionState.SetBool("IW.JudgmentLayouts",true);
+            Tactical();
+        }
+        public static void ArmorRules()
+        {
+            TriviaBattle.ArmorQA();
+            TriviaBattle.DefenseFaithQA();
+            TriviaBattle.InitiativeQA();
+            TriviaBattle.JudgmentQA();
+            EditorApplication.Exit(0);
+        }
+        public static void JudgmentRules()
+        {
+            TriviaBattle.JudgmentQA();
+            EditorApplication.Exit(0);
+        }
+        public static void ManuscriptDemo()
+        {
+            SessionState.SetBool(LayoutTest,true);
+            SessionState.SetBool("IW.ManuscriptMotion",true);
+            Tactical();
+        }
         public static void ScriptureDemo(){SessionState.SetBool("IW.ScriptureReview",true);Tactical();}
         public static void BookOrderDemo(){SessionState.SetBool("IW.BookOrder",true);Tactical();}
         public static void NightThiefDemo(){SessionState.SetBool("IW.NightThief",true);Tactical();}
@@ -241,6 +336,53 @@ namespace InvisibleWars.Editor
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.JudgmentLayouts",false)){
+                SessionState.EraseBool("IW.JudgmentLayouts");
+                Time.captureFramerate=30;
+                var series=(System.Collections.IEnumerator)Call(c,"JudgmentWindows");
+                while(series.MoveNext())
+                {
+                    if(series.Current is string label)
+                        foreach(int width in new[]{1024,1280,2560})Capture(c,"judgment-layout-"+label,width,width==1024?768:width==1280?720:1080);
+                    yield return null;
+                }
+                SessionState.EraseBool(LayoutTest);
+                yield break;
+            }
+            if(SessionState.GetBool("IW.Judgment",false)){
+                var film=JudgmentFilm(c);
+                while(film.MoveNext())yield return null;
+                yield break;
+            }
+            if(SessionState.GetBool("IW.ManuscriptMotion",false))
+            {
+                SessionState.EraseBool("IW.ManuscriptMotion");
+                var check=(System.Collections.IEnumerator)Call(c,"CheckManuscriptMotion");
+                int previousRate=Time.captureFramerate;
+                Time.captureFramerate=30;
+                try
+                {
+                    using(movie=new UnityEditor.Media.MediaEncoder(Path.Combine(Folder,"Manuscript.mp4"),
+                        new UnityEditor.Media.VideoTrackAttributes{width=1280,height=720,frameRate=new UnityEditor.Media.MediaRational(30),includeAlpha=false}))
+                    {
+                        while(check.MoveNext())
+                        {
+                            int frame=(int)check.Current;
+                            Capture(c,"tactical-film",1280,720);
+                            if(frame is 3 or 22 or 41 or 89 or 127 or 173)Capture(c,"motion-"+frame,1280,720);
+                            last=Time.frameCount;
+                            while(Time.frameCount==last)yield return null;
+                        }
+                    }
+                }
+                finally
+                {
+                    (check as IDisposable)?.Dispose();
+                    Time.captureFramerate=previousRate;
+                    SessionState.EraseBool(LayoutTest);
+                }
+                yield break;
+            }
             if(SessionState.GetBool("IW.WindowLayout",false))
             {
                 SessionState.EraseBool("IW.WindowLayout");
@@ -1063,6 +1205,20 @@ namespace InvisibleWars.Editor
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
                 // Match the overlay canvas above high-order scenery when rendering into a camera.
+                if(name=="tactical-film"||name.StartsWith("motion-")||name.StartsWith("judgment-")){
+                    Call(c,"TrackFlyout");
+                    if(name.StartsWith("judgment-")||Get(c,"judgment")!=null){
+                        Call(c,"ArrangePlates");
+                        if(name.StartsWith("judgment-layout-")&&!name.EndsWith("-result")&&!name.EndsWith("-contact")){
+                            Call(c,"CheckTacticalDockBounds");
+                            Call(c,"CheckWindowBounds");
+                        }
+                        if(name.StartsWith("judgment-41")||name.StartsWith("judgment-133"))Call(c,"CheckTacticalDockBounds");
+                        Canvas.ForceUpdateCanvases();
+                        Call(c,"TickJudgment");
+                    }
+                    Canvas.ForceUpdateCanvases();
+                }
                 if(name.StartsWith("window-"))
                 {
                     canvas.sortingOrder=short.MaxValue;
@@ -1142,7 +1298,7 @@ namespace InvisibleWars.Editor
                     foreach(var label in panel.GetComponentsInChildren<TMPro.TMP_Text>()){label.ForceMeshUpdate();if(label.isTextOverflowing)throw new Exception("Book-order label overflow: "+label.text);}
                 }
                 if(name.StartsWith("thief-") && !name.EndsWith("question"))Call(c,"CheckTacticalDockBounds");
-                if(width==2560 && !name.StartsWith("window-") && !name.StartsWith("book-order-") && !name.StartsWith("thief-") && !name.StartsWith("aid-") && !name.StartsWith("hud-"))
+                if(width==2560 && !name.StartsWith("judgment-") && !name.StartsWith("window-") && !name.StartsWith("book-order-") && !name.StartsWith("thief-") && !name.StartsWith("aid-") && !name.StartsWith("hud-"))
                 {
                     var frame=(RectTransform)((GameObject)Get(c,name.StartsWith("question")?"questionPanel":"battlePanel")).transform;
                     Vector2 pixels=frame.rect.size*frame.localScale.x*canvas.scaleFactor;

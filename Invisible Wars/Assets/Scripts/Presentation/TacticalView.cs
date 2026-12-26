@@ -277,6 +277,7 @@ namespace InvisibleWars
                     Position(f,f.Foot);
                 }
             }
+            TickJudgment();
             if(playingMoves)foreach(var figure in cast.Values)figure.StunFx?.SuspendPose();
             if(timed!=null)
             {
@@ -317,6 +318,7 @@ namespace InvisibleWars
             var effects=new List<string>{edge};
             if(order.Answers>0)effects.Add($"Answers {Math.Sign(order.Score):+0;-0;0}");
             if(order.Quickened)effects.Add("Quickened +1");
+            if(order.Lightweight)effects.Add("Lightweight +1");
             if(order.Parry>0)effects.Add($"Parry +{order.Parry}");
             if(order.Haste)effects.Add("Haste +1 enemy");
             if(effects.Count==1)return "Even roll  \u00b7  Fast, correct answers help";
@@ -373,7 +375,7 @@ namespace InvisibleWars
             else if(constructFighting)TacButton(tagLayer,"Leave",.802f,.932f,.885f,.986f,ReturnToConstruct);
 
             control=GearPanel(layoutScreen,"Tactics",0,0,1,1,Coffee);
-            if(reviewing||cardQuestion||!t.NeedQuestion)RpgUi.Frame(control,Brass);
+            if(!reviewing&&!cardQuestion&&!t.NeedQuestion)RpgUi.Frame(control,Brass);
             PlaceCombatFrame(control,reviewing?LayoutPart.Result:cardQuestion?LayoutPart.Question:LayoutPart.ActionDock);
             if(reviewing)ReviewTactics();
             else if(cardQuestion)ShowTacticalQuestion();

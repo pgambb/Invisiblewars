@@ -231,7 +231,7 @@ namespace InvisibleWars
             };
             CharacterRow(text,"Defense",defense+(battle==null && rate>0 ? "\nAgainst a neutral, equal-level foe" : "")+
                 $"\nDodge +{TriviaBattle.DodgeFor(occupation)} · no projectiles");
-            CharacterRow(text,"Armor",armor.Label(occupation)+$"\nDurability {armor.HP}/{armor.MaxHP} · Physical soak {armor.Protection(2,ChestResistance.None)}");
+            CharacterRow(text,"Armor",armor.Label(occupation)+$"\nDurability {armor.HP}/{armor.MaxHP} · {armor.Trait}");
             int temporary=battle?.TemporaryHealth ?? pendingTrialHealth;
             if (temporary>0) CharacterRow(text,"Temporary HP",temporary.ToString());
             int baseFaith = HeroOccupations.MaxFaith(occupation, level) + leadershipVictories.Count;

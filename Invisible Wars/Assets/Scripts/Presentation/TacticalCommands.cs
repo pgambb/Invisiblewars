@@ -48,9 +48,7 @@ namespace InvisibleWars
         private void ShowTacticalQuestion()
         {
             var q=cardQuestion;
-            ShopText(control,(tactics.Defense?"SHARED DEFENSE":"OFFENSE")+"    /    "+tactics.Label(tactic)+"    /    "+q.Difficulty,.025f,.815f,.805f,.98f,26,RpgUi.Gold);
-            timeLabel=ShopText(control,"",.81f,.815f,.98f,.98f,25,RpgUi.Ivory);
-            ShopText(control,q.Prompt,.04f,.56f,.96f,.80f,25,RpgUi.Ivory);
+            timeLabel=FixedQuestion(control,(tactics.Defense?"SHARED DEFENSE":"OFFENSE")+"    /    "+tactics.Label(tactic)+"    /    "+q.Difficulty,q.Prompt);
             var choices=q.Choices.ToList();
             if(tacticalDeck!=null||tactics.Book.Insight>0){
                 var b=tactics.Book;
@@ -62,8 +60,7 @@ namespace InvisibleWars
             for(int i=0;i<choices.Count;i++)
             {
                 var c=choices[i];int cell=tactics.Book.Insight>0?q.Choices.ToList().IndexOf(c):i;
-                float x=.023f+.485f*(cell%2),y=.55f-.51f/rows*(cell/2+1);
-                TacButton(control,c.Text,x,y,x+.466f,y+.48f/rows,()=>{if(timed==null)AnswerTactics(c.Id==q.CorrectAnswerId);else if(timed.TrySubmit(c.Id,clock))AnswerTactics(timed.IsCorrect);});
+                FixedAnswer(control,c.Text,cell,rows,()=>{if(timed==null)AnswerTactics(c.Id==q.CorrectAnswerId);else if(timed.TrySubmit(c.Id,clock))AnswerTactics(timed.IsCorrect);});
             }
         }
         private void AnswerTactics(bool correct)
@@ -142,6 +139,7 @@ namespace InvisibleWars
                 yield return RainFire(true);
                 SetFaith(t.Faith);
             }
+            else if(tactic==S.Chains&&!t.Defense)yield return CastChains();
             else if(tactic==S.CastOut&&!t.Defense)yield return CommandSpirits();
             else if(t.NeedQuestion&&tactic!=S.Cleave&&tactic!=S.Darkness)yield return PlayCommandCue();
             var declarations=new HashSet<int>();
@@ -157,7 +155,7 @@ namespace InvisibleWars
                 // Hit logs the absorbed portion immediately before the protected hit.
                 // Play one incoming swing with two recipients, never a self-attack.
                 var absorbed=t.Events[index];
-                if(absorbed.cue is T.Cue.Coil or T.Cue.LogStrike)continue;
+                if(absorbed.cue is T.Cue.Judgment or T.Cue.Coil or T.Cue.LogStrike)continue;
                 if(absorbed.cue==T.Cue.LogSetup){yield return SetSwingingLog(t.Correct);continue;}
                 if(tactic==S.Fire&&absorbed.cue==T.Cue.Cast)continue;
                 bool guarded=absorbed.cue==T.Cue.Guard&&index+1<t.Events.Count;
@@ -541,20 +539,23 @@ namespace InvisibleWars
                 CreateLearningReview(control,string.Join("; ",t.Events.Select(e=>Title(e.to)+" "+e.text)),proceed,label,decline,"Decline");
                 return;
             }
-            ShopText(control,ColorAnswerOutcome(result),.02f,.61f,.79f,.98f,22,RpgUi.Gold);
-            ShopText(control,string.Join("   ·   ",t.Events.Select(e=>Title(e.to)+" "+e.text)),.02f,.045f,.79f,.62f,19,RpgUi.Ivory);
+            ManuscriptPage(control);
+            var ribbon=InkArt(control,"row",.03f,.13f,.805f,.87f);
+            ManuscriptMotion.Attach(this,ribbon.rectTransform,t.Correct?InkCue.Success:InkCue.Error);
+            ShopText(control,ColorAnswerOutcome(result),.066f,.51f,.69f,.83f,22,RpgUi.Gold);
+            ShopText(control,string.Join("   ·   ",t.Events.Select(e=>Title(e.to)+" "+e.text)),.066f,.15f,.69f,.51f,19,RpgUi.Ivory);
             if(follow)
             {
-                TacButton(control,t.ThrowFollow?"Whip":"Double Strike · "+HeroOccupations.DoubleStrikeCost,.8f,.52f,.98f,.93f,()=>{
+                PageButton(t.ThrowFollow?"Whip":"Double Strike · "+HeroOccupations.DoubleStrikeCost,control,.74f,.956f,()=>{
                     int before=t.Spent;
                     t.ResolveFollow(true);
                     if(!constructFighting){RecordFaithPaid(t.Spent-before);battle.SyncFormation(t);}
                     reviewing=false;StartCoroutine(PlayTactics(true));
-                });
-                TacButton(control,"Decline",.8f,.07f,.98f,.47f,()=>{t.ResolveFollow(false);AdvanceTactics();});
+                },.51f,.86f);
+                PageButton("Decline",control,.74f,.956f,()=>{t.ResolveFollow(false);AdvanceTactics();},.14f,.49f);
                 return;
             }
-            TacButton(control,t.Finished?"Finish":"Continue",.8f,.17f,.98f,.83f,AdvanceTactics,true);
+            PageButton(t.Finished?"Finish":"Continue",control,.74f,.956f,AdvanceTactics,.27f,.73f).Refresh(true);
         }
         private void AdvanceTactics()
         {

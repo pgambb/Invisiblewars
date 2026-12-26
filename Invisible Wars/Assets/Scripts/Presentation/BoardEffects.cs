@@ -340,8 +340,13 @@ namespace InvisibleWars
         private int AbsorbWithArmor(int damage, ChestResistance type)
         {
             var armor = gear.Worn(false);
-            int blocked = armor.Protection(damage,type);
-            armor.wear += blocked;
+            if (tactics != null)
+            {
+                int saved = tactics.AbsorbArmor(damage,type);
+                gear = gear.WithWear(tactics.Armor.wear);
+                return saved;
+            }
+            int blocked = armor.Absorb(damage,type,() => Random.Range(0,100));
             gear = gear.WithWear(armor.wear);
             return blocked;
         }
@@ -565,7 +570,7 @@ namespace InvisibleWars
                 battle.FinishItemAction(pickerItem, run);
                 if(tactics!=null){
                     tactics.ReadBook();
-                    if(battle.CostsAttack(pickerItem))tactics.AfterSupply(condition.Name=="Taunted");
+                    if(battle.CostsAttack(pickerItem))SpendSupplyPhase(condition.Name=="Taunted");
                     ClosePouch();return;
                 }
                 if (battle.CostsAttack(pickerItem)) { ClosePouch(); return; }

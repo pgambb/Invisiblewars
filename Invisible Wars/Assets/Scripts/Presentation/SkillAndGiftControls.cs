@@ -36,7 +36,7 @@ namespace InvisibleWars
             giftMark = MarkAdvancementButton(chooseGiftButton);
             RpgUi.StyleButton(chooseSkillButton, primary: true);
             RpgUi.StyleButton(chooseGiftButton, primary: true);
-            wisdomButton = AddButton("Word of Wisdom · 10 Faith", (RectTransform)questionPanel.transform, .035f, .53f,
+            wisdomButton = PageButton("Word of Wisdom · 10 Faith", (RectTransform)questionPanel.transform, .035f, .53f,
                 UseWisdom, .014f, .084f);
             wisdomButton.gameObject.SetActive(false);
             var shade = AddPanel("Skill and gift overlay", screen, Vector2.zero, Vector2.one);

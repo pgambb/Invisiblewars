@@ -370,7 +370,7 @@ namespace InvisibleWars
                     int price=CampaignLoot.GearSalePrice(salePiece);
                     merchantDetailName.text=GearName(salePiece);
                     merchantDetailEffect.text=$"Carried slot {saleSlot+1}\n"+(salePiece.weapon?$"Weapon bonus +{salePiece.rank}":
-                        $"Durability {salePiece.HP}/{salePiece.MaxHP}   ·   Resistance {salePiece.resistance}");
+                        $"Durability {salePiece.HP}/{salePiece.MaxHP}   ·   {salePiece.Trait}");
                     shopReason.text=confirmGear?"This sale is permanent. Select another row to cancel.":"";
                     merchantTradeLabel.text=(confirmGear?"Confirm sale":"Sell")+$" for {price} Silver";
                     merchantTrade.interactable=true;

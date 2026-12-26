@@ -51,7 +51,6 @@ namespace InvisibleWars
         }
         private readonly Dictionary<string,Button> categories=new();
         private RectTransform flyout,flyHint,flyButton;
-        private float flyStart;
         private int flyRows;
         private Color flyOriginal;
         private ManuscriptButton flyPrimary;
@@ -73,8 +72,10 @@ namespace InvisibleWars
                 flyPrimary=null;
             }
             else if(flyButton)flyButton.GetComponent<Image>().color=flyOriginal;
+            bool restore=flyout&&layout.positions[(int)LayoutPart.CombatList].x>=0;
             if(flyout){flyout.gameObject.SetActive(false);Destroy(flyout.gameObject);}
             flyout=flyButton=flyHint=null;
+            if(restore&&tagLayer&&tactics!=null&&plates.Keys.All(cast.ContainsKey))ArrangePlates();
         }
         private void TrackFlyout()
         {
@@ -143,7 +144,6 @@ namespace InvisibleWars
                 start=bounds.x;
                 y=bounds.y;
             }
-            float ease=reduceStoryMotion?1:Mathf.SmoothStep(0,1,(Time.unscaledTime-flyStart)/.15f);
             flyout.localScale=Vector3.one*k;
             var extent=new Vector2(548,h/k);
             if(flyout.sizeDelta!=extent)
@@ -153,7 +153,7 @@ namespace InvisibleWars
                 var scroll=flyout.GetComponentInChildren<ScrollRect>();
                 if(scroll)scroll.onValueChanged.Invoke(scroll.normalizedPosition);
             }
-            flyout.anchoredPosition=new Vector2(start,Mathf.Max(0,y-(1-ease)*20*k));
+            flyout.anchoredPosition=new Vector2(start,Mathf.Max(0,y));
             if(flyHint){
                 float bottom=flyout.anchoredPosition.y/k,top=h/k;
                 float roomAbove=view.height/k-bottom-top;
@@ -202,13 +202,14 @@ namespace InvisibleWars
             }
             else {flyOriginal=origin.image.color;origin.image.color=Patina;}
             flyButton=(RectTransform)origin.transform;
-            flyRows=Mathf.Clamp(list.Count,1,5);flyStart=Time.unscaledTime;
+            flyRows=Mathf.Clamp(list.Count,1,5);
             var panel=flyout=GearPanel(layoutScreen,"Commands "+title,0,0,0,0,Color.clear);
             panel.pivot=Vector2.zero;panel.GetComponent<Image>().raycastTarget=true;
             TrackFlyout();
             if(!panel)return;
             flyHint=BuildCombatList(panel,title,list,flyRows,false);
             TrackFlyout();
+            if(layout.positions[(int)LayoutPart.CombatList].x>=0)ArrangePlates();
         }
         private void CombatListSample(RectTransform frame)
         {
@@ -217,6 +218,11 @@ namespace InvisibleWars
             // Choices() prepares the active battle book and must stay out of previews.
             var hero=occupation;
             void Ability(HeroAbility ability)=>list.Add(new Choice{Name=ability.Name,Cost=ability.Cost,Icon=20});
+            if(hero==H.BibleScholar)
+            {
+                var chains=T.JudgmentData.Load();
+                if(chains.level<=6)list.Add(new Choice{Name="Chains of Judgment",Cost=chains.faith,Icon=34});
+            }
             if(hero==H.Minister)list.Add(new Choice{Name="Cast Out",Cost=T.CastOutCost});
             foreach(var technique in FormationTechniques(hero))
                 list.Add(new Choice{Name=technique.ToString(),Cost=ruleset.TechniqueCost(technique)});
@@ -243,6 +249,7 @@ namespace InvisibleWars
         {
             panel.GetComponent<Image>().color=Color.clear;
             var head=InkArt(panel,"row",0,1,1,1).rectTransform;
+            if(!preview)ManuscriptMotion.Attach(this,head,InkCue.Brush);
             head.offsetMin=new Vector2(16,-53);head.offsetMax=new Vector2(0,0);
             var heading=ShopText(head,title,.08f,.05f,.79f,.95f,26,RpgUi.Gold);
             heading.fontStyle=FontStyles.Bold;
@@ -291,7 +298,8 @@ namespace InvisibleWars
                 var glow=InkArt(r,"selection-light",0,-.17f,.94f,1.17f);
                 var cursor=InkArt(r,"cursor",.025f,.315f,.071f,.685f);
                 if(!enabled)InkArt(r,"lock",.022f,.25f,.08f,.75f);
-                if(choice.Item.HasValue)SupplyArt(PouchIcon(r,.126f,.5f,45),choice.Item.Value);
+                if(choice.Icon==34)JudgmentMesh.Icon(r,.078f,.14f,.17f,.86f);
+                else if(choice.Item.HasValue)SupplyArt(PouchIcon(r,.126f,.5f,45),choice.Item.Value);
                 else{
                     int n=CombatIcon(choice.Name,choice.Icon);
                     var icon=Stamp(r,Resources.Load<Texture2D>("StatusAtlas"),.078f,.14f,.17f,.86f);
@@ -310,10 +318,11 @@ namespace InvisibleWars
                 label.fontStyle=cost.fontStyle=FontStyles.Bold;
                 btn.Bind(InkSprite("row"),InkSprite("row-selected"),label,cost,cursor,glow);
                 if(preview){btn.Refresh(i==1);continue;}
+                if(i<=rows)btn.Paint(InkCue.Brush,i*.012f);
                 var hook=r.gameObject.AddComponent<CommandHover>();
                 hook.Show=on=>{
                     if(!panel||panel!=flyout)return;
-                    if(enabled&&choice.Preview is S.CastOut or S.Cleave or S.Darkness or S.Fire or S.Trap)
+                    if(enabled&&choice.Preview is S.Chains or S.CastOut or S.Cleave or S.Darkness or S.Fire or S.Trap)
                     {
                         PreviewTargets(on?choice.Preview:null);
                         previewingTargets=on;

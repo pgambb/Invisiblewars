@@ -31,7 +31,7 @@ namespace InvisibleWars
             internal int TauntImmunity {get {_=Taunter;return tauntImmunity;}}
             internal int RoarWait(Unit a)=>roarReady.TryGetValue(a,out int round)?Math.Max(0,round-Round):0;
             internal static bool RoarRole(Unit a)=>a.Data.Job is Role.Guardian or Role.Brute or Role.Commander;
-            internal bool CanRoar(Unit a)=>a!=null&&Foes.Contains(a)&&a.Alive&&!a.Done&&!a.NeedsCleanse&&a.Wait==0&&
+            internal bool CanRoar(Unit a)=>a!=null&&Foes.Contains(a)&&a.Alive&&!a.Chained&&!a.Done&&!a.NeedsCleanse&&a.Wait==0&&
                 !a.InPit&&a.Data.Creature==null&&RoarRole(a)&&a.Fear>=RoarCost&&RoarWait(a)==0&&Living.Count()>1&&Taunter==null&&TauntImmunity==0;
             Unit PlanRoar(List<Unit> queue)
             {
@@ -75,7 +75,7 @@ namespace InvisibleWars
             }
             internal static bool CanGuard(Unit guardian,Unit ally)
             {
-                if(guardian==null||ally==null||!guardian.Alive||!ally.Alive||guardian.InPit||ally.InPit||guardian==ally)return false;
+                if(guardian==null||ally==null||!guardian.Alive||guardian.Chained||!ally.Alive||guardian.InPit||ally.InPit||guardian==ally)return false;
                 var visited=new HashSet<Unit>{ally};
                 for(var next=guardian;next!=null;next=next.ProtectedBy)
                     if(!visited.Add(next))return false;

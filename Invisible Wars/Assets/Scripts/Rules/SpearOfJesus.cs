@@ -13,7 +13,7 @@
         internal sealed partial class Tactical
         {
             internal bool SpearAction;
-            internal bool QualifiesForSpear(Skill s)=>!Defense&&s is not (Skill.Prayer or Skill.Trap or Skill.FaultLine or Skill.Fieldcraft);
+            internal bool QualifiesForSpear(Skill s)=>!Defense&&s is not (Skill.Chains or Skill.Prayer or Skill.Trap or Skill.FaultLine or Skill.Fieldcraft);
             internal bool SpearReady(Skill s)=>Book?.PiercingSpear==true&&QualifiesForSpear(s);
         }
     }

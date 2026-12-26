@@ -113,8 +113,8 @@ namespace InvisibleWars
                     t.Faith==book.Faith,"siege blessing, bound="+bound+" correct="+correct+" Faith="+t.Faith);
             }
 
-            var storage=new GearStorage{armorWear=16};
-            storage.Put(0,new GearPiece{rank=2,wear=16});
+            var storage=new GearStorage{armorWear=GearPiece.Durability(2)};
+            storage.Put(0,new GearPiece{rank=2,wear=GearPiece.Durability(2)});
             storage.Put(3,new GearPiece{weapon=true,rank=3});
             var gear=new HeroGear(1,2,6,default,storage);
             Check(gear.SpareArmorSlot()==-1,"no usable spare");
@@ -122,7 +122,7 @@ namespace InvisibleWars
             gear=gear.WithStorage(storage);
             Check(gear.SpareArmorSlot()==7&&gear.Worn(false).HP==0,"spare reminder is read-only");
             var equipped=gear.Move(7,HeroGear.ArmorSlot);
-            Check(equipped.Worn(false).HP==16&&equipped.Storage.At(7).Value.HP==0&&gear.Worn(false).HP==0,"manual armor swap");
+            Check(equipped.Worn(false).HP==GearPiece.Durability(2)&&equipped.Storage.At(7).Value.HP==0&&gear.Worn(false).HP==0,"manual armor swap");
             UnityEngine.Debug.Log("DefenseFaith PASS");
         }
 

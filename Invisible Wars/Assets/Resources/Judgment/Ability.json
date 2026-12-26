@@ -1,0 +1,19 @@
+{
+  "level": 6,
+  "faith": 7,
+  "cooldown": 5,
+  "targets": 4,
+  "chance": [80, 65, 40, 20],
+  "actions": [3, 2, 2, 1],
+  "bonus": [0, 5, 10, 15],
+  "extension": [10, 25, 40, 60],
+  "perLevel": 3,
+  "minChance": 5,
+  "maxChance": 95,
+  "minExtension": 5,
+  "maxExtension": 85,
+  "interruptionCap": 80,
+  "pressureWeight": 3,
+  "finishBonus": 20,
+  "urgentPenalty": 35
+}

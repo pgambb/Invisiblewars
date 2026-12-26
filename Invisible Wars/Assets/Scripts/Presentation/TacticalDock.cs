@@ -80,7 +80,7 @@ namespace InvisibleWars
             frame.GetComponent<Image>().color=Color.clear;
             if(part==LayoutPart.Plates){PlateArt(frame,"Warrior",null,13);return;}
             var dock=BuildCombatDock(frame,occupation);
-            dock.Hero.text=HeroOccupations.Name(occupation);dock.Armor.text="8/8";
+            dock.Hero.text=HeroOccupations.Name(occupation);dock.Armor.text=$"{GearPiece.Durability(0)}/{GearPiece.Durability(0)}";
             dock.Hp.text="HP      10/10";dock.Faith.text="Faith   8/12";
             SetBarFill(dock.Resource,8f/12);
             dock.Enemy.text="Warrior     7/7 HP";dock.Stats.text="Guard 1     Soak 0";dock.Intent.text="Strike 2";
@@ -185,7 +185,7 @@ namespace InvisibleWars
             {
                 string key=names[i];
                 bool basic=i==0,selected=tactic!=Basic;
-                string caption=basic&&selected?"Cancel":i==1&&selected?t.Label(tactic)+" · "+t.Cost(tactic):key=="Skills"?"Specials":key;
+                string caption=basic&&selected?"Cancel":i==1&&selected?(tactic==S.Chains?"Chains":t.Label(tactic))+" · "+t.Cost(tactic):key=="Skills"?"Specials":key;
                 var btn=DockCommand(control,caption,i,names.Count,()=>{if(basic)ChooseSkill(Basic);else if(key=="Inspect")InspectFocus();else ToggleList(key);},basic?!selected:i==1&&selected,key,occupation);
                 btn.name=key;
                 categories[key]=btn;
@@ -201,7 +201,7 @@ namespace InvisibleWars
                 bool locked=t.Book?.IsPickpocket==true&&t.Book.LocksTier(tier,QuestionDifficulty.VeryHard);
                 locked|=t.Book?.IsAngelTrial==true&&tier!=QuestionDifficulty.VeryHard;
                 if(locked)btn.GetComponentInChildren<TMP_Text>().text=label+"\nLocked";
-                btn.interactable=!locked&&!t.Locked(tactic)&&(tactic!=S.Drive||v>=3)&&t.Faith>=t.Cost(tactic)&&(!constructFighting?CombatCountAt(tier)>0:tacticalDeck==null||tacticalDeck.CountAt(tier)>0);
+                btn.interactable=!locked&&(tactic!=S.Chains||t.ChainReason()==null)&&!t.Locked(tactic)&&(tactic!=S.Drive||v>=3)&&t.Faith>=t.Cost(tactic)&&(!constructFighting?CombatCountAt(tier)>0:tacticalDeck==null||tacticalDeck.CountAt(tier)>0);
             }
         }
         private QuestionDifficulty QuestionTier(int v)=>(QuestionDifficulty)Math.Max(0,v-1-(tactic==S.Survey||tactics.Survey?1:0));

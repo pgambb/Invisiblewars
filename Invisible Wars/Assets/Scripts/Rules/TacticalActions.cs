@@ -33,13 +33,13 @@ namespace InvisibleWars
                 Skill.Survey or Skill.Prayer=>HeroOccupations.Action(Class,1,Level).Cost,
                 Skill.Expose=>HeroOccupations.Action(Class,2,Level).Cost,Skill.ExposeII=>5,
                 Skill.Power=>Book.PowerStrike.Cost,Skill.Disrupt=>Book.Disruption.Cost,
-                Skill.CastOut=>CastOutCost,Skill.Serpent=>Coil.Cost,Skill.FaultLine=>3,Skill.Fire=>Brimstone.Rules.faith, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
+                Skill.Chains=>Judgment.faith,Skill.CastOut=>CastOutCost,Skill.Serpent=>Coil.Cost,Skill.FaultLine=>3,Skill.Fire=>Brimstone.Rules.faith, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
                 Skill.Light or Skill.Bearer=>1, Skill.Miracle=>12,Skill.Fieldcraft=>HeroOccupations.FieldcraftCost,
                 _=>0};
             internal string Label(Skill s)=>s switch {
                 Skill.Reinforced=>Focus.Card.PowerDefense.Name,Skill.Block when Class==H.Minister=>"Take hit",
                 Skill.Team=>"Team Up",Skill.Triple=>"Triple Team Up",Skill.Truth=>"Sword of Truth",Skill.Light=>"Shield of Faith",
-                Skill.CastOut=>"Cast Out",Skill.Serpent=>"White Serpent",Skill.Fire=>"Call Fire Down",Skill.Rebuke=>"Scriptural Rebuke",Skill.Darkness=>"Rebuke Darkness",
+                Skill.Chains=>"Chains of Judgment",Skill.CastOut=>"Cast Out",Skill.Serpent=>"White Serpent",Skill.Fire=>"Call Fire Down",Skill.Rebuke=>"Scriptural Rebuke",Skill.Darkness=>"Rebuke Darkness",
                 Skill.Bearer=>"Shield Bearer",Skill.Parry when Class==H.Archaeologist=>"Disarm",
                 Skill.Survey or Skill.Prayer=>HeroOccupations.Action(Class,1,Level).Name,
                 Skill.Expose=>"Expose Weakness",Skill.ExposeII=>"Expose Weakness II",
@@ -88,6 +88,7 @@ namespace InvisibleWars
                     if(Known(AdvancedSkill.FaultLine)&&Focus.Data.Rank<3&&!Usage.ContainsKey(Skill.FaultLine))
                         yield return Skill.FaultLine;
                     if(Class==H.FutureWarrior){yield return Skill.Truth;yield return Skill.Cleave;}
+                    if(Class==H.BibleScholar&&ChainReason()==null)yield return Skill.Chains;
                     if(Class==H.BibleScholar&&Level>=4&&FireWait==0)yield return Skill.Fire;
                     if(Class==H.Minister&&CastWait==0&&CanBind(OffensiveTarget(Focus)))yield return Skill.CastOut;
                     if(Class==H.Minister&&(Book!=null||Level>=2&&Living.Any(a=>a.Dark)||Level>=5&&Living.Count(a=>!a.InPit)>=3))yield return Skill.Darkness;
@@ -143,7 +144,7 @@ namespace InvisibleWars
             }
             internal int FaithShieldPool(int tier)=>2+(tier+1)/2+TrainingAt(Level);
             internal IEnumerable<Unit> Affected(Skill s)=>s switch {
-                Skill.CastOut=>CastTargets(),
+                Skill.Chains=>ChainTargets(),Skill.CastOut=>CastTargets(),
                 Skill.Cleave=>Targets(Aim.Adjacent,Focus),
                 Skill.Fire=>Targets(Aim.All,Focus),Skill.Darkness=>RebukeTargets(),
                 Skill.Trap=>Living.Where(x=>!x.InPit),
@@ -183,7 +184,7 @@ namespace InvisibleWars
             {
                 if(!x.Alive||x.InPit)return 0;
                 bool checkProtection=!bypassProtection&&!(SpearAction&&a==Hero);
-                if(checkProtection&&cover&&x.ProtectedBy?.Alive==true&&!x.ProtectedBy.InPit&&amount>0)
+                if(checkProtection&&cover&&x.ProtectedBy?.Alive==true&&!x.ProtectedBy.InPit&&!x.ProtectedBy.Chained&&amount>0)
                 {
                     var g=x.ProtectedBy;x.ProtectedBy=null;
                     int n=Math.Min(2,Math.Min(g.HP,amount));Covered+=n;amount-=n;
@@ -206,6 +207,7 @@ namespace InvisibleWars
                 int dealt=Math.Min(amount,x.HP);
                 if(dealt==x.HP)Cancel(x);
                 x.HP-=dealt;
+                if(!x.Alive&&x.AngelicBinding>0)SyncChains();
                 Log(a,x,caption+(dealt>0?" −"+dealt:" · 0")+(x.Alive?"":" · Fallen"),cue);
                 if(a==Hero&&dealt>0&&x.Alive)aidHit=true;
                 if(a==Sword)SwordHits+=dealt;
@@ -222,6 +224,7 @@ namespace InvisibleWars
             }
             void Offense(Skill s,int v,bool correct)
             {
+                if(s==Skill.Chains){CastJudgment(v,correct);return;}
                 if(s==Skill.CastOut){Banish(v,correct);return;}
                 if(s==Skill.Trap){SetLog(v,correct);return;}
                 if(s==Skill.Serpent){Constrict(v,correct);return;}
@@ -409,7 +412,7 @@ namespace InvisibleWars
                             Book.NoteShieldBlock(x.Damage-n,rng.Next(100));
                         n=Book.ApplyTacticalTreasureProtection(n);
                     }
-                    int saved=Armor.Protection(n,ChestResistance.None);Armor.wear+=saved;n-=saved;
+                    n-=AbsorbArmor(n,ChestResistance.None);
                     if(n>0&&Book?.miracleActive==true)
                     {
                         Book.miracleActive=false;MiracleUsed=true;
@@ -457,12 +460,13 @@ namespace InvisibleWars
                 GuardVolley();
                 PoisonFormation();
                 BurnFormation();
-                foreach(var x in Pending.ToArray())
+                foreach(var x in Foes.Where(a=>a.Scheduled).OrderByDescending(a=>a.Order).ToArray())
                 {
                     if(!Hero.Alive)break;
-                    if(!x.Pending)continue;
+                    if(!x.Scheduled)continue;
                     if(x.NeedsCleanse || x.Data.Creature!=null&&x.Fear<x.Cost || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower or Move.Taunt or Move.Haste)
                     {Cancel(x);continue;}
+                    if(x.Chained){SkipChainedAction(x);continue;}
                     if(s==Skill.Rebuke&&correct&&x==Focus&&rng.Next(100)<x.Card.RebukeChance)
                     {
                         Rebuke=RebukeResult.Interrupted;
@@ -483,6 +487,7 @@ namespace InvisibleWars
                                 Log(x,Hero,wave.Summary,Cue.Wave);
                             break;
                         case Move.Cleanse:
+                            if(t.Chained){t.AngelicBinding=0;SyncChains();Log(x,t,"Chains removed",Cue.Support);break;}
                             if(!t.NeedsCleanse&&t.Poison.Turns>0){
                                 t.Poison.Turns=0;Log(x,t,"Poison removed",Cue.Support);break;
                             }
@@ -537,7 +542,9 @@ namespace InvisibleWars
                 DefenseFaithEarned=0;
                 bool eligible=correct&&DefenseRewardEnabled;
                 int before=Questions;
+                bool closesRound=!First||Book?.IsAngelTrial==true;
                 ResolveAction(s,v,correct);
+                ArmorPhase(Questions!=before,correct,closesRound);
                 if(!eligible||Questions==before||!Hero.Alive||Faith>=MaxFaith)return;
                 DefenseFaithEarned=1;
                 Faith++;
@@ -594,7 +601,7 @@ namespace InvisibleWars
                 }
                 if(!Defense)
                 {
-                    foreach(var x in Living.Where(x=>!x.InPit&&x.Plan==Move.Gather))
+                    foreach(var x in Living.Where(x=>!x.InPit&&!x.Chained&&x.Plan==Move.Gather))
                     {
                         int gain=Math.Min(World,Math.Min(x.Cap-x.Fear,DrawLimit(correct,(QuestionDifficulty)(v-1))));
                         World-=gain;x.Fear+=gain;x.Wait=2;Log(x,x,"Gather Dread +"+gain);
@@ -622,6 +629,7 @@ namespace InvisibleWars
             void CompleteEncounter()
             {
                 Finished=!Hero.Alive||!Living.Any();
+                SyncChains();
                 if(Finished)
                 {
                     Won=Hero.Alive;

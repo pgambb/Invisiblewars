@@ -138,6 +138,10 @@ namespace InvisibleWars
                 Learn(S.Power,t.HasPower);Learn(S.Disrupt,t.HasDisrupt);
                 Learn(S.FaultLine,t.Known(A.FaultLine));Learn(S.Drive,t.Known(A.DrivingStrike));Learn(S.Offer,t.Known(A.Offering));Learn(S.Throw,t.Known(A.ImprovisedWeapon));
             }
+            if(t.Guardian?.Maintaining>0)
+                Add("Release Chains",0,$"Free Elior from {t.Guardian.Maintaining} chains. No question or bonus attack. Cooldown {t.ChainWait} rounds.",34,
+                    ()=>{t.ReleaseChains();DisplayTactics();});
+            Learn(S.Chains,!t.Defense&&occupation==H.BibleScholar&&t.Level>=t.Judgment.level&&t.Book?.IsAngelTrial!=true);
             Learn(S.CastOut,!t.Defense&&occupation==H.Minister&&t.Book?.IsAngelTrial!=true);
             Learn(S.Fire,!t.Defense&&occupation==H.BibleScholar&&t.Level>=4);
             Learn(S.Serpent,occupation==H.BibleScholar&&!t.Defense);
@@ -146,6 +150,7 @@ namespace InvisibleWars
                 var ammo=TreasureInventory.Pool.Where(x=>AdvancedSkills.CanImprovise(x)&&treasures.Count(x)>0).ToArray();
                 string reason=t.Locked(s)?"Faith ability locked.":!t.NeedQuestion?"No incoming attack.":s==S.Throw&&ammo.Length==0?"No throwable supplies.":
                     t.Options().Contains(s)?null:s switch {
+                        S.Chains=>t.ChainReason(),
                         S.CastOut=>t.CastWait>0?$"Ready in {t.CastWait} rounds.":"Select a possessed enemy or unclean spirit. Fallen angels are immune.",
                         S.Trap=>t.LogArmed?"Log set; releases automatically next offensive phase.":$"Ready in {t.LogWait} rounds.",
                         S.Serpent=>$"Ready in {t.SerpentWait} rounds.",S.Fire=>$"Ready in {t.FireWait} rounds.",S.FaultLine=>t.Usage.ContainsKey(s)?"Already used this encounter.":"Select a non-boss enemy.",S.Team=>"Requires Sword.",S.Triple=>"Requires Sword and Shield.",S.Dodge=>"No dodgeable strike.",
@@ -156,6 +161,7 @@ namespace InvisibleWars
                     S.Truth=>$"One foe. Ignore Guard and evasion. +{HeroOccupations.ActionDamageBonus(occupation,1,t.Level)} damage.",
                     S.Power when occupation==H.FutureWarrior=>"One foe. Ignore Guard, Soak, evasion, Cover and Dark Shield. +4 to 7 damage.",
                     S.Prayer or S.Survey or S.Team=>HeroOccupations.Action(occupation,1,t.Level).Description,
+                    S.Chains=>$"Elior must be free. He holds up to {t.Judgment.targets} foes instead of acting. Select to see chances and limits. Cooldown {t.Judgment.cooldown} rounds.",
                     S.CastOut=>"Bind your target and one neighbor for 2 enemy phases. * Critical binds for 3. Damage never breaks it. Cooldown 4 rounds.",
                     S.Darkness=>t.Level>=5
                         ? "All dark foes. If none are present, strike your target and, against 3 or more foes, the weakest other foe. +2 damage per hit."
@@ -173,7 +179,7 @@ namespace InvisibleWars
                         " On success, bank +1 on Hard or +2 on Very Hard for the next roll. Best bonus only.",
                     S.Disrupt=>"Remove 2 Fear on a hit.",S.Power=>b.PowerStrike.Description,S.Reinforced=>t.Focus.Card.PowerDefense.Description,
                     _=>t.Label(s)};
-                Add(t.Label(s),t.Cost(s),desc,s switch{S.CastOut=>9,S.Serpent=>33,S.Fire=>3,S.Prayer=>18,S.Reinforced or S.Light or S.Bearer=>9,
+                Add(t.Label(s),t.Cost(s),desc,s switch{S.Chains=>34,S.CastOut=>9,S.Serpent=>33,S.Fire=>3,S.Prayer=>18,S.Reinforced or S.Light or S.Bearer=>9,
                     S.Dodge=>19,S.Rebuke=>9,S.FaultLine=>13,S.Trap=>5,S.Expose or S.ExposeII or S.Survey=>16,
                     _=>occupation switch{H.BibleScholar=>24,H.Minister=>26,H.Archaeologist=>22,H.ProdigalSon=>20,_=>28}},()=>{
                     if(s!=S.Throw){ChooseSkill(s);return;}

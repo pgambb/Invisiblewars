@@ -8,7 +8,14 @@ namespace InvisibleWars
     [Serializable]
     internal sealed class CampaignCheckpoint
     {
-        public const int CurrentVersion = 10;
+        public const int CurrentVersion = 11;
+        internal bool UpgradeArmor()
+        {
+            if (version == CurrentVersion) return true;
+            if (version < 1 || version > 10 || !gearStorage.UpgradeDurability(armorUpgrade)) return false;
+            version = CurrentVersion;
+            return true;
+        }
         public PrayerProgress prayer;
         public int version;
         public bool genesisSupplied, defeatHistoryTracked;
@@ -132,7 +139,7 @@ namespace InvisibleWars
             bool validHero = TryNamedValue(occupation, out hero);
             int heroLevel = HeroOccupations.LevelForScore(score);
             items.Configure(heroLevel,hero);
-            if (version is < 1 or > CurrentVersion || !validBoard || !validHero ||
+            if (!UpgradeArmor() || !validBoard || !validHero ||
                 !Guid.TryParseExact(id, "N", out _) || string.IsNullOrWhiteSpace(name) ||
                 name.Length > CampaignSaveStore.MaxNameLength || faith < 0 || score < 0 ||
                 health <= 0 || health > HeroOccupations.MaxHealth(hero, heroLevel) - (hipInjury ? 2 : 0) ||
@@ -247,7 +254,7 @@ namespace InvisibleWars
                 throw new IOException("Question history does not match the campaign checkpoint.");
             checkpoint.questionHistory = records;
             checkpoint.defeatHistoryTracked = true;
-            checkpoint.version = CampaignCheckpoint.CurrentVersion;
+            if (!checkpoint.UpgradeArmor()) throw new InvalidDataException("Invalid checkpoint armor.");
             Write(checkpoint);
         }
 
@@ -284,7 +291,7 @@ namespace InvisibleWars
             if (checkpoint == null || checkpoint.id != id || checkpoint.chapter != nameof(BoardChapter.Joseph))
                 return;
             checkpoint.josephDialogue = progress;
-            checkpoint.version = CampaignCheckpoint.CurrentVersion;
+            if (!checkpoint.UpgradeArmor()) throw new InvalidDataException("Invalid checkpoint armor.");
             Write(checkpoint);
         }
     }

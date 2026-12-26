@@ -83,7 +83,7 @@ namespace InvisibleWars
             localFear=thief.Fear;
             EnemyHealth=thief.HP;
             WarriorHealth=heroHealth;
-            EnemyStunTurns=thief.Stun;thiefBound=thief.Bound;
+            EnemyStunTurns=thief.Stun;thiefBound=thief.Bound||thief.Chained;
         }
     }
 }

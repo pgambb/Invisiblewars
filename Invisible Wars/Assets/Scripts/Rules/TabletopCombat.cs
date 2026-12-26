@@ -12,6 +12,7 @@ namespace InvisibleWars
         private bool incomingCritical;
         internal int RoundNumber, EnemyStrike, IncomingWeapon;
         internal readonly InitiativeOrder Order = new();
+        internal Func<bool> HasLightweightArmor;
 
         // Only a round opener can spend these rewards. A weaker counter cannot
         // erase a stronger one, and several counters cannot stack beyond +2.
@@ -22,6 +23,7 @@ namespace InvisibleWars
             internal int HeroRoll { get; private set; }
             internal int EnemyRoll { get; private set; }
             internal int Parry { get; private set; }
+            internal bool Lightweight { get; set; }
             internal bool Quickened { get; private set; }
             internal bool Haste { get; private set; }
             internal int Score { get; private set; }
@@ -30,7 +32,7 @@ namespace InvisibleWars
             double elapsedTotal;
             internal double Accuracy => Answers==0 ? 0 : (double)correctAnswers/Answers;
             internal double MeanElapsed => Answers==0 ? 0 : elapsedTotal/Answers;
-            internal int Net => Math.Clamp(Parry + Math.Sign(Score) + (Quickened?1:0) - (Haste?1:0),-2,2);
+            internal int Net => Math.Clamp(Parry + Math.Sign(Score) + (Quickened?1:0) + (Lightweight?1:0) - (Haste?1:0),-2,2);
             internal bool LogBanked { get; private set; }
             internal bool LogWon { get; private set; }
             internal bool HeroFirst => LogWon || HeroRoll > EnemyRoll;
@@ -220,6 +222,7 @@ namespace InvisibleWars
         {
             RoundNumber++;
             FrogRound();
+            Order.Lightweight = HasLightweightArmor?.Invoke() == true;
             Order.BeginRound(RoundNumber, () => RollDie(6), Occupation==HeroOccupation.ProdigalSon);
             actionsLeft = 2;
             EnemyAction = !Order.HeroFirst;
