@@ -181,6 +181,11 @@ namespace InvisibleWars.Editor
             SessionState.SetBool("IW.JudgmentLayouts",true);
             Tactical();
         }
+        public static void NeboBalance()
+        {
+            BoardPrototypeController.NeboTrials();
+            ArmorRules();
+        }
         public static void ArmorRules()
         {
             TriviaBattle.ArmorQA();

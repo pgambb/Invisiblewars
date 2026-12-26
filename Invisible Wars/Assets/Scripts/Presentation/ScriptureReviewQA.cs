@@ -34,6 +34,25 @@ namespace InvisibleWars
             return attempt;
         }
 
+        // Inspect the rendered lines, independently of the sizing calculation.
+        static void CheckReviewSpacing(ScrollRect scroll)
+        {
+            Canvas.ForceUpdateCanvases();
+            var body = scroll.content;
+            var labels = body.GetComponentsInChildren<TMP_Text>();
+            float bottom = 0;
+            foreach (var label in labels)
+            {
+                label.ForceMeshUpdate();
+                float top = label == labels[0] ? 0 : -label.rectTransform.offsetMax.y;
+                if (top < bottom + 4 && label != labels[0])
+                    throw new Exception($"Overlapping review at width {body.rect.width}: next block {top}, prior bottom {bottom}");
+                var info = label.textInfo;
+                bottom = top - info.lineInfo[info.lineCount-1].descender;
+            }
+            if (bottom > body.rect.height + .5f) throw new Exception("Last result line outside scroll content");
+        }
+
         IEnumerator ScriptureReviewCheck()
         {
             ScriptureReadingQA.Run();
@@ -49,6 +68,7 @@ namespace InvisibleWars
                     onBattleStage=false;ReviewAnswer();
                     for(int n=0;n<3;n++)yield return null;
                     var scroll=learningPanel.GetComponentInChildren<ScrollRect>();
+                    CheckReviewSpacing(scroll);
                     var reading=scroll.content.GetComponent<TMP_Text>();
                     var labels=learningPanel.GetComponentsInChildren<TMP_Text>();
                     if(!labels.Any(t=>t.text==heading)||labels.Count(t=>t.text==q.ScriptureReference+" (KJV)")!=1)
@@ -68,11 +88,34 @@ namespace InvisibleWars
                     reviewDock.gameObject.SetActive(false);
                 }
             }
+            // Reproduce the fully highlighted passage from the Sandal Runner report.
+            var originalSize = layout.size;
+            currentLearning = new LearningEntry {
+                Outcome = "Incorrect", Answer = "Figs and almonds", Reference = "Numbers 13:23 (KJV)",
+                Reading = "<color=#E8C477>" + ScriptureReading.Passage("Numbers 13:23", false) + "</color>"
+            };
+            learningHistory.Add(currentLearning);
+            resolvedEffect = "Sandal Runner Miss";
+            layout.size = 0;
+            ReviewAnswer();
+            foreach (var size in new[]{0,1,2,3})
+            {
+                layout.size = size;
+                RefreshBattleFrames();
+                for(int n=0; n<3; n++) yield return null;
+                yield return "scripture-numbers-"+size;
+                CheckReviewSpacing(learningPanel.GetComponentInChildren<ScrollRect>());
+            }
+            layout.size = originalSize;
+            resolvedEffect = "";
+            reviewDock.gameObject.SetActive(false);
+            Debug.Log("PASS Numbers 13:23 combat summary spacing at all four Arrange UI sizes");
             var shortCard=cards.First(q=>q.ScriptureReference=="Genesis 10:25");
             trivia=ReviewAttempt(shortCard,"correct",out _);
             CaptureLearning(shortCard,trivia);ReviewAnswer();
             for(int n=0;n<4;n++)yield return null;
             var shortScroll=learningPanel.GetComponentInChildren<ScrollRect>();
+            CheckReviewSpacing(shortScroll);
             if(shortScroll.verticalScrollbar.gameObject.activeSelf)throw new Exception("Short verse has unnecessary scrollbar");
             if(learningReviewHeight>=620)throw new Exception("Short verse did not shrink panel");
             if(!learningPanel.GetComponentsInChildren<TMP_Text>().Any(t=>t.text.Contains("Correct \u2014 ")))throw new Exception("Combined heading missing");
@@ -95,6 +138,7 @@ namespace InvisibleWars
                 throw new Exception("Formation Scripture missing");
             if(!control.GetComponentsInChildren<TMP_Text>().Any(t=>t.text==formationHeading))
                 throw new Exception("Formation review lost the selected answer");
+            CheckReviewSpacing(control.GetComponentInChildren<ScrollRect>());
             yield return "scripture-formation-incorrect";
 
             // Replay the reported Jacob card through the same combat history panel.

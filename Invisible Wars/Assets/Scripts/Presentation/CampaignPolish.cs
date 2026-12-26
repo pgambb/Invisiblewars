@@ -85,19 +85,7 @@ namespace InvisibleWars
             }
             rewardEffects.gameObject.SetActive(false);
 
-            var overlay = AddPanel("Item found", screen, Vector2.zero, Vector2.one);
-            overlay.GetComponent<Image>().color = new Color32(9, 14, 24, 110);
-            rewardPanel = overlay.gameObject;
-            var panel = AddPanel("Reward", overlay, new Vector2(0.22f, 0.27f), new Vector2(0.78f, 0.73f));
-            rewardHeadline = AddText("Reward title", panel, new Vector2(0.06f, 0.73f), new Vector2(0.94f, 0.96f));
-            rewardHeadline.color = new Color32(255, 214, 128, 255);
-            rewardHeadline.fontStyle = FontStyles.Bold;
-            rewardHeadline.fontSizeMax = 36;
-            rewardDetails = AddText("Reward details", panel, new Vector2(0.06f, 0.29f), new Vector2(0.94f, 0.71f));
-            equipWeapon = AddButton("Equip", panel, .05f, .48f, () => AcceptGear(true), .17f, .28f);
-            keepForInn = AddButton("Carry", panel, .52f, .95f, () => AcceptGear(false), .17f, .28f);
-            rewardContinue = AddButton("Continue", panel, 0.30f, 0.70f, ContinueReward, 0.035f, 0.145f);
-            rewardPanel.SetActive(false);
+            rewardPanel = CampaignPage(screen, LayoutPart.Found);
         }
 
         private bool TryOfferUpgrade(int chance, Action<string> next)
@@ -118,7 +106,10 @@ namespace InvisibleWars
             string outcome = !room ? "Carried gear is full." : keep ? "Your current piece will move to carried gear." : "Replaces your starting gear.";
             keepForInn.interactable = room;
             equipWeapon.interactable = room || !keep;
-            ShowReward("Equipment found", $"Found: {foundGear.Label(occupation)}{(weapon ? "" : $" · {foundGear.MaxHP} HP\n{foundGear.Trait}")}\nWearing: {worn.Label(occupation)}\n{outcome}", true);
+            discoveryIcon.texture = Resources.Load<Texture2D>("GearAtlas");
+            discoveryIcon.uvRect = GearUV(foundGear);
+            discoveryName.text = foundGear.Label(occupation);
+            ShowReward("Equipment found", $"{(weapon ? "" : $"{foundGear.MaxHP} HP · {foundGear.Trait}")}\nWearing: {worn.Label(occupation)}\n{outcome}", true);
             return true;
         }
 
@@ -153,7 +144,9 @@ namespace InvisibleWars
             if (ConvertDuplicate(item, out var reward)) { next($"{source} {reward}"); return; }
             LogGenesis("item-offered", $"{item} | {run.Position}");
             acknowledgeReward = () => OfferLoot(item, source, next, announced: true);
-            ShowReward("Item found", TreasureInventory.Name(item) + "\n" + source, false);
+            SupplyArt(discoveryIcon, item);
+            discoveryName.text = TreasureInventory.Name(item);
+            ShowReward("Item found", source, false);
         }
 
         private void ShowReward(string heading, string details, bool upgrade)
@@ -161,7 +154,10 @@ namespace InvisibleWars
             SignalDiscovery();
             boardPanel.SetActive(false);
             rewardHeadline.text = heading;
-            rewardDetails.text = $"{details}\n\n{PouchLabel}";
+            rewardDetails.text = details.Trim();
+            discoveryCapacity.text = PouchLabel;
+            discoveryIcon.enabled = discoveryIcon.texture != null;
+            RpgUi.Place((RectTransform)rewardContinue.transform, upgrade ? .665f : .323f, .071f, upgrade ? .94f : .677f, .245f);
             equipWeapon.gameObject.SetActive(upgrade);
             keepForInn.gameObject.SetActive(upgrade);
             rewardContinue.GetComponentInChildren<TMP_Text>(true).text = upgrade ? "Pass" : "Continue";

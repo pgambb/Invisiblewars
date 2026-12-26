@@ -132,7 +132,7 @@ namespace InvisibleWars
             };
             var boss = CreateMarker(markerName,
                 CreateSprite(BattleStage.CelestialArt(chapter,"Idle",0), 1.49f));
-            boss.transform.position = Position(BoardSpace.Boss);
+            boss.transform.position = BossMarkerPosition;
             bossMarker = boss;
             restingBossSprite = boss.sprite;
             bossFlightFrames = null;

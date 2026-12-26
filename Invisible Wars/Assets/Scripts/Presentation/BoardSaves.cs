@@ -37,26 +37,8 @@ namespace InvisibleWars
         private void DrawTitleActions(RectTransform main,bool preview)
         {
             main.GetComponent<Image>().color=Color.clear;
-            ManuscriptButton Choice(string label,float y,Action run)
-            {
-                var button=InkButton(main,label,.15f,y,.85f,y+.435f,run);
-                var text=AddText(label+" caption",(RectTransform)button.transform,new Vector2(.09f,.2f),new Vector2(.91f,.86f));
-                text.text=label;
-                text.fontSizeMax=35;
-                text.fontStyle=FontStyles.Bold;
-                text.alignment=TextAlignmentOptions.Center;
-                text.raycastTarget=false;
-                button.Bind(InkSprite("tab"),InkSprite("tab-selected"),text,null,null,null);
-                if(preview)
-                {
-                    button.enabled=false;
-                    button.image.raycastTarget=false;
-                    button.Refresh(y>.4f);
-                }
-                return button;
-            }
-            var start=Choice("New game",.53f,OpenNameMenu);
-            var resume=Choice("Load game",.045f,OpenLoadMenu);
+            var start = Ribbon(main, "New game", .15f, .53f, .85f, .965f, OpenNameMenu, preview, true, 35);
+            var resume = Ribbon(main, "Load game", .15f, .045f, .85f, .48f, OpenLoadMenu, preview, false, 35);
             if(!preview){newGameButton=start;loadGameButton=resume;}
         }
 
@@ -65,7 +47,6 @@ namespace InvisibleWars
         private TMP_Text namedRunLabel;
         private GameObject loadMenu;
         private GameObject classMenu;
-        private TMP_Text loadSummary;
         private TMP_Text loadStatus;
         private Button loadPrevious;
         private Button loadNext;
@@ -117,74 +98,19 @@ namespace InvisibleWars
             note.color = RpgUi.Ivory;
             note.text = "The campaign story is a work of fiction.\nTrivia questions are based on the King James Version (KJV) of the Bible.";
 
-            var prompt = AddPanel("Name your save", cover, new Vector2(0.25f, 0.24f), new Vector2(0.75f, 0.68f));
-            nameMenu = prompt.gameObject;
-            var nameHeading = AddText("Name heading", prompt, new Vector2(0.08f, 0.75f), new Vector2(0.92f, 0.93f));
-            nameHeading.text = "Name your save";
-            nameHeading.fontStyle = FontStyles.Bold;
-            var inputFrame = AddPanel("Save name field", prompt, new Vector2(0.10f, 0.49f), new Vector2(0.90f, 0.72f));
-            inputFrame.GetComponent<Image>().color = new Color32(55, 44, 35, 255);
-            var viewport = AddPanel("Text viewport", inputFrame, new Vector2(0.04f, 0f), new Vector2(0.96f, 1f));
-            viewport.GetComponent<Image>().enabled = false;
-            viewport.gameObject.AddComponent<RectMask2D>();
-
-            var text = AddSaveInputText("Name text", viewport);
-            var placeholder = AddSaveInputText("Name placeholder", viewport);
-            placeholder.color = RpgUi.Muted;
-            placeholder.text = "Save name";
-            saveNameInput = inputFrame.gameObject.AddComponent<TMP_InputField>();
-            saveNameInput.targetGraphic = inputFrame.GetComponent<Image>();
-            saveNameInput.textViewport = viewport;
-            saveNameInput.textComponent = text;
-            saveNameInput.placeholder = placeholder;
-            saveNameInput.characterLimit = CampaignSaveStore.MaxNameLength;
-            saveNameInput.lineType = TMP_InputField.LineType.SingleLine;
-
-            saveNameStatus = AddText("Save name status", prompt, new Vector2(0.10f, 0.30f), new Vector2(0.90f, 0.46f));
-            saveNameStatus.fontSizeMax = 20f;
-            saveNameStatus.color = new Color32(255, 197, 134, 255);
-            saveNameInput.onValueChanged.AddListener(_ => saveNameStatus.text = string.Empty);
-            saveNameInput.onSubmit.AddListener(_ => ConfirmSaveName());
-            AddButton("Cancel", prompt, 0.10f, 0.36f, ShowTitleMenu, 0.08f, 0.26f);
-            AddButton("Choose class", prompt, 0.42f, 0.90f, ConfirmSaveName, 0.08f, 0.26f);
+            nameMenu = CampaignPage(cover, LayoutPart.NameSave);
+            loadMenu = CampaignPage(cover, LayoutPart.LoadGame);
+            deleteSaveMenu = CampaignPage(cover, LayoutPart.DeleteSave);
             AddButton("Back", titlePanel, 0.05f, 0.25f, OpenNameMenu, 0.04f, 0.15f);
             namedRunLabel = AddText("New save name", titlePanel, new Vector2(0.27f, 0.04f), new Vector2(0.59f, 0.15f));
             namedRunLabel.richText = false;
-            nameMenu.SetActive(false);
-
-            var overlay = AddPanel("Load Game Menu", cover, Vector2.zero, Vector2.one);
-            overlay.GetComponent<Image>().color = new Color32(17, 12, 10, 225);
-            loadMenu = overlay.gameObject;
-            var panel = AddPanel("Saved campaigns", overlay, new Vector2(0.20f, 0.20f), new Vector2(0.80f, 0.80f));
-            var heading = AddText("Load heading", panel, new Vector2(0.08f, 0.78f), new Vector2(0.92f, 0.95f));
-            heading.text = "Load game";
-            heading.fontStyle = FontStyles.Bold;
-            loadSummary = AddText("Saved campaign details", panel, new Vector2(0.08f, 0.41f), new Vector2(0.92f, 0.77f));
-            loadSummary.richText = false;
-            loadStatus = AddText("Load notice", panel, new Vector2(0.08f, 0.29f), new Vector2(0.92f, 0.40f));
-            loadStatus.fontSizeMax = 18f;
-            loadPrevious = AddButton("Previous", panel, 0.08f, 0.32f, () => ChangeSave(-1), 0.18f, 0.28f);
-            loadNext = AddButton("Next", panel, 0.68f, 0.92f, () => ChangeSave(1), 0.18f, 0.28f);
-            loadBack = AddButton("Back", panel, 0.08f, 0.32f, CloseLoadMenu, 0.05f, 0.15f);
-            loadConfirm = AddButton("Load board", panel, 0.65f, 0.92f, LoadSelectedSave, 0.05f, 0.15f);
-            loadDelete = AddButton("Delete save", panel, 0.37f, 0.62f, AskToDeleteSave, 0.05f, 0.15f);
-            loadMenu.SetActive(false);
-
-            var confirm = AddPanel("Delete save confirmation", cover, new Vector2(0.25f, 0.30f), new Vector2(0.75f, 0.70f));
-            deleteSaveMenu = confirm.gameObject;
-            deleteSavePrompt = AddText("Delete save prompt", confirm, new Vector2(0.06f, 0.34f), new Vector2(0.94f, 0.93f));
-            deleteSavePrompt.richText = false;
-            deleteSaveCancel = AddButton("Cancel", confirm, 0.08f, 0.46f, CancelDeleteSave, 0.08f, 0.27f);
-            var confirmDelete = AddButton("Delete permanently", confirm, 0.54f, 0.92f, DeleteSelectedSave, 0.08f, 0.27f);
-            confirmDelete.GetComponent<Image>().color = new Color32(121, 59, 62, 255);
-            deleteSaveMenu.SetActive(false);
         }
 
         private TMP_Text AddSaveInputText(string label, RectTransform viewport)
         {
             var text = AddText(label, viewport, Vector2.zero, Vector2.one);
             text.enableAutoSizing = false;
-            text.fontSize = 18f;
+            text.fontSize = 23f;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.alignment = TextAlignmentOptions.MidlineLeft;
             text.richText = false;
@@ -287,14 +213,14 @@ namespace InvisibleWars
             loadConfirm.interactable = loadDelete.interactable = count > 0;
             if (count == 0)
             {
-                loadSummary.text = "No saved campaigns found.";
+                loadCard.Contents.gameObject.SetActive(false);
+                loadCard.Empty.gameObject.SetActive(true);
                 return;
             }
 
             var save = savedCampaigns[selectedSave];
             save.TryRead(out BoardChapter board, out HeroOccupation hero, out _);
-            loadSummary.text = $"{save.name}\n{ChapterDisplayName(board)}\n" +
-                $"{HeroOccupations.Name(hero)}  ·  HP {save.health}  ·  Score {save.score:N0}\n{selectedSave + 1} of {count}";
+            DisplaySave(loadCard, save.name, board, hero, save.health, save.score, selectedSave + 1, count);
         }
 
         private void AskToDeleteSave()
@@ -302,7 +228,7 @@ namespace InvisibleWars
             if (!loadMenu.activeSelf || savedCampaigns.Count == 0)
                 return;
             savePendingDeletion = savedCampaigns[selectedSave];
-            deleteSavePrompt.text = $"Delete the save \"{savePendingDeletion.name}\"?\nThis permanently removes the campaign checkpoint.";
+            deleteSavePrompt.text = DeletionText(savePendingDeletion.name);
             loadMenu.SetActive(false);
             deleteSaveMenu.SetActive(true);
             EventSystem.current?.SetSelectedGameObject(deleteSaveCancel.gameObject);

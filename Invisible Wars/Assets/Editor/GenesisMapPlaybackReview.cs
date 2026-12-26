@@ -80,6 +80,18 @@ namespace InvisibleWars.Editor
             SessionState.SetString("IW.WalkScene","JosephCanaan");
             RunCampaignWalking();
         }
+        public static void RunSinaiTwins()
+        {
+            SessionState.SetString("IW.WalkScene","WildernessPursuit");
+            SessionState.SetBool("IW.TwinsReview",true);
+            Run();
+        }
+        public static void RunExodusVolley()
+        {
+            SessionState.SetString("IW.WalkScene","MosesExodus");
+            SessionState.SetBool("IW.VolleyReview",true);
+            Run();
+        }
         public static void RunExodusCoast()
         {
             SessionState.SetString("IW.WalkScene","MosesExodus");
@@ -367,6 +379,24 @@ namespace InvisibleWars.Editor
         }
         static IEnumerator Check(BoardPrototypeController c)
         {
+            bool twins=SessionState.GetBool("IW.TwinsReview",false);
+            if (twins||SessionState.GetBool("IW.VolleyReview",false))
+            {
+                SessionState.EraseBool("IW.TwinsReview");
+                SessionState.EraseBool("IW.VolleyReview");
+                SessionState.EraseString("IW.WalkScene");
+                Time.captureFramerate=30;
+                var shots=Environment.GetEnvironmentVariable("IW_VISUAL_REVIEW_DIR") ?? Folder;
+                Directory.CreateDirectory(shots);
+                var test=twins?c.SinaiTwinsCheck():c.ExodusVolleyCheck();
+                while(test.MoveNext())
+                {
+                    if(test.Current is string shot) CaptureWithUI(Camera.main,Path.Combine(shots,shot+".png"));
+                    yield return null;
+                }
+                Debug.Log(twins?"PASS Sinai summit and Twin Captors":"PASS Moses volley timing, item, equipment and chariot screens");
+                yield break;
+            }
             if(SessionState.GetBool("IW.CampaignWalk",false))
             {
                 SessionState.EraseBool("IW.CampaignWalk");

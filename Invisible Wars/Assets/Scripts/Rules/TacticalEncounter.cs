@@ -233,6 +233,19 @@ namespace InvisibleWars
                 Faith=faith<0?MaxFaith:Math.Min(MaxFaith,faith);
                 AddGuardian(guardian);WalkWith(escort);
                 foreach(var data in group) Spawn(data,Foes.Count==0?campaignBoss:null);
+                TwinCaptors=campaignBoss?.TwinCaptors==true;
+                if(TwinCaptors)
+                {
+                    // One rescue and reward. Divide the authored HP before either turn is planned.
+                    ProvokingRoarEnabled=false;
+                    Foes[0].Card.assignedFear=new[]{FearSpecial.PincerStrike};
+                    Foes[1].Card.assignedFear=new[]{FearSpecial.CoveringGuard};
+                    int half=campaignBoss.EnemyHealth/2;
+                    Foes[0].HP=Foes[0].Max=campaignBoss.EnemyHealth-half;
+                    Foes[1].HP=Foes[1].Max=half;
+                    Foes[0].Name="1 Spear Captor";
+                    Foes[1].Name="2 Shield Captor";
+                }
                 Focus=Foes[0];
                 Begin();
             }
@@ -283,8 +296,25 @@ namespace InvisibleWars
                 hasteReady=Round+HasteCooldown;
             }
 
+            internal readonly bool TwinCaptors;
+            bool captorInterrupted;
+            bool CanCoordinate => TwinCaptors && !captorInterrupted && Foes.All(x=>x.Alive&&!x.InPit&&!x.Bound&&!x.Chained&&
+                !x.StunPose&&x.Stun==0&&!x.NeedsCleanse);
+
+            // Recheck between planning and execution, including a mid-phase kill or stun.
+            void CheckCaptors()
+            {
+                if(!TwinCaptors||CanCoordinate)return;
+                var spear=Foes[0];
+                var shield=Foes[1];
+                spear.ProtectedBy=null;
+                if(!spear.Done&&spear.Power==FearSpecial.PincerStrike)Interrupt(spear);
+                if(!shield.Done&&!shield.Chained&&shield.Plan==Move.Protect)Cancel(shield);
+            }
+
             void Begin()
             {
+                captorInterrupted=false;
                 Round++; First=true; Called=false; roundDamage=0;
                 budget=B.intercept[(Level-1)/3]+bonusCover; bonusCover=0;
                 Initiative.Lightweight=Armor.Lightweight;
@@ -357,8 +387,16 @@ namespace InvisibleWars
                                 continue;
                             }
                         }
-                        if(role==Role.Guardian&&x!=roarAlly&&!protect&&(Round%2==1||ally==roarAlly)&&CanGuard(x,ally))
-                        {protect=true;x.Plan=Move.Protect;x.Target=ally;continue;}
+                        if(role==Role.Guardian&&x!=roarAlly&&!protect&&(Round%2==1||ally==roarAlly)&&CanGuard(x,ally)&&
+                            (!TwinCaptors||CanCoordinate&&x.Fear>=x.Card.GiftFearCost(FearSpecial.CoveringGuard)))
+                        {
+                            if(TwinCaptors)
+                            {
+                                x.Power=FearSpecial.CoveringGuard;
+                                x.Cost=x.Card.GiftFearCost(x.Power);
+                            }
+                            protect=true;x.Plan=Move.Protect;x.Target=ally;continue;
+                        }
                         if(role==Role.Commander&&!rally&&ally.Buff==0)
                         {rally=true;x.Plan=Move.Rally;x.Target=ally;continue;}
                         if(!status&&x.Data.Creature==null&&role is Role.Corruptor or Role.Saboteur && x.Fear>0)
@@ -382,7 +420,18 @@ namespace InvisibleWars
                     x.Ordinary=slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary);
                     if(!x.Chained&&!x.NeedsCleanse && !major && x.Wait==0)
                     {
-                        if(x.Data.Creature=="RoaringLion"&&x.Fear>=3&&(Round==1||rng.Next(100)<35)){x.Pouncing=true;x.Cost=3;dmg+=2;}
+                        if(TwinCaptors)
+                        {
+                            // Pincer replaces a normal strike within the existing round cap.
+                            int cost=x.Card.GiftFearCost(FearSpecial.PincerStrike);
+                            if(x==Foes[0]&&CanCoordinate&&x.Fear>=cost)
+                            {
+                                x.Card.TableMove=x.Power=FearSpecial.PincerStrike;
+                                x.Cost=cost;
+                                dmg+=FearSpecials.StrikeAmount(x.Power);
+                            }
+                        }
+                        else if(x.Data.Creature=="RoaringLion"&&x.Fear>=3&&(Round==1||rng.Next(100)<35)){x.Pouncing=true;x.Cost=3;dmg+=2;}
                         else if(x.Prepared){x.Cost=2;dmg+=3;}
                         else if(x.Card.IsPickpocket&&Book?.HasStolenItem!=true&&
                             (Book?.PilfererEffect??FearSpecial.None)==FearSpecial.None&&rng.Next(100)<35)
@@ -419,6 +468,7 @@ namespace InvisibleWars
             }
             void Phase()
             {
+                CheckCaptors();
                 if(!Focus.Alive||Focus.InPit)Focus=Living.First(x=>!x.InPit);
                 EnforceTaunt();
                 foreach(var a in Foes)a.Card.FirstAdvancedSkill=Learned;

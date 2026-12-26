@@ -36,17 +36,18 @@ namespace InvisibleWars
         private void ResetMoses()
         {
             if (chapter != BoardChapter.Moses) return;
+            if (journeyPanel) journeyPanel.SetActive(false);
             mosesQuiz = Quiz.None;
             crossingSpirit = -1;
             spiritsDefeated = 0;
             crossingAnswered = crossingCorrect = questionsHere = shoreCorrect = 0;
             seaSequence = mosesMovePending = guidedShoreReview = false;
+            pendingMosesVolley = null;
             boardPath.SetSeaRoute(false);
             crossingQuestions = null;
             crossingEncounter = null;
             exodus ??= gameObject.AddComponent<ExodusSpectacle>();
             exodus.Setup(spaces, () => MenuIsOpen, () => reduceStoryMotion);
-            boardDefeatPanel.GetComponentInChildren<TMPro.TMP_Text>(true).text = "Your hero fell to the Poison Cloud.";
         }
 
         private QuestionDeck CreateCrossingDeck()
@@ -93,20 +94,71 @@ namespace InvisibleWars
             StartCoroutine(Walk(string.Empty));
         }
 
-        private IEnumerator PrepareMosesVolley()
+        // Keep the original roll odds and route origin, but give the planner no markers,
+        // encounter changes or field-action hints about the impending volley.
+        private List<BoardSpace> pendingMosesVolley;
+
+        private void PlanMosesVolley()
         {
+            pendingMosesVolley = null;
             if (!run.SeaOpened && !ExodusRoute.Protected(run.Position) &&
                 !ExodusRoute.Reeds.Contains(run.Position) && Random.Range(0, 100) < 35)
             {
                 var targets = ExodusRoute.Volley(run.Position, Random.Range(3, 7),
                     new System.Random(Random.Range(0, int.MaxValue)));
-                if (targets.Count > 0)
-                {
-                    run.VolleyHexes.UnionWith(targets);
-                    message.text = "Archers! Take cover.";
-                    yield return exodus.Volley(targets, () => boardActors.TakeVolleyCover(run.Encounters, targets, reduceStoryMotion));
-                }
+                if (targets.Count > 0) pendingMosesVolley = targets;
             }
+        }
+
+        private bool VolleyDue => chapter == BoardChapter.Moses && mosesMovePending &&
+            pendingMosesVolley != null && run.RemainingSteps == 0;
+
+        private IEnumerator FireMosesVolley()
+        {
+            if (!VolleyDue) yield break;
+            var targets = pendingMosesVolley;
+            pendingMosesVolley = null;
+            moving = true;
+            boardPanel.SetActive(true);
+            UpdateControls();
+            message.text = "Archers! Take cover.";
+            yield return exodus.Volley(targets, () => boardActors.TakeVolleyCover(run.Encounters, targets, reduceStoryMotion));
+            while (MenuIsOpen) yield return null;
+            if (targets.Contains(run.Position))
+            {
+                run.BlockVolleyRest();
+                mosesArmed = hornMoving = jawboneArmed = false;
+                BeginMosesQuiz(Quiz.Volley);
+            }
+            else
+            {
+                // The shot is over even if an inn or chest prompt interrupts arrival.
+                exodus.ClearVolley();
+                boardActors.RestoreVolleyCover();
+            }
+        }
+
+        // Voluntary stops can end a partial roll without another Walk step.
+        private bool DeferForVolley(Action onMiss)
+        {
+            if (chapter != BoardChapter.Moses || !mosesMovePending || pendingMosesVolley == null || moving)
+                return false;
+            run.FinishMovement();
+            moving = true;
+            StartCoroutine(FinishVolleyStop(onMiss));
+            return true;
+        }
+
+        private IEnumerator FinishVolleyStop(Action onMiss)
+        {
+            bool field = fieldActionPanel && fieldActionPanel.activeSelf;
+            if (field) fieldActionPanel.SetActive(false);
+            yield return FireMosesVolley();
+            if (InMosesQuiz) yield break;
+            FinishMosesMove();
+            moving = false;
+            if (field) fieldActionPanel.SetActive(true);
+            onMiss();
         }
 
         private void FinishMosesMove()
@@ -114,7 +166,7 @@ namespace InvisibleWars
             if (chapter != BoardChapter.Moses || !mosesMovePending) return;
             mosesMovePending = false;
             run.CompleteBoardMove();
-            run.VolleyHexes.Clear();
+            pendingMosesVolley = null;
             exodus.ClearVolley();
             boardActors.RestoreVolleyCover();
         }
@@ -127,11 +179,6 @@ namespace InvisibleWars
 
         private bool HandleMosesArrival(BoardSpace destination)
         {
-            if (run.VolleyHexes.Contains(destination) && run.LandedExactly)
-            {
-                BeginMosesQuiz(Quiz.Volley);
-                return true;
-            }
             if (destination == ExodusRoute.LastCamp && !run.LastCampCleared)
             {
                 FinishMosesMove();
@@ -193,11 +240,13 @@ namespace InvisibleWars
         {
             moving = false;
             mosesQuiz = kind;
+            if (kind == Quiz.Crossing) crossingQuestions ??= CreateCrossingDeck();
             questionsHere = 0;
             boardPanel.SetActive(false);
             battleEnemyName = MosesQuestionTitle;
             RefreshBattleFrames();
-            battleVitals.transform.parent.gameObject.SetActive(true);
+            battleVitals.transform.parent.gameObject.SetActive(false);
+            battlePanel.SetActive(false);
             if (kind == Quiz.Crossing && crossingEncounter != null)
             {
                 battle = crossingEncounter;
@@ -264,8 +313,7 @@ namespace InvisibleWars
             {
                 if (mosesQuiz == Quiz.Shore)
                 {
-                    battlePrompt.text = "No unused shore questions remain at this difficulty.";
-                    battleResetButton.gameObject.SetActive(true);
+                    JourneyExhausted("No unused shore questions remain at this difficulty.");
                     return;
                 }
                 if (mosesQuiz == Quiz.Volley)
@@ -275,12 +323,11 @@ namespace InvisibleWars
                     ResumeBoard("The volley has ended.");
                     return;
                 }
-                battlePrompt.text = "No unused questions remain for the crossing.";
-                foreach (var button in difficultyButtons) button.gameObject.SetActive(false);
+                JourneyExhausted("No unused questions remain for the crossing.");
                 return;
             }
 
-            battlePanel.SetActive(false);
+            journeyPanel.SetActive(false);
             double seconds = mosesQuiz switch { Quiz.Crossing => 12, Quiz.Volley => 10, _ => 15 };
             nextQuestionSeconds = seconds - battle.TimerPenalty + battle.BonusTreasureSeconds + battle.ConsumeGiftTime();
             OpenQuestion(question);
@@ -358,7 +405,7 @@ namespace InvisibleWars
         {
             warriorHealth = battle.WarriorHealth;
             warriorFaith = battle.Faith;
-            battlePanel.SetActive(false);
+            journeyPanel.SetActive(false);
             battleVitals.transform.parent.gameObject.SetActive(false);
             battle = null;
             mosesQuiz = Quiz.None;
@@ -401,9 +448,7 @@ namespace InvisibleWars
         private void ShowMosesDefeat(string reason)
         {
             EndFailedBoardAttempt();
-            boardPanel.SetActive(false);
-            boardDefeatPanel.GetComponentInChildren<TMPro.TMP_Text>(true).text = reason;
-            boardDefeatPanel.SetActive(true);
+            ShowDefeat(reason);
         }
 
         private IEnumerator FinishExodusStory()

@@ -83,7 +83,7 @@ namespace InvisibleWars.Editor
             Call(board,"ReadLayout",JsonUtility.ToJson(layout));
             var migrated=Get(board,"layout");
             var result=(Vector2[])Get(migrated,"positions");
-            if(result.Length!=19||result[18]!=new Vector2(.5f,.5f))throw new Exception("Menu migration");
+            if(result.Length!=positions.Length||result[18]!=new Vector2(.5f,.5f))throw new Exception("Menu migration");
             for(int i=0;i<18;i++)if(old[i]!=result[i])throw new Exception("Moved legacy panel");
             foreach(int size in new[]{-4,0,10})
             {
@@ -99,8 +99,108 @@ namespace InvisibleWars.Editor
             Call(board,"ShowTitleMenu");
             ((Button)Get(board,"loadGameButton")).onClick.Invoke();
             if(!((GameObject)Get(board,"loadMenu")).activeInHierarchy)throw new Exception("Load game");
-            Call(board,"CloseLoadMenu");
+            CheckCampaignPages(board);
             Debug.Log("PASS title menu callbacks, legacy layout, 80/100/150 percent");
+        }
+        static void CheckCampaignPages(BoardPrototypeController board)
+        {
+            var pages=(RectTransform[])Get(board,"campaignPages");
+            var state=Get(board,"layout");
+            var old=JsonUtility.ToJson(state);
+            var positions=(Vector2[])Get(state,"positions");
+            var legacy=(Vector2[])positions.Clone();
+            Array.Resize(ref legacy,19);
+            legacy[18]=new Vector2(.64f,.23f);
+            Set(state,"positions",legacy);
+            Call(board,"ReadLayout",JsonUtility.ToJson(state));
+            var migrated=(Vector2[])Get(Get(board,"layout"),"positions");
+            if(migrated.Length!=positions.Length||migrated[18]!=legacy[18])throw new Exception("Lost release 97 title position");
+            for(int i=19;i<24;i++)if(migrated[i]!=Vector2.one*.5f)throw new Exception("Page migration");
+            var prior=(Vector2[])migrated.Clone();
+            Array.Resize(ref prior,26);
+            prior[25]=new Vector2(.87f,.92f);
+            Set(Get(board,"layout"),"positions",prior);
+            Call(board,"ReadLayout",JsonUtility.ToJson(Get(board,"layout")));
+            var upgraded=(Vector2[])Get(Get(board,"layout"),"positions");
+            if(upgraded.Length!=27||upgraded[25]!=prior[25]||upgraded[26]!=positions[26])throw new Exception("Defeat migration");
+            Call(board,"ReadLayout",old);
+            state=Get(board,"layout");
+            Call(board,"RefreshBattleFrames");
+            if(((Button)Get(board,"loadConfirm")).interactable)throw new Exception("Expected empty test store");
+            Grab("empty",1280,720);
+            Call(board,"CloseLoadMenu");
+            Call(board,"OpenNameMenu");
+            Grab("name",1280,720);
+            Call(board,"ShowTitleMenu");
+            var storePath=(string)typeof(BoardPrototypeController).GetField("QuestionHistoryTestDirectory",F).GetValue(null);
+            if(storePath!=Path.Combine(Folder,"isolated-saves"))throw new Exception("Not isolated");
+            var names=new[]{"Knight","Scholar","Archaeologist","Minister","The return of the prodigal son"};
+            for(int i=4;i>=0;i--)
+            {
+                Set(board,"saveId",Guid.NewGuid().ToString("N"));
+                Set(board,"saveName",names[i]);
+                Set(board,"occupation",(HeroOccupation)i);
+                Set(board,"warriorHealth",10);
+                Set(board,"warriorFaith",0);
+                Call(board,"WriteBoardCheckpoint",false);
+            }
+            Call(board,"OpenLoadMenu");
+            var saves=(System.Collections.IList)Get(board,"savedCampaigns");
+            if(saves.Count!=5)throw new Exception("Expected five isolated saves, got "+saves.Count);
+            for(int i=0;i<5;i++)
+            {
+                if(i>0)((Button)Get(board,"loadNext")).onClick.Invoke();
+                if((int)Get(board,"selectedSave")!=i)throw new Exception("Save browsing");
+                Grab("load-"+i,1280,720);
+            }
+            ((Button)Get(board,"loadDelete")).onClick.Invoke();
+            Grab("delete",1280,720);
+            ((Button)Get(board,"deleteSaveCancel")).onClick.Invoke();
+            if(saves.Count!=5||(int)Get(board,"selectedSave")!=4)throw new Exception("Deletion cancel");
+            ((Button)Get(board,"loadPrevious")).onClick.Invoke();
+            if((int)Get(board,"selectedSave")!=3)throw new Exception("Previous checkpoint");
+            ((Button)Get(board,"loadDelete")).onClick.Invoke();
+            Call(board,"DeleteSelectedSave");
+            if(saves.Count!=4||Directory.GetFiles(storePath,"*.json").Length!=4)throw new Exception("Isolated deletion");
+            Call(board,"CloseLoadMenu");
+            var kind=typeof(BoardPrototypeController).GetNestedType("LayoutPart",F);
+            string[] settings={"loadSteps","nameSteps","deleteSteps","foundSteps","encounterSteps","journeySteps","menuSteps","defeatSteps"};
+            for(int i=0;i<pages.Length;i++)
+            {
+                if(settings[i]=="menuSteps")continue; // Separate corner button
+                var preview=new GameObject("Review page",typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();
+                preview.SetParent(pages[0].parent.parent,false);
+                var part=Enum.ToObject(kind,19+i);
+                Call(board,"DrawCampaignPage",preview,part,true);
+                foreach(int steps in new[]{-4,0,10})
+                {
+                    Set(state,settings[i],steps);
+                    Grab("page-"+part+"-"+steps,steps<0?1024:steps==0?1280:2560,steps<0?768:steps==0?720:1080,()=>
+                    {
+                        Call(board,"RefreshBattleFrames");
+                        Call(board,"PlaceCombatFrame",preview,part,true);
+                        var canvas=((RectTransform)Get(board,"layoutScreen")).rect.size;
+                        float expected=Mathf.Min(1+steps*.05f,canvas.x/preview.rect.width,canvas.y/preview.rect.height);
+                        if((pages[i] && (preview.localScale!=pages[i].localScale||preview.rect!=pages[i].rect))||
+                            Mathf.Abs(preview.localScale.x-expected)>.001f)throw new Exception($"Scale {part} expected {expected}, got {preview.localScale.x}");
+                    });
+                }
+                Object.DestroyImmediate(preview.gameObject);
+            }
+            Call(board,"ReadLayout",old);
+            Call(board,"RefreshBattleFrames");
+            Call(board,"OpenExitMenu");
+            Call(board,"OpenLayoutEditor");
+            var samples=(RectTransform[])Get(board,"samples");
+            for (int i=19;i<samples.Length;i++)
+            {
+                var part=Enum.ToObject(kind,i);
+                Set(board,"editingPart",part);
+                Call(board,"RefreshLayoutEditor");
+                if (!samples[i].gameObject.activeInHierarchy) throw new Exception("Preview "+part);
+                if(i==24) Grab("arrange-journey",1280,720,()=>Call(board,"RefreshLayoutEditor"));
+            }
+            Debug.Log("PASS campaign pages, five isolated saves, cancel and delete, layout migration and scaling");
         }
         public static void TitleProof()=>OpenTitle(false);
         public static void TitleFilm()=>OpenTitle(true);
@@ -233,7 +333,7 @@ namespace InvisibleWars.Editor
             }
             catch(Exception ex){Debug.LogException(ex);FinishTitle(1);}
         }
-        static void Grab(string name,int width,int height)
+        static void Grab(string name,int width,int height,Action fitLayout=null)
         {
             if(!surface||surface.width!=width||surface.height!=height)
             {
@@ -256,6 +356,7 @@ namespace InvisibleWars.Editor
                 canvas.scaleFactor=height/941f;
                 Canvas.ForceUpdateCanvases();
                 Call(screen,"Fit");Canvas.ForceUpdateCanvases();
+                if(fitLayout!=null){fitLayout();Canvas.ForceUpdateCanvases();}
                 cam.Render();RenderTexture.active=surface;
                 still.ReadPixels(new Rect(0,0,width,height),0,0);still.Apply();
                 if(name!=null)File.WriteAllBytes(Path.Combine(Folder,name+".png"),still.EncodeToPNG());

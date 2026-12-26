@@ -177,6 +177,7 @@ namespace InvisibleWars
             void Log(Unit a,Unit b,string text,Cue cue=Cue.None)=>Events.Add((a,b,text,cue,b.HP,a.Fear,Faith));
             void Cancel(Unit x)
             {
+                if(TwinCaptors)captorInterrupted=true;
                 if(x.Pending&&x.Plan!=Move.Hold)Interrupted++;
                 x.Done=true;x.Prepared=false;
             }
@@ -184,7 +185,7 @@ namespace InvisibleWars
             {
                 if(!x.Alive||x.InPit)return 0;
                 bool checkProtection=!bypassProtection&&!(SpearAction&&a==Hero);
-                if(checkProtection&&cover&&x.ProtectedBy?.Alive==true&&!x.ProtectedBy.InPit&&!x.ProtectedBy.Chained&&amount>0)
+                if(checkProtection&&cover&&(!TwinCaptors||CanCoordinate)&&x.ProtectedBy?.Alive==true&&!x.ProtectedBy.InPit&&!x.ProtectedBy.Chained&&amount>0)
                 {
                     var g=x.ProtectedBy;x.ProtectedBy=null;
                     int n=Math.Min(2,Math.Min(g.HP,amount));Covered+=n;amount-=n;
@@ -463,8 +464,9 @@ namespace InvisibleWars
                 foreach(var x in Foes.Where(a=>a.Scheduled).OrderByDescending(a=>a.Order).ToArray())
                 {
                     if(!Hero.Alive)break;
+                    CheckCaptors();
                     if(!x.Scheduled)continue;
-                    if(x.NeedsCleanse || x.Data.Creature!=null&&x.Fear<x.Cost || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower or Move.Taunt or Move.Haste)
+                    if(x.NeedsCleanse || (TwinCaptors||x.Data.Creature!=null)&&x.Fear<x.Cost || x.Fear<x.Cost && x.Plan is Move.Mend or Move.Cleanse or Move.Empower or Move.Taunt or Move.Haste)
                     {Cancel(x);continue;}
                     if(x.Chained){SkipChainedAction(x);continue;}
                     if(s==Skill.Rebuke&&correct&&x==Focus&&rng.Next(100)<x.Card.RebukeChance)
@@ -513,7 +515,7 @@ namespace InvisibleWars
                             else if(ApplyRoar(x))Log(x,Hero,"Provoking Roar - Taunted for 2 offensive turns",Cue.Taunt);
                             else Log(x,Hero,"Provoking Roar - Immune",Cue.Taunt);
                             break;
-                        case Move.Protect:if(CanGuard(x,t)){t.ProtectedBy=x;Log(x,t,"Covered",Cue.Support);}break;
+                        case Move.Protect:if(CanGuard(x,t)){t.ProtectedBy=x;Log(x,t,TwinCaptors?"Covering Guard":"Covered",Cue.Support);}break;
                         case Move.Prepare:x.Prepared=true;Log(x,x,"Gathering",Cue.Charge);break;
                         case Move.Rally:t.Buff=2;Log(x,t,"Rally +1",Cue.Support);break;
                         case Move.Reinforce:
@@ -623,6 +625,7 @@ namespace InvisibleWars
                 Report=string.Join("    ·    ",Events.Select(e=>e.to.Name+" "+e.text));
                 if(Rebuke!=RebukeResult.None)Report="Scriptural Rebuke · "+RebukeText+"   "+Report;
                 if(Siege)CompleteSiegeOffense();
+                CheckCaptors();
                 CompleteEncounter();
             }
             bool groveBlessedAction;

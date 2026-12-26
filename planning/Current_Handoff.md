@@ -8,11 +8,32 @@ Use E:\InvisibleWars and feature/tabletop-strike-parry-dodge. Run `git -c safe.d
 
 Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Trivia_Standard.md) in full and follow the [SQL library workflow](../tools/question_library/README.md). Keep the complete KJV text. Five-book questions use canonical KJV order. The Scholar change below edits gameplay only.
 
-## Cinematic title | Editor review after release 96
+## Release 98 | Main Campaign
 
-See [the title notes](Cinematic_Title.md) and [recording](../work/title/title6/Invisible-Wars-Threshold.mp4). The cinematic is in source control. The review recording and logs are local to the development workspace. The editor footer still shows the previous build number. The playable release 96 in `Invisible Wars/Builds/Main Campaign` has the illuminated combat menus and the earlier title. Check the release marker beside the executable when comparing installs. Keep active installs and saves intact.
+Release 98 is a local check-in. Verify the Git short hash and version against Builds/Main Campaign/release.txt, the versioned campaign ZIP and Invisible Wars.zip. Keep the versioned 97 archive. The dedicated [build log](../work/release98-campaign-build.log) and [player log](../work/release98-player-smoke.log) are local.
 
-Unity review 10 passed the input, layout and menu checks. Review 11 verified the ten-bank catalog and review 12 covered campaign migration and seven boss handoffs. Test the cinematic with physical controls in the next standalone build.
+- [Nebo trials](Nebo_Trials.md) covered all five heroes in 3,840 scripted fights. Keep the current boss balance. Playtest the injured Archaeologist and compare Lion-first and Accuser-first runs.
+- The [defeat page](../work/title/title37/Nebo-defeat.png) shows the final attacker and action when available in tactical combat. The shared page also handles board losses, including a distinct trap message. [Staged tests](../work/title/title37.log) covered the retry confirmation, trap text and the five rescues. [TitleProof](../work/title/title39.log) passed five isolated saves, cancellation and deletion, layout migration and page resizing.
+- [CampaignMigration](../work/title/title34.log) exercised seven chapter boss handoffs and save compatibility. [Armor and combat checks](../work/title/title35.log) included initiative, Faith on defense and Chains of Judgment.
+- Remaining older UI includes Character and Inventory, the Inn vault, map drawer and roadside inn, board completion and full-pack comparisons, confirmations, status selection, the Jabbok offer and the exit menu. Use shared, resizable Arrange UI pages for future replacements. Check physical input and play through a full chase and summit battle in the portable player.
+
+- Sinai now uses the same Mount Nebo destination for the Accuser marker at creation and reset, the ascent, and the trail. Leave room for the hero and Moses. The encounter portrait uses the Nebo actor. The three-enemy boss fight and initiative are unchanged. See [the summit](../work/title/title33/Nebo.png) and [the encounter](../work/title/title33/Nebo-intro.png).
+- The Twin Captors remain one racing contact. Spear Captor and Shield Captor split the existing HP, normally 14 each. Pincer Strike and Covering Guard require both available. Defeating the last captor awards one victory and returns Moses after rewards. Use art/blender/sinai_twins.py with Blender 4.2 to reproduce the 150 individual combat textures from the existing WildCaptors rigs. Keep their Unity metadata. See [day](../work/title/title33/Twins-FutureWarrior.png) and [night](../work/title/title33/Twins-BibleScholar.png).
+- [RunSinaiTwins](../work/title/title33.log) passed in graphics-enabled Unity with isolated level 10 heroes, scripted correct answers and forced item rewards. It checks selection, guard and reduced motion, interruption states, either defeat order, single victory score and the actual reward-to-rescue callback for all five heroes. Status effects were staged. The staged checks do not measure human play.
+- Shared manuscript pages now cover loading, naming and deleting saves, item and equipment rewards, encounter introductions and Moses journey challenges. Arrange UI includes each page and the Menu button, preserves the old layout positions and limits enlargement to the canvas.
+- Waystation Merchant and Inn Merchant use the same manuscript shop for Buy, Sell, Repair and the inert Arrange UI preview. The [Unity shop review](../work/title/title26.log) passed stock scrolling, inventory limits, multi-sale, gear confirmation and cancellation, repair costs, both return paths and saved layout changes. See [Waystation](../work/title/title26/merchant-welcome-1920.png) and [Inn](../work/title/title26/merchant-inn-1920.png).
+- Answer reviews measure the formatted passage so bold lines clear the combat summary. The [Numbers 13:23 regression](../work/title/title28/scripture-numbers-0-1280.png) passed all four Arrange UI sizes in [ScriptureDemo](../work/title/title28.log), with history, scroll and KJV checks intact.
+- Egypt keeps the original volley chance and origin. Only reveal and fire after movement ends. A partial Proceed can still be followed by Undo on a new plan or another walk. Resolve the volley against the final space.
+- All three Red Sea spirits face the hero in combat and follow their direction of travel on the map. Encounter cards use their own names and portraits. The next ordinary battle resets the facing.
+- Graphics-enabled editor checks passed in [RunExodusVolley](../work/title/title23.log) and [TitleProof](../work/title/title39.log). See [Torrent Maw](../work/title/title23/TorrentToad.png), [Arrow volley](../work/title/title23/Volley-defense.png) and [Arrange UI](../work/title/title24/arrange-journey.png). These are staged checks with isolated data. A full interactive campaign playthrough remains open.
+
+## Release 97 | Main Campaign
+
+The pushed feature branch at `3dfeb747` is the source of `v0.0.0.97 (3dfeb747)`. The Windows campaign now includes the five-hero [cinematic title](Cinematic_Title.md) and release 96 combat updates. The [editor recording](../work/title/title6/Invisible-Wars-Threshold.mp4) predates the release build and shows the earlier footer. Check release.txt beside the executable to distinguish older copies.
+
+The archived `Invisible Wars/Builds/Invisible Wars v0.0.0.97 (3dfeb747).zip` and its then-current alias had SHA-256 `952b7d3e66db95b48e6f42924e9bcb34bc1b76d45adb61e540143aee6a235285`. All 237 files in the test extraction matched the Main Campaign build and portable copies. The [build log](../work/release97-campaign-build.log) and [startup log](../work/release97-player-smoke.log) are local. The extracted player ran for 26 seconds in D3D11 batch mode. Interactive testing with physical controls remains open.
+
+Unity title review 10 passed simulated input, menu and layout checks. Review 11 verified the ten-bank catalog and review 12 covered campaign migration and seven boss handoffs. Preserve local changes, including the autogenerated version settings and Offering note.
 
 ## Release 96 | Main Campaign
 

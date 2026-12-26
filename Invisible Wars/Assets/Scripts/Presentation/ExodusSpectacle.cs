@@ -202,6 +202,7 @@ namespace InvisibleWars
 
         private IEnumerator HopSpirit(SpriteRenderer actor, Vector3 from, Vector3 to)
         {
+            if (!Mathf.Approximately(to.x, from.x)) actor.flipX = to.x < from.x;
             yield return Animate(reduced() ? .13f : .46f, t => {
                 actor.transform.position = Vector3.Lerp(from,to,t) + Vector3.up*(reduced()?0:.65f*Mathf.Sin(t*Mathf.PI));
             });

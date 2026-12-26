@@ -15,7 +15,7 @@ namespace InvisibleWars
         private bool IdolBearerFormation => activeEncounter!=null&&activeEncounter==run.Idol?.Bearer;
         private bool ScriptedSoloFormation => IdolBearerFormation || battle?.GroveSpirit==true || battle?.IsPickpocket==true || battle?.IsAngelTrial==true || crossingSpirit>=0 || race!=null ||
             altarDefense || !BoardRun.UsesExploration(chapter) || chapter==BoardChapter.Moses;
-        private int FormationSize => battle?.IsBoss==true || battle?.Frogs!=null ? 3 : nightOpponent || activeEncounter?.Darkness!=null ||
+        private int FormationSize => battle?.TwinCaptors==true ? 2 : battle?.IsBoss==true || battle?.Frogs!=null ? 3 : nightOpponent || activeEncounter?.Darkness!=null ||
             ScriptedSoloFormation ? 1 : T.Limit(run.HeroLevel);
 
         private static T.Spec DarknessSpec(string creature,int level,int? rank=null,T.Role? role=null)=>
@@ -36,6 +36,11 @@ namespace InvisibleWars
             if(battle.Frogs!=null)
                 for(int i=0;i<specs.Length;i++)specs[i]=DarknessSpec("UncleanSpirit",1,0,T.Role.Brute);
             else if(battle.IsAngelTrial)specs[0]=new T.Spec(BasicEnemy.Warrior,1);
+            else if(battle.TwinCaptors)
+            {
+                specs[0]=new T.Spec(BasicEnemy.Warrior,leader.Level,2,T.Role.Brute);
+                specs[1]=new T.Spec(BasicEnemy.Warrior,leader.Level,1,T.Role.Guardian);
+            }
             else if(!boss){
                 specs[0]=leader.Darkness!=null?DarknessSpec(leader.Darkness,leader.Level):
                     new T.Spec(leader.Enemy,leader.Level,battle.GroveSpirit?2:ScriptedSoloFormation?battle.FormationRank:0,
@@ -53,7 +58,7 @@ namespace InvisibleWars
             else if(battle.IsAngelTrial)specs[0].HostOverride=T.Host.Fallen;
             if(battle.Frogs!=null)foreach(var frog in specs)frog.HostOverride=T.Host.Spirit;
             var balance=new T.Balance();
-            var t=new T(occupation,run.HeroLevel,chapter,specs,specs.Length-1,seed,balance,
+            var t=new T(occupation,run.HeroLevel,chapter,specs,battle.TwinCaptors?0:specs.Length-1,seed,balance,
                 battle.WarriorHealth,battle.Faith,run.Fear,gear.Weapon,gear.Armor,gear.Storage.chestResistance,occupation==HeroOccupation.BibleScholar?run.Companion(run.HeroLevel):null,
                 occupation==HeroOccupation.ProdigalSon&&!battle.IsAngelTrial?run.DanielParty():null,campaignBoss:boss||ScriptedSoloFormation?battle:null,armorWear:gear.Storage.armorWear)
                 {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill};
@@ -63,7 +68,7 @@ namespace InvisibleWars
             t.Faith=battle.Faith;
             if(battle.IsAngelTrial){t.Defense=false;t.NeedQuestion=true;}
             // Creature contacts retain their rank-scaled profile; ordinary contacts retain campaign HP.
-            if(specs[0].Creature==null)
+            if(!battle.TwinCaptors&&specs[0].Creature==null)
                 t.Foes[0].HP=t.Foes[0].Max=Math.Max(1,(battle.EnemyHealth*(boss?80:balance.hp[specs.Length-1])+50)/100);
             tactics=t;
             battle.SyncFormation(t);
@@ -185,6 +190,11 @@ namespace InvisibleWars
         private void FinishFormation()
         {
             bool won=tactics.Won;
+            if(!won)
+            {
+                var last=tactics.Events.LastOrDefault(e=>e.to==tactics.Hero&&e.hp==0&&tactics.Foes.Contains(e.from));
+                if(last.from!=null)finalBlow=$"Final blow   ·   {Title(last.from)}   ·   {last.text}";
+            }
             ClearFormation();
             if(won&&!battle.IsBoss)ContinueAfterVictory();
             else ShowBattleTurn();

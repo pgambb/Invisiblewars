@@ -435,7 +435,7 @@ namespace InvisibleWars
                 merchantStock = waystationStock ??= CampaignLoot.MerchantStock(encounterSeed ^ 17341);
             }
             merchantTitle.text = visitingSanctuary ? "Inn Merchant" : "Waystation Merchant";
-            merchantBack.GetComponentInChildren<TMP_Text>().text = visitingSanctuary ? "Back to inn" : "Back to Waystation";
+            merchantBack.GetComponentInChildren<TMP_Text>(true).text = visitingSanctuary ? "Back to inn" : "Back to Waystation";
             innPanel.SetActive(false);
             shopFarewell.gameObject.SetActive(false);
             merchantPanel.SetActive(true);

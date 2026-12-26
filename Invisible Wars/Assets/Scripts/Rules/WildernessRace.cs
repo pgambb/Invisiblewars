@@ -6,6 +6,7 @@ namespace InvisibleWars
     [Serializable]
     public sealed class WildernessRace
     {
+        public const int Nebo = 45;
         public int hero, turns, pieces, nextMove, worldFear;
         public int calf = 3;
         public bool moses;

@@ -28,6 +28,7 @@ namespace InvisibleWars
             shopFarewell.gameObject.SetActive(false);
         }
         private RawImage shopArt;
+        private Image shopSeal;
         private Button fewer, more;
         private readonly System.Collections.Generic.List<int> saleSlots=new();
         private int saleSlot=-1;
@@ -35,9 +36,9 @@ namespace InvisibleWars
         private GearPiece salePiece;
         private bool confirmGear;
         private int sellCount=1, repairIndex;
-        private readonly Button[] tradeTabs=new Button[3];
+        private readonly ManuscriptButton[] tradeTabs = new ManuscriptButton[3];
         private readonly List<int> shopArmor=new();
-        private readonly List<(Button Button,RawImage Art,TMP_Text Name,TMP_Text Price,Image Border)> offers=new();
+        private readonly List<(ManuscriptButton Button, RawImage Art, TMP_Text Name, TMP_Text Price)> offers=new();
         private static Texture2D shopAtlas, travelAtlas;
         private static void MerchantArt(RawImage icon,int index)
         {
@@ -79,81 +80,131 @@ namespace InvisibleWars
             return label;
         }
 
-        private void MerchantSample(RectTransform frame)
-        {
-            ShopText(frame,"Waystation Merchant",.04f,.87f,.74f,.97f,34,RpgUi.Gold,TextAlignmentOptions.Left);
-            MerchantArt(PouchIcon(frame,.88f,.92f,42),0);
-            ShopText(frame,"Buy                 Sell                 Repair",.03f,.77f,.97f,.86f,28,RpgUi.Ivory);
-            for(int i=0;i<4;i++)
-            {
-                float y=.68f-.147f*i;
-                MerchantArt(PouchIcon(frame,.105f,y,72),i==3?16:i+1);
-                ShopText(frame,new[]{"Armor Repair Kit","Healing Herbs","Pilgrim’s Salve","Camping Gear"}[i],.17f,y-.07f,.49f,y+.07f,23,RpgUi.Ivory,TextAlignmentOptions.Left);
-            }
-            MerchantArt(PouchIcon(frame,.75f,.55f,196),2);
-            ShopText(frame,"Healing Herbs",.51f,.29f,.98f,.4f,28,RpgUi.Gold);
-            ShopText(frame,"Back to Waystation",.58f,.02f,.98f,.115f,22,RpgUi.Ivory);
-            ShopRules(frame);
-        }
-
-        private static void ShopRules(RectTransform frame)
-        {
-            foreach(float y in new[]{.866f,.757f,.113f}) GearPanel(frame,"Brass rule",.02f,y,.98f,y+.0025f,Brass);
-            GearPanel(frame,"Divider",.514f,.135f,.5155f,.736f,Brass);
-        }
+        private const int OfferPitch = 84, OfferHeight = 78;
 
         private void BuildShop(RectTransform overlay)
         {
-            var panel=merchantWindow=AddPanel("Merchant Window",overlay,Vector2.zero,Vector2.one);
-            panel.GetComponent<Image>().color=new Color32(37,24,16,249);
-            RpgUi.Frame(panel,Highlight);
-            RpgUi.Frame(GearPanel(panel,"Inset",.006f,.008f,.994f,.992f,Color.clear),Brass);
-            ShopRules(panel);
-            merchantTitle=ShopText(panel,"Waystation Merchant",.043f,.88f,.695f,.984f,34,RpgUi.Gold,TextAlignmentOptions.Left);
-            merchantTitle.fontStyle=FontStyles.Bold;
-            MerchantArt(PouchIcon(panel,.781f,.932f,43),0);
-            merchantBalance=ShopText(panel,"Silver",.809f,.885f,.974f,.98f,25,RpgUi.Ivory);
-            for(int i=0;i<3;i++)
+            merchantWindow = AddPanel("Merchant Window", overlay, Vector2.zero, Vector2.one);
+            DrawShop(merchantWindow, false);
+        }
+
+        private void DrawShop(RectTransform page, bool preview)
+        {
+            ManuscriptPage(page, preview);
+            var title = PageTitle(page, "Waystation Merchant", .046f, .85f, .703f, .958f);
+            MerchantArt(PouchIcon(page, .743f, .905f, 46), 0);
+            var balance = ShopText(page, "35 Silver", .775f, .863f, .945f, .951f, 25, PageInk, TextAlignmentOptions.Left);
+            balance.fontStyle = FontStyles.Bold;
+            for (int i = 0; i < tradeTabs.Length; i++)
             {
-                var tab=(TradeTab)i;
-                tradeTabs[i]=AddButton(tab.ToString(),panel,.033f+i*.317f,.331f+i*.317f,()=>SelectTradeTab(tab),.777f,.847f);
+                var tab = (TradeTab)i;
+                float x = .058f + i * .302f;
+                var button = Ribbon(page, tab.ToString(), x, .739f, x+.282f, .849f,
+                    () => SelectTradeTab(tab), preview, i == 0);
+                if (!preview) tradeTabs[i] = button;
             }
-            var list=AddPanel("Stock",panel,new Vector2(.03f,.133f),new Vector2(.499f,.737f));
-            list.GetComponent<Image>().color=Color.clear;
-            shopScroll=list.gameObject.AddComponent<ScrollRect>();
-            shopScroll.horizontal=false;
-            shopScroll.movementType=ScrollRect.MovementType.Clamped;
-            shopScroll.scrollSensitivity=48;
-            shopScroll.viewport=GearPanel(list,"Browse",0,0,.95f,1,Color.clear);
-            shopScroll.viewport.gameObject.AddComponent<RectMask2D>();
-            shopScroll.content=shopContent=GearPanel(shopScroll.viewport,"Rows",0,1,1,1,Color.clear);
-            shopContent.pivot=Vector2.up;
-            var rail=AddPanel("Scroll",list,new Vector2(.966f,0),Vector2.one);
-            var bar=rail.gameObject.AddComponent<Scrollbar>();
-            bar.direction=Scrollbar.Direction.BottomToTop;
-            bar.targetGraphic=(bar.handleRect=AddPanel("Thumb",rail,Vector2.zero,Vector2.one)).GetComponent<Image>();
-            bar.targetGraphic.color=RpgUi.Gold;
-            shopScroll.verticalScrollbar=bar;
-            shopScroll.verticalScrollbarVisibility=ScrollRect.ScrollbarVisibility.AutoHide;
-            shopArt=PouchIcon(panel,.75f,.638f,134);
-            merchantDetailName=ShopText(panel,"Item",.534f,.491f,.97f,.544f,27,RpgUi.Gold);
-            merchantDetailName.fontStyle=FontStyles.Bold;
-            merchantDetailEffect=ShopText(panel,"Description",.54f,.332f,.96f,.49f,20,RpgUi.Ivory);
-            repairRail=GearPanel(panel,"Durability",.58f,.31f,.92f,.332f,RpgUi.Deep);
-            RpgUi.Frame(repairRail,Brass);
-            repairFill=GearPanel(repairRail,"Condition",0,.1f,1,.9f,new Color32(81,188,163,255));
-            fewer=AddButton("−",panel,.579f,.643f,()=>ChangeQuantity(-1),.27f,.328f);
-            more=AddButton("+",panel,.857f,.921f,()=>ChangeQuantity(1),.27f,.328f);
-            shopQuantity=ShopText(panel,"Quantity",.65f,.27f,.85f,.328f,20,RpgUi.Ivory);
-            shopReason=ShopText(panel,"Restrictions",.528f,.213f,.975f,.27f,19,Highlight);
-            merchantTrade=AddButton("Trade",panel,.57f,.93f,TradeMerchantSelection,.135f,.209f);
-            RpgUi.StyleButton(merchantTrade,true);
-            merchantTradeLabel=merchantTrade.GetComponentInChildren<TMP_Text>();
-            shopCapacity=ShopText(panel,"Capacity",.03f,.018f,.341f,.097f,19,RpgUi.Ivory,TextAlignmentOptions.Left);
-            merchantMessage=ShopText(panel,"Welcome",.35f,.014f,.682f,.104f,18,RpgUi.Gold);
-            merchantMessage.fontStyle=FontStyles.Italic;
-            merchantBack=AddButton("Back to Waystation",panel,.705f,.97f,CloseMerchant,.025f,.094f);
-            merchantBack.GetComponentInChildren<TMP_Text>().fontSizeMax=22;
+            GearPanel(page, "Divider", .517f, .15f, .519f, .713f, Brass);
+            GearPanel(page, "Footer rule", .052f, .134f, .948f, .137f, Brass);
+            var list = GearPanel(page, "Stock", .046f, .15f, .505f, .72f, Color.clear);
+            var viewport = GearPanel(list, "Browse", 0, 0, .945f, 1, Color.clear);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var content = GearPanel(viewport, "Rows", 0, 1, 1, 1, Color.clear);
+            content.pivot = Vector2.up;
+            var rail = GearPanel(list, "Scroll", .961f, 0, .993f, 1, PageInk);
+            var thumb = GearPanel(rail, "Thumb", 0, 0, 1, 1, RpgUi.Gold);
+            var seal = InkArt(page, "medallion", .645f, .507f, .825f, .727f);
+            seal.preserveAspect = true;
+            var art = PouchIcon(page, .735f, .617f, 132);
+            var name = ShopText(page, "", .532f, .444f, .939f, .507f, 26, PageInk);
+            name.fontStyle = FontStyles.Bold;
+            var detail = ShopText(page, "", .539f, .333f, .935f, .442f, 20, PageInk);
+            var action = Ribbon(page, "Trade", .56f, .145f, .917f, .244f, TradeMerchantSelection, preview, true, 23);
+            var capacity = ShopText(page, "Items  6/6      Treasures  3/3", .057f, .046f, .322f, .124f, 19, PageInk, TextAlignmentOptions.Left);
+            var message = ShopText(page, "Welcome, traveler. The road ahead is a dangerous one.", .327f, .042f, .661f, .125f, 18, Rubric);
+            message.fontStyle = FontStyles.Italic;
+            var back = Ribbon(page, "Back to Waystation", .665f, .033f, .954f, .129f, CloseMerchant, preview, size:21);
+            if (preview)
+            {
+                // No ScrollRect or active buttons to intercept Arrange UI drags.
+                thumb.anchorMin = new Vector2(0, .5f);
+                var stock = new[]{Treasure.RepairKit, Treasure.Remedy, Treasure.PilgrimsSalve, Treasure.OilAndWine, Treasure.CakeAndWater};
+                for (int i=0; i<stock.Length; i++)
+                {
+                    var row = CreateOffer(content, i, true);
+                    row.Name.text = TreasureInventory.Name(stock[i]);
+                    row.Price.text = CampaignLoot.BuyPrice(stock[i]).ToString();
+                    SupplyArt(row.Art, stock[i]);
+                }
+                SupplyArt(art, stock[0]);
+                name.text = TreasureInventory.Name(stock[0]);
+                detail.text = SupplyDetails(stock[0], 2);
+                action.GetComponentInChildren<TMP_Text>(true).text = $"Buy for {CampaignLoot.BuyPrice(stock[0])} Silver";
+                return;
+            }
+
+            merchantTitle = title;
+            merchantBalance = balance;
+            shopCapacity = capacity;
+            merchantMessage = message;
+            merchantBack = back;
+            shopContent = content;
+            shopScroll = list.gameObject.AddComponent<ScrollRect>();
+            shopScroll.horizontal = false;
+            shopScroll.movementType = ScrollRect.MovementType.Clamped;
+            shopScroll.scrollSensitivity = 48;
+            shopScroll.viewport = viewport;
+            shopScroll.content = content;
+            list.GetComponent<Image>().raycastTarget = true;
+            rail.GetComponent<Image>().raycastTarget = true;
+            var bar = rail.gameObject.AddComponent<Scrollbar>();
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            bar.handleRect = thumb;
+            bar.targetGraphic = thumb.GetComponent<Image>();
+            bar.targetGraphic.raycastTarget = true;
+            shopScroll.verticalScrollbar = bar;
+            shopScroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            shopSeal = seal;
+            shopArt = art;
+            merchantDetailName = name;
+            merchantDetailEffect = detail;
+            merchantTrade = action;
+            merchantTradeLabel = action.GetComponentInChildren<TMP_Text>(true);
+            repairRail = GearPanel(page, "Durability", .579f, .302f, .893f, .326f, PageInk);
+            RpgUi.Frame(repairRail, Brass);
+            repairFill = GearPanel(repairRail, "Condition", 0, .12f, 1, .88f, new Color32(31,148,140,255));
+            fewer = Ribbon(page, "−", .567f, .273f, .663f, .338f, () => ChangeQuantity(-1), false);
+            more = Ribbon(page, "+", .811f, .273f, .907f, .338f, () => ChangeQuantity(1), false);
+            shopQuantity = ShopText(page, "", .664f, .273f, .81f, .338f, 19, PageInk);
+            shopReason = ShopText(page, "", .535f, .231f, .938f, .28f, 18, Rubric);
+        }
+
+        private string SupplyDetails(Treasure item, int owned) =>
+            $"<color=#135956>{PouchContext(item)}   ·   Faith {PouchCost(item)}   ·   Owned {owned}</color>\n{TreasureInventory.Description(item)}";
+
+        private (ManuscriptButton Button, RawImage Art, TMP_Text Name, TMP_Text Price) CreateOffer(RectTransform parent, int slot, bool preview)
+        {
+            var button = InkButton(parent, "Inspect", 0, 1, 1, 1, () => {
+                if (preview || MenuIsOpen) return;
+                if (tradeTab == TradeTab.Repair) { repairIndex = slot; RefreshMerchant(""); }
+                else InspectMerchantItem(slot, tradeTab == TradeTab.Buy);
+            });
+            var box = (RectTransform)button.transform;
+            box.pivot = Vector2.up;
+            box.sizeDelta = new Vector2(0, OfferHeight);
+            box.anchoredPosition = Vector2.down * (OfferPitch * slot);
+            var icon = PouchIcon(box, .111f, .5f, 60);
+            var label = ShopText(box, "", .196f, .093f, .734f, .918f, 21, Parchment, TextAlignmentOptions.Left);
+            MerchantArt(PouchIcon(box, .784f, .5f, 28), 0);
+            var price = ShopText(box, "", .818f, .1f, .901f, .91f, 21, Parchment);
+            price.fontStyle = FontStyles.Bold;
+            button.Bind(InkSprite("row"), InkSprite("row-selected"), label, price, null, null);
+            if (preview)
+            {
+                button.enabled = false;
+                button.image.raycastTarget = false;
+                button.Refresh(slot == 0);
+            }
+            return (button, icon, label, price);
         }
 
         private void SelectTradeTab(TradeTab tab,string feedback="")
@@ -245,32 +296,10 @@ namespace InvisibleWars
 
         private void DrawOffer(int index,string name,string price,bool selected,Treasure? item,GearPiece armor)
         {
-            if(offers.Count<=index)
-            {
-                int slot=index;
-                var button=AddButton("Inspect",shopContent,0,1,()=>{
-                    if(MenuIsOpen)return;
-                    if(tradeTab==TradeTab.Repair){repairIndex=slot;RefreshMerchant("");}
-                    else InspectMerchantItem(slot,tradeTab==TradeTab.Buy);
-                },1,1);
-                var box=(RectTransform)button.transform;
-                box.pivot=Vector2.up;
-                box.sizeDelta=new Vector2(0,83);
-                box.anchoredPosition=new Vector2(0,-90*slot);
-                var label=button.GetComponentInChildren<TMP_Text>();
-                RpgUi.Place(label.rectTransform,.18f,.04f,.78f,.96f);
-                label.fontSizeMax=22;
-                label.alignment=TextAlignmentOptions.Left;
-                var cost=ShopText(box,"Price",.855f,.04f,.967f,.96f,21,RpgUi.Ivory,TextAlignmentOptions.Right);
-                var coin=PouchIcon(box,.825f,.5f,27);
-                MerchantArt(coin,0);
-                var rim=RpgUi.Frame(box,Highlight);
-                offers.Add((button,PouchIcon(box,.09f,.5f,66),label,cost,rim));
-            }
-            var offer=offers[index];
+            if (offers.Count <= index) offers.Add(CreateOffer(shopContent, index, false));
+            var offer = offers[index];
             offer.Button.gameObject.SetActive(true);
-            offer.Border.enabled=selected;
-            offer.Button.image.color=selected?new Color32(121,76,35,255):new Color32(51,34,23,255);
+            offer.Button.Refresh(selected);
             offer.Name.text=name;
             offer.Price.text=price;
             if(item.HasValue)SupplyArt(offer.Art,item.Value);
@@ -281,10 +310,10 @@ namespace InvisibleWars
                 shopArt.uvRect=offer.Art.uvRect;
                 float offset=shopContent.anchoredPosition.y;
                 float height=shopScroll.viewport.rect.height;
-                if(height>0 && (index*90<offset || index*90+83>offset+height))
+                if(height>0 && (index*OfferPitch<offset || index*OfferPitch+OfferHeight>offset+height))
                 {
                     shopScroll.StopMovement();
-                    shopContent.anchoredPosition=Vector2.up*Mathf.Max(0,Mathf.Clamp(offset,index*90+83-height,index*90));
+                    shopContent.anchoredPosition=Vector2.up*Mathf.Max(0,Mathf.Clamp(offset,index*OfferPitch+OfferHeight-height,index*OfferPitch));
                 }
             }
         }
@@ -299,7 +328,7 @@ namespace InvisibleWars
             foreach(var item in TreasureInventory.Pool)
                 if(item!=Treasure.Fieldstone && treasures.Count(item)>0)merchantHeld.Add(item);
             ListRepairable(shopArmor,visitingSanctuary);
-            for(int i=0;i<3;i++)RpgUi.StyleButton(tradeTabs[i],i==(int)tradeTab);
+            for(int i=0;i<3;i++)tradeTabs[i].Refresh(i==(int)tradeTab);
             merchantBalance.text=$"{campaignLoot.Silver:N0} Silver";
             shopCapacity.text=$"Items  {treasures.ItemCount}/{treasures.ItemCapacity}      Treasures  {treasures.TreasureCount}/{treasures.TreasureCapacity}";
             var items=buying?merchantRows:merchantHeld;
@@ -308,10 +337,10 @@ namespace InvisibleWars
                 for(int i=0;i<GearStorage.CarryCapacity;i++)
                     if(gear.Storage.At(i).HasValue)saleSlots.Add(i);
             int count=repair?shopArmor.Count:items.Count+saleSlots.Count;
-            shopContent.sizeDelta=new Vector2(0,Mathf.Max(0,count*90-7));
+            shopContent.sizeDelta=new Vector2(0,Mathf.Max(0,(count-1)*OfferPitch+OfferHeight));
             for(int i=count;i<offers.Count;i++)offers[i].Button.gameObject.SetActive(false);
             bool empty=count==0;
-            shopArt.enabled=!empty;
+            shopSeal.enabled=shopArt.enabled=!empty;
             merchantTrade.gameObject.SetActive(!empty);
             repairRail.gameObject.SetActive(repair && !empty);
             merchantMessage.text=feedback;
@@ -323,7 +352,7 @@ namespace InvisibleWars
             if(empty)
             {
                 merchantSelection=null;
-                merchantDetailName.text=buying?"The shelves are empty":"Nothing to sell";
+                merchantDetailName.text=buying?"The shelves are empty":repair?"Nothing to repair":"Nothing to sell";
                 return;
             }
             if(repair)
@@ -378,14 +407,14 @@ namespace InvisibleWars
                 }
                 if(!merchantSelection.HasValue)
                 {
-                    shopArt.enabled=false;
+                    shopSeal.enabled=shopArt.enabled=false;
                     merchantDetailName.text="Select an item or gear";
                     merchantTrade.gameObject.SetActive(false);
                     return;
                 }
                 var entry=merchantSelection.Value;
                 merchantDetailName.text=TreasureInventory.Name(entry);
-                merchantDetailEffect.text=$"<color=#91DED1>{PouchContext(entry)}   ·   Faith {PouchCost(entry)}   ·   Owned {treasures.Count(entry)}</color>\n{TreasureInventory.Description(entry)}";
+                merchantDetailEffect.text=SupplyDetails(entry,treasures.Count(entry));
                 if(buying)
                 {
                     shopReason.text=BuyRestriction(entry);

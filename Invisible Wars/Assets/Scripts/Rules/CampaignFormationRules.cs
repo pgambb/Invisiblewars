@@ -5,6 +5,7 @@ namespace InvisibleWars
 {
     public sealed partial class TriviaBattle
     {
+        internal bool TwinCaptors;
         internal int FormationRank=>(int)(fearRank??FearRank.Minion);
         // Independent enemy card: the campaign book also tracks player supplies and must not
         // share TableMove/readiness mutations with the tactical boss's decision state.

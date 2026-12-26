@@ -257,7 +257,7 @@ namespace InvisibleWars
                 if (!TryCampaignMiracle("trap"))
                 {
                     EndFailedBoardAttempt();
-                    boardDefeatPanel.SetActive(true);
+                    ShowDefeat("Caught in a trap");
                 }
                 return;
             }

@@ -84,7 +84,7 @@ namespace InvisibleWars
                 pickups[i]=Make(i<2?"Fresh water":"Grapes",i<2?mist:Art("WildGrapes"),.70f,4);
                 if(i<2)pickups[i].color=new Color(.26f,.98f,1,.95f);}
             exit=Make("Nebo gate",mist,2.7f,3);exit.color=new Color(1,.83f,.37f,.63f);
-            exit.transform.position=route[45].position;Label("Mount Nebo",exit.transform,.52f,1.1f);
+            exit.transform.position=route[WildernessRace.Nebo].position;Label("Mount Nebo",exit.transform,.52f,1.1f);
             var presence=new GameObject("Fire and cloud over Mount Sinai");
             presence.transform.SetParent(transform,false);
             summit=presence.AddComponent<DivinePillars>();
@@ -104,7 +104,7 @@ namespace InvisibleWars
             bolt.enabled=false;
             AscendingTrail=new[]{route[10].position+new Vector3(.55f,.48f),new Vector3(13.75f,3.85f),
                 new Vector3(12.8f,4.75f),new Vector3(11f,4.96f),new Vector3(11.5f,5.82f),
-                new Vector3(10.1f,6.36f),route[44].position,route[45].position};
+                new Vector3(10.1f,6.36f),route[44].position,route[WildernessRace.Nebo].position};
             var trail=new GameObject("Struck Rock trail to Nebo");trail.transform.SetParent(transform,false);
             ascent=trail.AddComponent<LineRenderer>();ascent.sharedMaterial=boltMaterial;ascent.sortingOrder=1;
             ascent.numCornerVertices=3;ascent.startWidth=ascent.endWidth=.13f;

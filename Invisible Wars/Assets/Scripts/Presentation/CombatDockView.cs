@@ -21,13 +21,8 @@ namespace InvisibleWars
             _=>throw new System.ArgumentOutOfRangeException(nameof(hero))
         };
 
-        private CombatDockView BuildCombatDock(RectTransform parent,HeroOccupation hero,bool targetSummary=true)
+        private void DrawHeroSeal(RectTransform seal, HeroOccupation hero)
         {
-            parent.GetComponent<Image>().color=Color.clear;
-            var v=new CombatDockView();
-            v.Party=GearPanel(parent,"Party",0,0,.254f,1,Color.clear);
-            InkArt(v.Party,"resource-ink",-.02f,-.04f,1.04f,1.045f);
-            var seal=GearPanel(v.Party,"Portrait",0,.085f,.322f,.985f,Color.clear);
             var art=HeroArt(hero);
             bool minister=hero==HeroOccupation.Minister;
             if(minister)InkArt(seal,"rays",0,0,1,1);
@@ -40,6 +35,16 @@ namespace InvisibleWars
             InkArt(seal,art.portrait,inset,minister ? .109f:.021f,1-inset,minister ? .834f:.951f).preserveAspect=true;
             if(minister)InkArt(seal,"lily",.01f,-.05f,.88f,.315f);
             else InkArt(seal,art.emblem,.005f,-.014f,.342f,.323f).preserveAspect=true;
+        }
+
+        private CombatDockView BuildCombatDock(RectTransform parent,HeroOccupation hero,bool targetSummary=true)
+        {
+            parent.GetComponent<Image>().color=Color.clear;
+            var v=new CombatDockView();
+            v.Party=GearPanel(parent,"Party",0,0,.254f,1,Color.clear);
+            InkArt(v.Party,"resource-ink",-.02f,-.04f,1.04f,1.045f);
+            var seal=GearPanel(v.Party,"Portrait",0,.085f,.322f,.985f,Color.clear);
+            DrawHeroSeal(seal, hero);
             v.Hero=ShopText(v.Party,"",.32f,.704f,.855f,.916f,27,Parchment,TextAlignmentOptions.Left);
             v.Hero.fontStyle=FontStyles.Bold;
             InkArt(v.Party,"armor",.785f,.25f,.975f,.78f);

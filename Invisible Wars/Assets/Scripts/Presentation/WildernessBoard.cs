@@ -277,8 +277,8 @@ namespace InvisibleWars
         private IEnumerator EnterNebo()
         {
             message.text="The map is whole. Escort Moses to Mount Nebo.";
-            yield return boardActors.MoveHero(spaces[45].position,wildView.AscendingTrail);
-            race.hero=45;run.EscapeStep((BoardSpace)45);
+            yield return boardActors.MoveHero(spaces[WildernessRace.Nebo].position,wildView.AscendingTrail);
+            race.hero=WildernessRace.Nebo;run.EscapeStep((BoardSpace)WildernessRace.Nebo);
             wildMap.SetVerticesDirty();wildView.Refresh(race,hero.position,reduceStoryMotion);
             wildBusy=moving=false;StartBattle(null);
         }

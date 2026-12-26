@@ -158,7 +158,11 @@ namespace InvisibleWars
         }
         internal bool SeaOpened { get; set; }
         internal bool LastCampCleared { get; set; }
-        internal HashSet<BoardSpace> VolleyHexes { get; } = new();
+        internal void BlockVolleyRest()
+        {
+            landedOnEmptyGround = false;
+            RestsLeft = 0;
+        }
         public const int SearchFaithCost = 4;
         public const int RestLimit = 4;
         private const int DamagePerFear = 4;
@@ -672,7 +676,7 @@ namespace InvisibleWars
             if (!deferEdenArrival) { AdvanceEdenTime(60); RevealEdenArrival(); }
             chosenRoute = null;
             LandedExactly = RemainingSteps == 1;
-            var encounter = VolleyHexes.Contains(destination) ? null : Encounters.At(destination);
+            var encounter = Encounters.At(destination);
             stoppedByPatrol = !ignorePatrol && encounter?.IsPatrol == true;
             landedOnEmptyGround = LandedExactly && encounter == null && !IsJunction &&
                 destination is not (BoardSpace.Boss or BoardSpace.Inn or BoardSpace.Treasure or BoardSpace.StreamCache or BoardSpace.JabbokBank)
@@ -680,7 +684,7 @@ namespace InvisibleWars
             if (Explores)
                 landedOnEmptyGround = encounter == null && destination is not (BoardSpace.Inn or BoardSpace.Boss)
                     && !EdenChestAvailable;
-            if (Chapter == BoardChapter.Moses && (ExodusRoute.Protected(destination) || VolleyHexes.Contains(destination)))
+            if (Chapter == BoardChapter.Moses && ExodusRoute.Protected(destination))
                 landedOnEmptyGround = false;
             CampingGearUsed = false;
             RestsLeft = landedOnEmptyGround ? RestLimit : 0;

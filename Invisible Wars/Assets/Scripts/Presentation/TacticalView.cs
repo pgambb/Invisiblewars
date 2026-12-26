@@ -128,6 +128,7 @@ namespace InvisibleWars
                         f.Fall=f.Hit;
                     }else{
                     string prefix=ally?(a==t.Hero?EquippedCombatClip:a.Id==3?"LeatherBible":a==t.Shield?"KnightBladeBronze":"KnightBlade"):
+                        t.TwinCaptors?(a==t.Foes[0]?"SinaiSpear":"SinaiShield"):
                         boss?(chapter switch{BoardChapter.Noah=>"FurnaceHerald",BoardChapter.Abraham=>"DustWitness",BoardChapter.Jacob=>"BriarSower",BoardChapter.Joseph=>"RimeBearer",BoardChapter.Wilderness=>"StormAccuser",BoardChapter.Moses=>"MosesCommander",_=>"EarthSentinel"}):BoardActors.EnemyArtPrefix(a.Data.Type);
                     f.Attack=PrototypeArt.ReadFrames(prefix+(boss&&!commander?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
                     f.Idle=commander?Resources.Load<Texture2D>("Story/MosesCommander"):boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
@@ -190,8 +191,8 @@ namespace InvisibleWars
                     }
                     f.Knight=a==t.Hero&&occupation==HeroOccupation.FutureWarrior;
                     if(f.Knight)battleStage.KnightContacts(f.Shade);
-                    // Source combat frames face left. Mirror the whole friendly sequence, including hit and recovery.
-                    if(ally)f.Image.uvRect=new Rect(1,0,-1,1);
+                    // Keep facing across idle, attacks, reactions and defeat frames.
+                    f.Image.uvRect = ally ? new Rect(1,0,-1,1) : battleStage.EnemyFacing;
                 }
                 if(f.Elior||a==t.Sword||a==t.Shield){
                     f.Ethereal=t.Ghost(a);

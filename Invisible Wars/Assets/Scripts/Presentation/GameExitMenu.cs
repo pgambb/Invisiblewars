@@ -22,8 +22,6 @@ namespace InvisibleWars
         private GameObject resetConfirmation;
         private Button titleButton;
         private Button quitButton;
-        private Button defeatTitleButton;
-        private Button defeatQuitButton;
         private InputAction exitShortcut;
         private GameObject preMenuSelection;
         private double menuOpenedAt;
@@ -34,7 +32,7 @@ namespace InvisibleWars
 
         private void CreateExitMenu(RectTransform screen)
         {
-            exitButton = AddButton("Menu", screen, 0.912f, 0.977f, OpenExitMenu, 0.938f, 0.978f);
+            exitButton = Ribbon(screen, "Menu", .91f, .932f, .985f, .992f, OpenExitMenu, false, size:22);
             var overlay = AddPanel("Exit Menu", screen, Vector2.zero, Vector2.one);
             overlay.GetComponent<Image>().color = new Color32(14, 10, 9, 135);
             exitMenu = overlay.gameObject;
@@ -212,6 +210,7 @@ namespace InvisibleWars
             if (constructFighting) titleButton.GetComponentInChildren<TMP_Text>().text = "Return to Construct";
             characterButton.gameObject.SetActive(!atTitle && run != null);
             bool resetAvailable = !constructFighting && !atTitle && (chapter == BoardChapter.Wilderness ||
+                (combatDefeat && boardDefeatPanel && boardDefeatPanel.activeInHierarchy) ||
                 tactics!=null && !playingMoves && !reviewing && trivia==null && NeedsQuestions ||
                 !ItemRollInProgress && ((boardPanel.activeInHierarchy && !moving && battle == null && innStay == null) ||
                 (battlePanel != null && battlePanel.activeInHierarchy && (battle?.IsFinished == true || NeedsQuestions))));

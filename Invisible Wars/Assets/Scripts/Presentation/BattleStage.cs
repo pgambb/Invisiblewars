@@ -118,6 +118,7 @@ namespace InvisibleWars
         private RawImage departingSpirit;
         private Texture2D freedVillager;
         internal Texture2D TacticalFreedVillager=>freedVillager;
+        internal Rect EnemyFacing => enemy.uvRect;
         internal (Texture2D idle,Texture2D[] attack,Texture2D[] hit,Texture2D[] fall) TacticalSoloEnemyArt()=>
             (enemyIdle,enemySwing,enemyHit,enemyFall);
         private bool rescuingVillager;
@@ -362,6 +363,9 @@ namespace InvisibleWars
                 heroIdle = PrototypeArt.ReadTexture(prefix + "Idle");
                 weaponTip = shieldFace = null;
             }
+            // The Red Sea toads were rendered facing right, unlike the other opponents.
+            // Reset on each encounter because the stage is reused.
+            enemy.uvRect = crossingSpirit >= 0 ? new Rect(1, 0, -1, 1) : new Rect(0, 0, 1, 1);
             if (crossingSpirit >= 0)
             {
                 string art = BoardPrototypeController.SpiritArt[crossingSpirit];
@@ -445,8 +449,8 @@ namespace InvisibleWars
                 : PrototypeArt.ReadTexture(BackdropFor(enemyType.HasValue ? space : BoardSpace.Boss));
             if(captorGuard!=null && mosesLedge==null)
             {
-                mosesLedge=CreateImage("Moses on a sheltered ledge",cards.transform,new Vector2(.77f,.53f),
-                    new Vector2(.96f,.78f),AspectRatioFitter.AspectMode.FitInParent);
+                mosesLedge=CreateImage("Moses on a sheltered ledge",cards.transform,new Vector2(.41f,.59f),
+                    new Vector2(.59f,.84f),AspectRatioFitter.AspectMode.FitInParent);
                 mosesLedge.transform.parent.SetAsFirstSibling();
                 SetTexture(mosesLedge,PrototypeArt.ReadTexture("WildMosesLedge"));
             }

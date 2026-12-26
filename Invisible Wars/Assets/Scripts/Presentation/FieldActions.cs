@@ -146,6 +146,7 @@ namespace InvisibleWars
 
         private void CommitAltarDay(bool first)
         {
+            if (DeferForVolley(() => CommitAltarDay(first))) return;
             if (BoardRun.UsesExploration(chapter) && TryLandOnTrap(endingTurn: true)) return;
             var question = DrawBoardQuestion((QuestionDifficulty)Mathf.Min(3, run.AltarStages));
             if (question == null) { CloseFieldActions(); ResumeBoard("No unused question remains for this altar stage."); return; }
@@ -244,6 +245,7 @@ namespace InvisibleWars
         {
             if (MenuIsOpen || !fieldActionPanel.activeSelf || warriorFaith < BoardRun.SearchFaithCost || !run.CanSearch)
                 return;
+            if (DeferForVolley(SearchField)) return;
             if (BoardRun.UsesExploration(chapter) && TryLandOnTrap(endingTurn: true)) return;
             if (!run.TrySearch()) return;
             PayBoardFaith(BoardRun.SearchFaithCost);
@@ -298,6 +300,7 @@ namespace InvisibleWars
             if (moving || MenuIsOpen || !fieldActionPanel.activeSelf || !run.CanRest || (action != RecoveryAction.Prayer && !CanBenefitFromRest))
                 return;
             if (action != RecoveryAction.Rest && (warriorFaith >= BoardMaxFaith || action == RecoveryAction.Fast && warriorHealth <= 1)) return;
+            if (DeferForVolley(() => StartRecovery(action))) return;
             if (BoardRun.UsesExploration(chapter) && TryLandOnTrap(endingTurn: true)) return;
             bool hasGear = action == RecoveryAction.Rest && selectedTent.HasValue && treasures.Count(selectedTent.Value)>0 && CanUseCampingGear;
             bool camouflaged = useCamouflage && treasures.TryConsume(Treasure.Camouflage);

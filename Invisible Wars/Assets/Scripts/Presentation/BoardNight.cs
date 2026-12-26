@@ -69,20 +69,29 @@ namespace InvisibleWars
             if (targets.Length == 0) return false;
             var target = targets[Random.Range(0,targets.Length)];
             int rarity = CampaignLoot.DropRarity(target);
-            trapQuestion = storyPool.Draw((QuestionDifficulty)rarity, QuestionFormat.MultipleChoice);
-            if (trapQuestion == null) return false;
-            pendingThief = thief;
-            threatenedItem = target;
-            theftNight = run.NightNumber;
-            theftSeconds = 15 - rarity * 2;
+            var question = storyPool.Draw((QuestionDifficulty)rarity, QuestionFormat.MultipleChoice);
+            if (question == null) return false;
             run.FinishMovement();
             moving = true;
-            StartCoroutine(ShowThiefWarning(thief, target));
+            StartCoroutine(ShowThiefWarning(thief, target, question, rarity));
             return true;
         }
 
-        private IEnumerator ShowThiefWarning(BoardEncounter thief, Treasure item)
+        private IEnumerator ShowThiefWarning(BoardEncounter thief, Treasure item, BibleQuestion question, int rarity)
         {
+            // A pickpocket can force a stop midway through a planned route. Resolve the
+            // volley before installing the theft question and its separate timer.
+            if (VolleyDue)
+            {
+                yield return FireMosesVolley();
+                if (InMosesQuiz) yield break;
+            }
+            FinishMosesMove();
+            trapQuestion = question;
+            pendingThief = thief;
+            threatenedItem = item;
+            theftNight = run.NightNumber;
+            theftSeconds = 15 - rarity * 2;
             string warning = $"A pickpocket reaches for {TreasureInventory.Name(item)}!";
             message.text = warning;
             yield return boardActors.ThiefDash(thief, hero.position, reduceStoryMotion);

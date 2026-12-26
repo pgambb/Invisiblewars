@@ -82,16 +82,7 @@ namespace InvisibleWars
             AddButton("Cancel", picker, .27f, .73f, () => statusPicker.SetActive(false), .04f, .14f);
             statusPicker.SetActive(false);
 
-            var defeatPanel = AddPanel("Board defeat", screen, new Vector2(.27f, .34f), new Vector2(.73f, .66f));
-            AddText("Board defeat message", defeatPanel, new Vector2(.06f, .40f), new Vector2(.94f, .93f)).text =
-                "Your hero fell to the Poison Cloud.";
-            AddButton("Retry board", defeatPanel, .20f, .80f, () =>
-            {
-                boardDefeatPanel.SetActive(false);
-                ResetBoard();
-            }, .08f, .34f);
-            boardDefeatPanel = defeatPanel.gameObject;
-            boardDefeatPanel.SetActive(false);
+            boardDefeatPanel = CampaignPage(screen, LayoutPart.Defeat);
         }
 
         private void ResetBoardEffects()
@@ -278,7 +269,7 @@ namespace InvisibleWars
                 if (!TryCampaignMiracle("poison"))
                 {
                     EndFailedBoardAttempt();
-                    boardDefeatPanel.SetActive(true);
+                    ShowDefeat("Poison Cloud");
                 }
                 return false;
             }

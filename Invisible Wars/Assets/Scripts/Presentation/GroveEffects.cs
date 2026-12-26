@@ -9,7 +9,11 @@ namespace InvisibleWars
     {
         private SpriteRenderer bossMarker, groveMarker, groveRam;
         private SpriteRenderer GroveOpponentMarker => campCommander ? campCommander : bossMarker;
-        private BoardSpace GrovePad => campCommander ? ExodusRoute.LastCamp : BoardSpace.Boss;
+        private BoardSpace GrovePad => campCommander ? ExodusRoute.LastCamp :
+            bossChapter == BoardChapter.Wilderness ? (BoardSpace)WildernessRace.Nebo : BoardSpace.Boss;
+        // Keep the summit landing clear for the escort, including after a board reset.
+        private Vector3 BossMarkerPosition => Position(GrovePad) +
+            (bossChapter == BoardChapter.Wilderness ? Vector3.right * 1.05f : Vector3.zero);
         private bool groveAnimating;
         private Sprite restingBossSprite;
         private BoardChapter bossChapter;
@@ -21,7 +25,7 @@ namespace InvisibleWars
             var marker = GroveOpponentMarker;
             if (!marker) return;
             marker.gameObject.SetActive(true);
-            marker.transform.position = Position(GrovePad);
+            marker.transform.position = BossMarkerPosition;
             marker.color = Color.white;
             if (!campCommander) SetMarkerSprite(marker,restingBossSprite);
         }
@@ -34,7 +38,7 @@ namespace InvisibleWars
             try {
             if (!groveMarker)
                 groveMarker = CreateMarker("Idol grove",CreateSprite(PrototypeArt.ReadTexture("AbrahamGrove"),1.38f));
-            Vector3 pad = Position(GrovePad);
+            Vector3 pad = BossMarkerPosition;
             groveMarker.transform.position = pad;
             groveMarker.gameObject.SetActive(true);
             marker.gameObject.SetActive(true);

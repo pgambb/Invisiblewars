@@ -22,6 +22,7 @@ namespace InvisibleWars
             if(a==null)return "—";
             if(a.Bound)return "Bound spirit "+(a.Id-3);
             if(a==tactics.Hero)return HeroOccupations.Name(occupation);
+            if(tactics.TwinCaptors&&a.Id>=4)return a.Name.Substring(2);
             if(tactics.Siege&&a.Id>=4)return a.Id switch {4=>"Dragon",5=>"Beast",_=>"False Prophet"};
             if(!constructFighting&&battle?.IsBoss==true&&a.Data?.Rank==3)return battleEnemyName;
             if(!constructFighting&&a==tactics.Foes[0]&&(IdolBearerFormation||battle?.IsAngelTrial==true||battle?.IsPickpocket==true||battle?.GroveSpirit==true||race!=null||crossingSpirit>=0))return battleEnemyName;
@@ -39,6 +40,7 @@ namespace InvisibleWars
             if(a.Plan==T.Move.DarkShield)return "Dark Shield → "+Title(a.Target);
             if(a.Done)return "Spent";
             if(a.Target!=null&&!a.Target.Alive)return "Canceled";
+            if(tactics.TwinCaptors&&a.Plan==T.Move.Protect)return "Covering Guard";
             if(a.Direct&&TriviaBattle.SweepsParty(a.Power)&&(tactics.Pair!=null||tactics.Guardian!=null))
                 return FearSpecials.Name(a.Power)+" · All "+a.Damage;
             if(a.Data?.Creature!=null){

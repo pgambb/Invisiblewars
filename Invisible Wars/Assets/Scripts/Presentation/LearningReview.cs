@@ -86,7 +86,8 @@ namespace InvisibleWars
             text.enableAutoSizing=false;text.fontSize=28;text.richText=true;
             text.overflowMode=TextOverflowModes.Overflow;
             var content=text.rectTransform;content.anchorMin=Vector2.up;content.anchorMax=Vector2.one;content.pivot=Vector2.up;
-            content.offsetMin=Vector2.zero;content.offsetMax=new Vector2(-22,0);
+            const float inset = 52, scrollGutter = 22;
+            content.offsetMin=Vector2.zero;content.offsetMax=new Vector2(-scrollGutter,0);
             scroll.content=content;
             var note=ShopText(content,"",0,0,1,1,22,Rubric,TextAlignmentOptions.TopLeft);
             note.richText=false;note.enableAutoSizing=false;note.fontSize=22;
@@ -121,13 +122,16 @@ namespace InvisibleWars
                 float titleHeight=Mathf.Max(40,heading.GetPreferredValues(heading.text,width-258,0).y+6);
                 float referenceHeight=Mathf.Max(31,reference.GetPreferredValues(reference.text,width-160,0).y+5);
                 float top=62+titleHeight+referenceHeight;
-                float bodyHeight=text.GetPreferredValues(text.text,width-126,0).y+8;
+                float bodyWidth = width - 2 * inset - scrollGutter;
+                // Measuring the raw string skips RubricText. Measure the label itself so
+                // wrapping includes the bold highlight used by the rendered passage.
+                float bodyHeight = text.GetPreferredValues(bodyWidth, 0).y + 8;
                 void Append(TMP_Text line,string value)
                 {
                     line.gameObject.SetActive(!string.IsNullOrWhiteSpace(value));
                     if(!line.gameObject.activeSelf)return;
                     line.text=value;
-                    float height=line.GetPreferredValues(value,width-126,0).y+6;
+                    float height = line.GetPreferredValues(bodyWidth, 0).y + 6;
                     Box(line.rectTransform,0,bodyHeight+8,0,height);
                     bodyHeight+=height+8;
                 }
@@ -145,7 +149,7 @@ namespace InvisibleWars
                 book.rectTransform.offsetMin=new Vector2(52,-49-titleHeight-referenceHeight);
                 book.rectTransform.offsetMax=new Vector2(94,-49-titleHeight);
                 Box(reference.rectTransform,105,50+titleHeight,55,referenceHeight);
-                Box(view,52,top,52,height-top-97);
+                Box(view,inset,top,inset,height-top-97);
                 Footer((RectTransform)prior.transform,51,127);
                 Footer(count.rectTransform,131,241);
                 Footer((RectTransform)later.transform,245,321);

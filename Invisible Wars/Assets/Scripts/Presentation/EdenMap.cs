@@ -62,12 +62,15 @@ namespace InvisibleWars
                         return;
                     }
                     edenPausedRoute = null;
-                    edenPaidStay = true;
-                    edenTimeOnlyStay = !wounded;
-
-                    run.FinishMovement();
-                    LogGenesis("inn-start", $"quiz={offerQuiz} timeOnly={edenTimeOnlyStay} silver={campaignLoot.Silver}");
-                    OpenRestStop(offerQuiz);
+                    void Stay()
+                    {
+                        edenPaidStay = true;
+                        edenTimeOnlyStay = !wounded;
+                        run.FinishMovement();
+                        LogGenesis("inn-start", $"quiz={offerQuiz} timeOnly={edenTimeOnlyStay} silver={campaignLoot.Silver}");
+                        OpenRestStop(offerQuiz);
+                    }
+                    if (!DeferForVolley(Stay)) Stay();
                 }, () => PassEdenStop("Passed the inn."), offerQuiz ? "Start quiz" : wounded ? "Fish Coin options" : "Time only · 4 silver", "Pass");
         }
         private bool HasInnQuestions() => HasRestQuestions(itemQuestionDeck);
@@ -93,6 +96,11 @@ namespace InvisibleWars
                 return;
             }
             edenPausedRoute = null;
+            if (!DeferForVolley(SearchEdenChest)) SearchEdenChest();
+        }
+
+        private void SearchEdenChest()
+        {
             if (TryLandOnTrap(endingTurn: true)) return;
             if (!run.TryOpenEdenChest()) { ResumeBoard("The chest is empty."); return; }
             run.FinishMovement();
@@ -208,11 +216,11 @@ namespace InvisibleWars
             }
             run.FinishMovement();
             mosesArmed = hornMoving = jawboneArmed = false;
-            if (chapter == BoardChapter.Moses && run.VolleyHexes.Contains(run.Position))
-            {
-                BeginMosesQuiz(TriviaBattle.JourneyQuiz.Volley);
-                return;
-            }
+            if (!DeferForVolley(ResolveEdenStop)) ResolveEdenStop();
+        }
+
+        private void ResolveEdenStop()
+        {
             FinishMosesMove();
             var enemy = run.Encounters.At(run.Position);
             if (enemy != null) StartBattle(enemy);

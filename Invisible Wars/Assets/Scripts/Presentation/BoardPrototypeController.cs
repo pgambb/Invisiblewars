@@ -447,7 +447,7 @@ namespace InvisibleWars
                     StartBattle(chariot);
                     yield break;
                 }
-                yield return PrepareMosesVolley();
+                PlanMosesVolley();
             }
             yield return Walk(note);
         }
@@ -557,6 +557,11 @@ namespace InvisibleWars
                 if (!ApplyBoardStep(destination)) yield break;
                 if (recoveryLabel && run.AtNight && destination == recoverySpace)
                     yield return RecoverNightItem();
+                if (VolleyDue)
+                {
+                    yield return FireMosesVolley();
+                    if (InMosesQuiz) yield break;
+                }
                 if (BeginNightTheft(destination))
                     yield break;
                 if (chapter is BoardChapter.Abraham or BoardChapter.Jacob)
@@ -569,7 +574,7 @@ namespace InvisibleWars
                 }
                 if (chapter == BoardChapter.Moses && HandleMosesArrival(destination))
                     yield break;
-                var encounter = run.VolleyHexes.Contains(destination) ? null : run.Encounters.At(destination);
+                var encounter = run.Encounters.At(destination);
                 if (run.BearerAtHero && run.Idol.Standing) { encounter = run.Idol.Bearer; run.FinishMovement(); }
                 if (encounter != null && mosesArmed && !(run.BearerAtHero && run.Idol.Standing))
                 {
@@ -584,6 +589,11 @@ namespace InvisibleWars
                         PayBoardFaith(8);
                         jawboneHit = true;
                         run.FinishMovement();
+                        if (VolleyDue)
+                        {
+                            yield return FireMosesVolley();
+                            if (InMosesQuiz) { jawboneHit = false; yield break; }
+                        }
                     }
                 }
                 bool ambushed = !BoardRun.UsesExploration(chapter) && boardEffects.Bane == BoardBane.Fear && encounter != null &&
@@ -903,6 +913,7 @@ namespace InvisibleWars
             {
                 CreateQuestionPanel(screen.transform);
                 CreateBattlePanel(screen.transform);
+                if (chapter == BoardChapter.Moses) journeyPanel = CampaignPage(screen.transform, LayoutPart.Journey);
                 if(staged)yield return null;
                 CreateCombatReview(screen.transform);
                 CreatePouch(screen.transform);
@@ -2344,6 +2355,7 @@ namespace InvisibleWars
             }
             bool spirit = groveSummoned && encounter == groveOpponent;
             bool lieutenant = constructFighting && constructOpponent == "Idol Bearer" || encounter != null && run.Idol?.Standing == true && encounter == run.Idol.Bearer;
+            finalBlow = null;
             activeEncounter = encounter;
             nightOpponent = encounter != null && run.AtNight && (encounter == run.Encounters.NightShadow || encounter == run.Encounters.NightThief);
             firstBattleQuestion = true;
@@ -2436,6 +2448,7 @@ namespace InvisibleWars
                 charges: rank != TriviaBattle.FearRank.Minion && !spirit);
             battle.AssignFearMoves(encounter?.Enemy ?? BasicEnemy.Warrior, chapter, EnemyLoadoutSeed(encounter, bossLevel));
             if (thiefFight) battle.MakePickpocket();
+            battle.TwinCaptors = captors;
             battle.GroveSpirit = spirit;
             battle.HasEmberMantle = cinderHerald;
             battle.BurnStrength = cinderHerald ? 2 : 1;
@@ -2482,7 +2495,7 @@ namespace InvisibleWars
             enemyTaunt.text = intro.taunts != null && intro.taunts.Length > 0
                 ? intro.taunts[Random.Range(0, intro.taunts.Length)] : intro.taunt;
             enemyTaunt.text = JosephAttackerLine(encounter) ?? enemyTaunt.text;
-            if (race != null && !isBoss && wildEnemy==0) {encounterBadge.text="Mini-boss encounter";enemyTaunt.text="One steps forward. The other circles behind. They guard Moses together.";}
+            if (captors) {encounterBadge.text="Mini-boss encounter";enemyTaunt.text="The shield covers the spear. Disable either captor to break their teamwork. Defeat both to free Moses.";}
             if (race != null && isBoss) enemyTaunt.text = "After forty years, do you still trust the One who led you?";
             if (encounter?.IsPatrol == true)
                 enemyTaunt.text = (foundDuringRest
@@ -2500,12 +2513,21 @@ namespace InvisibleWars
                 if (spirit) enemyTaunt.text = "The idol anchors this spirit. Ordinary blows deal half damage, rounded up. Blessed attacks pierce its guard.";
                 safePassageButton.gameObject.SetActive(false);
             }
-            enemyPortrait.texture = race != null && encounter != null ? PrototypeArt.ReadTexture(WildRunnerArt(encounter.Enemy)) : Resources.Load<Texture2D>(intro.portrait);
+            if (seaSpirit)
+            {
+                enemyIntroName.text = battleEnemyName;
+                enemyTaunt.text = "A spirit blocks the passage through the Red Sea.";
+                enemyPortrait.texture = PrototypeArt.ReadTexture(SpiritArt[crossingSpirit]);
+            }
+            else if (race != null && isBoss) enemyPortrait.texture = BattleStage.CelestialArt(chapter,"Idle",0);
+            else enemyPortrait.texture = race != null && encounter != null ? PrototypeArt.ReadTexture(WildRunnerArt(encounter.Enemy)) : Resources.Load<Texture2D>(intro.portrait);
             if (enemyPortrait.texture != null)
                 enemyPortrait.GetComponent<AspectRatioFitter>().aspectRatio =
                     (float)enemyPortrait.texture.width / enemyPortrait.texture.height;
             enemyPortrait.gameObject.SetActive(enemyPortrait.texture != null);
-            beginBattleButton.GetComponentInChildren<TMP_Text>().text=CanFightFormation && FormationSize>1?$"Begin Battle ({FormationSize})":"Begin Battle";
+            beginBattleButton.GetComponentInChildren<TMP_Text>(true).text=CanFightFormation && FormationSize>1?$"Begin Battle ({FormationSize})":"Begin Battle";
+            bool passage = safePassageButton.gameObject.activeSelf;
+            RpgUi.Place((RectTransform)beginBattleButton.transform, passage ? .46f : .315f, .058f, passage ? .85f : .685f, .219f);
             enemyIntroPanel.SetActive(true);
             if (battle.ScanMatchup != ScanMatchup.Neutral)
                 enemyTaunt.text += $"\n{(battle.ScanMatchup == ScanMatchup.Weak ? "Vulnerable to" : battle.ScanMatchup == ScanMatchup.Resistant ? "Resistant to" : "Immune to")} Scan Weakness.";
@@ -2871,12 +2893,7 @@ namespace InvisibleWars
                 return;
             }
             if (throwingPitch) return;
-            if (InMosesQuiz)
-            {
-                if (!MenuIsOpen && battle.Turn == BattleTurn.AttackQuestion && trivia == null && !AdvancementOpen)
-                    OpenMosesQuestion();
-                return;
-            }
+            if (InMosesQuiz) return;
             if (battle?.Turn == BattleTurn.ChooseAction && trivia == null && !MenuIsOpen && !AdvancementOpen && TierAvailable(difficulty)) CommitFaith(0);
             if (battle?.Turn != BattleTurn.AttackQuestion || trivia != null || AdvancementOpen || !TierAvailable(difficulty))
                 return;
@@ -3137,6 +3154,8 @@ namespace InvisibleWars
             {
                 if (TryCampaignMiracle("battle-" + battleEnemyName)) return;
                 EndFailedBoardAttempt();
+                ShowDefeat(battleEnemyName, true);
+                return;
             }
             if (battle.SecondStrikePending)
             {
@@ -3158,7 +3177,8 @@ namespace InvisibleWars
                 return;
             }
             UpdateBattleVitals();
-            bool outOfQuestions = !InMosesQuiz && NeedsQuestions;
+            if (InMosesQuiz) { ShowJourneyTurn(); return; }
+            bool outOfQuestions = NeedsQuestions;
             bool choosingDifficulty = !outOfQuestions && battle.Turn == BattleTurn.AttackQuestion;
             bool choosingAction = !outOfQuestions && battle.Turn == BattleTurn.ChooseAction;
             LayoutCombatDock(choosingDifficulty || choosingAction);
@@ -3185,7 +3205,6 @@ namespace InvisibleWars
             else if (battle.IsFinished || !battle.Tabletop) battleStage.EndWarning();
             bool regularVictory = battle.Turn == BattleTurn.Victory && !battle.IsBoss;
             bool bossVictory = battle.Turn == BattleTurn.Victory && battle.IsBoss;
-            bool defeated = battle.Turn == BattleTurn.Defeat;
             battlePrompt.text = outOfQuestions
                 ? "All questions used\nStart a new run to play with a fresh deck."
                 : battle.Turn switch
@@ -3203,15 +3222,12 @@ namespace InvisibleWars
                     _ => "Victory\nThe Fallen Angel’s ambush has failed."
                 }
                     : battle.IsAngelTrial ? "Trial complete" : $"Villager freed\n\u201C{GetVillagerThanks()}\u201D",
-                BattleTurn.Defeat => "Defeat\nYour hero has fallen.",
                 _ => "Prepare your next attack"
             };
             if (battle.IsAngelTrial)
                 battlePrompt.text = regularVictory
                     ? $"Trial complete | {battle.TrialCorrect}/4 correct"
                     : $"Wrestle the Angel | {5 - battle.EnemyHealth}/4\nVery Hard questions. Neither fighter takes damage.";
-            if (InMosesQuiz && !choosingDefense)
-                battlePrompt.text = MosesQuestionTitle + "\n" + MosesQuestionStatus;
             if (defenseResult != null)
                 battlePrompt.text += "\n" + defenseResult;
             if (choosingAction || choosingDifficulty)
@@ -3248,16 +3264,6 @@ namespace InvisibleWars
             for (int i = 0; i < difficultyButtons.Length; i++)
             {
                 var difficulty = (QuestionDifficulty)i;
-                if (InMosesQuiz)
-                {
-                    difficultyButtons[i].gameObject.SetActive(choosingDifficulty && i == 0);
-                    difficultyButtons[i].interactable = choosingDifficulty && i == 0;
-                    if (i == 0)
-                        difficultyButtons[i].GetComponentInChildren<TMP_Text>(true).text = "Begin question";
-                    interruptGlows[i].gameObject.SetActive(false);
-                    difficultyLocks[i].SetLocked(false, null);
-                    continue;
-                }
                 difficultyButtons[i].gameObject.SetActive(choosingDifficulty || choosingAction);
                 int available = CombatCountAt(difficulty);
                 difficultyButtons[i].interactable = choosingDifficulty && TierAvailable(difficulty);
@@ -3312,11 +3318,7 @@ namespace InvisibleWars
             }
             SetCommand(continueBoardButton, battle.IsAngelTrial ? "Finish trial" : "Return to board", string.Empty);
             storyEndingButton.gameObject.SetActive(bossVictory);
-            battleResetButton.gameObject.SetActive(outOfQuestions || defeated);
-            if (battleResetButton.gameObject.activeSelf)
-                battleResetButton.GetComponentInChildren<TMP_Text>().text = defeated ? "Retry board" : "Reset board";
-            defeatTitleButton.gameObject.SetActive(defeated);
-            defeatQuitButton.gameObject.SetActive(defeated);
+            battleResetButton.gameObject.SetActive(outOfQuestions);
             pouchButton.GetComponentInChildren<TMP_Text>(true).text = PouchLabel;
             pouchButton.gameObject.SetActive((choosingAction || choosingDifficulty) && !battle.ItemsDisabled);
             battlePanel.SetActive(true);
@@ -3342,7 +3344,7 @@ namespace InvisibleWars
                 : choosingAction ? saveFaithButton
                 : choosingDefense ? shieldButton
                 : regularVictory ? continueBoardButton : bossVictory ? storyEndingButton
-                : defeated ? defeatTitleButton : battleResetButton;
+                : battleResetButton;
             EventSystem.current?.SetSelectedGameObject(selectedButton != null ? selectedButton.gameObject : null);
         }
 
@@ -3357,7 +3359,7 @@ namespace InvisibleWars
                 FloatCombatText($"+{battle.WarriorHealth-presentedHeroHp} HP", 2, RpgUi.Faith);
             presentedHeroHp = battle.WarriorHealth;
             heroHealthLabel.text = $"{HeroOccupations.Name(occupation)} · Lv {run.HeroLevel}";
-            enemyHealthLabel.text = InMosesQuiz ? MosesQuestionTitle : battleEnemyName;
+            enemyHealthLabel.text = battleEnemyName;
             bool showMantle = battle.HasEmberMantle && !battle.IsFinished;
             mantleBadge.gameObject.SetActive(showMantle);
             RpgUi.Place(enemyHealthLabel.rectTransform, .05f, .13f, showMantle ? .62f : .95f, .195f);
@@ -3370,8 +3372,7 @@ namespace InvisibleWars
             heroHealthNumber.text = $"{battle.WarriorHealth} / {battle.HeroMaxHealth} HP" +
                 (battle.TemporaryHealth > 0 ? $"  +{battle.TemporaryHealth} temp" : "");
             enemyHealthNumber.text = battle.IsAngelTrial ? $"{battle.TrialCorrect} correct" : $"{ChapterEnemyHP} / {battle.EnemyMaxHealth} HP";
-            if (InMosesQuiz) enemyHealthNumber.text = mosesQuiz == TriviaBattle.JourneyQuiz.Volley ? "10s / +1 arrow damage" : MosesQuestionStatus;
-            if (battle.IsAngelTrial || InMosesQuiz)
+            if (battle.IsAngelTrial)
                 enemyHealthFill.parent.gameObject.SetActive(false);
             if (displayedBattle != battle)
             {
@@ -3462,8 +3463,6 @@ namespace InvisibleWars
             saveFaithButton = AddButton("Save Faith", panel, .778f, .875f, () => CommitFaith(0), .045f, .34f);
             SetCommand(saveFaithButton, "Save Faith", "Attack without spending Faith.");
             battleResetButton = AddButton("Reset board", panel, 0.10f, 0.35f, OpenResetFromBattle, 0.17f, 0.40f);
-            defeatTitleButton = AddButton("Return to title", panel, 0.37f, 0.63f, ReturnToTitle, 0.17f, 0.40f);
-            defeatQuitButton = AddButton("Quit", panel, 0.65f, 0.90f, OpenExitMenu, 0.17f, 0.40f);
             continueBoardButton = AddButton("Continue on board", panel, 0.30f, 0.70f, ContinueAfterVictory, 0.17f, 0.40f);
             storyEndingButton = AddButton("See what happens next", panel, 0.30f, 0.70f, ShowChapterEpilogue, 0.17f, 0.40f);
             shieldButton = AddButton("Shield of Faith", panel, 0.08f, 0.47f, () => ResolveDefense(true), 0.19f, 0.44f);
@@ -3823,50 +3822,7 @@ namespace InvisibleWars
             return frame;
         }
 
-        private void CreateEnemyIntro(Transform screen)
-        {
-            var curtain = AddPanel("Encounter dimmer", screen, Vector2.zero, Vector2.one);
-            curtain.GetComponent<Image>().color = new Color32(17, 12, 10, 88);
-            enemyIntroPanel = curtain.gameObject;
-            var panel = AddPanel("Enemy Introduction", curtain, Vector2.one * 0.5f, Vector2.one * 0.5f);
-            panel.sizeDelta = new Vector2(480f, 268f);
-            RpgUi.Frame(panel, RpgUi.Gold);
-            var portraitBacking = AddPanel("Encounter portrait backing", panel, new Vector2(0.031f, 0.08f), new Vector2(0.345f, 0.92f));
-            portraitBacking.GetComponent<Image>().color = RpgUi.Deep;
-            RpgUi.Frame(portraitBacking, new Color32(159, 119, 67, 175));
-
-            var frame = new GameObject("Portrait Frame", typeof(RectTransform));
-            var frameRect = (RectTransform)frame.transform;
-            frameRect.SetParent(panel, false);
-            frameRect.anchorMin = new Vector2(0.043f, 0.10f);
-            frameRect.anchorMax = new Vector2(0.333f, 0.90f);
-            frameRect.offsetMin = frameRect.offsetMax = Vector2.zero;
-
-            var image = new GameObject("Enemy Portrait", typeof(RectTransform), typeof(RawImage),
-                typeof(AspectRatioFitter));
-            image.transform.SetParent(frameRect, false);
-            enemyPortrait = image.GetComponent<RawImage>();
-            enemyPortrait.raycastTarget = false;
-            image.GetComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-
-            var badge = AddPanel("Encounter badge", panel, new Vector2(0.38f, 0.83f), new Vector2(0.65f, 0.92f));
-            badge.GetComponent<Image>().color = new Color32(54, 41, 28, 255);
-            RpgUi.Frame(badge, new Color32(150, 113, 68, 180));
-            encounterBadge = DockText("Enemy level", badge, 0.06f, 0.04f, 0.94f, 0.96f, 14f, RpgUi.Gold);
-            encounterBadge.alignment = TextAlignmentOptions.Midline;
-            enemyIntroName = DockText("Enemy Name", panel, 0.38f, 0.63f, 0.96f, 0.82f, 25f, RpgUi.Ivory);
-            enemyIntroName.fontStyle = FontStyles.Bold;
-            enemyTaunt = DockText("Enemy Taunt", panel, 0.38f, 0.37f, 0.95f, 0.59f, 16f, RpgUi.Muted);
-            beginBattleButton = AddButton("Begin Battle", panel, 0.38f, 0.65f, BeginBattle, 0.09f, 0.23f);
-            RpgUi.StyleButton(beginBattleButton, primary: true);
-            aaronIntroButton = AddButton("Serpent Rod · 6 Faith", panel, .38f, .57f, WeakenEnemy, .24f, .35f);
-            netIntroButton = AddButton("Fishing Net", panel, .58f, .75f, () => TryEscape(false), .24f, .35f);
-            shoesIntroButton = AddButton("Run · 8 Faith", panel, .76f, .96f, () => TryEscape(true), .24f, .35f);
-            aaronIntroButton.gameObject.SetActive(false);
-            safePassageButton = AddButton("Use Safe Passage", panel, 0.67f, 0.96f, UseSafePassage, 0.09f, 0.23f);
-            safePassageButton.GetComponentInChildren<TMP_Text>().text = "Safe Passage";
-            enemyIntroPanel.SetActive(false);
-        }
+        private void CreateEnemyIntro(Transform screen) => enemyIntroPanel = CampaignPage(screen, LayoutPart.Encounter);
 
         private static RectTransform AddPanel(string panelName, Transform parent, Vector2 min, Vector2 max)
         {

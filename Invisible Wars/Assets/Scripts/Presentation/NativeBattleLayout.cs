@@ -128,7 +128,7 @@ namespace InvisibleWars
             foreach (var button in difficultyButtons) NativeButton(button, nativeTiers, 176);
             foreach (var button in new[] { attackTab, skillsTab, pouchButton, saveFaithButton, shieldButton, takeHitButton })
                 NativeButton(button, nativeCommands);
-            foreach (var button in new[] { battleResetButton, defeatTitleButton, defeatQuitButton, continueBoardButton, storyEndingButton })
+            foreach (var button in new[] { battleResetButton, continueBoardButton, storyEndingButton })
                 NativeButton(button, nativeOutcomes);
 
             NativeFighterCard((RectTransform)heroHealthLabel.transform.parent, Vector2.zero);

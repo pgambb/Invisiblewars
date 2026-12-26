@@ -51,6 +51,7 @@ namespace InvisibleWars
             Position(f,p);
             var rect=f.Image.rectTransform;
             var lo=rect.anchorMin;var hi=rect.anchorMax;
+            var facing=f.Image.uvRect;
             var rocks=Enumerable.Range(0,reduceStoryMotion?0:14).Select(i=>
                 GearPanel(theater,"Earth",0,0,0,0,i%2==0?new Color(.52f,.31f,.14f):new Color(.85f,.64f,.32f))).ToArray();
             float duration=reduceStoryMotion?.36f:rising?.65f:1.12f;
@@ -67,7 +68,7 @@ namespace InvisibleWars
                 float crop=Mathf.Clamp01((cut-bottom)/(hi.y-lo.y));
                 float dodge=hit||reduceStoryMotion?0:.05f*Mathf.Sin(Mathf.PI*t);
                 f.Image.gameObject.SetActive(crop<.999f);
-                f.Image.uvRect=new Rect(0,crop,1,1-crop);
+                f.Image.uvRect=new Rect(facing.x,crop,facing.width,1-crop);
                 RpgUi.Place(rect,lo.x+dodge,cut,hi.x+dodge,top);
                 f.Image.color=Color.Lerp(f.Tint,Color.black,drop*.7f);
                 for(int i=0;i<rocks.Length;i++)
@@ -85,7 +86,7 @@ namespace InvisibleWars
             foreach(var rock in rocks)Destroy(rock.gameObject);
             bool visible=rising||!hit;
             f.Image.gameObject.SetActive(visible);f.Shade.gameObject.SetActive(visible);
-            f.Image.texture=f.Idle;f.Image.color=f.Tint;f.Image.uvRect=new Rect(0,0,1,1);
+            f.Image.texture=f.Idle;f.Image.color=f.Tint;f.Image.uvRect=facing;
             Position(f,p);
             if(visible){Destroy(f.Pit.gameObject);f.Pit=null;}
         }

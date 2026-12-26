@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using Quiz = InvisibleWars.TriviaBattle.JourneyQuiz;
 using System.Collections;
 using System.Reflection;
 using UnityEngine;
@@ -8,6 +9,182 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
+        public IEnumerator ExodusVolleyCheck()
+        {
+            enabled = false;
+            StopAllCoroutines();
+            storyRunning = moving = false;
+            storyPanel.SetActive(false);
+            if (occupationBackdrop) occupationBackdrop.SetActive(false);
+            boardPanel.SetActive(true);
+            RestoreBoardRenderers();
+            RefreshBattleFrames();
+            // Keep the test lane clear of randomly placed chests and traps.
+            for(int i=0; i<run.ChestSpaces.Length; i++)
+                if(run.ChestSpaces[i]==BoardSpace.CampWatch)run.ChestSpaces[i]=BoardSpace.Warrior;
+            run.Encounters.TryRemoveTrap(BoardSpace.CampWatch);
+            run.Encounters.TryRemoveTrap(BoardSpace.Start);
+            edenPreparedRoll = run.RollNumber;
+            UpdateEdenMap();
+            ShowItemReward(Treasure.TravelersCloak, "Correct answer. You escaped the trap.");
+            while (!rewardPanel.activeSelf) yield return null;
+            yield return "Item-found";
+            CloseReward();
+            for (int attempt=0; !TryOfferUpgrade(100, _ => {}); attempt++)
+                if (attempt>=20) throw new Exception("Equipment setup");
+            while (!rewardPanel.activeSelf) yield return null;
+            yield return "Equipment";
+            CloseReward();
+            boardPanel.SetActive(true);
+
+            bool Visible() => GameObject.Find("Volley warning") || GameObject.Find("Descending arrow");
+            void Stage(int steps, BoardSpace target)
+            {
+                if (!run.TryRoll(steps)) throw new Exception("Roll unavailable");
+                firstEdenTravelHour = true;
+                mosesMovePending = true;
+                pendingMosesVolley = new System.Collections.Generic.List<BoardSpace> { target };
+                edenPreparedRoll = run.RollNumber;
+                UpdateControls();
+                if (!PlanningTravel) throw new Exception($"Cannot plan at {run.Position}: board={boardPanel.activeSelf}, chest={edenChestOffer}, story={storyRunning}, battle={onBattleStage}, moving={moving}");
+            }
+            // A short Proceed is not an end, while moving toward an archer target.
+            Stage(3, BoardSpace.Warrior);
+            edenPlan.Add(BoardSpace.CampWatch);
+            UndoEdenHex();
+            if (Visible() || edenPlan.Count != 0) throw new Exception("Volley during route edit");
+            edenPlan.Add(BoardSpace.CampWatch);
+            ProceedEdenRoute();
+            while (moving)
+            {
+                if (Visible()) throw new Exception("Early shot during partial walk");
+                yield return null;
+            }
+            if (!PlanningTravel || run.RemainingSteps != 2 || pendingMosesVolley == null || Visible())
+                throw new Exception("Partial walk used volley "+run.Position+" "+run.RemainingSteps);
+            yield return "Before-End-Turn";
+            EndEdenTurn();
+            bool fired = false;
+            while (moving)
+            {
+                if (Visible() && !fired) { fired = true; yield return "After-End-Turn"; }
+                yield return null;
+            }
+            yield return null;
+            if (!fired || Visible() || pendingMosesVolley != null || InMosesQuiz || mosesMovePending)
+                throw new Exception("Miss failed to clear");
+            Debug.Log("PASS Moses partial Proceed, undo, End Turn without a route, miss and cleanup");
+            Stage(2, BoardSpace.CampWatch);
+            edenPlan.Add(BoardSpace.Start);
+            EndEdenTurn();
+            fired = false;
+            while (moving)
+            {
+                if (Visible())
+                {
+                    if (run.Position != BoardSpace.Start || run.RemainingSteps != 0) throw new Exception("Early queued volley");
+                    fired = true;
+                }
+                yield return null;
+            }
+            yield return null;
+            if (!fired || InMosesQuiz || Visible() || run.Position != BoardSpace.Start) throw new Exception("Queued End Turn failed");
+            Debug.Log("PASS Moses queued End Turn");
+            Stage(1, BoardSpace.CampWatch);
+            edenPlan.Add(BoardSpace.CampWatch);
+            ProceedEdenRoute();
+            while (moving) yield return null;
+            if (mosesQuiz != Quiz.Volley || pendingMosesVolley != null || run.RemainingSteps != 0)
+                throw new Exception($"Exact landing missed defense at {run.Position} remaining={run.RemainingSteps} pending={pendingMosesVolley!=null} quiz={mosesQuiz} planning={PlanningTravel} moving={moving} board={boardPanel.activeSelf}");
+            yield return null;
+            if (!journeyPanel.activeInHierarchy || battlePanel.activeInHierarchy || battleVitals.transform.parent.gameObject.activeInHierarchy) throw new Exception("Journey HUD");
+            yield return "Volley-defense";
+            journeyItems.onClick.Invoke();
+            if (!pouchPanel.activeSelf || journeyPanel.activeSelf) throw new Exception("Journey inventory");
+            ClosePouch();
+            if (!journeyPanel.activeSelf) throw new Exception("Journey return");
+            journeyBegin.onClick.Invoke();
+            if (!questionPanel.activeInHierarchy || trivia == null || journeyPanel.activeSelf) throw new Exception("Volley question handoff");
+            questionPanel.SetActive(false);
+            trivia = null;
+            activeQuestion = null;
+            Debug.Log("PASS Moses last movement point, hit, arrow defense and question handoff");
+            FinishMosesMove();
+            EndMosesQuiz();
+            BeginMosesQuiz(Quiz.Shore);
+            yield return "Shore";
+            EndMosesQuiz();
+            warriorFaith=BoardMaxFaith;
+            BeginMosesQuiz(Quiz.Crossing);
+            yield return "Crossing";
+            if (!journeyPanel.activeSelf) throw new Exception("Missing crossing UI");
+            EndMosesQuiz();
+            Debug.Log("PASS shared shore and crossing actions");
+            battlePanel.SetActive(false);
+            battleVitals.transform.parent.gameObject.SetActive(false);
+            CloseBattleView();
+            StartBattle(new BoardEncounter(run.Position, BasicEnemy.Warrior, 7, FearSpecial.None, true));
+            if (!enemyIntroPanel.activeSelf) throw new Exception("Chariot intro absent");
+            yield return null;
+            yield return "Chariot";
+            beginBattleButton.onClick.Invoke();
+            if (enemyIntroPanel.activeSelf) throw new Exception("Chariot did not begin");
+            while (playingMoves) yield return null;
+            ClearFormation();
+            CloseBattleView();
+            RestoreBoardRenderers();
+            FrameExodus();
+            bool reduced = reduceStoryMotion;
+            reduceStoryMotion = true;
+            bool arrived = false;
+            IEnumerator Approach()
+            {
+                yield return exodus.PartSea();
+                yield return exodus.ReleaseSpirits();
+                arrived = true;
+            }
+            StartCoroutine(Approach());
+            for (int frame=0; !arrived; frame++)
+            {
+                if (frame > 600) throw new Exception("Spirit approach timed out");
+                yield return null;
+            }
+            reduceStoryMotion = reduced;
+            RevealMosesCrossing();
+            for (int i=0; i<SpiritArt.Length; i++)
+            {
+                var sprite = GameObject.Find("Crossing spirit "+(i+1)).GetComponent<SpriteRenderer>();
+                var previous = spaces[(int)ExodusRoute.Finale[7+2*i]].position;
+                if (sprite.flipX != (sprite.transform.position.x < previous.x)) throw new Exception("Spirit hop facing "+i);
+            }
+            yield return "Spirit-approach";
+            for (int i = 0; i <= SpiritArt.Length; i++)
+            {
+                if (tactics != null) ClearFormation();
+                CloseBattleView();
+                battle = null;
+                activeEncounter = null;
+                bool spirit = i < SpiritArt.Length;
+                crossingSpirit = spirit ? i : -1;
+                var space = spirit ? ExodusRoute.Finale[6 + 2*i] : BoardSpace.CampWatch;
+                typeof(BoardRun).GetProperty("Position").SetValue(run,space);
+                StartBattle(new BoardEncounter(space, BasicEnemy.RavineAmbusher, 6+i, FearSpecial.WaterWave, false));
+                if (spirit && (enemyIntroName.text != SpiritNames[i] || enemyPortrait.texture != PrototypeArt.ReadTexture(SpiritArt[i])))
+                    throw new Exception("Wrong crossing introduction "+i);
+                if (i == 0) yield return "Torrent-intro";
+                beginBattleButton.onClick.Invoke();
+                while (playingMoves) yield return null;
+                yield return null;
+                var foe = cast[tactics.Foes[0]];
+                if ((foe.Image.uvRect.width < 0) != spirit || cast[tactics.Hero].Image.uvRect.width >= 0)
+                    throw new Exception("Incorrect facing "+i);
+                if (!spirit) break;
+                if (foe.Idle != PrototypeArt.ReadTexture(SpiritArt[i])) throw new Exception("Wrong spirit "+i);
+                yield return SpiritArt[i];
+            }
+            Debug.Log("PASS three crossing spirit portraits, facing and ordinary enemy reset");
+        }
+
         // Staged shore arrival. Exercise actual spectacle coroutines and crossing steps,
         // bypassing only the intervening story, questions, fights and campaign rewards.
         public IEnumerator ExodusWalkingCheck()
