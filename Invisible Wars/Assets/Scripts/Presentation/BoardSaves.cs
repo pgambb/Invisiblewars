@@ -33,6 +33,33 @@ namespace InvisibleWars
         private Button loadGameButton;
         private Button newGameButton;
         private const string CopyrightNotice = "Copyright \u00A9 2026 Tinmandesign.";
+        private RectTransform titleActions;
+        private void DrawTitleActions(RectTransform main,bool preview)
+        {
+            main.GetComponent<Image>().color=Color.clear;
+            ManuscriptButton Choice(string label,float y,Action run)
+            {
+                var button=InkButton(main,label,.15f,y,.85f,y+.435f,run);
+                var text=AddText(label+" caption",(RectTransform)button.transform,new Vector2(.09f,.2f),new Vector2(.91f,.86f));
+                text.text=label;
+                text.fontSizeMax=35;
+                text.fontStyle=FontStyles.Bold;
+                text.alignment=TextAlignmentOptions.Center;
+                text.raycastTarget=false;
+                button.Bind(InkSprite("tab"),InkSprite("tab-selected"),text,null,null,null);
+                if(preview)
+                {
+                    button.enabled=false;
+                    button.image.raycastTarget=false;
+                    button.Refresh(y>.4f);
+                }
+                return button;
+            }
+            var start=Choice("New game",.53f,OpenNameMenu);
+            var resume=Choice("Load game",.045f,OpenLoadMenu);
+            if(!preview){newGameButton=start;loadGameButton=resume;}
+        }
+
         private GameObject mainTitleMenu;
         private GameObject nameMenu;
         private TMP_Text namedRunLabel;
@@ -62,10 +89,11 @@ namespace InvisibleWars
             startPage.offsetMin = startPage.offsetMax = Vector2.zero;
             mainTitleMenu = startPage.gameObject;
 
-            var beta = AddText("Beta version", startPage, new Vector2(.12f, .68f), new Vector2(.88f, .79f));
+            var beta = AddText("Beta version", startPage, new Vector2(.12f, .793f), new Vector2(.88f, .855f));
             beta.text = "Beta Version";
             beta.fontStyle = FontStyles.Bold;
-            beta.fontSizeMax = 50f;
+            beta.fontSizeMax = 24f;
+            beta.characterSpacing=6;
             beta.color = new Color32(254, 218, 143, 255);
 
             var copyright = AddText("Copyright", startPage, new Vector2(.025f, .015f), new Vector2(.60f, .08f));
@@ -79,11 +107,10 @@ namespace InvisibleWars
             version.raycastTarget = false;
 
 
-            var main = AddPanel("Title menu", startPage, new Vector2(0.32f, 0.23f), new Vector2(0.68f, 0.67f));
-            newGameButton = AddButton("New game", main, 0.12f, 0.88f, OpenNameMenu, .55f, .87f);
-            loadGameButton = AddButton("Load game", main, 0.12f, 0.88f, OpenLoadMenu, .13f, .45f);
-            var notePlate = AddPanel("Story and trivia note", main, new Vector2(-0.27f, -0.32f), new Vector2(1.27f, -0.07f));
-            notePlate.GetComponent<Image>().color = new Color32(25, 20, 17, 218);
+            titleActions=AddPanel("Title menu",startPage,Vector2.zero,Vector2.one);
+            DrawTitleActions(titleActions,false);
+            var notePlate=AddPanel("Story and trivia note",startPage,new Vector2(.25f,.013f),new Vector2(.75f,.094f));
+            notePlate.GetComponent<Image>().color = new Color32(7, 13, 29, 190);
             notePlate.GetComponent<Image>().raycastTarget = false;
             var note = AddText("Story and Bible sources", notePlate, new Vector2(0.055f, 0.1f), new Vector2(0.945f, 0.9f));
             note.fontSizeMax = 17f;
@@ -169,6 +196,7 @@ namespace InvisibleWars
             classMenu.SetActive(false);
             nameMenu.SetActive(false);
             mainTitleMenu.SetActive(true);
+            PlaceCombatFrame(titleActions,LayoutPart.TitleMenu);
             EventSystem.current?.SetSelectedGameObject(newGameButton.gameObject);
         }
 

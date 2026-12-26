@@ -247,7 +247,7 @@ namespace InvisibleWars
                 Mathf.Max(42f, storyHeading.fontSizeMax + 14f));
             if (displayedArt != page.scene)
             {
-                SetStoryImage(storyImage, Resources.Load<Texture2D>("Story/" + page.scene));
+                SetStoryImage(storyImage, Resources.Load<Texture2D>(page.scene == "Threshold" ? "Threshold/Prologue" : "Story/" + page.scene));
                 displayedArt = page.scene;
                 if (storyIsEpilogue && chapter == BoardChapter.Wilderness && page.scene == "WildernessNeboFarewell")
                     prototypeAudio.PlayNeboRefrain();

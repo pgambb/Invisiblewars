@@ -34,7 +34,7 @@ namespace InvisibleWars
                 usedQuestions.Add(row.contentKey);
             }
             // Upgrade old ID-only checkpoints against ALL banks before any pool filters its cards.
-            QuestionHistory.Upgrade(usedQuestions, Resources.LoadAll<BibleQuestionBank>(string.Empty)
+            QuestionHistory.Upgrade(usedQuestions, AdventureBanks
                 .SelectMany(bank => bank.GetReviewedQuestions()));
         }
 

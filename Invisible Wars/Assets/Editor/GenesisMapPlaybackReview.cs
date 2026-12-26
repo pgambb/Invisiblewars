@@ -377,7 +377,7 @@ namespace InvisibleWars.Editor
             c.enabled=false;AudioListener.pause=true;
             if(SessionState.GetBool("IW.LoadingCaptured",false))
             {
-                if(UnityEngine.Object.FindFirstObjectByType<StartupLoadingView>())throw new Exception("Loading overlay survived initialization");
+                if(UnityEngine.Object.FindFirstObjectByType<StartupLoadingView>() is { Blocking:true })throw new Exception("Loading overlay survived initialization");
                 CaptureWithUI(Camera.main,"Startup-menu-ready.png");
                 Debug.Log("GenesisStartupLoading PASS: artwork overlay observed and dismissed at menu handoff.");
             }

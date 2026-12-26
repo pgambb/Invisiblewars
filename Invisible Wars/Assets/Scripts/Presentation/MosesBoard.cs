@@ -52,7 +52,7 @@ namespace InvisibleWars
         private QuestionDeck CreateCrossingDeck()
         {
             var random = new System.Random(Random.Range(0, int.MaxValue));
-            var cards = Resources.LoadAll<BibleQuestionBank>(string.Empty)
+            var cards = AdventureBanks
                 .SelectMany(bank => bank.GetReviewedQuestions())
                 .Where(q => q.Format == QuestionFormat.MultipleChoice)
                 .GroupBy(q => q.Id).Select(group => group.First()).ToArray();

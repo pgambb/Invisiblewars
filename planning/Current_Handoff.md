@@ -8,6 +8,12 @@ Use E:\InvisibleWars and feature/tabletop-strike-parry-dodge. Run `git -c safe.d
 
 Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Trivia_Standard.md) in full and follow the [SQL library workflow](../tools/question_library/README.md). Keep the complete KJV text. Five-book questions use canonical KJV order. The Scholar change below edits gameplay only.
 
+## Cinematic title | Editor review after release 96
+
+See [the title notes](Cinematic_Title.md) and [recording](../work/title/title6/Invisible-Wars-Threshold.mp4). The cinematic is in source control. The review recording and logs are local to the development workspace. The editor footer still shows the previous build number. The playable release 96 in `Invisible Wars/Builds/Main Campaign` has the illuminated combat menus and the earlier title. Check the release marker beside the executable when comparing installs. Keep active installs and saves intact.
+
+Unity review 10 passed the input, layout and menu checks. Review 11 verified the ten-bank catalog and review 12 covered campaign migration and seven boss handoffs. Test the cinematic with physical controls in the next standalone build.
+
 ## Release 96 | Main Campaign
 
 Peter requested the armor trial before the next portable build. The five-hero artwork checkpoint counts as Git version 95. Release 96 combines the shared manuscript pages and effects, Chains of Judgment and the [armor trial](Armor_Trial.md). Keep this delivery local. Check the build marker in `Invisible Wars/Builds/Main Campaign/release.txt` and the matching versioned ZIP before distributing anything.

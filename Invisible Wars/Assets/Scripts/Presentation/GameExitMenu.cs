@@ -87,6 +87,7 @@ namespace InvisibleWars
             exitShortcut.AddBinding("<Gamepad>/buttonEast");
             exitShortcut.performed += context =>
             {
+                if(titleGate&&titleGate.Blocking)return;
                 if(flyout){CloseFlyout();return;}
                 if (context.control.device is Gamepad && !skillsOpen && !(mapDrawer && mapDrawer.gameObject.activeInHierarchy)) return;
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT

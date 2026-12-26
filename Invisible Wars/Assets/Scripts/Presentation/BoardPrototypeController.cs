@@ -173,19 +173,32 @@ namespace InvisibleWars
             chapter = boardChapter;
         }
 
+        [Header("Cinematic title")]
+        [SerializeField] string titleTagline="The battle is unseen. The consequences are eternal.";
+        [SerializeField] ThresholdAudio.Levels titleMix=new();
+        StartupLoadingView titleGate;
+        // History upgrades and the crossing must see the same catalog and ordering.
+        private BibleQuestionBank[] adventureBanks;
+        private BibleQuestionBank[] AdventureBanks => adventureBanks ??= Resources.LoadAll<BibleQuestionBank>(string.Empty);
         private bool initializationComplete;
         private IEnumerator Start()
         {
+            bool prepared=false;
             StartupLoadingView loading=null;
-            if(chapter==BoardChapter.Genesis&&nextChapterEntry==null&&!resumeCheckpoint&&!constructFighting)
-            {
-                loading=StartupLoadingView.Create(transform,font);
-                yield return null;
-                yield return loading.LoadArtwork();
-                loading.SetStatus("Loading adventure content");yield return null;
-            }
             try
             {
+                if(chapter==BoardChapter.Genesis&&nextChapterEntry==null&&!resumeCheckpoint&&!constructFighting)
+                {
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+                    if(!ConstructPlayer)
+#endif
+                    {
+                        titleGate=loading=StartupLoadingView.Create(transform,font,titleTagline,reduceStoryMotion,titleMix);
+                        var requests=loading.LoadArtwork();
+                        while(requests.MoveNext())yield return requests.Current;
+                        loading.SetStatus("adventure content");
+                    }
+                }
 #if UNITY_EDITOR
             var startupWatch=System.Diagnostics.Stopwatch.StartNew();
             void StartupSample(string phase){Debug.Log($"Genesis startup phase {phase}: {startupWatch.Elapsed.TotalMilliseconds:F1} ms");startupWatch.Restart();}
@@ -200,7 +213,8 @@ namespace InvisibleWars
             var fallbackBank = Resources.Load<BibleQuestionBank>("Bible-wide Fallback Questions");
             boardFallbackQuestions = (fallbackBank?.GetReviewedQuestions() ?? System.Array.Empty<BibleQuestion>())
                 .Concat(itemQuestions).ToArray();
-            var allBanks = Resources.LoadAll<BibleQuestionBank>(string.Empty);
+            if(loading)adventureBanks=loading.TakeBanks();
+            var allBanks=AdventureBanks;
             chapterFormats = questions.Where(q => q.Format != QuestionFormat.MultipleChoice).ToArray();
             generalFormats = boardFallbackQuestions.Where(q => q.Format != QuestionFormat.MultipleChoice).ToArray();
             questions = questions.Where(q => q.Format == QuestionFormat.MultipleChoice).ToArray();
@@ -216,7 +230,7 @@ namespace InvisibleWars
 #if UNITY_EDITOR
             StartupSample("content");
 #endif
-            if(loading){loading.SetStatus("Preparing sound");yield return null;}
+            if(loading){loading.SetStatus("campaign audio");yield return null;}
             chapterEntry = nextChapterEntry;
             nextChapterEntry = null;
             bool loaded = resumeCheckpoint;
@@ -230,10 +244,11 @@ namespace InvisibleWars
             encounterSeed = UseFixtureSeed ? 33 + fixtureSeedIndex : chapterEntry?.EncounterSeed ?? Random.Range(0, int.MaxValue);
             prototypeAudio = gameObject.AddComponent<PrototypeAudio>();
             prototypeAudio.Initialize(chapter);
+            if(loading)loading.Bind(prototypeAudio);
 #if UNITY_EDITOR
             StartupSample("audio");
 #endif
-            if(loading){loading.SetStatus("Preparing menus");yield return null;}
+            if(loading){loading.SetStatus("the campaign menus");yield return null;}
 #if NOAH_WEAPON_TRIAL
             if (chapter == BoardChapter.Noah) occupation = trialHero;
 #endif
@@ -244,11 +259,12 @@ namespace InvisibleWars
                 if(chapter==BoardChapter.Wilderness)
                     adventureScenery.ApplyTerrain(transform.Find("Illustrated Board Terrain").GetComponent<SpriteRenderer>());
             }
-            CreateControls();
+            var controls=CreateControls(loading!=null);
+            while(controls.MoveNext())yield return controls.Current;
 #if UNITY_EDITOR
             StartupSample("scenery-and-controls");
 #endif
-            if(loading){loading.SetStatus("Preparing the map");yield return null;}
+            if(loading){loading.SetStatus("the adventure map");yield return null;}
             if (BoardRun.UsesExploration(chapter)) InitializeEdenMap();
             boardPath = GetComponent<BoardPathTiles>() ?? gameObject.AddComponent<BoardPathTiles>();
             boardPath.Initialize(spaces, chapter);
@@ -260,6 +276,7 @@ namespace InvisibleWars
 #endif
             ResetBoard();
             initializationComplete=true;
+            prepared=!loading;
             if (constructFighting) { StartConstructBattle(); yield break; }
             if (!loaded && (chapterEntry != null || chapter == BoardChapter.Wilderness))
                 SaveBoardStart();
@@ -268,7 +285,20 @@ namespace InvisibleWars
             else if (loaded)
                 EventSystem.current?.SetSelectedGameObject(rollButton.gameObject);
             else if (chapter == BoardChapter.Genesis)
-                ShowTitle();
+            {
+                if(loading)
+                {
+                    boardPanel.SetActive(false);
+                    HideBoardRenderers();
+                    prepared=true;
+                    loading.Complete(()=>
+                    {
+                        ShowTitle();
+                        titleGate.PlaceBehind(occupationBackdrop,mainTitleMenu);
+                    });
+                }
+                else ShowTitle();
+            }
             else
             {
                 boardPanel.SetActive(false);
@@ -282,12 +312,12 @@ namespace InvisibleWars
             StartupSample("reset-and-menu");
 #endif
             }
-            finally{if(loading)loading.Dismiss();}
+            finally{if(loading&&!prepared)loading.Failed();}
         }
 
         private void LateUpdate()
         {
-            if(!initializationComplete)return;
+            if(!initializationComplete||titleGate&&titleGate.Blocking)return;
             TickElior();
             TickAngels();
             UpdateIdolAtmosphere();
@@ -836,7 +866,7 @@ namespace InvisibleWars
             }
         }
 
-        private void CreateControls()
+        private IEnumerator CreateControls(bool staged)
         {
             if (FindAnyObjectByType<EventSystem>() == null)
             {
@@ -858,12 +888,14 @@ namespace InvisibleWars
             scaler.matchWidthOrHeight = .5f;
 
             CreateBoardDock(screen.transform);
+            if(staged)yield return null;
             var rect = (RectTransform)boardPanel.transform;
             if (chapter == BoardChapter.Genesis)
                 CreateOccupationPanel(screen.transform);
             if (TravelingIdol.BaseChance(chapter) > 0) CreateIdolPresentation(screen.transform);
             CreateStoryPanel(screen.transform);
             CreateCredits(screen.transform);
+            if(staged)yield return null;
             CreateCampaignControls(screen.transform, rect);
             CreateJosephDialogue(screen.transform, rect);
 
@@ -871,8 +903,10 @@ namespace InvisibleWars
             {
                 CreateQuestionPanel(screen.transform);
                 CreateBattlePanel(screen.transform);
+                if(staged)yield return null;
                 CreateCombatReview(screen.transform);
                 CreatePouch(screen.transform);
+                if(staged)yield return null;
                 CreateLootPanel(screen.transform);
                 CreateRewardPanel(screen.transform);
                 CreateClearPanel(screen.transform);
@@ -881,15 +915,18 @@ namespace InvisibleWars
                 boardPouchButton = AddButton("Items", rect, 0.632f, 0.746f, ShowPouch, DockButtonBottom, DockButtonTop);
                 RpgUi.Icon(boardPouchButton, "pouch");
                 CreateEnemyIntro(screen.transform);
+                if(staged)yield return null;
                 CreateInnPanel(screen.transform);
                 if (chapter == BoardChapter.Jacob)
                     CreateAngelOffer(screen.transform);
                 battleStage = gameObject.AddComponent<BattleStage>();
                 battleStage.Initialize(screen.transform, prototypeAudio, () => MenuIsOpen);
+                if(staged)yield return null;
             }
 
             prototypeArt = gameObject.AddComponent<PrototypeArt>();
             prototypeArt.Initialize(spaces[(int)BoardSpace.Treasure], spaces[(int)BoardSpace.Inn], prototypeAudio, () => MenuIsOpen);
+            if(staged)yield return null;
             if (questionPanel != null)
             {
                 CreateSkillAndGiftControls(screen.transform, rect);
@@ -905,20 +942,16 @@ namespace InvisibleWars
         {
             var cover = AddPanel("Title Background", screen, Vector2.zero, Vector2.one);
             occupationBackdrop = cover.gameObject;
-            SetStoryImage(AddStoryImage(cover), Resources.Load<Texture2D>("Story/Threshold"));
+
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
             if (ConstructPlayer)
             {
+                SetStoryImage(AddStoryImage(cover), Resources.Load<Texture2D>("Threshold/Prologue"));
                 CreateConstructMenu(cover);
                 occupationBackdrop.SetActive(false);
                 return;
             }
 #endif
-            var title = AddText("Game Title", cover, new Vector2(0.13f, 0.79f), new Vector2(0.87f, 0.98f));
-            title.text = "INVISIBLE WARS";
-            title.fontStyle = FontStyles.Bold;
-            title.fontSizeMax = 60f;
-            title.color = new Color32(254, 218, 143, 255);
             var panel = AddPanel("Hero Classes", cover, new Vector2(0.11f, 0.07f), new Vector2(0.89f, 0.80f));
             AddText("Choose Class", panel, new Vector2(0.05f, 0.85f), new Vector2(0.34f, 0.97f)).text = "Choose your class";
             occupationChoices = new Button[System.Enum.GetValues(typeof(HeroOccupation)).Length];
