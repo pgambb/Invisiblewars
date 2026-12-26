@@ -231,7 +231,8 @@ namespace InvisibleWars
         private void RefreshGear()
         {
             gearPreview.Show(EquippedCombatClip,occupation==HeroOccupation.ProdigalSon);
-            int first=NoGear;
+            int first=gear.Worn(false).HP==0?gear.SpareArmorSlot():NoGear;
+            if(first<0)first=NoGear;
             for(int i=ArmorSlot;i<GearStorage.CarryCapacity;i++)
             {
                 var cell=Cell(i);
@@ -242,7 +243,9 @@ namespace InvisibleWars
                 if (first==NoGear && i>=0) first=i;
                 cell.icon.uvRect=GearUV(p);
                 string type=p.weapon?"Weapon":"Armor";
-                cell.label.text=i>=0 ? $"<mark=#241609EE> +{p.rank} </mark>" :
+                if(i>=0)RpgUi.Place(cell.label.rectTransform,p.weapon?.53f:.04f,.035f,.932f,.34f);
+                string condition=p.weapon?"":$"  {p.HP}/{p.MaxHP}";
+                cell.label.text=i>=0 ? $"<mark=#241609EE> +{p.rank}{condition} </mark>" :
                     $"<color=#93DFD1><size=85%>{type}</size></color>\n<b>{GearName(p)}</b>" +
                     (p.weapon ? "" : $"\n<size=82%>Durability  {p.HP}/{p.MaxHP}</size>");
             }
@@ -268,6 +271,8 @@ namespace InvisibleWars
             gearAction.interactable=GearUnlocked && item.HasValue && (slot>=0 ||
                 Removable(item.Value) && gear.Storage.FreeSlot()>=0);
             gearHint.text=!GearUnlocked ? "Equipment changes are unavailable during this encounter." :
+                gear.Worn(false).HP==0 && gear.SpareArmorSlot()>=0 ? "Armor broken. Select a spare in Carried Gear and choose Equip." :
+                gear.Worn(false).HP==0 ? "Armor broken. Use a repair kit on the board or visit a merchant for repairs." :
                 slot<0 && item.HasValue && !Removable(item.Value) ? "Starting equipment must stay equipped until replaced." :
                 gear.Storage.FreeSlot()<0 ? "Carried gear is full. Swap a piece with its matching slot." :
                 "Drag gear to your hero or an equipment slot.";
@@ -290,7 +295,7 @@ namespace InvisibleWars
             {
                 string Soak(string name,ChestResistance kind) => Stat(name,item.Protection(2,kind),old.Protection(2,kind));
                 result+=Stat("Durability",item.HP,old.HP,"/"+item.MaxHP)+"\n"+Soak("Physical",ChestResistance.None)+
-                    "\n"+Soak("Burn",ChestResistance.Burn)+"   "+Soak("Poison",ChestResistance.Poison);
+                    "\n"+Soak("Burn",ChestResistance.Burn)+"\n"+Soak("Poison",ChestResistance.Poison);
             }
             gearInfo.text=result;
         }
@@ -310,6 +315,7 @@ namespace InvisibleWars
             if (source<0 || target<0) boardActors?.SetOccupation(occupation,EquippedCombatClip);
             if (visitingSanctuary && sanctuary.activeSelf) RefreshSanctuary();
             RefreshGear();
+            RefreshArmorReminder();
         }
 
         private void BeginGearDrag(int source,PointerEventData e)

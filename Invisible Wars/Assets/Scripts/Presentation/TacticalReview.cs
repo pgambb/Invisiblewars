@@ -729,6 +729,50 @@ namespace InvisibleWars
             Debug.Log("PASS solo Roaring Lion, lieutenant health, melee profile and ground contacts");
         }
 
+        private System.Collections.IEnumerator DefenseFaithCheck()
+        {
+            TriviaBattle.DefenseFaithQA();
+            saveId=null;
+            constructFighting=false;
+            occupationBackdrop?.SetActive(false);
+            occupation=reviewHero=HeroOccupation.FutureWarrior;
+            run.SimulationLevel=6;
+            var storage=new GearStorage{armorWear=16};
+            storage.Put(0,new GearPiece{rank=2,wear=13});
+            storage.Put(1,new GearPiece{weapon=true,rank=1});
+            storage.Put(7,new GearPiece{rank=2});
+            gear=new HeroGear(1,2,6,default,storage);
+            warriorHealth=HeroMaxHealth;warriorFaith=BoardMaxFaith;
+            edenPreparedRoll=run.RollNumber;
+            RestoreBoardRenderers();
+            boardPanel.SetActive(true);
+            UpdateBoardDock();
+            yield return null;
+            yield return "broken";
+            OpenInventory(2);
+            yield return null;
+            if(!gearAction.interactable||selectedGear!=7||gear.Worn(false).HP!=0)throw new Exception($"Spare selection: {selectedGear}, unlocked {GearUnlocked}, moving {moving}, covered {PouchCovered}");
+            yield return "spare";
+            gearAction.onClick.Invoke();
+            ClosePouch();
+            if(gear.Worn(false).HP!=16||boardHeroIdentity.text.Contains("broken"))throw new Exception("Spare swap");
+            ReviewFormation(4);
+            var t=tactics;
+            t.Defense=false;t.NeedQuestion=true;t.Focus=t.Foes[0];t.Faith=6;
+            ChooseSkill(S.Cleave);
+            yield return null;
+            yield return "pair";
+            t.Foes[1].HP=0;
+            DisplayTactics();
+            yield return null;
+            yield return "gap";
+            t.Defense=true;
+            ChooseSkill(S.Block);
+            yield return null;
+            yield return "block";
+            Debug.Log("PASS DefenseFaith equipment reminder, manual swap and tactical previews");
+        }
+
         private System.Collections.IEnumerator CampaignHudCheck(bool boxer)
         {
             Time.captureFramerate=20;

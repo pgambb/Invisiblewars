@@ -249,7 +249,7 @@ namespace InvisibleWars
                 tiers.Add($"{DifficultyName(tier)} {damage} HP / +{TriviaBattle.FaithReward(tier)} Faith");
             }
             CharacterRow(text, "Question tiers", string.Join("    ·    ", tiers.GetRange(0, 2)) + "\n" + string.Join("    ·    ", tiers.GetRange(2, 2)) +
-                "\nA correct answer deals damage and earns the listed Faith. A miss or timeout starts from the same damage tier before Fear or defenses.");
+                "\nAttacks use the tiers above. A correct shared defense restores 1 Faith total, up to your cap. Curse and Joseph’s Coat block recovery.");
             double baseTime = mosesQuiz switch
             {
                 TriviaBattle.JourneyQuiz.Volley => 10, TriviaBattle.JourneyQuiz.Crossing => 12,

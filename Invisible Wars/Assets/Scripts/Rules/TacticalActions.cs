@@ -498,7 +498,27 @@ namespace InvisibleWars
                 LostCover=false;
                 Incoming+=roundDamage;Worst=Math.Max(Worst,roundDamage);
             }
+            internal int DefenseFaithEarned { get; private set; }
+            internal bool DefenseRewardEnabled=>Defense&&NeedQuestion&&Hero.Curse==0&&
+                Book?.JosephWard!=true&&Book?.EarnCombatFaith!=false;
+
             internal void Resolve(Skill s,int v,bool correct)
+            {
+                // Automatic phases also pass correct=true. Count actual questions, including Siege.
+                // Check suppression before a hit can consume the coat, and capacity after payment.
+                DefenseFaithEarned=0;
+                bool eligible=correct&&DefenseRewardEnabled;
+                int before=Questions;
+                ResolveAction(s,v,correct);
+                if(!eligible||Questions==before||!Hero.Alive||Faith>=MaxFaith)return;
+                DefenseFaithEarned=1;
+                Faith++;
+                Recovered++;
+                if(Book!=null)Book.Faith=Faith;
+                Report="Defense +1 Faith  ·  "+Report;
+            }
+
+            void ResolveAction(Skill s,int v,bool correct)
             {
                 if(Siege&&Defense){ResolveSiegeDefense(s,v,correct);return;}
                 if(Book?.IsAngelTrial==true)

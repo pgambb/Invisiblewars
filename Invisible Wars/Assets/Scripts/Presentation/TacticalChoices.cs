@@ -23,7 +23,7 @@ namespace InvisibleWars
         private static string FormationHint(S skill)=>skill switch
         {
             S.Trap=>"Set a one-use swinging log. It rolls d6 + 2 and automatically strikes all available enemies next offensive phase. Dodge only; soak applies. Can stun. Two-round cooldown after release.",
-            S.Cleave=>"Strike the selected foe and an adjacent enemy.",
+            S.Cleave=>"Strike the selected foe and one adjacent foe. Gaps stop Cleave. The cost stays the same for one target.",
             S.Flurry=>"Strike twice or pick a second enemy to split the blows.",
             _=>throw new ArgumentOutOfRangeException(nameof(skill))
         };

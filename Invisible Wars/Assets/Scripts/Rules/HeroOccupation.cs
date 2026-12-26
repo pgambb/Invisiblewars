@@ -124,7 +124,7 @@ namespace InvisibleWars
         {
             HeroOccupation.FutureWarrior => new HeroAbility("Lay on Hands", MasterAbilityCost, "Restore up to 4 HP · once per board"),
             HeroOccupation.Minister => new HeroAbility("Blessed", MasterAbilityCost, "Gain 4 temporary HP · once per encounter"),
-            HeroOccupation.BibleScholar => new HeroAbility("Discernment II", 0, "Passive at level 7. May leave two answers on Hard and Very Hard."),
+            HeroOccupation.BibleScholar => new HeroAbility("Discernment II", 0, "Passive at level 7. May leave two choices or place two books on Hard and Very Hard."),
             _ => new HeroAbility("Summon Treasure", MasterAbilityCost, "Conjure a random item · once per board")
         };
 

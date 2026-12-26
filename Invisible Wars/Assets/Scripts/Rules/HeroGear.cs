@@ -153,6 +153,18 @@
             wear = weapon ? 0 : Storage.armorWear, resistance = weapon ? ChestResistance.None : Storage.chestResistance };
 
         internal const int WeaponSlot = -1, ArmorSlot = -2;
+        internal int SpareArmorSlot()
+        {
+            int best=-1,hp=0;
+            for(int i=0;i<GearStorage.CarryCapacity;i++)
+                if(Storage.At(i) is GearPiece piece&&!piece.weapon&&piece.HP>hp)
+                {
+                    best=i;
+                    hp=piece.HP;
+                }
+            return best;
+        }
+
         internal GearPiece? Piece(int slot) => slot < 0 ? Worn(slot == WeaponSlot) : Storage.At(slot);
         internal static bool Removable(GearPiece piece) => piece.rank > 0 || piece.resistance != ChestResistance.None;
 

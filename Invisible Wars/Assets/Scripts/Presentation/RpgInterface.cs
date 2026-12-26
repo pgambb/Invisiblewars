@@ -80,6 +80,16 @@ namespace InvisibleWars
             }
         }
 
+        private void RefreshArmorReminder()
+        {
+            if(!boardHeroIdentity||run==null)return;
+            string label=HeroOccupations.Name(occupation);
+            if(gear.Worn(false).HP==0)
+                label=gear.SpareArmorSlot()>=0?"<color=#FFBE79>Armor broken · Equip spare</color>":
+                    "<color=#FFBE79>Armor broken · Repair</color>";
+            boardHeroIdentity.text=$"{label}  |  Lv {run.HeroLevel}";
+        }
+
         private void UpdateBoardDock()
         {
             if (portraitOccupation != occupation)
@@ -93,7 +103,7 @@ namespace InvisibleWars
                 portraitOccupation = occupation;
             }
             int maxFaith = BoardMaxFaith;
-            boardHeroIdentity.text = $"{HeroOccupations.Name(occupation)}  |  Lv {run.HeroLevel}";
+            RefreshArmorReminder();
             boardHealthText.text = $"HP {warriorHealth}/{HeroMaxHealth}" + (pendingTrialHealth > 0 ? $" +{pendingTrialHealth}" : "");
             boardFaithText.text = $"Faith {warriorFaith}/{maxFaith}";
             SetBarFill(boardHealthFill, (float)warriorHealth / HeroMaxHealth);

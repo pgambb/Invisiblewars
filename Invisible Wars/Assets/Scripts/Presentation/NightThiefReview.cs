@@ -11,13 +11,48 @@ namespace InvisibleWars
         private IEnumerator BookOrderCheck()
         {
             saveId=null;chapterEntry=null;constructFighting=false;chapter=BoardChapter.Genesis;
-            occupation=HeroOccupation.FutureWarrior;encounterSeed=33;
+            occupation=HeroOccupation.BibleScholar;encounterSeed=33;
             occupationBackdrop?.SetActive(false);mainTitleMenu.SetActive(false);loadMenu.SetActive(false);
             ResetBoard();RestoreBoardRenderers();StartBattle(null);if(enemyIntroPanel.activeSelf)BeginBattle();
             QuestionHistoryQA.CheckBookOrder();
             for(int i=0;i<30;i++)yield return null;
             battlePanel.SetActive(false);
-            var card=QuestionHistoryQA.BookOrderFixture();OpenQuestion(card);
+            var card=QuestionHistoryQA.BookOrderFixture();
+            OnlyPlates();
+            var originalBattle=battle;
+            foreach(int level in new[]{6,7}){
+                battle=new TriviaBattle(false,50,50,20,HeroOccupation.BibleScholar,3);
+                battle.StartTabletop(false,run,true);
+                battle.ConfigureHero(level,8,false,0);
+                battle.RandomIndex=n=>0;
+                OpenQuestion(card);
+                for(int frame=0;frame<4;frame++)yield return null;
+                int rank=level>=7?2:1;
+                if(filledWords.Count(i=>i>=0)!=rank || fixedBookSlots.Count!=rank)throw new Exception("Discernment rank");
+                int empty=Array.IndexOf(filledWords,-1);
+                foreach(int slot in fixedBookSlots){
+                    int word=filledWords[slot];
+                    if(displayedChoices[word].Id!=card.WordOrder[slot])throw new Exception("Discernment order");
+                    PlaceVerseWord(slot);
+                    verseBlanks[empty].GetComponent<VerseDrop>().Place(word);
+                    verseBlanks[slot].GetComponent<VerseDrop>().Place(Array.FindIndex(displayedChoices,c=>c.Id==card.WordOrder[empty]));
+                    if(filledWords[slot]!=word||filledWords[empty]!=-1)throw new Exception("Discernment lock");
+                }
+                yield return "book-order-scholar-"+level;
+                for(int i=0;i<5;i++)if(filledWords[i]<0){
+                    SelectVerseWord(Array.FindIndex(displayedChoices,c=>c.Id==card.WordOrder[i]));
+                    PlaceVerseWord(i);
+                }
+                if(!verseSubmit.interactable || !filledWords.Select(w=>displayedChoices[w].Id).SequenceEqual(card.WordOrder))
+                    throw new Exception("Discernment completion");
+            }
+            battle=originalBattle;
+            var originalRandom=battle.RandomIndex;
+            battle.RandomIndex=n=>n-1;
+            OpenQuestion(card);
+            battle.RandomIndex=originalRandom;
+            if(fixedBookSlots.Count!=0 || filledWords.Any(i=>i>=0))throw new Exception("Discernment carried over");
+            Debug.Log("PASS BookOrder Discernment ranks, placement, locks, completion and reset");
             for(int i=0;i<20;i++)yield return null;
             yield return "book-order-empty";
             for(int slot=0;slot<5;slot++){

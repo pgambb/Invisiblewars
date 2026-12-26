@@ -130,13 +130,18 @@ namespace InvisibleWars
                 var button = AddButton("Verse blank " + (i + 1), parent, .04f + .23f*i, .26f + .23f*i,
                     () => PlaceVerseWord(blank), .56f, .67f);
                 verseBlanks[i] = button;
-                button.gameObject.AddComponent<VerseDrop>().Place = word => { selectedWord = word; PlaceVerseWord(blank); };
+                button.gameObject.AddComponent<VerseDrop>().Place = word =>
+                {
+                    if (!CanArrangeVerse || fixedBookSlots.Contains(blank) || FixedBook(word)) return;
+                    selectedWord = word;
+                    PlaceVerseWord(blank);
+                };
             }
             for (int i = 0; i < answerButtons.Length; i++)
             {
                 var drag = answerButtons[i].gameObject.AddComponent<VerseDrag>();
                 drag.Word = i;
-                drag.EnabledForQuestion = () => CanArrangeVerse;
+                drag.EnabledForQuestion = () => CanArrangeVerse && !FixedBook(drag.Word);
             }
             verseSubmit = AddButton("Submit verse", parent, .33f, .67f, SubmitVerse, .19f, .285f);
             SetVerseVisible(false);
@@ -145,9 +150,28 @@ namespace InvisibleWars
         private bool CanArrangeVerse => activeQuestion?.IsOrdered == true && trivia != null &&
             !trivia.IsFinished && !MenuIsOpen && questionPanel.activeInHierarchy;
 
-        private int OpenVerse()
+        private readonly HashSet<int> fixedBookSlots = new HashSet<int>();
+
+        private bool FixedBook(int word) => activeQuestion?.Format == QuestionFormat.BookOrder &&
+            fixedBookSlots.Contains(Array.IndexOf(filledWords, word));
+
+        private int OpenVerse(int insight)
         {
             filledWords = Enumerable.Repeat(-1, activeQuestion.WordOrder.Count).ToArray();
+            fixedBookSlots.Clear();
+            if (activeQuestion.Format == QuestionFormat.BookOrder && insight > 0)
+            {
+                var slots = Enumerable.Range(0, filledWords.Length).ToList();
+                for (int n = 0; n < insight; n++)
+                {
+                    int index = Random.Range(0, slots.Count);
+                    int slot = slots[index];
+                    slots.RemoveAt(index);
+                    string id = activeQuestion.WordOrder[slot];
+                    filledWords[slot] = Array.FindIndex(displayedChoices, 0, displayedChoiceCount, c => c.Id == id);
+                    fixedBookSlots.Add(slot);
+                }
+            }
             selectedWord = -1;
             questionHeading.text = $"Complete the verse | {activeQuestion.ScriptureReference} ({activeQuestion.Translation})";
             questionHeading.text += " | Drag or select a word, then a blank";
@@ -180,7 +204,7 @@ namespace InvisibleWars
 
         private void SelectVerseWord(int word)
         {
-            if (!CanArrangeVerse) return;
+            if (!CanArrangeVerse || FixedBook(word)) return;
             selectedWord = selectedWord == word ? -1 : word;
             RefreshVerse();
             if (selectedWord >= 0)
@@ -192,7 +216,7 @@ namespace InvisibleWars
 
         private void PlaceVerseWord(int blank)
         {
-            if (!CanArrangeVerse) return;
+            if (!CanArrangeVerse || fixedBookSlots.Contains(blank) || (selectedWord >= 0 && FixedBook(selectedWord))) return;
             if (selectedWord >= 0)
             {
                 int old = Array.IndexOf(filledWords, selectedWord);
@@ -211,7 +235,10 @@ namespace InvisibleWars
             {
                 int choice = filledWords[i];
                 string word = choice < 0 ? "____" : displayedChoices[choice].Text;
-                verseBlanks[i].GetComponentInChildren<TMP_Text>(true).text = $"{i+1}. {word}";
+                bool fixedSlot = fixedBookSlots.Contains(i);
+                verseBlanks[i].interactable = !fixedSlot;
+                var label = verseBlanks[i].GetComponentInChildren<TMP_Text>(true);
+                label.text = fixedSlot ? $"<color=#FFD675>{i+1}. {word}</color>" : $"{i+1}. {word}";
                 if (choice >= 0)
                     sentence = sentence.Replace($"[{i+1}]", word);
             }

@@ -106,8 +106,16 @@ namespace InvisibleWars
                     TacButton(control,t.Book.Protecting?"Protect Altar: On":"Protect Altar: Off",.012f,.98f,.221f,1.39f,()=>
                     {t.Book.SetProtection(!t.Book.Protecting);DisplayTactics();},t.Book.Protecting);
             }
+            if(t.Defense&&string.IsNullOrEmpty(dock.Extra.text)&&t.NeedQuestion)
+                dock.Extra.text=!t.DefenseRewardEnabled?"Faith recovery blocked":
+                    t.Faith<t.MaxFaith||t.Cost(tactic)>0?"Correct defense +1 Faith":"Faith full";
             if(!t.Defense)
             {
+                if(tactic==S.Cleave)
+                {
+                    var neighbor=t.Affected(tactic).Skip(1).FirstOrDefault();
+                    dock.Extra.text=neighbor==null?"<color=#FFBD89>No adjacent foe</color>":"Also targets "+Title(neighbor);
+                }
                 dock.Enemy.text=$"{Title(enemy)}      {enemy.HP}/{enemy.Max} HP";SetBarFill(dock.TargetLife,(float)enemy.HP/enemy.Max);
                 dock.Stats.text=$"Guard {enemy.Guard}      Soak {enemy.Soak}      Lv {enemy.Level}";
                 dock.Intent.text=PlanName(enemy)+enemy.State;

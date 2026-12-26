@@ -518,6 +518,7 @@ namespace InvisibleWars
         {
             var t=tactics;
             string result=!constructFighting?feedback:t.Finished?t.Won?$"Victory    +{t.Score} score    +{t.Silver} silver    ·    {t.Loot} loot roll":"Defeat":feedback;
+            if(t.DefenseFaithEarned>0)result+="  ·  Defense +1 Faith";
             bool follow=t.FollowTarget?.Alive==true&&!t.Finished&&(t.ThrowFollow||t.Faith>=HeroOccupations.DoubleStrikeCost);
             if(currentLearning!=null){
                 Action proceed=AdvanceTactics,decline=null;

@@ -44,7 +44,7 @@ namespace InvisibleWars
                 string effect=s switch{
                     Skill.Power=>"+"+(v-1+(Class switch{H.Minister=>7,H.FutureWarrior=>4,H.Archaeologist=>3,_=>5}))+" dmg",Skill.Trap=>"Trap",
                     Skill.Disrupt=>"−2 Fear",Skill.Survey=>"Tier "+v,
-                    Skill.Cleave=>"Adjacent",Skill.Flurry=>"Flurry",Skill.Team or Skill.Triple=>"Combo",
+                    Skill.Cleave=>Affected(s).Count()==2?"2 targets":"1 target",Skill.Flurry=>"Flurry",Skill.Team or Skill.Triple=>"Combo",
                     Skill.Truth=>"+"+HeroOccupations.ActionDamageBonus(Class,1,Level)+" dmg",
                     Skill.Expose=>"+2 dmg",Skill.ExposeII=>"+4 dmg",
                     Skill.Drive when v<3=>"Hard required",_=>"Strike "+strike};
@@ -93,7 +93,7 @@ namespace InvisibleWars
             internal void Connect(TriviaBattle book,BoardRun board)
             {
                 Board=board;
-                Book=book??new TriviaBattle(false,Focus.Max,Hero.HP,Faith,Class,Focus.Level){Tabletop=true,Playtest=true};
+                Book=book??new TriviaBattle(false,Focus.Max,Hero.HP,Faith,Class,Focus.Level){Tabletop=true,Playtest=true,EarnCombatFaith=true};
                 if(book==null)
                 {
                     Book.ConfigureHero(Level,0,false,0);

@@ -1050,7 +1050,7 @@ namespace InvisibleWars
             string type = heroClass is HeroOccupation.FutureWarrior or HeroOccupation.BibleScholar ? "Reaction" : "Sustained";
             skills.AppendLine($"<b>{defense.Name}</b> · {defense.Cost} Faith · {type}\n{defense.Description}");
             var master = HeroOccupations.MasterAbility(heroClass);
-            if(heroClass==HeroOccupation.BibleScholar)skills.Append("\nPassive Discernment removes a wrong answer on some Hard and Very Hard combat questions. Level 7 leaves two answers.");
+            if(heroClass==HeroOccupation.BibleScholar)skills.Append("\nDiscernment may remove a wrong choice or place one book on Hard and Very Hard combat questions. Level 7 leaves two choices or places two books.");
             else skills.Append($"\n<b>Level 3 · {master.Name}</b> · {master.Cost} Faith\n{master.Description}");
             if (HeroOccupations.ActionCount(heroClass, 4) > HeroOccupations.ActionCount(heroClass))
             {
@@ -1292,8 +1292,9 @@ namespace InvisibleWars
             }
             bool verse = activeQuestion.IsOrdered;
             int insight=battle?.RollInsight(trivia,activeQuestion.Difficulty,displayedChoiceCount,
-                !verse&&battle.Tabletop&&activeQuestion.Format==QuestionFormat.MultipleChoice&&!swapChoiceLimit.HasValue)??0;
-            int shownChoices = verse ? OpenVerse() : ShowAnswerChoices(swapChoiceLimit);
+                battle.Tabletop && !swapChoiceLimit.HasValue &&
+                (activeQuestion.Format is QuestionFormat.MultipleChoice or QuestionFormat.BookOrder))??0;
+            int shownChoices = verse ? OpenVerse(insight) : ShowAnswerChoices(swapChoiceLimit);
             swapChoiceLimit = null;
             SetVerseVisible(verse);
             if (activeQuestion.Format == QuestionFormat.TrueFalse && battle != null && !InMosesQuiz)
@@ -1357,10 +1358,10 @@ namespace InvisibleWars
             attempt.StartTimer(started);
             StartFieldClock(attempt);
             RefreshTimeTreasures(true);
-            foreach (var button in answerButtons)
-                button.interactable = true;
+            for (int i = 0; i < answerButtons.Length; i++)
+                answerButtons[i].interactable = !FixedBook(i);
             answerKeys.Enable();
-            var firstChoice = System.Array.Find(answerButtons, button => button.gameObject.activeSelf);
+            var firstChoice = System.Array.Find(answerButtons, button => button.gameObject.activeSelf && button.interactable);
             if (!MenuIsOpen && firstChoice != null)
                 EventSystem.current?.SetSelectedGameObject(firstChoice.gameObject);
 

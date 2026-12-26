@@ -121,6 +121,7 @@ namespace InvisibleWars
             tactics.Faith=battle.Faith;
             tactics.Level=tactics.Hero.Level=run.HeroLevel;
             ResolveFormation(true,attempt.IsCorrect);
+            if(tactics.DefenseFaithEarned>0&&currentLearning!=null)currentLearning.Outcome+="  ·  +1 Faith";
             LogGenesis("answer",$"{tactics.Round} | {tactic} | {activeQuestion.Difficulty} | {activeQuestion.Id} | {result} | {tactics.Report}");
             questionPanel.SetActive(false);
             trivia=null;activeQuestion=null;

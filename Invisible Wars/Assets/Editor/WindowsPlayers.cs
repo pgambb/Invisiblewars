@@ -48,6 +48,9 @@ namespace InvisibleWars.Editor
 
         public static void BuildMainCampaign() => Build(false, main: true);
 
+        // Local balance playtests keep the campaign identity and leave release files in place.
+        public static void BuildBalancePlaytest() => Build(false, main: true, playtest: true);
+
         public static void BuildWindowsRelease()
         {
             TabletopCombatQA.Run();
@@ -55,14 +58,14 @@ namespace InvisibleWars.Editor
             BuildMainCampaign();
         }
 
-        private static void Build(bool construct, bool genesis = false, bool main = false)
+        private static void Build(bool construct, bool genesis = false, bool main = false, bool playtest = false)
         {
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.FirstOrDefault() != EntryScene)
                 throw new InvalidOperationException("The Genesis title scene must be first in Build Settings.");
 
             string root = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Builds");
-            string folder = main ? "Main Campaign" : genesis ? "Genesis Tabletop Playtest" : construct ? "The Construct" : "WildernessPursuit";
+            string folder = playtest ? "Balance Playtest" : main ? "Main Campaign" : genesis ? "Genesis Tabletop Playtest" : construct ? "The Construct" : "WildernessPursuit";
             string executable = genesis ? "Genesis Tabletop Playtest.exe" : construct ? "The Construct.exe" : "Invisible Wars.exe";
             string previousName = PlayerSettings.productName;
             try

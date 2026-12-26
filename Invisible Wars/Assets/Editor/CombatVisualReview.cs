@@ -219,10 +219,22 @@ namespace InvisibleWars.Editor
             Tactical();
         }
         public static void Tactical(){SessionState.SetBool(TacKey,true);Run();}
+        public static void DefenseFaithDemo(){SessionState.SetBool("IW.DefenseFaith",true);Tactical();}
         public static void CampaignMigration(){SessionState.SetBool("IW.CampaignMigration",true);Tactical();}
         static System.Collections.IEnumerator TacticalFilm(BoardPrototypeController c)
         {
             int last=Time.frameCount;
+            if(SessionState.GetBool("IW.DefenseFaith",false))
+            {
+                SessionState.EraseBool("IW.DefenseFaith");
+                var check=(System.Collections.IEnumerator)Call(c,"DefenseFaithCheck");
+                while(check.MoveNext())
+                {
+                    if(check.Current is string shot)Capture(c,"defense-faith-"+shot,1280,720);
+                    yield return null;
+                }
+                yield break;
+            }
             if(SessionState.GetBool("IW.CampaignMigration",false))
             {
                 SessionState.EraseBool("IW.CampaignMigration");
@@ -1020,6 +1032,7 @@ namespace InvisibleWars.Editor
             var target=new RenderTexture(width,height,24,RenderTextureFormat.ARGB32);
             var prior=camera.targetTexture; var mode=canvas.renderMode; var world=canvas.worldCamera;
             bool scaled=scaler.enabled; float scale=canvas.scaleFactor; float plane=canvas.planeDistance;
+            int sorting=canvas.sortingOrder;
             try
             {
                 camera.targetTexture=target;
@@ -1028,6 +1041,13 @@ namespace InvisibleWars.Editor
                 canvas.scaleFactor=Mathf.Sqrt((width/1920f)*(height/1080f));
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
+                // Match the overlay canvas above high-order scenery when rendering into a camera.
+                if(name.StartsWith("defense-faith-"))
+                {
+                    canvas.sortingOrder=short.MaxValue;
+                    if(Get(c,"tactics")!=null)Call(c,"ArrangePlates");
+                    Canvas.ForceUpdateCanvases();
+                }
                 if(name=="campaign-whip"){Call(c,"ArrangePlates");Call(Get(c,"battleStage"),"RefitLash");}
                 if(name.StartsWith("snake-")||name.StartsWith("fire-")||name.StartsWith("elior-")||name=="heavenly-companions"||name=="tactical-film"&&Get(c,"tactics")!=null)
                 {
@@ -1107,6 +1127,7 @@ namespace InvisibleWars.Editor
             }
             finally
             {
+                canvas.sortingOrder=sorting;
                 camera.targetTexture=prior;canvas.renderMode=mode;canvas.worldCamera=world;canvas.planeDistance=plane;
                 canvas.scaleFactor=scale;scaler.enabled=scaled;target.Release();UnityEngine.Object.DestroyImmediate(target);
             }
