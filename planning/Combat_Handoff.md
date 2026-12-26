@@ -1,3 +1,5 @@
+**Historical. Start with [Current handoff](Current_Handoff.md) for the latest checkpoint.**
+
 # Invisible Wars handoff · 22 December 2026
 
 Continue in E:\InvisibleWars on feature/tabletop-strike-parry-dodge. Inspect git status and actual files first. Preserve local changes, player saves, settings and unrelated untracked files. No reset or cleanup.

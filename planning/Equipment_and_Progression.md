@@ -1,5 +1,7 @@
 # Equipment, Enemy Health, and Levels 5–10
 
+> **26 December decision.** Follow the [approved armor trials](Invisible_Wars_Plan.md#3-armor-durability-and-traits). Test 10, 15, 20, 26 and 32 durability from starter through +4, followed by the seven traits. The release 90 baseline and existing rank eligibility remain unchanged during planning.
+
 > **Current planning status.** Heroes can reach level 15. [Gear validation](../Invisible%20Wars/Assets/Scripts/Rules/HeroGear.cs) accepts ranks through +4. Earlier cap proposals below are historical. Review traits and future visual unlocks in the [active queue](README.md).
 
 Planning for the boards after Jacob and Esau. The earlier proposal kept the numeric weapon and armor cap at **+2** and added distinct equipment perks at **levels 5, 7 and 9**. All tuning and example perks below are proposals.

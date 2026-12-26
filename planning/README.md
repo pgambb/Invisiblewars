@@ -1,17 +1,17 @@
 # Invisible Wars planning
 
-Updated 23 December 2026 for the post-release-78 checkpoint. Start here for open work. The [archive](Archived/README.md) preserves earlier decisions, implementation notes and test results. Checkboxes in those records describe their original builds.
+Updated 26 December 2026. Start with the [current handoff](Current_Handoff.md) and [approved combat plan](Invisible_Wars_Plan.md#approved-combat-plan-26-december-2026). The [archive](Archived/README.md) preserves earlier decisions, implementation notes and test results. Checkboxes in those records describe their original builds.
 
 ## Active delivery queue
 
-See [current delivery priorities](Delivery_Priorities_2026-12-23.md). Next development is the Eden visibility prototype, followed by original Unclean Spirit and Roaring Lion. All campaign maps must reach Eden's standard before class progression/broad balance work; [Sinai recommendations](Sinai_Map_Update_Recommendations.md) preserve pursuit and tactical battles. Tactical boss balance playtesting runs alongside that work. The [22 December queue](Delivery_Priorities_2026-12-22.md) is historical; completed Spear, Log, trivia and UI work must not be reopened merely because its older entries say queued.
+First isolate the four-round initiative change and turn-order preview. Keep attacker counts intact. Then trial initiative modifiers, solo control skills and the approved armor changes in separate comparisons. The [23 December priorities](Delivery_Priorities_2026-12-23.md) and [Sinai recommendations](Sinai_Map_Update_Recommendations.md) retain earlier delivery and map context. The [22 December queue](Delivery_Priorities_2026-12-22.md) is historical; completed Spear, Log, trivia and UI work must not be reopened merely because its older entries say queued.
 
 ## Decisions for Peter
 
 | Priority | Decision | Suggested next step |
 |---|---|---|
 | Scholar review completed 22 December | [Scholar balance report](Scholar_Balance.html) covers 59,400 editor fights. Keep the live Scan cap for now. | Check the False Witness with real campaign gear and travel attrition. Reproduce with TriviaBattle.ScholarBossTrials, ScholarTrials and ScholarSupportQA, then run tools/scholar_trial_report.py. |
-| Next progression pass | Which [class specialties](Hero_Specialties_and_Level_Choices.md) should become permanent choices? Should [gear](Equipment_and_Progression.md) receive traits at levels 5, 7 and 9? | Trial the Prodigal Son's defensive and offensive branches first. Keep existing +4 gear valid. Decide separately whether +5 should be cosmetic. |
+| Next progression pass | Which [class specialties](Hero_Specialties_and_Level_Choices.md) should become permanent choices? How should [approved armor traits](Invisible_Wars_Plan.md#3-armor-durability-and-traits) be distributed? | Trial the Prodigal Son's defensive and offensive branches first. Keep existing +4 gear valid. Decide separately whether +5 should be cosmetic. |
 | After an economy playtest | Should the merchant offer a [16-silver upgrade and additional consumables](Item_Drop_Rates.md)? | Compare silver after repairs, provisions and rest on fast and combat-heavy routes first. |
 | Later | Which [Minister and Scholar altar abilities](Archived/World_Fear_and_Gather_Dread.md#class-ideas-for-later-review-only) should move forward? | Revisit after testing altar defense. The earlier boss pursuit idea was superseded by the spirit swarm. |
 

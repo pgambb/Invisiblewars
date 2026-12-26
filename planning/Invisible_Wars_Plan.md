@@ -2,8 +2,72 @@
 
 > **Current planning status.** The seven playable chapters and their handoffs are in the Unity project. Use this roadmap for tutorial, release and future campaign or multiplayer planning. Earlier milestone checklists and prototype decisions describe prior builds. [Outstanding work](README.md)
 
-Status: Planning
-Current phase: Phase 3 — Build the first combat encounter
+## Approved combat plan, 26 December 2026
+
+Peter approved this direction after the release 90 playtest. These are planned changes. The numbers below are starting values for testing. Existing mechanics and results are recorded in the [handoff](Current_Handoff.md) and [Jacob trials](Jacob_Solo_Trials.md). This section supersedes older combat proposals where they conflict.
+
+**Keep the existing number of attackers.** Give solo heroes ways to interrupt, weaken, stun or temporarily remove one or more enemies. Preserve shared defense, Outnumbered, the player's target choice across turns, Taunt and its return to the prior valid target. Measure how much pressure players can prevent through their decisions.
+
+### 1. Initiative and turn order
+
+- Roll at the start of rounds 1, 5, 9, 13, 17 and so on. A round includes both sides' phases. Count completed rounds even when a phase requires no question. Do not count individual actors, questions, follow-ups, menu actions or automatic effects as rounds.
+- Hold the winning side's priority for four rounds. Show who goes next, when the next roll is due, and any banked bonuses. A change of priority at a boundary can still give either side consecutive actions. Test that case explicitly.
+- Start with the existing opposed d6 rolls and reroll ties. Test the cadence alone before adding modifiers. Bank earned Parry initiative for the next roll. Preserve the Archaeologist's guaranteed initiative from a qualifying Swinging Log and test its interaction with the four-round order. Decide whether it should override one round or the next roll without silently losing its benefit.
+- Next test speed **and** accuracy over the previous four rounds. Use each submitted answer's elapsed fraction of its allotted time so a 30-second ordering task is comparable with a 15-second question. Count attack and defense, exclude pauses, menus, animations and automatic actions. Check time extensions, shortened timers and accessibility. Track mean normalized time and accuracy separately.
+- Trial scoring per question gives +2 for correct within 40%, +1 for correct above 40% through 70%, zero for later correct, −1 for wrong and −2 for timeout. A positive total gives the hero +1 on the next roll, a negative total gives the enemy group +1, and zero or no questions gives neither. Clear the total after that roll. Watch for incentives to farm Easy questions and excessive penalties for wrong answers.
+- **Haste** is a proposed enemy Fear action. Trial 4 Fear for +1 to the next group roll, an eight-round cooldown, a visible warning and a chance to interrupt or suppress it. Prevent multiple enemies stacking it. Keep Choking Smoke's existing timer effect separate.
+- **Quickened** gives the Prodigal Son a passive +1 initiative. Measure stacking with performance, Parry, Haste and Lightweight armor before choosing a total cap. With ties rerolled, net +1 already wins about 68% of rolls and +2 wins about 81%.
+
+### 2. Solo crowd control and class identity
+
+| Hero | Combat decision | First trial |
+|---|---|---|
+| Future Knight | **Zealous Heart** frightens enemies and creates breathing room. | Apply temporary attack penalties and roll for stun independently per eligible enemy. Make both penalty and stun chance depend on enemy type and rank. Show odds, duration and resistance. Test several simultaneous stuns. Keep this distinct from raising World Fear or feeding enemy Fear. |
+| Archaeologist | Keep the Swinging Log's multi-target stun and automatic release. Add a deployable ranged device alongside the Fieldcraft concept. | Compare an automatic sling, small catapult or bolt launcher as alternatives for one device. It has HP, can be attacked and destroyed, automatically fires at a valid enemy and cannot dodge. Trial Soak as its only mitigation. Decide targeting, setup cost, rebuilding and whether it shares the decoy slot. Avoid extra trivia for each shot. |
+| Prodigal Son | **Haymaker** deals moderate single-target damage, launches the foe off the battlefield, then shows it running back. | Trial level 4, 4 Faith, 3–6 damage, four-round cooldown and a correct answer. Preserve Flurry, Breaking Strike and team attacks as separate choices. Consider a combo-earned free punch after measuring normal use. |
+| Minister | Control spiritual threats. | Compare Cast Out, Rebuke and protection. Keep existing immunity and host-release rules. |
+| Bible Scholar | Anticipate and disrupt enemy moves. | Build on Discernment and the current interrupt options. Keep protected book placements intact. |
+
+For Haymaker, count missed enemy phases. Trial three for ordinary minions, two for lieutenants and one for sub-bosses. Chapter bosses stay on the field and may stagger or have a move interrupted. Preview the target's actual response. Remove an absent foe's attacks, protection, healing and taunt, retain remaining HP and show a return countdown. If it is the only survivor, return it immediately. A defeated enemy stays defeated. Test return to a formation gap, simultaneous disables, last-enemy cases and repeated control. Follow the [character model standard](Character_Model_Standard.md) before animation work, including reduced motion.
+
+### 3. Armor durability and traits
+
+Test durability first while keeping current absorption unchanged. Ordinary hits currently consume one durability for each point absorbed. Several attacks can wear armor on a single correct defense. Enemy Soak has no equivalent wear. Preserve per-piece wear, inventory, vault, spare swaps, repairs, existing resistances and saves. Test migration explicitly so a broken piece cannot silently become usable. Keep the rank drop schedule and access to higher ranks a separate decision.
+
+| Rank | Current armor HP | Trial armor HP |
+|---|---:|---:|
+| Starter | 8 | 10 |
+| +1 | 12 | 15 |
+| +2 | 16 | 20 |
+| +3 | 20 | 26 |
+| +4 | 24 | 32 |
+
+Trial all seven properties independently of rank. Same-rank drops should offer meaningful choices.
+
+| Armor property | Effect to evaluate |
+|---|---|
+| Reinforced | 25% more durability |
+| Tempered | 25% chance to prevent wear when absorbing damage |
+| Blessed | Recover 1 armor HP after four perfect rounds. Define eligibility for rounds without questions and broken pieces. |
+| Lightweight | +1 initiative, subject to stacking tests |
+| Heavy | Occasionally absorb one extra damage. Tune chance and wear separately after the durability trial. |
+| Fire resistant | Retain existing fire protection |
+| Poison resistant | Retain existing poison protection |
+
+### 4. Later combat experiments
+
+- Telegraph a strong enemy action and show how to weaken or cancel it. For example, one Medium-or-higher weapon hit and one Faith attack before the deadline could cancel it. One condition alone could halve its effect. Make requirements achievable by the current class in the available turns.
+- Trial visible Guard depletion through successful attacks. A break temporarily lowers Guard or removes Soak. Keep permanent damage meaningful and make the vulnerability window clear.
+- Trial a reward after three consecutive correct defenses. Compare a Knight retaliation, empowered Haymaker, Minister blessing, enhanced Discernment and improved trap deployment. Resolve rewards without another question.
+- Explore smarter companion reactions, coordinated control, weakness follow-ups, and equipment perks. Keep transcript examples as inspiration. Defer real-time button prompts, turn borrowing, extra trivia for rewards and multiple new meters.
+
+### 5. Evidence and acceptance checks
+
+On Jacob the earlier Knight lost after 37 questions and 31 enemy strikes. Fresh +2 armor broke on question 27. In v90 a level 7 Knight with a +1 sword won in 33 questions, 19 offensive and 14 defensive. The first enemy fell on question 10. The group attempted 20 strikes, including four between attacks in rounds 4–5. Armor went from 16 to 2, with 10 wear on correct defenses. The two sword skills dealt 57 of 80 damage. Different builds, equipment and choices prevent a direct causal comparison.
+
+Compare matched seeds and live runs by class, level, gear, opponent type and group size. Track consecutive phases, strikes between hero attacks, damaging hits, questions to first takedown and victory, Faith spent, skill usage when affordable, resisted control, enemy phases prevented, armor wear per correct and failed defense, break timing, repairs and swaps. Separate wins, losses and incomplete fights. Use the [skill report](../tools/analyze_skill_usage.py) with and without `--pace`. Preserve opt-in logging, settings, saves and the portable ZIP workflow.
+
+## Historical project roadmap
 
 ## 1. Project goal
 
