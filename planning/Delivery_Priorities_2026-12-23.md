@@ -48,9 +48,9 @@ Continue read-only campaign telemetry and Jacob question-demand monitoring. If a
 - Boss/companion/support checks: planning/Tactical_Boss_Integration.md; final combined release run in work/release79-boss-verification.log.
 - Release build/package verification is performed after the commit so the binary and ZIP identify that exact revision.
 
-## Deferred answer review UI
+## Answer review UI
 
-- [ ] Fix the answer review heading. Confirmed in the Minister's review at 76/76. The red **Incorrect** heading repeated the correct KJV book order shown below, hiding the player's submitted order.
+- [x] Fixed the answer review heading in release 89. Verified by BookOrderDemo and ScriptureDemo, including the reported Jacob card. Confirmed in the Minister's review at 76/76. The red **Incorrect** heading repeated the correct KJV book order shown below, hiding the player's submitted order.
   - Show the player's actual submission after green **Correct** or red **Incorrect**. Preserve numbered blanks and the final drag-and-drop order at submission.
   - For book ordering, keep the correct KJV positions below for comparison. For Scripture questions, keep the full KJV passage with the correct words highlighted in gold and the reference shown once.
   - Test by swapping two books, submitting, then paging away and back. The heading must retain the swap while the reference list stays in canonical order. Check correct and incorrect multi-blank answers as well.

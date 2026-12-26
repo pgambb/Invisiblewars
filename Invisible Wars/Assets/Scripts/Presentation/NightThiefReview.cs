@@ -64,20 +64,38 @@ namespace InvisibleWars
             // Exercise the same placement callback used by drag/drop: move one placed book, then restore it.
             selectedWord=filledWords[0];PlaceVerseWord(4);
             if(displayedChoices[filledWords[4]].Id!="a"||displayedChoices[filledWords[0]].Id!="e")throw new Exception("Book swap failed");
+            var swapped=filledWords.Select(i=>displayedChoices[i].Id).ToArray();
             selectedWord=filledWords[4];PlaceVerseWord(0);
-            var check=new TriviaAttempt(card,30);check.StartTimer(0);
-            if(!check.TrySubmitWords(filledWords.Select(i=>displayedChoices[i].Id).ToArray(),1)||!check.IsCorrect)throw new Exception("UI order grading failed");
             foreach(var outcome in new[]{"correct","incorrect","timeout"}){
                 trivia=new TriviaAttempt(card,30);trivia.StartTimer(0);
                 if(outcome=="timeout")trivia.TryExpire(31);
-                else trivia.TrySubmitWords(outcome=="correct"?card.WordOrder.ToArray():card.WordOrder.Reverse().ToArray(),1);
-                CaptureLearning(card,trivia.IsCorrect,trivia.HasTimedOut,trivia);
+                else {
+                    var order=outcome=="correct"?filledWords.Select(i=>displayedChoices[i].Id).ToArray():swapped;
+                    if(!trivia.TrySubmitWords(order,1)||trivia.IsCorrect!=(outcome=="correct"))throw new Exception("UI order grading failed");
+                    Array.Reverse(order);
+                    if(trivia.TrySubmitWords(order,2))throw new Exception("Retry changed a finished attempt");
+                }
+                CaptureLearning(card,trivia);
                 resolvedReference=card.ScriptureReference;resolvedExplanation=card.Explanation;resolvedEffect="";resolvedDetails="";
                 onBattleStage=false;ReviewAnswer();
                 for(int i=0;i<4;i++)yield return null;
                 var scroll=learningPanel.GetComponentInChildren<ScrollRect>();
                 if(scroll.content.GetComponent<TMPro.TMP_Text>().text!=ScriptureReading.Review(card))throw new Exception("Book-order review lost canonical positions");
                 if(scroll.verticalScrollbar.gameObject.activeSelf)throw new Exception("Five-book review has unnecessary scrollbar");
+                string expected=outcome switch {
+                    "correct"=>"Correct — 1. Galatians; 2. Ephesians; 3. Philippians; 4. Colossians; 5. 1 Thessalonians",
+                    "incorrect"=>"Incorrect — 1. 1 Thessalonians; 2. Ephesians; 3. Philippians; 4. Colossians; 5. Galatians",
+                    _=>"Time expired — No answer submitted"
+                };
+                bool HasHeading()=>learningPanel.GetComponentsInChildren<TMPro.TMP_Text>().Any(t=>t.text==expected);
+                if(!HasHeading())throw new Exception("Book-order heading: "+expected);
+                if(outcome=="incorrect"){
+                    learningPanel.Find("Previous answer").GetComponent<Button>().onClick.Invoke();
+                    if(HasHeading())throw new Exception("History did not change pages");
+                    learningPanel.Find("Next answer").GetComponent<Button>().onClick.Invoke();
+                    if(!HasHeading()||scroll.content.GetComponent<TMPro.TMP_Text>().text!=ScriptureReading.Review(card))
+                        throw new Exception("Lost submitted order or KJV positions on paging");
+                }
                 yield return "book-order-review-"+outcome;
             }
             Debug.Log("PASS BookOrder UI: five slots, drag/drop placement callback, swap, grading and correct/wrong/timeout review");

@@ -70,7 +70,7 @@ namespace InvisibleWars
         {
             if(playingMoves||reviewing||!cardQuestion)return;
             feedback=(correct?"Correct":"Incorrect")+(tacticalDeck==null?"":"   ·   "+cardQuestion.Choices.First(x=>x.Id==cardQuestion.CorrectAnswerId).Text+"   /   "+cardQuestion.ScriptureReference);
-            if(tacticalDeck!=null)CaptureLearning(cardQuestion,correct,timed?.HasTimedOut==true,timed);
+            if(tacticalDeck!=null && timed?.IsFinished==true)CaptureLearning(cardQuestion, timed);
             else currentLearning=null;
             timed=null;
             cardQuestion=null;

@@ -1619,7 +1619,7 @@ namespace InvisibleWars
             else
                 questionPoints.text = "<b>0</b> pts";
             LogTriviaCoverage("resolved", activeQuestion, $"{(attempt.HasTimedOut ? "timeout" : attempt.IsCorrect ? "correct" : "wrong")} | {questionPoints.text}");
-            CaptureLearning(activeQuestion,attempt.IsCorrect,attempt.HasTimedOut,attempt);
+            CaptureLearning(activeQuestion, attempt);
             if(tactics!=null)
             {
                 ResolveFormationAnswer(attempt,result);

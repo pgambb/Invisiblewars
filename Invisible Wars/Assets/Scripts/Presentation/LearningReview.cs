@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,12 +12,26 @@ namespace InvisibleWars
         readonly List<LearningEntry> learningHistory=new();
         TriviaAttempt lastLearningAttempt;
         LearningEntry currentLearning;
-        void CaptureLearning(BibleQuestion question,bool correct,bool timeout=false,TriviaAttempt attempt=null)
+        static string SubmittedAnswer(BibleQuestion question, TriviaAttempt attempt)
         {
-            if(attempt!=null&&ReferenceEquals(lastLearningAttempt,attempt))return;
-            lastLearningAttempt=attempt;
-            currentLearning=new LearningEntry{Outcome=timeout?"Time expired":correct?"Correct":"Incorrect",
-                Correct=correct,Answer=ScriptureReading.Answer(question),Reference=question.ScriptureReference+" (KJV)",Reading=ScriptureReading.Review(question)};
+            if (!attempt.IsAnswered) return "No answer submitted";
+            string Choice(string id) => question.Choices.First(c => c.Id == id).Text;
+            if (!question.IsOrdered) return Choice(attempt.AnswerId);
+            return string.Join("; ", attempt.SubmittedWords.Select((id, i) => $"{i + 1}. {Choice(id)}"));
+        }
+
+        void CaptureLearning(BibleQuestion question, TriviaAttempt attempt)
+        {
+            if (ReferenceEquals(lastLearningAttempt, attempt)) return;
+            lastLearningAttempt = attempt;
+            currentLearning = new LearningEntry
+            {
+                Outcome = attempt.HasTimedOut ? "Time expired" : attempt.IsCorrect ? "Correct" : "Incorrect",
+                Correct = attempt.IsCorrect,
+                Answer = SubmittedAnswer(question, attempt),
+                Reference = question.Format == QuestionFormat.BookOrder ? "Correct order" : question.ScriptureReference + " (KJV)",
+                Reading = ScriptureReading.Review(question)
+            };
             learningHistory.Add(currentLearning);
         }
         RectTransform CreateLearningReview(RectTransform parent,string summary,Action proceed,string continueLabel="Continue",Action alternate=null,string alternateLabel=null)

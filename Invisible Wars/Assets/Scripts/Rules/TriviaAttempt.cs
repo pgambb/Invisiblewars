@@ -50,11 +50,16 @@ namespace InvisibleWars
         }
 
         private readonly int wordCount;
+        internal IReadOnlyList<string> SubmittedWords { get; private set; }
+
         public bool TrySubmitWords(string[] words, double now)
         {
             if (wordCount == 0 || words == null || words.Length != wordCount ||
                 !words.All(validAnswers.Contains) || words.Distinct().Count() != wordCount) return false;
-            return Finish(string.Join("|", words), now);
+            if (!Finish(string.Join("|", words), now)) return false;
+            // A later rearrangement or retry must not change the graded order in history.
+            SubmittedWords = Array.AsReadOnly((string[])words.Clone());
+            return true;
         }
 
         public string AnswerId { get; private set; }
