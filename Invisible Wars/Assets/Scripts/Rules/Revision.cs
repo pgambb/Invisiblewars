@@ -131,6 +131,11 @@ public sealed partial class TriviaBattle {
             if(stored==ForceCap)m.fullChain=1;
         }
     }
+    internal int BurdenSoak => Math.Min(3, Bank / 100);
+
+    int ApplyBurdenSoak(int damage, TableAttackKind attackKind) =>
+        attackKind == TableAttackKind.Area ? damage : Math.Max(0, damage - BurdenSoak);
+
     int Mitigate(Unit x,int n,int caught,bool ok){
         threat+=x.Damage;w.returned=0;
         if(!askedNow||!ok)caught=0;
@@ -145,6 +150,8 @@ public sealed partial class TriviaBattle {
             int before=n;n=SpendPool(ref w.shield,n,ref m.savedU);
             w.returned=Math.Min(4,before-n);caught+=before-n;
         }
+        // Apply passive Soak after active prevention. It cannot charge Burden or Second Wind.
+        n = ApplyBurdenSoak(n, x.Card.IncomingAttackKind);
         punchHits.Add(new PunchHit(x,x.Damage,caught,n,x.Card.IncomingAttackKind));active+=caught;
         return n;
     }

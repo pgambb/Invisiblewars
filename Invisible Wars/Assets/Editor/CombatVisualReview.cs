@@ -329,6 +329,91 @@ namespace InvisibleWars.Editor
         }
         public static void Tactical(){SessionState.SetBool(TacKey,true);Run();}
         public static void WidowOilDemo(){SessionState.SetBool("IW.WidowOil",true);Tactical();}
+        private const string GuideReviewKey = "IW.GuideReview";
+
+        public static void GameGuideDemo()
+        {
+            SessionState.SetBool(LayoutTest, true);
+            SessionState.SetBool(GuideReviewKey, true);
+            Run();
+        }
+
+        private static System.Collections.IEnumerator ReviewGameGuide(BoardPrototypeController c)
+        {
+            Hide(Get(c, "occupationBackdrop"));
+            Call(c, "RestoreBoardRenderers");
+            ((GameObject)Get(c, "boardPanel")).SetActive(true);
+            yield return null;
+
+            void Check(bool condition, string description)
+            {
+                if (!condition) throw new Exception("Game guide: " + description);
+            }
+
+            var menu = (Button)Get(c, "exitButton");
+            menu.onClick.Invoke();
+            ((Button)Get(c, "guideMenuButton")).onClick.Invoke();
+            var frame = (RectTransform)Get(c, "gameGuide");
+            var body = (TMPro.TMP_Text)Get(c, "guideBody");
+            var sections = (Button[])Get(c, "guideSections");
+            var scroll = (ScrollRect)Get(c, "guideScroll");
+            Check(frame.gameObject.activeInHierarchy, "Menu opens the guide.");
+            Check(sections.Length == 12, "Five topics and seven heroes are available.");
+            string[] expected = { "What is Invisible Wars?", "335,000 XP", "Soak", "Repair Kit", "Mount Nebo",
+                "Cleave", "Breaking Strike", "Swinging Log", "Cast Out", "Chains of Judgment", "Grand Finale", "Burden Bearer" };
+            for (int i = 0; i < sections.Length; i++)
+            {
+                sections[i].onClick.Invoke();
+                Check(body.text.Contains(expected[i], StringComparison.Ordinal), $"Section {i + 1} displays its own article.");
+                Check(scroll.verticalNormalizedPosition > .99f, $"Section {i + 1} starts at the top.");
+                Check(UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == sections[i].gameObject, "Section gets focus.");
+                if (i is 0 or 9 or 11)
+                    foreach (var size in new[] { new Vector2Int(1024, 768), new Vector2Int(1280, 720) })
+                        Capture(c, "window-guide-" + i, size.x, size.y);
+            }
+            Check(scroll.content.rect.height > scroll.viewport.rect.height, "Long hero article extends into the scroll area.");
+            scroll.verticalNormalizedPosition = 0f;
+            Check(scroll.verticalNormalizedPosition < .01f, "The player can reach the last entry.");
+            ((Button)Get(c, "guideBack")).onClick.Invoke();
+            Check(!frame.gameObject.activeInHierarchy && (bool)Get(c, "MenuIsOpen"), "Back keeps the main menu open.");
+            Check(UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == ((Button)Get(c, "guideMenuButton")).gameObject,
+                "Back restores focus to Game guide.");
+            Call(c, "CloseExitMenu");
+
+            var guidePart = Enum.Parse(typeof(BoardPrototypeController).GetNestedType("LayoutPart", F), "Guide");
+            var layout = Get(c, "layout");
+            var positions = (Vector2[])Get(layout, "positions");
+            int index = Convert.ToInt32(guidePart);
+            var old = new Vector2[positions.Length - 1];
+            Array.Copy(positions, old, old.Length);
+            old[3] = new Vector2(.21f, .63f);
+            Set(layout, "positions", old);
+            Call(c, "ReadLayout", JsonUtility.ToJson(layout));
+            var migrated = (Vector2[])Get(Get(c, "layout"), "positions");
+            Check(migrated.Length == positions.Length && migrated[3] == old[3], "Old positions survive layout migration.");
+            Check(migrated[index] == Vector2.one * .5f, "New guide gets a centered default.");
+            menu.onClick.Invoke();
+            Set(c, "editingPart", guidePart);
+            ((Button)Get(c, "arrangeButton")).onClick.Invoke();
+            var guidePreview = ((RectTransform[])Get(c, "samples"))[index];
+            Check(guidePreview.gameObject.activeInHierarchy, "Arrange UI shows the guide as its own window.");
+            Capture(c, "window-guide-arrange", 1280, 720);
+            Call(c, "CloseLayoutEditor");
+            Call(c, "CloseExitMenu");
+            Check(guidePreview.GetComponentsInChildren<Button>(true).Length >= sections.Length, "Arrange UI includes an inert guide preview.");
+
+            var run = Get(c, "run");
+            Set(run, "SimulationLevel", 6);
+            Set(c, "occupation", HeroOccupation.BibleScholar);
+            string scholar = (string)Call(c, "CharacterAbilities");
+            Check(scholar.Contains("Chains of Judgment") && scholar.Contains("Word of Power"), "Scholar Character page includes both abilities.");
+            Set(c, "occupation", HeroOccupation.Watchman);
+            string watchman = (string)Call(c, "CharacterAbilities");
+            Check(watchman.Contains("Greater Stand Firm") && watchman.Contains("Second Wind") && watchman.Contains("Lv 13 · Locked"),
+                "Watchman Character page shows learned and future skills.");
+            Debug.Log("PASS gameplay guide, seven hero pages, Character skills, focus, scroll, and Arrange UI migration.");
+        }
+
         public static void WindowLayoutDemo()
         {
             SessionState.SetBool(LayoutTest,true);
@@ -809,6 +894,16 @@ namespace InvisibleWars.Editor
                     if(playbackCheck.MoveNext())return;
                     SessionState.EraseBool(FearKey); SessionState.EraseBool(Key); EditorApplication.Exit(0); return;
                 }
+                if (SessionState.GetBool(GuideReviewKey, false))
+                {
+                    playbackCheck ??= ReviewGameGuide(c);
+                    if (playbackCheck.MoveNext()) return;
+                    SessionState.EraseBool(GuideReviewKey);
+                    SessionState.EraseBool(LayoutTest);
+                    SessionState.EraseBool(Key);
+                    EditorApplication.Exit(0);
+                    return;
+                }
                 if(SessionState.GetBool(InventoryKey,false)){ReviewInventory(c);return;}
                 if(SessionState.GetBool(CastKey,false)){RecordCast(c);return;}
                 if(SessionState.GetBool(GuardKey,false)){RecordGuard(c);return;}
@@ -1227,7 +1322,21 @@ namespace InvisibleWars.Editor
                 if(name.StartsWith("window-"))
                 {
                     canvas.sortingOrder=short.MaxValue;
-                    if(!name.EndsWith("-arrange"))Call(c,"CheckWindowBounds");
+                    if (name.StartsWith("window-guide-") && !name.EndsWith("-arrange"))
+                    {
+                        var guide = (RectTransform)Get(c, "gameGuide");
+                        var guideCorners = new Vector3[4];
+                        guide.GetWorldCorners(guideCorners);
+                        var screen = (RectTransform)canvas.transform;
+                        foreach (var point in guideCorners)
+                        {
+                            var local = screen.InverseTransformPoint(point);
+                            if (local.x < screen.rect.xMin - .1f || local.x > screen.rect.xMax + .1f ||
+                                local.y < screen.rect.yMin - .1f || local.y > screen.rect.yMax + .1f)
+                                throw new Exception("Game guide extends outside the canvas.");
+                        }
+                    }
+                    else if (!name.EndsWith("-arrange")) Call(c, "CheckWindowBounds");
                 }
                 if(name.StartsWith("defense-faith-")||name.StartsWith("initiative-"))
                 {

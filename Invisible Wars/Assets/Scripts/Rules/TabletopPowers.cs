@@ -34,7 +34,9 @@ namespace InvisibleWars
         internal int PowerDefenseLevel => Occupation is HeroOccupation.BibleScholar or HeroOccupation.Psalmist ? 1 :
             Occupation == HeroOccupation.ProdigalSon && OffensivePath ? 10 : 5;
 
-        internal HeroAbility PowerStrike => Occupation switch
+        internal HeroAbility PowerStrike => PowerStrikeFor(Occupation);
+
+        internal static HeroAbility PowerStrikeFor(HeroOccupation hero) => hero switch
         {
             HeroOccupation.Minister => new HeroAbility("Prayers of the Righteous", 12, "Once per fight. Add 7 to 10 damage on a hit."),
             HeroOccupation.FutureWarrior => new HeroAbility("Sword of Truth II", 7, "Add 4 to 7 damage on a hit."),
@@ -43,14 +45,16 @@ namespace InvisibleWars
             _ => new HeroAbility("Word of Power", 8, "Add 5 to 8 damage on a hit.")
         };
         internal HeroAbility Disruption => new HeroAbility("Disrupting Blow", 2, "On a hit remove up to 2 personal Fear. No stun or World Fear drain.");
-        internal HeroAbility PowerDefense => Occupation switch
+        internal HeroAbility PowerDefense => PowerDefenseFor(Occupation, heroLevel);
+
+        internal static HeroAbility PowerDefenseFor(HeroOccupation hero, int level) => hero switch
         {
             HeroOccupation.Psalmist => new HeroAbility("Harmonic Barrier", 1, "Absorb 2 additional damage on a correct Block."),
             HeroOccupation.Minister => new HeroAbility("Greater Shield", 6, "Absorb a heavy hit on a correct answer."),
             HeroOccupation.FutureWarrior => new HeroAbility("Brace", 3, "Reinforce Block. Lose 5 seconds on your next question."),
             HeroOccupation.ProdigalSon => new HeroAbility("Redirect", 2, "Melee Parry with more protection and higher counter chance. Counter damage reduced by 1."),
             HeroOccupation.Archaeologist => new HeroAbility("Whip Guard", 4, "Disarm a melee power attack with additional protection, even if the disarm roll fails."),
-            _ => new HeroAbility("Steady Mind", heroLevel >= 2 ? 3 : 2, "Strengthen Staff Block on a correct answer.")
+            _ => new HeroAbility("Steady Mind", level >= 2 ? 3 : 2, "Strengthen Staff Block on a correct answer.")
         };
 
         internal bool CanPowerStrike(bool disrupt) => Playtest && Tabletop && !IsFinished && !EnemyAction &&

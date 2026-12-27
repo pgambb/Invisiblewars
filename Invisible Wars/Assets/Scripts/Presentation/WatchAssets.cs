@@ -11,7 +11,7 @@ namespace InvisibleWars {
 internal static class WatchAssets {
  internal static readonly string[] Growth={"","Burden Bearer, Stand Firm and Hold Ground","Altar Call","Watchman’s Warning","Going Live","Mighty Man of Valor","Greater Stand Firm","Wrecking Ball","Unshakeable","Gates of Gaza","Pillars of Strength","Iron Grip","Sixth Conviction link","Second Wind","Greater Altar Call","The Spirit of the Lord"};
  internal const string Actions="<b>Hook Strike</b> deals physical damage and spends whole points from your chain on the primary target.\n\n<b>Stand Firm</b> costs 2 Faith. Block and counter the selected attacker. At level 6 a complete stop adds 1 damage.\n\n<b>Hold Ground</b> gives up an attack. Repeat until Burden is full. On repeats, correct defenses earn only Burden. Land a physical hit to reset.\n\n<b>Altar Call</b> finishes weakened foes. Answer correctly, then roll for the hook. Commit Faith and whole Burden even on failure. Guard and evasion still apply.";
- internal static string Passives=>"<b>Burden Bearer</b> stores half of active prevention, up to 3/4/5/6. A wrong attack answer pauses defensive rewards until a physical hit or Hold Ground.\n\n<b>Conviction</b> rewards correct defense, perfect phases and interrupts. Gain at most two per round.\n\n"+string.Join("\n",Growth.Select((s,i)=>i+"   "+s).Skip(2));
+ internal static string Passives=>"<b>Burden Bearer</b> stores half of active prevention, up to 3/4/5/6. Each whole Burden absorbs 1 damage per direct hit, up to 3. A wrong attack answer pauses defensive rewards until a physical hit or Hold Ground.\n\n<b>Conviction</b> rewards correct defense, perfect phases and interrupts. Gain at most two per round.\n\n"+string.Join("\n",Growth.Select((s,i)=>i+"   "+s).Skip(2));
  internal static string Name(string id)=>id switch{"Call"=>"Altar Call","Hook"=>"Hook Strike","Stand"=>"Stand Firm","Hold"=>"Hold Ground","Live"=>"Going Live","Unshake"=>"Unshakeable","Wall"=>"Barricade","Spirit"=>"Spirit","Ball"=>"Wrecking Ball",_=>id};
  internal static string Forecast(string id,int v,T t){
   if(id=="Call"){
@@ -151,7 +151,7 @@ public sealed partial class BoardPrototypeController {
   }
   dock.Hero.text="Drubles   "+t.Conviction+"/"+(t.Level>=12?6:5)+" links";
   var label=dock.Extra;label.enableAutoSizing=true;label.fontSizeMin=10;
-  label.richText=true;label.text=$"<b><color=#FFFFFF>Burden  {t.Bank/100f:0.##}/{3+(t.Level-1)/4}</color></b>  "+(t.pausedGains?(t.CanHold?"Gains paused · hit or hold":"Gains paused · land a hit"):t.chainOnly&&t.ReserveStatus==""?"Burden only":t.ReserveStatus)+"  "+t.Buffs+(t.Siege?"  Altar "+run.AltarHp:"");
+  label.richText=true;label.text=$"<b><color=#FFFFFF>Burden  {t.Bank/100f:0.##}/{3+(t.Level-1)/4}</color></b> ? Soak {t.BurdenSoak}  "+(t.pausedGains?(t.CanHold?"Gains paused · hit or hold":"Gains paused · land a hit"):t.chainOnly&&t.ReserveStatus==""?"Burden only":t.ReserveStatus)+"  "+t.Buffs+(t.Siege?"  Altar "+run.AltarHp:"");
  }
  IEnumerator PresentWatch(T.Shot shot){
   var t=tactics;

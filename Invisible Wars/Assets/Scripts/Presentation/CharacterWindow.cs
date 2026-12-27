@@ -284,7 +284,11 @@ namespace InvisibleWars
         {
             var text = new StringBuilder();
             int level = run.HeroLevel;
-            if(occupation==HeroOccupation.Watchman)return WatchAssets.Actions+"\n\n"+WatchAssets.Passives;
+            if (occupation == HeroOccupation.Watchman)
+            {
+                AppendWatchmanAbilities(text, level);
+                return text.ToString();
+            }
             if(occupation==HeroOccupation.Psalmist)
             {
                 CharacterRow(text,"Selah Bennett",Psalmist.Passives);
@@ -293,9 +297,12 @@ namespace InvisibleWars
                 CharacterRow(text,"Lv 3 · Echo","30% chance to repeat half of Resonance on another enemy.");
                 CharacterRow(text,"Lv 4 · Rock Band","After surviving a drop below 25% HP or being incapacitated, three stones may answer. Cooldown 3 rounds.");
                 CharacterRow(text,"Lv 6 · Divine Reprisal","Absorb 4 damage with Refuge to add 2 to your next Resonance hit.");
-                for(int i=7;i<=15;i++)CharacterRow(text,"Lv "+i,Psalmist.Growth[i]);
+                CharacterRow(text,"Resonance · 0 Faith","Strike at range. Two Crescendo notes add damage. Greater Resonance improves it at level 11.");
+                for (int i = 7; i <= 15; i++)
+                    if (i != 8 && i != 10 && i != 12 && i != 15)
+                        CharacterRow(text, "Lv " + i + (level < i ? " · Locked" : ""), Psalmist.Growth[i]);
             }
-            else CharacterRow(text, "Standard attack · 0 Faith", "Choose a difficulty and answer the question. A hit deals the tier’s base damage.");
+            else CharacterRow(text, "Standard attack · 0 Faith", "Choose a difficulty and answer the question. Correct answers still have to overcome Guard or evasion.");
             int stoneChance = AdvancedSkills.FieldstoneChance(occupation, firstAdvancedSkill, level);
             if (stoneChance > 0)
                 CharacterRow(text, "Eye for Stone", $"Each Search has a {stoneChance}% chance to find a Fieldstone. Carry up to five.");
@@ -342,15 +349,15 @@ namespace InvisibleWars
                         "Reserves 4 maximum Faith. Once per encounter.");
                     break;
             }
+            AppendFormationAbilities(text, occupation, level, firstAdvancedSkill);
             if (occupation == HeroOccupation.BibleScholar && level >= Brimstone.Rules.igniteLevel)
                 CharacterRow(text,"Consuming Fire",Brimstone.Rules.Passive);
-            if (occupation == HeroOccupation.BibleScholar && level >= 6)
-                CharacterRow(text, "Dodge and backpack", "23% dodge. When defense is unavailable, sacrifice a random backpack item to avoid the hit.");
             if (occupation == HeroOccupation.ProdigalSon)
             {
                 CharacterRow(text,"Traveling angels","Shamar can intercept one strike per volley. Azriel attacks with his sword. Each has separate HP and Faith. Correct answers restore spirit health until they can rejoin. Travel restores 4 HP per turn.");return text.ToString();
             }
             if(occupation==HeroOccupation.BibleScholar){
+                if (level >= 6) CharacterRow(text, "Backpack defense", "When eligible, dodge a hit or sacrifice a random backpack item to avoid damage.");
                 CharacterRow(text,TriviaBattle.InsightName(level)+" (passive)",TriviaBattle.InsightChance(level)+"% on Hard and Very Hard combat questions. "+(level>=7?"Leaves two answers.":"Removes one wrong answer. Upgrades at level 7."));
                 return text.ToString();
             }

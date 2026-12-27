@@ -8,6 +8,14 @@ Use E:\InvisibleWars and feature/tabletop-strike-parry-dodge. Run `git -c safe.d
 
 Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Trivia_Standard.md) in full and follow the [SQL library workflow](../tools/question_library/README.md). Keep the complete KJV text. Five-book questions use canonical KJV order. The Scholar change below edits gameplay only.
 
+## Release 102 | Watchman Soak and Game guide
+
+Each whole Burden absorbs one point from a direct hit to Drubles, capped at three. Apply it after active defense and before armor wear. Burden Soak does not count as active prevention. The HUD shows the live Soak value. The shared armor economy is unchanged. The Watchman checks cover fractional charge, the per-hit cap, broken armor, the shared question and unchanged active prevention.
+
+Menu has a Game guide with five gameplay topics and seven hero pages. Character shows formation abilities and the current Watchman progression, including locked unlocks. The guide has its own Arrange UI entry. The editor review checks both sizes, section routing, scrolling, back navigation and migration of old layout settings.
+
+Peter requested the regular versioned Windows ZIP before the inventory and item review. Keep the next economy review separate from this release. Review full merchant stock, tent and backpack tiers, ordinary-item capacity, the Scholar's existing pack and item utility in both the field and combat.
+
 ## Release 101 | Seven heroes
 
 Drubles is now part of the main campaign. The separate Watchman Edition was for initial testing. Preserve all seven character IDs and the existing campaign save location. The old private test saves remain separate. Use [the Watchman specification](Watchman/Watchman.md) for the original design and the current combat code for shipped behavior. Egypt enemy work remains on the backlog.

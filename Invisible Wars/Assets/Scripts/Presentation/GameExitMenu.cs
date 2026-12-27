@@ -63,7 +63,9 @@ namespace InvisibleWars
             titleButton = AddButton("Return to title", panel, 0.12f, 0.88f, ReturnToTitle, 0.12f, 0.21f);
             quitButton = AddButton("Quit to desktop", panel, 0.12f, 0.88f, QuitGame, 0.02f, 0.11f);
 
-            characterButton = AddButton("Character", panel, .12f, .88f, OpenCharacterWindow, .325f, .415f);
+            characterButton = AddButton("Character", panel, .12f, .49f, OpenCharacterWindow, .325f, .415f);
+            guideMenuButton = AddButton("Game guide", panel, .51f, .88f, OpenGameGuide, .325f, .415f);
+            CreateGameGuide(overlay);
             CreateLayoutSettings(screen,panel);
             CreateCharacterWindow(overlay);
 
@@ -86,6 +88,7 @@ namespace InvisibleWars
             exitShortcut.performed += context =>
             {
                 if(titleGate&&titleGate.Blocking)return;
+                if (GuideIsOpen) { CloseGameGuide(); return; }
                 if(flyout){CloseFlyout();return;}
                 if (context.control.device is Gamepad && !skillsOpen && !(mapDrawer && mapDrawer.gameObject.activeInHierarchy)) return;
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
@@ -221,13 +224,15 @@ namespace InvisibleWars
             SetExitNavigation(musicVolumeControl, quitButton, resumeButton);
             SetExitNavigation(musicMuteButton, quitButton, resumeButton, musicVolumeControl);
             SetExitNavigation(resumeButton, musicMuteButton, characterButton.gameObject.activeSelf ? characterButton : quitButton);
-            var belowArrange = characterButton.gameObject.activeSelf ? characterButton : quitButton;
+            var belowArrange = characterButton.gameObject.activeSelf ? characterButton : guideMenuButton;
             SetExitNavigation(resumeButton,musicVolumeControl,belowArrange,null,arrangeButton);
-            SetExitNavigation(arrangeButton,musicMuteButton,belowArrange,resumeButton,null);
-            SetExitNavigation(characterButton, resumeButton, resetAvailable ? menuResetButton : titleButton);
+            SetExitNavigation(arrangeButton,musicMuteButton,guideMenuButton,resumeButton,null);
+            SetExitNavigation(characterButton, resumeButton, resetAvailable ? menuResetButton : titleButton, null, guideMenuButton);
+            SetExitNavigation(guideMenuButton, arrangeButton, resetAvailable ? menuResetButton :
+                atTitle ? quitButton : titleButton, characterButton.gameObject.activeSelf ? characterButton : null);
             SetExitNavigation(menuResetButton, characterButton, titleButton);
             SetExitNavigation(titleButton, resetAvailable ? menuResetButton : characterButton, quitButton);
-            SetExitNavigation(quitButton, atTitle ? resumeButton : titleButton, musicVolumeControl);
+            SetExitNavigation(quitButton, atTitle ? guideMenuButton : titleButton, musicVolumeControl);
             BlockStoryInputForFrame();
             preMenuSelection = EventSystem.current?.currentSelectedGameObject;
             menuOpenedAt = Time.unscaledTimeAsDouble;
@@ -240,12 +245,12 @@ namespace InvisibleWars
             if (!MenuIsOpen || EventSystem.current == null)
                 return;
             var selected = EventSystem.current.currentSelectedGameObject;
-            var activeWindow = Arranging ? layoutEditor.gameObject : CharacterIsOpen && !openedFromItems ? characterWindow : exitMenu;
+            var activeWindow = Arranging ? layoutEditor.gameObject : GuideIsOpen ? gameGuide.gameObject : CharacterIsOpen && !openedFromItems ? characterWindow : exitMenu;
             if (selected == null || !selected.activeInHierarchy || !selected.transform.IsChildOf(activeWindow.transform))
             {
                 if (selected != null && selected.activeInHierarchy && !selected.transform.IsChildOf(exitMenu.transform))
                     preMenuSelection = selected;
-                EventSystem.current.SetSelectedGameObject((Arranging ? lockButton : CharacterIsOpen && !openedFromItems ? characterTabs[characterTab] : resetConfirmation.activeSelf ? cancelResetButton : resumeButton).gameObject);
+                EventSystem.current.SetSelectedGameObject((Arranging ? lockButton : GuideIsOpen ? guideSections[guideSection] : CharacterIsOpen && !openedFromItems ? characterTabs[characterTab] : resetConfirmation.activeSelf ? cancelResetButton : resumeButton).gameObject);
             }
         }
 
@@ -294,6 +299,11 @@ namespace InvisibleWars
 
         private void CloseExitMenu()
         {
+            if (GuideIsOpen)
+            {
+                CloseGameGuide();
+                return;
+            }
             if (CharacterIsOpen && !openedFromItems)
             {
                 CloseCharacterWindow();

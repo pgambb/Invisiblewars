@@ -46,6 +46,7 @@ public static class WatchCheck {
  public static void Verify(){
   TriviaBattle.JudgmentQA();
   TestCharging();
+  T.VerifyBurdenSoak();
   var h=HeroOccupation.Watchman;
   if(HeroOccupations.MaxFaith(h,15)!=30||HeroOccupations.MaxHealth(h,15)!=59)throw new Exception("Watchman growth");
   string dir=System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,"../../work/WatchmanQA/Checkpoints",Guid.NewGuid().ToString("N")));
@@ -82,6 +83,58 @@ public static class WatchCheck {
   }
   Debug.Log("Watchman connected campaign checks passed 150 fights / "+casts+" combat actions");
  }
+}
+
+public sealed partial class TriviaBattle
+{
+    internal sealed partial class Tactical
+    {
+        internal static void VerifyBurdenSoak()
+        {
+            Shot Defend(int charge, bool correct)
+            {
+                const int seed = 105;
+                var battle = new Tactical(HeroOccupation.Watchman, 15, BoardChapter.Genesis,
+                    new[] { new Spec(BasicEnemy.FutureThug, 1), new Spec(BasicEnemy.Bowman, 1) },
+                    1, seed, new Balance(), armorWear: GearPiece.Durability(0));
+                battle.Connect(null, new BoardRun(seed, BoardChapter.Genesis));
+                battle.InitWatch(battle.Book, seed);
+                battle.stored = charge;
+                battle.Defense = battle.NeedQuestion = true;
+                foreach (var enemy in battle.Foes)
+                {
+                    enemy.Target = battle.Hero;
+                    enemy.Plan = Move.Strike;
+                    enemy.Done = enemy.Critical = false;
+                    enemy.Power = enemy.Card.TableMove = FearSpecial.None;
+                    enemy.Cost = 0;
+                    enemy.Strike = enemy.Damage = 6;
+                }
+                battle.Pick();
+                battle.SetQuestion(Skill.Block);
+                var shot = battle.Play("Block", 2, correct, campaign: true);
+                if (shot.hits.Length != 2 || shot.q != 1 || shot.armor != 0)
+                    throw new Exception("Burden Soak must resolve both hits under one question with broken armor.");
+                return shot;
+            }
+
+            foreach (bool correct in new[] { true, false })
+            {
+                var bare = Defend(0, correct);
+                foreach (int charge in new[] { 99, 100, 299, 300, 600 })
+                {
+                    var charged = Defend(charge, correct);
+                    int soak = Math.Min(3, charge / 100);
+                    int expected = bare.hits.Sum(hit => Math.Max(0, hit.loss - soak));
+                    int deposit = Math.Min(600, charge + bare.after);
+                    if (charged.loss != expected || charged.after != deposit ||
+                        !charged.hits.Select(hit => hit.stop).SequenceEqual(bare.hits.Select(hit => hit.stop)))
+                        throw new Exception($"Burden Soak mismatch for {charge} charge, correct={correct}.");
+                }
+            }
+            Debug.Log("Burden Soak passed per-hit mitigation, whole points, cap, broken armor, shared question, and unchanged active prevention.");
+        }
+    }
 }
 }
 #endif
