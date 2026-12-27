@@ -96,7 +96,7 @@ namespace InvisibleWars
             {
                 string portrait = occupation == HeroOccupation.FutureWarrior ? "FutureWarriorPortrait"
                     : PrototypeArt.HeroPrefix(occupation).Substring("Board".Length) + "Portrait";
-                boardHeroPortrait.texture = Resources.Load<Texture2D>("PrototypeArt/" + portrait);
+                boardHeroPortrait.texture = occupation==HeroOccupation.Watchman?WatchAssets.Actor("WatchmanPortrait"):Resources.Load<Texture2D>("PrototypeArt/" + portrait);
                 if (boardHeroPortrait.texture != null)
                     boardHeroPortrait.GetComponent<AspectRatioFitter>().aspectRatio =
                         (float)boardHeroPortrait.texture.width / boardHeroPortrait.texture.height;

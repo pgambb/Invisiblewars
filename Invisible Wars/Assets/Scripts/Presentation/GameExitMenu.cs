@@ -203,7 +203,7 @@ namespace InvisibleWars
             CancelHeldRoll();
             if (MenuIsOpen)
                 return;
-            bool atTitle = occupationBackdrop != null && occupationBackdrop.activeSelf;
+            bool atTitle = previewingOrigin || (occupationBackdrop != null && occupationBackdrop.activeSelf);
             exitMessage.text = atTitle ? string.Empty
                 : "Loading a save resumes at the last saved board start.";
             titleButton.gameObject.SetActive(!atTitle);

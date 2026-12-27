@@ -297,7 +297,7 @@ namespace InvisibleWars
                 }
                 int reward=Math.Max(0,v-1-(Hero.Curse>0?1:0));
                 int ability=AbilityBonus(s,v,ref reward);
-                var affected=Affected(s).ToArray();
+                var affected=w==null?Affected(s).ToArray():LabTargets();
                 foreach(var x in affected)
                 {
                     int extra=s==Skill.Darkness?2:s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):0;
@@ -309,6 +309,9 @@ namespace InvisibleWars
                     if(s==Skill.Flurry&&affected.Length==1)n+=Damage(x,strike,1,pierce:SpearAction);
                     if(performance!=null&&s==Skill.Attack&&n>0)n+=ResonanceBonus;
                     if(s==Skill.Team&&angel>0&&n>0)n+=Scale(n+angel,B.teamBonus);
+                    if(w!=null&&w.act==Act.Call&&pullFailed){Log(Hero,x,"Hook missed",Cue.Swing);continue;}
+                    if(w!=null)n=LabDamage(x,v,strike,weapon);
+                    if(w!=null&&w.act==Act.Call&&n<=0){Log(Hero,x,"Guarded",Cue.Swing);continue;}
                     if(!SpearAction&&!TruthStrike(s)&&x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded",Cue.Swing);continue;}
                     if(n>0&&Book!=null)
                     {
@@ -317,14 +320,16 @@ namespace InvisibleWars
                         if(Book.interpretation==3)Book.interpretation=0;
                     }
                     if(s==Skill.Cleave&&strike>=2*x.Guard)CleaveCritical.Add(x);
+                    if(w!=null)n=Bonus(x,n);
                     bool landed=Hit(Hero,x,n,team?"Finisher":Label(s),cue:s==Skill.Truth?Cue.Cast:Cue.Attack,
                         bypassProtection:s==Skill.Power&&Class==H.FutureWarrior)>0;
                     if(x.Alive&&x.Pending&&x.Plan is Move.Taunt or Move.Haste&&v>=(int)x.Card.FearCounterTier+1){
                         Cancel(x);Log(Hero,x,x.Plan==Move.Haste?"Haste interrupted":"Provoking Roar interrupted",Cue.Rebuke);
                     }
+                    if(w!=null&&landed){ApplyCharge(x);LabLanded(x,v);}
                     if(landed&&x.Alive)
                     {
-                        if(performance==null&&!team&&s is Skill.Attack or Skill.Flurry or Skill.Disrupt or Skill.Drive or Skill.Rebuke)
+                        if(w==null&&performance==null&&!team&&s is Skill.Attack or Skill.Flurry or Skill.Disrupt or Skill.Drive or Skill.Rebuke)
                             Contact(Hero,x);
                         if(s==Skill.Disrupt)x.Fear=Math.Max(0,x.Fear-2);
                         if(!Siege&&x==Focus&&(s==Skill.Throw||KnowsDouble&&Level>=6&&Book?.Readied==true))
@@ -363,10 +368,11 @@ namespace InvisibleWars
                 bool melee=c.IncomingAttackKind==TableAttackKind.Melee;
                 int pressure=melee?Pressure(t,x):0;
                 if(pressure>0){PressuredAttacks++;PressurePoints+=pressure;}
-                c.EnemyStrike=x.Strike+pressure;c.IncomingWeapon=x.Damage;
+                c.EnemyStrike=x.Strike+pressure-(WarningOn&&correct?1:0);c.IncomingWeapon=x.Damage;
                 bool chosen=x==Focus,parry=chosen&&(s==Skill.Parry||s==Skill.Reinforced&&Class is H.ProdigalSon or H.Archaeologist),counter=chosen&&s==Skill.Counter;
                 bool dodge=s==Skill.Dodge&&c.CanTableDodge;
                 int n=t==Hero?c.BasicBlockLoss(v,correct,dodge):DefenseLoss(c.EnemyStrike,x.Damage,v+(t==Shield?Shield.Bonus:0),correct,false,0);
+                int caughtHere=Math.Max(0,x.Damage-n);
                 bool covered=Pair==null&&!LostCover&&Shield?.Alive==true&&t!=Shield&&t.Id==Protect&&budget>0;
                 if(correct&&c.IncomingAttackKind==TableAttackKind.Projectile&&
                     (t==Shield||t==Companion||covered||chosen&&s==Skill.Bearer))
@@ -428,7 +434,7 @@ namespace InvisibleWars
                             Book.NoteShieldBlock(x.Damage-n,rng.Next(100));
                         n=Book.ApplyTacticalTreasureProtection(n);
                     }
-                    n=Shelter(n);
+                    n=Shelter(n); if(w!=null)n=Mitigate(x,n,caughtHere,correct);
                     n-=AbsorbArmor(n,ChestResistance.None);
                     if(n>0&&Book?.miracleActive==true)
                     {
@@ -459,6 +465,8 @@ namespace InvisibleWars
                     }
                 }
                 int landed=Hit(x,t,n,(pressure>0?$"Outnumbered +{pressure} · ":"")+(x.Data.Creature!=null?CreatureStrike(x):x.Major && x.Power!=FearSpecial.None ? FearSpecials.Name(x.Power) : x.Card.EnemyUsesRangedWeapon?"Shot":"Strike"),cue:cue);
+                if(w!=null&&t==Hero)AfterHit(x,landed,correct);
+
                 if(t==Hero&&landed>0&&x.Card.IsPickpocket&&Book?.CanPilfererDisrupt(x.Power)==true&&!Book.RejectStatus&&Hero.Alive)
                     Book.PilfererEffect=x.Power;
                 if(counter&&correct&&Hero.Alive)Hit(Hero,x,Damage(x,v+TrainingAt(Level),BaseDamage),"Counter");
@@ -551,7 +559,7 @@ namespace InvisibleWars
                 Incoming+=roundDamage;Worst=Math.Max(Worst,roundDamage);
             }
             internal int DefenseFaithEarned { get; private set; }
-            internal bool DefenseRewardEnabled=>Defense&&NeedQuestion&&Hero.Curse==0&&
+            internal bool DefenseRewardEnabled=>DefensiveIncome&&!chainOnly&&Defense&&NeedQuestion&&Hero.Curse==0&&
                 Book?.JosephWard!=true&&Book?.EarnCombatFaith!=false;
 
             internal void Resolve(Skill s,int v,bool correct)
@@ -615,7 +623,7 @@ namespace InvisibleWars
                 if(Defense){Enemies(s,v,correct);TickBanishment();}
                 else
                 {
-                    if(!PlaySong(s,v,correct))Offense(s,v,correct);
+                    if(w!=null)LabOffense(v,correct);else if(!PlaySong(s,v,correct))Offense(s,v,correct);
                     CompleteAllyAction();
                     foreach(var x in Foes)x.ProtectedBy=null;
                 }

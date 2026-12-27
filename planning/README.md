@@ -1,5 +1,7 @@
 # Invisible Wars planning
 
+> **27 December 2026.** More boards follow Mount Nebo. Use [campaign scope through level 15](Campaign_Growth_to_Level_15.md), [developer level starts and projections](CharacterTrials/README.md) and the [Watchman specification](Watchman/Watchman.md). Drubles is the last class planned for now. All seven heroes are in the campaign.
+
 Updated 26 December 2026. Start with the [current handoff](Current_Handoff.md) and [approved combat plan](Invisible_Wars_Plan.md#approved-combat-plan-26-december-2026). The [archive](Archived/README.md) preserves earlier decisions, implementation notes and test results. Checkboxes in those records describe their original builds.
 
 ## Active delivery queue

@@ -60,7 +60,7 @@ namespace InvisibleWars
             constructMenu = AddPanel("The Construct", cover, new Vector2(.10f, .08f), new Vector2(.90f, .92f));
             RpgUi.Frame(constructMenu, RpgUi.Gold);
             AddText("Room", constructMenu, new Vector2(.05f, .87f), new Vector2(.95f, .98f)).text = "The Construct";
-            Row(0, 0, "Character", () => HeroOccupations.Name(constructHero), d => constructHero = (HeroOccupation)Cycle((int)constructHero, d, 5));
+            Row(0, 0, "Character", () => HeroOccupations.Name(constructHero), d => constructHero = (HeroOccupation)Cycle((int)constructHero, d, Enum.GetValues(typeof(HeroOccupation)).Length));
             Row(0, 1, "Hero level", () => constructLevel.ToString(), d => constructLevel = 1 + Cycle(constructLevel - 1, d, 15));
             Row(0, 2, "Weapon", () => HeroOccupations.WeaponName(constructHero) + " +" + weaponRank, d => weaponRank = Cycle(weaponRank, d, 5));
             Row(0, 3, "Armor", () => HeroOccupations.ArmorName(constructHero) + " +" + armorRank, d => armorRank = Cycle(armorRank, d, 5));
@@ -93,7 +93,7 @@ namespace InvisibleWars
                 questions.GetComponentInChildren<TMPro.TMP_Text>().text = playtestQuestions ? "Questions: Real" : "Questions: Simulated";
             });
             AddButton("Exit", constructMenu, .08f, .32f, QuitGame, .035f, .13f);
-            constructStart = AddButton("Start mock battle", constructMenu, .62f, .92f, () => { if(constructRules==4) OpenTacticalSetup(); else LaunchConstruct(); }, .035f, .13f);
+            constructStart = AddButton("Start mock battle", constructMenu, .62f, .92f, () => { if(constructRules==4||constructHero is HeroOccupation.Watchman or HeroOccupation.Psalmist){constructRules=4; OpenTacticalSetup();} else LaunchConstruct(); }, .035f, .13f);
             constructMenu.gameObject.SetActive(false);
         }
 #endif

@@ -72,6 +72,7 @@ namespace InvisibleWars
             if(!battle.TwinCaptors&&specs[0].Creature==null)
                 t.Foes[0].HP=t.Foes[0].Max=Math.Max(1,(battle.EnemyHealth*(boss?80:balance.hp[specs.Length-1])+50)/100);
             tactics=t;
+            if(occupation==HeroOccupation.Watchman)t.InitWatch(battle,seed);
             battle.SyncFormation(t);
             if(leader!=null)leader.Fought=true;
             HideBoardRenderers();
@@ -127,7 +128,7 @@ namespace InvisibleWars
                 -tactics.Delay-battle.TimerPenalty-BoardQuestionPenalty()+battle.BonusTreasureSeconds+battle.ConsumeGiftTime());
             OpenQuestion(q);
             if(q.Format==QuestionFormat.BookOrder)return;
-            questionHeading.text=(tactics.Defense?"Shared defense":"Attack")+"   ·   "+tactics.Label(tactic)+"   ·   "+DifficultyName(tier);
+            questionHeading.text=(tactics.Defense?"Shared defense":"Attack")+"   ·   "+(tactics.IsW?WatchAssets.Name(watchSkill):tactics.Label(tactic))+"   ·   "+DifficultyName(tier);
         }
         private void ResolveFormationAnswer(TriviaAttempt attempt,string result)
         {
@@ -168,7 +169,8 @@ namespace InvisibleWars
         {
             var t=tactics;
             int hp=t.Hero.HP,paid=t.Spent;
-            t.Resolve(tactic,question?chosenValue:1,correct);
+            if(t.IsW&&!battle.IsAngelTrial)watchShot=t.Play(question?watchSkill:"Next",question?chosenValue:1,correct,battle.Protecting,true);
+            else t.Resolve(tactic,question?chosenValue:1,correct);
             if(battle.IsPickpocket&&question)
             {
                 var thief=t.Foes[0];

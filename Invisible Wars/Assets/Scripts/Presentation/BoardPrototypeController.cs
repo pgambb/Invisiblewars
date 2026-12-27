@@ -372,7 +372,10 @@ namespace InvisibleWars
                     Time.deltaTime, prototypeAudio.MusicMuted ? 0f : prototypeAudio.MusicVolume);
             }
             if (storyRunning && storyPanel.activeInHierarchy)
+            {
                 RefreshStoryLayout();
+                TickStoryScan();
+            }
         }
 
         private void RollDie()
@@ -765,7 +768,7 @@ namespace InvisibleWars
             treasures = chapterEntry?.Inventory.Copy() ?? new TreasureInventory();
             treasures.Configure(run.HeroLevel, occupation);
             gear = chapterEntry?.Gear ?? default(HeroGear).WithLoadout(gear.Loadout);
-            if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior or HeroOccupation.Psalmist) boardActors?.SetOccupation(occupation, EquippedCombatClip);
+            if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior or HeroOccupation.Psalmist or HeroOccupation.Watchman) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             skillPulsePending = giftPulsePending = false;
             firstAdvancedSkill = chapterEntry?.FirstAdvancedSkill ?? AdvancedSkill.None;
             if(occupation==HeroOccupation.ProdigalSon)run.Angels=(chapterEntry?.Angels??new AngelCheckpoint()).Restore(run.HeroLevel);
@@ -779,7 +782,7 @@ namespace InvisibleWars
             pendingTrialHealth = 0;
             angelTrialAttempted = faithBlessing > 0;
             warriorHealth = chapterEntry?.Health ?? HeroMaxHealth;
-            warriorFaith = chapterEntry?.Faith ?? (occupation == HeroOccupation.Psalmist ? 6 : occupation == HeroOccupation.ProdigalSon ? 1 : 0);
+            warriorFaith = chapterEntry?.Faith ?? (occupation == HeroOccupation.Watchman ? 5 : occupation == HeroOccupation.Psalmist ? 6 : occupation == HeroOccupation.ProdigalSon ? 1 : 0);
             LogGenesis("board-start", "");
 #if NOAH_WEAPON_TRIAL
             if (chapter == BoardChapter.Noah) PrepareEquipmentTrial();
@@ -966,11 +969,11 @@ namespace InvisibleWars
             var panel = AddPanel("Hero Classes", cover, new Vector2(0.11f, 0.07f), new Vector2(0.89f, 0.80f));
             AddText("Choose Class", panel, new Vector2(0.05f, 0.85f), new Vector2(0.34f, 0.97f)).text = "Choose your class";
             occupationChoices = new Button[System.Enum.GetValues(typeof(HeroOccupation)).Length];
-            foreach (HeroOccupation heroClass in System.Enum.GetValues(typeof(HeroOccupation)))
+            foreach (HeroOccupation heroClass in new[]{HeroOccupation.FutureWarrior,HeroOccupation.BibleScholar,HeroOccupation.Archaeologist,HeroOccupation.Minister,HeroOccupation.ProdigalSon,HeroOccupation.Psalmist,HeroOccupation.Watchman})
             {
-                float top = 0.84f - (int)heroClass * 0.106f;
+                float top = 0.84f - (int)heroClass * 0.092f;
                 occupationChoices[(int)heroClass] = AddButton(HeroOccupations.Name(heroClass), panel,
-                    0.05f, 0.34f, () => PreviewOccupation(heroClass), top - 0.094f, top);
+                    0.05f, 0.34f, () => PreviewOccupation(heroClass), top - 0.081f, top);
             }
             var details = AddPanel("Class details", panel, new Vector2(0.38f, 0.20f), new Vector2(0.95f, 0.95f));
             details.GetComponent<Image>().color = RpgUi.Deep;
@@ -991,6 +994,7 @@ namespace InvisibleWars
             occupationPortrait.transform.SetParent(portraitFrame, false);
             occupationPortrait.GetComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             occupationPortrait.raycastTarget = false;
+            previewOriginButton = AddButton("Watch origin", details, .674f, .97f, PreviewHeroStory, .035f, .153f);
             AddButton("Begin story", panel, 0.60f, 0.95f, () => SelectOccupation(previewOccupation), 0.04f, 0.15f);
             CreateSaveControls(panel, cover);
             occupationBackdrop.SetActive(false);
@@ -1000,12 +1004,13 @@ namespace InvisibleWars
         {
             previewOccupation = heroClass;
             occupationSummary.text = $"<b>{HeroOccupations.Name(heroClass)}</b>\n{HeroOccupations.MaxHealth(heroClass)} HP | {HeroOccupations.MaxFaith(heroClass)} Faith";
+            if (heroClass == HeroOccupation.Watchman) occupationSummary.text = "<b>Drubles  ·  The Watchman</b>\n17 HP  |  5/8 Faith  |  10 Armor";
             if (heroClass == HeroOccupation.Psalmist) occupationSummary.text = "<b>Selah Bennett  ·  The Psalmist</b>\n11 HP  |  6/12 Faith  |  10 Armor";
             if (heroClass == HeroOccupation.ProdigalSon)
                 occupationSummary.text += "\nCalled by God to leave his old life and lead.";
             string portraitName = heroClass == HeroOccupation.FutureWarrior
                 ? "FutureWarriorPortrait" : PrototypeArt.HeroPrefix(heroClass).Substring("Board".Length) + "Portrait";
-            occupationPortrait.texture = Resources.Load<Texture2D>("PrototypeArt/" + portraitName);
+            occupationPortrait.texture = heroClass==HeroOccupation.Watchman?WatchAssets.Actor("WatchmanPortrait"):Resources.Load<Texture2D>("PrototypeArt/" + portraitName);
             SetClassPreview(classPreview);
             for (int i = 0; i < occupationChoices.Length; i++)
                 occupationChoices[i].GetComponent<Image>().color = i == (int)heroClass
@@ -1071,6 +1076,7 @@ namespace InvisibleWars
 
         private static string ClassActions(HeroOccupation heroClass)
         {
+            if (heroClass == HeroOccupation.Watchman) return WatchAssets.Actions;
             if (heroClass == HeroOccupation.Psalmist) return Psalmist.Actions;
             var skills = new System.Text.StringBuilder();
             skills.AppendLine(heroClass switch
@@ -1108,6 +1114,7 @@ namespace InvisibleWars
 
         private static string ClassPassives(HeroOccupation heroClass)
         {
+            if (heroClass == HeroOccupation.Watchman) return WatchAssets.Passives;
             if (heroClass == HeroOccupation.Psalmist) return Psalmist.Passives;
             var skills = new System.Text.StringBuilder();
             int hpGrowth = HeroOccupations.MaxHealth(heroClass, 2) - HeroOccupations.MaxHealth(heroClass);
@@ -1178,9 +1185,9 @@ namespace InvisibleWars
             {
                 treasures.Configure(run.HeroLevel, occupation);
                 treasures.GrantGenesisSupplies();
-                warriorFaith = occupation==HeroOccupation.Psalmist ? 6 : BaseBoardFaith;
+                warriorFaith = occupation==HeroOccupation.Watchman ? 5 : occupation==HeroOccupation.Psalmist ? 6 : BaseBoardFaith;
             }
-            else warriorFaith = heroClass == HeroOccupation.Psalmist ? 6 : heroClass == HeroOccupation.ProdigalSon ? 1 : 0;
+            else warriorFaith = heroClass == HeroOccupation.Watchman ? 5 : heroClass == HeroOccupation.Psalmist ? 6 : heroClass == HeroOccupation.ProdigalSon ? 1 : 0;
             warriorHealth = HeroOccupations.MaxHealth(occupation);
             campaignLoot = new CampaignLoot(occupation, campaignLoot.Progress);
             boardActors.SetOccupation(occupation, EquippedCombatClip);

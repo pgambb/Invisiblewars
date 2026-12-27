@@ -4,6 +4,8 @@ The Bible Scholar commands Elior to restrain her opponents. This is the level 6 
 
 ## In combat
 
+Each foe takes 1 direct damage on a scheduled turn lost to Chains. Only a scheduled strike or a restrained altar phase consumes a link. The last link stops that attack before expiring. A free support may cleanse before the attack. A spent turn, overlapping stun, resisted cast or early release does not trigger the damage.
+
 Open Specials on offense. Chains of Judgment requires 7 Faith and a fully manifested, available Elior. An order, restoration, interception commitment or stun can make him unavailable. Select the skill to see chances in Easy, Medium, Hard and Very Hard order under each eligible enemy. The second line gives its action limit. The difficulty row repeats the odds in formation order.
 
 One answer resolves the entire cast. A wrong answer spends the cost and starts cooldown, just like Cast Out. A correct answer rolls against each target in formation order using the encounter RNG. The cast deals no damage and uses Elior's current attack even on a miss or full resistance. The next cast is available five rounds after activation, subject to the usual requirements.

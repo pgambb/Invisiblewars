@@ -1,5 +1,7 @@
 # Selah Bennett · The Psalmist
 
+> **[Campaign scope](../Campaign_Growth_to_Level_15.md).** This review covers the content and rules available at its review date. The seven developed boards reach Mount Nebo. High-level fixtures are staged tests. Later boards are planned and full-campaign usage remains unknown. Preserve unlocks through level 15.
+
 > Historical first pass. See the [second design review](Pass2/Review.md) and [interactive results](Pass2/Trials.html) for the current rules and recommendations.
 
 **The Voice of Praise** · Sixth hero design review · Release 98 baseline · No implementation approved

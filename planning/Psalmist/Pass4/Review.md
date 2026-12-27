@@ -1,5 +1,7 @@
 # Selah Bennett | Final prototype review
 
+> **[Campaign scope](../../Campaign_Growth_to_Level_15.md).** This review covers the content and rules available at its review date. The seven developed boards reach Mount Nebo. High-level fixtures are staged tests. Later boards are planned and full-campaign usage remains unknown. Preserve unlocks through level 15.
+
 **Recommendation for Peter** — Test **Divine Reprisal alone** in the playable prototype, subject to approval. Leave Interrupted Praise out. Reprisal trims the longest fights and preserves the reason to choose Judgment. Interrupted Praise makes the stones more visible, but sometimes gives a player a reason to miss a question on purpose.
 
 [Approved rules and preview design](Prototype.md) · [Test method](Methods.md) · [All encounter outcomes](outcomes.csv) · [Campaign estimates](campaign.csv) · [Deliberate misses](misplays.csv) · [Defense controls](defense.csv)

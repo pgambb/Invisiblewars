@@ -27,6 +27,15 @@ namespace InvisibleWars
         {
             if (clip == prefix) return;
             clip=prefix;
+            if (prefix.StartsWith("Watchman",System.StringComparison.Ordinal))
+            {
+                var frames=new Texture2D[12];
+                for(int i=0;i<frames.Length;i++)
+                    frames[i]=WatchAssets.Actor(prefix+"Guard_"+Mathf.Min(i,12-i).ToString("00"));
+                Actor.texture=neutral=frames[0];
+                loop=new BattleStage.GuardLoop(frames,5f);
+                return;
+            }
             loop=new BattleStage.GuardLoop(prefix,boxer ? 45 : 44);
             Actor.texture=neutral=Resources.Load<Texture2D>($"CombatGuard/{prefix}Stance_00");
         }

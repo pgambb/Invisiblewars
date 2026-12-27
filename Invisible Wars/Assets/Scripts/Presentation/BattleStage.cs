@@ -331,7 +331,7 @@ namespace InvisibleWars
             pilferer=false;pilfererFinished=false;
             heroGuard=foeGuard=null;
             heroOccupation = occupation;
-            hero.uvRect = occupation==HeroOccupation.Psalmist?new Rect(0,0,1,1):new Rect(1,0,-1,1);
+            hero.uvRect = (occupation==HeroOccupation.Psalmist||occupation==HeroOccupation.Watchman)?new Rect(0,0,1,1):new Rect(1,0,-1,1);
             opponent = enemyType;
             equippedStrike = chapter == BoardChapter.Noah ? enemyType switch
             {

@@ -1,4 +1,4 @@
-﻿namespace InvisibleWars
+namespace InvisibleWars
 {
     [System.Serializable]
     internal struct EquipmentLoadout
@@ -10,11 +10,12 @@
         internal bool Tempered(int rank) => sword == 2 || (sword == 0 && rank > 0);
         internal bool Bronze(int rank) => chest == 2 || (chest == 0 && rank > 0);
         internal static bool Supports(HeroOccupation hero) =>
-            hero is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist or HeroOccupation.BibleScholar or HeroOccupation.Minister or HeroOccupation.ProdigalSon or HeroOccupation.Psalmist;
+            hero is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist or HeroOccupation.BibleScholar or HeroOccupation.Minister or HeroOccupation.ProdigalSon or HeroOccupation.Psalmist or HeroOccupation.Watchman;
 
         internal string Clip(int weaponRank, int armorRank,
             HeroOccupation hero = HeroOccupation.FutureWarrior, bool backpack = false) => hero switch
         {
+            HeroOccupation.Watchman => "Watchman"+weaponRank,
             HeroOccupation.Psalmist => "Selah" + (Tempered(weaponRank) ? "Gold" : "") + (Bronze(armorRank) ? "Plate" : ""),
             HeroOccupation.ProdigalSon => (Tempered(weaponRank) ? "HideBracer" : "LinenWrap") +
                 (Bronze(armorRank) ? "Cloak" : ""),

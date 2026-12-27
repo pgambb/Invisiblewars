@@ -1,5 +1,7 @@
 # Mount Nebo | Release 98
 
+> **[Campaign scope](Campaign_Growth_to_Level_15.md).** This review covers the content and rules available at its review date. The seven developed boards reach Mount Nebo. High-level fixtures are staged tests. Later boards are planned and full-campaign usage remains unknown. Preserve unlocks through level 15.
+
 Keep the encounter rules for this release. At 26/54 HP the Future Warrior won 116 of 128 trials targeting the Roaring Lion first and 57 targeting the Accuser first. The Lion dealt a total of 707 and 2,456 damage respectively across those two groups. Entering at full health greatly reduced the effect of target choice. Follow up with human play on the injured Archaeologist, especially after the chase.
 
 ## Wins out of 128 per cell

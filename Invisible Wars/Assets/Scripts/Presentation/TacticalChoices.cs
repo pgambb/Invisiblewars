@@ -68,6 +68,7 @@ namespace InvisibleWars
 
         private List<Choice> Choices(string key)
         {
+            if(tactics.IsW&&(key=="Skills"||key=="Reactions"))return WatchChoices();
             var t=tactics;var b=t.Book;
             t.PrepareBook();
             var entries=new List<Choice>();
@@ -168,7 +169,7 @@ namespace InvisibleWars
                     S.Truth=>$"One foe. Ignore Guard and evasion. +{HeroOccupations.ActionDamageBonus(occupation,1,t.Level)} damage.",
                     S.Power when occupation==H.FutureWarrior=>"One foe. Ignore Guard, Soak, evasion, Cover and Dark Shield. +4 to 7 damage.",
                     S.Prayer or S.Survey or S.Team=>HeroOccupations.Action(occupation,1,t.Level).Description,
-                    S.Chains=>$"Elior must be free. He holds up to {t.Judgment.targets} foes instead of acting. Select to see chances and limits. Cooldown {t.Judgment.cooldown} rounds.",
+                    S.Chains=>$"Free Elior holds up to {t.Judgment.targets} foes. Each turn lost costs the foe 1 HP. Cooldown {t.Judgment.cooldown} rounds.",
                     S.CastOut=>"Bind your target and one neighbor for 2 enemy phases. * Critical binds for 3. Damage never breaks it. Cooldown 4 rounds.",
                     S.Darkness=>t.Level>=5
                         ? "All dark foes. If none are present, strike your target and, against 3 or more foes, the weakest other foe. +2 damage per hit."

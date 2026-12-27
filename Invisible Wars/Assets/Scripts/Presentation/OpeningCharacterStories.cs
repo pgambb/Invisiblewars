@@ -22,11 +22,12 @@ namespace InvisibleWars
 
         private void StartCharacterOrigin(Action finished)
         {
-            string resource = occupation switch
+            string resource = StoryHero switch
             {
                 HeroOccupation.FutureWarrior => "BreadForTheRoad",
                 HeroOccupation.BibleScholar => "TheLongRoadToBeginnings",
                 HeroOccupation.Archaeologist => "WhatTheEarthCouldNotKeep",
+                HeroOccupation.Watchman => "TheLastBroadcast",
                 HeroOccupation.Psalmist => "TheSongTheyCouldNotSilence",
                 HeroOccupation.Minister => "WhenTheShepherdMustLeave",
                 HeroOccupation.ProdigalSon => "TheOneHeCameLookingFor",

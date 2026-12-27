@@ -87,12 +87,13 @@ namespace InvisibleWars
             f.Hp = Math.Max(0, f.Hp - (old - next));
             return Frogs.Sum(x => x.Hp);
         }
+        internal int LabBless;
         private void FrogRound()
         {
             if (Frogs == null) return;
             BlessingDimmed = devoured;
             devoured = false;
-            if (!BlessingDimmed) Faith = Math.Min(MaxFaith, Faith + 1);
+            if(!BlessingDimmed&&Faith<MaxFaith){Faith++;LabBless++;}
             foreach (var f in Frogs) if (f.Hp > 0) f.Altar = RollDie(100) <= 60;
             PrepareChorus();
         }
@@ -124,6 +125,7 @@ namespace InvisibleWars
             TableParry = TableDodge = false;
             if (group.Length>0&&!group.Contains(Frogs[Target])) Target = Array.IndexOf(Frogs, group[0]);
         }
+        internal Func<int,int> LabAltar,LabBody;
         private string ResolveSwarm(int value, bool correct, BoardRun run)
         {
             LastChorus = Frogs.Any(f=>f.Charged);
@@ -132,9 +134,10 @@ namespace InvisibleWars
             int harm = Protecting ? 0 : Frogs.Where(f => f.Altar).Sum(f => f.Damage);
             foreach (var f in Frogs.Where(f => f.Active))
                 f.Fear = Math.Min(3, (f.Charged ? 0 : f.Fear) + (correct ? 0 : 1));
+            if(ForecastGuard&&correct)EnemyStrike--;
             string result = ResolveTableImpact(value, correct);
             if (devoured) result += " Beast devoured the next altar blessing.";
-            run.HurtAltar(harm);
+            SwarmThreat+=harm;harm=LabAltar?.Invoke(harm)??harm;run.HurtAltar(harm);
             if (!run.AltarStanding)
             {
                 foreach (var f in Frogs) f.Hp = 0;
@@ -171,7 +174,13 @@ namespace InvisibleWars
             {
                 Events.Clear();Correct=correct;
                 var attackers=Living.Where(x=>Book.Frogs[Foes.IndexOf(x)].Active).ToArray();
-                foreach(var unit in Living.Where(x=>x.Chained&&x.Stun==0))SkipChainedAction(unit);
+                var restrained=Living.Where(x=>x.Chained&&x.Stun==0).ToArray();
+                foreach(var unit in restrained)SkipChainedAction(unit);
+                // Commit HP before ReadBook. Keep released spirits out of this phase's attack list.
+                if(restrained.Length>0){
+                    UpdateSiegeHealth();
+                    foreach(var unit in restrained)Book.Frogs[Foes.IndexOf(unit)].Banished=true;
+                }
                 foreach(var unit in Living.Where(x=>x.Stun>0)){unit.Stun--;unit.StunPose=false;}
                 if(attackers.Length==0)
                 {

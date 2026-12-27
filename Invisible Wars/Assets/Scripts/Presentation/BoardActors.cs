@@ -31,7 +31,9 @@ namespace InvisibleWars
         }
         private Sprite heroIdle;
         private string boardGear;
-        private bool FacesRight => boardGear?.StartsWith("Selah")==true;
+        private bool DrublesMarker => boardGear?.StartsWith("Watchman")==true;
+        private bool FacesRight => DrublesMarker || boardGear?.StartsWith("Selah")==true;
+        internal SpriteRenderer WatchReviewMarker => heroImage;
         private Sprite[] heroWalk;
         private Transform[] spaces;
         private TMP_FontAsset levelFont;
@@ -237,11 +239,12 @@ namespace InvisibleWars
                 foreach (var frame in heroWalk)
                     ReleaseSprite(frame);
             }
-            boardGear = occupation is HeroOccupation.FutureWarrior or HeroOccupation.Psalmist || (occupation == HeroOccupation.ProdigalSon && equipment != "LinenWrap") ? equipment : null;
+            boardGear = occupation is HeroOccupation.FutureWarrior or HeroOccupation.Psalmist or HeroOccupation.Watchman || (occupation == HeroOccupation.ProdigalSon && equipment != "LinenWrap") ? equipment : null;
+            if(occupation==HeroOccupation.Watchman&&string.IsNullOrEmpty(boardGear))boardGear="Watchman0";
             string prefix = boardGear ?? PrototypeArt.HeroPrefix(occupation);
-            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + (boardGear == null ? "Idle" : occupation is HeroOccupation.FutureWarrior or HeroOccupation.Psalmist ? "Guard_00" : "Attack_00")), .85f);
-            var walk = PrototypeArt.ReadFrames(prefix + "Walk", 6);
-            heroWalk = System.Array.ConvertAll(walk, frame => CreateSprite(frame, .85f));
+            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + (boardGear == null ? "Idle" : occupation is HeroOccupation.FutureWarrior or HeroOccupation.Psalmist or HeroOccupation.Watchman ? "Guard_00" : "Attack_00")), DrublesMarker?.657f:.85f);
+            var walk = PrototypeArt.ReadFrames(prefix + "Walk", DrublesMarker?16:6);
+            heroWalk = System.Array.ConvertAll(walk, frame => CreateSprite(frame, DrublesMarker?.657f:.85f));
             SetMarkerSprite(heroImage, heroIdle);
             heroImage.flipX = !FacesRight;
         }
@@ -510,8 +513,9 @@ namespace InvisibleWars
                 {
                     if(IsPaused){yield return null;continue;}
                     float progress=WalkProgress=elapsed/duration;actor.position=Sample(progress);
-                    heroImage.flipX=FacesRight!=(Sample(Mathf.Min(1,progress+.01f)).x>actor.position.x);
-                    int frame=(int)(elapsed*10)%heroWalk.Length;
+                    float heading=Sample(Mathf.Min(1,progress+.01f)).x-actor.position.x;
+                    if(!DrublesMarker||Mathf.Abs(heading)>.00001f)heroImage.flipX=FacesRight!=(heading>0);
+                    int frame=DrublesMarker ? (int)(progress*Mathf.Max(1,Mathf.RoundToInt(duration*1.72f))*16)%16 : (int)(elapsed*10)%heroWalk.Length;
                     SetMarkerSprite(heroImage,reducedMotion?.Invoke()==true?heroIdle:heroWalk[frame]??heroIdle);
                     if(adventureRoads)observer?.ProgressEdenPresentationTravel(progress);
                     yield return null;
@@ -807,7 +811,7 @@ namespace InvisibleWars
                 return null;
 
             var sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
-                new Vector2(0.50f, 0.17f), texture.height / height, 0, SpriteMeshType.FullRect);
+                new Vector2(0.50f, height==.657f?.20f:.17f), texture.height / height, 0, SpriteMeshType.FullRect);
             sprites.Add(sprite);
             return sprite;
         }

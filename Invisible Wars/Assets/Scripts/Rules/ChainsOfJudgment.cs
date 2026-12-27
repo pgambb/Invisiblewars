@@ -97,8 +97,10 @@ namespace InvisibleWars
             void SkipChainedAction(Unit a)
             {
                 a.Done=true;
-                a.AngelicBinding--;
-                Log(a,a,a.Chained?"Chained · "+a.AngelicBinding:"Chain broken",Cue.Skip);
+                if(Siege||a.Direct)a.AngelicBinding--;
+                // Spend the scheduled action before releasing the final link. No attack, ward or cover proc.
+                Hit(Companion,a,1,"Chains",
+                    cover:false,cue:Cue.Skip,bypassProtection:true);
                 SyncChains();
             }
             // A support turn can restore an already reserved strike. No extra

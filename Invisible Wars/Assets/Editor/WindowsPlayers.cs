@@ -82,6 +82,18 @@ namespace InvisibleWars.Editor
                 var summary = BuildPipeline.BuildPlayer(options).summary;
                 if (summary.result != BuildResult.Succeeded)
                     throw new InvalidOperationException(executable + " build failed: " + summary.result);
+                // All Windows players can display the seven heroes. Keep campaign art outside Resources.
+                foreach (var group in new[] { "Watchman", "Word" })
+                {
+                    string source = Path.GetFullPath(Path.Combine(Application.dataPath, "../../art", group));
+                    string destination = Path.Combine(root, folder, group);
+                    foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+                    {
+                        string target = Path.Combine(destination, Path.GetRelativePath(source, file));
+                        Directory.CreateDirectory(Path.GetDirectoryName(target));
+                        File.Copy(file, target, true);
+                    }
+                }
                 if (construct || main)
                 {
                     string repo = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));

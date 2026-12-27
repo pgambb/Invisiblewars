@@ -1,4 +1,4 @@
-# Invisible Wars | 26 December 2026
+# Invisible Wars | 27 December 2026
 
 Start here when resuming in a new chat. The 22 December combat handoff is historical. Update this file at each release or change of priority. Recheck Git and the files before relying on any snapshot.
 
@@ -8,9 +8,13 @@ Use E:\InvisibleWars and feature/tabletop-strike-parry-dodge. Run `git -c safe.d
 
 Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Trivia_Standard.md) in full and follow the [SQL library workflow](../tools/question_library/README.md). Keep the complete KJV text. Five-book questions use canonical KJV order. The Scholar change below edits gameplay only.
 
-## Current priority | The Watchman
+## Release 101 | Seven heroes
 
-Peter chose the Watchman as the next class after the Psalmist. Start with his brief and review the design together. No role, abilities, artwork or progression have been approved yet. Preserve the six playable heroes and their saves. Egypt enemy work remains on the backlog.
+Drubles is now part of the main campaign. The separate Watchman Edition was for initial testing. Preserve all seven character IDs and the existing campaign save location. The old private test saves remain separate. Use [the Watchman specification](Watchman/Watchman.md) for the original design and the current combat code for shipped behavior. Egypt enemy work remains on the backlog.
+
+In playtesting, check repeated Hold Ground up to the cap, Altar Call on a wounded survivor, Chains of Judgment against a lieutenant with and without a free support, and Word of Power on a rear target. Verify story transport and origin replay from the selector. The active campaign uses art/Watchman and art/Word. WindowsPlayers includes both in the player folder.
+
+**Campaign scope for all heroes.** Mount Nebo ends the seven boards developed so far. More biblical boards will follow. Approximate level 10 is one current-route estimate. Preserve progression and unlocks through 15. Separate [current, staged and projected evidence](Campaign_Growth_to_Level_15.md) in every balance review. Use [independent developer starts](CharacterTrials/README.md) at any level from 1 to 15. Keep six-Faith Second Wind at 13 with two deposits and a single release. Retain the [Bowman and Twin Captors miss tests](Watchman/Pass4/Review.md) for hands-on review.
 
 ## Release 100 | Pre-Watchman checkpoint
 

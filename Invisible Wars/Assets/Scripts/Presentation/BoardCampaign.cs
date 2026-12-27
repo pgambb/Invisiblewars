@@ -118,16 +118,17 @@ namespace InvisibleWars
                 faithGrowth = warriorFaith - before;
             }
             string skill = string.Empty;
+            if(occupation==HeroOccupation.Watchman)for(int i=previous+1;i<=level;i++)skill+=" "+WatchAssets.Growth[i]+".";
             if(occupation==HeroOccupation.Psalmist)for(int i=previous+1;i<=level;i++)skill+=" "+Psalmist.Growth[i]+".";
             if (level > previous)
             {
-                skillPulsePending |= occupation != HeroOccupation.Psalmist && previous < 2 && level >= 2;
+                skillPulsePending |= occupation != HeroOccupation.Watchman && occupation != HeroOccupation.Psalmist && previous < 2 && level >= 2;
                 giftPulsePending |= previous < 5 && level >= 5;
-                if (occupation != HeroOccupation.Psalmist && previous < 2 && level >= 2) skill += " Choose a Skill on the board.";
+                if (occupation != HeroOccupation.Watchman && occupation != HeroOccupation.Psalmist && previous < 2 && level >= 2) skill += " Choose a Skill on the board.";
                 if (previous < 5 && level >= 5) skill += " Choose a Gift on the board.";
             }
             if(previous<7&&level>=7&&occupation==HeroOccupation.BibleScholar)skill+=" Discernment II now leaves two choices or places two books.";
-            if (previous < 3 && level >= 3 && occupation is not (HeroOccupation.BibleScholar or HeroOccupation.Psalmist))
+            if (previous < 3 && level >= 3 && occupation is not (HeroOccupation.BibleScholar or HeroOccupation.Psalmist or HeroOccupation.Watchman))
                 skill += occupation == HeroOccupation.ProdigalSon ? " Ally strike increased to +2 damage." :
                     $" {HeroOccupations.MasterAbility(occupation).Name} unlocked.";
             if (previous < 4 && level >= 4)
@@ -145,7 +146,7 @@ namespace InvisibleWars
                 HeroOccupation.Archaeologist => "Expose Weakness II unlocked.",
                 HeroOccupation.BibleScholar => "Dodge and backpack unlocked.",
                 HeroOccupation.ProdigalSon => "Steadfast unlocked.",
-                HeroOccupation.Psalmist => "",
+                HeroOccupation.Watchman or HeroOccupation.Psalmist => "",
                 _ => "Resurrection unlocked."
             });
             if (previous < 13 && level >= 13) skill += " Attack training now gives +2 Strike and +2 damage.";

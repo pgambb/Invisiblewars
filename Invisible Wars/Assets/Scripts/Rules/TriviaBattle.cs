@@ -140,7 +140,8 @@ namespace InvisibleWars
 #else
         public int MaxFaith => NormalFaithCapacity;
 #endif
-        private int NormalFaithCapacity => Math.Max(Occupation == HeroOccupation.ProdigalSon ? faithBalance : 0, HeroOccupations.MaxFaith(Occupation, heroLevel) + faithBlessing - (Believing ? 8 : 0) - MapFaithReservation
+        internal int WindReservation;
+        private int NormalFaithCapacity => Math.Max(Occupation == HeroOccupation.ProdigalSon ? faithBalance : 0, HeroOccupations.MaxFaith(Occupation, heroLevel) + faithBlessing - (Believing ? 8 : 0) - MapFaithReservation - WindReservation
             - (scanActive && !ScholarScan ? ScanRequirement : 0) - (DoubleStrikeActive ? HeroOccupations.DoubleStrikeCost : 0)
             - (InterventionActive ? HeroOccupations.InterventionCost : 0)
             - (fieldcraftRank > 0 ? HeroOccupations.FieldcraftCost : 0)

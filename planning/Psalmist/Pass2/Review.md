@@ -1,5 +1,7 @@
 # Selah Bennett · Second balance review
 
+> **[Campaign scope](../../Campaign_Growth_to_Level_15.md).** This review covers the content and rules available at its review date. The seven developed boards reach Mount Nebo. High-level fixtures are staged tests. Later boards are planned and full-campaign usage remains unknown. Preserve unlocks through level 15.
+
 **Design only, Release 98.** [Open the trial viewer](Trials.html) · [Methods and limitations](Methods.md) · [All results](results.csv) · [By initiative](by_initiative.csv) · [Review feedback](Feedback.txt) · [Second brief](Brief.txt)
 
 ## Recommendation

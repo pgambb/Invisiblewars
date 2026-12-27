@@ -38,6 +38,7 @@ namespace InvisibleWars
             characterProgress.color=RpgUi.Gold;
             characterScroll=InventoryReading(characterSheet,"Combat stats",.318f,.255f,.611f,.842f,out characterDetails);
             abilityScroll=InventoryReading(characterSheet,"Abilities and effects",.641f,.117f,.981f,.842f,out abilityDetails);
+            watchPhoto=AddButton("Family photograph",characterSheet,.656f,.963f,WatchPhoto,.018f,.108f);
             previewStones=AddButton("Preview Rock Band",characterSheet,.656f,.963f,ReplayStones,.018f,.108f);
             GearText(characterSheet,"Cosmetics",.318f,.187f,.61f,.246f,17).text="Appearance only";
             for(int i=0;i<equipmentButtons.Length;i++)
@@ -161,6 +162,10 @@ namespace InvisibleWars
             characterTabs[1].interactable=openedFromItems;
             characterSheet.Find("Cosmetics").gameObject.SetActive(battle==null);
             characterSheet.gameObject.SetActive(characterTab==0);
+            watchPhoto.gameObject.SetActive(occupation==HeroOccupation.Watchman);
+            RpgUi.Place(gearHint.rectTransform,.028f,.009f,
+                occupation==HeroOccupation.Watchman && characterTab==0 ? .635f : .972f,.084f);
+            if(photoPanel)photoPanel.gameObject.SetActive(false);
             previewStones.gameObject.SetActive(occupation==HeroOccupation.Psalmist&&level>=4);
             if(previewStage)Destroy(previewStage.gameObject);
             if(pouchWindow) pouchWindow.gameObject.SetActive(characterTab==1);
@@ -191,7 +196,9 @@ namespace InvisibleWars
                     1 when occupation == HeroOccupation.BibleScholar => gear.Loadout.Bronze(gear.Armor) ? "Sage mantle" : "Scholar's robe",
                     0 when occupation == HeroOccupation.ProdigalSon => gear.Loadout.Tempered(gear.Weapon) ? "Hide bracers" : "Linen wraps",
                     1 when occupation == HeroOccupation.ProdigalSon => gear.Loadout.Bronze(gear.Armor) ? "Reinforced cloak" : "Patched cloak",
-                    0 when occupation == HeroOccupation.Psalmist => gear.Loadout.Tempered(gear.Weapon) ? "Olivewood lyre" : "Shepherd’s Lyre",
+                    0 when occupation == HeroOccupation.Watchman => "Hook of Deliverance",
+                1 when occupation == HeroOccupation.Watchman => "Workman’s jacket",
+                0 when occupation == HeroOccupation.Psalmist => gear.Loadout.Tempered(gear.Weapon) ? "Olivewood lyre" : "Shepherd’s Lyre",
                     1 when occupation == HeroOccupation.Psalmist => gear.Loadout.Bronze(gear.Armor) ? "Gilded mantle" : "Traveling mantle",
                     0 when occupation == HeroOccupation.Minister => gear.Loadout.Tempered(gear.Weapon) ? "Gilt Bible" : "Leather Bible",
                     1 when occupation == HeroOccupation.Minister => gear.Loadout.Bronze(gear.Armor) ? "Ivory vestment" : "Travel robe",
@@ -277,6 +284,7 @@ namespace InvisibleWars
         {
             var text = new StringBuilder();
             int level = run.HeroLevel;
+            if(occupation==HeroOccupation.Watchman)return WatchAssets.Actions+"\n\n"+WatchAssets.Passives;
             if(occupation==HeroOccupation.Psalmist)
             {
                 CharacterRow(text,"Selah Bennett",Psalmist.Passives);

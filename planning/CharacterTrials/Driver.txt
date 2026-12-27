@@ -1,0 +1,34 @@
+    static void Start(H h,int level,string scene,string entry,int seed,string policy,int accuracy=1){
+        bool watch=h==H.Watchman;
+        string mode=watch?(policy=="save"?"Save":policy=="call"?"Call":"Mixed"):"Peer";
+        int cost=watch&&level>=13&&policy!="off"?6:0;
+        string fixture=scene switch{"Supported"=>"Host","Lieutenant"=>"Lt","SubBoss"=>"Sub",_=>scene};
+        var t=Make(level,fixture,seed,h,entry,mode,30);
+        t.rule=new T.Policy(mode,Cost:cost);
+        string line=$"Projection,{h},{level},{scene},{entry},{seed},{(watch?policy:"peer")},{t.Hero.HP},{t.Hero.Max},{t.Faith},{t.MaxFaith},{t.Weapon},{t.Armor.rank},{t.Armor.HP}";
+        string foes=string.Join(" + ",t.Foes.Select(x=>$"{x.Data.Type}/rank{x.Data.Rank}/L{x.Level}/{x.HP}HP"));
+        t.Run(seed,accuracy,3,mode);
+        var m=t.m;
+        Console.WriteLine($"{line},{foes},{m.win},{m.limit},{m.q},{m.hp},{m.faith},{m.starts},{m.wind},{m.heal},{m.Spirit},{m.fullSpirit},{m.usedU},{m.Call},{m.interrupt},{m.refund},{t.Usage.GetValueOrDefault(T.Skill.Breath)},{m.actual},{(t.Servants?1:0)},{(t.Revived?1:0)}");
+    }
+    static void Main(string[] args){
+        Console.WriteLine("scope,hero,level,scenario,entry,seed,policy,hp,maxHP,startF,maxF,weapon,armor,durability,opponents,win,limit,questions,endHP,endF,activation,release,heal,spirit,completedSpirit,unshakeable,call,interrupt,killRefund,breath,rockBand,servants,revived");
+        if(args[0]!="matrix"){
+            Start(Enum.Parse<H>(args[0]),int.Parse(args[1]),args[2],args[3],int.Parse(args[4]),args[5],int.Parse(args[6]));
+            return;
+        }
+        var heroes=Enum.GetValues<H>();
+        foreach(var h in heroes)for(int l=1;l<=15;l++)Start(h,l,"Stronger","Fresh",101,"auto");
+        var scenes=new[]{"Stronger","Lieutenant","SubBoss","Boss","Supported","Extended"};
+        for(int l=13;l<=15;l++)foreach(var scene in scenes){
+            for(int i=0;i<64;i++){
+                int seed=100000*l+1000*Array.IndexOf(scenes,scene)+19+i;
+                foreach(var h in heroes)Start(h,l,scene,"Fresh",seed,"auto");
+                Start(H.Watchman,l,scene,"Fresh",seed,"off");
+                if(l>=14)Start(H.Watchman,l,scene,"Fresh",seed,"call");
+                if(l==15)Start(H.Watchman,l,scene,"Fresh",seed,"save");
+            }
+        }
+    }
+}
+}

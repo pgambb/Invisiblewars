@@ -510,6 +510,10 @@ namespace InvisibleWars
             if (PreviewArmor != null && AbsorbArmor != null)
             {
                 int raw = Math.Max(0, afterBlock - protection);
+                if(LabBody!=null){
+                    SwarmThreat=IncomingWeapon;SwarmPrevented=correct?IncomingWeapon-afterBlock:0;
+                    raw=LabBody(raw);
+                }
                 int protectable = raw - (RiskyParry && correct ? 1 : 0);
                 if (!josephWard && !miracleActive && protectable > 0)
                     LastArmorBlocked = AbsorbArmor(protectable, ChestResistance.None);

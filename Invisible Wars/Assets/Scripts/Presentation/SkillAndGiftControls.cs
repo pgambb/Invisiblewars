@@ -77,7 +77,7 @@ namespace InvisibleWars
         private void RefreshBoardAdvancement()
         {
             if (chooseSkillButton == null) return;
-            chooseSkillButton.gameObject.SetActive(occupation!=HeroOccupation.Psalmist && !moving && run.CanRoll && run.HeroLevel >= 2 && firstAdvancedSkill == AdvancedSkill.None);
+            chooseSkillButton.gameObject.SetActive(occupation!=HeroOccupation.Watchman&&occupation!=HeroOccupation.Psalmist && !moving && run.CanRoll && run.HeroLevel >= 2 && firstAdvancedSkill == AdvancedSkill.None);
             chooseGiftButton.gameObject.SetActive(!moving && run.CanRoll && run.HeroLevel >= 5 && spiritGift == SpiritGift.None);
         }
 
@@ -105,7 +105,7 @@ namespace InvisibleWars
         {
             if (MenuIsOpen || moving || !run.CanRoll || firstAdvancedSkill != AdvancedSkill.None || run.HeroLevel < 2)
                 return;
-            if(occupation==HeroOccupation.Psalmist)return;
+            if(occupation==HeroOccupation.Watchman||occupation==HeroOccupation.Psalmist)return;
             var pair = AdvancedSkills.For(occupation);
             skillPulsePending = false;
             HideChoiceCue();

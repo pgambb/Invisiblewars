@@ -71,16 +71,25 @@ namespace InvisibleWars
             {
                 if(t.LogPresentation){t.LogPresentation=false;StartCoroutine(PresentSwingingLog());return;}
                 if(cast.Any(pair=>pair.Value.Pit&&!pair.Key.InPit)){StartCoroutine(RestorePit());return;}
-                if(t.Book==null)t.Connect(constructFighting?null:battle,run);
+                if(t.Book==null){
+                    t.Connect(constructFighting?null:battle,run);
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+                    if(constructFighting&&occupation==HeroOccupation.Watchman)t.InitWatch(t.Book,testSeed);
+#endif
+                }
                 else t.PrepareBook();
                 tactic=t.Defense?S.Block:S.Attack;
                 t.Second=null;
+                if(t.IsW){watchSkill=t.Defense?"Block":"Hook";t.Pick();watchShot=null;}
                 if(t.NeedQuestion){DisplayTactics();return;}
 
                 // Run phase bookkeeping even if every planned target has fallen.
                 // A round boundary can put two enemy phases back to back.
                 if(t.Pending.Any())DisplayTactics();
-                if(constructFighting)t.Resolve(S.Block,1,true);
+                if(constructFighting){
+                    if(t.IsW){watchShot=t.Play("Next",1,true,true,true);t.Book.SyncFormation(t);}
+                    else t.Resolve(S.Block,1,true);
+                }
                 else ResolveFormation(false,true);
                 if(t.Events.Count!=0)
                 {
@@ -196,7 +205,7 @@ namespace InvisibleWars
                     f.Knight=a==t.Hero&&occupation==HeroOccupation.FutureWarrior;
                     if(f.Knight)battleStage.KnightContacts(f.Shade);
                     // Keep facing across idle, attacks, reactions and defeat frames.
-                    f.Image.uvRect = a==t.Hero&&occupation==HeroOccupation.Psalmist?new Rect(0,0,1,1):ally ? new Rect(1,0,-1,1) : battleStage.EnemyFacing;
+                    f.Image.uvRect = a==t.Hero&&(occupation==HeroOccupation.Psalmist||occupation==HeroOccupation.Watchman)?new Rect(0,0,1,1):ally ? new Rect(1,0,-1,1) : battleStage.EnemyFacing;
                 }
                 if(f.Elior||a==t.Sword||a==t.Shield){
                     f.Ethereal=t.Ghost(a);
@@ -239,12 +248,13 @@ namespace InvisibleWars
             if(f.captive!=null){PigAt(f.captive,foot);return;}
             if(!f.Image.texture)return;
             bool isSelah=occupation==HeroOccupation.Psalmist&&tactics!=null&&cast.TryGetValue(tactics.Hero,out var singer)&&f==singer;
-            float h=(isSelah?.236f:f.Celestial?.53f:f.Elior?.405f:.338f)*foot.z;
+            bool watch=occupation==HeroOccupation.Watchman&&tactics!=null&&cast.TryGetValue(tactics.Hero,out var drubles)&&f==drubles;
+            float h=(watch?ActorHeight*.5f:isSelah?.236f:f.Celestial?.53f:f.Elior?.405f:.338f)*foot.z;
             float w=h*f.Image.texture.width/f.Image.texture.height*theater.rect.height/Mathf.Max(1,theater.rect.width);
             // The Knight's mirrored boot centers are (.409,.216) and (.549,.250)
             // in every equipment set. Keep their midpoint on the formation anchor.
             float x=foot.x+(f.Knight?.021f*w:0);
-            float bottom=foot.y-(isSelah?.028f*h:f.Celestial?.22f*h:f.Creature!=null?.299f*h:f.Knight?.233f*h:.068f*foot.z);
+            float bottom=foot.y-(watch?h*(70f/360f):isSelah?.028f*h:f.Celestial?.22f*h:f.Creature!=null?.299f*h:f.Knight?.233f*h:.068f*foot.z);
             if((f.Elior||f.Ethereal)&&f.Spirit)bottom+=h*(.068f+.014f*Mathf.Sin(Time.time*1.8f));
             RpgUi.Place(f.Image.rectTransform,x-w/2,bottom,x+w/2,bottom+h);
             if(f.Ward)
@@ -279,6 +289,13 @@ namespace InvisibleWars
                     if(!pair.Key.Alive&&!pair.Key.Ghost){f.StunFx.ResetPose();continue;}
                     if(f.captive!=null){BoundIdle(f,pair.Key);continue;}
                     if(f.StunFx.TickPose(f.Idle,pair.Key.Alive,Time.deltaTime,reduceStoryMotion)){Position(f,f.Foot);continue;}
+                    if(tactics.IsW&&pair.Key==tactics.Hero){
+                        int k=reduceStoryMotion?0:(int)Mathf.PingPong(Time.time*5,6);
+                        f.Image.texture=WatchAssets.Actor("Watchman"+gear.Weapon+(tactics.Bank>=100*(3+(tactics.Level-1)/4)?"Lit":"Guard")+"_"+k.ToString("00"));
+                        Position(f,f.Foot);
+                        if(!f.Image.TryGetComponent<BurdenGlow>(out var halo))halo=f.Image.gameObject.AddComponent<BurdenGlow>();
+                        halo.Pose(f.Image,tactics.Bank,3+(tactics.Level-1)/4,k,reduceStoryMotion);continue;
+                    }
                     f.Guard?.Tick(f.Image,f.Idle,Time.deltaTime,reduceStoryMotion);
                     if(f.Elior&&praying!=f.Image)f.Image.texture=reduceStoryMotion?EliorFrame(f.Spirit?"Ghost":"Guard",0):EliorPose(f.Spirit);
                     else if(f.IdleCycle!=null)f.Image.texture=f.IdleCycle[reduceStoryMotion?0:(int)(Time.time*9)%16];

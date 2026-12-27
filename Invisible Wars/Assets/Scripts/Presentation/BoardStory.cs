@@ -144,6 +144,7 @@ namespace InvisibleWars
             if (!CanAcceptStoryInput())
                 return;
             BlockStoryInputForFrame();
+            scanningStory = false;
             if (breadPlaying && BeginBreadTransition()) return;
             if (++storyIndex >= compiledStory.Count)
                 FinishStory();
@@ -165,6 +166,8 @@ namespace InvisibleWars
             if (!storyRunning)
                 return;
             storyRunning = false;
+            scanningStory = storyPaused = false;
+            prototypeAudio?.HoldStoryAudio(false);
             if (breadPlaying) EndBreadPlayback();
             if(chapter==BoardChapter.Wilderness && storyIsEpilogue)prototypeAudio.SetNeboFarewell(false);
             prototypeAudio?.SetIntroStory(false);

@@ -1,5 +1,7 @@
 # The Psalmist | Third design review
 
+> **[Campaign scope](../../Campaign_Growth_to_Level_15.md).** This review covers the content and rules available at its review date. The seven developed boards reach Mount Nebo. High-level fixtures are staged tests. Later boards are planned and full-campaign usage remains unknown. Preserve unlocks through level 15.
+
 **Decision for Peter** — I recommend a separate, once-per-fight emergency opportunity when an enemy hit first takes Selah below 25% HP and she survives. Keep the existing chance and shared cooldown. Leave this as a proposal until approved. Give players a way to see the three stones at unlock even if they never take that much damage.
 
 [Enemy and effect inventory](Eligibility.md) · [All ability rows](eligibility.csv) · [Methods and reproduction](Methods.md) · [Accepted baseline](../Pass2/Review.md) · [Review brief](Brief.txt)

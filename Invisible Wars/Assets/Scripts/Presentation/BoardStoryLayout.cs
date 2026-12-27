@@ -108,6 +108,7 @@ namespace InvisibleWars
             storyContinue = AddButton("Next scene", storyDialogue, 1f, 1f, AdvanceStory);
             AnchorStoryControl(storyContinue, right: true, 177f);
             RpgUi.StyleButton(storyContinue, primary: true);
+            InstallStoryControls();
             storySpace = new InputAction("Advance cutscene with Space", InputActionType.Button, "<Keyboard>/space");
             storySpace.performed += _ =>
             {
@@ -116,6 +117,9 @@ namespace InvisibleWars
                     return;
                 if (selected == storySkip.gameObject && storySkip.isActiveAndEnabled)
                     SkipStory();
+                else if (selected == storyBack.gameObject) StepBackStory();
+                else if (selected == storyPause.gameObject) PauseStory();
+                else if (selected == storyScan.gameObject) FastStory();
                 else if (selected == exitButton.gameObject)
                     OpenExitMenu();
                 else if (selected == null || selected == storyContinue.gameObject)
@@ -247,7 +251,13 @@ namespace InvisibleWars
                 Mathf.Max(42f, storyHeading.fontSizeMax + 14f));
             if (displayedArt != page.scene)
             {
-                SetStoryImage(storyImage, Resources.Load<Texture2D>(page.scene == "Threshold" ? "Threshold/Prologue" : "Story/" + page.scene));
+                if(page.scene!=null&&page.scene.StartsWith("WatchShot")&&int.TryParse(page.scene.Substring(9),out int panelIndex)){
+                    SetStoryImage(storyImage,Resources.Load<Texture2D>("Story/WatchSequence"+(1+panelIndex/4)));
+                    storyImage.uvRect=WatchAssets.Cell(panelIndex);
+                }else{
+                    storyImage.uvRect=new Rect(0,0,1,1);
+                    SetStoryImage(storyImage, Resources.Load<Texture2D>(page.scene == "Threshold" ? "Threshold/Prologue" : "Story/" + page.scene));
+                }
                 displayedArt = page.scene;
                 if (storyIsEpilogue && chapter == BoardChapter.Wilderness && page.scene == "WildernessNeboFarewell")
                     prototypeAudio.PlayNeboRefrain();
@@ -276,6 +286,7 @@ namespace InvisibleWars
                 : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the Waystation" : chapter == BoardChapter.Joseph ? "Hear from the household" : "View credits")
                 : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" :
                     chapter == BoardChapter.Jacob ? "Follow the messengers" : chapter == BoardChapter.Joseph ? "Follow the rumors" : chapter == BoardChapter.Moses ? "Leave Egypt" : chapter == BoardChapter.Wilderness ? "Follow the fallen staff" : "Enter the Valley");
+            SyncStoryControls();
         }
 
         private void ShowFarShorePassage(string text, string shot)

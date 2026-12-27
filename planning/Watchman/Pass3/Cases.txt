@@ -1,0 +1,63 @@
+﻿    record Case(string start,T.Policy p,int tier=3,H hero=H.Watchman);
+    static IEnumerable<Case> Cases(int l,string scene){
+        if(T.GapLimit==3){
+            if(l>=14&&scene is ("One" or "Four" or "Boss" or "Host" or "Route"))
+                foreach(string mode in new[]{"Basic","Call","Dodge","CallDodge"})
+                    yield return new("Fresh",new(mode));
+            yield break;
+        }
+        if(T.GapLimit>=0){
+            if(l>=13&&scene is ("One" or "Four" or "Boss" or "Host" or "Route"))
+                foreach(string mode in new[]{"Mixed","WaitBlock","WaitDodge","Stall","StallDodge","Farm","FarmDodge","Dodge"})
+                    foreach(int price in new[]{6,8})yield return new("Wounded",new(mode,Cost:price));
+            yield break;
+        }
+        bool core=scene is "One" or "Four" or "Route" or "Boss" or "Host";
+        foreach(int force in new[]{0,33,40,50})yield return new("Fresh",new("Mixed",force));
+        if(scene is "Host" or "Four" or "Boss" or "Route"){
+            foreach(H h in Enum.GetValues<H>())yield return new("Equal",new(h==H.Watchman?"Mixed":"Peer"),3,h);
+        }
+        if(l>=10&&scene=="Four")foreach(int tier in new[]{1,2,3,4})yield return new("Fresh",new("Pillar"),tier);
+        if(core){
+            foreach(string p in new[]{"Basic","Dodge","Stand","LiveStand","Spend"}){
+                if(l<4&&p=="LiveStand"||l<8&&p=="Spend")continue;
+                yield return new("Fresh",new(p));
+                if(p is "Stand" or "LiveStand"){
+                    foreach(int share in new[]{0,50})yield return new("Fresh",new(p,50,share));
+                    if(l>=6)foreach(int upgrade in new[]{4,6})yield return new("Fresh",new(p,Upgrade:upgrade));
+                }
+            }
+        }
+        if(l<13)yield break;
+        if(scene=="Siege"){
+            foreach(string state in new[]{"Fresh","Fragile","Wounded"})yield return new(state,new("Mixed",Cost:8));
+            yield break;
+        }
+        if(!core)yield break;
+        foreach(string state in new[]{"Fresh","Wounded","Damaged","Zero","Worn","Full"}){
+            if(state!="Fresh")yield return new(state,new("Mixed"));
+            if(state is "Zero" or "Worn" or "Full"){
+                foreach(int cost in new[]{6,8,10})yield return new(state,new("Mixed",Cost:cost));
+                continue;
+            }
+            foreach(int cost in new[]{6,8,10})
+                foreach(int cap in new[]{20,25,30})
+                    foreach(int rate in new[]{33,50})
+                        yield return new(state,new("Mixed",Cost:cost,Capacity:cap,Rate:rate));
+            foreach(string p in new[]{"Wait","Late","Stand","Spend","Basic","Dodge","Cycle"})
+                yield return new(state,new(p,Cost:8));
+            if(state=="Wounded"){
+                foreach(string p in new[]{"Stand","Spend","Basic","Dodge"})yield return new(state,new(p));
+                foreach(string p in new[]{"AtkRight","AtkMiss","DefRight","DefMiss"})yield return new(state,new(p,Cost:8));
+                foreach(int cost in new[]{6,8,10})
+                    foreach(int cap in new[]{20,25,30})
+                        foreach(int rate in new[]{33,50})
+                            yield return new(state,new("WaitDodge",Cost:cost,Capacity:cap,Rate:rate));
+                if(scene is "One" or "Four" or "Host")foreach(string p in new[]{"Stall","Farm","FarmDodge","StallDodge"})yield return new(state,new(p,Cost:8));
+            }
+            if(l==15){
+                foreach(int cost in new[]{0,6,8,10})yield return new(state,new("Save",Cost:cost));
+                yield return new(state,new("After",Cost:8));
+            }
+        }
+    }

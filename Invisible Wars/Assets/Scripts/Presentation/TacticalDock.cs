@@ -186,6 +186,7 @@ namespace InvisibleWars
                 }
             }
             categories.Clear();
+            if(t.IsW)WatchHud(t,dock);
             var names=new List<string>{t.Label(Basic),t.Defense?"Reactions":"Skills","Gifts","Items"};
             if(t.Pair!=null||t.Guardian!=null||t.Sword?.Alive==true||t.Shield?.Alive==true)names.Add("Orders");
             names.Add("Inspect");
@@ -195,7 +196,9 @@ namespace InvisibleWars
                 bool basic=i==0,selected=tactic!=Basic;
                 string caption=basic&&selected?"Cancel":i==1&&selected?(tactic==S.Chains?"Chains":t.Label(tactic))+" · "+t.Cost(tactic):key=="Skills"?"Specials":key;
                 if(basic&&!selected&&!t.Defense&&occupation==HeroOccupation.Psalmist)caption="Resonance";
-                var btn=DockCommand(control,caption,i,names.Count,()=>{if(basic)ChooseSkill(Basic);else if(key=="Inspect")InspectFocus();else ToggleList(key);},basic?!selected:i==1&&selected,key,occupation);
+                if(t.IsW&&i==1)caption=watchSkill is "Hook" or "Block"?"Watchman":WatchAssets.Name(watchSkill);
+                if(t.IsW&&basic)caption=t.Defense?"Block":"Hook Strike";
+                var btn=DockCommand(control,caption,i,names.Count,()=>{if(basic){if(t.IsW)watchSkill=t.Defense?"Block":"Hook";ChooseSkill(Basic);}else if(key=="Inspect")InspectFocus();else ToggleList(key);},basic?!selected:i==1&&selected,key,occupation);
                 btn.name=key;
                 categories[key]=btn;
             }
@@ -204,13 +207,13 @@ namespace InvisibleWars
                 int v=i+1;
                 var tier=QuestionTier(v);
                 string label=TierNames[i];
-                if(!t.Defense)label+="\n"+t.Forecast(tactic,(int)tier+1);
+                if(t.IsW)label+="\n"+WatchAssets.Forecast(watchSkill,(int)tier+1,t);else if(!t.Defense)label+="\n"+t.Forecast(tactic,(int)tier+1);
                 else if(tactic==S.Light&&!t.Siege)label+=$"\nAbsorb {t.FaithShieldPool((int)tier+1)}";
                 var btn=DockTier(control,label,i,()=>AskTactics(v));
                 bool locked=t.Book?.IsPickpocket==true&&t.Book.LocksTier(tier,QuestionDifficulty.VeryHard);
                 locked|=t.Book?.IsAngelTrial==true&&tier!=QuestionDifficulty.VeryHard;
                 if(locked)btn.GetComponentInChildren<TMP_Text>().text=label+"\nLocked";
-                btn.interactable=!locked&&(tactic!=S.Chains||t.ChainReason()==null)&&!t.Locked(tactic)&&(tactic!=S.Drive||v>=3)&&t.Faith>=t.Cost(tactic)&&(!constructFighting?CombatCountAt(tier)>0:tacticalDeck==null||tacticalDeck.CountAt(tier)>0);
+                btn.interactable=(!t.IsW||t.Menu().Any(m=>m.id==watchSkill&&m.legal))&&!locked&&(tactic!=S.Chains||t.ChainReason()==null)&&!t.Locked(tactic)&&(tactic!=S.Drive||v>=3)&&t.Faith>=t.Cost(tactic)&&(!constructFighting?CombatCountAt(tier)>0:tacticalDeck==null||tacticalDeck.CountAt(tier)>0);
             }
         }
         private QuestionDifficulty QuestionTier(int v)=>(QuestionDifficulty)Math.Max(0,v-1-(tactic==S.Survey||tactics.Survey?1:0));

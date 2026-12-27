@@ -55,7 +55,7 @@ namespace InvisibleWars
             Check(!t.Issue(GuardianOrder.Shelter)&&!T.CanGuard(t.Focus,t.Foes[1]),"no orders or cover");
             t.Next();Check(!t.NeedQuestion,"no defense question");
             t.Resolve(S.Block,1,true);
-            Check(t.Questions==1&&t.Foes.All(a=>a.AngelicBinding==2&&a.Done),"one lost action each");
+            Check(t.Questions==1&&t.Foes.All(a=>a.AngelicBinding==2&&a.Done&&a.HP==99),"one lost action and 1 damage each");
             t.Next();t.Defense=false;t.NeedQuestion=true;
             var victim=t.Foes[1];t.Focus=victim;t.SetQuestion(S.Attack);t.Resolve(S.Attack,4,true);
             Check(t.CompanionRoll==null&&victim.HP<victim.Max&&victim.AngelicBinding==2&&t.Questions==2,"Scholar attacks");
@@ -73,7 +73,7 @@ namespace InvisibleWars
             t=Cast(2);
             var healer=t.Foes[2];healer.Plan=T.Move.Cleanse;healer.Target=t.Focus;healer.Fear=2;healer.Cost=1;healer.Order=7;
             t.Next();t.Resolve(S.Block,1,true);
-            Check(!t.Focus.Chained&&t.Focus.Done&&t.Guardian.Maintaining==1&&t.Foes[1].AngelicBinding==2,"cleanse");
+            Check(t.Focus.HP==100&&t.Foes[1].HP==99&&!t.Focus.Chained&&t.Focus.Done&&t.Guardian.Maintaining==1&&t.Foes[1].AngelicBinding==2,"cleanse");
             t=Cast();t.Guardian.Hurt(999);t.SyncGuardian();Check(!t.Foes.Any(x=>x.Chained),"angel defeated");
             t=Cast();t.Guardian.Stunned=true;t.SyncGuardian();Check(!t.Foes.Any(x=>x.Chained),"angel stunned");
             t=Cast();t.Guardian.Ghost=true;t.SyncGuardian();Check(!t.Foes.Any(x=>x.Chained),"dismissed");
@@ -81,6 +81,22 @@ namespace InvisibleWars
             Check(t.Finished&&t.Guardian.Maintaining==0&&!t.Foes.Any(x=>x.Chained),"encounter end");
             t=Cast();t.Focus.Done=true;t.Next();t.Resolve(S.Block,1,true);
             Check(t.Focus.AngelicBinding==3,"already spent action");
+            Check(t.Focus.HP==100,"no tick on a spent turn");
+            t=Cast(rank:1);
+            t.Focus.AngelicBinding=1;t.Focus.Plan=T.Move.Empower;t.Focus.Target=t.Foes[1];
+            t.Next();t.Resolve(S.Block,1,true);
+            Check(t.Focus.Chained&&t.Focus.Done&&t.Focus.HP==99,"support turn does not expend snared attack");
+            t=Cast(rank:1);
+            var lt=t.Focus;lt.AngelicBinding=1;lt.WardTier=2;lt.Soak=20;
+            int hp=t.Hero.HP,actions=t.Actions;
+            t.Next();t.Resolve(S.Block,1,true);
+            Check(lt.Done&&!lt.Chained&&!lt.Pending&&lt.HP==99&&lt.WardTier==2&&t.Hero.HP==hp&&t.Actions==actions,"lieutenant loses last turn before release");
+            t=Cast();
+            foreach(var u in t.Foes)u.HP=1;
+            t.Next();t.Resolve(S.Block,1,true);
+            Check(t.Won&&t.Guardian.Maintaining==0&&t.Questions==1,"final tick victory");
+            t=Cast();t.ReleaseChains();t.Next();t.Resolve(S.Block,1,true);
+            Check(t.Foes.All(a=>a.HP==100),"release avoids damage");
             // A pre-existing stun owns the next lost action. It must not
             // also take an action from the freshly applied restraint.
             t=Cast();t.Focus.Stun=1;
@@ -122,8 +138,9 @@ namespace InvisibleWars
             t.SetQuestion(S.Chains);t.Resolve(S.Chains,2,true);t.Next();
             if(!t.Defense){book.AdvanceTableAction(board);t.Next();}
             Check(t.Defense&&!t.NeedQuestion&&book.Frogs.All(f=>!f.Active),"altar restraints");
-            int altar=board.AltarHp;t.Resolve(S.Block,1,true);
-            Check(t.Questions==1&&t.Guardian.Maintaining==0&&board.AltarHp==altar&&book.Frogs.All(f=>f.Active),"altar skip and release");
+            var oldHp=t.Foes.Select(a=>a.HP).ToArray();int altar=board.AltarHp;t.Resolve(S.Block,1,true);
+            Check(t.Foes.Select((a,i)=>a.HP==oldHp[i]-1&&book.Frogs[i].Hp==a.HP).All(ok=>ok),"siege restraint damage");
+            Check(t.Questions==1&&t.Guardian.Maintaining==0&&board.AltarHp==altar&&book.Frogs.All(f=>f.Active||f.Hp==0),"altar skip and release");
             UnityEngine.Debug.Log("PASS Judgment overlapping stun, legal AI targets, planned cleanse and siege action accounting");
             UnityEngine.Debug.Log("PASS Chains of Judgment twelve outcomes, gating, thresholds, cleanup and action economy");
         }

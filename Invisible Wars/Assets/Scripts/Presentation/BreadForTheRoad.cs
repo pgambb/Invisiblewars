@@ -12,10 +12,11 @@ namespace InvisibleWars
         private Image breadCurtain;
         private Coroutine breadReading;
 
-        private (string hymn, string narration) FlashbackAudio => occupation switch
+        private (string hymn, string narration) FlashbackAudio => StoryHero switch
         {
             HeroOccupation.BibleScholar => ("BeThouMyVision", "MairiVoice"),
             HeroOccupation.Archaeologist => ("AbideWithMe", "MateoVoice"),
+            HeroOccupation.Watchman => ("", "WatchVoice"),
             HeroOccupation.Psalmist => ("SelahLyre", "SelahVoice"),
             HeroOccupation.Minister => ("WhereHeLeadsMe", "MinisterVoice"),
             HeroOccupation.ProdigalSon => ("JustAsIAm", "ProdigalVoice"),
@@ -50,8 +51,8 @@ namespace InvisibleWars
             {
                 prototypeAudio.SetBreadMix(true);
                 breadMusic.volume = 0;
-                breadMusic.clip = Resources.Load<AudioClip>("PrototypeAudio/" + FlashbackAudio.hymn);
-                breadMusic.Play();
+                breadMusic.clip = StoryHero==HeroOccupation.Watchman?null:Resources.Load<AudioClip>("PrototypeAudio/" + FlashbackAudio.hymn);
+                if(breadMusic.clip)breadMusic.Play();
             }
             storyImage.color = Color.white;
             if (breadReading != null) StopCoroutine(breadReading);
@@ -91,9 +92,9 @@ namespace InvisibleWars
         {
             float remaining = breadVoice.clip ? breadVoice.clip.length + 0.72f : float.PositiveInfinity;
             bool paused = false;
-            while (breadPlaying && remaining > 0)
+            while (breadPlaying && (remaining > 0 || storyPaused || scanningStory || MenuIsOpen || paused || breadVoice.isPlaying))
             {
-                bool menu = MenuIsOpen;
+                bool menu = MenuIsOpen || storyPaused || scanningStory;
                 if (menu != paused)
                 {
                     if (menu) { breadVoice.Pause(); breadMusic.Pause(); }
@@ -103,7 +104,10 @@ namespace InvisibleWars
                 float volume = prototypeAudio.MusicMuted ? 0 : prototypeAudio.MusicVolume;
                 breadVoice.volume = volume;
                 breadMusic.volume = scene == "Bread4" ? 0 : .18f * volume;
-                if (!menu && !breadTransition) remaining -= Time.unscaledDeltaTime;
+                if (!menu && !breadTransition) {
+                    remaining -= Time.unscaledDeltaTime;
+                    if (StoryHero==HeroOccupation.Watchman && breadVoice.isPlaying) remaining = Mathf.Max(remaining, .72f);
+                }
                 if(scene=="SelahOrigin6"&&!reduceStoryMotion&&breadVoice.clip)
                     RevealStrings(breadVoice.clip.length+.72f-remaining);
                 yield return null;

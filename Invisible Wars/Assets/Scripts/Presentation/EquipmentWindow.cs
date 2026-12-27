@@ -192,6 +192,12 @@ namespace InvisibleWars
 
         private void ShowGearArt(RawImage icon,GearPiece piece)
         {
+            if (occupation==HeroOccupation.Watchman)
+            {
+                icon.texture=Resources.Load<Texture2D>(piece.weapon?"WatchmanHookIcon":"WatchmanJacketIcon");
+                icon.uvRect=new Rect(0,0,1,1);
+                return;
+            }
             bool custom=occupation==HeroOccupation.Psalmist&&(piece.weapon||piece.resistance is not (ChestResistance.Burn or ChestResistance.Poison));
             icon.texture=Resources.Load<Texture2D>(custom?(piece.weapon?"SelahLyreIcon":"SelahMantleIcon"):"GearAtlas");
             icon.uvRect=custom?new Rect(0,0,1,1):GearUV(piece);
@@ -228,6 +234,7 @@ namespace InvisibleWars
                 _=>new Vector3(.51f,.484f,.72f)
             };
             gearPreview.Actor.uvRect=new Rect(1-crop.x+crop.z*.5f,crop.y-crop.z*.5f,-crop.z,crop.z);
+            if(occupation==HeroOccupation.Watchman)gearPreview.Actor.uvRect=new Rect(.07f,.12f,.86f,.86f);
             gearPreview.Still=reduceStoryMotion;
             gearPreview.Show(EquippedCombatClip,boxer);
             gearHP.text=$"HP   {InspectedHealth}/{InspectedMaxHealth}";

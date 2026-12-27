@@ -27,6 +27,7 @@ namespace InvisibleWars
         private void AskTactics(int v)
         {
             var t=tactics;
+            if(t.IsW&&!t.Menu().Any(o=>o.id==watchSkill&&o.legal))return;
             if(playingMoves||reviewing||cardQuestion||trivia!=null||!t.Options().Contains(tactic)||t.Locked(tactic)||t.Faith<t.Cost(tactic)||tactic==S.Drive&&v<3)return;
             CloseFlyout();
             var tier=QuestionTier(v);
@@ -75,7 +76,11 @@ namespace InvisibleWars
             else currentLearning=null;
             timed=null;
             cardQuestion=null;
-            tactics.Resolve(tactic,chosenValue,correct);
+            if(tactics.IsW){
+                watchShot=tactics.Play(watchSkill,chosenValue,correct,true,true);
+                tactics.Book.SyncFormation(tactics,true);
+            }
+            else tactics.Resolve(tactic,chosenValue,correct);
             StartCoroutine(PlayTactics());
         }
         private static CombatTechnique SupportTechnique(T.Move plan)=>plan switch
@@ -130,7 +135,10 @@ namespace InvisibleWars
             var spearEvents=new HashSet<int>();
             bool spear=!follow&&!logRelease&&t.Book?.SpearResolved==true&&spearCinematic;
             if(spear)yield return TacticalSpearResult(spearEvents);
-            if(logRelease||spear){}
+            bool watchPlayback=t.IsW&&watchShot!=null&&watchShot.asked&&!follow&&!logRelease&&!spear;
+            if(watchPlayback)yield return PresentWatch(watchShot);
+            bool proclaim=!follow&&!logRelease&&!spear&&!t.Defense&&occupation==HeroOccupation.BibleScholar&&tactic==S.Power;
+            if(logRelease||spear||watchPlayback||proclaim){}
             else if(follow)prototypeAudio.PlayTechnique(t.ThrowFollow?CombatTechnique.Fieldcraft:CombatTechnique.DoubleStrike);
             else if(tactic==S.Serpent&&!t.Defense){
                 yield return SerpentCast(true);SetFaith(t.Faith);
@@ -173,6 +181,7 @@ namespace InvisibleWars
             }
             for(int index=0;index<t.Events.Count;index++)
             {
+                if(watchPlayback&&(t.Events[index].from==t.Hero||watchShot.hits.Any(h=>h.source==t.Events[index].from&&t.Events[index].to==t.Hero)))continue;
                 if(declarations.Contains(index)||flurryEvents.Contains(index)||spearEvents.Contains(index)||cleaveEvents.Contains(index))continue;
                 // Hit logs the absorbed portion immediately before the protected hit.
                 // Play one incoming swing with two recipients, never a self-attack.
@@ -188,6 +197,25 @@ namespace InvisibleWars
                 Figure target=dummyTarget;
                 if(!dummyHit&&!cast.TryGetValue(e.to,out target))continue;
                 if(dummyHit&&!dummy)continue;
+                if(e.cue==T.Cue.Skip&&e.from==t.Companion&&e.to.Id>=4){
+                    SetHealth(e.to,e.hp);
+                    yield return StatusPulse(target.Image.rectTransform,"−1",Brass);
+                    if(e.hp<=0)yield return WordFall(target,e.to);
+                    continue;
+                }
+                if(proclaim&&e.from==t.Hero&&e.to.Id>=4&&e.cue is (T.Cue.Attack or T.Cue.Swing)){
+                    yield return WordCast(cast[t.Hero],target,e.to,e.text,()=>{
+                        if(guarded){
+                            if(absorbed.text.Contains("Dark Shield"))RemoveWard(defender,true);
+                            SetHealth(absorbed.to,absorbed.hp);SetFear(absorbed.to,absorbed.fear);
+                        }
+                        if(e.text.Contains("Dark Shield"))RemoveWard(target,true);
+                        SetHealth(e.to,e.hp);SetFaith(index==t.Events.Count-1?t.Faith:e.faith);SetFear(e.to,e.to.Fear);
+                    });
+                    if(guarded&&absorbed.hp<=0)yield return WordFall(defender,absorbed.to);
+                    if(e.hp<=0)yield return WordFall(target,e.to);
+                    continue;
+                }
                 if(occupation==HeroOccupation.Psalmist&&e.from==t.Hero&&!spear&&!dummyHit)
                 {
                     var hero=cast[t.Hero];

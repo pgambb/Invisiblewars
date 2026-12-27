@@ -36,6 +36,7 @@ namespace InvisibleWars
             HeroOccupation.ProdigalSon => "BoardProdigalSon",
             HeroOccupation.BibleScholar => "BoardScholar",
             HeroOccupation.Archaeologist => "BoardArchaeologist",
+            HeroOccupation.Watchman => "BoardWatchman",
             HeroOccupation.Psalmist => "BoardPsalmist",
             HeroOccupation.Minister => "BoardMinister",
             _ => "BoardHero"
@@ -364,6 +365,7 @@ namespace InvisibleWars
 
         internal static Texture2D ReadTexture(string name)
         {
+            if(name.Contains("Watchman"))return WatchAssets.Actor(name);
             var texture = Resources.Load<Texture2D>(ResourcePath + name);
             if (texture != null)
                 texture.filterMode = FilterMode.Point;

@@ -1,5 +1,27 @@
 # Hero and enemy growth through level 15
 
+## Campaign scope for every playable character · 27 December 2026
+
+**The story continues beyond Mount Nebo.** Seven biblical boards are developed today. More adventures and boards will follow. Around level 10 describes one modeled route through the available content. The current level progression extends through 15. Preserve the entire ladder, score thresholds, unlock levels, gear and save compatibility. A shortfall in existing content alone never justifies moving a late ability earlier.
+
+This applies to Future Warrior, Prodigal Son, Archaeologist, Minister, Psalmist, the Watchman and every future class. Drubles is the seventh and last class planned for now. The six existing heroes remain playable. Drubles joins the main campaign in Release 101. Preserve the [approved specification](Watchman/Watchman.md), including Second Wind at 13, Greater Altar Call at 14 and The Spirit of the Lord at 15.
+
+### Reporting requirements
+
+| Evidence | Record separately |
+|---|---|
+| Current campaign measurements | Name the release, board, route, actual hero level and entry state. Separate observed play from scripted replays and modeled route estimates. Describe Nebo as the endpoint of currently developed content. |
+| Staged tests on existing encounters | Identify the forced level, encounter, strategy and loadout. They answer how a hero would perform if present at that level. They cannot establish when a player unlocks an ability. |
+| Projected future encounters | Declare assumptions for stronger ordinary enemies, lieutenants, sub-bosses, supported bosses and extended fights. Label sample size, accuracy, equipment, activation conditions, survival and questions. Do not pool these with current results or assume a count of future boards. |
+
+Report opportunity, affordability, activation, release or completion and realized benefit separately. Revisit actual unlock timing and cinematic visibility when later boards exist. A review can flag an unknown. Do not tune solely to increase cinematic appearances. Preserve the Bowman and Twin Captors deliberate-miss checks for hands-on testing.
+
+**Developer starts.** Provide levels 1–15 independently of campaign progress for every enabled hero, with level-appropriate equipment, HP, Faith, abilities and isolated state. See [developer commands, test presets and future projections](CharacterTrials/README.md). Keep the interactive option inside The Construct. The tactical selector now includes all seven heroes. Keep all developer overrides out of live saves and shipping controls.
+
+## Earlier planning and historical values
+
+The following tables reflect the earlier design date. For current base stats use the [production occupation rules](../Invisible%20Wars/Assets/Scripts/Rules/HeroOccupation.cs), the separate Watchman specification and [tested start values](CharacterTrials/Starts.csv).
+
 > **December 20, 2026.** Campaign score now unlocks all 15 hero levels. [Open the interactive balance report](Combat_Balance.html) for live stats, proposed class skills and enemy specialties. Brace, class-specific Parry and the initiative reward are design proposals. [Minion rules](Minion_Fear_and_Progression.md) supersede the early enemy budget notes below.
 
 For combat balance tests, open **Invisible Wars > The Construct > Play in Editor**. Compare attacks, defenses and Fear at the same hero and enemy levels before testing the affected campaign encounter. Use the campaign to verify board entry, rewards and save progression. Both Windows players build from the same Unity project under **Invisible Wars > Build Windows**.

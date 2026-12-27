@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 namespace InvisibleWars
@@ -16,6 +16,7 @@ namespace InvisibleWars
             HeroOccupation.FutureWarrior=>("elias","knight",new Color32(24,142,148,255)),
             HeroOccupation.BibleScholar=>("mairi","scholar",new Color32(128,77,169,255)),
             HeroOccupation.Archaeologist=>("mateo","archaeologist",new Color32(204,144,78,255)),
+            HeroOccupation.Watchman=>("watchman","attack",new Color32(209,144,56,255)),
             HeroOccupation.Psalmist=>("selah","star",new Color32(19,115,87,255)),
             HeroOccupation.Minister=>("jonah-bell","bible",new Color32(255,255,255,255)),
             HeroOccupation.ProdigalSon=>("daniel","prodigal",new Color32(164,52,70,255)),
@@ -24,6 +25,11 @@ namespace InvisibleWars
 
         private void DrawHeroSeal(RectTransform seal, HeroOccupation hero)
         {
+            if(hero==HeroOccupation.Watchman){
+                InkArt(seal,"medallion",.04f,.04f,.96f,.96f);
+                var face=new GameObject("Drubles",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();face.transform.SetParent(seal,false);RpgUi.Place(face.rectTransform,.05f,.05f,.95f,.95f);face.raycastTarget=false;
+                face.texture=WatchAssets.Actor("WatchmanPortrait");return;
+            }
             var art=HeroArt(hero);
             bool minister=hero==HeroOccupation.Minister;
             if(minister)InkArt(seal,"rays",0,0,1,1);
