@@ -1,4 +1,4 @@
-"""Blender 4.2 -b -P art/blender/title_watch.py -- proof|all. Renders grounded rear portraits from campaign rigs."""
+"""Blender 4.2 -b -P art/blender/title_watch.py -- proof|all|selah. Renders grounded rear portraits from campaign rigs."""
 import bpy, sys, math, numpy as np, zlib, struct
 from pathlib import Path
 from mathutils import Vector
@@ -8,7 +8,7 @@ root=here.parents[1]
 out=root/'Invisible Wars/Assets/Resources/Threshold'
 temp=root/'work/title'
 out.mkdir(exist_ok=True,parents=True)
-names=['ArchaeologistEquipment','ScholarEquipment','FutureWarriorEquipment','MinisterEquipment','ProdigalBrawler']
+names=['ArchaeologistEquipment','ScholarEquipment','FutureWarriorEquipment','MinisterEquipment','ProdigalBrawler','Selah']
 proof=sys.argv[-1]=='proof'
 N=224
 def png(p,pixels):
@@ -89,14 +89,16 @@ def pose(id,ob,points,a,react):
     if id==3 and 'gauntlet.001' in name:dy-=.15
     return points+np.stack((dx,dy,dz),axis=1)
 for id,model in enumerate(names):
+    if sys.argv[-1]=='selah' and model!='Selah':continue
+    temp.mkdir(parents=True,exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(here/(model+'.blend')))
     sc=bpy.context.scene;sc.frame_set(1)
     camera=sc.camera
-    target=Vector((0,0,1.28))
+    target=Vector((0,0,1.14 if model=="Selah" else 1.28))
     camera.animation_data_clear();camera.constraints.clear()
-    camera.location=target+Vector(([3.4,2.35,0,-2.35,-3.4][id],8,1.0))
+    camera.location=target+Vector(([3.4,2.35,0,-2.35,-3.4,2.7][id],8,1.0))
     camera.rotation_euler=(target-camera.location).to_track_quat('-Z','Y').to_euler()
-    camera.data.type='ORTHO';camera.data.ortho_scale=3.1
+    camera.data.type='ORTHO';camera.data.ortho_scale=2.78 if model=="Selah" else 3.1
     for ob in sc.objects:
         if ob.type=='LIGHT':ob.hide_render=True
     for offset,power,tint in [((.8,-2,2.6),550,(.36,.78,1)),((-3,1,2),115,(1,.64,.32)),((2,3,2),72,(.58,.7,1))]:
@@ -157,6 +159,7 @@ for id,model in enumerate(names):
     bpy.context.view_layer.update()
     parts=[]
     for ob in sc.objects:
+        if model=="Selah":break  # The lyre, hands, hair and mantle already have a keyed stance.
         if ob.type!='MESH' or ob.hide_render:continue
         ob.data=ob.data.copy()
         mat=np.array(ob.matrix_world)
@@ -165,6 +168,8 @@ for id,model in enumerate(names):
         parts.append((ob,verts@mat[:3,:3].T+mat[:3,3],np.linalg.inv(mat)))
     atlas=np.zeros((N*8,N*8,4),dtype=np.uint8)
     for i in ([0,56] if proof else range(64 if id in (2,3) else 48)):
+        if model=="Selah":
+            sc.frame_set(1+(i*44//48)%44)
         a=2*pi*(i%48)/48 if i<48 else 0
         react=sin(pi*(i-48)/15)**2 if i>=48 else 0
         for ob,pts,inv in parts:

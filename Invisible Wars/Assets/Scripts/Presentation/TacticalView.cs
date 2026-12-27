@@ -130,7 +130,7 @@ namespace InvisibleWars
                     string prefix=ally?(a==t.Hero?EquippedCombatClip:a.Id==3?"LeatherBible":a==t.Shield?"KnightBladeBronze":"KnightBlade"):
                         t.TwinCaptors?(a==t.Foes[0]?"SinaiSpear":"SinaiShield"):
                         boss?(chapter switch{BoardChapter.Noah=>"FurnaceHerald",BoardChapter.Abraham=>"DustWitness",BoardChapter.Jacob=>"BriarSower",BoardChapter.Joseph=>"RimeBearer",BoardChapter.Wilderness=>"StormAccuser",BoardChapter.Moses=>"MosesCommander",_=>"EarthSentinel"}):BoardActors.EnemyArtPrefix(a.Data.Type);
-                    f.Attack=PrototypeArt.ReadFrames(prefix+(boss&&!commander?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
+                    f.Attack=PrototypeArt.ReadFrames(prefix+(boss&&!commander?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Psalmist?18:a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
                     f.Idle=commander?Resources.Load<Texture2D>("Story/MosesCommander"):boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
                     if(a==t.Hero)
                         f.StaffGuard=PrototypeArt.ReadFrames(prefix+"Guard",7);
@@ -180,6 +180,10 @@ namespace InvisibleWars
                     }
                     f.Shade=battleStage.TacticalArt("Shadow",null);
                     f.Image=battleStage.TacticalArt(a.Name,f.Idle);
+                    if(a==t.Hero&&occupation==HeroOccupation.Psalmist){
+                        var jewel=LyreLight.Add(f.Image.rectTransform);
+                        jewel.start=new Vector2(.656f,.523f);
+                    }
                     f.StunFx=StunnedVisual.Attach(f.Image,()=>a.Alive&&(a.Stun>0||a.StunPose||a.NeedsCleanse)&&WaveStunVisible(t,a),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
                     f.StunFx.Identity=f.Creature??(a==t.Sword?"Azriel":a==t.Shield?"Shamar":a==t.Companion?"Elior":StunnedVisual.Key(f.Idle));
                     if(!ally&&nightOpponent&&!constructFighting&&f.Creature==null)f.Image.color=f.Tint=BattleStage.NightTint;
@@ -192,7 +196,7 @@ namespace InvisibleWars
                     f.Knight=a==t.Hero&&occupation==HeroOccupation.FutureWarrior;
                     if(f.Knight)battleStage.KnightContacts(f.Shade);
                     // Keep facing across idle, attacks, reactions and defeat frames.
-                    f.Image.uvRect = ally ? new Rect(1,0,-1,1) : battleStage.EnemyFacing;
+                    f.Image.uvRect = a==t.Hero&&occupation==HeroOccupation.Psalmist?new Rect(0,0,1,1):ally ? new Rect(1,0,-1,1) : battleStage.EnemyFacing;
                 }
                 if(f.Elior||a==t.Sword||a==t.Shield){
                     f.Ethereal=t.Ghost(a);
@@ -220,6 +224,10 @@ namespace InvisibleWars
                 if(entering&&show&&(a==t.Sword||a==t.Shield))
                     AngelicSpirit.Arrive(f.Image,t.Pair==null||t.Ghost(a)?AngelicSpirit.Kind.Holy:AngelicSpirit.Kind.Human);
             }
+            if(occupation==HeroOccupation.Psalmist&&cast.TryGetValue(t.Hero,out var selah)&&
+                selah.Image.GetComponentInChildren<LyreLight>(true) is LyreLight glow){
+                glow.charge=t.ReprisalEnergy;glow.gameObject.SetActive(glow.charge>0);glow.SetVerticesDirty();
+            }
             foreach(var f in cast.Values.OrderByDescending(a=>a.Foot.y))
             {
                 f.Image.transform.SetAsLastSibling();
@@ -230,12 +238,13 @@ namespace InvisibleWars
         {
             if(f.captive!=null){PigAt(f.captive,foot);return;}
             if(!f.Image.texture)return;
-            float h=(f.Celestial?.53f:f.Elior?.405f:.338f)*foot.z;
+            bool isSelah=occupation==HeroOccupation.Psalmist&&tactics!=null&&cast.TryGetValue(tactics.Hero,out var singer)&&f==singer;
+            float h=(isSelah?.236f:f.Celestial?.53f:f.Elior?.405f:.338f)*foot.z;
             float w=h*f.Image.texture.width/f.Image.texture.height*theater.rect.height/Mathf.Max(1,theater.rect.width);
             // The Knight's mirrored boot centers are (.409,.216) and (.549,.250)
             // in every equipment set. Keep their midpoint on the formation anchor.
             float x=foot.x+(f.Knight?.021f*w:0);
-            float bottom=foot.y-(f.Celestial?.22f*h:f.Creature!=null?.299f*h:f.Knight?.233f*h:.068f*foot.z);
+            float bottom=foot.y-(isSelah?.028f*h:f.Celestial?.22f*h:f.Creature!=null?.299f*h:f.Knight?.233f*h:.068f*foot.z);
             if((f.Elior||f.Ethereal)&&f.Spirit)bottom+=h*(.068f+.014f*Mathf.Sin(Time.time*1.8f));
             RpgUi.Place(f.Image.rectTransform,x-w/2,bottom,x+w/2,bottom+h);
             if(f.Ward)

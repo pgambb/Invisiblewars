@@ -38,6 +38,7 @@ namespace InvisibleWars
             characterProgress.color=RpgUi.Gold;
             characterScroll=InventoryReading(characterSheet,"Combat stats",.318f,.255f,.611f,.842f,out characterDetails);
             abilityScroll=InventoryReading(characterSheet,"Abilities and effects",.641f,.117f,.981f,.842f,out abilityDetails);
+            previewStones=AddButton("Preview Rock Band",characterSheet,.656f,.963f,ReplayStones,.018f,.108f);
             GearText(characterSheet,"Cosmetics",.318f,.187f,.61f,.246f,17).text="Appearance only";
             for(int i=0;i<equipmentButtons.Length;i++)
             {
@@ -160,6 +161,8 @@ namespace InvisibleWars
             characterTabs[1].interactable=openedFromItems;
             characterSheet.Find("Cosmetics").gameObject.SetActive(battle==null);
             characterSheet.gameObject.SetActive(characterTab==0);
+            previewStones.gameObject.SetActive(occupation==HeroOccupation.Psalmist&&level>=4);
+            if(previewStage)Destroy(previewStage.gameObject);
             if(pouchWindow) pouchWindow.gameObject.SetActive(characterTab==1);
             equipmentContent.gameObject.SetActive(characterTab==2);
             middleTitle.text=characterTab switch {0=>"Combat",1=>"Pouch",_=>"Equipped"};
@@ -188,6 +191,8 @@ namespace InvisibleWars
                     1 when occupation == HeroOccupation.BibleScholar => gear.Loadout.Bronze(gear.Armor) ? "Sage mantle" : "Scholar's robe",
                     0 when occupation == HeroOccupation.ProdigalSon => gear.Loadout.Tempered(gear.Weapon) ? "Hide bracers" : "Linen wraps",
                     1 when occupation == HeroOccupation.ProdigalSon => gear.Loadout.Bronze(gear.Armor) ? "Reinforced cloak" : "Patched cloak",
+                    0 when occupation == HeroOccupation.Psalmist => gear.Loadout.Tempered(gear.Weapon) ? "Olivewood lyre" : "Shepherd’s Lyre",
+                    1 when occupation == HeroOccupation.Psalmist => gear.Loadout.Bronze(gear.Armor) ? "Gilded mantle" : "Traveling mantle",
                     0 when occupation == HeroOccupation.Minister => gear.Loadout.Tempered(gear.Weapon) ? "Gilt Bible" : "Leather Bible",
                     1 when occupation == HeroOccupation.Minister => gear.Loadout.Bronze(gear.Armor) ? "Ivory vestment" : "Travel robe",
                     0 when archaeologist => gear.Loadout.Tempered(gear.Weapon) ? "Copper braid" : "Field whip",
@@ -272,13 +277,24 @@ namespace InvisibleWars
         {
             var text = new StringBuilder();
             int level = run.HeroLevel;
-            CharacterRow(text, "Standard attack · 0 Faith", "Choose a difficulty and answer the question. A hit deals the tier’s base damage.");
+            if(occupation==HeroOccupation.Psalmist)
+            {
+                CharacterRow(text,"Selah Bennett",Psalmist.Passives);
+                foreach(var song in Psalmist.Songs)
+                    CharacterRow(text,$"Lv {song.Level} · {song.Name} · {song.Cost} Faith",song.Hint+(song.Wait>0?$" Cooldown {song.Wait} rounds.":""));
+                CharacterRow(text,"Lv 3 · Echo","30% chance to repeat half of Resonance on another enemy.");
+                CharacterRow(text,"Lv 4 · Rock Band","After surviving a drop below 25% HP or being incapacitated, three stones may answer. Cooldown 3 rounds.");
+                CharacterRow(text,"Lv 6 · Divine Reprisal","Absorb 4 damage with Refuge to add 2 to your next Resonance hit.");
+                for(int i=7;i<=15;i++)CharacterRow(text,"Lv "+i,Psalmist.Growth[i]);
+            }
+            else CharacterRow(text, "Standard attack · 0 Faith", "Choose a difficulty and answer the question. A hit deals the tier’s base damage.");
             int stoneChance = AdvancedSkills.FieldstoneChance(occupation, firstAdvancedSkill, level);
             if (stoneChance > 0)
                 CharacterRow(text, "Eye for Stone", $"Each Search has a {stoneChance}% chance to find a Fieldstone. Carry up to five.");
             var advanced = AdvancedSkills.For(occupation);
             foreach (var skill in new[] { advanced.First, advanced.Second })
             {
+                if(skill==AdvancedSkill.None)continue;
                 int learned = AdvancedSkills.LearnedAt(occupation, firstAdvancedSkill, skill, level);
                 string access = learned > 0 ? $"Learned at level {learned}"
                     : firstAdvancedSkill == AdvancedSkill.None ? "Choose one at level 2" : "Unlocks at level 4";
@@ -330,6 +346,7 @@ namespace InvisibleWars
                 CharacterRow(text,TriviaBattle.InsightName(level)+" (passive)",TriviaBattle.InsightChance(level)+"% on Hard and Very Hard combat questions. "+(level>=7?"Leaves two answers.":"Removes one wrong answer. Upgrades at level 7."));
                 return text.ToString();
             }
+            if(occupation==HeroOccupation.Psalmist)return text.ToString();
             var master = HeroOccupations.MasterAbility(occupation);
             bool boardSkill = occupation is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist;
             AddAbility(text, master, "Level 3 ability", level < 3 ? "Unlocks at level 3" :

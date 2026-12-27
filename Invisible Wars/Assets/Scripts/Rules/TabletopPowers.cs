@@ -31,7 +31,7 @@ namespace InvisibleWars
         internal bool OffensivePath => FirstAdvancedSkill != AdvancedSkill.HoldTheLine;
         internal int PowerLevel => Occupation == HeroOccupation.Minister ? 10 :
             Occupation == HeroOccupation.ProdigalSon ? (OffensivePath ? 8 : 10) : 5;
-        internal int PowerDefenseLevel => Occupation == HeroOccupation.BibleScholar ? 1 :
+        internal int PowerDefenseLevel => Occupation is HeroOccupation.BibleScholar or HeroOccupation.Psalmist ? 1 :
             Occupation == HeroOccupation.ProdigalSon && OffensivePath ? 10 : 5;
 
         internal HeroAbility PowerStrike => Occupation switch
@@ -45,6 +45,7 @@ namespace InvisibleWars
         internal HeroAbility Disruption => new HeroAbility("Disrupting Blow", 2, "On a hit remove up to 2 personal Fear. No stun or World Fear drain.");
         internal HeroAbility PowerDefense => Occupation switch
         {
+            HeroOccupation.Psalmist => new HeroAbility("Harmonic Barrier", 1, "Absorb 2 additional damage on a correct Block."),
             HeroOccupation.Minister => new HeroAbility("Greater Shield", 6, "Absorb a heavy hit on a correct answer."),
             HeroOccupation.FutureWarrior => new HeroAbility("Brace", 3, "Reinforce Block. Lose 5 seconds on your next question."),
             HeroOccupation.ProdigalSon => new HeroAbility("Redirect", 2, "Melee Parry with more protection and higher counter chance. Counter damage reduced by 1."),
@@ -93,6 +94,7 @@ namespace InvisibleWars
         }
         private int PowerProtection(int tier) => Occupation switch
         {
+            HeroOccupation.Psalmist => 2,
             HeroOccupation.Minister => 4 + tier,
             HeroOccupation.FutureWarrior => 2 + tier / 2,
             HeroOccupation.BibleScholar => heroLevel >= 2 ? 2 : 1,

@@ -101,6 +101,7 @@ namespace InvisibleWars
             attack.volume = 0.46f;
             outcome = CreateSource("Battle Outcome Music");
             dice = CreateSource("Dice Sound Effects");
+            StartCoroutine(selahScore.Load(System.IO.Path.Combine(Application.streamingAssetsPath,"SelahAudio")));
             travelMix = TravelVolume;
             if (chapter == BoardChapter.Genesis)
             {
@@ -353,11 +354,11 @@ namespace InvisibleWars
             float travelLevel = travelMix * master * (1f - introMix);
             // Keep the same procession source running through encounter transitions.
             float idolLevel=TravelVolume*master*(1f-introMix);
-            if (idolMusic != null) idolMusic.volume = boardMap || inCombat ? idolLevel * idolMix : 0f;
+            if (idolMusic != null) idolMusic.volume = boardMap || inCombat ? idolLevel * idolMix * (inCombat?performanceGain:1) : 0f;
             if (idolBell != null) idolBell.volume = master * .53f;
             if(neboRefrain!=null)neboRefrain.volume=.24f*master;
             travel.volume = boardMap || seaAmbience || neboFarewell ? 0f : travelLevel;
-            combat.volume = combatMix * master * (1f-idolMix);
+            combat.volume = combatMix * master * (1f-idolMix) * performanceGain;
             outcome.volume = OutcomeVolume * master;
             if (boardHymn != null)
                 boardHymn.volume = boardMap && !neboFarewell ? travelLevel * (1f - idolMix) : 0f;
@@ -370,6 +371,7 @@ namespace InvisibleWars
 
         private void Update()
         {
+            MixPerformances();
             double now = Time.realtimeSinceStartupAsDouble;
             if (now >= nextCalendarCheck)
             {
@@ -564,6 +566,7 @@ namespace InvisibleWars
 
         public void PlayAttack(bool playerAttacks, HeroOccupation hero, BasicEnemy? enemy)
         {
+            if(playerAttacks&&hero==HeroOccupation.Psalmist)return;
             if (playerAttacks && hero == HeroOccupation.ProdigalSon)
             {
                 Play(brawlerImpact,.78f);
@@ -607,6 +610,7 @@ namespace InvisibleWars
         private AudioClip staffBlock, bracedBlock;
         internal void PlayDefense(HeroOccupation occupation, bool basicBlock = false)
         {
+            if(occupation==HeroOccupation.Psalmist)return;
             if (basicBlock && occupation == HeroOccupation.BibleScholar)
             {
                 Play(staffBlock ??= Load("StaffBlock"), .65f);

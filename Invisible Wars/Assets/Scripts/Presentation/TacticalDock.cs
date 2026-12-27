@@ -153,6 +153,12 @@ namespace InvisibleWars
                     DockRow(control,t.Book.Protecting?"Protect Altar: On":"Protect Altar: Off",.012f,.98f,.221f,1.39f,()=>
                     {t.Book.SetProtection(!t.Book.Protecting);DisplayTactics();},t.Book.Protecting);
             }
+            if(occupation==HeroOccupation.Psalmist)
+            {
+                dock.Extra.text=t.MusicStatus;
+                var notes=GearPanel(dock.Party,"Crescendo",.008f,.015f,.313f,.204f,new Color(.034f,.06f,.13f,.96f));
+                LyreLight.Add(notes).notes=t.Notes;
+            }
             if(t.Defense&&string.IsNullOrEmpty(dock.Extra.text)&&t.NeedQuestion)
                 dock.Extra.text=!t.DefenseRewardEnabled?"Faith recovery blocked":
                     t.Faith<t.MaxFaith||t.Cost(tactic)>0?"Correct defense +1 Faith":"Faith full";
@@ -188,6 +194,7 @@ namespace InvisibleWars
                 string key=names[i];
                 bool basic=i==0,selected=tactic!=Basic;
                 string caption=basic&&selected?"Cancel":i==1&&selected?(tactic==S.Chains?"Chains":t.Label(tactic))+" · "+t.Cost(tactic):key=="Skills"?"Specials":key;
+                if(basic&&!selected&&!t.Defense&&occupation==HeroOccupation.Psalmist)caption="Resonance";
                 var btn=DockCommand(control,caption,i,names.Count,()=>{if(basic)ChooseSkill(Basic);else if(key=="Inspect")InspectFocus();else ToggleList(key);},basic?!selected:i==1&&selected,key,occupation);
                 btn.name=key;
                 categories[key]=btn;

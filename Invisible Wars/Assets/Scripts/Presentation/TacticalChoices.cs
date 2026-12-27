@@ -125,6 +125,13 @@ namespace InvisibleWars
                 },reason);
                 return entries;
             }
+            if(occupation==H.Psalmist&&!t.Defense){
+                foreach(var song in Psalmist.Songs.Where(song=>song.Level<=t.Level)){
+                    var id=song.Id;
+                    Add(song.Name,song.Cost,song.Hint,id==S.Refuge?2:1,()=>ChooseSkill(id),t.SongReason(id),preview:id);
+                }
+                return entries;
+            }
             var learned=t.Options().Where(s=>s!=Basic&&s!=S.Fieldcraft).ToList();
             void Learn(S s,bool yes=true){if(yes&&!learned.Contains(s))learned.Add(s);}
             if(t.Defense){
@@ -209,7 +216,7 @@ namespace InvisibleWars
                 Add(skill.Name,skill.Cost,hint,5,()=>{if(t.DeployField())Done(skill.Name,tech);},
                     t.FieldReason??(b.CanActivateSustained(tech)?null:"Fieldcraft is unavailable."));
             }
-            if(t.Level>=3&&occupation is not (H.BibleScholar or H.ProdigalSon)){
+            if(t.Level>=3&&occupation is not (H.BibleScholar or H.ProdigalSon or H.Psalmist)){
                 var a=HeroOccupations.MasterAbility(occupation);
                 Add(a.Name,a.Cost,a.Description,18,()=>{
                     if(!b.TryUseMasterAbility(run))return;

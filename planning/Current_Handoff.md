@@ -8,6 +8,12 @@ Use E:\InvisibleWars and feature/tabletop-strike-parry-dodge. Run `git -c safe.d
 
 Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Trivia_Standard.md) in full and follow the [SQL library workflow](../tools/question_library/README.md). Keep the complete KJV text. Five-book questions use canonical KJV order. The Scholar change below edits gameplay only.
 
+## Release 99 | Main Campaign
+
+Peter approved Selah Bennett for the main campaign. The earlier design-only restrictions are historical. The Psalmist is the sixth hero on the title screen and in character selection. Her voiced origin, lyre performances, guard, ability preview, progression, equipment and saves now use the campaign build. Keep the prototype worktree and its saves separate. Egypt enemy changes remain deferred.
+
+The integrated Unity checks passed title input and scaling, six isolated saves, 144 scripted encounters and 11 save versions per hero. OpeningOriginsPlaybackQA.RunPsalmist checked all 63 voice clips and six stills, skip, Genesis checkpoint, reload, restart and travel to Noah. See Assets/StreamingAssets/SelahAudio/RecordingGuide.md for the score. Use the release procedure below for the Windows package.
+
 ## Release 98 | Main Campaign
 
 Release 98 is a local check-in. Verify the Git short hash and version against Builds/Main Campaign/release.txt, the versioned campaign ZIP and Invisible Wars.zip. Keep the versioned 97 archive. The dedicated [build log](../work/release98-campaign-build.log) and [player log](../work/release98-player-smoke.log) are local.

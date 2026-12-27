@@ -15,6 +15,7 @@ namespace InvisibleWars
             HeroOccupation.BibleScholar => (AdvancedSkill.ScanWeakness, AdvancedSkill.CrossReference),
             HeroOccupation.Archaeologist => (AdvancedSkill.FaultLine, AdvancedSkill.ImprovisedWeapon),
             HeroOccupation.ProdigalSon => (AdvancedSkill.PressTheAttack, AdvancedSkill.HoldTheLine),
+            HeroOccupation.Psalmist => (AdvancedSkill.None, AdvancedSkill.None),
             HeroOccupation.Minister => (AdvancedSkill.Deliverance, AdvancedSkill.Offering),
             _ => (AdvancedSkill.Riposte, AdvancedSkill.DrivingStrike)
         };

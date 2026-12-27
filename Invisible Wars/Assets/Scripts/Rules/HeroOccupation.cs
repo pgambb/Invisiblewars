@@ -1,6 +1,6 @@
 namespace InvisibleWars
 {
-    public enum HeroOccupation { FutureWarrior, BibleScholar, Archaeologist, Minister, ProdigalSon }
+    public enum HeroOccupation { FutureWarrior, BibleScholar, Archaeologist, Minister, ProdigalSon, Psalmist }
 
     public enum CombatTechnique
     {
@@ -70,6 +70,7 @@ namespace InvisibleWars
             HeroOccupation.FutureWarrior => 18,
             HeroOccupation.ProdigalSon => level >= 2 ? 17 : 16,
             HeroOccupation.Archaeologist => 14,
+            HeroOccupation.Psalmist => 11,
             HeroOccupation.Minister => 12,
             HeroOccupation.BibleScholar => 10,
             _ => 12
@@ -78,7 +79,7 @@ namespace InvisibleWars
             HeroOccupation.FutureWarrior => 4,
             HeroOccupation.Archaeologist => 3,
             HeroOccupation.ProdigalSon => 3,
-            HeroOccupation.BibleScholar => 2,
+            HeroOccupation.BibleScholar or HeroOccupation.Psalmist => 2,
             _ => 1
         });
 
@@ -86,14 +87,14 @@ namespace InvisibleWars
         {
             HeroOccupation.ProdigalSon => level >= 2 ? 3 : 1,
             HeroOccupation.FutureWarrior => 10,
-            HeroOccupation.BibleScholar => 12,
+            HeroOccupation.BibleScholar or HeroOccupation.Psalmist => 12,
             HeroOccupation.Minister => 14,
             _ => 8
         }) +
             (System.Math.Clamp(level, 1, MaxLevel) - 1) * (hero switch
             {
                 HeroOccupation.Archaeologist => 2,
-                HeroOccupation.BibleScholar => 3,
+                HeroOccupation.BibleScholar or HeroOccupation.Psalmist => 3,
                 HeroOccupation.Minister => 4,
                 _ => 1
             });
@@ -107,6 +108,7 @@ namespace InvisibleWars
             HeroOccupation.Archaeologist => "Whip",
             HeroOccupation.BibleScholar => "Walking stick",
             HeroOccupation.ProdigalSon => "Hand wraps",
+            HeroOccupation.Psalmist => "Shepherd’s Lyre",
             HeroOccupation.Minister => "Bible",
             _ => "Sword"
         };
@@ -116,6 +118,7 @@ namespace InvisibleWars
             HeroOccupation.ProdigalSon => "Patched travel cloak",
             HeroOccupation.Archaeologist => "Field coat",
             HeroOccupation.BibleScholar => "Scholar's robe",
+            HeroOccupation.Psalmist => "Embroidered Traveling Mantle",
             HeroOccupation.Minister => "Minister's vestments",
             _ => "Armor"
         };
@@ -123,6 +126,7 @@ namespace InvisibleWars
         public static HeroAbility MasterAbility(HeroOccupation hero) => hero switch
         {
             HeroOccupation.FutureWarrior => new HeroAbility("Lay on Hands", MasterAbilityCost, "Restore up to 4 HP · once per board"),
+            HeroOccupation.Psalmist => new HeroAbility("Echo", 0, "Resonance may reach a second enemy at level 3."),
             HeroOccupation.Minister => new HeroAbility("Blessed", MasterAbilityCost, "Gain 4 temporary HP · once per encounter"),
             HeroOccupation.BibleScholar => new HeroAbility("Discernment II", 0, "Passive at level 7. May leave two choices or place two books on Hard and Very Hard."),
             _ => new HeroAbility("Summon Treasure", MasterAbilityCost, "Conjure a random item · once per board")
@@ -134,6 +138,7 @@ namespace InvisibleWars
         {
             HeroOccupation.ProdigalSon => level >= 4 ? 2 : level >= 2 ? 1 : 0,
             HeroOccupation.FutureWarrior => 1,
+            HeroOccupation.Psalmist => 0,
             HeroOccupation.BibleScholar when level >= 4 => 3,
             _ => 2
         };
@@ -188,6 +193,7 @@ namespace InvisibleWars
             HeroOccupation.BibleScholar => new HeroAbility("Steady Mind", level >= 2 ? 3 : 2,
                 $"Block {(level >= 2 ? 2 : 1)} HP"),
             HeroOccupation.Archaeologist => new HeroAbility("Fieldcraft", FieldcraftCost, "Deploy a 6 HP decoy. 45% base chance to attract a strike, 65% on correct Block."),
+            HeroOccupation.Psalmist => new HeroAbility("Deflection", 0, "Block incoming attacks. Four notes absorb one extra damage per phase."),
             HeroOccupation.Minister => new HeroAbility("Divine Intervention", InterventionCost, "Survive one lethal hit at 1 HP"),
             _ => new HeroAbility("Shield of Faith", level >= 3 ? 3 : 2,
                 level >= 3 ? "Leave one-third of incoming damage, rounded down" : "Block half the damage, rounded down, at least 1 HP")

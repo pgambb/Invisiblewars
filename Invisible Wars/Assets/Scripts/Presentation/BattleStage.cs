@@ -300,7 +300,7 @@ namespace InvisibleWars
                 kickContact = CampaignAttackContact.Find(clip + "Kick");
                 callSignal = PrototypeArt.ReadTexture(clip + "Signal_00");
             }
-            int attackFrames = heroOccupation == HeroOccupation.Minister ? 14 : 10;
+            int attackFrames = heroOccupation == HeroOccupation.Psalmist ? 18 : heroOccupation == HeroOccupation.Minister ? 14 : 10;
             if (heroOccupation == HeroOccupation.Minister)
             {
                 fingerPositions = new CampaignAttackContact[attackFrames];
@@ -331,6 +331,7 @@ namespace InvisibleWars
             pilferer=false;pilfererFinished=false;
             heroGuard=foeGuard=null;
             heroOccupation = occupation;
+            hero.uvRect = occupation==HeroOccupation.Psalmist?new Rect(0,0,1,1):new Rect(1,0,-1,1);
             opponent = enemyType;
             equippedStrike = chapter == BoardChapter.Noah ? enemyType switch
             {

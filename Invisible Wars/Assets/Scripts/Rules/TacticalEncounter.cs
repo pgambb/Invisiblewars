@@ -14,7 +14,7 @@ namespace InvisibleWars
             internal enum Role { Brute, Guardian, Archer, Skirmisher, Corruptor, Invoker, Mender, Commander, Saboteur, Summoner }
             internal enum Move { Hold, Strike, Protect, Mend, Prepare, Curse, Rally, Reinforce, Drain, Gather, Cleanse, Empower, DarkShield, Taunt, Croak, RoaringFear, Haste }
             internal enum Aim { Single, Selected, Adjacent, All, Random, Self, Ally, Allies, Objective }
-            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine, Serpent, CastOut, Chains }
+            internal enum Skill { Attack, Cleave, Fire, Darkness, Trap, Flurry, Team, Triple, Truth, Block, Dodge, Parry, Counter, Bearer, Light, Fieldcraft, Rebuke, Miracle, Reinforced, Discern, DiscernII, Survey, Expose, ExposeII, Prayer, Power, Disrupt, Drive, Offer, Throw, FaultLine, Serpent, CastOut, Chains, Refuge, JudgmentSong, Finale, Restoration, Midnight, Jericho, Melody, Chorus, Moses, Breath }
             [Serializable] internal sealed class Balance
             {
                 public int[] budgets = {1,2,3,4,5,6,8}, costs = {1,2,4,6}, caps = {4,2,1,1};
@@ -229,8 +229,9 @@ namespace InvisibleWars
                 armorRandom=new Random(seed^0x513C); World=world;
                 Friends.Add(Actor(0,"Hero",HeroOccupations.MaxHealth(hero,level),level));
                 if(hp>0) Hero.HP=Math.Min(hp,Hero.Max);
+                if(hero==H.Psalmist)performance=new Performance(level,seed,Hero);
                 MaxFaith=HeroOccupations.MaxFaith(hero,level);
-                Faith=faith<0?MaxFaith:Math.Min(MaxFaith,faith);
+                Faith=faith<0?(hero==H.Psalmist?6:MaxFaith):Math.Min(MaxFaith,faith);
                 AddGuardian(guardian);WalkWith(escort);
                 foreach(var data in group) Spawn(data,Foes.Count==0?campaignBoss:null);
                 TwinCaptors=campaignBoss?.TwinCaptors==true;
@@ -287,7 +288,7 @@ namespace InvisibleWars
             {
                 if(Round<hasteReady||Initiative.NextRoll-Round>2||Initiative.Haste||Initiative.LogBanked||
                     Siege||Living.Count()<2)return;
-                var caster=queue.FirstOrDefault(x=>!x.Done&&!x.Chained&&!x.NeedsCleanse&&x.Wait==0&&x.Fear>=HasteCost&&
+                var caster=queue.FirstOrDefault(x=>!x.Done&&!x.Chained&&!x.NeedsCleanse&&x.Wait==0&&!Quiet(x)&&x.Fear>=HasteCost&&
                     x.Data.Creature==null&&x.Data.Job is Role.Corruptor or Role.Mender or Role.Commander or Role.Saboteur&&
                     x.Plan is Move.Empower or Move.Curse or Move.Drain or Move.Rally or Move.Hold);
                 if(caster==null)return;
@@ -360,9 +361,9 @@ namespace InvisibleWars
                     var role=x.Data.Job;
                     var hurt=live.Where(a=>!a.Bound&&a!=x&&a.HP<a.Max).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenBy(a=>a.HP).FirstOrDefault();
                     var ally=live.Where(a=>!a.Bound&&a!=x).OrderByDescending(a=>a==roarAlly).ThenByDescending(a=>a.Data.Rank==3).ThenBy(a=>a.HP).FirstOrDefault();
-                    if(!x.Chained&&!x.NeedsCleanse&&x.Data.Rank==3&&x.Wait==0&&World>0&&x.Fear<x.Cap&&rng.Next(100)<75*(x.Cap-x.Fear)/x.Cap)
+                    if(!x.Chained&&!x.NeedsCleanse&&x.Data.Rank==3&&x.Wait==0&&!Quiet(x)&&World>0&&x.Fear<x.Cap&&rng.Next(100)<75*(x.Cap-x.Fear)/x.Cap)
                     {x.Plan=Move.Gather;x.Target=x;continue;}
-                    if(!x.Chained&&!x.NeedsCleanse && x.Wait==0 && ally!=null)
+                    if(!x.Chained&&!x.NeedsCleanse && x.Wait==0&&!Quiet(x) && ally!=null)
                     {
                         if(SupportCaster(x)&&!support&&x.Fear>0)
                         {
@@ -404,7 +405,7 @@ namespace InvisibleWars
                     }
                     if(!x.Chained&&!x.NeedsCleanse&&role==Role.Summoner&&!reinforced&&Foes.Count<4&&!x.Used)
                     {x.Plan=Move.Reinforce;x.Target=x;continue;}
-                    if(!x.Chained&&!x.NeedsCleanse&&role==Role.Invoker&&!x.Prepared&&x.Fear>=2&&x.Wait==0)
+                    if(!x.Chained&&!x.NeedsCleanse&&role==Role.Invoker&&!x.Prepared&&x.Fear>=2&&x.Wait==0&&!Quiet(x))
                     {x.Plan=Move.Prepare;x.Target=x;continue;}
                     if(!x.Chained&&PlanCreatureCall(x,ref status))continue;
                     if(slots==0 || remaining<=0) continue;
@@ -418,7 +419,7 @@ namespace InvisibleWars
                     x.Devouring=x.Data.Creature=="RoaringLion"&&x.Target.HP*2<=x.Target.Max;
                     int dmg=2+x.Level/4+(x.Critical?1:0)+(x.Devouring?1:0);
                     x.Ordinary=slots==B.attackers[live.Count-1]?dmg:Scale(dmg,B.secondary);
-                    if(!x.Chained&&!x.NeedsCleanse && !major && x.Wait==0)
+                    if(!x.Chained&&!x.NeedsCleanse && !major && x.Wait==0&&!Quiet(x))
                     {
                         if(TwinCaptors)
                         {

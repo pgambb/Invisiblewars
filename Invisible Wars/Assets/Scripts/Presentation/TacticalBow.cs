@@ -43,7 +43,7 @@ namespace InvisibleWars
             return arrows;
         }
 
-        private void FlyArrows(RectTransform[] arrows,Figure actor,Figure target,float u,bool volley,bool evading=false,bool hatCatch=false)
+        private void FlyArrows(RectTransform[] arrows,Figure actor,Figure target,float u,bool volley,bool evading=false,bool hatCatch=false,LyreLight bubble=null)
         {
             var size=theater.rect.size;
             // Bow grip and chest in the same normalized formation space as Position().
@@ -64,12 +64,25 @@ namespace InvisibleWars
                     p=(p-.43f-.035f*(i%3))/.57f;
                 }
                 else if(rising) {hit=origin+new Vector2(-.37f,.59f)*size.y;p/=.43f;}
-                bool show=p>=0 && p<(evading&&!hatCatch?1.45f:1) && (!rising || i==0);
+                if(bubble&&!rising){
+                    // Intersect the upper rim for volleys and the near side for a direct shot.
+                    var center=Vector2.Scale(bubble.start,size);
+                    float radius=bubble.shieldRadius*size.y;
+                    float dx=volley?(i-2)*size.y*.027f:radius;
+                    hit=center+new Vector2(dx,Mathf.Sqrt(Mathf.Max(0,radius*radius-dx*dx)));
+                    if(volley)origin=hit+new Vector2(.085f*size.y,size.y-hit.y+60);
+                    // Hold the tip for a visible contact even at 12 fps.
+                    if(p>=1&&p<(volley?1.72f:1.36f))p=1;
+                }
+                bool show=p>=0 && (bubble?p<=1:p<(evading&&!hatCatch?1.45f:1)) && (!rising || i==0);
                 shaft.gameObject.SetActive(show);
                 if(!show)continue;
                 var direction=hit-origin;
                 float arc=volley?0:.033f*size.y;
                 Vector2 location=Vector2.LerpUnclamped(origin,hit,p)+Vector2.up*(4*arc*p*(1-p));
+                if(bubble&&!rising)
+                    location-=new Vector2(direction.x,direction.y+4*arc*(1-2*p)).normalized*
+                        (shaft.sizeDelta.x*.48f*Mathf.Lerp(actor.Foot.z,target.Foot.z,p));
                 shaft.anchorMin=shaft.anchorMax=new Vector2(location.x/size.x,location.y/size.y);
                 shaft.anchoredPosition=Vector2.zero;
                 shaft.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(direction.y+4*arc*(1-2*p),direction.x)*Mathf.Rad2Deg);

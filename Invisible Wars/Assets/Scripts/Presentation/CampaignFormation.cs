@@ -64,6 +64,7 @@ namespace InvisibleWars
                 {Pack=treasures,Gift=spiritGift,Learned=firstAdvancedSkill};
             t.Hero.Max=battle.HeroMaxHealth;
             t.Hero.HP=battle.WarriorHealth;
+            t.EnterAtHealth();
             t.MaxFaith=battle.MaxFaith;
             t.Faith=battle.Faith;
             if(battle.IsAngelTrial){t.Defense=false;t.NeedQuestion=true;}

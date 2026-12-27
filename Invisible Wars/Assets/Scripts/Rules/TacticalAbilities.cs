@@ -26,6 +26,7 @@ namespace InvisibleWars
             internal bool Locked(Skill s)=>Book!=null&&Cost(s)>0&&Book.IsFaithAbilityLocked(Label(s));
             internal string Forecast(Skill s,int v)
             {
+                if(Psalmist.Find(s) is Psalmist.Song song)return s==Skill.Melody?MelodyChance(Focus,v)+"% to quiet":s==Skill.Restoration?new[]{"","1 · 25%","2 · 35%","2 · 50%","3 · 60%"}[v]:s==Skill.Jericho?$"{v+1} to all":$"{song.Cost} Faith";
                 if(s==Skill.Serpent)return SnakePreview(Focus,v).Forecast;
                 if(s==Skill.Fire)return Brimstone.Rules.Base(v,Level)+" DMG · All enemies"+(Level>=Brimstone.Rules.igniteLevel?" · "+Brimstone.Rules.Chance(Level,v)+"% ignite":"");
                 if(s==Skill.Chains)return string.Join(" / ",ChainTargets().Select(x=>BindingChance(x,v)+"%"));
@@ -55,7 +56,7 @@ namespace InvisibleWars
                 return grade+" · "+effect;
             }
             internal bool Known(A skill)=>AdvancedSkills.LearnedAt(Class,Learned,skill,Level)>0;
-            internal bool HasPower=>Level>=Book.PowerLevel;
+            internal bool HasPower=>performance==null&&Level>=Book.PowerLevel;
             internal bool HasDisrupt=>Boxer&&Level>=(Book.OffensivePath?5:10);
             internal bool HasExpose=>Class==H.Archaeologist&&Level>=6;
             internal bool KnowsDouble=>Class==H.FutureWarrior&&Level>=2;

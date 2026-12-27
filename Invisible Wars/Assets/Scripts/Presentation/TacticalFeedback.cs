@@ -88,7 +88,7 @@ namespace InvisibleWars
                     S.Reinforced=>occupation==HeroOccupation.BibleScholar?C.SteadyMind:C.ShieldOfFaith,
                     S.Prayer or S.Offer=>C.DivineIntervention,
                     _=>C.DoubleStrike};
-                prototypeAudio.PlayTechnique(sound,casting:tactic is S.Fire or S.Truth);
+                if(occupation!=HeroOccupation.Psalmist)prototypeAudio.PlayTechnique(sound,casting:tactic is S.Fire or S.Truth);
                 var target=self?hero:foe;
                 if(sheet!=null)yield return battleStage.TacticalSheet(sheet,target,reduceStoryMotion);
                 else if(tactic is not (S.Fire or S.Truth)||!t.Correct)

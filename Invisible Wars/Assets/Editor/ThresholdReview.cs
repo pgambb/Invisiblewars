@@ -134,8 +134,8 @@ namespace InvisibleWars.Editor
             Call(board,"ShowTitleMenu");
             var storePath=(string)typeof(BoardPrototypeController).GetField("QuestionHistoryTestDirectory",F).GetValue(null);
             if(storePath!=Path.Combine(Folder,"isolated-saves"))throw new Exception("Not isolated");
-            var names=new[]{"Knight","Scholar","Archaeologist","Minister","The return of the prodigal son"};
-            for(int i=4;i>=0;i--)
+            var names=new[]{"Knight","Scholar","Archaeologist","Minister","The return of the prodigal son","Selah Bennett"};
+            for(int i=names.Length-1;i>=0;i--)
             {
                 Set(board,"saveId",Guid.NewGuid().ToString("N"));
                 Set(board,"saveName",names[i]);
@@ -146,8 +146,8 @@ namespace InvisibleWars.Editor
             }
             Call(board,"OpenLoadMenu");
             var saves=(System.Collections.IList)Get(board,"savedCampaigns");
-            if(saves.Count!=5)throw new Exception("Expected five isolated saves, got "+saves.Count);
-            for(int i=0;i<5;i++)
+            if(saves.Count!=names.Length)throw new Exception("Expected six isolated saves, got "+saves.Count);
+            for(int i=0;i<names.Length;i++)
             {
                 if(i>0)((Button)Get(board,"loadNext")).onClick.Invoke();
                 if((int)Get(board,"selectedSave")!=i)throw new Exception("Save browsing");
@@ -156,12 +156,12 @@ namespace InvisibleWars.Editor
             ((Button)Get(board,"loadDelete")).onClick.Invoke();
             Grab("delete",1280,720);
             ((Button)Get(board,"deleteSaveCancel")).onClick.Invoke();
-            if(saves.Count!=5||(int)Get(board,"selectedSave")!=4)throw new Exception("Deletion cancel");
+            if(saves.Count!=names.Length||(int)Get(board,"selectedSave")!=names.Length-1)throw new Exception("Deletion cancel");
             ((Button)Get(board,"loadPrevious")).onClick.Invoke();
-            if((int)Get(board,"selectedSave")!=3)throw new Exception("Previous checkpoint");
+            if((int)Get(board,"selectedSave")!=names.Length-2)throw new Exception("Previous checkpoint");
             ((Button)Get(board,"loadDelete")).onClick.Invoke();
             Call(board,"DeleteSelectedSave");
-            if(saves.Count!=4||Directory.GetFiles(storePath,"*.json").Length!=4)throw new Exception("Isolated deletion");
+            if(saves.Count!=names.Length-1||Directory.GetFiles(storePath,"*.json").Length!=names.Length-1)throw new Exception("Isolated deletion");
             Call(board,"CloseLoadMenu");
             var kind=typeof(BoardPrototypeController).GetNestedType("LayoutPart",F);
             string[] settings={"loadSteps","nameSteps","deleteSteps","foundSteps","encounterSteps","journeySteps","menuSteps","defeatSteps"};
@@ -200,7 +200,7 @@ namespace InvisibleWars.Editor
                 if (!samples[i].gameObject.activeInHierarchy) throw new Exception("Preview "+part);
                 if(i==24) Grab("arrange-journey",1280,720,()=>Call(board,"RefreshLayoutEditor"));
             }
-            Debug.Log("PASS campaign pages, five isolated saves, cancel and delete, layout migration and scaling");
+            Debug.Log("PASS campaign pages, six isolated saves, cancel and delete, layout migration and scaling");
         }
         public static void TitleProof()=>OpenTitle(false);
         public static void TitleFilm()=>OpenTitle(true);

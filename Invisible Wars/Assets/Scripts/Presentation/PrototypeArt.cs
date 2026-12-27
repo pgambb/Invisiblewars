@@ -36,6 +36,7 @@ namespace InvisibleWars
             HeroOccupation.ProdigalSon => "BoardProdigalSon",
             HeroOccupation.BibleScholar => "BoardScholar",
             HeroOccupation.Archaeologist => "BoardArchaeologist",
+            HeroOccupation.Psalmist => "BoardPsalmist",
             HeroOccupation.Minister => "BoardMinister",
             _ => "BoardHero"
         };

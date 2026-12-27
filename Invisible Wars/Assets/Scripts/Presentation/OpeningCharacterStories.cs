@@ -27,6 +27,7 @@ namespace InvisibleWars
                 HeroOccupation.FutureWarrior => "BreadForTheRoad",
                 HeroOccupation.BibleScholar => "TheLongRoadToBeginnings",
                 HeroOccupation.Archaeologist => "WhatTheEarthCouldNotKeep",
+                HeroOccupation.Psalmist => "TheSongTheyCouldNotSilence",
                 HeroOccupation.Minister => "WhenTheShepherdMustLeave",
                 HeroOccupation.ProdigalSon => "TheOneHeCameLookingFor",
                 _ => null

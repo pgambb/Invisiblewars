@@ -487,7 +487,7 @@ namespace InvisibleWars
                 return Math.Clamp((int)Math.Round(mastery - opposition, MidpointRounding.AwayFromZero), 0, 95);
             }
         }
-        internal bool RangedAttack => Occupation == HeroOccupation.Minister ||
+        internal bool RangedAttack => Occupation is HeroOccupation.Minister or HeroOccupation.Psalmist ||
             CommittedTechnique == CombatTechnique.CallFireDown;
         internal Treasure? ReadiedThrow => committedAdvanced == AdvancedSkill.ImprovisedWeapon ? committedItem : null;
         internal bool Defending { get; private set; }

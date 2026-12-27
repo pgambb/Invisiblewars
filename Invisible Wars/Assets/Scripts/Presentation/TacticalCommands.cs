@@ -149,6 +149,28 @@ namespace InvisibleWars
             if(!spear&&!follow&&!logRelease&&!t.Defense&&tactic==S.Cleave&&occupation==HeroOccupation.FutureWarrior)yield return PlayCleave(cleaveEvents);
             var flurryEvents=new HashSet<int>();
             if(!spear&&!follow&&!t.Defense&&tactic==S.Flurry)yield return PlayFlurry(flurryEvents);
+            var playedSongs=new HashSet<string>();
+            bool psalmist=occupation==HeroOccupation.Psalmist&&!spear&&!follow&&!logRelease;
+            if(psalmist&&t.Defense&&t.Correct&&t.NeedQuestion&&tactic is S.Dodge or S.Counter)
+            {
+                var hero=cast[t.Hero];
+                yield return PerformLyre(theater,hero.Image,hero.StaffGuard,tactic,false,
+                    new Vector2(hero.Foot.x,hero.Foot.y+.13f),new Vector2(hero.Foot.x,hero.Foot.y+.15f),
+                    tactic==S.Dodge?"GracefulDodge":null);
+            }
+            // A single cast can log several targets. Passive pulses have separate short cues.
+            (S skill,string cue) Song(string text)
+            {
+                if(text.StartsWith("Rock Band"))return (S.Attack,"RockBand");
+                if(text.StartsWith("Divine Reprisal"))return (S.Melody,"DivineReprisal");
+                if(text.StartsWith("Echo"))return (S.Attack,"Echo");
+                if(text.StartsWith("Riposte"))return (S.Parry,null);
+                if(text.StartsWith("Restored"))return (tactic,null);
+                var id=Psalmist.Songs.FirstOrDefault(song=>text.StartsWith(song.Name))?.Id??tactic;
+                if(id==S.Chorus&&(t.Defense||id!=tactic))return (id,"ChorusPulse");
+                if(id==S.JudgmentSong&&(t.Defense||id!=tactic))return (id,"JudgmentPulse");
+                return (id,SelahScore.Id(id));
+            }
             for(int index=0;index<t.Events.Count;index++)
             {
                 if(declarations.Contains(index)||flurryEvents.Contains(index)||spearEvents.Contains(index)||cleaveEvents.Contains(index))continue;
@@ -166,6 +188,39 @@ namespace InvisibleWars
                 Figure target=dummyTarget;
                 if(!dummyHit&&!cast.TryGetValue(e.to,out target))continue;
                 if(dummyHit&&!dummy)continue;
+                if(occupation==HeroOccupation.Psalmist&&e.from==t.Hero&&!spear&&!dummyHit)
+                {
+                    var hero=cast[t.Hero];
+                    var (id,cue)=Song(e.text);
+                    bool rocks=cue=="RockBand";
+                    int first=index;
+                    while(index+1<t.Events.Count){
+                        var next=t.Events[index+1];
+                        if(next.from!=t.Hero||!cast.ContainsKey(next.to)||Song(next.text).cue!=cue)break;
+                        index++;
+                    }
+                    void Land()
+                    {
+                        for(int j=first;j<=index;j++){
+                            var hit=t.Events[j];
+                            var recipient=cast[hit.to];
+                            SetHealth(hit.to,hit.hp);
+                            if(hit.hp>0)continue;
+                            recipient.Image.gameObject.SetActive(false);recipient.Shade.gameObject.SetActive(false);
+                            if(plates.TryGetValue(hit.to,out var down))down.gameObject.SetActive(false);
+                        }
+                        SetFaith(t.Faith);
+                    }
+                    if(!e.text.StartsWith("Restored")&&playedSongs.Add(cue??id.ToString()))
+                    {
+                        var dest=e.to==t.Hero&&cast.ContainsKey(t.Focus)?cast[t.Focus]:target;
+                        yield return PerformLyre(theater,hero.Image,hero.Attack,id,rocks,
+                            new Vector2(hero.Foot.x+.024f,hero.Foot.y+.134f),
+                            new Vector2(dest.Foot.x,dest.Foot.y+.105f),cue,onImpact:Land);
+                    }
+                    else Land();
+                    continue;
+                }
                 if(e.cue is T.Cue.Banish or T.Cue.CastMiss)continue;
                 if(e.cue==T.Cue.ReturnSpirit){yield return ReleaseHost(e.to,false);continue;}
                 if(e.cue==T.Cue.Creature){yield return PresentCreatureCall(e.from,e.text);SetFear(e.from,e.fear);SetFaith(t.Faith);foreach(var ally in t.Friends.Where(a=>a!=t.Hero&&a.Alive))SetFear(ally,ally.Fear);continue;}
@@ -225,6 +280,13 @@ namespace InvisibleWars
                 bool reaction=t.Defense&&e.to==t.Hero&&e.from.Data!=null&&e.from.Direct
                     && e.cue is (T.Cue.Block or T.Cue.Attack or T.Cue.Parry or T.Cue.Shield)
                     && tactic is (S.Block or S.Light or S.Reinforced or S.Dodge or S.Parry or S.Bearer);
+                bool bubble=psalmist&&reaction&&t.Correct&&tactic is (S.Block or S.Reinforced);
+                bool blade=bubble&&!bow&&!actor.Celestial&&actor.Creature==null&&e.from.Data.Type==BasicEnemy.Warrior;
+                if(bubble&&!bow){
+                    travel=true;
+                    float reach=actor.Celestial?.153f:blade?.125f:actor.Creature!=null?.124f:.098f;
+                    end.x=meet.x+(LyreLight.WardRadius*meet.z+reach*start.z)/CombatRollPath.ScreenAspect(theater);
+                }
                 bool evade=reaction&&tactic==S.Dodge&&e.from.Card.CanTableDodge;
                 bool archaeologistEvade=reaction&&occupation==HeroOccupation.Archaeologist&&(evade||e.from.Card.IncomingAttackKind==TableAttackKind.Projectile);
                 bool dodgeDamage=e.text.Contains("−");
@@ -299,10 +361,26 @@ namespace InvisibleWars
                 if(ministerGuard)duration=Mathf.Max(duration,canopy?1.65f:1.18f);
                 float impact=ministerBeam?ministerTiming.Impact/duration:.42f;
                 if(archaeologistEvade)duration=ArchaeologistEvasion.Duration(dodgeClip);
+                LyreLight ward=null;
+                if(bubble){
+                    ward=LyreLight.Add(theater);
+                    ward.start=new Vector2(meet.x,meet.y+.112f*meet.z);
+                    ward.shieldRadius=LyreLight.WardRadius*meet.z;
+                    ward.contactAngle=volley?Mathf.PI*.5f:blade?.33f:0;ward.reduced=reduceStoryMotion;
+                }
+                var defenseMusic=psalmist&&t.Correct&&(bubble||reaction&&deflect)&&playedSongs.Add("Defense")
+                    ?prototypeAudio.Perform(SelahScore.Id(tactic),duration*impact):null;
                 while(elapsed<duration)
                 {
-                    if(MenuIsOpen){yield return null;continue;}
+                    bool paused=MenuIsOpen||Time.timeScale==0;
+                    defenseMusic?.Pause(paused);
+                    if(paused){yield return null;continue;}
                     float u=elapsed/duration;
+                    if(ward){
+                        ward.progress=u;
+                        ward.contact=u<impact?0:reduceStoryMotion?1:Mathf.Clamp01(1-(u-impact)/.21f);
+                        ward.SetVerticesDirty();
+                    }
                     if(archaeologistEvade&&!scuffed&&u>=.16f){scuffed=true;prototypeAudio.PlayDodgeFoley(dodgeClip is ArchaeologistEvasion.Clip.Roll or ArchaeologistEvasion.Clip.SaveHat);}
 
                     if(dodgeDust)dodgeDust.Draw(u);
@@ -347,7 +425,7 @@ namespace InvisibleWars
                         }
                         Position(target,step);
                     }
-                    if((bow||swing) && !released && u>=(bow?.21f:.24f))
+                    if((bow||swing||bubble) && !released && u>=(bow?.21f:.24f))
                     {
                         released=true;
                         PlayTacticalCue(e.from,T.Cue.Attack);
@@ -363,7 +441,7 @@ namespace InvisibleWars
                             SetFear(absorbed.to,absorbed.fear);
                             if(absorbed.hp<=0&&plates.TryGetValue(absorbed.to,out var guardPlate))guardPlate.gameObject.SetActive(false);
                         }
-                        if(!bow||e.cue!=T.Cue.Attack)PlayTacticalCue(e.from,e.cue);
+                        if(!bubble&&!(psalmist&&deflect&&t.Correct)&&(!bow||e.cue!=T.Cue.Attack))PlayTacticalCue(e.from,e.cue);
                         if(e.text.Contains("Dark Shield"))RemoveWard(target,true);
                         if(dummyHit)dummy.Strike(e.hp,e.from.Damage,e.from.Critical);
                         else SetHealth(e.to,e.hp);
@@ -379,14 +457,20 @@ namespace InvisibleWars
                     if(e.cue==T.Cue.Rescue)battleStage.TacticalTechnique(CombatTechnique.DivineIntervention,target.Image,u,reduceStoryMotion);
                     if(e.cue==T.Cue.Cast)battleStage.TacticalTechnique(tactic==S.Fire?CombatTechnique.CallFireDown:CombatTechnique.SwordOfTruth,target.Image,u,reduceStoryMotion);
                     float rise=target.Foot.y+(spell?.169f:staffContact?.005f:.07f)+.09f*u;
+                    // Keep the label off the instrument and away from the impact flash.
+                    if(bubble)rise=meet.y-.093f+.032f*u;
                     RpgUi.Place(number,target.Foot.x-.106f,rise,target.Foot.x+.106f,rise+.065f);
-                    number.gameObject.SetActive(bow||ministerBeam?heard:u>.36f);
+                    number.gameObject.SetActive(bow||ministerBeam||bubble?heard:u>.36f);
                     if(saved)
                     {
                         RpgUi.Place(saved,screen.x-.12f,rise+.064f,screen.x+.092f,rise+.129f);
                         saved.gameObject.SetActive(u>.36f);
                     }
                     var point=Vector3.Lerp(start,end,travel?Mathf.SmoothStep(0,1,Mathf.Sin(Mathf.PI*u)*1.2f):0);
+                    if(bubble&&travel){
+                        float approach=u<=impact?u/impact:1-Mathf.InverseLerp(impact+.105f,1,u);
+                        point=Vector3.Lerp(start,end,Mathf.SmoothStep(0,1,approach));
+                    }
                     if(travelingRoll&&travel){
                         float approach=elapsed<.38f?Mathf.SmoothStep(0,1,elapsed/.38f):1-Mathf.SmoothStep(0,1,(elapsed-1.2f)/.75f);
                         point=Vector3.Lerp(start,end,approach);
@@ -397,7 +481,7 @@ namespace InvisibleWars
                     if(bow)
                     {
                         actor.Image.texture=BowPose(actor,volley,u);
-                        FlyArrows(shafts,actor,target,u,volley,archaeologistEvade&&t.Correct&&!dodgeDamage,dodgeClip==ArchaeologistEvasion.Clip.PinnedHat);
+                        FlyArrows(shafts,actor,target,u,volley,archaeologistEvade&&t.Correct&&!dodgeDamage,dodgeClip==ArchaeologistEvasion.Clip.PinnedHat,ward);
                     }
                     else if(ministerBeam)
                     {
@@ -409,6 +493,11 @@ namespace InvisibleWars
                     }
                     else if(spell)actor.Image.texture=actor.Idle;
                     else if(protect){point=Vector3.Lerp(start,screen,brace);actor.Image.texture=actor.Idle;}
+                    else if(blade&&frames.Length==6){
+                        // Frame 3 extends the blade. Hold it against the rim before recoil.
+                        int pose=u<impact?Mathf.Min(2,(int)(u/impact*3)):u<.62f?3:u<.81f?4:5;
+                        actor.Image.texture=frames[pose]??actor.Idle;
+                    }
                     else if(e.cue!=T.Cue.Rebuke)actor.Image.texture=frames[Mathf.Min(frames.Length-1,(int)((travelingRoll?Mathf.Clamp01(elapsed/1.05f):u)*frames.Length))]??actor.Idle;
                     if(travelingRoll&&elapsed>1.05f&&actor.Idle.name=="BoardWarrior")
                         actor.Image.texture=ArchaeologistEvasion.LookBack((elapsed-1.05f)/.9f,actor.Idle);
@@ -425,7 +514,7 @@ namespace InvisibleWars
                         var aim=(guarded?defender:target).Image.rectTransform;
                         battleStage.TrackLash(actor.Image,aim,extension,reduceStoryMotion);
                     }
-                    if(!dummyHit&&u>impact&&u<Mathf.Min(1,impact+.35f))
+                    if(!bubble&&!dummyHit&&u>impact&&u<Mathf.Min(1,impact+.35f))
                     {
                         target.Image.color=e.text.Contains("−")?new Color(1,.53f,.43f):new Color(.7f,1,.9f);
                         if(!archaeologistEvade&&(!reaction||!t.Correct&&u>.57f)&&actor!=target&&e.to!=e.from&&e.text.Contains("−"))target.Image.texture=target.Hit[(int)(u*3)]??target.Idle;
@@ -441,6 +530,7 @@ namespace InvisibleWars
                 if(ministerBeam)battleStage.ClearMinisterLight();
                 if(canopy&&!bow)battleStage.EndShieldHazard();
                 if(lightShield)Destroy(lightShield.gameObject);
+                if(ward)Destroy(ward.gameObject);
                 if(dodgeDust)Destroy(dodgeDust.gameObject);
                 if(spell)Destroy(spell.gameObject);
                 if(lash)battleStage.HideExtendedWhip();

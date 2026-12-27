@@ -20,10 +20,10 @@ namespace InvisibleWars
             "(For we walk by faith, not by sight:)   2 Corinthians 5:7  ·  KJV",
             "In the beginning God created the heaven and the earth.   Genesis 1:1  ·  KJV"
         };
-        static readonly float[] Scales={184,190,238,205,186};
-        static readonly float[] Positions={535,685,837,989,1139};
-        static readonly float[] Ground={828,834,847,834,828};
-        readonly RawImage[] heroes=new RawImage[5], echoes=new RawImage[5], shadows=new RawImage[5];
+        static readonly float[] Scales={184,190,238,205,186,207};
+        static readonly float[] Positions={463,611,759,913,1209,1061};
+        static readonly float[] Ground={825,833,845,845,825,833};
+        readonly RawImage[] heroes=new RawImage[Positions.Length], echoes=new RawImage[Positions.Length], shadows=new RawImage[Positions.Length];
         readonly List<int> historyBag=new();
         readonly List<ResourceRequest> preloads=new();
         // Same order as the campaign's full resource scan. TitleCatalog verifies the
@@ -111,7 +111,7 @@ namespace InvisibleWars
                 shadow.SetPixel(x,y,new Color(0,0,.04f,Mathf.Exp(-d)));
             }
             shadow.Apply(false,true);
-            for(int i=0;i<5;i++)
+            for(int i=0;i<heroes.Length;i++)
             {
                 float s=Scales[i],feet=Ground[i];
                 echoes[i]=Picture("Reflection "+i,Positions[i],feet+.38f*s*.64f,s,s*.64f);
@@ -184,8 +184,8 @@ namespace InvisibleWars
         {
             var bg=Resources.LoadAsync<Texture2D>("Threshold/Hall");
             var title=Resources.LoadAsync<Texture2D>("Threshold/Insignia");
-            var actors=new ResourceRequest[5];
-            for(int i=0;i<5;i++)actors[i]=Resources.LoadAsync<Texture2D>("Threshold/Watch"+i);
+            var actors=new ResourceRequest[heroes.Length];
+            for(int i=0;i<heroes.Length;i++)actors[i]=Resources.LoadAsync<Texture2D>("Threshold/Watch"+i);
             foreach(string path in BankPaths)
                 preloads.Add(Resources.LoadAsync<BibleQuestionBank>(path));
             yield return bg;
@@ -198,7 +198,7 @@ namespace InvisibleWars
             logo.texture=(Texture2D)title.asset;
             gold=new Material(Resources.Load<Shader>("Threshold/Gold"));
             logo.material=gold;
-            for(int i=0;i<5;i++)
+            for(int i=0;i<heroes.Length;i++)
             {
                 yield return actors[i];
                 if(!actors[i].asset)throw new InvalidOperationException("Missing title hero "+i);
@@ -354,7 +354,7 @@ namespace InvisibleWars
                 environment.SetVector("_Comet",new Vector4(cometX-cometSide*elapsed*326,cometY+elapsed*174,cometSide,
                     reduced?0:Ease(6*elapsed)*Ease((1.35f-elapsed)*3)));
             }
-            for(int i=0;i<5;i++)
+            for(int i=0;i<heroes.Length;i++)
             {
                 int rows=i==2||i==3?8:6;
                 float cycle=Mathf.Repeat(t/(4.4f+.41f*i)+i*.213f,1)*48;
@@ -374,7 +374,7 @@ namespace InvisibleWars
                 var uv=new Rect(u,v,.125f,1f/rows);
                 heroes[i].uvRect=uv;
                 echoes[i].uvRect=new Rect(u,v+1f/rows,.125f,-1f/rows);
-                float reveal=heroes[i].texture?Ease((a-10-.08f*Mathf.Abs(i-2))*.64f):0;
+                float reveal=heroes[i].texture?Ease((a-10-.08f*(Mathf.Abs(Positions[i]-836f)/150f))*.64f):0;
                 var tint=Color.Lerp(new Color(.94f,.97f,1f),new Color(.76f,.53f,.94f),Omen);
                 tint.a=reveal;heroes[i].color=tint;
                 echoes[i].color=new Color(.32f,.53f,.8f,.32f*reveal);

@@ -226,8 +226,16 @@ namespace InvisibleWars
             if(hero==H.Minister)list.Add(new Choice{Name="Cast Out",Cost=T.CastOutCost});
             foreach(var technique in FormationTechniques(hero))
                 list.Add(new Choice{Name=technique.ToString(),Cost=ruleset.TechniqueCost(technique)});
-            Ability(HeroOccupations.Action(hero,1,6));
-            if(hero!=H.FutureWarrior)Ability(HeroOccupations.Action(hero,2,6));
+            if(hero==H.Psalmist)
+            {
+                foreach(var song in Psalmist.Songs.Where(song=>song.Level<=6))
+                    list.Add(new Choice{Name=song.Name,Cost=song.Cost,Hint=song.Hint,Icon=1});
+            }
+            else
+            {
+                Ability(HeroOccupations.Action(hero,1,6));
+                if(hero!=H.FutureWarrior)Ability(HeroOccupations.Action(hero,2,6));
+            }
             if(hero==H.BibleScholar)Ability(HeroOccupations.Action(hero,3,6));
             if(hero is H.Minister or H.Archaeologist)Ability(HeroOccupations.Defense(hero,6));
             if(hero is H.Minister or H.Archaeologist or H.FutureWarrior)Ability(HeroOccupations.MasterAbility(hero));
@@ -299,6 +307,9 @@ namespace InvisibleWars
                 var cursor=InkArt(r,"cursor",.025f,.315f,.071f,.685f);
                 if(!enabled)InkArt(r,"lock",.022f,.25f,.08f,.75f);
                 if(choice.Icon==34)JudgmentMesh.Icon(r,.078f,.14f,.17f,.86f);
+                else if(choice.Preview is S music&&Psalmist.Find(music)!=null)
+                    InkArt(r,music switch{S.Refuge=>"armor",S.Restoration=>"lily",S.Breath=>"rays",S.Melody=>"vine",
+                        S.Midnight=>"bible",S.Finale=>"target-primary",_=>"star"},.08f,.14f,.168f,.86f).preserveAspect=true;
                 else if(choice.Item.HasValue)SupplyArt(PouchIcon(r,.126f,.5f,45),choice.Item.Value);
                 else{
                     int n=CombatIcon(choice.Name,choice.Icon);

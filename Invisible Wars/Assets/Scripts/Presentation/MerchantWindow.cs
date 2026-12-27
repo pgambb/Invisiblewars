@@ -303,7 +303,7 @@ namespace InvisibleWars
             offer.Name.text=name;
             offer.Price.text=price;
             if(item.HasValue)SupplyArt(offer.Art,item.Value);
-            else {offer.Art.texture=Resources.Load<Texture2D>("GearAtlas");offer.Art.uvRect=GearUV(armor);}
+            else ShowGearArt(offer.Art,armor);
             if(selected)
             {
                 shopArt.texture=offer.Art.texture;

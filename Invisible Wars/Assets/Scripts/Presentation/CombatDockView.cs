@@ -16,6 +16,7 @@ namespace InvisibleWars
             HeroOccupation.FutureWarrior=>("elias","knight",new Color32(24,142,148,255)),
             HeroOccupation.BibleScholar=>("mairi","scholar",new Color32(128,77,169,255)),
             HeroOccupation.Archaeologist=>("mateo","archaeologist",new Color32(204,144,78,255)),
+            HeroOccupation.Psalmist=>("selah","star",new Color32(19,115,87,255)),
             HeroOccupation.Minister=>("jonah-bell","bible",new Color32(255,255,255,255)),
             HeroOccupation.ProdigalSon=>("daniel","prodigal",new Color32(164,52,70,255)),
             _=>throw new System.ArgumentOutOfRangeException(nameof(hero))
@@ -32,7 +33,13 @@ namespace InvisibleWars
                 InkArt(seal,"enamel",.059f,.059f,.941f,.941f).color=art.enamel;
             }
             float inset=minister ? .1375f:.035f;
-            InkArt(seal,art.portrait,inset,minister ? .109f:.021f,1-inset,minister ? .834f:.951f).preserveAspect=true;
+            if(hero==HeroOccupation.Psalmist)
+            {
+                var mask=InkArt(seal,"enamel",.074f,.074f,.926f,.926f);
+                mask.gameObject.AddComponent<Mask>().showMaskGraphic=false;
+                InkArt(mask.rectTransform,art.portrait,.01f,-.015f,1.14f,.95f).preserveAspect=true;
+            }
+            else InkArt(seal,art.portrait,inset,minister ? .109f:.021f,1-inset,minister ? .834f:.951f).preserveAspect=true;
             if(minister)InkArt(seal,"lily",.01f,-.05f,.88f,.315f);
             else InkArt(seal,art.emblem,.005f,-.014f,.342f,.323f).preserveAspect=true;
         }
@@ -59,7 +66,7 @@ namespace InvisibleWars
             }
             v.Life=Meter("hp",.45f,out v.Hp);
             v.Resource=Meter("faith",.185f,out v.Faith);
-            v.Extra=ShopText(v.Party,"",.205f,.006f,.949f,.19f,20,Parchment);
+            v.Extra=ShopText(v.Party,"",hero==HeroOccupation.Psalmist?.305f:.205f,.006f,.949f,.19f,20,Parchment);
             v.Extra.fontSizeMin=12;
             v.Target=GearPanel(parent,"Target",.254f,.04f,.459f,.96f,Color.clear);
             if(targetSummary)

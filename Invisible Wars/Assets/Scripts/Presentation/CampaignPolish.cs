@@ -106,8 +106,7 @@ namespace InvisibleWars
             string outcome = !room ? "Carried gear is full." : keep ? "Your current piece will move to carried gear." : "Replaces your starting gear.";
             keepForInn.interactable = room;
             equipWeapon.interactable = room || !keep;
-            discoveryIcon.texture = Resources.Load<Texture2D>("GearAtlas");
-            discoveryIcon.uvRect = GearUV(foundGear);
+            ShowGearArt(discoveryIcon,foundGear);
             discoveryName.text = foundGear.Label(occupation);
             ShowReward("Equipment found", $"{(weapon ? "" : $"{foundGear.MaxHP} HP · {foundGear.Trait}")}\nWearing: {worn.Label(occupation)}\n{outcome}", true);
             return true;

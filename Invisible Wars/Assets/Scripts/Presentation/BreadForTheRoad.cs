@@ -16,6 +16,7 @@ namespace InvisibleWars
         {
             HeroOccupation.BibleScholar => ("BeThouMyVision", "MairiVoice"),
             HeroOccupation.Archaeologist => ("AbideWithMe", "MateoVoice"),
+            HeroOccupation.Psalmist => ("SelahLyre", "SelahVoice"),
             HeroOccupation.Minister => ("WhereHeLeadsMe", "MinisterVoice"),
             HeroOccupation.ProdigalSon => ("JustAsIAm", "ProdigalVoice"),
             _ => ("GodOfOurFathers", "BreadVoice")
@@ -33,6 +34,7 @@ namespace InvisibleWars
         private void PlayBreadPassage(int line, string scene)
         {
             if (line == breadLine) return;
+            if(reveal){Destroy(reveal.gameObject);reveal=null;}
             breadLine = line;
             if (!breadVoice)
             {
@@ -60,6 +62,31 @@ namespace InvisibleWars
             breadReading = StartCoroutine(ReadBreadPassage(scene));
         }
 
+        private RectTransform reveal;
+        private void RevealStrings(float seconds)
+        {
+            if(!reveal)
+            {
+                reveal=AddPanel("Seven strings",storyImage.rectTransform,Vector2.zero,Vector2.one);
+                reveal.GetComponent<Image>().raycastTarget=false;
+                for(int i=0;i<7;i++)
+                {
+                    var wire=AddPanel("String",reveal,Vector2.zero,Vector2.one).GetComponent<Image>();
+                    wire.raycastTarget=false;
+                }
+            }
+            float opacity=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.85f,3.2f,seconds));
+            reveal.GetComponent<Image>().color=new Color(.01f,.01f,.04f,opacity);
+            for(int i=0;i<7;i++)
+            {
+                var wire=(RectTransform)reveal.GetChild(i);
+                float t=seconds-.22f*i;
+                float x=.5f+(i-3)*.038f+.0028f*Mathf.Sin(t*31)*Mathf.Exp(-Mathf.Max(0,t)*2);
+                RpgUi.Place(wire,x,.28f,x+.0017f,.85f);
+                wire.GetComponent<Image>().color=new Color(1,.8f,.29f,opacity*Mathf.Clamp01(t*6));
+            }
+        }
+
         private IEnumerator ReadBreadPassage(string scene)
         {
             float remaining = breadVoice.clip ? breadVoice.clip.length + 0.72f : float.PositiveInfinity;
@@ -77,6 +104,8 @@ namespace InvisibleWars
                 breadVoice.volume = volume;
                 breadMusic.volume = scene == "Bread4" ? 0 : .18f * volume;
                 if (!menu && !breadTransition) remaining -= Time.unscaledDeltaTime;
+                if(scene=="SelahOrigin6"&&!reduceStoryMotion&&breadVoice.clip)
+                    RevealStrings(breadVoice.clip.length+.72f-remaining);
                 yield return null;
             }
             breadReading = null;
@@ -125,6 +154,7 @@ namespace InvisibleWars
 
         private void EndBreadPlayback()
         {
+            if(reveal)Destroy(reveal.gameObject);
             if (breadReading != null) StopCoroutine(breadReading);
             breadReading = null;
             breadVoice.Stop();

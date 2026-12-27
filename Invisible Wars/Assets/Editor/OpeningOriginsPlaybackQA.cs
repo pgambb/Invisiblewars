@@ -18,10 +18,10 @@ namespace InvisibleWars.Editor
     {
         const string Key = "InvisibleWars.OpeningOriginsQA";
         const BindingFlags F = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-        static readonly string[] Heroes = { "FutureWarrior", "BibleScholar", "Archaeologist", "Minister", "ProdigalSon" };
-        static readonly string[] Stories = { "BreadForTheRoad", "TheLongRoadToBeginnings", "WhatTheEarthCouldNotKeep", "WhenTheShepherdMustLeave", "TheOneHeCameLookingFor" };
-        static readonly string[] Voices = { "BreadVoice", "MairiVoice", "MateoVoice", "MinisterVoice", "ProdigalVoice" };
-        static readonly string[] Hymns = { "GodOfOurFathers", "BeThouMyVision", "AbideWithMe", "WhereHeLeadsMe", "JustAsIAm" };
+        static readonly string[] Heroes = { "FutureWarrior", "BibleScholar", "Archaeologist", "Minister", "ProdigalSon", "Psalmist" };
+        static readonly string[] Stories = { "BreadForTheRoad", "TheLongRoadToBeginnings", "WhatTheEarthCouldNotKeep", "WhenTheShepherdMustLeave", "TheOneHeCameLookingFor", "TheSongTheyCouldNotSilence" };
+        static readonly string[] Voices = { "BreadVoice", "MairiVoice", "MateoVoice", "MinisterVoice", "ProdigalVoice", "SelahVoice" };
+        static readonly string[] Hymns = { "GodOfOurFathers", "BeThouMyVision", "AbideWithMe", "WhereHeLeadsMe", "JustAsIAm", "SelahLyre" };
         static int heroIndex, stage, previousController;
         static double started;
         static string id, checkpointBeforeLoad;
@@ -42,6 +42,7 @@ namespace InvisibleWars.Editor
         static int startMinute;
         public static void RunMinister() => Begin("Minister");
         public static void RunProdigal() => Begin("ProdigalSon");
+        public static void RunPsalmist() => Begin("Psalmist");
         static void Begin(string only)
         {
             SessionState.SetString(Key + ".only", only);

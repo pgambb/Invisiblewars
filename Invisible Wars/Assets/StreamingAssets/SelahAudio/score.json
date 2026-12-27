@@ -1,0 +1,33 @@
+{
+  "duck": 0.28,
+  "attack": 0.09,
+  "release": 0.58,
+  "cues": [
+    {"id":"Resonance","impact":0.44,"accents":[0.06,0.22,0.33,0.44],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"Discord","impact":0.14,"accents":[0.05,0.14],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"SongOfRefuge","impact":0.725,"accents":[0.015,0.21,0.38,0.54,0.725],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"SongOfJudgment","impact":0.705,"accents":[0.105,0.51,0.705],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"PsalmOfRestoration","impact":0.495,"accents":[0.02,0.165,0.415,0.495],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"MidnightPraise","impact":1.17,"accents":[0.09,0.225,0.305,1.17],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"RockBand","impact":0.77,"accents":[0.02,0.11,0.22,0.595,0.77],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"WallsOfJericho","impact":0.608,"accents":[0.05,0.608],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"DavidsMelody","impact":0.8,"accents":[0.07,0.415,0.8],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"HeavenlyChorus","impact":0.81,"accents":[0.13,0.545,0.67,0.81],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"GrandFinale","impact":0.575,"accents":[0.04,0.16,0.3,0.44,0.575],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"SongOfMoses","impact":1.021,"accents":[0.096,0.416,1.021],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"LetEverythingThatHathBreath","impact":0.62,"accents":[0.07,0.19,0.34,0.425,0.62],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"Block","impact":0.087,"accents":[0.087],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"Reinforced","impact":0.274,"accents":[0.064,0.194,0.274],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"GracefulDodge","impact":0.444,"accents":[0.184,0.31,0.444],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"Refrain","impact":0.821,"accents":[0.066,0.451,0.821],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"Echo","impact":0.186,"accents":[0.071,0.186],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"DivineReprisal","impact":0.516,"accents":[0.081,0.516],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"JudgmentPulse","impact":0.745,"accents":[0.08,0.55,0.745],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"ChorusPulse","impact":0.538,"accents":[0.078,0.208,0.538],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0},
+    {"id":"Resonance","impact":0.71,"accents":[0.02,0.26,0.475,0.71],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0,"take":2},
+    {"id":"Resonance","impact":0.715,"accents":[0.115,0.24,0.38,0.715],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0,"take":3},
+    {"id":"Discord","impact":0.16,"accents":[0.065,0.16],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0,"take":2},
+    {"id":"Block","impact":0.275,"accents":[0.1,0.275],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0,"take":2},
+    {"id":"Block","impact":0.08,"accents":[0.08],"gain":0.84,"instrument":1,"orchestra":0.85,"effects":0.85,"instrumentDelay":0,"orchestraDelay":0,"effectsDelay":0,"take":3}
+  ]
+}

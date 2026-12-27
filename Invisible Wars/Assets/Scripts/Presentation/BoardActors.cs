@@ -31,6 +31,7 @@ namespace InvisibleWars
         }
         private Sprite heroIdle;
         private string boardGear;
+        private bool FacesRight => boardGear?.StartsWith("Selah")==true;
         private Sprite[] heroWalk;
         private Transform[] spaces;
         private TMP_FontAsset levelFont;
@@ -236,13 +237,13 @@ namespace InvisibleWars
                 foreach (var frame in heroWalk)
                     ReleaseSprite(frame);
             }
-            boardGear = occupation == HeroOccupation.FutureWarrior || (occupation == HeroOccupation.ProdigalSon && equipment != "LinenWrap") ? equipment : null;
+            boardGear = occupation is HeroOccupation.FutureWarrior or HeroOccupation.Psalmist || (occupation == HeroOccupation.ProdigalSon && equipment != "LinenWrap") ? equipment : null;
             string prefix = boardGear ?? PrototypeArt.HeroPrefix(occupation);
-            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + (boardGear == null ? "Idle" : occupation == HeroOccupation.FutureWarrior ? "Guard_00" : "Attack_00")), .85f);
+            heroIdle = CreateSprite(PrototypeArt.ReadTexture(prefix + (boardGear == null ? "Idle" : occupation is HeroOccupation.FutureWarrior or HeroOccupation.Psalmist ? "Guard_00" : "Attack_00")), .85f);
             var walk = PrototypeArt.ReadFrames(prefix + "Walk", 6);
             heroWalk = System.Array.ConvertAll(walk, frame => CreateSprite(frame, .85f));
             SetMarkerSprite(heroImage, heroIdle);
-            heroImage.flipX = true;
+            heroImage.flipX = !FacesRight;
         }
 
         private void ReleaseSprite(Sprite sprite)
@@ -273,7 +274,7 @@ namespace InvisibleWars
             edenEnemyArt.Clear();
 
             SetMarkerSprite(heroImage, heroIdle);
-            heroImage.flipX = true;
+            heroImage.flipX = !FacesRight;
             foreach (var encounter in encounters.All)
             {
                 string name = encounter.IsPatrol ? $"Patrol: {encounter.Enemy}" : $"Camp: {encounter.Enemy}";
@@ -509,7 +510,7 @@ namespace InvisibleWars
                 {
                     if(IsPaused){yield return null;continue;}
                     float progress=WalkProgress=elapsed/duration;actor.position=Sample(progress);
-                    heroImage.flipX=Sample(Mathf.Min(1,progress+.01f)).x>actor.position.x;
+                    heroImage.flipX=FacesRight!=(Sample(Mathf.Min(1,progress+.01f)).x>actor.position.x);
                     int frame=(int)(elapsed*10)%heroWalk.Length;
                     SetMarkerSprite(heroImage,reducedMotion?.Invoke()==true?heroIdle:heroWalk[frame]??heroIdle);
                     if(adventureRoads)observer?.ProgressEdenPresentationTravel(progress);

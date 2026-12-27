@@ -190,6 +190,13 @@ namespace InvisibleWars
             };
         }
 
+        private void ShowGearArt(RawImage icon,GearPiece piece)
+        {
+            bool custom=occupation==HeroOccupation.Psalmist&&(piece.weapon||piece.resistance is not (ChestResistance.Burn or ChestResistance.Poison));
+            icon.texture=Resources.Load<Texture2D>(custom?(piece.weapon?"SelahLyreIcon":"SelahMantleIcon"):"GearAtlas");
+            icon.uvRect=custom?new Rect(0,0,1,1):GearUV(piece);
+        }
+
         private Rect GearUV(GearPiece piece)
         {
             int first=occupation switch
@@ -215,6 +222,7 @@ namespace InvisibleWars
             {
                 HeroOccupation.ProdigalSon=>new Vector3(.5f,.442f,.70f),
                 HeroOccupation.Archaeologist=>new Vector3(.348f,.453f,.60f),
+                HeroOccupation.Psalmist=>new Vector3(.48f,.49f,1f),
                 HeroOccupation.Minister=>new Vector3(.5f,.43f,.81f),
                 HeroOccupation.BibleScholar=>new Vector3(.46f,.43f,.68f),
                 _=>new Vector3(.51f,.484f,.72f)
@@ -241,7 +249,7 @@ namespace InvisibleWars
                 cell.label.text="";
                 if (piece is not GearPiece p) continue;
                 if (first==NoGear && i>=0) first=i;
-                cell.icon.uvRect=GearUV(p);
+                ShowGearArt(cell.icon,p);
                 string type=p.weapon?"Weapon":"Armor";
                 if(i>=0)RpgUi.Place(cell.label.rectTransform,p.weapon?.53f:.04f,.035f,.932f,.34f);
                 string condition=p.weapon?"":$"  {p.HP}/{p.MaxHP}";

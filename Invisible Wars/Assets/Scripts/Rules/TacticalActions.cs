@@ -26,7 +26,8 @@ namespace InvisibleWars
             }
             void Pay(int n){Faith-=n;Spent+=n;}
             internal const int CastOutCost=6;
-            internal int Cost(Skill s)=>s switch {
+            internal int Cost(Skill s)=>Psalmist.Find(s)?.Cost ?? s switch {
+                Skill.Counter when Class==H.Psalmist=>3,
                 Skill.Team or Skill.Truth=>HeroOccupations.Action(Class,1,Level).Cost,
                 Skill.Triple or Skill.Darkness or Skill.Rebuke=>HeroOccupations.Action(Class,2,Level).Cost,
                 Skill.Reinforced=>Focus.Card.PowerDefense.Cost,
@@ -36,7 +37,10 @@ namespace InvisibleWars
                 Skill.Chains=>Judgment.faith,Skill.CastOut=>CastOutCost,Skill.Serpent=>Coil.Cost,Skill.FaultLine=>3,Skill.Fire=>Brimstone.Rules.faith, Skill.Trap or Skill.Flurry or Skill.Cleave=>B.TechniqueCost(s),
                 Skill.Light or Skill.Bearer=>1, Skill.Miracle=>12,Skill.Fieldcraft=>HeroOccupations.FieldcraftCost,
                 _=>0};
-            internal string Label(Skill s)=>s switch {
+            internal string Label(Skill s)=>Psalmist.Find(s)?.Name ?? s switch {
+                Skill.Parry when Class==H.Psalmist=>"Discord",Skill.Dodge when Class==H.Psalmist=>"Graceful Dodge",
+                Skill.Counter when Class==H.Psalmist=>"Refrain",
+                Skill.Attack when Class==H.Psalmist=>"Resonance",
                 Skill.Reinforced=>Focus.Card.PowerDefense.Name,Skill.Block when Class==H.Minister=>"Take hit",
                 Skill.Team=>"Team Up",Skill.Triple=>"Triple Team Up",Skill.Truth=>"Sword of Truth",Skill.Light=>"Shield of Faith",
                 Skill.Chains=>"Chains of Judgment",Skill.CastOut=>"Cast Out",Skill.Serpent=>"White Serpent",Skill.Fire=>"Call Fire Down",Skill.Rebuke=>"Scriptural Rebuke",Skill.Darkness=>"Rebuke Darkness",
@@ -49,6 +53,13 @@ namespace InvisibleWars
             internal IEnumerable<Skill> Options()
             {
                 if(Book?.IsAngelTrial==true){yield return Skill.Attack;yield break;}
+                if(performance!=null&&!Defense)
+                {
+                    yield return Skill.Attack;
+                    foreach(var song in Psalmist.Songs)
+                        if(SongReason(song.Id)==null)yield return song.Id;
+                    yield break;
+                }
                 if(Siege&&Defense)
                 {
                     yield return Skill.Block;
@@ -145,6 +156,8 @@ namespace InvisibleWars
             internal int FaithShieldPool(int tier)=>2+(tier+1)/2+TrainingAt(Level);
             internal IEnumerable<Unit> Affected(Skill s)=>s switch {
                 Skill.Chains=>ChainTargets(),Skill.CastOut=>CastTargets(),
+                Skill.Refuge or Skill.Midnight or Skill.Chorus=>Targets(Aim.Self,Hero),
+                Skill.Finale or Skill.JudgmentSong or Skill.Restoration or Skill.Jericho or Skill.Moses or Skill.Breath=>Targets(Aim.All,Focus),
                 Skill.Cleave=>Targets(Aim.Adjacent,Focus),
                 Skill.Fire=>Targets(Aim.All,Focus),Skill.Darkness=>RebukeTargets(),
                 Skill.Trap=>Living.Where(x=>!x.InPit),
@@ -210,6 +223,7 @@ namespace InvisibleWars
                 x.HP-=dealt;
                 if(!x.Alive&&x.AngelicBinding>0)SyncChains();
                 Log(a,x,caption+(dealt>0?" −"+dealt:" · 0")+(x.Alive?"":" · Fallen"),cue);
+                if(x==Hero&&a.Data!=null&&dealt>0&&x.Alive)Emergency(a,dealt);
                 if(a==Hero&&dealt>0&&x.Alive)aidHit=true;
                 if(a==Sword)SwordHits+=dealt;
                 if(a==Shield&&a!=x)BashHits+=dealt;
@@ -293,6 +307,7 @@ namespace InvisibleWars
                     else if(n>0&&x==Focus)n+=ability;
                     if(s==Skill.Throw)n=Preview(x,s,v);
                     if(s==Skill.Flurry&&affected.Length==1)n+=Damage(x,strike,1,pierce:SpearAction);
+                    if(performance!=null&&s==Skill.Attack&&n>0)n+=ResonanceBonus;
                     if(s==Skill.Team&&angel>0&&n>0)n+=Scale(n+angel,B.teamBonus);
                     if(!SpearAction&&!TruthStrike(s)&&x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded",Cue.Swing);continue;}
                     if(n>0&&Book!=null)
@@ -309,7 +324,7 @@ namespace InvisibleWars
                     }
                     if(landed&&x.Alive)
                     {
-                        if(!team&&s is Skill.Attack or Skill.Flurry or Skill.Disrupt or Skill.Drive or Skill.Rebuke)
+                        if(performance==null&&!team&&s is Skill.Attack or Skill.Flurry or Skill.Disrupt or Skill.Drive or Skill.Rebuke)
                             Contact(Hero,x);
                         if(s==Skill.Disrupt)x.Fear=Math.Max(0,x.Fear-2);
                         if(!Siege&&x==Focus&&(s==Skill.Throw||KnowsDouble&&Level>=6&&Book?.Readied==true))
@@ -413,6 +428,7 @@ namespace InvisibleWars
                             Book.NoteShieldBlock(x.Damage-n,rng.Next(100));
                         n=Book.ApplyTacticalTreasureProtection(n);
                     }
+                    n=Shelter(n);
                     n-=AbsorbArmor(n,ChestResistance.None);
                     if(n>0&&Book?.miracleActive==true)
                     {
@@ -500,7 +516,7 @@ namespace InvisibleWars
                         case Move.Mend:
                             int heal=Math.Min(3,t.Max-t.HP);t.HP+=heal;Healing+=heal;Log(x,t,"Heal Other +"+heal,Cue.Support);break;
                         case Move.Haste:
-                            if(Book?.RejectStatus==true||correct&&v>=(int)x.Card.FearCounterTier+1)
+                            if(FearImmune||Book?.RejectStatus==true||correct&&v>=(int)x.Card.FearCounterTier+1)
                                 Log(x,x,"Haste resisted",Cue.Support);
                             else
                             {
@@ -510,7 +526,7 @@ namespace InvisibleWars
                             break;
                         case Move.Taunt:
                             roarReady[x]=Round+RoarCooldown;
-                            if(Book?.RejectStatus==true||correct&&v>=(int)x.Card.FearCounterTier+1)
+                            if(FearImmune||Book?.RejectStatus==true||correct&&v>=(int)x.Card.FearCounterTier+1)
                                 Log(x,Hero,"Provoking Roar resisted",Cue.Taunt);
                             else if(ApplyRoar(x))Log(x,Hero,"Provoking Roar - Taunted for 2 offensive turns",Cue.Taunt);
                             else Log(x,Hero,"Provoking Roar - Immune",Cue.Taunt);
@@ -523,11 +539,12 @@ namespace InvisibleWars
                             break;
                         case Move.Curse:
                             bool resisted=correct||Book?.RejectStatus==true;
+                            resisted|=FearImmune;
                             if(!resisted)t.Curse=2;
                             Log(x,t,x.Data.Creature!=null?(resisted?"Unclean Influence resisted":"Unclean Influence · −1 Faith recovery"):
                                 resisted?"Resisted":"Curse −1 Faith gain",x.Data.Creature!=null?Cue.Creature:Cue.None);
                             break;
-                        case Move.Drain:if(!correct&&Faith>0)Faith--;Log(x,t,correct?"Resisted":"Sabotage");break;
+                        case Move.Drain:if(!correct&&!FearImmune&&Faith>0)Faith--;Log(x,t,correct||FearImmune?"Resisted":"Sabotage");break;
                     }
                 }
                 LostCover=false;
@@ -594,10 +611,11 @@ namespace InvisibleWars
                 {
                     Questions++;Pay(price);prayerQuote=0;Usage.TryGetValue(s,out int count);Usage[s]=count+1;
                 }
+                if(performance!=null&&Defense)PrepareRefuge();
                 if(Defense){Enemies(s,v,correct);TickBanishment();}
                 else
                 {
-                    Offense(s,v,correct);
+                    if(!PlaySong(s,v,correct))Offense(s,v,correct);
                     CompleteAllyAction();
                     foreach(var x in Foes)x.ProtectedBy=null;
                 }
@@ -609,6 +627,7 @@ namespace InvisibleWars
                         World-=gain;x.Fear+=gain;x.Wait=2;Log(x,x,"Gather Dread +"+gain);
                     }
                 }
+                if(performance!=null)FinishPerformance(s,v,correct,NeedQuestion);
                 FinishGuardian(v,correct,Book?.Insight>0||Book?.BookmarkReady==true||Book?.GiftRemovesChoice==true||Book?.GiftHalvesChoices==true);
                 FinishBook(s,v,correct);
                 Book?.EndSpearAttack();SpearAction=false;
