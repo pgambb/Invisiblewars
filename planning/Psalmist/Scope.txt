@@ -1,0 +1,407 @@
+INVISIBLE WARS — IMPLEMENT SIXTH PLAYABLE CLASS
+THE PSALMIST — SELAH BENNETT
+
+Implement a fully playable sixth character class named the Psalmist.
+
+The Psalmist is a female worship leader who uses a divinely
+bestowed seven-stringed lyre, musical resonance and biblical
+songs to battle spiritual enemies.
+
+She must be independently viable as a solo playable hero
+throughout the entire existing campaign.
+
+REFERENCE SPECIFICATIONS
+
+Use the accompanying Psalmist design document and ability
+descriptions as the initial implementation requirements.
+
+Treat numerical balance values as configurable data.
+
+PHASE 1 — EXISTING ARCHITECTURE REVIEW
+
+Before implementation, inspect all five existing playable
+classes and identify:
+
+- Character definitions
+- Character progression tables
+- Starting and maximum Faith
+- Health progression
+- Equipment compatibility
+- Weapon upgrade calculations
+- Armor durability
+- Class-specific abilities
+- Defensive reactions
+- Passive ability triggers
+- Gifts of the Spirit
+- Combat animation dispatchers
+- Character selection
+- Save and load serialization
+- Character statistics interface
+- Equipment and inventory interface
+- Adventure map rendering
+- Combat targeting
+- Enemy decision-making
+- Existing audio architecture
+
+Compare the proposed Psalmist statistics against the actual
+existing character progression curves.
+
+Report significant balance discrepancies.
+
+Preserve the existing five classes.
+
+Do not redesign unrelated gameplay systems.
+
+CHARACTER IDENTITY
+
+Name: Selah Bennett
+Class: Psalmist
+Gender: Female
+Age: 26
+Weapon: Seven-stringed golden lyre
+Armor classification: Light
+
+ROLE
+
+Ranged spiritual damage
+Sustained battlefield effects
+Self-restoration
+Musical counterattacks
+Conditional crowd control
+Escalating combat power
+
+BASE PROGRESSION
+
+MaximumHP = 11 + ((Level - 1) * 2)
+
+MaximumFaith = 12 + ((Level - 1) * 3)
+
+StartingFaith = 6 + (Level - 1)
+
+MaximumLevel = 15
+
+Apply starting Faith only at the equivalent initialization
+points used by existing classes.
+
+Do not introduce automatic Faith recovery between encounters.
+
+Starting weapon: Shepherd's Lyre +0
+Starting armor: Embroidered Traveling Mantle +0
+
+Integrate both items into the existing equipment system,
+weapon progression, inventory, artwork and drag-and-drop
+equipment interface.
+
+CHARACTER MODEL
+
+Create a unique female Blender model consistent with the
+recently improved character models.
+
+Do not simply recolor an existing character.
+
+Appearance:
+
+- Young adult woman
+- Long auburn hair
+- Small decorative braids
+- Emerald green eyes
+- Ivory traveling dress
+- Emerald green flowing mantle
+- Rose-gold decorative shoulder protection
+- Rose-gold forearm protection
+- Brown leather traveling boots
+- Small wooden cross necklace
+- Ornamental golden seven-stringed lyre
+
+Preserve the established low-poly character proportions,
+material quality, lighting and visual scale of Invisible Wars.
+
+The lyre must have actual visible strings.
+
+Create appropriate hand placements and animations for
+playing the instrument.
+
+Create dedicated animations for:
+
+- Combat idle
+- Map walking
+- Basic ranged attack
+- Gentle musical performance
+- Powerful musical performance
+- Sustained song
+- Dodge
+- Musical parry
+- Harmonic barrier
+- Counterattack
+- Receiving damage
+- Incapacitation
+- Victory
+- Defeat
+
+Keep her feet grounded.
+
+Use natural upper-body movement, breathing, finger movement,
+hair movement and cloth animation.
+
+Do not translate a static character sprite to simulate
+playing an instrument.
+
+CRESCENDO SYSTEM
+
+Implement a class-specific combat resource containing
+five musical notes.
+
+Starting value: 0
+Maximum value: 5
+
+Correct offensive answer: +1 note
+Correct defensive answer: +1 note
+Incorrect answer: -1 note
+
+Clamp between zero and five.
+
+Generate notes once per resolved trivia question.
+
+Do not generate additional notes from individual attacks,
+AOE targets, passive effects, damage-over-time effects,
+reflected damage or additional hit animations.
+
+Implement the progression bonuses and Grand Finale ability
+specified in the accompanying design.
+
+Display five individually illuminated musical notes in the
+existing character combat HUD.
+
+Register this component with the existing Arrange UI system.
+
+Reset Crescendo at the beginning of each combat encounter.
+
+SUSTAINED SONG SYSTEM
+
+Implement a maintained musical effect system.
+
+Only one sustained song can be active at a time.
+
+Initial sustained songs:
+
+Song of Refuge
+Song of Judgment
+
+Use the durations, extension rules, interruption behavior
+and enhancements in the accompanying design.
+
+Sustained songs must operate from existing round and combat
+resolution events.
+
+Never generate extra trivia questions for maintained effects.
+
+Maintain an active song icon, name and remaining duration
+within the existing combat interface.
+
+ACTIVE ABILITY UNLOCKS
+
+Level 1 — Resonance
+Level 1 — Song of Refuge
+Level 1 — Crescendo and Grand Finale
+Level 2 — Psalm of Restoration
+Level 5 — Midnight Praise
+Level 6 — The Walls of Jericho
+Level 7 — Song of Judgment
+Level 8 — David's Melody
+Level 10 — Heavenly Chorus
+Level 12 — Song of Moses
+Level 15 — Let Everything That Hath Breath
+
+PASSIVE ABILITY UNLOCKS
+
+Level 3 — Echo
+Level 4 — Rock Band
+Level 9 — Perfect Harmony
+Level 11 — Greater Resonance
+Level 13 — Unbroken Praise
+Level 14 — Greater Rock Band
+
+Preserve access to the existing Level 5 Gifts of the Spirit.
+
+DEFENSIVE REACTIONS
+
+Implement class-specific presentations for:
+
+Graceful Dodge
+Discord
+Harmonic Barrier
+Refrain
+
+Integrate with the existing tabletop combat calculations,
+Strike, Guard, armor absorption, shared defense and critical
+strike rules.
+
+Do not replace existing combat formulas unnecessarily.
+
+COMBAT INTEGRATION
+
+Support encounters containing one to four enemies.
+
+Support minions, lieutenants, sub-bosses and bosses.
+
+Support enemy taunts, guarding, shielding, damage mitigation,
+status removal and targeting restrictions.
+
+Use existing legality checks for AOE abilities.
+
+Prevent friendly fire against allies, helpers and altars.
+
+All ranged musical abilities must bypass generic melee
+animation dispatch.
+
+The Psalmist must never run across the battlefield to punch
+an enemy after performing a musical attack.
+
+ROCK BAND
+
+Implement Rock Band as an automatic passive reaction to
+eligible incapacitating effects.
+
+Create three unique floating stone models with glowing
+golden fissures.
+
+The stones should physically rise from the terrain and
+resonate independently.
+
+The largest stone provides percussion and AOE damage.
+
+The second stone maintains the current active song.
+
+The third stone provides temporary protection.
+
+Selah must remain visibly incapacitated throughout this
+effect unless another mechanic removes her status.
+
+Do not consume allied battlefield slots for these stones.
+
+Prevent repeated triggers from the same status application.
+
+MUSICAL PRESENTATION
+
+Create an extensible audio system supporting short original
+musical phrases, instrument sounds and layered arrangements.
+
+The primary instrument is the lyre.
+
+Provide support for additional musical layers as Crescendo
+increases.
+
+Keep these layers synchronized where musically appropriate.
+
+Avoid stacking unrelated melodies over existing battle music.
+
+Use brief effects during ordinary combat actions to prevent
+excessive repetition.
+
+Ensure the character remains fully functional with all
+audio disabled.
+
+VISUAL EFFECTS
+
+Use emerald green, warm golden light, ivory-white radiance
+and occasional rose-gold particles.
+
+Musical attacks should use animated pressure waves,
+resonating strings, radiant particles and atmospheric
+distortion.
+
+Avoid simplistic floating musical note icons as the primary
+attack animation.
+
+Avoid generic lightning bolts, straight colored lines and
+static expanding circles.
+
+Use actual character performance animations coordinated
+with the visual effects.
+
+USER INTERFACE
+
+Add the Psalmist to:
+
+- Character selection
+- Character statistics
+- Ability progression
+- Combat specials flyout
+- Defensive reactions
+- Equipment interface
+- Inventory and pouch
+- Adventure map
+- Arrange UI
+- Existing character portraits
+- Campaign introduction framework
+- Save and load systems
+
+Use the existing UI theme and architecture.
+
+Support the complete ability list without requiring oversized
+combat menus.
+
+Preserve health, Faith, armor and Crescendo visibility.
+
+SAVE COMPATIBILITY
+
+Do not renumber existing character identifiers.
+
+Do not invalidate existing campaign saves.
+
+Add the Psalmist using stable identifiers.
+
+Ensure existing saves load without losing progression,
+equipment or inventory.
+
+VALIDATION
+
+Test the Psalmist at levels 1, 5, 10 and 15.
+
+Test encounters against:
+
+- Single minion
+- Four minions
+- Mixed enemy formation
+- Lieutenant with supporting enemies
+- Sub-boss
+- Solo boss
+- Altar protection encounter
+- Nighttime encounter
+
+Test:
+
+- Zero Faith combat
+- Maximum Faith combat
+- Consecutive correct answers
+- Consecutive incorrect answers
+- Crescendo accumulation
+- Grand Finale consumption
+- Sustained song expiration
+- Song replacement
+- Silence and stun
+- Rock Band triggering
+- Healing against low-HP enemies
+- Armor mitigation
+- Cooldowns and status expiration
+
+Run comparative balance simulations against the original
+five classes using equivalent equipment, character levels
+and trivia success rates.
+
+Compare:
+
+- Average questions required to win
+- Average combat duration
+- Damage received
+- Damage inflicted
+- Remaining Faith
+- Healing generated
+- Survival rate
+
+Flag significant outliers before changing balance values.
+
+Provide a playable Windows build, character screenshots
+and MP4 demonstrations of the Psalmist's abilities.
+
+Preserve existing campaign content and unrelated mechanics.

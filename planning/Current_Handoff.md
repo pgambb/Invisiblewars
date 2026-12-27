@@ -8,15 +8,37 @@ Use E:\InvisibleWars and feature/tabletop-strike-parry-dodge. Run `git -c safe.d
 
 Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Trivia_Standard.md) in full and follow the [SQL library workflow](../tools/question_library/README.md). Keep the complete KJV text. Five-book questions use canonical KJV order. The Scholar change below edits gameplay only.
 
+## Current priority | The Watchman
+
+Peter chose the Watchman as the next class after the Psalmist. Start with his brief and review the design together. No role, abilities, artwork or progression have been approved yet. Preserve the six playable heroes and their saves. Egypt enemy work remains on the backlog.
+
+## Release 100 | Pre-Watchman checkpoint
+
+The campaign gameplay and assets are unchanged from Release 99. This checkpoint preserves the [Psalmist design history](Psalmist/Review.md), [final isolated comparisons](Psalmist/Pass4/Review.md) and [prototype rules](Psalmist/Pass4/Prototype.md). Those reports describe historical trials. Use the shipped code for current behavior. The standalone Selah prototype has separate saves and logs. Keep them separate from the main campaign.
+
 ## Release 99 | Main Campaign
 
 Peter approved Selah Bennett for the main campaign. The earlier design-only restrictions are historical. The Psalmist is the sixth hero on the title screen and in character selection. Her voiced origin, lyre performances, guard, ability preview, progression, equipment and saves now use the campaign build. Keep the prototype worktree and its saves separate. Egypt enemy changes remain deferred.
 
 The integrated Unity checks passed title input and scaling, six isolated saves, 144 scripted encounters and 11 save versions per hero. OpeningOriginsPlaybackQA.RunPsalmist checked all 63 voice clips and six stills, skip, Genesis checkpoint, reload, restart and travel to Noah. See Assets/StreamingAssets/SelahAudio/RecordingGuide.md for the score. Use the release procedure below for the Windows package.
 
+Release 99 was pushed and verified on feature/tabletop-strike-parry-dodge. The Windows player embeds v0.0.0.99 (605823f0). Invisible Wars v0.0.0.99 (605823f0).zip and Invisible Wars.zip share SHA-256 34feee9b9b5fa7044c8726e2f4584a92a7b7eaddcc274708d0f9fec62763cdb0. All 265 extracted files matched both build folders. The extracted D3D11 player passed a startup smoke test with no logged errors. [Build log](../work/campaign99/campaign-build.log) and [player log](../work/campaign99/player-smoke.log) are local. The versioned 98 ZIP remains intact. Its local-only status and the design priority below describe earlier work.
+
+## Historical | The Psalmist, design phase
+
+Peter moved Egypt to the backlog. Start with the [final Psalmist prototype review](Psalmist/Pass4/Review.md), [approved rules and replayable preview design](Psalmist/Pass4/Prototype.md) and [trial protocol](Psalmist/Pass4/Methods.md). Peter accepted Pass 3 and approved Rock Band's emergency trigger, including the first surviving hostile HP loss below threshold for a low entrant, plus an independent replayable demonstration from level 4. Preserve future hostile incapacity support. No new enemy disables. No guarantee or flat Restoration bonus. The two isolated comparisons are complete. Divine Reprisal alone is recommended for approval. Interrupted Praise creates a late-defense incentive to miss deliberately. Neither experiment has been adopted. The implementation brief is future scope. No production implementation, Blender work, campaign integration or playable build is approved. Keep the five existing heroes intact.
+
+## Backlog | Egypt enemies
+
+Peter wants Egypt to follow the other exploration boards' enemy rules. This is queued separately from release 98. Start with ordinary daytime encounters. CampaignFormation.cs currently treats the entire Moses chapter as scripted solo. BoardEncounters.Populate creates twelve Warrior/Bowman contacts plus two chariot patrols, while RosterFor falls back to Genesis for extra fighters. BoardRun.MovePatrols also uses a separate chariot loop. Compare both the formation and movement rules before deciding which differences to keep.
+
+- Use the existing Egyptian guard and archer as the baseline for a chapter roster. Verify the tactical lineup uses Egyptian names, portraits, attack and guard art for every slot. Evaluate a shield bearer or a spearman if the roster needs more variety. New minions are a possibility, not yet selected.
+- Peter suggested two or three individually targetable, lower-HP chariots per patrol encounter. Start trials with the current single chariot's total HP split evenly, distributing any remainder. Keep one map patrol, one payout and one clearance. Compare two versus three on incoming damage and time to first takedown. Use the existing attacker limits and initiative. Do not multiply patrol markers.
+- Check shared group size, initiative, attacker caps, interception, one reward per contact, old saves and all five heroes. Test chariots, end-of-turn arrow fire, night encounters, protected spaces, Last Camp and the crossing separately so a change to ordinary fights does not disrupt the story.
+
 ## Release 98 | Main Campaign
 
-Release 98 is a local check-in. Verify the Git short hash and version against Builds/Main Campaign/release.txt, the versioned campaign ZIP and Invisible Wars.zip. Keep the versioned 97 archive. The dedicated [build log](../work/release98-campaign-build.log) and [player log](../work/release98-player-smoke.log) are local.
+Release 98 was pushed with Release 99. The embedded campaign version and release.txt match v0.0.0.98 (c0674b7b). Invisible Wars v0.0.0.98 (c0674b7b).zip and Invisible Wars.zip have SHA-256 a9fa9c9a8c77bcb74ae28f19557c9a117c57509f828b89ebf733b55157e9f7a6. All 237 extracted files matched both build folders. The extracted player ran for 26 seconds in D3D11 batch mode with no logged errors. The versioned 97 archive is intact. The dedicated [build log](../work/release98-campaign-build.log) and [player log](../work/release98-player-smoke.log) are local.
 
 - [Nebo trials](Nebo_Trials.md) covered all five heroes in 3,840 scripted fights. Keep the current boss balance. Playtest the injured Archaeologist and compare Lion-first and Accuser-first runs.
 - The [defeat page](../work/title/title37/Nebo-defeat.png) shows the final attacker and action when available in tactical combat. The shared page also handles board losses, including a distinct trap message. [Staged tests](../work/title/title37.log) covered the retry confirmation, trap text and the five rescues. [TitleProof](../work/title/title39.log) passed five isolated saves, cancellation and deletion, layout migration and page resizing.

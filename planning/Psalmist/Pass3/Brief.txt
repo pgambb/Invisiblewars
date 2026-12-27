@@ -1,0 +1,194 @@
+PSALMIST — SECOND BALANCE REVIEW RESPONSE
+
+Accept the revised Psalmist design as the working baseline.
+
+The simulation results support her intended identity as a
+sustained-performance hero capable of independently surviving
+and defeating both groups and individual bosses.
+
+The following mechanics are accepted for the future prototype:
+
+- Existing proposed HP and Faith progression.
+- Starting Faith of 6/12.
+- Standard 10/10 armor durability.
+- Song of Judgment available at Level 1.
+- Greater Judgment at Level 7.
+- Sustained song extension through correct offensive answers.
+- Existing Crescendo progression.
+- Grand Finale mechanics.
+- Delayed Heavenly Chorus offensive activation.
+- Revised Rock Band damage and barrier progression.
+- Three-note requirement for the Level 15 ultimate.
+
+Do not reduce Refuge effectiveness at this time.
+
+ROCK BAND ELIGIBILITY REVIEW
+
+Inspect the actual Release 98 enemy ability definitions,
+status effects, combat resolution code and existing Fear
+mechanics.
+
+Produce a complete inventory of existing enemy abilities
+that could prevent the Psalmist from performing.
+
+For each ability identify:
+
+- Enemy name.
+- Ability name.
+- Enemy classification.
+- Campaign board availability.
+- Applied status.
+- Status duration.
+- Whether it prevents normal attacks.
+- Whether it prevents musical abilities.
+- Whether it interrupts an active song.
+- Whether it prevents defensive reactions.
+- Whether it should qualify for Rock Band.
+- Reason for inclusion or exclusion.
+
+ELIGIBILITY PRINCIPLE
+
+Rock Band represents creation responding when the Psalmist
+is forcibly prevented from performing.
+
+Determine eligibility from the actual mechanical consequences
+of a hostile effect.
+
+Qualifying effects include:
+
+- Silence.
+- Stun.
+- Paralysis.
+- Sleep.
+- Petrification.
+- Complete incapacitation.
+- Forced loss of an offensive action.
+- Explicit suppression of musical performance.
+- Hostile interruption of an active maintained song.
+
+Disarm and binding effects qualify only when they prevent
+musical performance.
+
+The following effects do not independently qualify:
+
+- Poison.
+- Bleeding.
+- Burning.
+- Slowed movement.
+- Blindness.
+- Taunt.
+- Armor damage.
+- Faith drain.
+- Reduced damage.
+- Question difficulty restrictions.
+- Reduced question timers.
+- Ordinary knockback.
+- Death.
+
+Fear abilities qualify only if their resulting effect
+actually prevents musical performance or causes a qualifying
+incapacitation.
+
+Do not classify all Fear abilities as qualifying.
+
+TRIGGER RESTRICTIONS
+
+Rock Band may trigger only when a new hostile qualifying
+effect is successfully applied.
+
+Do not trigger when:
+
+- The effect is resisted.
+- The effect is blocked.
+- An existing status is merely refreshed.
+- An existing duration is extended.
+- Selah is already unable to perform and receives another
+  overlapping incapacitation.
+- Selah voluntarily cancels a song.
+- Selah runs out of Faith.
+- Selah answers a question incorrectly without an associated
+  qualifying hostile status.
+- Selah is defeated.
+
+Multiple qualifying effects from the same enemy action
+must produce only one Rock Band activation attempt.
+
+Preserve the three-round cooldown.
+
+Preserve the existing activation probability.
+
+Evaluate guaranteeing the first eligible activation after
+unlocking Rock Band at Level 4.
+
+The introductory guarantee would apply once per character
+campaign and must persist through save/load if adopted.
+
+Do not implement this guarantee yet.
+
+ADDITIONAL BALANCE REVIEW
+
+Determine how frequently qualifying effects naturally occur
+during actual campaign progression.
+
+Report results by board and character level.
+
+Estimate:
+
+- Percentage of encounters containing an eligible enemy.
+- Probability of at least one qualifying effect being applied.
+- Expected Rock Band activations per board.
+- Expected Rock Band activations per campaign.
+- Expected damage and protection contributed by Rock Band.
+- Whether Greater Rock Band is likely to be experienced
+  during ordinary late-game progression.
+
+Do not artificially increase enemy incapacitation frequency
+to accommodate Rock Band.
+
+PSALM OF RESTORATION
+
+Retain the revised percentage-based version as the baseline.
+
+Simulate one additional variant:
+
+Easy: 1 damage, 25% healing.
+Medium: 2 damage, 35% healing.
+Hard: 2 damage, 50% healing, plus 1 HP.
+Very Hard: 3 damage, 60% healing, plus 2 HP.
+
+Additional healing requires actual HP damage.
+
+Retain existing healing caps and target-count modifiers.
+
+Compare the results against the current revised baseline.
+
+Do not automatically adopt the stronger version.
+
+REFUGE AND COMBAT PACING
+
+Before making further Refuge adjustments, compare its
+performance against the existing five heroes.
+
+Measure actual resolved trivia questions per victory,
+rather than estimating from round counts.
+
+Compare equivalent campaign encounters, levels, equipment,
+starting resources and accuracy profiles.
+
+Report median and 90th percentile combat length, victory
+rate and remaining resources.
+
+Identify whether Refuge produces excessive question counts
+or whether its increased survival appropriately compensates
+for its slower damage output.
+
+REMAIN IN DESIGN REVIEW
+
+Do not modify Release 98 production code.
+
+Do not begin Blender asset generation.
+
+Do not implement the sixth character yet.
+
+Produce the revised eligibility matrix, balance findings
+and final prototype recommendations for review.

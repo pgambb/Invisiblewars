@@ -1,0 +1,17 @@
+﻿board,level,contacts,pilferer_contacts,qualifying_enemy_pct,application_pct,expected_activations,expected_damage,expected_absorption
+Genesis,1,141,0,0,0,0,0,0
+Genesis,2,102,0,0,0,0,0,0
+Genesis,3,30,0,0,0,0,0,0
+Noah,3,28,0,0,0,0,0,0
+Noah,4,23,1,0,0,0,0,0
+Abraham,5,11,0,0,0,0,0,0
+Noah,5,5,0,0,0,0,0,0
+Abraham,6,11,0,0,0,0,0,0
+Jacob,6,5,0,0,0,0,0,0
+Jacob,7,24,0,0,0,0,0,0
+Joseph,7,2,0,0,0,0,0,0
+Jacob,8,6,0,0,0,0,0,0
+Joseph,8,10,1,0,0,0,0,0
+Moses,9,13,0,0,0,0,0,0
+Wilderness,9,1,0,0,0,0,0,0
+Wilderness,10,16,0,0,0,0,0,0

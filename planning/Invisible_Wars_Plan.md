@@ -30,6 +30,8 @@ Peter approved this direction after the release 90 playtest. These are planned c
 | Minister | Control spiritual threats. | Compare Cast Out, Rebuke and protection. Keep existing immunity and host-release rules. |
 | Bible Scholar | Anticipate and disrupt enemy moves. | Build on Discernment and the current interrupt options. Keep protected book placements intact. |
 
+**Minister feedback, 26 December 2026.** Peter never uses **Offering** and feels it wastes a skill slot. It currently trades up to 2 Faith earned on a correct answer for the same amount of extra damage. Consider replacing it during the Minister skill review. No replacement has been chosen.
+
 For Haymaker, count missed enemy phases. Trial three for ordinary minions, two for lieutenants and one for sub-bosses. Chapter bosses stay on the field and may stagger or have a move interrupted. Preview the target's actual response. Remove an absent foe's attacks, protection, healing and taunt, retain remaining HP and show a return countdown. If it is the only survivor, return it immediately. A defeated enemy stays defeated. Test return to a formation gap, simultaneous disables, last-enemy cases and repeated control. Follow the [character model standard](Character_Model_Standard.md) before animation work, including reduced motion.
 
 ### 3. Armor durability and traits

@@ -1,0 +1,239 @@
+The Psalmist — Selah Bennett
+The Voice of Praise
+Attribute	Classification
+Age	26
+Gender	Female
+Weapon	Seven-stringed golden lyre
+Armor	Light
+Primary role	Sustained magical damage
+Secondary role	Self-restoration and battlefield control
+Primary defense	Dodge and musical deflection
+Unique resource	Crescendo
+Difficulty to master	Moderate
+Signature colors	Emerald, ivory and rose gold
+1. Character progression
+I would give her slightly more starting health than the Bible Scholar, considerably less durability than the Future Knight, and a generous Faith reserve.
+
+These are proposed initial balance values, subject to comparison against your current five classes.
+Level	Max HP	Max Faith	Starting Faith*	Unlock
+1	11	12	6	Resonance, Song of Refuge, Crescendo
+2	13	15	7	Psalm of Restoration
+3	15	18	8	Echo
+4	17	21	9	Rock Band
+5	19	24	10	Midnight Praise
+6	21	27	11	Walls of Jericho
+7	23	30	12	Song of Judgment
+8	25	33	13	David's Melody
+9	27	36	14	Perfect Harmony
+10	29	39	15	Heavenly Chorus
+11	31	42	16	Greater Resonance
+12	33	45	17	Song of Moses
+13	35	48	18	Unbroken Praise
+14	37	51	19	Greater Rock Band
+15	39	54	20	Let Everything That Hath Breath
+Starting Faith applies when the existing game rules initialize or replenish a character's starting resources. Entering combat should not automatically replenish Faith if your current system carries it between encounters.
+Starting equipment
+- Weapon: Shepherd's Lyre +0
+- Armor: Embroidered Traveling Mantle +0
+- Starting armor durability: 6, assuming compatibility with existing armor rules.
+- Starting inventory: Follow existing class initialization rules.
+2. Unique class mechanic — Crescendo
+Display five small golden musical notes beneath the Psalmist's character portrait.
+
+Each correctly answered combat question illuminates another note.
+Notes	Cumulative benefit
+0	Normal performance
+1	+1 Faith upon reaching this stage
+2	+1 damage to basic attacks
+3	Sustained songs gain enhanced effects
+4	+1 damage reduction per enemy attack phase
+5	Unlock Grand Finale
+Rules
+- Correct offensive answers generate one note.
+- Correct defensive answers generate one note.
+- Incorrect answers remove one note.
+- Additional hits, passive attacks and damage-over-time effects generate no notes.
+- Crescendo resets at the beginning of each battle.
+- Grand Finale consumes all five notes.
+The first-note Faith bonus should trigger only once per battle to prevent farming.
+Grand Finale
+Faith cost: 0 — Requires five Crescendo notes.
+
+Selah releases all accumulated musical energy in a devastating performance.
+- Deals 3 damage to every enemy.
+- Deals an additional 3 damage to the selected primary target.
+- Restores 2 Faith.
+- Consumes all five notes.
+- Requires a correct trivia answer.
+- Uses her normal offensive action.
+This gives her a reason to build toward something even when she has exhausted her Faith.
+3. Active abilities
+Level 1 — Resonance
+Basic attack | 0 Faith
+
+Selah plucks a glowing string, launching a concentrated projectile of golden sound toward her opponent.
+- Uses existing weapon damage calculations.
+- Benefits from weapon upgrades.
+- Can critically strike.
+- Generates Faith through existing difficulty rules.
+Her basic attack should remain ranged under all circumstances.
+Level 1 — Song of Refuge
+3 Faith | Sustained song | 3 rounds
+
+Inspired by Psalm 46:1.
+- Absorbs 2 damage per enemy attack phase.
+- At three Crescendo notes, absorbs 3 damage.
+- Protects against the combined assault of multiple enemies.
+- Cannot reduce damage below zero.
+A translucent emerald dome forms around Selah, with golden ripples appearing wherever attacks strike it.
+Level 2 — Psalm of Restoration
+4 Faith | AOE | 3-round cooldown
+
+Inspired by Psalm 23:3.
+Difficulty	Damage per enemy
+Easy	1
+Medium	2
+Hard	3
+Very Hard	4
+- Recover 50% of actual HP damage inflicted, rounded up.
+- Maximum healing of 40% of maximum HP.
+- Two remaining enemies receive ×1.5 damage.
+- One remaining enemy receives ×2 damage.
+- No healing from overkill damage.
+Golden streams of spiritual energy return from the afflicted enemies and restore Selah.
+Level 5 — Midnight Praise
+5 Faith | 4-round cooldown
+
+Inspired by Paul and Silas singing in prison in Acts 16:25–26.
+- Removes up to two removable negative status effects.
+- Restores 2 Faith.
+- Grants immunity to new Fear effects for two rounds.
+- Can be activated while silenced, provided she is otherwise capable of acting.
+Spectral prison chains materialize around her before exploding into golden fragments.
+
+She should also receive access to the existing Level 5 Gifts of the Spirit system.
+Level 6 — The Walls of Jericho
+7 Faith | AOE | 5-round cooldown
+
+Inspired by Joshua 6.
+
+Seven translucent angels appear behind Selah carrying trumpets.
+Difficulty	Damage per enemy	Armor durability damage
+Easy	2	1
+Medium	3	1
+Hard	4	2
+Very Hard	5	3
+- Damages all living enemies.
+- Reduces existing enemy armor durability where applicable.
+- Against enemies using Soak instead of durability, temporarily reduces Soak by 1 for two rounds.
+- Does not permanently reduce boss statistics.
+A thunderous trumpet blast causes spectral stone walls to collapse behind the enemies.
+Level 7 — Song of Judgment
+5 Faith | Sustained song | 3 rounds
+
+Inspired by Psalm 98.
+- Deals 1 damage to every enemy at the end of each round.
+- At three Crescendo notes, deals 2 damage.
+- Cannot trigger Echo or generate additional Faith.
+- Ends when replaced by another sustained song.
+This is her primary sustained group-damage ability.
+Level 8 — David's Melody
+5 Faith | Single target | 3-round cooldown
+
+Inspired by 1 Samuel 16:23.
+- Suppresses an enemy's active spiritual and Fear abilities.
+- Enemy retains its normal physical attack.
+- Does not affect morale.
+- Does not cause enemies to flee.
+Enemy type	Base success	Duration
+Minion	90%	3 turns
+Lieutenant	75%	2 turns
+Sub-boss	55%	2 turns
+Boss	35%	1 turn
+Apply a level differential of 3 percentage points per level and question difficulty bonuses of 0%, 5%, 10% and 15%. Cap final probability between 5% and 95%.
+Level 10 — Heavenly Chorus
+10 Faith | 6-round cooldown
+
+Three translucent heavenly singers materialize behind Selah.
+
+For three rounds:
+- The choir deals 2 damage to every enemy following a successful offensive answer.
+- Selah recovers 2 HP following a successful defensive answer.
+- Choir effects operate independently of her maintained song.
+- Choir members are visual manifestations and do not consume battlefield slots.
+This should be one of her most visually spectacular abilities.
+Level 12 — Song of Moses
+8 Faith | AOE | 5-round cooldown
+
+Inspired by Exodus 15.
+
+Selah plays a triumphant melody as enormous spectral walls of water rise on either side of the enemy formation before crashing inward.
+- Deals 4 damage to every enemy.
+- Has a chance to stun each enemy for one turn.
+- Applies normal enemy classification and level resistance.
+- Does not affect allies, helpers or constructed altars.
+You could reuse some of the exceptional water techniques Codex developed for your Red Sea crossing.
+Level 15 — Let Everything That Hath Breath
+12 Faith | Once per battle
+
+Inspired by Psalm 150:6.
+
+Selah raises her lyre toward heaven.
+
+Celestial trumpets, harps, cymbals and voices join her performance. The earth trembles as creation itself responds.
+- Deals 7 damage to all enemies.
+- Restores 30% of maximum HP.
+- Removes removable negative status effects.
+- Immediately fills all five Crescendo notes.
+- Refreshes the current sustained song to its normal duration.
+This is her ultimate ability.
+4. Passive abilities
+Level	Passive	Effect
+3	Echo	30% chance for a successful basic attack to reverberate against another enemy for 50% damage.
+4	Rock Band	Creation responds when Selah is incapacitated.
+9	Perfect Harmony	Hard and Very Hard correct answers have a 25% chance to generate one additional Crescendo note.
+11	Greater Resonance	Basic attack damage permanently increases by 1.
+13	Unbroken Praise	The first incorrect answer each battle does not remove a Crescendo note.
+14	Greater Rock Band	Improves Rock Band's damage and activation probability.
+Rock Band
+I absolutely want to keep this one.
+
+Luke 19:40 — KJV
+“And he answered and said unto them, I tell you that, if these should hold their peace, the stones would immediately cry out.”
+
+Whenever Selah is successfully silenced, stunned or otherwise incapacitated, three stones rise from the battlefield.
+Stone	Effect
+Stone of Thunder	Deals 2 + floor(level ÷ 4) damage to all enemies.
+Stone of Praise	Maintains her existing song through incapacitation, within its remaining duration.
+Stone of Refuge	Grants a temporary 2-damage protective barrier.
+- Activation chance of 60% + 3% per character level.
+- Maximum activation chance of 95%.
+- Three-round cooldown.
+- No Faith cost.
+- No additional trivia question.
+- Cannot recursively trigger itself.
+At Level 14, increase the barrier to 4 and the damage by 2.
+
+Selah remains incapacitated while the stones perform on her behalf.
+5. Defensive abilities
+I would reuse your existing defensive framework while giving her unique animations.
+Defense	Faith	Mechanical equivalent
+Graceful Dodge	0	Standard Dodge
+Discord	0	Standard Parry
+Harmonic Barrier	1	Enhanced Block
+Refrain	3	Counterattack
+Refrain would be particularly interesting. Upon a successful defense, she reflects 50% of the damage prevented back toward the attacker as a musical shockwave, capped at 5 damage per reaction.
+
+She should have no conventional punching, sword swinging or melee animations.
+6. How the sustained songs work
+To prevent excessive complexity, I would initially restrict sustained performances to Song of Refuge and Song of Judgment.
+- Only one sustained song can be active.
+- Activating another replaces the current song.
+- Activating a song consumes her offensive action and requires one question.
+- Songs last three rounds, including the casting round.
+- Correct offensive answers extend an active song by one round, capped at three remaining rounds.
+- Defensive answers build Crescendo but do not extend songs.
+- An incorrect answer allows the song duration to decrease normally.
+- Silence suspends the song unless Rock Band activates.
+- Songs require no additional trivia questions.
+This prevents a player from maintaining Song of Judgment indefinitely through defensive actions alone.

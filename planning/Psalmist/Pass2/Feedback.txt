@@ -1,0 +1,144 @@
+1. Character progression — Approved
+Seeing the actual progression of all six characters together makes me much more comfortable with Selah's proposed statistics.
+Character	Level 15 HP	Level 15 Faith
+Future Knight	74	24
+Prodigal Son	59	17
+Archaeologist	56	36
+Psalmist	39	54
+Bible Scholar	38	54
+Minister	26	70
+I'd approve:
+- Starting HP of 11.
+- Starting Faith of 6/12.
+- +2 HP per level.
+- +3 maximum Faith per level.
+- Standard 10/10 armor durability.
+- No automatic Faith replenishment between battles.
+She fits comfortably within your existing character progression.
+2. An important issue Codex overlooked
+Codex describes Selah's signature opening decision as choosing between Refuge and Judgment.
+
+Except she doesn't unlock Judgment until Level 7.
+
+That's nearly half of her character progression without experiencing her intended combat identity.
+
+I'd change the unlock order.
+Level	Ability
+1	Resonance, Song of Refuge, Song of Judgment, Crescendo
+2	Psalm of Restoration
+3	Echo
+4	Rock Band
+5	Midnight Praise and Gifts of the Spirit
+6	Walls of Jericho
+7	Greater Judgment
+8	David's Melody
+9	Perfect Harmony
+10	Heavenly Chorus
+11	Greater Resonance
+12	Song of Moses
+13	Unbroken Praise
+14	Greater Rock Band
+15	Let Everything That Hath Breath
+Song of Judgment
+At Level 1:
+- Costs 5 Faith.
+- Deals 1 damage to every enemy each round.
+- Lasts three rounds.
+- Does not receive the enhanced Crescendo damage yet.
+Greater Judgment
+At Level 7:
+- Unlocks the additional damage at three Crescendo notes.
+- Retains the existing Faith cost.
+This also makes her starting Faith of six particularly interesting. She can afford either opening song, but she cannot immediately afford both a damaging song and a restorative attack.
+
+I'd specifically test early Genesis encounters with this adjustment.
+3. Heavenly Chorus — Agree with Codex
+The simulation makes a compelling argument.
+Configuration	Cleared by round 3
+Original combination	60.2%
+Delayed choir activation	44.0%
+Without Echo	60.0%
+Without Finale	59.6%
+The choir's immediate attack appears to be the biggest contributor among those changes.
+
+I'd approve the delayed activation.
+
+The summoning animation itself should be sufficiently impressive that the player understands they have invested in a powerful ability that will begin performing on subsequent questions.
+
+I'd allow defensive healing on the next successful defensive question, including one occurring later in the summoning round.
+4. Psalm of Restoration — I would handle this differently
+Codex recommends reducing the damage to 1/2/2/3.
+
+My concern is that Medium and Hard would now deal identical base damage. We've previously discussed how important it is to give players a reason to select more difficult questions.
+
+I'd retain a meaningful progression.
+Difficulty	Damage per enemy	Healing percentage
+Easy	1	25%
+Medium	2	35%
+Hard	2	50%
+Very Hard	3	60%
+Against four healthy, unprotected enemies:
+Difficulty	Total damage	HP recovered
+Easy	4	1
+Medium	8	3
+Hard	8	4
+Very Hard	12	8
+Retain the existing 40% maximum-health recovery cap and single-target compensation.
+
+This gives players an incentive to select Hard even when the damage remains unchanged. It also gives the ability a stronger identity as a restorative attack.
+5. Rock Band — I disagree with the proposed reduction
+I understand Codex's concern. Seven damage to everyone is substantial.
+
+However, consider what has to happen before Rock Band activates.
+- The enemy must possess an incapacitating ability.
+- The enemy must choose to use it.
+- The incapacitation must succeed.
+- Rock Band must successfully activate.
+- Rock Band must be available.
+- Selah remains incapacitated.
+There are battles where this ability may never activate.
+
+There's also a progression problem with Codex's suggestion. At Level 13, Rock Band already deals 5 damage to everyone. At Level 14, the proposed upgrade would reduce damage against secondary enemies to 3.
+
+That would make unlocking Greater Rock Band a downgrade in certain encounters.
+
+I'd recommend the following.
+Level	Primary enemy	Other enemies	Barrier
+4–7	3	3	2
+8–11	4	4	2
+12–13	5	5	2
+14–15	7	5	4
+Keep the 95% activation ceiling.
+
+The enemy responsible for silencing Selah receives the additional damage.
+
+I would also require a newly applied incapacitating status. Refreshing or extending an existing status should never trigger another performance.
+6. Level 15 ultimate — Absolutely agree
+Requiring three Crescendo notes is an excellent solution.
+
+It prevents opening-round annihilation while maintaining the excitement of unlocking a powerful ultimate.
+
+Let Everything That Hath Breath
+- 12 Faith.
+- Requires three Crescendo notes.
+- Once per battle.
+- Deals 7 damage to all enemies.
+- Restores 30% maximum HP.
+- Cleanses removable negative effects.
+- Fills Crescendo.
+- Refreshes the active song.
+I wouldn't reduce its damage at this point.
+
+You've reached Level 15. You should feel powerful.
+7. One additional balance concern — Permanent songs
+Something else I noticed in our original design.
+
+A maintained song lasts three rounds, and every correct offensive answer extends it by one round.
+
+That means a reasonably knowledgeable Bible player could maintain Song of Judgment for an entire encounter after spending just five Faith.
+
+That might actually be perfectly fine. However, I'd like Codex to specifically measure it before approving any changes.
+
+I'd also want to understand whether Grand Finale consuming all five notes makes players reluctant to use it because maintaining enhanced Judgment is mathematically superior.
+
+That's an interesting tactical choice, provided both options remain useful.

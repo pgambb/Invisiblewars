@@ -1,0 +1,239 @@
+PSALMIST DESIGN REVIEW — SECOND BALANCE PASS
+
+I have reviewed the proposed Psalmist integration analysis
+and pressure-test results.
+
+The following decisions are approved for the next design
+and simulation pass.
+
+This is still a design and balance review.
+
+Do not begin production implementation, Blender asset creation,
+campaign integration or modifications to existing hero classes.
+
+CHARACTER PROGRESSION
+
+Approve the proposed HP and Faith progression curves.
+
+Starting HP: 11
+Starting Faith: 6/12
+HP growth: +2 per level
+Maximum Faith growth: +3 per level
+
+Approve the standard 10/10 starting armor durability.
+
+Do not grant an automatic Lightweight initiative bonus.
+
+Preserve carried Faith between encounters and saved games.
+
+ABILITY PROGRESSION CORRECTION
+
+The proposed signature opening decision between Song of Refuge
+and Song of Judgment must exist from Level 1.
+
+Move Song of Judgment to Level 1.
+
+Level 1 Song of Judgment:
+
+- Costs 5 Faith.
+- Deals 1 damage to every eligible enemy per round.
+- Uses existing proposed maintained song duration rules.
+- Does not receive enhanced Crescendo damage initially.
+
+Add Greater Judgment as a Level 7 passive upgrade.
+
+Greater Judgment unlocks the additional damage at three
+Crescendo notes, increasing Judgment to 2 damage per enemy.
+
+Test this change against early Genesis encounters.
+
+HEAVENLY CHORUS
+
+Approve delayed offensive activation.
+
+The summoning question cannot trigger its own offensive pulse.
+
+Subsequent qualifying questions may trigger the choir once
+per question.
+
+Allow defensive healing on the next successful defensive
+question, including one later in the summoning round.
+
+Count the summoning round toward its three-round duration.
+
+Grand Finale may trigger the choir once.
+
+PSALM OF RESTORATION
+
+Test the following revised values:
+
+Easy:
+1 damage per enemy.
+25 percent healing.
+
+Medium:
+2 damage per enemy.
+35 percent healing.
+
+Hard:
+2 damage per enemy.
+50 percent healing.
+
+Very Hard:
+3 damage per enemy.
+60 percent healing.
+
+Retain the existing single-target and two-target compensation
+multipliers.
+
+Calculate restoration using actual HP removed after mitigation.
+
+Sum actual damage once, apply the healing percentage and
+round up once.
+
+Cap healing at the lesser of missing HP and floor of
+40 percent maximum HP.
+
+Compare this proposal against both previous variants.
+
+ROCK BAND
+
+Retain the existing activation probability and cooldown.
+
+Remove the proposed Greater Rock Band activation increase
+because the activation probability has already reached its cap.
+
+Use the following damage progression:
+
+Levels 4-7:
+3 damage to all enemies.
+2-point barrier.
+
+Levels 8-11:
+4 damage to all enemies.
+2-point barrier.
+
+Levels 12-13:
+5 damage to all enemies.
+2-point barrier.
+
+Levels 14-15:
+7 damage to the enemy responsible for incapacitation.
+5 damage to other eligible enemies.
+4-point barrier.
+
+Greater Rock Band must never reduce the effectiveness of
+the previous ability rank.
+
+If the original source is unavailable, do not transfer its
+bonus damage to another enemy.
+
+Only newly applied qualifying incapacitation effects may
+trigger Rock Band.
+
+Status refreshes, duration extensions and existing ongoing
+incapacitation must not trigger additional performances.
+
+Preserve all three stones.
+
+Selah remains incapacitated.
+
+Preserve the active song only for its remaining duration.
+
+ULTIMATE ABILITY
+
+Approve the three-note requirement for
+Let Everything That Hath Breath.
+
+Retain the original damage, healing, cleansing, Faith cost,
+full Crescendo restoration and once-per-battle restriction.
+
+OTHER APPROVED MECHANICS
+
+Retain Echo, Grand Finale and the shared defensive protection
+pool as described in the integration review.
+
+NEXT SIMULATION REQUIREMENTS
+
+Expand pressure.py or create a separate isolated simulation
+that includes incoming enemy damage and survival.
+
+Test character levels:
+
+1, 3, 5, 7, 10, 12 and 15.
+
+Test realistic campaign-appropriate enemy formations at
+each corresponding level.
+
+Include:
+
+- Single enemies
+- Two enemies
+- Three enemies
+- Four enemies
+- Mixed enemy classifications
+- Lieutenants
+- Sub-bosses
+- Bosses
+- Enemy-first initiative
+- Hero-first initiative
+- Armor mitigation
+- Enemy spiritual abilities
+- Silence and stun
+- Reduced starting Faith
+- Zero starting Faith
+- Existing equipment progression
+
+Compare the following player strategies:
+
+1. Judgment-first offensive strategy.
+2. Refuge-first defensive strategy.
+3. Restoration-focused survival strategy.
+4. Maintaining maximum Crescendo.
+5. Spending Crescendo immediately on Grand Finale.
+6. Heavenly Chorus combined with Judgment.
+7. Basic attacks without starting Faith.
+
+Include multiple trivia accuracy profiles, with lower
+accuracy on more difficult questions.
+
+Report:
+
+- Victory rate
+- Average rounds to victory
+- Average questions required
+- Average remaining HP
+- Average remaining Faith
+- Average healing received
+- Average damage prevented
+- Average song duration
+- Rock Band activation frequency
+- Grand Finale usage frequency
+- Ultimate ability availability
+- Deaths before completing two offensive actions
+
+Specifically determine whether:
+
+- Early Judgment trivializes Genesis.
+- Refuge is worth selecting over Judgment.
+- Restoration becomes the dominant offensive ability.
+- Sustained songs remain active indefinitely in practice.
+- Maintaining five notes is superior to using Grand Finale.
+- Rock Band meaningfully affects survival.
+- Selah can defeat bosses without relying upon multiple
+  enemy targets.
+- Selah remains viable when entering combat with zero Faith.
+
+Where practical, compare results against the existing
+five playable heroes using equivalent level, equipment,
+encounter and player accuracy assumptions.
+
+Clearly identify any simulated mechanics that differ from
+the actual Release 98 combat resolver.
+
+Do not automatically change numerical values based on
+simulation results.
+
+Provide a revised design recommendation for review.
+
+No production implementation is approved yet.
