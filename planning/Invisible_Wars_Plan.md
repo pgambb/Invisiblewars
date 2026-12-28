@@ -1,5 +1,7 @@
 # Invisible Wars — Project Plan
 
+> **Campaign expansion · 28 December 2026.** The [Master Campaign Architecture](Master_Campaign_Architecture.md) is the ordered story and board roadmap. It records the shipped Nebo boundary, the proposed expansion, The Appointed Hour and The Final War, and the seven hero-specific endings that converge on Luke 21:28 (KJV). Individual board and production decisions remain subject to approval.
+
 > **Campaign scope · 27 December 2026.** The seven developed boards reach Mount Nebo. Additional biblical adventures will follow. Preserve progression through level 15 for all present and future classes regardless of current route length. Follow [the shared scope and evidence rules](Campaign_Growth_to_Level_15.md) and [independent developer starts](CharacterTrials/README.md). The Watchman is the last class planned for now. Drubles joins the main campaign in Release 101.
 
 > **Current planning status.** The seven playable chapters and their handoffs are in the Unity project. Use this roadmap for tutorial, release and future campaign or multiplayer planning. Earlier milestone checklists and prototype decisions describe prior builds. [Outstanding work](README.md)
