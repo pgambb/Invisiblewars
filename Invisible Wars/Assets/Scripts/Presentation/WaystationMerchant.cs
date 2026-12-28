@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,373 +20,150 @@ namespace InvisibleWars
         private List<Treasure> merchantStock, sanctuaryStock, waystationStock;
         private readonly List<Treasure> merchantRows = new();
         private GameObject sanctuary;
-        private TMP_Text sanctuaryTitle;
-        private Button sanctuaryShop, sanctuaryRepair;
-        private bool visitingSanctuary;
-        private int restockAt, repairSlot;
-        private readonly List<int> repairChoices = new List<int>();
+        private RectTransform settlementWindow;
+        private TMP_Text sanctuaryTitle, sanctuaryBalance, sanctuaryDetails;
+        private Button sanctuaryShop, sanctuaryLeave;
+        private bool visitingSanctuary, stoppedAtSettlement;
+        private int restockAt;
 
         private void CreateSanctuary(Transform screen)
         {
             var overlay = AddPanel("Sanctuary", screen, Vector2.zero, Vector2.one);
             sanctuary = overlay.gameObject;
-            overlay.GetComponent<Image>().color = new Color(0,0,0,.45f);
-            var panel = AddPanel("Inn services", overlay, new Vector2(.26f,.23f), new Vector2(.74f,.77f));
-            RpgUi.Frame(panel,RpgUi.Gold);
-            sanctuaryTitle = MerchantText("Services",panel,new Vector2(.06f,.78f),new Vector2(.94f,.98f),"",24,RpgUi.Gold);
-            AddButton("Rest", panel,.06f,.48f,()=> LeaveSanctuary(true),.61f,.76f);
-            sanctuaryShop = AddButton("Merchant",panel,.52f,.94f,OpenMerchant,.61f,.76f);
-            AddButton("Gear vault",panel,.06f,.48f,OpenGearVault,.41f,.56f);
-            AddButton("Next armor",panel,.52f,.94f,()=> { repairSlot++; RefreshSanctuary(); },.41f,.56f);
-            sanctuaryRepair = AddButton("Repair",panel,.06f,.94f,RepairSelected,.22f,.37f);
-            AddButton("Leave",panel,.30f,.70f,()=> LeaveSanctuary(false),.035f,.18f);
+            overlay.GetComponent<Image>().color = new Color(0, 0, 0, .45f);
+            settlementWindow = AddPanel("Settlement services", overlay, Vector2.zero, Vector2.one);
+            DrawSettlement(settlementWindow, false);
             sanctuary.SetActive(false);
+        }
+
+        private void DrawSettlement(RectTransform page, bool preview)
+        {
+            ManuscriptPage(page, preview);
+            var title = PageTitle(page, "Settlement", .065f, .79f, .69f, .945f);
+            MerchantArt(PouchIcon(page, .755f, .87f, 35), 0);
+            var balance = ShopText(page, "12 silver", .79f, .79f, .95f, .945f, 24, PageInk);
+            var details = ShopText(page, "Using a service ends this roll.", .09f, .65f, .91f, .77f, 23, PageInk);
+            Ribbon(page, "Rest", .09f, .45f, .48f, .60f, () => LeaveSanctuary(true), preview);
+            var shop = Ribbon(page, "Provisions", .52f, .45f, .91f, .60f, OpenMerchant, preview, true);
+            Ribbon(page, "Equipment", .09f, .26f, .48f, .41f, () => StopForMerchant(TradeTab.Sell), preview);
+            Ribbon(page, "Armor repair", .52f, .26f, .91f, .41f, () => StopForMerchant(TradeTab.Repair), preview);
+            GearPanel(page, "Footer rule", .07f, .20f, .93f, .204f, Brass);
+            var leave = Ribbon(page, "Pass through", .30f, .045f, .70f, .18f, () => LeaveSanctuary(false), preview);
+            if (preview) return;
+            sanctuaryTitle = title;
+            sanctuaryBalance = balance;
+            sanctuaryDetails = details;
+            sanctuaryShop = shop;
+            sanctuaryLeave = leave;
         }
 
         private void PromptEdenInn()
         {
             boardPanel.SetActive(false);
             visitingSanctuary = true;
-            repairSlot = 0;
+            stoppedAtSettlement = false;
             RefreshSanctuary();
+        }
+
+        private void StartSettlementService(System.Action service)
+        {
+            if (MenuIsOpen || moving || !sanctuary.activeSelf) return;
+            sanctuary.SetActive(false);
+            visitingSanctuary = false;
+            if (stoppedAtSettlement)
+            {
+                service();
+                return;
+            }
+
+            stoppedAtSettlement = true;
+            edenPausedRoute = null;
+            run.FinishMovement();
+            void OpenService()
+            {
+                FinishSettlementRoll();
+                service();
+            }
+            if (!DeferForVolley(OpenService)) OpenService();
+        }
+
+        private void FinishSettlementRoll()
+        {
+            mosesArmed = hornMoving = jawboneArmed = false;
+            FinishMosesMove();
         }
 
         private void LeaveSanctuary(bool rest)
         {
             if (MenuIsOpen || !sanctuary.activeSelf) return;
+            if (rest)
+            {
+                StartSettlementService(() =>
+                {
+                    if (BoardRun.UsesExploration(chapter)) OfferSanctuaryRest();
+                    else StartInnStay();
+                });
+                return;
+            }
+
             visitingSanctuary = false;
             sanctuary.SetActive(false);
-            if (!rest) PassEdenStop("Left the sanctuary.");
-            else if (BoardRun.UsesExploration(chapter)) OfferSanctuaryRest();
-            else StartInnStay();
+            if (run.RemainingSteps == 0) FinishSettlementRoll();
+            PassEdenStop(stoppedAtSettlement ? "Left the settlement. Roll again to continue." : "Passed the settlement.");
         }
 
-        private GearPiece RepairTarget(int index) => index == -2 ? gear.Worn(false) :
-            index < 0 ? gear.Storage.At(-3-index).Value : gear.Storage.vault[index];
+        private GearPiece? RepairTarget(int index) => index == HeroGear.ArmorSlot ? gear.Worn(false) :
+            gear.Storage.At(-3 - index);
 
         private void RefreshSanctuary()
         {
             bool opening = !sanctuary.activeSelf;
             sanctuary.SetActive(true);
-            sanctuaryTitle.text = $"Sanctuary  |  {campaignLoot.Silver} silver\n" +
-                (run.InnWaitMinutes > 0 ? InnWaitMessage : "Rest costs 4 silver. Shopping takes no time.");
-            ListRepairable(repairChoices,true);
-            repairSlot %= repairChoices.Count;
-            int slot = repairChoices[repairSlot];
-            var piece = RepairTarget(slot);
-            string where = slot == -2 ? "Worn" : slot < 0 ? $"Carried {-2-slot}" : $"Vault {slot+1}";
-            sanctuaryRepair.GetComponentInChildren<TMP_Text>().text =
-                $"{where} {piece.Label(occupation)} {piece.HP}/{piece.MaxHP}  |  Repair 2 HP for 1 silver";
-            sanctuaryRepair.interactable = piece.wear > 0 && campaignLoot.Silver >= 1;
+            PlaceCombatFrame(settlementWindow, LayoutPart.Settlement);
+            sanctuaryTitle.text = chapter == BoardChapter.Genesis ? "Genesis Camp" : "Settlement";
+            sanctuaryBalance.text = $"{campaignLoot.Silver:N0} silver";
+            bool passing = run.RemainingSteps > 0;
+            string rest = run.InnWaitMinutes > 0 ? InnWaitMessage : "Rest costs 4 silver.";
+            sanctuaryDetails.text = passing ? "Choosing a service ends this roll. " + rest : rest;
+            sanctuaryLeave.GetComponentInChildren<TMP_Text>(true).text = passing ? "Pass through" : "Leave";
             if (opening) EventSystem.current?.SetSelectedGameObject(sanctuaryShop.gameObject);
         }
 
-        private void ListRepairable(List<int> slots,bool includeVault)
+        private void ListRepairable(List<int> slots)
         {
             slots.Clear();
             slots.Add(-2);
             for(int i=0;i<GearStorage.CarryCapacity;i++)
                 if(gear.Storage.At(i) is GearPiece carried && !carried.weapon)slots.Add(-3-i);
-            if(includeVault && VaultRented)
-                for(int i=0;i<(gear.Storage.vault?.Length??0);i++)
-                    if(!gear.Storage.vault[i].weapon)slots.Add(i);
         }
 
-        private void RepairSelected()
+        private string MerchantSite => visitingSanctuary ? "settlement" : "waystation";
+
+        private bool TryRepairPiece(int slot, GearPiece quotedArmor)
         {
-            if (MenuIsOpen || !sanctuary.activeSelf) return;
-            if(TryRepairPiece(repairChoices[repairSlot])>0)RefreshSanctuary();
-        }
-        private int TryRepairPiece(int slot)
-        {
-            var piece=RepairTarget(slot);
-            if(piece.weapon || piece.wear<=0 || !campaignLoot.TrySpendSilver(1))return 0;
-            int restored=Mathf.Min(2,piece.wear);
-            piece.wear = Mathf.Max(0,piece.wear-2);
-            var storage = gear.Storage;
-            if (slot == -2) gear = gear.WithWear(piece.wear);
+            int silverBefore = campaignLoot.Silver;
+            if (RepairTarget(slot) is not GearPiece piece || !piece.Equals(quotedArmor) ||
+                piece.weapon || piece.wear <= 0 || !campaignLoot.TrySpendSilver(piece.FullRepairPrice))
+                return false;
+
+            int cost = piece.FullRepairPrice;
+            int restored = piece.wear;
+            piece.wear = 0;
+            if (slot == HeroGear.ArmorSlot) gear = gear.WithWear(0);
             else
             {
-                if (slot < 0) storage.Put(-3-slot,piece);
-                else { storage.vault = (GearPiece[])storage.vault.Clone(); storage.vault[slot] = piece; }
+                var storage = gear.Storage;
+                storage.Put(-3 - slot, piece);
                 gear = gear.WithStorage(storage);
             }
-            return restored;
+
+            LogSilverChange("repair", silverBefore, $"site={MerchantSite} slot={slot} rank={piece.rank} durability={restored}");
+            RefreshArmorReminder();
+            LogGenesis("armor-repair", $"Settlement | {GearName(piece)} | restored {restored} durability | spent {cost} silver | balance {campaignLoot.Silver}");
+            return true;
         }
+
         private readonly List<Treasure> merchantHeld = new List<Treasure>();
-
-        private const int VaultRent = 2;
-        private GameObject gearVault;
-        private RectTransform vaultWindow;
-        private Button vaultDoor, vaultDeposit, vaultBack, retireParcel;
-        private bool confirmRetire, pouchVaultTab;
-        private int vaultPage;
-        private Button vaultTab, vaultPrev, vaultNext;
-        private readonly List<Treasure> vaultPouch = new();
-        private int VaultIndex(int row) => vaultPage * vaultSlots.Length + row;
-        private Button vaultPrimary, vaultSecondary, wornTab;
-        private TMP_Text vaultDetail;
-        private RawImage vaultIcon;
-        private int vaultSelected;
-        private bool viewingWorn;
-        private TMP_Text vaultInfo;
-        private readonly Button[] vaultSlots = new Button[6];
-        private bool VaultRented => gear.Storage.rentalChapter == (int)chapter + 1;
-
-        private void CreateGearVault(Transform screen, RectTransform inn)
-        {
-            vaultDoor = AddButton("Gear vault", inn, .76f, .97f, OpenGearVault, .70f, .95f);
-            var overlay = AddPanel("Vault backdrop", screen, Vector2.zero, Vector2.one);
-            overlay.GetComponent<Image>().color = new Color(0,0,0,.24f);
-            var panel = vaultWindow = AddPanel("Inn gear vault", overlay, Vector2.zero, Vector2.one);
-            RpgUi.Frame(panel, RpgUi.Gold);
-            gearVault = overlay.gameObject;
-            vaultInfo = DockText("Vault summary",panel,.05f,.86f,.92f,.97f,24,RpgUi.Gold);
-            var details = AddPanel("Inspect selection", panel, new Vector2(.53f,.32f),new Vector2(.96f,.84f));
-            RpgUi.Frame(details,RpgUi.Gold);
-            vaultIcon = PouchIcon(details,.13f,.84f,42);
-            vaultDetail = DockText("Description",details,.07f,.06f,.94f,.69f,19,RpgUi.Ivory);
-            vaultDetail.alignment = TextAlignmentOptions.TopLeft;
-            for (int i = 0; i < vaultSlots.Length; i++)
-            {
-                int slot = i;
-                float top = .83f - .083f * i;
-                vaultSlots[i] = AddButton("Inspect",panel,.04f,.51f, () => {
-                    vaultSelected = VaultIndex(slot);
-                    confirmRetire = false;
-                    RefreshVault();
-                },top-.077f,top);
-            }
-            vaultPrimary = AddButton("Equip",panel,.53f,.74f,ActivateVaultSelection,.215f,.305f);
-            vaultSecondary = AddButton("Exchange",panel,.75f,.96f,() => UseVaultRow(vaultSelected,true),.215f,.305f);
-            vaultTab = AddButton("Pouch",panel,.04f,.20f,() => SetVaultView(viewingWorn || !pouchVaultTab,false),.215f,.305f);
-            wornTab = AddButton("Worn",panel,.21f,.36f,() => SetVaultView(false,!viewingWorn),.215f,.305f);
-            vaultPrev = AddButton("<",panel,.37f,.43f,() => {vaultSelected = --vaultPage * vaultSlots.Length; RefreshVault();},.215f,.305f);
-            vaultNext = AddButton(">",panel,.44f,.51f,() => {vaultSelected = ++vaultPage * vaultSlots.Length; RefreshVault();},.215f,.305f);
-            retireParcel = AddButton("Leave parcel", panel, .04f,.29f, () => {
-                var storage = gear.Storage;
-                int carried=storage.FirstCarried();
-                if (MenuIsOpen || !gearVault.activeSelf || carried<0) return;
-                if (confirmRetire) { storage.Put(carried,null); gear = gear.WithStorage(storage); }
-                confirmRetire = !confirmRetire;
-                RefreshVault();
-            }, .06f,.16f);
-            vaultDeposit = AddButton("Deposit parcel", panel, .30f,.69f, UseVault, .07f,.19f);
-            vaultBack = AddButton("Back",panel,.70f,.95f, () => {
-                gearVault.SetActive(false);
-                if (visitingSanctuary) { RefreshSanctuary(); return; }
-                innPanel.SetActive(true);
-                EventSystem.current?.SetSelectedGameObject(vaultDoor.gameObject);
-            }, .07f,.19f);
-            gearVault.SetActive(false);
-        }
-
-        private void OpenGearVault()
-        {
-            if (MenuIsOpen || healingScroll || !(visitingSanctuary ? sanctuary : innPanel).activeSelf) return;
-            sanctuary.SetActive(false);
-            innPanel.SetActive(false);
-            gearVault.SetActive(true);
-            PlaceCombatFrame(vaultWindow, LayoutPart.Pouch);
-            viewingWorn = pouchVaultTab = false; vaultSelected = vaultPage = 0;
-            confirmRetire = false;
-            RefreshVault();
-            EventSystem.current?.SetSelectedGameObject(vaultBack.gameObject);
-        }
-
-        private void RefreshVault()
-        {
-            var storage = gear.Storage;
-            int count = storage.vault?.Length ?? 0;
-            int carried=storage.FirstCarried();
-            retireParcel.gameObject.SetActive(carried>=0);
-            retireParcel.GetComponentInChildren<TMP_Text>().text = confirmRetire ? "Confirm discard" : "Discard parcel";
-            vaultPouch.Clear();
-            foreach (var item in TreasureInventory.Pool)
-                if (treasures.Count(item) > 0) vaultPouch.Add(item);
-            int rows = viewingWorn ? 2 : pouchVaultTab ? vaultPouch.Count : storage.Count;
-            vaultSelected = Mathf.Clamp(vaultSelected,0,Mathf.Max(0,rows - 1));
-            vaultPage = vaultSelected / vaultSlots.Length;
-            vaultPrev.interactable = vaultPage > 0;
-            vaultNext.interactable = VaultIndex(vaultSlots.Length) < rows;
-            vaultTab.GetComponentInChildren<TMP_Text>().text = pouchVaultTab ? "Stored" : "Pouch";
-            wornTab.GetComponentInChildren<TMP_Text>().text = viewingWorn ? "Stored" : "Equipped";
-            string view = viewingWorn ? "Equipped" : pouchVaultTab ? "Pouch" : "Stored";
-            vaultInfo.text = $"Inn vault  {storage.Count}/{GearStorage.Capacity}  |  {campaignLoot.Silver} silver  |  {view}";
-            vaultDeposit.GetComponentInChildren<TMP_Text>().text = VaultRented ? "Deposit parcel" : $"Rent ({VaultRent} silver)";
-            vaultDeposit.interactable = VaultRented ? carried>=0 && storage.Count < GearStorage.Capacity : campaignLoot.Silver >= VaultRent;
-            vaultDetail.text = rows == 0 ? $"The {view.ToLowerInvariant()} list is empty." : "";
-            if (carried>=0) vaultDeposit.GetComponentInChildren<TMP_Text>().text += $"\n#{carried+1}  " + storage.At(carried).Value.Label(occupation);
-            vaultPrimary.gameObject.SetActive(rows > 0);
-            vaultSecondary.gameObject.SetActive(false);
-            vaultIcon.enabled = false;
-            for (int i = 0; i < vaultSlots.Length; i++)
-            {
-                int index = VaultIndex(i);
-                var button = vaultSlots[i];
-                button.gameObject.SetActive(index < rows);
-                if (index >= rows) continue;
-                bool selected = index == vaultSelected;
-                string label;
-                if (viewingWorn || (!pouchVaultTab && index < count))
-                {
-                    var piece = viewingWorn ? gear.Worn(index == 0) : storage.vault[index];
-                    label = piece.Label(occupation);
-                    if (selected)
-                    {
-                        vaultDetail.text = $"{label}\n\n" + (piece.weapon ? $"Weapon bonus +{piece.rank}" :
-                            $"Chest armor  |  {piece.HP}/{piece.MaxHP} HP\n{piece.Trait}") +
-                            (viewingWorn ? "\n\nCurrently equipped." : "\n\nReplaces " + gear.Worn(piece.weapon).Label(occupation));
-                        SetVaultAction(vaultPrimary,viewingWorn ? "Unequip to vault" : CanStoreWorn(gear.Worn(piece.weapon)) ? "Swap equipped" : "Equip", VaultRented &&
-                            (!viewingWorn || (CanStoreWorn(piece) && storage.Count < GearStorage.Capacity)));
-                        if (!viewingWorn && carried>=0) SetVaultAction(vaultSecondary,"Swap parcel",VaultRented);
-                    }
-                }
-                else
-                {
-                    var item = pouchVaultTab ? vaultPouch[index] : storage.supplies[index-count].item;
-                    int qty = pouchVaultTab ? treasures.Count(item) : storage.supplies[index-count].count;
-                    label = $"{TreasureInventory.Name(item)}  {TreasureInventory.Quantity(item,qty)}";
-                    if (selected)
-                    {
-                        vaultDetail.text = $"{label}\n{(TreasureInventory.IsTreasure(item) ? "Treasure" : "Item")}  |  {PouchContext(item)}\n\n{TreasureInventory.Description(item)}\n\nFaith cost: {PouchCost(item)}";
-                        vaultIcon.texture = pouchRows[(int)item].GetComponentInChildren<RawImage>(true)?.texture;
-                        vaultIcon.enabled = vaultIcon.texture != null;
-                        SetVaultAction(vaultPrimary,pouchVaultTab ? "Deposit stack" : "Withdraw stack",
-                            VaultRented && (pouchVaultTab ? storage.Count < GearStorage.Capacity : treasures.Copy().AcceptStack(item,qty)));
-                        if (!pouchVaultTab && item != Treasure.Fieldstone)
-                            SetVaultAction(vaultSecondary,$"Sell one (+{CampaignLoot.SellPrice(item)})",VaultRented);
-                    }
-                }
-                button.GetComponentInChildren<TMP_Text>().text = (selected ? ">  " : "") + label;
-            }
-        }
-
-        private static void SetVaultAction(Button button,string label,bool available)
-        {
-            button.gameObject.SetActive(true);
-            button.GetComponentInChildren<TMP_Text>().text = label;
-            button.interactable = available;
-        }
-
-        private void SetVaultView(bool pouch,bool worn)
-        {
-            pouchVaultTab = pouch;
-            viewingWorn = worn;
-            vaultSelected = 0;
-            confirmRetire = false;
-            RefreshVault();
-        }
-
-        private static bool CanStoreWorn(GearPiece piece) => HeroGear.Removable(piece);
-
-        private void ActivateVaultSelection()
-        {
-            if (!viewingWorn) { UseVaultRow(vaultSelected,false); return; }
-            if (MenuIsOpen || !gearVault.activeSelf || !VaultRented) return;
-            var storage = gear.Storage;
-            var piece = gear.Worn(vaultSelected == 0);
-            if (!CanStoreWorn(piece) || storage.Count >= GearStorage.Capacity) return;
-            var pieces = new List<GearPiece>(storage.vault ?? System.Array.Empty<GearPiece>()) { piece };
-            storage.vault = pieces.ToArray();
-            gear = gear.WithStorage(storage).WithStarter(piece.weapon);
-            if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
-            RefreshVault();
-        }
-
-        private void UseVaultRow(int index, bool secondary)
-        {
-            if (MenuIsOpen || !gearVault.activeSelf || !VaultRented || index < 0) return;
-            var storage = gear.Storage;
-            var supplies = new List<StoredSupply>(storage.supplies ?? System.Array.Empty<StoredSupply>());
-            int pieces = storage.vault?.Length ?? 0;
-            if (pouchVaultTab)
-            {
-                if (secondary || index >= vaultPouch.Count || storage.Count >= GearStorage.Capacity) return;
-                var item = vaultPouch[index];
-                if (TreasureInventory.IsTreasure(item) && supplies.Exists(x=>x.item==item)) return;
-                int count = treasures.RemoveStack(item);
-                if (count == 0) return;
-                supplies.Add(new StoredSupply { item = item, count = count });
-            }
-            else if (index < pieces)
-            {
-                if (secondary) ExchangeParcel(index); else EquipFromVault(index);
-                return;
-            }
-            else
-            {
-                int slot = index - pieces;
-                if (slot >= supplies.Count) return;
-                var entry = supplies[slot];
-                if (secondary)
-                {
-                    if (entry.item == Treasure.Fieldstone) return;
-                    campaignLoot.ChangeSilver(CampaignLoot.SellPrice(entry.item));
-                    if (TreasureInventory.IsTreasure(entry.item) || --entry.count == 0) supplies.RemoveAt(slot); else supplies[slot] = entry;
-                }
-                else
-                {
-                    if (!treasures.AcceptStack(entry.item,entry.count)) return;
-                    supplies.RemoveAt(slot);
-                }
-            }
-            storage.supplies = supplies.ToArray();
-            gear = gear.WithStorage(storage);
-            RefreshVault();
-        }
-
-        private void UseVault()
-        {
-            if (MenuIsOpen || !gearVault.activeSelf) return;
-            var storage = gear.Storage;
-            if (!VaultRented)
-            {
-                if (!campaignLoot.TrySpendSilver(VaultRent)) return;
-                storage.rentalChapter = (int)chapter + 1;
-            }
-            else
-            {
-                int carried=storage.FirstCarried();
-                if (carried<0 || storage.Count >= GearStorage.Capacity) return;
-                var pieces = new List<GearPiece>(storage.vault ?? System.Array.Empty<GearPiece>()) { storage.At(carried).Value };
-                storage.vault = pieces.ToArray();
-                storage.Put(carried,null);
-            }
-            gear = gear.WithStorage(storage);
-            RefreshVault();
-        }
-
-        private void ExchangeParcel(int index)
-        {
-            var storage = gear.Storage;
-            int carried=storage.FirstCarried();
-            if (MenuIsOpen || !gearVault.activeSelf || !VaultRented || carried<0 ||
-                storage.vault == null || index < 0 || index >= storage.vault.Length) return;
-            confirmRetire = false;
-            storage.vault = (GearPiece[])storage.vault.Clone();
-            var incoming=storage.vault[index];
-            storage.vault[index]=storage.At(carried).Value;
-            storage.Put(carried,incoming);
-            gear = gear.WithStorage(storage);
-            RefreshVault();
-        }
-
-        private void EquipFromVault(int index)
-        {
-            var storage = gear.Storage;
-            if (MenuIsOpen || !gearVault.activeSelf || !VaultRented || storage.vault == null ||
-                index < 0 || index >= storage.vault.Length) return;
-            var pieces = new List<GearPiece>(storage.vault);
-            var piece = pieces[index];
-            var old = gear.Worn(piece.weapon);
-            if (!CanStoreWorn(old) && (old.wear == 0 || storage.loanArmor)) pieces.RemoveAt(index);
-            else pieces[index] = old;
-            storage.vault = pieces.ToArray();
-            gear = gear.WithStorage(storage).Equip(piece);
-            if (occupation is HeroOccupation.ProdigalSon or HeroOccupation.FutureWarrior) boardActors?.SetOccupation(occupation, EquippedCombatClip);
-            RefreshVault();
-        }
 
         private bool HasWaystationMerchant => betweenBoards && NextChapter.HasValue && ((int)chapter + 1) % 2 == 0;
 
@@ -417,30 +195,46 @@ namespace InvisibleWars
 
         private void OpenMerchant()
         {
+            if (visitingSanctuary) StopForMerchant(TradeTab.Buy);
+            else ShowMerchant(TradeTab.Buy);
+        }
+
+        private void StopForMerchant(TradeTab tab) => StartSettlementService(() =>
+        {
+            visitingSanctuary = true;
+            ShowMerchant(tab);
+        });
+
+        private void ShowMerchant(TradeTab tab)
+        {
             if (MenuIsOpen) return;
             if (visitingSanctuary)
             {
-                if (!sanctuary.activeSelf) return;
-                sanctuary.SetActive(false);
                 if (sanctuaryStock == null || run.EdenMinutes >= restockAt)
                 {
                     restockAt = run.EdenMinutes + 1440;
-                    sanctuaryStock = CampaignLoot.SanctuaryStock(encounterSeed ^ restockAt);
+                    sanctuaryStock = CampaignLoot.SanctuaryStock(encounterSeed ^ restockAt, chapter);
                 }
                 merchantStock = sanctuaryStock;
             }
             else
             {
                 if (!HasWaystationMerchant || !innPanel.activeSelf) return;
-                merchantStock = waystationStock ??= CampaignLoot.MerchantStock(encounterSeed ^ 17341);
+                merchantStock = waystationStock ??= CampaignLoot.MerchantStock(encounterSeed ^ 17341, chapter);
             }
-            merchantTitle.text = visitingSanctuary ? "Inn Merchant" : "Waystation Merchant";
-            merchantBack.GetComponentInChildren<TMP_Text>(true).text = visitingSanctuary ? "Back to inn" : "Back to Waystation";
+            merchantTitle.text = visitingSanctuary ? "Settlement Merchant" : "Waystation Merchant";
+            merchantBack.GetComponentInChildren<TMP_Text>(true).text = visitingSanctuary ? "Settlement" : "Back to Waystation";
             innPanel.SetActive(false);
             shopFarewell.gameObject.SetActive(false);
             merchantPanel.SetActive(true);
             PlaceCombatFrame(merchantWindow,LayoutPart.Merchant);
-            SelectTradeTab(TradeTab.Buy,"Welcome, traveler. The road ahead is a dangerous one.");
+            SelectTradeTab(tab, "Welcome, traveler.");
+            if (GenesisLogging)
+            {
+                string stock = string.Join(",", merchantStock.GroupBy(item => item).Select(group => $"{group.Key}:{group.Count()}"));
+                LogGenesis("economy-visit", $"site={MerchantSite} silver={campaignLoot.Silver} minute={run.EdenMinutes} " +
+                    $"restock={(visitingSanctuary ? restockAt : 0)} campArmor={HasCampArmorOffer} pack={treasures.Backpack} | stock={stock}");
+            }
         }
 
         private void CloseMerchant()

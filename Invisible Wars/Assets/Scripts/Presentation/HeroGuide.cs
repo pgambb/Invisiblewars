@@ -28,6 +28,8 @@ namespace InvisibleWars
 
             if (hero == H.BibleScholar)
             {
+                Row(1, "Small backpack", null,
+                    $"Starts equipped. Adds {TreasureInventory.ExtraBackpackSlots(BackpackTier.Small)} regular item slots and {TreasureInventory.ScholarBackpackTreasureSlots} treasure slot. Larger packs retain the treasure slot. Backpack defense unlocks at level 6.");
                 var chains = T.JudgmentData.Load();
                 Row(chains.level, "Chains of Judgment", chains.faith,
                     $"Requires free Elior. Holds up to {chains.targets} foes. A held enemy loses its next attack and takes 1 direct damage for each held turn. Free supports may cleanse. Cooldown {chains.cooldown} rounds.");

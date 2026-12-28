@@ -64,7 +64,7 @@ namespace InvisibleWars
             var thief = run.Encounters.NightThief;
             if (thief == null || thief.Defeated || thief != run.Encounters.At(space) || thief == run.Idol?.Bearer) return false;
             var targets = TreasureInventory.Pool.Where(item => treasures.Count(item) > 0 &&
-                !TreasureInventory.IsTreasure(item) && !treasures.InBackpack(item) &&
+                !TreasureInventory.IsTreasure(item) && !ProtectsFromPickpocket(item) &&
                 TreasureInventory.StartingCharges(item) == 1 && CampaignLoot.DropRarity(item) >= 0).ToArray();
             if (targets.Length == 0) return false;
             var target = targets[Random.Range(0,targets.Length)];
@@ -109,11 +109,14 @@ namespace InvisibleWars
             EventSystem.current?.SetSelectedGameObject(trapContinue.gameObject);
         }
 
+        private bool ProtectsFromPickpocket(Treasure item) =>
+            occupation == HeroOccupation.BibleScholar && treasures.InBackpack(item);
+
         private string ResolvePickpocket(bool correct)
         {
             battle.ResolveThiefRound(run, correct, Random.Range(0,100), () =>
             {
-                if (!threatenedItem.HasValue || treasures.InBackpack(threatenedItem.Value) ||
+                if (!threatenedItem.HasValue || ProtectsFromPickpocket(threatenedItem.Value) ||
                     !treasures.RemoveCopy(threatenedItem.Value, false)) return false;
                 stolenItem = threatenedItem;
                 return true;

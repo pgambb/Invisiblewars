@@ -41,6 +41,7 @@ namespace InvisibleWars
             false;
 #endif
         private const string GenesisLogPreference = "GenesisCombatLogEnabled";
+        private const string CampaignLogHeader = "utc\tevent\tsave\tclass\tlevel\tscore\tweapon\tarmor\theroHP\tfaith\tworldFear\tenemy\tenemyHP\tenemyFear\tboard\tremainingRegular\tarmorHP\tdetail";
         private static string genesisLogFile;
         private bool GenesisLogging => PlayerPrefs.GetInt(GenesisLogPreference, 1) != 0;
         private string GenesisLoggingLabel => "Combat logging: " + (GenesisLogging ? "On" : "Off");
@@ -51,7 +52,26 @@ namespace InvisibleWars
             if (!enabling) LogGenesis("logging-off", "");
             PlayerPrefs.SetInt(GenesisLogPreference, enabling ? 1 : 0);
             PlayerPrefs.Save();
-            if (enabling) LogGenesis("logging-on", "");
+            if (enabling) LogGenesis("logging-on", $"silver={campaignLoot?.Silver}");
+        }
+
+        private void LogSilverChange(string source, int before, string detail)
+        {
+            int after = campaignLoot.Silver;
+            if (before != after)
+                LogGenesis("economy-silver", $"source={source} before={before} after={after} delta={after - before} | {detail}");
+        }
+
+        private void LogEconomyRecovery(string source, int health, int faith, string detail)
+        {
+            LogGenesis("economy-recovery", $"source={source} hp={health} faith={faith} | {detail}");
+        }
+
+        private void LogArmorWear(int before, string phase)
+        {
+            int after = gear.Worn(false).HP;
+            if (after < before)
+                LogGenesis("economy-wear", $"durability={before - after} before={before} after={after} | {phase}");
         }
 
         private void LogGenesis(string kind, string detail)
@@ -64,7 +84,7 @@ namespace InvisibleWars
                     string directory = Path.Combine(Application.persistentDataPath, "PlaytestLogs");
                     Directory.CreateDirectory(directory);
                     string path = Path.Combine(directory, $"{(GenesisPlaytest ? "Genesis" : "CampaignCombat")}-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.tsv");
-                    File.WriteAllText(path, "utc\tevent\tsave\tclass\tlevel\tscore\tweapon\tarmor\theroHP\tfaith\tworldFear\tenemy\tenemyHP\tenemyFear\tboard\tremainingRegular\tarmorHP\tdetail\n");
+                    File.WriteAllText(path, CampaignLogHeader + "\n");
                     genesisLogFile = path;
                 }
                 string row = string.Join("\t", DateTime.UtcNow.ToString("O"), kind, saveId, occupation,

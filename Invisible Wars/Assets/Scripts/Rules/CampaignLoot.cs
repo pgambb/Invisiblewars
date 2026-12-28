@@ -105,8 +105,11 @@ namespace InvisibleWars
         public bool TryBuy(Treasure item, TreasureInventory inventory)
         {
             int cost = BuyPrice(item);
-            if (item == Treasure.Fieldstone || Silver < cost || !inventory.TryAdd(item))
+            if (Silver < cost || !inventory.CanAddSupply(item))
                 return false;
+            bool bought = TreasureInventory.IsTreasure(item) || TreasureInventory.IsBackpackUpgrade(item)
+                ? inventory.TryAdd(item) : inventory.AcceptStack(item, 1);
+            if (!bought) return false;
             ChangeSilver(-cost);
             return true;
         }
@@ -147,63 +150,62 @@ namespace InvisibleWars
             Progress = state;
         }
 
-        private static bool IsMerchantTreasure(Treasure item) =>
-            item is Treasure.SafePassage or Treasure.TravelersCloak or Treasure.CampingGear;
-
         public static int BuyPrice(Treasure item) => item switch
         {
-            Treasure.RepairKit => 4,
+            Treasure.RepairKit => 5,
             Treasure.SafePassage => 9,
+            Treasure.Bread => 2,
+            Treasure.WaterCruse or Treasure.LentilPottage => 3,
+            Treasure.PilgrimsSalve => 4,
             Treasure.CampingGear or Treasure.TravelersCloak => 8,
             Treasure.MediumCampingGear => 12,
             Treasure.LargeCampingGear => 16,
+            Treasure.SmallBackpack => 8,
+            Treasure.MediumBackpack => 14,
+            Treasure.LargeBackpack => 22,
             Treasure.OilAndWine or Treasure.HealingScroll or Treasure.CakeAndWater => 4,
             _ => 3
         };
 
         public static int SellPrice(Treasure item) => BuyPrice(item) / 2;
 
-        internal static List<Treasure> SanctuaryStock(int seed)
+        internal static List<Treasure> SanctuaryStock(int seed, BoardChapter chapter = BoardChapter.Genesis) =>
+            MerchantStock(seed, chapter);
+
+        public static List<Treasure> MerchantStock(int seed, BoardChapter chapter = BoardChapter.Genesis)
         {
-            var stock = new List<Treasure> { Treasure.OilAndWine, Treasure.OilAndWine, Treasure.OilAndWine,
-                Treasure.LampOil, Treasure.Remedy, Treasure.RepairKit, Treasure.CakeAndWater };
-            var artifacts = Array.FindAll(TreasureInventory.Pool, TreasureInventory.IsTreasure);
-            stock.Add(artifacts[new Random(seed).Next(artifacts.Length)]);
-            AddTents(stock);
-            return stock;
-        }
-
-        private static void AddTents(List<Treasure> stock)
-        {
-            stock.Remove(Treasure.CampingGear);
-            stock.Add(Treasure.CampingGear);
-            stock.Add(Treasure.MediumCampingGear);
-            stock.Add(Treasure.LargeCampingGear);
-        }
-
-        public static List<Treasure> MerchantStock(int seed)
-        {
-            var random = new Random(seed);
-            var standard = new List<Treasure>();
-            var special = new List<Treasure>();
-            foreach (var item in TreasureInventory.Pool.AsSpan(0, Weights.Length))
-                (IsMerchantTreasure(item) ? special : standard).Add(item);
-
-            var stock = new List<Treasure> { Treasure.RepairKit, Treasure.Remedy, Treasure.PilgrimsSalve };
-            Pick(special, random.Next(1, 3));
-            Pick(standard, 3);
-            AddTents(stock);
-            return stock;
-
-            void Pick(List<Treasure> pool, int count)
+            var stock = new List<Treasure>
             {
-                for (int i = 0; i < count; i++)
-                {
-                    int index = random.Next(pool.Count);
-                    stock.Add(pool[index]);
-                    pool.RemoveAt(index);
-                }
+                Treasure.Bread, Treasure.Bread, Treasure.Bread,
+                Treasure.OilAndWine, Treasure.OilAndWine,
+                Treasure.RepairKit, Treasure.RepairKit,
+                Treasure.Remedy, Treasure.Remedy,
+                Treasure.CampingGear
+            };
+            if (chapter >= BoardChapter.Abraham)
+            {
+                stock.Add(Treasure.WaterCruse);
+                stock.Add(Treasure.WaterCruse);
             }
+            if (chapter >= BoardChapter.Jacob)
+            {
+                stock.Add(Treasure.LentilPottage);
+                stock.Add(Treasure.LentilPottage);
+                stock.Add(Treasure.PilgrimsSalve);
+            }
+            if (chapter >= BoardChapter.Moses) stock.Add(Treasure.MediumCampingGear);
+            // Rotate mundane supplies. Named relics and divine provisions remain discoveries.
+            stock.Add(chapter >= BoardChapter.Abraham && new Random(seed).Next(2) == 0
+                ? Treasure.TravelersCloak : Treasure.LampOil);
+            AddBackpacks(stock, chapter);
+            return stock;
+        }
+
+        private static void AddBackpacks(List<Treasure> stock, BoardChapter chapter)
+        {
+            stock.Add(Treasure.SmallBackpack);
+            if (chapter >= BoardChapter.Jacob) stock.Add(Treasure.MediumBackpack);
+            if (chapter > BoardChapter.Wilderness) stock.Add(Treasure.LargeBackpack);
         }
 
         // One row per Treasure enum value, in enum order. Each column totals 100.
@@ -258,7 +260,10 @@ namespace InvisibleWars
             Array.IndexOf(UncommonEnemyDrops, item) >= 0 ? 1 :
             Array.IndexOf(RareEnemyDrops, item) >= 0 ? 2 : -1;
 
-        public static Treasure DrawRegularEnemy(BoardChapter chapter, int level, int rarityRoll, int itemRoll)
+        public static Treasure DrawRegularEnemy(BoardChapter chapter, int level, int rarityRoll, int itemRoll) =>
+            DrawRegularEnemy(chapter, level, rarityRoll, itemRoll, null);
+
+        internal static Treasure DrawRegularEnemy(BoardChapter chapter, int level, int rarityRoll, int itemRoll, TreasureInventory inventory)
         {
             CheckRoll(rarityRoll);
             CheckRoll(itemRoll);
@@ -266,6 +271,19 @@ namespace InvisibleWars
             {
                 < 0 => (80, 2), 0 => (70, 5), 1 => (60, 9), _ => (50, 14)
             };
+            // Use a portion of existing rare drops, without another loot roll.
+            if (inventory != null && rarityRoll >= 100 - rare)
+            {
+                if (itemRoll < 2 && chapter >= BoardChapter.Moses && inventory.CanAddSupply(Treasure.LargeBackpack))
+                    return Treasure.LargeBackpack;
+                if (itemRoll < 7 && chapter >= BoardChapter.Abraham && inventory.CanAddSupply(Treasure.MediumBackpack))
+                    return Treasure.MediumBackpack;
+                if (itemRoll < 15 && inventory.CanAddSupply(Treasure.SmallBackpack))
+                    return Treasure.SmallBackpack;
+                if (itemRoll is >= 15 and < 19 && chapter >= BoardChapter.Joseph &&
+                    inventory.Count(Treasure.MediumCampingGear) == 0 && inventory.CanAddSupply(Treasure.MediumCampingGear))
+                    return Treasure.MediumCampingGear;
+            }
             var pool = rarityRoll < common ? CommonEnemyDrops
                 : rarityRoll >= 100 - rare ? RareEnemyDrops : UncommonEnemyDrops;
             return pool[itemRoll * pool.Length / 100];

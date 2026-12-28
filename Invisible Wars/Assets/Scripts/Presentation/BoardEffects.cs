@@ -319,13 +319,22 @@ namespace InvisibleWars
             _ => BoardBoon.None
         };
 
-        private int RepairArmor(int hp)
+        private int ApplyFieldArmorRepair(bool emergency, bool commit)
         {
-            var armor = gear.Worn(false);
-            int repaired = Mathf.Min(hp, armor.wear);
-            armor.wear -= repaired;
+            var armor = tactics?.Armor ?? gear.Worn(false);
+            int restored = armor.FieldRepairAmount(emergency);
+            if (!commit || restored == 0) return restored;
+
+            armor.wear -= restored;
+            if (tactics != null)
+            {
+                tactics.Armor = armor;
+                tactics.Initiative.Lightweight = armor.Lightweight;
+            }
             gear = gear.WithWear(armor.wear);
-            return repaired;
+            RefreshArmorReminder();
+            LogGenesis("armor-repair", $"{(emergency ? "Encounter kit" : "Map kit")} | item=RepairKit quantity=1 | {GearName(armor)} | restored {restored} durability | {armor.HP}/{armor.MaxHP}");
+            return restored;
         }
 
         private int AbsorbWithArmor(int damage, ChestResistance type)
@@ -348,21 +357,28 @@ namespace InvisibleWars
                 return false;
             return item switch
             {
-                Treasure.RepairKit => gear.Storage.armorWear > 0,
+                Treasure.RepairKit => ApplyFieldArmorRepair(false, false) > 0,
                 Treasure.PilgrimsSalve => boardPoison || run.PitchMarked || boardEffects.Bane != BoardBane.None,
                 Treasure.GideonsTrumpet => warriorFaith >= 14 && run.Fear > 0,
                 Treasure.OliveLeaf => run.Fear > 0,
                 Treasure.GideonsFleece => warriorFaith >= 4 && !freezeNextPatrols,
                 Treasure.ProvisionBasket => !treasures.Expanded,
                 Treasure.JonathanRobe => robeActive || warriorFaith >= 6,
-                Treasure.HearthCake or Treasure.RavensBread => warriorHealth < HeroMaxHealth,
-                Treasure.ElijahWater or Treasure.CanaWaterpot => warriorFaith < BoardMaxFaith,
-                Treasure.FiveLoaves or Treasure.HemToken => warriorHealth < HeroMaxHealth || warriorFaith < BoardMaxFaith,
+                _ when IsBoardRecoverySupply(item) => CanRecoverOnBoard(item),
                 Treasure.AlabasterBox => boardEffects.Bane != BoardBane.None || boardPoison || run.PitchMarked,
                 _ => CanUseArtifact(item) || ItemBoon(item) != BoardBoon.None &&
                     (ItemBoon(item) == boardEffects.Boon ? item == Treasure.BuddingRod :
                         warriorFaith >= (item == Treasure.BuddingRod ? 4 : 10))
             };
+        }
+
+        private static bool IsBoardRecoverySupply(Treasure item) => TreasureInventory.BattleRecoverySupply(item) ||
+            item is Treasure.CanaWaterpot or Treasure.HemToken or Treasure.LentilPottage;
+
+        private bool CanRecoverOnBoard(Treasure item)
+        {
+            var recovery = TreasureInventory.SupplyRecovery(item, HeroMaxHealth, BoardMaxFaith);
+            return recovery.HP > 0 && warriorHealth < HeroMaxHealth || recovery.Faith > 0 && warriorFaith < BoardMaxFaith;
         }
 
         private bool UseBoardTreasure(Treasure item)
@@ -406,7 +422,8 @@ namespace InvisibleWars
                     OpenPrayerPicker(item);
                     break;
                 case Treasure.RepairKit:
-                    int repaired = RepairArmor(6);
+                    int repaired = ApplyFieldArmorRepair(false, true);
+                    if (repaired == 0) return false;
                     treasures.TryConsume(item);
                     ReportBoardEffect($"Restored {repaired} Armor HP.");
                     break;
@@ -426,13 +443,8 @@ namespace InvisibleWars
                         PlayItemRecovery(0, gained);
                     });
                     break;
-                case Treasure.HearthCake:
-                case Treasure.ElijahWater:
-                case Treasure.RavensBread:
-                case Treasure.FiveLoaves:
-                case Treasure.CanaWaterpot:
-                case Treasure.HemToken:
-                    UseRecoverySupply(item);
+                case var supply when IsBoardRecoverySupply(supply):
+                    UseRecoverySupply(supply);
                     break;
                 case Treasure.JonathanRobe:
                     robeActive = !robeActive;
@@ -505,7 +517,7 @@ namespace InvisibleWars
             selectableStatuses = StatusTargets();
             if (item == Treasure.PilgrimsSalve)
             {
-                curePickerTitle.text = "Pilgrim's Salve - choose a map condition";
+                curePickerTitle.text = $"{TreasureInventory.Name(item)} - choose a map condition";
                 if (boardEffects.Bane != BoardBane.None) selectableStatuses.Add((boardEffects.Bane.ToString(), () => boardEffects.ClearBane()));
             }
             curePage = 0;
@@ -598,39 +610,20 @@ namespace InvisibleWars
 
         private void UseRecoverySupply(Treasure item)
         {
-            int sides = item switch
-            {
-                Treasure.HearthCake or Treasure.ElijahWater => 4,
-                Treasure.RavensBread => 6,
-                _ => 0
-            };
+            int sides = TreasureInventory.RecoveryDie(item);
             if (sides > 0)
                 RollItemDice(item, sides, 1, roll => ApplyRecoverySupply(item, roll));
             else
-                ApplyRecoverySupply(item, 0);
+                ApplyRecoverySupply(item, 1);
         }
 
         private void ApplyRecoverySupply(Treasure item, int roll)
         {
-            int hp = item switch
-            {
-                Treasure.HearthCake => TreasureInventory.ProvisionRecovery(HeroMaxHealth, roll),
-                Treasure.CakeAndWater or Treasure.RavensBread => roll,
-                Treasure.HemToken => HeroMaxHealth,
-                Treasure.FiveLoaves => 1,
-                _ => 0
-            };
-            int faith = item switch
-            {
-                Treasure.ElijahWater => TreasureInventory.ProvisionRecovery(BoardMaxFaith, roll),
-                Treasure.CakeAndWater => 2,
-                Treasure.HemToken => BoardMaxFaith,
-                Treasure.CanaWaterpot => (BoardMaxFaith + 1) / 2,
-                Treasure.FiveLoaves => 1,
-                _ => 0
-            };
-            treasures.TryConsume(item);
-            RecoverOnBoard(hp, faith, TreasureInventory.Name(item));
+            if (!CanUseBoardTreasure(item) || !treasures.TryConsume(item)) return;
+            var recovery = TreasureInventory.SupplyRecovery(item, HeroMaxHealth, BoardMaxFaith, roll);
+            int beforeHP = warriorHealth, beforeFaith = warriorFaith;
+            RecoverOnBoard(recovery.HP, recovery.Faith, TreasureInventory.Name(item));
+            LogGenesis("item-used", $"{item} | HP {warriorHealth - beforeHP} | spent attack False | Faith {warriorFaith - beforeFaith} | map");
         }
 
         private void RecoverOnBoard(int hp, int faith, string detail)
@@ -653,6 +646,7 @@ namespace InvisibleWars
             warriorFaith += coinRecovery.Faith;
             innStay = null;
             innPaidWithCoin = true;
+            LogEconomyRecovery("fish-coin", coinRecovery.Hp, coinRecovery.Faith, "item=FishCoin quantity=1");
             innCoinButton.gameObject.SetActive(false);
             ShowInnPanel($"The coin paid for your stay. +{coinRecovery.Hp} HP, +{coinRecovery.Faith} Faith.", "Continue on board");
         }

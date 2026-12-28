@@ -9,7 +9,7 @@ namespace InvisibleWars
         private bool josephWard, usedJoseph, usedSeamless, usedGirdle, girdleReady, piercingSpear;
         private int bleedQuestions;
         internal int EnemyBleedRemaining => bleedQuestions;
-        internal int PoulticeRemaining => poulticeQuestions;
+        internal int PoulticeRemaining => poulticeRemaining;
         internal int FirstStrikeBonus { get; set; }
         internal Func<bool> LethalTreasure { get; set; }
         internal bool StatusWard { get; set; }
@@ -173,7 +173,7 @@ namespace InvisibleWars
             if (josephWard) yield return ("Joseph’s Coat", "Absorbs one damage event. Faith gain is suspended until it triggers or is turned off.");
             if (piercingSpear) yield return ("Piercing spear", "One-use charge: +2 Strike and bypass Guard, soak and protective wards on the next offensive attack. Incorrect answers consume the charge. No Faith reservation.");
             if (girdleReady) yield return ("Elijah’s Girdle", "Adds 10 seconds to the next question.");
-            if (poulticeQuestions > 0) yield return ("Hezekiah’s Fig Poultice", $"{poulticeQuestions} HP remaining. Restores 1 HP per question and pays out any remaining HP on victory.");
+            if (poulticeRemaining > 0) yield return ("Lump of Figs", $"{poulticeRemaining} HP remaining. Restores health over up to four questions and pays out any remaining HP on victory.");
             if (bleedQuestions > 0) yield return ("Goliath’s Sword", $"Enemy takes 1 unblockable damage for {bleedQuestions} more questions.");
         }
 

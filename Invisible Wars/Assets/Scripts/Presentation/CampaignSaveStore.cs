@@ -8,11 +8,12 @@ namespace InvisibleWars
     [Serializable]
     internal sealed class CampaignCheckpoint
     {
-        public const int CurrentVersion = 11;
-        internal bool UpgradeArmor()
+        public const int CurrentVersion = 12;
+        internal bool UpgradeVersion()
         {
             if (version == CurrentVersion) return true;
-            if (version < 1 || version > 10 || !gearStorage.UpgradeDurability(armorUpgrade)) return false;
+            if (version < 1 || version > CurrentVersion) return false;
+            if (!gearStorage.UpgradeDurability(armorUpgrade, version)) return false;
             version = CurrentVersion;
             return true;
         }
@@ -68,6 +69,8 @@ namespace InvisibleWars
         public bool hipInjury;
         public int score;
         public bool expandedPouch;
+        public BackpackTier backpackTier;
+        public string activeTent;
         public string lastConsumedTreasure;
         public LootProgress lootProgress;
         public int encounterSeed;
@@ -138,8 +141,9 @@ namespace InvisibleWars
             bool validBoard = TryNamedValue(chapter, out board);
             bool validHero = TryNamedValue(occupation, out hero);
             int heroLevel = HeroOccupations.LevelForScore(score);
-            items.Configure(heroLevel,hero);
-            if (!UpgradeArmor() || !validBoard || !validHero ||
+            items.Configure(heroLevel, hero);
+            if (expandedPouch) items.Expand();
+            if (!UpgradeVersion() || !validBoard || !validHero || !items.RestoreBackpack(backpackTier) ||
                 !Guid.TryParseExact(id, "N", out _) || string.IsNullOrWhiteSpace(name) ||
                 name.Length > CampaignSaveStore.MaxNameLength || faith < 0 || score < 0 ||
                 health <= 0 || health > HeroOccupations.MaxHealth(hero, heroLevel) - (hipInjury ? 2 : 0) ||
@@ -149,7 +153,7 @@ namespace InvisibleWars
                     new HashSet<string>(leadershipVictories).Count != leadershipVictories.Length)) ||
                 faith > HeroOccupations.SavedFaithLimit(hero, heroLevel) + faithBlessing + (leadershipVictories?.Length ?? 0) ||
                 !new HeroGear(weaponUpgrade, armorUpgrade, lastUpgradeLevel, knightLoadout, gearStorage).IsValid(heroLevel) || !lootProgress.IsValid ||
-                inventory == null || inventory.Length > 12 || usedQuestions == null ||
+                inventory == null || inventory.Length > items.MaximumSavedStacks || usedQuestions == null ||
                 Array.Exists(usedQuestions, string.IsNullOrWhiteSpace) ||
                 (questionHistory != null && Array.Exists(questionHistory, row => row == null ||
                     !TryNamedValue<BoardChapter>(row.board, out _) || string.IsNullOrWhiteSpace(row.questionId) ||
@@ -162,8 +166,6 @@ namespace InvisibleWars
                 spiritGift != 0 && (heroLevel < 5 || !Enum.IsDefined(typeof(SpiritGift), spiritGift)))
                 return false;
 
-            if (expandedPouch)
-                items.Expand();
             if (!string.IsNullOrEmpty(lastConsumedTreasure) && TryNamedValue(lastConsumedTreasure, out Treasure last))
                 items.LastConsumed = last;
             foreach (var stack in inventory)
@@ -172,6 +174,8 @@ namespace InvisibleWars
                     !items.TryRestoreStack(item, stack.count, stack.backpack))
                     return false;
             }
+            if (TryNamedValue(activeTent, out Treasure tent))
+                items.SelectTent(tent);
             return true;
         }
 
@@ -254,7 +258,7 @@ namespace InvisibleWars
                 throw new IOException("Question history does not match the campaign checkpoint.");
             checkpoint.questionHistory = records;
             checkpoint.defeatHistoryTracked = true;
-            if (!checkpoint.UpgradeArmor()) throw new InvalidDataException("Invalid checkpoint armor.");
+            if (!checkpoint.UpgradeVersion()) throw new InvalidDataException("Unsupported or invalid campaign checkpoint.");
             Write(checkpoint);
         }
 
@@ -291,7 +295,7 @@ namespace InvisibleWars
             if (checkpoint == null || checkpoint.id != id || checkpoint.chapter != nameof(BoardChapter.Joseph))
                 return;
             checkpoint.josephDialogue = progress;
-            if (!checkpoint.UpgradeArmor()) throw new InvalidDataException("Invalid checkpoint armor.");
+            if (!checkpoint.UpgradeVersion()) throw new InvalidDataException("Unsupported or invalid campaign checkpoint.");
             Write(checkpoint);
         }
     }

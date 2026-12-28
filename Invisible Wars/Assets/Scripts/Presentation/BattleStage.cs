@@ -1775,8 +1775,8 @@ namespace InvisibleWars
         {
             Treasure.Fieldstone or Treasure.SmoothStone or Treasure.JordanStone => "Stone",
             Treasure.LampOil or Treasure.ElishaOil or Treasure.ElijahWater or Treasure.OilAndWine => "Bottle",
-            Treasure.CanaWaterpot or Treasure.MannaJar => "Jar",
-            Treasure.HearthCake or Treasure.CakeAndWater or Treasure.RavensBread or Treasure.FiveLoaves => "Loaf",
+            Treasure.CanaWaterpot or Treasure.MannaJar or Treasure.WaterCruse or Treasure.LentilPottage => "Jar",
+            Treasure.HearthCake or Treasure.CakeAndWater or Treasure.RavensBread or Treasure.FiveLoaves or Treasure.Bread => "Loaf",
             Treasure.HealingScroll or Treasure.SafePassage => "Scroll",
             Treasure.ScribesBookmark => "Bookmark",
             Treasure.OliveLeaf or Treasure.HedgeOfProtection => "Leaf",

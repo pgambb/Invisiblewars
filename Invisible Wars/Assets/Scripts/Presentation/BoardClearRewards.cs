@@ -83,6 +83,7 @@ namespace InvisibleWars
                 prize=new VictoryDraft(treasures);
                 int before=campaignLoot.Silver;
                 var boss=campaignLoot.RollVictory(0,true,Random.Range(0,100));
+                LogSilverChange("clear", before, $"board={chapter}");
                 if(boss.Found)
                 {
                     var item=CampaignLoot.Draw(LootSource.Enemy,Random.Range(0,100),Random.Range(0,100));
@@ -303,6 +304,7 @@ namespace InvisibleWars
             if(!reviewLoss&&prize.Changes().Any()){reviewLoss=true;DrawVictory();return false;}
             victoryClaimed=true;
             treasures=prize.Result;
+            LogGenesis("economy-clear", $"silver={campaignLoot.Silver}");
             clearPanel.SetActive(false);
             return true;
         }

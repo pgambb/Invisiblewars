@@ -8,6 +8,44 @@ Use E:\InvisibleWars and feature/tabletop-strike-parry-dodge. Run `git -c safe.d
 
 Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Trivia_Standard.md) in full and follow the [SQL library workflow](../tools/question_library/README.md). Keep the complete KJV text. Five-book questions use canonical KJV order. The Scholar change below edits gameplay only.
 
+## Campaign playthrough checkpoint
+
+Use the regular seven-hero Windows build made from this check-in. Start a fresh test slot in Genesis and retain prior campaign saves. Visit an inn during a movement roll, buy provisions, repair a piece and leave. Confirm that leaving enables a fresh roll and that reopening the merchant before restock retains the depleted shelf. Continue with ordinary gear and supply use. The full campaign playthrough will provide the first real spending evidence for Phase 2D.
+
+The settlement departure exception was reproduced in the editor and fixed by copying patrol routes before animation. The merchant review passed the fresh-roll check after the fix. A level-7 Elior's settled Hard roll of 4 met Guard 4 in the Egypt fixtures. Campaign logging records his inputs and hit result if the reported miss occurs again.
+
+## Phase 2 economy | Approved planning direction
+
+See the [decision register](Equipment_Economy_Phase2/K_Decision_Register.md) and [2A–2D roadmap](Equipment_Economy_Phase2/I_J_Model_and_Implementation.md#j--implementation-roadmap). Use the existing inn stop and current silver rules. Passing through preserves the route. Choosing an inn service ends the roll and leaving offers a fresh roll. Keep Manna and thematic relics in special rewards or discoveries. The separate inventory-capacity proposal is closed because backpacks already provide carrying expansion. Armor wear is addressed. Verify companion interception order separately during armor economy work. The settlement repair trial quotes one full repair for the selected armor. Lamp Oil keeps its existing +3 seconds on eligible questions. Phase 2A adds the themed Settlement panel and its Arrange UI entry, direct access to Provisions/Equipment/Armor Repair, an in-shop equip-and-sell flow, and one +1 Genesis armor offer for the Future Warrior at 12 silver. Repair pricing remains the current Phase 2C baseline. The Vault stays retired with legacy fields readable. Review each stage and keep prices and gates adjustable for future boards. This handoff records planning decisions.
+
+## Phase 2B supplies and camping
+
+Settlement shelves offer three Bread servings, two Oil and Wine, two Repair Kits, two Healing Herbs, and Camping Gear. Cruse of Water becomes dependable at Abraham. Lentil Pottage and Balm of Gilead start at Jacob. Shop transactions charge per single serving. Named relics and Manna are absent from ordinary stock, and existing discovery routes remain available. Recovery uses one shared formula for the map and battle. Bread is 1 HP plus 10% maximum HP, Oil and Wine is 2 HP plus 15%, and the general Cruse is 1 plus 15% available Faith, capped at 8. Existing named Genesis provisions still use their die roll. Use the approved Phase 2B values as comparison settings, not final prices beyond current boards.
+
+The selected tent remains active when reopening Search / Rest and across campaign checkpoint saves. All owned tiers remain in their existing stacks. The standard tent remains available early, Medium is sold from Moses with a small rare-drop chance from Joseph, and Large remains available to existing owners. Full rest retains 25/50/85% recovery and ordinary interrupted-rest rules. Use the original pouch/backpack limits and Scholar benefits. Recovery on the campaign board and in formations is logged with the actual resource change.
+
+## Phase 2C armor maintenance
+
+The settlement quotes a single full repair for a selected worn or carried piece. The existing rate is two durability per silver, rounded up. A change to the selected piece or its condition refreshes the quote before payment. The field kit trial costs five silver and restores 2 + 12% of the equipped armor's maximum durability, rounded to the nearest whole point and bounded to 6–12. An encounter kit restores half that amount rounded up, spends the attack, and uses no trivia question. Both restore at most the missing durability. The durability and wear rules for hits are unchanged. See the [armor trial comparison](Equipment_Economy_Phase2/C_D_Recovery_and_Armor.md#d--armor-maintenance).
+
+Chapter encounters now resolve Elior's catch and shelter and Shamar's Bulwark before any residual hit reaches armor. The lethal rescue check still follows armor. Ordinary formations already give full interceptions priority over armor. The [local regression suite](../work/armor-2c-verified4.log) exercised interception, residual damage, repairs, prior saves and the settlement UI. The [visual shop review](../work/armor-2c-shop2.log) passed full repair, Arrange UI, and the fresh roll after departing the settlement. Patrol playback now copies its routes before animation so the reused route lists cannot interrupt departure.
+
+In the Egypt report, a level-7 Elior's final 4 on a correct Hard attack totals 7 before contact bonuses. It hits all normal Guard thresholds regardless of the walking stick's damage bonus. The regression reproduced a skirmisher evading Màiri's correct normal attack while Call Fire Down connected, with Elior hitting after either action on the same final die face. The exact reported fight was unavailable in local logs. The existing campaign log now includes Elior's face, threshold and outcome alongside the action for subsequent diagnosis.
+
+## Phase 2D economy validation
+
+Campaign logs now record wallet snapshots, successful silver transactions, merchant stock and refresh timing, armor wear, and actual camp and inn recovery. Entries honor the existing combat logging toggle. No save format or payout changes are part of this stage. The Unity shop fixture recorded six successful transactions from 30 to 14 silver and reconciled without discrepancies. Rejected purchases, stale repair quotes, reopened shops and the 24-hour restock were exercised without extra charges.
+
+Read the [Phase 2D validation](Equipment_Economy_Phase2/L_Economy_Validation.md) for the command, evidence limits and visit-based projection. The first analysis found 84 historical board starts and zero full real-play wallet records under the new instrumentation. The early and late visit scenarios use current prices and exclude the boss reward from visit funds. Capture live transactions before drawing conclusions about income or retuning prices.
+
+## Equipment update
+
+The Bible Scholar starts with the free small backpack. All seven heroes can buy and find upgrades that add two, four or six regular item slots without using a stack slot. The bigger pack keeps all packed items. Only the Scholar has the pack's extra treasure slot. Small packs are stocked from Genesis, medium from Jacob, and large packs are rare drops from Moses onward. Keep checkpoint saves at existing board boundaries.
+
+Standard armor maximums are 20/28/38/50/64. Every Reinforced maximum is below the next standard rank. Preserve worn state by proportion on upgrade and keep broken armor broken. Carry at most two additional armor pieces. Equipping found armor at the limit explicitly leaves the old piece behind. Existing extra spares remain until used or retired. Inns and merchants retain repair. The Vault and its recovery UI are removed. Keep legacy serialized fields readable and outside live gameplay.
+
+Campaign checkpoints move to version 12 for pack tiers and durability. The equipment QA covers capacity, the two-spare limit, old saves and actual shop controls.
+
 ## Release 102 | Watchman Soak and Game guide
 
 Each whole Burden absorbs one point from a direct hit to Drubles, capped at three. Apply it after active defense and before armor wear. Burden Soak does not count as active prevention. The HUD shows the live Soak value. The shared armor economy is unchanged. The Watchman checks cover fractional charge, the per-hit cap, broken armor, the shared question and unchanged active prevention.

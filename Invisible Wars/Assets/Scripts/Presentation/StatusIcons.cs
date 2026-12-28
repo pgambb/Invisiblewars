@@ -330,7 +330,7 @@ namespace InvisibleWars
                     case "Question timer modifier":Add(name,12,b.TimerPenalty>0?Tone.Curse:Tone.Blessing,detail,1);break;
                     case "Temporary health":Add(name,9,Tone.Defense,detail,b.TemporaryHealth);break;
                     case "Hedge of Protection":case "Joseph’s Coat":case "Divine Intervention":Add(name,9,Tone.Defense,detail,1);break;
-                    case "Hezekiah’s Fig Poultice":Add(name,6,Tone.Blessing,detail,b.PoulticeRemaining);break;
+                    case "Lump of Figs":Add(name,6,Tone.Blessing,detail,b.PoulticeRemaining);break;
                     case "Double Strike":case "Piercing spear":case "Samson’s Jawbone":case "David’s Smooth Stone":Add(name,13,Tone.Blessing,detail,name=="Piercing spear"?0:1);break;
                     case "Scribe’s Bookmark":case "Discernment II":case "Elijah’s Girdle":Add(name,name=="Elijah’s Girdle"?12:10,Tone.Faith,detail,1);break;
                     default:

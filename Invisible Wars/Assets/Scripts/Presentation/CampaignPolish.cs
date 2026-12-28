@@ -101,11 +101,14 @@ namespace InvisibleWars
             if (worn.Equals(foundGear)) return false;
             rewardNext = next;
             acknowledgeReward = () => next("You passed up the equipment.");
-            bool room = gear.Storage.FreeSlot() >= 0;
+            bool room = gear.Storage.FreeSlotFor(foundGear) >= 0;
             bool keep = HeroGear.Removable(worn);
-            string outcome = !room ? "Carried gear is full." : keep ? "Your current piece will move to carried gear." : "Replaces your starting gear.";
+            bool discard = !weapon && !room && keep;
+            string outcome = discard ? "No spare armor space. Equipping this leaves your worn armor behind."
+                : !room ? "No room to carry this piece." : keep ? "Your current piece will move to carried gear." : "Replaces your starting gear.";
             keepForInn.interactable = room;
-            equipWeapon.interactable = room || !keep;
+            equipWeapon.interactable = room || !keep || discard;
+            equipWeapon.GetComponentInChildren<TMP_Text>(true).text = discard ? "Equip & leave old" : "Equip";
             ShowGearArt(discoveryIcon,foundGear);
             discoveryName.text = foundGear.Label(occupation);
             ShowReward("Equipment found", $"{(weapon ? "" : $"{foundGear.MaxHP} HP · {foundGear.Trait}")}\nWearing: {worn.Label(occupation)}\n{outcome}", true);
@@ -130,9 +133,11 @@ namespace InvisibleWars
         private bool ConvertDuplicate(Treasure item, out string reward)
         {
             reward = "";
-            if (!treasures.OwnsArtifact(item, gear.Storage)) return false;
+            if (!treasures.OwnsArtifact(item)) return false;
             int silver = CampaignLoot.SellPrice(item);
+            int before = campaignLoot.Silver;
             campaignLoot.ChangeSilver(silver);
+            LogSilverChange("duplicate", before, $"item={item} position={run.Position}");
             reward = $"+{silver} silver";
             return true;
         }
@@ -145,7 +150,10 @@ namespace InvisibleWars
             acknowledgeReward = () => OfferLoot(item, source, next, announced: true);
             SupplyArt(discoveryIcon, item);
             discoveryName.text = TreasureInventory.Name(item);
-            ShowReward("Item found", source, false);
+            if (TreasureInventory.IsBackpackUpgrade(item))
+                ShowReward("Backpack found", $"{source}\n{TreasureInventory.Description(item)}", false);
+            else
+                ShowReward("Item found", source, false);
         }
 
         private void ShowReward(string heading, string details, bool upgrade)
@@ -155,12 +163,16 @@ namespace InvisibleWars
             rewardHeadline.text = heading;
             rewardDetails.text = details.Trim();
             discoveryCapacity.text = PouchLabel;
+            if (upgrade && !foundGear.weapon)
+                discoveryCapacity.text = $"Spare armor {gear.Storage.CarriedArmorCount}/{GearStorage.SpareArmorLimit}";
             discoveryIcon.enabled = discoveryIcon.texture != null;
             RpgUi.Place((RectTransform)rewardContinue.transform, upgrade ? .665f : .323f, .071f, upgrade ? .94f : .677f, .245f);
             equipWeapon.gameObject.SetActive(upgrade);
             keepForInn.gameObject.SetActive(upgrade);
             rewardContinue.GetComponentInChildren<TMP_Text>(true).text = upgrade ? "Pass" : "Continue";
-            StartCoroutine(BurstReward(upgrade && equipWeapon.interactable ? equipWeapon : rewardContinue));
+            bool replacingAtCapacity = upgrade && !foundGear.weapon && gear.Storage.FreeSlotFor(foundGear) < 0
+                && HeroGear.Removable(gear.Worn(false));
+            StartCoroutine(BurstReward(upgrade && equipWeapon.interactable && !replacingAtCapacity ? equipWeapon : rewardContinue));
         }
 
         private IEnumerator BurstReward(Button focus)
@@ -195,12 +207,17 @@ namespace InvisibleWars
             if (MenuIsOpen || !rewardPanel.activeSelf || rewardNext == null) return;
             var storage = gear.Storage;
             var worn = gear.Worn(foundGear.weapon);
+            bool leftWornArmor = false;
             if (!equip || HeroGear.Removable(worn))
             {
-                int free = storage.FreeSlot();
-                if (free < 0) return;
-                storage.Put(free,equip ? worn : foundGear);
-                gear = gear.WithStorage(storage);
+                int free = storage.FreeSlotFor(foundGear);
+                if (free >= 0)
+                {
+                    storage.Put(free, equip ? worn : foundGear);
+                    gear = gear.WithStorage(storage);
+                }
+                else if (equip && !foundGear.weapon) leftWornArmor = true;
+                else return;
             }
             if (equip)
             {
@@ -209,7 +226,8 @@ namespace InvisibleWars
             }
             var next = rewardNext;
             CloseReward();
-            next((equip ? "Equipped " : "Packed: ") + foundGear.Label(occupation) + ".");
+            next((equip ? "Equipped " : "Packed: ") + foundGear.Label(occupation) + "." +
+                (leftWornArmor ? " Left the previous armor behind." : ""));
         }
 
         private void ContinueReward()

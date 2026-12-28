@@ -43,11 +43,21 @@ namespace InvisibleWars
         public int wear;
         internal static int Durability(int rank) => rank switch
         {
+            0 => 20, 1 => 28, 2 => 38, 3 => 50, 4 => 64, _ => 0
+        };
+        internal static int PreviousDurability(int rank) => rank switch
+        {
             0 => 10, 1 => 15, 2 => 20, 3 => 26, 4 => 32, _ => 0
         };
         public int MaxHP => weapon ? 0 : resistance == ChestResistance.Reinforced
             ? (5 * Durability(rank) + 2) / 4 : Durability(rank);
         public int HP => MaxHP - wear;
+        internal int FullRepairPrice => (wear + 1) / 2;
+        internal int FieldRepairAmount(bool emergency)
+        {
+            int mapRepair = System.Math.Clamp(2 + (MaxHP * 12 + 50) / 100, 6, 12);
+            return System.Math.Min(wear, emergency ? (mapRepair + 1) / 2 : mapRepair);
+        }
         internal bool Lightweight => resistance == ChestResistance.Lightweight && HP > 0;
         internal string Trait => resistance switch
         {
@@ -116,20 +126,31 @@ namespace InvisibleWars
         public GearPiece parcel;
         // Slot zero is the original inn parcel. Old saves need no conversion.
         public const int CarryCapacity = 8;
+        internal const int SpareArmorLimit = 2;
         public GearSlot[] extra;
         public bool loanWeapon, loanArmor;
         public int reserveWear;
-        // Convert a copy, including arrays shared with a retry checkpoint. Retain
-        // absolute wear on usable pieces, and zero remaining HP on broken pieces.
-        internal bool UpgradeDurability(int rank)
+        // Convert a copy, including arrays shared with a retry checkpoint.
+        // Keep the previous condition percentage, including broken gear.
+        internal bool UpgradeDurability(int rank, int version = 10)
         {
-            static bool Convert(ref GearPiece piece)
+            bool Convert(ref GearPiece piece)
             {
-                if (!piece.Valid || (int)piece.resistance > (int)ChestResistance.Poison) return false;
+                if (!piece.Valid || (version <= 10 && piece.resistance > ChestResistance.Poison)) return false;
                 if (piece.weapon) return true;
-                int oldMax = 8 + 4 * piece.rank;
-                if (piece.wear > oldMax) return false;
-                if (piece.wear == oldMax) piece.wear = piece.MaxHP;
+                int previousMax = GearPiece.PreviousDurability(piece.rank);
+                if (version <= 10)
+                {
+                    int legacyMax = 8 + 4 * piece.rank;
+                    if (piece.wear > legacyMax) return false;
+                    if (piece.wear == legacyMax) piece.wear = previousMax;
+                }
+                else if (piece.resistance == ChestResistance.Reinforced)
+                {
+                    previousMax = (5 * previousMax + 2) / 4;
+                }
+                if (piece.wear > previousMax) return false;
+                piece.wear = (piece.wear * piece.MaxHP + previousMax / 2) / previousMax;
                 return true;
             }
             var worn = new GearPiece { rank = rank, resistance = chestResistance, wear = armorWear };
@@ -173,6 +194,20 @@ namespace InvisibleWars
             return -1;
         }
 
+        internal int CarriedArmorCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < CarryCapacity; i++)
+                    if (At(i) is GearPiece piece && !piece.weapon) count++;
+                return count;
+            }
+        }
+
+        internal int FreeSlotFor(GearPiece piece) =>
+            !piece.weapon && CarriedArmorCount >= SpareArmorLimit ? -1 : FreeSlot();
+
         // Copy on write so chapter checkpoints keep their original gear.
         public void Put(int index, GearPiece? value)
         {
@@ -189,13 +224,12 @@ namespace InvisibleWars
         public StoredSupply[] supplies;
         public const int Capacity = 20;
         public int Count => (vault?.Length ?? 0) + (supplies?.Length ?? 0);
-        public int rentalChapter;
         public bool Valid => System.Enum.IsDefined(typeof(ChestResistance), chestResistance) &&
             reserveWear >= 0 && reserveWear <= GearPiece.Durability(0) && (!carrying || parcel.Valid) &&
             (extra == null || extra.Length < CarryCapacity && System.Array.TrueForAll(extra, slot => !slot.occupied || slot.piece.Valid)) &&
-            rentalChapter >= 0 &&
             Count <= Capacity && (supplies == null || System.Array.TrueForAll(supplies, x =>
-                System.Enum.IsDefined(typeof(Treasure),x.item) && x.count > 0 && x.count <= TreasureInventory.StackLimit(x.item))) &&
+                System.Enum.IsDefined(typeof(Treasure),x.item) && !TreasureInventory.IsBackpackUpgrade(x.item) &&
+                x.count > 0 && x.count <= TreasureInventory.StackLimit(x.item))) &&
             (vault == null || System.Array.TrueForAll(vault, piece => piece.Valid));
     }
 
@@ -249,7 +283,8 @@ namespace InvisibleWars
             if (source == target || source < ArmorSlot || target < ArmorSlot ||
                 source >= GearStorage.CarryCapacity || target >= GearStorage.CarryCapacity ||
                 Piece(source) is not GearPiece item) return false;
-            if (source < 0) return target >= 0 && Removable(item) && !Storage.At(target).HasValue;
+            if (source < 0)
+                return target >= 0 && Removable(item) && !Storage.At(target).HasValue && Storage.FreeSlotFor(item) >= 0;
             return target >= 0 || item.weapon == (target == WeaponSlot);
         }
 

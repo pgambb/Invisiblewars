@@ -90,12 +90,13 @@ namespace InvisibleWars
             LogGenesis("armor",$"trait={t.Armor.resistance} maxHP={t.Armor.MaxHP}");
             NewPhase();
         }
-        private static bool FormationSupply(Treasure item)=>item is Treasure.HearthCake or Treasure.ElijahWater
-            or Treasure.PiercingSpear or Treasure.OilAndWine or Treasure.ElijahGirdle or Treasure.ScribesBookmark or Treasure.LampOil
-            or Treasure.MannaJar or Treasure.HolyOil or Treasure.ElishaOil or Treasure.Remedy or Treasure.PrayerCloth
+        private static bool FormationSupply(Treasure item)=>TreasureInventory.BattleRecoverySupply(item)
+            || item is Treasure.RepairKit or Treasure.PiercingSpear
+            or Treasure.ElijahGirdle or Treasure.ScribesBookmark or Treasure.LampOil
+            or Treasure.HolyOil or Treasure.ElishaOil or Treasure.Remedy or Treasure.PrayerCloth
             or Treasure.BrassSerpent or Treasure.BronzeSerpent or Treasure.PaulHandkerchief or Treasure.TravelersCloak
             or Treasure.SmoothStone or Treasure.HedgeOfProtection or Treasure.SeamlessCoat or Treasure.JosephCoat
-            or Treasure.FigPoultice or Treasure.GoliathSword or Treasure.JordanStone;
+            or Treasure.GoliathSword or Treasure.JordanStone;
         private void FormationItems()
         {
             if(PouchCovered||playingMoves||reviewing||trivia!=null)return;
@@ -156,6 +157,11 @@ namespace InvisibleWars
             LogGenesis("answer",$"{tactics.Round} | {tactic} | {activeQuestion.Difficulty} | {activeQuestion.Id} | {result} | {tactics.Report}");
             if(GenesisLogging)
             {
+                if (tactics.Companion != null && tactics.Rolls.TryGetValue(tactics.Companion, out var roll))
+                {
+                    var strike = tactics.Events.LastOrDefault(e => e.from == tactics.Companion && e.cue is T.Cue.Attack or T.Cue.Swing);
+                    LogGenesis("companion-roll", $"Elior | {tactic} | {roll.LogDetails} | {strike.to?.Name} | {strike.text}");
+                }
                 // Net formation HP includes companions and healing during resolution.
                 int loss=previousHP-tactics.Foes.Sum(x=>x.HP);
                 LogGenesis("skill-impact",$"{tactic} | {tactics.Spent-spent} | {loss} | {tactics.Living.Count()} | {tactics.Questions}");
@@ -168,7 +174,7 @@ namespace InvisibleWars
         private void ResolveFormation(bool question,bool correct)
         {
             var t=tactics;
-            int hp=t.Hero.HP,paid=t.Spent;
+            int hp=t.Hero.HP,paid=t.Spent,armorBefore=gear.Worn(false).HP;
             if(t.IsW&&!battle.IsAngelTrial)watchShot=t.Play(question?watchSkill:"Next",question?chosenValue:1,correct,battle.Protecting,true);
             else t.Resolve(tactic,question?chosenValue:1,correct);
             if(battle.IsPickpocket&&question)
@@ -182,6 +188,7 @@ namespace InvisibleWars
             if(t.Spent>paid)RecordFaithPaid(t.Spent-paid);
             run.RecordWarriorDamage(Math.Max(0,hp-t.Hero.HP));
             gear=gear.WithWear(t.Armor.wear);
+            LogArmorWear(armorBefore, tactic.ToString());
             battle.SyncFormation(t,question);
             if(t.Finished)feedback=(t.Won?"Victory":"Defeat")+"   ·   "+feedback;
         }

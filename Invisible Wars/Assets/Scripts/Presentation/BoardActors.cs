@@ -545,7 +545,7 @@ namespace InvisibleWars
                 return Mathf.Max(p.x,q.x)>=-.12f && Mathf.Min(p.x,q.x)<=1.12f &&
                        Mathf.Max(p.y,q.y)>=-.15f && Mathf.Min(p.y,q.y)<=1.15f;
             }
-            IEnumerator Patrol(BoardEncounter walker,List<BoardSpace> path)
+            IEnumerator Patrol(BoardEncounter walker,BoardSpace[] path)
             {
                 if (walker.Darkness!=null || walker.Defeated || !markers.TryGetValue(walker, out var marker)) yield break;
                 bool pilferer=walker==boardEncounters.NightThief;
@@ -581,10 +581,12 @@ namespace InvisibleWars
                 SetMarkerSprite(marker, idle);
             }
             var routes=chariot?boardEncounters.ChariotMoves:boardEncounters.EdenMoves;
+            // The board reuses these route buffers while an animation can still be in progress.
+            var walking = new List<IEnumerator>(routes.Count);
+            foreach (var (walker, path) in routes)
+                walking.Add(Patrol(walker, path.ToArray()));
             if(eden)
             {
-                var walking=new List<IEnumerator>();
-                foreach(var (walker,path) in routes)walking.Add(Patrol(walker,path));
                 while(walking.Count>0)
                 {
                     for(int i=walking.Count-1;i>=0;i--)
@@ -592,7 +594,7 @@ namespace InvisibleWars
                     if(walking.Count>0)yield return null;
                 }
             }
-            else foreach(var (walker,path) in routes)yield return Patrol(walker,path);
+            else foreach (var patrol in walking) yield return patrol;
             if(chariot)yield break;
             var moves = new List<(SpriteRenderer Marker, Sprite Idle, Sprite[] Walk, Vector3 Start, Vector3 End, float Duration)>();
             float totalSeconds = 0f;

@@ -107,8 +107,6 @@ namespace InvisibleWars
                 int before = battle.Faith;
                 battle.PromoteHero(level);
                 faithGrowth = battle.Faith - before;
-                if (occupation == HeroOccupation.BibleScholar && previous < 6 && level >= 6)
-                    battleStage.EquipCombatGear(EquippedCombatClip);
             }
             else
             {
@@ -144,7 +142,7 @@ namespace InvisibleWars
             {
                 HeroOccupation.FutureWarrior => "Double Strike can now ready before each question.",
                 HeroOccupation.Archaeologist => "Expose Weakness II unlocked.",
-                HeroOccupation.BibleScholar => "Dodge and backpack unlocked.",
+                HeroOccupation.BibleScholar => "Backpack defense unlocked.",
                 HeroOccupation.ProdigalSon => "Steadfast unlocked.",
                 HeroOccupation.Watchman or HeroOccupation.Psalmist => "",
                 _ => "Resurrection unlocked."

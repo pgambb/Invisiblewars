@@ -210,17 +210,19 @@ namespace InvisibleWars
         private bool incomingIncludesPoison;
         public bool LastPoisonHurt { get; private set; }
         public bool Poisoned { get; private set; }
-        private int poulticeQuestions;
+        private int poulticeRemaining, poulticeTicks;
         internal int MapFaithReservation { get; set; }
         internal int LastPoulticeHealing { get; private set; }
         internal void EnterPoisoned(bool poisoned) => Poisoned = poisoned;
 
         private void ResolvePoultice()
         {
-            if (poulticeQuestions == 0 || WarriorHealth == 0)
+            LastPoulticeHealing = 0;
+            if (poulticeRemaining == 0 || WarriorHealth == 0)
                 return;
-            int heal = EnemyHealth == 0 ? poulticeQuestions : 1;
-            poulticeQuestions -= heal;
+            int heal = EnemyHealth == 0 ? poulticeRemaining : (poulticeRemaining + poulticeTicks - 1) / poulticeTicks;
+            poulticeTicks--;
+            poulticeRemaining -= heal;
             LastPoulticeHealing = Math.Min(HeroMaxHealth - WarriorHealth, heal);
             WarriorHealth += LastPoulticeHealing;
         }
@@ -1368,6 +1370,8 @@ namespace InvisibleWars
             return true;
         }
 
+        internal Func<bool, int> EmergencyArmorRepair;
+
         internal bool CostsAttack(Treasure item) => Tabletop &&
             item is not (Treasure.LampOil or Treasure.ElijahGirdle or Treasure.ScribesBookmark or Treasure.PiercingSpear);
         internal bool CanSpendItemAction(Treasure item) => !CostsAttack(item) ||
@@ -1399,12 +1403,11 @@ namespace InvisibleWars
             (item switch
             {
                 Treasure.BronzeSerpent => Poisoned,
-                Treasure.FigPoultice => !IsAngelTrial && poulticeQuestions == 0,
+                Treasure.RepairKit => Tabletop && !IsAngelTrial && EmergencyArmorRepair?.Invoke(false) > 0,
+                Treasure.FigPoultice => !IsAngelTrial && poulticeRemaining == 0 && WarriorHealth < HeroMaxHealth,
                 Treasure.JordanStone => HasExposure || PilfererEffect==FearSpecial.WordsOfDoubt || QuestionEffect is FearSpecial.DirtyTricks or FearSpecial.WordsOfDoubt
                     or FearSpecial.LoadedChoice or FearSpecial.Pressure,
-                Treasure.HearthCake or Treasure.OilAndWine => WarriorHealth < HeroMaxHealth,
-                Treasure.ElijahWater => Faith < MaxFaith,
-                Treasure.MannaJar => Faith < MaxFaith,
+                _ when TreasureInventory.BattleRecoverySupply(item) => CanRecoverWithSupply(item),
                 Treasure.SmoothStone => !stoneReady,
                 Treasure.HedgeOfProtection => !hedgeReady,
                 Treasure.LampOil => !TimeTreasureReady,
@@ -1413,6 +1416,12 @@ namespace InvisibleWars
                 _ => CanUseNewTreasure(item, run)
             });
 
+        private bool CanRecoverWithSupply(Treasure item)
+        {
+            var recovery = TreasureInventory.SupplyRecovery(item, HeroMaxHealth, MaxFaith);
+            return recovery.HP > 0 && WarriorHealth < HeroMaxHealth || recovery.Faith > 0 && Faith < MaxFaith;
+        }
+
         public bool TryUseTreasure(Treasure item, BoardRun run = null, System.Random random = null, int? healingRoll = null)
         {
             if (!CanUseTreasure(item, run) || healingRoll is < 1 or > 6)
@@ -1420,24 +1429,28 @@ namespace InvisibleWars
             var previousTurn = Turn;
             switch (item)
             {
-                case Treasure.HearthCake:
-                case Treasure.ElijahWater:
-                    if (healingRoll > 4) return false;
-                    int roll = healingRoll ?? (random ?? new System.Random()).Next(1, 5);
-                    if (item == Treasure.HearthCake)
-                        WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + ProvisionRecovery(HeroMaxHealth, roll));
-                    else Faith = Math.Min(MaxFaith, Faith + ProvisionRecovery(MaxFaith, roll));
+                case Treasure.FigPoultice:
+                    poulticeRemaining = TreasureInventory.SupplyRecovery(item, HeroMaxHealth, MaxFaith).HP;
+                    poulticeTicks = 4;
+                    break;
+                case var supply when TreasureInventory.BattleRecoverySupply(supply):
+                    int sides = TreasureInventory.RecoveryDie(supply);
+                    if (sides > 0 && healingRoll > sides) return false;
+                    int roll = sides == 0 ? 1 : healingRoll ?? (random ?? new System.Random()).Next(1, sides + 1);
+                    var recovery = TreasureInventory.SupplyRecovery(supply, HeroMaxHealth, MaxFaith, roll);
+                    if (recovery.HP > 0 && WarriorHealth < HeroMaxHealth)
+                        WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + recovery.HP);
+                    if (recovery.Faith > 0 && Faith < MaxFaith)
+                        Faith = Math.Min(MaxFaith, Faith + recovery.Faith);
+                    if (supply == Treasure.MannaJar && !Tabletop && CommittedFaith == 0)
+                        Turn = NextTurn();
                     break;
                 case Treasure.BronzeSerpent: Poisoned = false; break;
-                case Treasure.FigPoultice: poulticeQuestions = 4; break;
+                case Treasure.RepairKit:
+                    if (EmergencyArmorRepair?.Invoke(true) is not > 0) return false;
+                    break;
                 case Treasure.JordanStone: CleanseExposure(false); QuestionEffect = FearSpecial.None;
                     if(PilfererEffect==FearSpecial.WordsOfDoubt)PilfererEffect=FearSpecial.None;
-                    break;
-                case Treasure.OilAndWine: WarriorHealth = Math.Min(HeroMaxHealth, WarriorHealth + 3); break;
-                case Treasure.MannaJar:
-                    Faith = Math.Min(MaxFaith, Faith + 2);
-                    if (CommittedFaith == 0)
-                        Turn = NextTurn();
                     break;
                 case Treasure.SmoothStone: stoneReady = true; break;
                 case Treasure.HedgeOfProtection: hedgeReady = true; break;

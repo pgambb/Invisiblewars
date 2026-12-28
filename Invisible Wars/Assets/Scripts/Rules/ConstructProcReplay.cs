@@ -38,9 +38,219 @@ namespace InvisibleWars
         private struct Reply { public QuestionDifficulty Tier; public bool Correct; }
 
         // Invoked in batch mode. No scene load, campaign file access, or PlayerPrefs changes.
+        public static void ReplayScholarBackpack()
+        {
+            void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
+            var scholarSave = new CampaignCheckpoint
+            {
+                version = 11,
+                id = Guid.NewGuid().ToString("N"),
+                name = "Scholar starter pack",
+                chapter = "Genesis",
+                occupation = "BibleScholar",
+                health = HeroOccupations.MaxHealth(HeroOccupation.BibleScholar),
+                usedQuestions = Array.Empty<string>(),
+                inventory = new[]
+                {
+                    new CampaignCheckpoint.ItemStack { item = "OilAndWine", count = 2 }
+                }
+            };
+            Require(scholarSave.TryRead(out _, out _, out var scholarBag) && scholarBag.HasBackpack &&
+                scholarBag.ItemCapacity == 5 && scholarBag.TreasureCapacity == 3 &&
+                !scholarBag.InBackpack(Treasure.OilAndWine), "existing level 1 Scholar save gets the small pack");
+            foreach (var item in new[] { Treasure.HearthCake, Treasure.ElijahWater, Treasure.MannaJar, Treasure.HealingScroll,
+                Treasure.GideonsTrumpet, Treasure.DavidSling, Treasure.ElijahMantle })
+                Require(scholarBag.TryAdd(item), "fill the level 1 Scholar pouch and backpack");
+            Require(scholarBag.InBackpack(Treasure.MannaJar) && scholarBag.InBackpack(Treasure.HealingScroll) &&
+                scholarBag.InBackpack(Treasure.ElijahMantle) && !scholarBag.TryAdd(Treasure.Remedy) &&
+                !scholarBag.TryAdd(Treasure.PaulApron), "both backpack limits");
+            scholarSave.inventory = TreasureInventory.Pool.Where(item => scholarBag.Count(item) > 0)
+                .Select(item => new CampaignCheckpoint.ItemStack
+                {
+                    item = item.ToString(),
+                    count = scholarBag.Count(item),
+                    backpack = scholarBag.InBackpack(item)
+                }).ToArray();
+            Require(scholarSave.TryRead(out _, out _, out var reloaded) && reloaded.ItemCount == 5 &&
+                reloaded.TreasureCount == 3 && reloaded.InBackpack(Treasure.MannaJar) &&
+                reloaded.InBackpack(Treasure.ElijahMantle), "early pack survives checkpoint reload");
+            reloaded.Configure(6, HeroOccupation.BibleScholar);
+            Require(reloaded.ItemCapacity == 6 && reloaded.TreasureCapacity == 4 &&
+                reloaded.InBackpack(Treasure.ElijahMantle), "level 6 still grants the normal pouch growth");
+            Debug.Log("PASS Scholar starter backpack, capacity limits, checkpoint reload and level 6 pouch growth.");
+        }
+
+        public static void ReplayBackpackUpgrades()
+        {
+            void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
+            ReplayScholarBackpack();
+            var ranks = new[] { Treasure.SmallBackpack, Treasure.MediumBackpack, Treasure.LargeBackpack };
+            foreach (HeroOccupation hero in Enum.GetValues(typeof(HeroOccupation)))
+            {
+                var bag = new TreasureInventory();
+                bag.Configure(15, hero);
+                bag.Expand();
+                bool scholar = hero == HeroOccupation.BibleScholar;
+                var shop = new CampaignLoot(hero, new LootProgress { silver = 100 });
+                Require(bag.HasBackpack == scholar, "only the Scholar starts with a pack");
+                var supplies = TreasureInventory.Pool.Where(item => !TreasureInventory.IsTreasure(item) &&
+                    !TreasureInventory.IsBackpackUpgrade(item) && item != Treasure.Fieldstone).ToArray();
+                foreach (var item in supplies.Take(bag.PouchItems))
+                    Require(bag.TryAdd(item), "fill the primary pouch");
+                int first = scholar ? 1 : 0;
+                for (int i = first; i < ranks.Length; i++)
+                {
+                    var upgrade = ranks[i];
+                    int balance = shop.Silver;
+                    Require(shop.TryBuy(upgrade, bag) && shop.Silver == balance - CampaignLoot.BuyPrice(upgrade) &&
+                        bag.BackpackItemSlots == (i + 1) * 2 && bag.Count(upgrade) == 0, "equip without a free pouch slot");
+                    Require(!shop.TryBuy(upgrade, bag) && !shop.TryBuy(ranks[0], bag) &&
+                        shop.Silver == balance - CampaignLoot.BuyPrice(upgrade), "reject duplicates and downgrades");
+                    for (int j = bag.ItemCount; j < bag.ItemCapacity; j++)
+                        Require(bag.TryAdd(supplies[j]) && bag.InBackpack(supplies[j]), "fill pack and preserve its old contents");
+                }
+                Require(bag.PouchItems == 6 && bag.ItemCapacity == 12 && !bag.TryAdd(supplies[12]),
+                    "large pack reaches exactly six additional regular slots");
+                foreach (var artifact in TreasureInventory.Pool.Where(TreasureInventory.IsTreasure).Take(bag.TreasureCapacity))
+                    Require(bag.TryAdd(artifact), "fill separate treasure capacity");
+                Require(bag.TreasureCapacity == 3 + (scholar ? 1 : 0), "only Scholar gains a treasure slot");
+                if (hero == HeroOccupation.Archaeologist)
+                    Require(bag.TryAdd(Treasure.Fieldstone) && !bag.MoveStack(Treasure.Fieldstone), "Fieldstones remain outside pack limits");
+
+                var checkpoint = new CampaignCheckpoint
+                {
+                    version = CampaignCheckpoint.CurrentVersion, id = Guid.NewGuid().ToString("N"),
+                    name = "Pack limits", chapter = "Moses", occupation = hero.ToString(),
+                    score = HeroOccupations.ScoreForLevel(15), health = HeroOccupations.MaxHealth(hero, 15),
+                    backpackTier = bag.Backpack, expandedPouch = true, usedQuestions = Array.Empty<string>(),
+                    inventory = TreasureInventory.Pool.Where(item => bag.Count(item) > 0).Select(item =>
+                        new CampaignCheckpoint.ItemStack { item = item.ToString(), count = bag.Count(item), backpack = bag.InBackpack(item) }).ToArray()
+                };
+                var loaded = JsonUtility.FromJson<CampaignCheckpoint>(JsonUtility.ToJson(checkpoint));
+                Require(loaded.inventory.Length > 12 && loaded.TryRead(out _, out _, out var restored) &&
+                    restored.Backpack == BackpackTier.Large && restored.UniqueCount == bag.UniqueCount &&
+                    TreasureInventory.Pool.All(item => bag.InBackpack(item) == restored.InBackpack(item)), "load a full large pack");
+            }
+            Require(CampaignLoot.SanctuaryStock(1, BoardChapter.Genesis).Contains(Treasure.SmallBackpack) &&
+                !CampaignLoot.MerchantStock(1, BoardChapter.Abraham).Contains(Treasure.MediumBackpack) &&
+                CampaignLoot.MerchantStock(1, BoardChapter.Jacob).Contains(Treasure.MediumBackpack) &&
+                !CampaignLoot.SanctuaryStock(1, BoardChapter.Wilderness).Contains(Treasure.LargeBackpack), "chapter shelves");
+            var traveler = new TreasureInventory();
+            Require(CampaignLoot.DrawRegularEnemy(BoardChapter.Genesis, 1, 99, 0, traveler) == Treasure.SmallBackpack &&
+                CampaignLoot.DrawRegularEnemy(BoardChapter.Abraham, 3, 99, 0, traveler) == Treasure.MediumBackpack &&
+                CampaignLoot.DrawRegularEnemy(BoardChapter.Moses, 6, 99, 0, traveler) == Treasure.LargeBackpack &&
+                !TreasureInventory.IsBackpackUpgrade(CampaignLoot.DrawRegularEnemy(BoardChapter.Moses, 6, 0, 0, traveler)),
+                "rare tier gates and no pack on a common roll");
+            Require(traveler.TryAdd(Treasure.LargeBackpack) &&
+                !TreasureInventory.IsBackpackUpgrade(CampaignLoot.DrawRegularEnemy(BoardChapter.Moses, 6, 99, 0, traveler)),
+                "max pack owners receive ordinary loot");
+            Debug.Log("PASS backpack upgrades for seven heroes, merchant and drop tiers, full-pack round trips, and Fieldstone exemption.");
+        }
+
+        public static void ReplaySuppliesAndTents()
+        {
+            void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
+            int rows = 0;
+            foreach (HeroOccupation hero in Enum.GetValues(typeof(HeroOccupation)))
+            foreach (int level in new[] { 1, 3, 5, 8, 10, 12, 15 })
+            {
+                int hp = HeroOccupations.MaxHealth(hero, level);
+                int fp = HeroOccupations.MaxFaith(hero, level);
+                int bread = TreasureInventory.SupplyRecovery(Treasure.Bread, hp, fp).HP;
+                int oil = TreasureInventory.SupplyRecovery(Treasure.OilAndWine, hp, fp).HP;
+                int cruse = TreasureInventory.SupplyRecovery(Treasure.WaterCruse, hp, fp).Faith;
+                Require(bread == 1 + (hp * 10 + 50) / 100 && oil == 2 + (hp * 15 + 50) / 100 &&
+                    5 * oil > 5 * bread && cruse == Math.Min(8, 1 + (fp * 15 + 50) / 100),
+                    $"recovery and full stack {hero} at {level}");
+                rows++;
+            }
+            Require(rows == 49 && TreasureInventory.SupplyRecovery(Treasure.OilAndWine, 74, 24).HP == 13 &&
+                TreasureInventory.SupplyRecovery(Treasure.Bread, 74, 24).HP == 8 &&
+                TreasureInventory.SupplyRecovery(Treasure.ElijahWater, 30, 24, 4).Faith == 7,
+                "late effectiveness and reserved Faith capacity");
+            int draws = 0;
+            foreach (BoardChapter chapter in Enum.GetValues(typeof(BoardChapter)))
+            foreach (int seed in new[] { 1, 12, 99 })
+            {
+                var stock = CampaignLoot.SanctuaryStock(seed, chapter);
+                Require(stock.Count(i => i == Treasure.Bread) == 3 && stock.Count(i => i == Treasure.OilAndWine) == 2 &&
+                    !stock.Any(TreasureInventory.IsTreasure) && !stock.Contains(Treasure.MannaJar) &&
+                    !stock.Contains(Treasure.CakeAndWater), "ordinary provisions only");
+                Require(stock.Contains(Treasure.CampingGear) &&
+                    stock.Contains(Treasure.MediumCampingGear) == (chapter >= BoardChapter.Moses) &&
+                    !stock.Contains(Treasure.LargeCampingGear), "tent stocking milestones");
+                Require(stock.Contains(Treasure.WaterCruse) == (chapter >= BoardChapter.Abraham) &&
+                    stock.Contains(Treasure.LentilPottage) == (chapter >= BoardChapter.Jacob), "ordinary provision milestones");
+                Require(stock.SequenceEqual(CampaignLoot.MerchantStock(seed, chapter)), "same seed and board give repeatable offers");
+                draws++;
+            }
+            var tentLoot = new TreasureInventory();
+            Require(CampaignLoot.DrawRegularEnemy(BoardChapter.Joseph, 5, 99, 16, tentLoot) == Treasure.MediumCampingGear &&
+                CampaignLoot.DrawRegularEnemy(BoardChapter.Jacob, 4, 99, 16, tentLoot) != Treasure.MediumCampingGear &&
+                CampaignLoot.DrawRegularEnemy(BoardChapter.Joseph, 5, 0, 16, tentLoot) != Treasure.MediumCampingGear,
+                "medium tent rare discovery gate");
+            var checkout = new CampaignLoot(HeroOccupation.FutureWarrior, new LootProgress { silver=6 });
+            Require(checkout.TryBuy(Treasure.ElijahWater, tentLoot) && tentLoot.Count(Treasure.ElijahWater) == 1 &&
+                checkout.TrySell(Treasure.ElijahWater, tentLoot) && checkout.Silver < 6, "merchant unit is one serving, never a loot bundle");
+
+            var save = new CampaignCheckpoint
+            {
+                version=CampaignCheckpoint.CurrentVersion, id=Guid.NewGuid().ToString("N"), name="Camp fixture",
+                chapter="Genesis", occupation="FutureWarrior", health=18, usedQuestions=Array.Empty<string>(),
+                inventory=new[] { Treasure.CampingGear, Treasure.MediumCampingGear, Treasure.LargeCampingGear }
+                    .Select(x => new CampaignCheckpoint.ItemStack { item=x.ToString(), count=1 }).ToArray(),
+                activeTent=nameof(Treasure.MediumCampingGear)
+            };
+            var copy = JsonUtility.FromJson<CampaignCheckpoint>(JsonUtility.ToJson(save));
+            Require(copy.TryRead(out _,out _,out var tents) && tents.ActiveTent == Treasure.MediumCampingGear &&
+                tents.Count(Treasure.CampingGear) == 1 && tents.Count(Treasure.LargeCampingGear) == 1,
+                "one tent selection and all owned tents survive save round trip");
+            Require(tents.Copy().ActiveTent == tents.ActiveTent && tents.TryConsume(Treasure.MediumCampingGear) &&
+                !tents.ActiveTent.HasValue, "copy and sell or consume last active tent");
+            save.activeTent = null;
+            Require(save.TryRead(out _,out _,out var legacy) && !legacy.ActiveTent.HasValue &&
+                legacy.Count(Treasure.LargeCampingGear) == 1, "older saves keep their owned tents");
+            Require(TreasureInventory.CampRecovery(Treasure.CampingGear,20,4) == 2 &&
+                TreasureInventory.CampRecovery(Treasure.MediumCampingGear,20,4) == 5 &&
+                TreasureInventory.CampRecovery(Treasure.LargeCampingGear,20,4) == 8 &&
+                TreasureInventory.CampRecovery(Treasure.LargeCampingGear,10) == 9, "full and interrupted camp rounding");
+
+            var book = new TriviaBattle(false, 10, 74, 8, HeroOccupation.FutureWarrior, 15, FearSpecial.None);
+            book.ConfigureHero(15, 0, false, 0);
+            book.Tabletop = true;
+            var tactical = new Tactical(HeroOccupation.FutureWarrior, 15, BoardChapter.Genesis,
+                new[] { new Tactical.Spec(BasicEnemy.Warrior, 1), new Tactical.Spec(BasicEnemy.Bowman, 1) }, 1, 91, new Tactical.Balance());
+            tactical.Book = book;
+            tactical.Defense = false;
+            tactical.First = true;
+            tactical.Hero.HP = 60;
+            book.SyncFormation(tactical);
+            var supplies = new TreasureInventory();
+            Require(supplies.TryAdd(Treasure.OilAndWine) && supplies.TryAdd(Treasure.FigPoultice) &&
+                supplies.TryUse(Treasure.OilAndWine, book) && book.WarriorHealth == 73 &&
+                supplies.Count(Treasure.OilAndWine) == 0, "formation recovery from one serving");
+            tactical.Hero.HP = book.WarriorHealth;
+            tactical.AfterSupply();
+            book.SyncFormation(tactical);
+            Require(tactical.Defense && tactical.Questions == 0 && !supplies.TryUse(Treasure.FigPoultice, book) &&
+                supplies.Count(Treasure.FigPoultice) == 1, "supply spends one attack and cannot be used in defense");
+            tactical.Defense = false;
+            tactical.Hero.HP = 48;
+            book.SyncFormation(tactical);
+            Require(supplies.TryUse(Treasure.FigPoultice, book) && book.WarriorHealth == 48 &&
+                book.PoulticeRemaining == 11, "Lump of Figs queues recovery");
+            book.ResolvePoultice();
+            Require(book.WarriorHealth == 51 && book.PoulticeRemaining == 8, "poultice pays first scheduled tick");
+            book.EnemyHealth = 0;
+            book.ResolvePoultice();
+            Require(book.WarriorHealth == 59 && book.PoulticeRemaining == 0, "victory pays only remaining poultice");
+            Debug.Log($"PASS Phase 2B: {rows} hero/level recovery pairs, {draws} stock fixtures, per-serving sales, tent checkpoint and interrupted recovery, one-action formation supplies.");
+        }
+
         public static void ReplaySanctuary()
         {
             void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
+            ReplayScholarBackpack();
             var legacy = new CampaignCheckpoint {
                 version=10,id=Guid.NewGuid().ToString("N"),name="Legacy",chapter="Genesis",occupation="Minister",
                 health=11,usedQuestions=Array.Empty<string>(),
@@ -52,23 +262,7 @@ namespace InvisibleWars
                 oldBag.Count(Treasure.BuddingRod)==1 && legacy.gearStorage.Count==0 && legacy.lootProgress.silver==7,
                 "legacy overflow and duplicates");
             Require(legacy.TryRead(out _,out _,out _) && legacy.lootProgress.silver==7,"load twice");
-            var campBag=new TreasureInventory();
-            var campLoot=new CampaignLoot(HeroOccupation.Minister,new LootProgress{silver=36});
-            var campShop=CampaignLoot.MerchantStock(1);
-            var inn=CampaignLoot.SanctuaryStock(1);
-            foreach(var (tent,expected) in new[]{(Treasure.CampingGear,5),(Treasure.MediumCampingGear,10),(Treasure.LargeCampingGear,17)})
-            {
-                Require(campShop.Contains(tent) && inn.Contains(tent) && campLoot.TryBuy(tent,campBag),"tent purchase");
-                Require(TreasureInventory.CampRecovery(tent,20)==expected &&
-                    TreasureInventory.CampRecovery(tent,20,4)==expected/2 &&
-                    TreasureInventory.CampRecovery(tent,1)==1 && !AdvancedSkills.CanImprovise(tent),"tent recovery and interruption");
-            }
-            Require(campLoot.Silver==0 && TreasureInventory.CampRecovery(null,20)==1 &&
-                TreasureInventory.CampRecovery(Treasure.LargeCampingGear,10)==9,"tent prices, rounding, unassisted rest");
-            legacy.inventory=Array.ConvertAll(new[]{"CampingGear","MediumCampingGear","LargeCampingGear"},
-                x=>new CampaignCheckpoint.ItemStack{item=x,count=1});
-            Require(legacy.TryRead(out _,out _,out var tents) && tents.Count(Treasure.LargeCampingGear)==1 &&
-                tents.Count(Treasure.MediumCampingGear)==1 && tents.Count(Treasure.CampingGear)==1,"tent checkpoint");
+            ReplaySuppliesAndTents();
             var inventory = new TreasureInventory();
             for (int i=0;i<5;i++) Require(inventory.TryAdd(Treasure.OilAndWine),"five oils");
             Require(!inventory.TryAdd(Treasure.OilAndWine),"sixth oil");
@@ -76,7 +270,7 @@ namespace InvisibleWars
                 !inventory.TryAdd(Treasure.DavidSling) && inventory.Count(Treasure.DavidSling)==4,"one sling");
             var storage = new GearStorage { carrying=true, parcel = new GearPiece { rank=2, wear=4 },
                 supplies = new[] {new StoredSupply {item=Treasure.BuddingRod,count=1}} };
-            Require(inventory.OwnsArtifact(Treasure.BuddingRod,storage),"vault ownership");
+            Require(!inventory.OwnsArtifact(Treasure.BuddingRod), "retired storage does not block acquiring an artifact");
             var swapped = new HeroGear(0,0,0,default,storage).SwapParcel();
             Require(swapped.Armor==2 && swapped.Worn(false).wear==4 && swapped.SwapParcel().Storage.parcel.wear==4,"gear swap");
             const HeroOccupation hero = HeroOccupation.ProdigalSon;
@@ -94,7 +288,7 @@ namespace InvisibleWars
                 inventory.Count(Treasure.OilAndWine)==5,"no wasted attack or supply");
             test.WarriorHealth-=4;
             Require(inventory.TryUse(Treasure.OilAndWine,test,fixture) && test.EnemyAction &&
-                test.WarriorHealth==test.HeroMaxHealth-1 && inventory.Count(Treasure.OilAndWine)==4,"heal and defend");
+                test.WarriorHealth==test.HeroMaxHealth && inventory.Count(Treasure.OilAndWine)==4,"heal and defend");
             Require(inventory.TryAdd(Treasure.LampOil) && test.TryUseLiveTimeTreasure(Treasure.LampOil,inventory,fixture)
                 && test.EnemyAction && test.Turn==BattleTurn.AttackQuestion && test.TimeTreasureReady,"live timer");
             string dir = Path.GetFullPath(Path.Combine(Application.dataPath,"../../planning"));
@@ -137,11 +331,14 @@ namespace InvisibleWars
                         Require(step<250,"fight stalled");
                         bool defend=b.EnemyAction;
                         bool usedOpening=b.Gathering;
+                        int itemRound=b.RoundNumber;
                         if(!defend && b.WarriorHealth<=max/2 && bag.TryUse(Treasure.OilAndWine,b,run))
                         {
                             if (usedOpening) Require(!b.Gathering && b.LastGather,"healing consumed the Gather opening");
                             else if (b.Gathering) Require(!b.EnemyAction && b.Turn==BattleTurn.ChooseAction,"boss spent its action gathering");
-                            else Require(b.EnemyAction && !b.CanUseTreasure(Treasure.OilAndWine,run),"defend after healing");
+                            else Require(b.EnemyAction && !b.CanUseTreasure(Treasure.OilAndWine,run) ||
+                                b.RoundNumber > itemRound && !b.EnemyAction && b.Order.HeroFirst,
+                                "healing advances to defense or a new hero-first round");
                             uses++; used++; continue;
                         }
                         if(defend)

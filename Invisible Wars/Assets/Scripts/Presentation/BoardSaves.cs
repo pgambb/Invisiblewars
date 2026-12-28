@@ -373,6 +373,8 @@ namespace InvisibleWars
                 hipInjury = hipInjury,
                 score = run.Score,
                 expandedPouch = treasures.Expanded,
+                backpackTier = treasures.Backpack,
+                activeTent = treasures.ActiveTent?.ToString(),
                 lastConsumedTreasure = treasures.LastConsumed?.ToString(),
                 lootProgress = campaignLoot.Progress,
                 encounterSeed = encounterSeed,

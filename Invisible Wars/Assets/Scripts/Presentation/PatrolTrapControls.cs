@@ -174,7 +174,7 @@ namespace InvisibleWars
             ? HeroOccupations.Defense(occupation, run.HeroLevel)
             : HeroOccupations.SustainedAbility(occupation == HeroOccupation.Minister ? CombatTechnique.DivineIntervention : CombatTechnique.Fieldcraft);
 
-        private bool CanSacrificeToTrap => treasures.HasBackpack && warriorFaith < TrapProtection.Cost &&
+        private bool CanSacrificeToTrap => occupation == HeroOccupation.BibleScholar && run.HeroLevel >= 6 && warriorFaith < TrapProtection.Cost &&
             System.Array.Exists(TreasureInventory.Pool, treasures.InBackpack);
 
         private System.Collections.IEnumerator ShowTrapSurvival(string effect, string result)

@@ -138,7 +138,6 @@ namespace InvisibleWars
                 return "Use before choosing an attack. This spends your attack.";
             bool usable = battle != null ? battle.CanUseTreasure(item,run) || CanUseBattleCure(item) :
                 CanUseBoardTreasure(item) || item == Treasure.HealingScroll && CanUseHealingScroll() ||
-                item == Treasure.CakeAndWater && CanUseCake() ||
                 item == Treasure.TravelersCloak && run.PitchMarked && warriorFaith >= TriviaBattle.CloakFaithCost;
             if (usable) return "";
             if (battle?.ItemsDisabled == true) return "Items are disabled in this encounter.";
@@ -162,9 +161,9 @@ namespace InvisibleWars
                 Treasure.JordanStone when battle == null => "Triggers when a trail deception occurs.",
                 Treasure.ElijahMantle or Treasure.PaulApron or Treasure.ScarletCord => "Triggers when its condition occurs.",
                 Treasure.SafePassage or Treasure.FishingNet or Treasure.AaronSerpentRod or Treasure.RunningShoes => "Offered before a regular encounter.",
-                Treasure.OilAndWine or Treasure.HearthCake or Treasure.RavensBread when (battle?.WarriorHealth ?? warriorHealth) >= HeroMaxHealth => "Health is full.",
+                Treasure.OilAndWine or Treasure.HearthCake or Treasure.RavensBread or Treasure.Bread or Treasure.FigPoultice when (battle?.WarriorHealth ?? warriorHealth) >= HeroMaxHealth => "Health is full.",
                 Treasure.PrayerCloth or Treasure.PaulHandkerchief or Treasure.BrassSerpent or Treasure.AlabasterBox or Treasure.TravelersCloak => "No eligible harmful effect to remove.",
-                Treasure.MannaJar or Treasure.ElijahWater or Treasure.CanaWaterpot or Treasure.ElishaOil when (battle?.Faith ?? warriorFaith) >= (battle?.MaxFaith ?? BoardMaxFaith) => "Faith is full.",
+                Treasure.MannaJar or Treasure.ElijahWater or Treasure.WaterCruse or Treasure.CanaWaterpot or Treasure.ElishaOil when (battle?.Faith ?? warriorFaith) >= (battle?.MaxFaith ?? BoardMaxFaith) => "Faith is full.",
                 Treasure.GideonsTrumpet or Treasure.OliveLeaf when run.Fear == 0 => "There is no World Fear to convert.",
                 Treasure.ProvisionBasket when treasures.Expanded => "Pouch capacity already expanded.",
                 Treasure.BronzeSerpent => "Requires Poisoned.",
@@ -204,6 +203,10 @@ namespace InvisibleWars
             Treasure.PaulHandkerchief => "God worked miracles associated with handkerchiefs and aprons brought from Paul — Acts 19:11–12",
             Treasure.PaulApron => "Acts 19:11–12",
             Treasure.HemToken => "A woman touched Jesus’ garment and was healed — Mark 5:25–34",
+            Treasure.Bread => "Abraham offered bread to his visitors — Genesis 18:4–5",
+            Treasure.WaterCruse => "A cruse of water was by Saul’s bolster — 1 Samuel 26:11–12",
+            Treasure.LentilPottage => "Jacob gave Esau pottage of lentils — Genesis 25:29–34",
+            Treasure.PilgrimsSalve => "Merchants carried balm from Gilead — Genesis 37:25",
             Treasure.HearthCake => "The angel provided a cake baked on coals — 1 Kings 19:5–8",
             Treasure.ElijahWater => "Water accompanied the cake — 1 Kings 19:6",
             Treasure.RavensBread => "Ravens brought Elijah bread and meat — 1 Kings 17:4–6",
@@ -282,7 +285,8 @@ namespace InvisibleWars
             packButton.gameObject.SetActive(pack);
             pouchScroll.viewport.anchorMin=new Vector2(.315f,pack?.209f:.113f);
             if(!pack) arranging=false;
-            packButton.GetComponentInChildren<TMP_Text>(true).text=arranging ? "Done arranging" : "Arrange backpack";
+            packButton.GetComponentInChildren<TMP_Text>(true).text = arranging ? "Done arranging"
+                : $"Arrange {TreasureInventory.BackpackName(treasures.Backpack).ToLowerInvariant()}";
             gearHint.text=arranging ? swapSource.HasValue ? "Choose a matching stack to swap." : "Choose a stack to move." :
                 (battle==null ? "On the map" : "In an encounter")+"   ·   Select an item to inspect it.";
             pouchContent.sizeDelta = new Vector2(0,ownedItems.Length*PouchRowHeight);

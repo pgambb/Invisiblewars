@@ -358,20 +358,24 @@ namespace InvisibleWars
         private int PhysicalLoss(int damage) => Math.Max(0, damage - (PreviewArmor?.Invoke(damage) ?? ArmorUpgrade));
         private bool RiskyParry => TableParry && !Disarming && !CounterCommitted;
 
-        private int TableLoss(int tier, bool correct, bool dodge, out int paid, out int protectedHp, bool previewLightShield = false)
+        private int TableProtection(int damage, int tier, bool correct, bool dodge)
         {
-            int damage = BasicBlockLoss(tier, correct, dodge);
-            paid = protectedHp = 0;
+            int protectedHp = 0;
             if (poweredDefense && correct && (!TableParry || Disarming))
                 protectedHp = Math.Min(damage, PowerProtection(tier));
-            else if ((classReaction || previewLightShield) && Occupation == HeroOccupation.Minister && correct)
+            else if (classReaction && Occupation == HeroOccupation.Minister && correct)
                 protectedHp = Math.Min(damage, 2 + DefenseBase(tier) + AttackTrainingBonus);
             if (Occupation == HeroOccupation.ProdigalSon && ((bearerCommitted && correct && !dodge && !CounterCommitted) || rescueAccepted))
                 protectedHp = Math.Min(damage, rescueAccepted ? RescueShield : AllyShield);
-            int loss = PhysicalLoss(damage - protectedHp);
-            return RiskyParry && correct && IncomingWeapon > 0 ? Math.Max(1, loss) : loss;
+            return protectedHp;
         }
-        internal int PreviewTableLoss(int tier, bool dodge) => TableLoss(tier, true, dodge, out _, out _);
+
+        internal int PreviewTableLoss(int tier, bool dodge)
+        {
+            int damage = BasicBlockLoss(tier, true, dodge);
+            int loss = PhysicalLoss(damage - TableProtection(damage, tier, true, dodge));
+            return RiskyParry && IncomingWeapon > 0 ? Math.Max(1, loss) : loss;
+        }
         internal string LightShieldOffer =>
             "Shield of Faith costs 1 Faith on activation. Answer correctly to absorb damage.";
 
@@ -504,27 +508,38 @@ namespace InvisibleWars
                 LastTableParryAttempt=LastTableDodged=false;
                 return "Shamar intercepted.";
             }
-            int loss = TableLoss(value, correct, TableDodge, out int paid, out int protection);
             int afterBlock = BasicBlockLoss(value, correct, TableDodge);
-            LastArmorBlocked = 0;
-            if (PreviewArmor != null && AbsorbArmor != null)
+            int protection = TableProtection(afterBlock, value, correct, TableDodge);
+            int loss = Math.Max(0, afterBlock - protection);
+            bool armorTracksWear = PreviewArmor != null && AbsorbArmor != null;
+            if (armorTracksWear && LabBody != null)
             {
-                int raw = Math.Max(0, afterBlock - protection);
-                if(LabBody!=null){
-                    SwarmThreat=IncomingWeapon;SwarmPrevented=correct?IncomingWeapon-afterBlock:0;
-                    raw=LabBody(raw);
-                }
-                int protectable = raw - (RiskyParry && correct ? 1 : 0);
+                SwarmThreat = IncomingWeapon;
+                SwarmPrevented = correct ? IncomingWeapon - afterBlock : 0;
+                loss = LabBody(loss);
+            }
+
+            // Cover and interception happen before the hit reaches the hero's armor.
+            // Lethal rescue still checks the damage left after armor.
+            loss = EscortFight?.WardChapter(loss) ?? GuardianIntercept(loss, value, correct);
+            LastArmorBlocked = 0;
+            if (armorTracksWear)
+            {
+                int protectable = loss - (RiskyParry && correct ? 1 : 0);
                 if (!josephWard && !miracleActive && protectable > 0)
                     LastArmorBlocked = AbsorbArmor(protectable, ChestResistance.None);
-                loss = raw - LastArmorBlocked;
+                loss -= LastArmorBlocked;
+            }
+            else if (loss > 0)
+            {
+                loss = PhysicalLoss(loss);
+                if (RiskyParry && correct) loss = Math.Max(1, loss);
             }
             LastTableBlockAbsorbed = !TableDodge && !TableParry && correct && !CounterCommitted
                 ? IncomingWeapon - afterBlock + protection : rescueAccepted ? protection : 0;
             LastTableAvoided = correct && afterBlock - protection <= 0;
             LastTableParried = LastTableParryAttempt && correct && !Disarming;
-            if (paid > 0) PayFaith(paid);
-            loss=EscortFight?.WardChapter(loss)??GuardianBlock(loss,value,correct);
+            if (EscortFight == null) loss = GuardianRescue(loss);
             int before = WarriorHealth;
             int absorbed = Math.Min(loss, TemporaryHealth);
             TemporaryHealth -= absorbed;
@@ -557,7 +572,7 @@ namespace InvisibleWars
                 message += " " + SkyCondition + ".";
             if (classReaction)
                 message = ReactionStatus + ". " + message + (Occupation == HeroOccupation.BibleScholar && !poweredDefense ? "" :
-                    $" Absorbed {protection} HP; spent {(poweredDefense ? PowerDefense.Cost : bearerCommitted || Occupation == HeroOccupation.Minister ? 1 : paid)} Faith.");
+                    $" Absorbed {protection} HP; spent {(poweredDefense ? PowerDefense.Cost : bearerCommitted || Occupation == HeroOccupation.Minister ? 1 : 0)} Faith.");
             if (!classReaction && (bearerCommitted || rescueAccepted)) message += $" Shield Bearer absorbed {protection} HP; spent {(rescueAccepted ? LastAidFaithSpent : 1)} Faith.";
             if (rescueAccepted && tableAidOrder != AdvancedSkill.None) message += $" {AdvancedSkills.Name(tableAidOrder)}.";
             return message + ResolveParryCounter(value);

@@ -84,7 +84,7 @@ namespace InvisibleWars
             Treasure.MosesRod or Treasure.SamsonJawbone => warriorFaith >= 8 && !mosesArmed && !jawboneArmed,
             Treasure.DavidSling => warriorFaith >= 14 && run.Encounters.All.Any(SlingEligible),
             Treasure.JerichoHorn => warriorFaith >= 10,
-            Treasure.FloatingAxe => warriorFaith >= 8 && !axeUsed && treasures.LastConsumed.HasValue && !treasures.OwnsArtifact(treasures.LastConsumed.Value, gear.Storage),
+            Treasure.FloatingAxe => warriorFaith >= 8 && !axeUsed && treasures.LastConsumed.HasValue && !treasures.OwnsArtifact(treasures.LastConsumed.Value),
             _ => false
         };
 
@@ -200,7 +200,7 @@ namespace InvisibleWars
             boardActors.Remove(enemy);
             enemy.Defeat();
             if (campaignLoot.RollVictory(enemy.Level, false, Random.Range(0, 100), awardSilver: false).Found)
-                ShowItemReward(CampaignLoot.DrawRegularEnemy(chapter, enemy.Level, Random.Range(0, 100), Random.Range(0, 100)), result, next);
+                ShowItemReward(CampaignLoot.DrawRegularEnemy(chapter, enemy.Level, Random.Range(0, 100), Random.Range(0, 100), treasures), result, next);
             else
                 next(result);
         }

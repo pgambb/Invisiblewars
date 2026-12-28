@@ -23,7 +23,7 @@ namespace InvisibleWars
             if(order==GuardianOrder.Cleanse)harmful[0].Clear();
             return true;
         }
-        int GuardianBlock(int damage,int value,bool correct)
+        int GuardianIntercept(int damage,int value,bool correct)
         {
             if(Elior?.Active!=true||damage<=0)return damage;
             if(Elior.Shelter)damage=Math.Max(0,damage-2);
@@ -35,13 +35,16 @@ namespace InvisibleWars
                 GuardianEvent="Intercede −"+Elior.Hurt(damage);
                 return 0;
             }
-            if(ChapterWave==null&&Elior.Rescue(damage,WarriorHealth+TemporaryHealth))
-            {
-                GuardianEvent="Heaven's Intervention";
-                return WarriorHealth+TemporaryHealth-1;
-            }
             return damage;
         }
+
+        int GuardianRescue(int damage)
+        {
+            if (ChapterWave != null || Elior?.Rescue(damage, WarriorHealth + TemporaryHealth) != true) return damage;
+            GuardianEvent = "Heaven's Intervention";
+            return WarriorHealth + TemporaryHealth - 1;
+        }
+
         void GuardianFinish(bool correct,int value,bool aided)
         {
             var g=Elior;

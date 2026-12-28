@@ -117,8 +117,6 @@ namespace InvisibleWars
                     BackAdvancement();
                 else if (merchantPanel != null && merchantPanel.activeSelf)
                     CloseMerchant();
-                else if (gearVault && gearVault.activeSelf)
-                    vaultBack.onClick.Invoke();
                 else if (sanctuary && sanctuary.activeSelf)
                     LeaveSanctuary(false);
                 else if (fieldActionPanel != null && fieldActionPanel.activeSelf)

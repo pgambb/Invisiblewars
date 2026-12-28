@@ -20,7 +20,7 @@ namespace InvisibleWars
         private float altarLossNoticeUntil;
         private Button fieldGearButton;
         private Button fieldCamouflageButton;
-        private Treasure? selectedTent;
+        private Treasure? SelectedTent => treasures.ActiveTent;
         private static readonly Treasure[] Tents={Treasure.CampingGear,Treasure.MediumCampingGear,Treasure.LargeCampingGear};
         private bool useCamouflage;
         private bool restInterception;
@@ -74,7 +74,6 @@ namespace InvisibleWars
         {
             if (moving || MenuIsOpen || !boardPanel.activeInHierarchy || !(run.CanSearch || run.CanRest || CanOfferAltar))
                 return;
-            selectedTent=null;
             useCamouflage = false;
             boardPanel.SetActive(false);
             fieldActionPanel.SetActive(true);
@@ -94,12 +93,11 @@ namespace InvisibleWars
 
         private void RefreshFieldActions()
         {
-            if(run.CampingGearUsed || selectedTent.HasValue && treasures.Count(selectedTent.Value)==0) selectedTent=null;
             useCamouflage &= CanUseCamouflage;
             fieldGearButton.interactable = run.CanRest && CanBenefitFromRest && CanUseCampingGear;
             fieldCamouflageButton.interactable = run.CanRest && CanBenefitFromRest && CanUseCamouflage;
-            fieldGearButton.GetComponentInChildren<TMP_Text>().text = selectedTent.HasValue ? $"{TreasureInventory.Name(selectedTent.Value)} · {TreasureInventory.CampPercent(selectedTent.Value)}%" :
-                run.CampingGearUsed ? "Camping Gear used here" : "Camping Gear: Off";
+            fieldGearButton.GetComponentInChildren<TMP_Text>().text = run.CampingGearUsed ? "Tent used here" :
+                SelectedTent is Treasure tent ? $"{TreasureInventory.Name(tent)} · {TreasureInventory.CampPercent(tent)}%" : "Camping Gear: Off";
             fieldCamouflageButton.GetComponentInChildren<TMP_Text>().text =
                 $"Camouflage: {(useCamouflage ? "On" : "Off")} ({treasures.Count(Treasure.Camouflage)})";
             fieldSearchButton.interactable = run.CanSearch && warriorFaith >= BoardRun.SearchFaithCost;
@@ -110,8 +108,9 @@ namespace InvisibleWars
                 && AltarQuestionsAvailable();
             altarButton.GetComponentInChildren<TMP_Text>().text = run.AltarStanding ? $"Repair altar · {run.AltarHp}/12 HP · 1 Faith" : run.AltarStages > 0
                 ? $"Continue altar · {run.AltarStages * 25}% · 1 Faith" : "Build altar · stone + 4 Faith over 4 days";
-            int hpGain=Mathf.Min(HeroMaxHealth-warriorHealth,TreasureInventory.CampRecovery(selectedTent,HeroMaxHealth));
-            int faithGain=Mathf.Min(BoardMaxFaith-warriorFaith,TreasureInventory.CampRecovery(selectedTent,BoardMaxFaith));
+            var previewTent = CanUseCampingGear ? SelectedTent : null;
+            int hpGain=Mathf.Min(HeroMaxHealth-warriorHealth,TreasureInventory.CampRecovery(previewTent,HeroMaxHealth));
+            int faithGain=Mathf.Min(BoardMaxFaith-warriorFaith,TreasureInventory.CampRecovery(previewTent,BoardMaxFaith));
             fieldActionDetails.text =
                 (BoardRun.UsesExploration(chapter) && run.RemainingSteps > 0 ? $"Moves left: {run.RemainingSteps}. Taking an action ends this turn.\n" : "") +
                 $"Search: {(run.CanSearch ? $"{campaignLoot.SearchChance}% + 1d{(boardEffects.Bane == BoardBane.TangledTrails ? 4 : 8)} · {BoardRun.SearchFaithCost} Faith" : "Already searched here")}\n" +
@@ -228,10 +227,14 @@ namespace InvisibleWars
 
         private void ToggleCampingGear()
         {
-            int start=selectedTent.HasValue ? System.Array.IndexOf(Tents,selectedTent.Value)+1 : 0;
-            selectedTent=null;
-            for(int i=start;i<Tents.Length;i++)
-                if(treasures.Count(Tents[i])>0){selectedTent=Tents[i];break;}
+            int start = SelectedTent.HasValue ? System.Array.IndexOf(Tents, SelectedTent.Value) + 1 : 0;
+            for (int i = start; i < Tents.Length; i++)
+            {
+                if (!treasures.SelectTent(Tents[i])) continue;
+                RefreshFieldActions();
+                return;
+            }
+            treasures.SelectTent(null);
             RefreshFieldActions();
         }
 
@@ -285,7 +288,7 @@ namespace InvisibleWars
             if (result.Found)
             {
                 var found = CampaignLoot.Draw(LootSource.Search, Random.Range(0, 100), Random.Range(0, 100));
-                if (treasures.OwnsArtifact(found,gear.Storage))
+                if (treasures.OwnsArtifact(found))
                     summary = summary.Replace($" | Rolled at {result.Chance}%.", "");
                 ShowItemReward(found, summary);
             }
@@ -302,15 +305,16 @@ namespace InvisibleWars
             if (action != RecoveryAction.Rest && (warriorFaith >= BoardMaxFaith || action == RecoveryAction.Fast && warriorHealth <= 1)) return;
             if (DeferForVolley(() => StartRecovery(action))) return;
             if (BoardRun.UsesExploration(chapter) && TryLandOnTrap(endingTurn: true)) return;
-            bool hasGear = action == RecoveryAction.Rest && selectedTent.HasValue && treasures.Count(selectedTent.Value)>0 && CanUseCampingGear;
+            Treasure? tent = action == RecoveryAction.Rest && CanUseCampingGear ? SelectedTent : null;
             bool camouflaged = useCamouflage && treasures.TryConsume(Treasure.Camouflage);
             fieldActionPanel.SetActive(false);
             boardPanel.SetActive(true);
-            StartCoroutine(RestInField(hasGear, camouflaged, action));
+            StartCoroutine(RestInField(tent, camouflaged, action));
         }
 
-        private IEnumerator RestInField(bool hasGear, bool camouflaged, RecoveryAction action)
+        private IEnumerator RestInField(Treasure? tent, bool camouflaged, RecoveryAction action)
         {
+            bool hasGear = tent.HasValue;
             moving = true;
             UpdateControls();
 
@@ -375,12 +379,12 @@ namespace InvisibleWars
             moving = false;
             if (interruption != null)
             {
+                int hpBefore = warriorHealth, faithBefore = warriorFaith;
                 if (BoardRun.UsesExploration(chapter))
                 {
                     int hp = 0, recoveredFaith = 0;
                     if (action == RecoveryAction.Rest)
                     {
-                        var tent=hasGear?selectedTent:null;
                         hp=Mathf.Min(TreasureInventory.CampRecovery(tent,HeroMaxHealth,elapsedHours,hours), HeroMaxHealth-warriorHealth);
                         recoveredFaith=Mathf.Min(TreasureInventory.CampRecovery(tent,BoardMaxFaith,elapsedHours,hours),BoardMaxFaith-warriorFaith);
                         warriorHealth += hp;
@@ -396,6 +400,8 @@ namespace InvisibleWars
                     yield return WaitWhilePlaying(1.2f);
                     moving = false;
                 }
+                LogEconomyRecovery(action.ToString(), warriorHealth - hpBefore, warriorFaith - faithBefore,
+                    $"tent={tent} interrupted=True hours={elapsedHours} camouflage={camouflaged}");
                 restInterception = true;
                 StartBattle(interruption);
                 yield break;
@@ -409,6 +415,8 @@ namespace InvisibleWars
             if (action != RecoveryAction.Rest)
             {
                 int amount = ApplyPrayerOrFast(action);
+                LogEconomyRecovery(action.ToString(), action == RecoveryAction.Fast ? -amount : 0, amount,
+                    $"interrupted=False camouflage={camouflaged}");
                 ResumeBoard(action == RecoveryAction.Prayer ? $"Prayer restored {amount} Faith."
                     : $"Fasting exchanged {amount} HP for {amount} Faith.");
                 PlayItemRecovery(0, amount);
@@ -416,10 +424,11 @@ namespace InvisibleWars
             }
             if (hasGear && !BoardRun.UsesExploration(chapter))
                 run.UseCampingGear();
-            int healed=Mathf.Min(TreasureInventory.CampRecovery(hasGear?selectedTent:null,HeroMaxHealth),HeroMaxHealth-warriorHealth);
-            int faith=Mathf.Min(TreasureInventory.CampRecovery(hasGear?selectedTent:null,BoardMaxFaith),BoardMaxFaith-warriorFaith);
+            int healed=Mathf.Min(TreasureInventory.CampRecovery(tent,HeroMaxHealth),HeroMaxHealth-warriorHealth);
+            int faith=Mathf.Min(TreasureInventory.CampRecovery(tent,BoardMaxFaith),BoardMaxFaith-warriorFaith);
             warriorHealth += healed;
             warriorFaith += faith;
+            LogEconomyRecovery("Rest", healed, faith, $"tent={tent} interrupted=False camouflage={camouflaged}");
             string result = $"Rested: +{healed} HP, +{faith} Faith.";
             if (camouflaged)
                 result += " Camouflage kept patrols still.";

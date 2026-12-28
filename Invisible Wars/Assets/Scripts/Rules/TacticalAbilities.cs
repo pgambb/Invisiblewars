@@ -223,7 +223,7 @@ namespace InvisibleWars
                 {
                     int healed=b.WarriorHealth-Hero.HP;
                     Hero.HP=b.WarriorHealth;
-                    Log(Hero,Hero,"Fig Poultice +"+healed+" HP");
+                    Log(Hero,Hero,"Lump of Figs +"+healed+" HP");
                 }
                 if(!Defense&&correct)
                 {

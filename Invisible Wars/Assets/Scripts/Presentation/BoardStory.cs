@@ -290,6 +290,7 @@ namespace InvisibleWars
             if (NextChapter is not BoardChapter next)
                 return;
             FinishBoardBoon();
+            LogGenesis("economy-exit", $"silver={campaignLoot.Silver} next={next}");
             nextChapterEntry = new ChapterEntry
             {
                 FirstAdvancedSkill = firstAdvancedSkill,

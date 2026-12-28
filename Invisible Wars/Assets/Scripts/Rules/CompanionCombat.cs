@@ -12,6 +12,8 @@ namespace InvisibleWars
             internal bool Hit=>Face!=1 && Total>=HitAt;
             internal bool Critical=>Hit && Total>=CriticalAt;
             internal string Result=>Critical?"Critical":Hit?"Hit":"Miss";
+            internal string LogDetails => $"face={Face} tierBonus={TierBonus} training={Training} pressure={Pressure} " +
+                $"orderBonus={OrderBonus} total={Total} hitAt={HitAt} criticalAt={CriticalAt} result={Result}";
             internal AllyRoll(int face,int tier,int level,int guard,int pressure,int orderBonus=0)
             {
                 Face=face;

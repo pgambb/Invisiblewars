@@ -20,7 +20,8 @@ namespace InvisibleWars
         private readonly GearCell[] gearCells = new GearCell[GearStorage.CarryCapacity+2];
         private RectTransform gearPage, heroDrop, hpMeter, faithMeter;
         private TMP_Text gearTitle, gearHP, gearFaith, gearInfo, gearHint;
-        private Button gearAction;
+        private Button gearAction, discardSpareArmor;
+        private bool confirmingArmorDiscard;
         private EquipmentPreview gearPreview;
         private RawImage gearGhost;
         private Image heroGlow;
@@ -138,6 +139,7 @@ namespace InvisibleWars
             gearAction=AddButton("Equip",equipmentContent,.864f,.98f,UseSelectedGear,.19f,.285f);
             gearAction.GetComponentInChildren<TMP_Text>().fontSizeMax=21;
             RpgUi.StyleButton(gearAction,true);
+            discardSpareArmor = AddButton("Leave spare", equipmentContent, .864f, .98f, LeaveSelectedSpare, .101f, .181f);
             GearPanel(gearPage,"Footer rule",.026f,.091f,.974f,.094f,Brass);
             gearHint=GearText(gearPage,"Gear hint",.028f,.009f,.972f,.084f,19);
             gearHint.fontStyle=FontStyles.Italic;
@@ -245,6 +247,7 @@ namespace InvisibleWars
 
         private void RefreshGear()
         {
+            rightTitle.text = $"Spare armor {gear.Storage.CarriedArmorCount}/{GearStorage.SpareArmorLimit}";
             gearPreview.Show(EquippedCombatClip,occupation==HeroOccupation.ProdigalSon);
             int first=gear.Worn(false).HP==0?gear.SpareArmorSlot():NoGear;
             if(first<0)first=NoGear;
@@ -273,6 +276,7 @@ namespace InvisibleWars
         {
             if (slot!=NoGear && !gear.Piece(slot).HasValue) return;
             selectedGear=slot;
+            confirmingArmorDiscard = false;
             for(int i=ArmorSlot;i<GearStorage.CarryCapacity;i++)
             {
                 var rim=Cell(i).rim;
@@ -281,14 +285,18 @@ namespace InvisibleWars
                 rim.rectTransform.offsetMax=-rim.rectTransform.offsetMin;
             }
             var item=slot==NoGear ? null : gear.Piece(slot);
+            discardSpareArmor.gameObject.SetActive(slot >= 0 && item is GearPiece spare && !spare.weapon);
+            discardSpareArmor.interactable = GearUnlocked;
+            discardSpareArmor.GetComponentInChildren<TMP_Text>(true).text = "Leave spare";
             gearAction.gameObject.SetActive(item.HasValue);
             gearAction.GetComponentInChildren<TMP_Text>(true).text=slot<0?"Unequip":"Equip";
             gearAction.interactable=GearUnlocked && item.HasValue && (slot>=0 ||
-                Removable(item.Value) && gear.Storage.FreeSlot()>=0);
+                Removable(item.Value) && gear.Storage.FreeSlotFor(item.Value)>=0);
             gearHint.text=!GearUnlocked ? "Equipment changes are unavailable during this encounter." :
                 gear.Worn(false).HP==0 && gear.SpareArmorSlot()>=0 ? "Armor broken. Select a spare in Carried Gear and choose Equip." :
                 gear.Worn(false).HP==0 ? "Armor broken. Use a repair kit on the board or visit a merchant for repairs." :
                 slot<0 && item.HasValue && !Removable(item.Value) ? "Starting equipment must stay equipped until replaced." :
+                slot==ArmorSlot && gear.Storage.CarriedArmorCount>=GearStorage.SpareArmorLimit ? "You can carry two spare armor pieces. Equip a spare to swap." :
                 gear.Storage.FreeSlot()<0 ? "Carried gear is full. Swap a piece with its matching slot." :
                 "Drag gear to your hero or an equipment slot.";
             CompareGear(slot);
@@ -318,19 +326,45 @@ namespace InvisibleWars
         private void UseSelectedGear()
         {
             if (!gearAction.interactable || selectedGear==NoGear) return;
-            int target=selectedGear<0 ? gear.Storage.FreeSlot() : gear.Piece(selectedGear).Value.weapon ? WeaponSlot : ArmorSlot;
+            var item = gear.Piece(selectedGear).Value;
+            int target=selectedGear<0 ? gear.Storage.FreeSlotFor(item) : item.weapon ? WeaponSlot : ArmorSlot;
             TransferGear(selectedGear,target);
+        }
+
+        private void LeaveSelectedSpare()
+        {
+            if (!GearUnlocked || selectedGear < 0 || gear.Storage.At(selectedGear) is not GearPiece piece || piece.weapon)
+                return;
+            if (!confirmingArmorDiscard)
+            {
+                confirmingArmorDiscard = true;
+                discardSpareArmor.GetComponentInChildren<TMP_Text>(true).text = "Confirm leave";
+                gearHint.text = $"Leave {GearName(piece)} behind permanently? Select another slot to cancel.";
+                return;
+            }
+            var storage = gear.Storage;
+            storage.Put(selectedGear, null);
+            gear = gear.WithStorage(storage);
+            selectedGear = NoGear;
+            RefreshGear();
+            RefreshArmorReminder();
         }
 
         private void TransferGear(int source,int target)
         {
-            if (!GearUnlocked || !gear.CanMove(source,target)) return;
-            gear=gear.Move(source,target);
+            if (!TryMoveOwnedGear(source, target)) return;
             selectedGear=target;
-            if (source<0 || target<0) boardActors?.SetOccupation(occupation,EquippedCombatClip);
             if (visitingSanctuary && sanctuary.activeSelf) RefreshSanctuary();
             RefreshGear();
+        }
+
+        private bool TryMoveOwnedGear(int source, int target)
+        {
+            if (!GearUnlocked || !gear.CanMove(source, target)) return false;
+            gear = gear.Move(source, target);
+            if (source < 0 || target < 0) boardActors?.SetOccupation(occupation, EquippedCombatClip);
             RefreshArmorReminder();
+            return true;
         }
 
         private void BeginGearDrag(int source,PointerEventData e)

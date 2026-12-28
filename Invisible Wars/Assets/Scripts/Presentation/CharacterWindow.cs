@@ -244,6 +244,10 @@ namespace InvisibleWars
             CharacterRow(text,"Defense",defense+(battle==null && rate>0 ? "\nAgainst a neutral, equal-level foe" : "")+
                 $"\nDodge +{TriviaBattle.DodgeFor(occupation)} · no projectiles");
             CharacterRow(text,"Armor",armor.Label(occupation)+$"\nDurability {armor.HP}/{armor.MaxHP} · {armor.Trait}");
+            if (treasures.HasBackpack)
+                CharacterRow(text, TreasureInventory.BackpackName(treasures.Backpack),
+                    $"+{treasures.BackpackItemSlots} regular item slots" +
+                    (treasures.BackpackTreasureSlots > 0 ? $" · +{treasures.BackpackTreasureSlots} treasure slot" : ""));
             int temporary=battle?.TemporaryHealth ?? pendingTrialHealth;
             if (temporary>0) CharacterRow(text,"Temporary HP",temporary.ToString());
             int baseFaith = HeroOccupations.MaxFaith(occupation, level) + leadershipVictories.Count;

@@ -750,6 +750,7 @@ namespace InvisibleWars
             if (clearPanel) clearPanel.SetActive(false);
             ResetBoardEffects();
             merchantStock = sanctuaryStock = waystationStock = null;
+            campArmorBought = false;
             visitingSanctuary = false;
             if (sanctuary) sanctuary.SetActive(false);
             usedQuestions = new HashSet<string>(System.StringComparer.Ordinal);
@@ -783,7 +784,7 @@ namespace InvisibleWars
             angelTrialAttempted = faithBlessing > 0;
             warriorHealth = chapterEntry?.Health ?? HeroMaxHealth;
             warriorFaith = chapterEntry?.Faith ?? (occupation == HeroOccupation.Watchman ? 5 : occupation == HeroOccupation.Psalmist ? 6 : occupation == HeroOccupation.ProdigalSon ? 1 : 0);
-            LogGenesis("board-start", "");
+            LogGenesis("board-start", $"silver={campaignLoot.Silver}");
 #if NOAH_WEAPON_TRIAL
             if (chapter == BoardChapter.Noah) PrepareEquipmentTrial();
 #endif
@@ -2030,13 +2031,16 @@ namespace InvisibleWars
             run.AdvanceEdenTime(30);
             run.AddVictoryScore(level);
             string promotion = ApplyPromotion(previousLevel);
+            int silverBefore = campaignLoot.Silver;
             var result = campaignLoot.RollVictory(level, false, Random.Range(0, 100));
+            string source = race != null ? "runner" : opponent.IsPatrol ? "patrol" : "contact";
+            LogSilverChange(source, silverBefore, $"origin={opponent.Origin} enemy={opponent.Enemy} level={level}");
             string summary = $"+{CampaignLoot.VictoryPoints(level)} victory score | +{CampaignLoot.SilverAward(level, false)} silver" + promotion;
             if (capacityGained) summary += $"\nFaith capacity increased to {BoardMaxFaith}.";
             string loot = result.Found ? $"Loot found at {result.Chance}%." :
                 $"No loot at {result.Chance}%. Voucher carried forward.";
-            Treasure? drop = result.Found ? CampaignLoot.DrawRegularEnemy(chapter, level, Random.Range(0, 100), Random.Range(0, 100)) : null;
-            if (drop is Treasure rolled && treasures.OwnsArtifact(rolled,gear.Storage)) loot = "";
+            Treasure? drop = result.Found ? CampaignLoot.DrawRegularEnemy(chapter, level, Random.Range(0, 100), Random.Range(0, 100), treasures) : null;
+            if (drop is Treasure rolled && treasures.OwnsArtifact(rolled)) loot = "";
             ShowVictoryRewards(drop, $"{summary}\n{loot}", DropUpgradeChance, idolVictory ? ReturnAfterBearer : ResumeAfterEncounter);
         }
 
@@ -2222,8 +2226,7 @@ namespace InvisibleWars
 
         private void ShowInnPanel(string text, string buttonLabel, bool allowTravel = false)
         {
-            vaultDoor.gameObject.SetActive(!healingScroll);
-            innMessage.rectTransform.anchorMax = new Vector2(healingScroll ? .94f : .74f, .95f);
+            innMessage.rectTransform.anchorMax = new Vector2(.94f, .95f);
             innMessage.text = text;
             innButtonLabel.text = buttonLabel;
             var buttonRect = (RectTransform)innButton.transform;
@@ -2277,6 +2280,7 @@ namespace InvisibleWars
                 ShowInnPanel($"The game could not load {ChapterScene(next)}. Check that the full game folder was extracted together, then retry.", RestContinueLabel, allowTravel: true);
                 return;
             }
+            int hpBefore = warriorHealth, faithBefore = warriorFaith, silverBefore = campaignLoot.Silver;
             bool granted = innPaidWithCoin || (innStay?.CanStay ?? (edenPaidStay && edenTimeOnlyStay));
             bool stayed = false;
             if (!betweenBoards && granted && (!edenPaidStay || campaignLoot.Silver >= EdenInnPrice))
@@ -2289,6 +2293,11 @@ namespace InvisibleWars
                 warriorHealth += innStay?.Healing ?? 0;
                 warriorFaith += innStay?.FaithRecovered ?? 0;
             }
+            if (stayed)
+                LogSilverChange("inn", silverBefore, $"timeOnly={edenTimeOnlyStay}");
+            if (betweenBoards || stayed)
+                LogEconomyRecovery(betweenBoards ? "waystation" : "inn", warriorHealth - hpBefore,
+                    warriorFaith - faithBefore, $"coin={innPaidWithCoin} timeOnly={edenTimeOnlyStay}");
             string result = stayed
                 ? "You rested camouflaged at the inn for 8 hours. You can stay again in 16 hours."
                 : "No stay. No silver charged.";
@@ -2340,6 +2349,7 @@ namespace InvisibleWars
         {
             battle.WeaponUpgrade = gear.Weapon;
             battle.AbsorbArmor = AbsorbWithArmor;
+            battle.EmergencyArmorRepair = commit => ApplyFieldArmorRepair(true, commit);
             battle.HasLightweightArmor = () => gear.Worn(false).Lightweight;
             battle.PreviewArmor = damage => gear.Worn(false).Protection(damage, ChestResistance.None);
             battle.ArmorUpgrade = gear.Armor;
@@ -2959,12 +2969,15 @@ namespace InvisibleWars
                     battle.TableReactionName : battle.CommittedTechnique.ToString();
                 int round = battle.RoundNumber;
                 battleStage.EndVeil();
-                int hpBefore = battle.WarriorHealth;
+                int hpBefore = battle.WarriorHealth, armorBefore = gear.Worn(false).HP;
                 HoldSiegeVisuals();
                 string result = battle.ResolveTabletop(correct, tier, run);
+                LogArmorWear(armorBefore, action);
                 if(battle.Elior!=null&&soloElior&&battle.GuardianEvent!=null&&battle.CompanionRoll==null)
                     StartCoroutine(EliorMove(soloElior,battle.GuardianCaught?"Catch":battle.GuardianEvent.StartsWith("Staff")?"Strike":"Pray"));
                 if (!constructFighting) run.RecordWarriorDamage(hpBefore - battle.WarriorHealth);
+                if (battle.Elior != null && battle.CompanionRoll is { } guardianRoll)
+                    LogGenesis("companion-roll", $"Elior | {action} | {guardianRoll.LogDetails} | damage={battle.GuardianStrikeDamage}");
                 LogGenesis("answer", $"{round} | {action} | {tier} | {activeQuestion.Id} | {(trivia.HasTimedOut ? "timeout" : correct ? "correct" : "wrong")} | {result} | {battle.Turn} | HP lost {hpBefore-battle.WarriorHealth} | bearer {battle.LastTableBearer}");
                 return result;
             }
@@ -3510,11 +3523,6 @@ namespace InvisibleWars
                     ReportBoardEffect("Traveler's Cloak removed Pitch Mark.");
                     return;
                 }
-                if (item == Treasure.CakeAndWater && CanUseCake() && treasures.Count(item) > 0)
-                {
-                    RollItemDice(item, 4, 1, roll => ApplyRecoverySupply(item, roll));
-                    return;
-                }
                 if (item != Treasure.HealingScroll || !CanUseHealingScroll() || !treasures.TryConsume(item))
                     return;
                 pouchPanel.SetActive(false);
@@ -3523,10 +3531,11 @@ namespace InvisibleWars
                 OpenInnQuestion();
                 return;
             }
-            if (item is Treasure.PaulHandkerchief or Treasure.HearthCake or Treasure.ElijahWater)
+            int sides = item == Treasure.PaulHandkerchief ? 6 : TreasureInventory.RecoveryDie(item);
+            if (sides > 0)
             {
                 if (treasures.Count(item) > 0 && battle.CanUseTreasure(item, run))
-                    RollItemDice(item, item == Treasure.PaulHandkerchief ? 6 : 4, 1, roll => ApplyBattleTreasure(item, roll));
+                    RollItemDice(item, sides, 1, roll => ApplyBattleTreasure(item, roll));
                 return;
             }
             ApplyBattleTreasure(item);
@@ -3547,7 +3556,9 @@ namespace InvisibleWars
             {
                 tactics.Hero.HP=battle.WarriorHealth;
                 tactics.Faith=battle.Faith;
-                if(battle.CostsAttack(item))SpendSupplyPhase(wasTaunted&&tactics.Taunter==null);
+                bool spentAttack = battle.CostsAttack(item);
+                LogGenesis("item-used", $"{item} | HP {battle.WarriorHealth - oldHp} | spent attack {spentAttack} | Faith {battle.Faith - oldFaith} | formation");
+                if(spentAttack)SpendSupplyPhase(wasTaunted&&tactics.Taunter==null);
                 ClosePouch();
                 return;
             }
@@ -3565,7 +3576,7 @@ namespace InvisibleWars
                 RefreshUsedPouch($"Traveler's Cloak removed {battle.LastCloakStatus}.");
                 return;
             }
-            LogGenesis("item-used", $"{item} | HP {battle.WarriorHealth-oldHp} | spent attack {battle.CostsAttack(item)}");
+            LogGenesis("item-used", $"{item} | HP {battle.WarriorHealth-oldHp} | spent attack {battle.CostsAttack(item)} | Faith {battle.Faith - oldFaith} | encounter");
             if (battle.CostsAttack(item) || battle.IsFinished || battle.Turn == BattleTurn.ChooseDefense) ClosePouch();
             else RefreshUsedPouch($"{TreasureInventory.Name(item)} used.  HP {battle.WarriorHealth - oldHp:+0;-0;0}  ·  Faith {battle.Faith - oldFaith:+0;-0;0}");
             UpdateBattleVitals();
@@ -3597,8 +3608,7 @@ namespace InvisibleWars
             }
         }
 
-        private bool CanUseCake() => run.CanRoll && !moving &&
-            (warriorHealth < HeroMaxHealth || warriorFaith < BoardMaxFaith);
+
 
         private bool CanUseHealingScroll()
         {
@@ -3678,6 +3688,16 @@ namespace InvisibleWars
             if (ConvertDuplicate(item, out var reward)) { next($"{source} {reward}"); return; }
             if (!announced) SignalDiscovery();
             string name = TreasureInventory.Name(item);
+            if (TreasureInventory.IsBackpackUpgrade(item))
+            {
+                if (treasures.TryAdd(item))
+                {
+                    LogGenesis("backpack-upgraded", $"{item} | slots {treasures.BackpackItemSlots} | {run.Position}");
+                    next($"{source} Equipped the {name.ToLowerInvariant()}.");
+                }
+                else next($"{source} You already have this pack or a larger one.");
+                return;
+            }
             if (treasures.TryAdd(item))
             {
                 LogGenesis("item-received", $"{item} | quantity {treasures.Count(item)} | {run.Position}");
@@ -3797,7 +3817,6 @@ namespace InvisibleWars
             innCoinButton = AddButton("Pay with the Fish’s Coin", panel, .52f, .95f, UseFishCoin, .08f, .38f);
             innCoinButton.gameObject.SetActive(false);
             CreateWaystationMerchant(screen, panel);
-            CreateGearVault(screen, panel);
             CreateSanctuary(screen);
             innPanel.SetActive(false);
             innBackdrop.SetActive(false);
