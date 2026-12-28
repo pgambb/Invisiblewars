@@ -234,7 +234,7 @@ namespace InvisibleWars
                             var recipient=cast[hit.to];
                             SetHealth(hit.to,hit.hp);
                             if(hit.hp>0)continue;
-                            recipient.Image.gameObject.SetActive(false);recipient.Shade.gameObject.SetActive(false);
+                            FinishDefeatedFigure(hit.to, recipient);
                             if(plates.TryGetValue(hit.to,out var down))down.gameObject.SetActive(false);
                         }
                         SetFaith(t.Faith);
@@ -259,7 +259,7 @@ namespace InvisibleWars
                     yield return VenomPulse(target.Image.rectTransform,e.text);
                     SetHealth(e.to,e.hp);
                     if(e.hp==0){
-                        target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);
+                        FinishDefeatedFigure(e.to, target);
                         if(plates.TryGetValue(e.to,out var defeated))defeated.gameObject.SetActive(false);
                     }
                     continue;
@@ -274,8 +274,7 @@ namespace InvisibleWars
                     battleStage.EndTacticalTechnique();
                     SetHealth(e.to,e.hp);
                     if(e.hp==0){
-                        target.Image.gameObject.SetActive(false);
-                        target.Shade.gameObject.SetActive(false);
+                        FinishDefeatedFigure(e.to, target);
                         if(plates.TryGetValue(e.to,out var fallen))fallen.gameObject.SetActive(false);
                     }
                     continue;
@@ -571,7 +570,7 @@ namespace InvisibleWars
                     if(absorbed.hp==0)
                     {
                         foreach(var pose in defender.Fall){defender.Image.texture=pose??defender.Idle;yield return new WaitForSeconds(.065f);}
-                        defender.Image.gameObject.SetActive(false);defender.Shade.gameObject.SetActive(false);
+                        FinishDefeatedFigure(absorbed.to, defender);
                     }
                     Position(defender,defender.Foot);
                 }
@@ -591,28 +590,12 @@ namespace InvisibleWars
                             pause+=Time.deltaTime;yield return null;
                         }
                     }
-                    target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);
+                    FinishDefeatedFigure(e.to, target);
                 }
             }
-            yield return LiberateFallen();
-            if(t.Finished&&t.Won&&IdolBearerFormation&&battleStage.TacticalFreedVillager)
-            {
-                var bearer=cast[t.Foes[0]];
-                bearer.Freed=true;
-                bearer.Image.gameObject.SetActive(true);
-                bearer.Shade.gameObject.SetActive(true);
-                for(float elapsed=0;elapsed<.64f;)
-                {
-                    if(MenuIsOpen){yield return null;continue;}
-                    float phase=elapsed/.64f;
-                    bearer.Image.color=Color.Lerp(Color.white,new Color(.65f,.84f,1),Mathf.Sin(Mathf.PI*phase));
-                    if(phase>=.5f){bearer.Image.texture=battleStage.TacticalFreedVillager;if(bearer.Light)bearer.Light.Identity=AngelicSpirit.Kind.Human;}
-                    elapsed+=Time.deltaTime;
-                    yield return null;
-                }
-                bearer.Image.texture=bearer.Idle=battleStage.TacticalFreedVillager;
-                bearer.Image.color=Color.white;
-            }
+            var fallenFoes = t.Foes.Where(unit => !unit.Alive && cast.TryGetValue(unit, out var figure) && !figure.released).ToArray();
+            foreach (var unit in fallenFoes)
+                if (HasDepartingSpirit(unit)) FinishDefeatedFigure(unit, cast[unit]);
             if(!constructFighting&&!follow&&battle?.IsPickpocket==true&&!t.Finished&&battle.ThiefAction!=ThiefMove.None)
             {
                 var thief=cast[t.Foes[0]];
@@ -629,10 +612,30 @@ namespace InvisibleWars
                 f.Shade.gameObject.SetActive(false);
             }
             if(t.Finished)prototypeAudio.PlayOutcome(t.Won);
-            playingMoves=false;
-            if(logRelease&&!t.Finished){NewPhase();yield break;}
-            if(!t.NeedQuestion&&!t.Finished){AdvanceTactics();yield break;}
-            reviewing=true;DisplayTactics();
+            if (!t.Finished && (logRelease || !t.NeedQuestion))
+            {
+                yield return LiberateFallen(fallenFoes);
+                playingMoves = false;
+                if (logRelease) NewPhase();
+                else AdvanceTactics();
+                yield break;
+            }
+
+            reviewing = true;
+            DisplayTactics();
+            if (fallenFoes.Length > 0)
+            {
+                CanvasGroup resultInput = null;
+                if (fallenFoes.Any(unit => HasDepartingSpirit(unit) || cast[unit].captive != null))
+                {
+                    resultInput = control.gameObject.AddComponent<CanvasGroup>();
+                    resultInput.interactable = false;
+                    yield return null;
+                }
+                yield return LiberateFallen(fallenFoes);
+                if (resultInput) resultInput.interactable = true;
+            }
+            playingMoves = false;
         }
         private void ReviewTactics()
         {

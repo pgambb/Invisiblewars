@@ -877,7 +877,9 @@ namespace InvisibleWars.Editor
                 AudioListener.pause=!SessionState.GetBool("IW.Feedback",false)&&!SessionState.GetBool("IW.AtmosphereAudio",false);
                 if(SessionState.GetBool(TacKey,false))
                 {
-                    playbackCheck??=SessionState.GetBool("IW.HudReview",false)?HudReview(c):TacticalFilm(c);
+                    playbackCheck??=SessionState.GetBool("IW.HudReview",false)?HudReview(c):
+                        SessionState.GetBool(BurdenReviewKey,false)?RecordBurdenDemo(c):
+                        SessionState.GetBool(WarningReviewKey,false)?RecordWarningDemo(c):TacticalFilm(c);
                     if(playbackCheck.MoveNext()){EditorApplication.QueuePlayerLoopUpdate();return;}
                     SessionState.EraseBool("IW.HudReview");SessionState.EraseBool(TacKey);SessionState.EraseBool(Key);EditorApplication.Exit(0);return;
                 }
@@ -1434,7 +1436,14 @@ namespace InvisibleWars.Editor
                 camera.Render();
                 var active=RenderTexture.active;RenderTexture.active=target;
                 var image=new Texture2D(width,height,name=="tactical-film"?TextureFormat.RGBA32:TextureFormat.RGB24,false);
-                image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();RenderTexture.active=active;
+                image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();
+                if (name == "tactical-film" && burdenCloseup != null)
+                {
+                    burdenCrop.ReadPixels(new Rect(8, 72, burdenCrop.width, burdenCrop.height), 0, 0);
+                    burdenCrop.Apply();
+                    if (!burdenCloseup.AddFrame(burdenCrop)) throw new Exception("Watchman close-up frame rejected");
+                }
+                RenderTexture.active=active;
                 if(name=="tactical-film"){if(!movie.AddFrame(image))throw new Exception("Frame rejected");}
                 else File.WriteAllBytes(Path.Combine(Folder,$"{name}-{width}.png"),image.EncodeToPNG());
                 UnityEngine.Object.DestroyImmediate(image);

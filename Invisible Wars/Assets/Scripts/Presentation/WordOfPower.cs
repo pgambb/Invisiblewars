@@ -32,7 +32,7 @@ public sealed partial class BoardPrototypeController {
    if(pose)f.Image.texture=pose;
    for(float t=0;t<.065f;){yield return null;if(!MenuIsOpen)t+=Time.deltaTime;}
   }
-  f.Image.gameObject.SetActive(false);f.Shade.gameObject.SetActive(false);
+  FinishDefeatedFigure(u,f);
  }
  IEnumerator WordCast(Figure hero,Figure foe,U unit,string result,Action contact){
   bool quiet=reduceStoryMotion,hit=result.Contains("−");
@@ -67,7 +67,7 @@ public sealed partial class BoardPrototypeController {
   string pose=EquippedCombatClip;
   if(!File.Exists(WordPath(pose+"00.png")))pose="OakStaff";
   string recoil=foe.Celestial?"Hit"+BattleStage.CelestialNames[(int)chapter]:
-    unit.Data.Rank==3||tactics.TwinCaptors||foe.Creature!=null||ScriptedSoloFormation&&tactics.Foes.Count==1?"":"Hit"+BoardActors.EnemyArtPrefix(unit.Data.Type);
+    unit.Data.Rank==3||unit.Data.EncounterId!=null||tactics.TwinCaptors||foe.Creature!=null||ScriptedSoloFormation&&tactics.Foes.Count==1?"":"Hit"+BoardActors.EnemyArtPrefix(unit.Data.Type);
   var shade=Layer("Twilight");shade.transform.SetAsFirstSibling();RpgUi.Place(shade.rectTransform,-.3f,-.3f,1.3f,1.3f);
   var fx=new GameObject("Word of Power",typeof(RectTransform),typeof(WordFx)).GetComponent<WordFx>();
   fx.transform.SetParent(theater,false);fx.raycastTarget=false;RpgUi.Place(fx.rectTransform,0,0,1,1);

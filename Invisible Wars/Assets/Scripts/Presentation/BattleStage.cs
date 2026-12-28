@@ -379,12 +379,12 @@ namespace InvisibleWars
             }
             else if (chapter == BoardChapter.Moses && !groveSpirit)
             {
-                string art = !enemyType.HasValue ? "Commander" : chariot ? "Chariot" : enemyType == BasicEnemy.Bowman ? "Archer" : "Guard";
-                enemyIdle = Resources.Load<Texture2D>("Story/Moses" + art);
-                attackClip = "Moses" + art + "Attack";
+                string art = enemyType.HasValue ? BoardEncounters.EgyptEncounterId(enemyType.Value, chariot) : "MosesCommander";
+                enemyIdle = Resources.Load<Texture2D>("Story/" + art);
+                attackClip = art + "Attack";
                 enemySwing = PrototypeArt.ReadFrames(attackClip, 6);
-                enemyHit = PrototypeArt.ReadFrames("Moses" + art + "Hit", 3);
-                enemyFall = PrototypeArt.ReadFrames("Moses" + art + "Defeat", 5);
+                enemyHit = PrototypeArt.ReadFrames(art + "Hit", 3);
+                enemyFall = PrototypeArt.ReadFrames(art + "Defeat", 5);
                 freedVillager = null;
             }
             else if (!groveSpirit && enemyType is BasicEnemy regular)

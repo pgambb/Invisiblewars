@@ -79,7 +79,7 @@ namespace InvisibleWars
                         var e=t.Events[i];var f=cast[e.to];float since=elapsed-.65f;var p=f.Foot;
                         if(connected&&e.cue!=T.Cue.Swing){p.x+=reduceStoryMotion?0:.060f*(since<.10f?Mathf.SmoothStep(0,1,since/.10f):1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.30f,.65f,since)));Position(f,p);
                             var poses=e.hp<=0?f.Fall:f.Hit;f.Image.texture=poses[Mathf.Min(poses.Length-1,(int)(since/.09f))]??f.Idle;
-                            if(e.hp<=0&&since>.50f){f.Image.gameObject.SetActive(false);f.Shade.gameObject.SetActive(false);}}
+                            if(e.hp<=0&&since>.50f)FinishDefeatedFigure(e.to, f);}
                     }
                     if(!reduceStoryMotion&&elapsed>=.55f&&elapsed<.65f)theater.anchoredPosition=origin+new Vector2(1,-.35f)*(crit?3f:2f)*Mathf.Sin((elapsed-.55f)/.10f*Mathf.PI);
                     else theater.anchoredPosition=origin;
@@ -91,7 +91,7 @@ namespace InvisibleWars
                 cleaveClock=-1;battleStage.EndCleaveDistortion();if(lighting)lighting.SetFloat("_Cleave",0);
                 if(theater)theater.anchoredPosition=origin;
                 if(actor.Image){actor.Image.texture=actor.Idle;if(theater)Position(actor,home);}
-                foreach(var f in consumed.Select(i=>cast[t.Events[i].to]).Distinct())if(f.Image){if(theater)Position(f,f.Foot);if(f.Image.gameObject.activeSelf)f.Image.texture=f.Idle;}
+                foreach(var f in consumed.Select(i=>cast[t.Events[i].to]).Distinct())if(f.Image){if(theater)Position(f,f.Foot);if(f.Image.gameObject.activeSelf&&!f.Freed)f.Image.texture=f.Idle;}
                 if(fx)Destroy(fx.gameObject);Destroy(fxMaterial);if(panel)Destroy(panel.gameObject);
             }
         }

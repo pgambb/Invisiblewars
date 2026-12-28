@@ -107,7 +107,7 @@ namespace InvisibleWars
                 foreach(var burst in bursts)if(burst)Destroy(burst.gameObject);
                 foreach(var number in numbers)if(number)Destroy(number.gameObject);
                 foreach(var target in t.LogTargets)if(cast.TryGetValue(target,out var f)){
-                    f.Image.texture=f.Idle;Position(f,f.Foot);if(!target.Alive){f.Image.gameObject.SetActive(false);f.Shade.gameObject.SetActive(false);}
+                    f.Image.texture=f.Idle;Position(f,f.Foot);if(!target.Alive)FinishDefeatedFigure(target, f);
                 }
             }
             if(!constructFighting)battle.SyncFormation(t);

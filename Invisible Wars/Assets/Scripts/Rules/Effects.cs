@@ -171,7 +171,10 @@ internal sealed partial class Tactical {
     }
     int Barriers(int n,bool hero,bool physical=true){
         if(w.wall>0)n=SpendPool(ref w.wallHP,n,ref m.wallSaved);
+        int beforeWarning=n;
         n=SpendPool(ref w.pool,n,ref m.warningSaved);
+        if(hero)warningHeroImpact+=beforeWarning-n;
+        else warningAltarImpact+=beforeWarning-n;
         if(!hero)return n;
         if(physical&&w.spiritDef>0){
             int before=n;n=(7*n+5)/10;m.carrySaved+=before-n;

@@ -108,6 +108,21 @@ namespace InvisibleWars
             PlaceFighter(enemyCardArt.rectTransform,false);
             RefreshField();
         }
+        internal void SetWatchPressure(Vector2 origin,float distance,float strength,float impulse)
+        {
+            var wave=new Vector4(origin.x,origin.y,distance,strength);
+            foreach(var layer in planes)
+            {
+                if(!layer)continue;
+                layer.material.SetVector("_WatchPressure",wave);
+                layer.material.SetFloat("_WatchImpulse",impulse);
+            }
+        }
+        internal void SetBurdenPressure(Vector2 origin,float distance,float strength)
+        {
+            var wave=new Vector4(origin.x,origin.y,distance,strength);
+            foreach(var layer in planes)if(layer)layer.material.SetVector("_BurdenPressure",wave);
+        }
         private void PlaceFighter(RectTransform card,bool player)
         {
             Vector3 point=BattlefieldFormation.Slot(player,1,0);

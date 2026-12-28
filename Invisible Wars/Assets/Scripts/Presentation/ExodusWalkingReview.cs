@@ -3,6 +3,7 @@ using System;
 using Quiz = InvisibleWars.TriviaBattle.JourneyQuiz;
 using System.Collections;
 using System.Reflection;
+using System.Linq;
 using UnityEngine;
 
 namespace InvisibleWars
@@ -123,13 +124,79 @@ namespace InvisibleWars
             battlePanel.SetActive(false);
             battleVitals.transform.parent.gameObject.SetActive(false);
             CloseBattleView();
-            StartBattle(new BoardEncounter(run.Position, BasicEnemy.Warrior, 7, FearSpecial.None, true));
+            foreach (int heroLevel in new[] { 1, 3, 7 })
+            {
+                run.SimulationLevel = heroLevel;
+                BasicEnemy enemy = heroLevel == 3 ? BasicEnemy.Warrior : BasicEnemy.Bowman;
+                StartBattle(new BoardEncounter(run.Position, enemy, 7, FearSpecial.None, false));
+                beginBattleButton.onClick.Invoke();
+                while (playingMoves) yield return null;
+                int expected = TriviaBattle.Tactical.Limit(heroLevel);
+                if (tactics.Foes.Count != expected || tactics.Foes[0].Level != 7 ||
+                    tactics.Foes.Skip(1).Any(foe => foe.Level != 6) ||
+                    tactics.Foes.Any(foe => foe.Data.Rank != 0 || foe.Card.FormationRank != 0 ||
+                        foe.Data.EncounterId is not ("MosesGuard" or "MosesArcher") ||
+                        !Title(foe).StartsWith("Egyptian ") || cast[foe].Idle.name != foe.Data.EncounterId ||
+                        cast[foe].Guard == null || cast[foe].Attack.Any(frame => frame == null) ||
+                        (foe.Data.Type == BasicEnemy.Bowman && !foe.Card.EnemyUsesRangedWeapon)))
+                    throw new Exception($"Egypt foot soldiers do not use the expected {expected}-unit formation or art");
+                yield return $"Egypt-foot-{expected}";
+                if (heroLevel == 7)
+                {
+                    var t = tactics;
+                    t.Defense = false;
+                    t.NeedQuestion = true;
+                    var victim = t.Focus = t.Foes[0];
+                    victim.HP = 1;
+                    foreach (var other in t.Foes.Skip(1)) other.HP = 0;
+                    var host = cast[victim];
+                    tactic = TriviaBattle.Tactical.Skill.Attack;
+                    t.SetQuestion(tactic);
+                    chosenValue = 4;
+                    ResolveFormation(true, true);
+                    if (!t.Won || t.Questions != 1) throw new Exception("Egypt finisher did not resolve exactly one question");
+                    StartCoroutine(PlayTactics());
+                    bool showedDeparture = false;
+                    while (playingMoves)
+                    {
+                        if (GameObject.Find("Departing spirit"))
+                        {
+                            if (!reviewing || !control.gameObject.activeInHierarchy ||
+                                control.GetComponent<CanvasGroup>()?.interactable != false ||
+                                !host.Image.gameObject.activeInHierarchy)
+                                throw new Exception("Deliverance began before the result or the host disappeared");
+                            if (!showedDeparture)
+                            {
+                                showedDeparture = true;
+                                yield return "Egypt-deliverance";
+                            }
+                        }
+                        yield return null;
+                    }
+                    if (!showedDeparture || !host.Image.gameObject.activeInHierarchy ||
+                        control.GetComponent<CanvasGroup>()?.interactable == false)
+                        throw new Exception("Deliverance did not leave the host visible through the result");
+                    Debug.Log("PASS deliverance plays after the result appears and the defeated host stays visible");
+                }
+                ClearFormation();
+                CloseBattleView();
+            }
+
+            StartBattle(new BoardEncounter(run.Position, BasicEnemy.ArmedInfiltrator, 7, FearSpecial.None, true));
             if (!enemyIntroPanel.activeSelf) throw new Exception("Chariot intro absent");
+            int patrolHP = battle.EnemyHealth;
             yield return null;
             yield return "Chariot";
             beginBattleButton.onClick.Invoke();
             if (enemyIntroPanel.activeSelf) throw new Exception("Chariot did not begin");
             while (playingMoves) yield return null;
+            if (tactics.Foes.Count != 2 || tactics.Foes.Sum(foe => foe.Max) != patrolHP ||
+                Math.Abs(tactics.Foes[0].HP - tactics.Foes[1].HP) > 1 ||
+                tactics.Foes.Any(foe => foe.Data.EncounterId != "MosesChariot" || foe.Data.Rank != 0 ||
+                    cast[foe].Idle.name != "MosesChariot" || !Title(foe).StartsWith("Egyptian Chariot")))
+                throw new Exception("Chariot patrol did not preserve its HP across two separate targets");
+            yield return "Egypt-chariots";
+            Debug.Log("PASS Egypt foot formations at sizes two, three and four, and two chariots sharing one patrol's HP");
             ClearFormation();
             CloseBattleView();
             RestoreBoardRenderers();
@@ -179,10 +246,27 @@ namespace InvisibleWars
                 if ((foe.Image.uvRect.width < 0) != spirit || cast[tactics.Hero].Image.uvRect.width >= 0)
                     throw new Exception("Incorrect facing "+i);
                 if (!spirit) break;
-                if (foe.Idle != PrototypeArt.ReadTexture(SpiritArt[i])) throw new Exception("Wrong spirit "+i);
+                if (tactics.Foes.Count != 1 || tactics.Foes[0].Data.Rank != 2 ||
+                    foe.Idle != PrototypeArt.ReadTexture(SpiritArt[i])) throw new Exception("Wrong spirit "+i);
                 yield return SpiritArt[i];
             }
             Debug.Log("PASS three crossing spirit portraits, facing and ordinary enemy reset");
+            ClearFormation();
+            CloseBattleView();
+            battle = null;
+            activeEncounter = null;
+            run.Idol?.Shatter();
+            StartBattle(null);
+            if (!battle.IsBoss || encounterBadge.text != "Sub-boss encounter")
+                throw new Exception("The Last Camp lost its scripted sub-boss");
+            beginBattleButton.onClick.Invoke();
+            while (playingMoves) yield return null;
+            if (tactics.Foes.Count != 3 || tactics.Foes[0].Data.Rank != 3 ||
+                tactics.Foes.Any(foe => foe.Data.EncounterId != null) ||
+                cast[tactics.Foes[0]].Idle.name != "MosesCommander")
+                throw new Exception("The Last Camp's commander or support changed");
+            yield return "Egypt-last-camp";
+            Debug.Log("PASS Last Camp Commander and scripted supports");
         }
 
         // Staged shore arrival. Exercise actual spectacle coroutines and crossing steps,

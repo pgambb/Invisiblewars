@@ -21,10 +21,14 @@ internal static class WatchAssets {
   string raw=id switch{"Stand"=>"Counter","Dodge"=>"Evade","Block"=>"Block","Unshake"=>"Pool 8","Warning"=>"3 phases","Wall"=>"10 HP","Valor"=>t.Second==null?"6":"5 / 3","Ball"=>(v+2)+" / "+v,"Hurl"=>"5 / 3","Pillars"=>(v+1)+" / "+(v==1?1:v==4?3:2),_=>"Hook"};
   return !t.Defense&&id!="Wall"&&id!="Warning"&&t.Bank>=100&&!t.ReserveStatus.Contains("Deposits")?raw+" +"+t.Bank/100:raw;
  }
- [Serializable] internal class Marker{public string id;public float x,y,fx,fy;}
+ [Serializable] internal class Marker{public string id;public float x,y,fx,fy,bx,by;}
  [Serializable] class Sheet{public Marker[] frames;}
- static Dictionary<string,Marker> poses;
+ static Dictionary<string,Marker> poses, warningPoses;
  internal static Marker Pose(string id){
+  if(id.StartsWith("Warning",StringComparison.Ordinal)){
+   warningPoses??=JsonUtility.FromJson<Sheet>(File.ReadAllText(Path.Combine(Root,"warning-motion.json"))).frames.ToDictionary(p=>p.id);
+   return warningPoses[id];
+  }
   poses??=JsonUtility.FromJson<Sheet>(File.ReadAllText(Path.Combine(Root,"motion.json"))).frames.ToDictionary(p=>p.id);
   return poses[id];
  }
@@ -155,11 +159,15 @@ public sealed partial class BoardPrototypeController {
  }
  IEnumerator PresentWatch(T.Shot shot){
   var t=tactics;
+  var aura=cast[t.Hero].BurdenAura;
+  aura?.BeginShot(shot);
+  var warning=GetWatchWarning();
+  warning.Begin(shot);
   if(!shot.def){
    string id=shot.id;
    if(id=="Call"&&!shot.landed)id="Snag";else if(!shot.ok)id="Strike";
    if(id=="Hook")id="Strike";
-   var n=id switch{"Call"=>78,"Snag"=>51,"Warning"=>39,"Live"=>45,"Valor"=>66,"Ball"=>69,"Wall"=>63,"Hurl"=>66,"Pillars"=>69,"Spirit"=>114,_=>36};
+   var n=id switch{"Call"=>78,"Snag"=>51,"Warning"=>72,"Live"=>45,"Valor"=>66,"Ball"=>69,"Wall"=>63,"Hurl"=>66,"Pillars"=>69,"Spirit"=>114,_=>36};
    yield return WatchClip(id,n,shot,null,!shot.ok||id=="Snag"?null:shot.charged?"Charged":id);
    if(id=="Live"||id=="Spirit")yield return WatchClip("Strike",36,shot,null,null);
   }else{
@@ -171,11 +179,13 @@ public sealed partial class BoardPrototypeController {
     yield return WatchClip(id,id=="Upper"?39:id=="Unshake"?36:34,shot,hit,air?shot.links>=3?"Air":"AirSoft":id=="Stand"||id=="Dodge"||id=="Unshake"?id:hit.stop==0?"Failed":hit.result);
    }
   }
+  aura?.FinishShot();
+  warning.End();
   SetFaith(t.Faith);
   foreach(var u in t.Foes.Concat(new[]{t.Hero})){
    if(!cast.TryGetValue(u,out var f))continue;
    SetHealth(u,u.HP);
-   if(!u.Alive){f.Image.gameObject.SetActive(false);f.Shade.gameObject.SetActive(false);}
+   if(!u.Alive)FinishDefeatedFigure(u,f);
   }
   if(t.Finished&&t.Hero.Alive)yield return WatchClip("Victory",60,null,null,null);
   if(!t.Hero.Alive&&cast.TryGetValue(t.Hero,out var fallen)){
@@ -193,13 +203,22 @@ public sealed partial class BoardPrototypeController {
   var img=hero.Image;var original=img.texture;var tex=new Texture2D(2,2,TextureFormat.RGBA32,false);
   var audio=img.gameObject.AddComponent<AudioSource>();
   audio.volume=prototypeAudio.MusicMuted?0:prototypeAudio.MusicVolume;
-  if(sound!=null)audio.clip=Resources.Load<AudioClip>("PrototypeAudio/Drubles/"+sound);
-  if(audio.clip&&!reduceStoryMotion)audio.Play();
+  bool warningCast=name=="Warning";
+  var warning=GetWatchWarning();
+  AudioSource horn=null;
+  if(warningCast){
+   horn=img.gameObject.AddComponent<AudioSource>();
+   horn.volume=audio.volume*.48f;
+   horn.clip=Resources.Load<AudioClip>("PrototypeAudio/Drubles/WarningHorn");
+   if(sound!=null)audio.clip=Resources.Load<AudioClip>("PrototypeAudio/Drubles/WarningVoice");
+  }
+  if(sound!=null&&!warningCast)audio.clip=Resources.Load<AudioClip>("PrototypeAudio/Drubles/"+sound);
+  if(audio.clip&&!reduceStoryMotion&&!warningCast)audio.Play();
   float pause=sound=="Memory"?4.1f:0;
   RectTransform insert=null;TMPro.TMP_Text words=null;
-  if(!reduceStoryMotion&&(sound=="Memory"||name=="Call"||name=="Spirit")){
+  if(!reduceStoryMotion&&(sound=="Memory"||name=="Call"||name=="Spirit"||warningCast)){
    bool picture=sound=="Memory";
-   insert=GearPanel(theater,"Watchman cue",picture?.35f:.304f,picture?.31f:.75f,picture?.69f:.696f,picture?.746f:.836f,new Color(.033f,.068f,.093f,.94f));
+   insert=GearPanel(theater,"Watchman cue",picture?.35f:.304f,picture?.31f:warningCast?.16f:.75f,picture?.69f:.696f,picture?.746f:warningCast?.233f:.836f,new Color(.033f,.068f,.093f,.94f));
    if(picture){
     var family=new GameObject("Photograph",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
     family.transform.SetParent(insert,false);WatchAssets.Family(family);family.raycastTarget=false;
@@ -218,7 +237,7 @@ public sealed partial class BoardPrototypeController {
   Texture2D reaction=null;
   string toss=null;
   if(name=="Call"&&target!=null&&target.Data.Rank<3&&target.Data.Creature==null&&!t.Siege){
-   toss=BoardActors.EnemyArtPrefix(target.Data.Type);
+   toss=target.Data.EncounterId ?? BoardActors.EnemyArtPrefix(target.Data.Type);
    if(File.Exists(Path.Combine(WatchAssets.Root,"Toss",toss+"Toss_18.png")))reaction=new Texture2D(2,2,TextureFormat.RGBA32,false);
   }
   string track=name;
@@ -231,17 +250,40 @@ public sealed partial class BoardPrototypeController {
     track=name+end+"_";reach=end;
    }
   }
-  float time=0;int prev=-1;bool frozen=false;
+  float time=0;int prev=-1;bool frozen=false, warned=false, hornPlayed=false, touched=false;
   try{
    while(time<duration){
-    if(MenuIsOpen){if(!frozen)audio.Pause();frozen=true;yield return null;continue;}
-    if(frozen){audio.UnPause();frozen=false;}
-    if(insert){
-     bool on=sound=="Memory"?time>.52f&&time<5.37f:name=="Call"?time>1.18f&&time<2.05f:time>.19f&&time<2.58f;
-     insert.gameObject.SetActive(on);
-     if(on)words.text=sound=="Memory"?(time<3.22f?"Daddy? When are you coming home?":"I’m coming home, sweetheart."):name=="Call"?"REPENT!":"Lord… strengthen me, I pray thee.";
+    if(MenuIsOpen){if(!frozen){audio.Pause();if(horn)horn.Pause();}frozen=true;yield return null;continue;}
+    if(frozen){audio.UnPause();if(horn)horn.UnPause();frozen=false;}
+    if(warningCast&&!warned&&time>=(reduceStoryMotion?0:.35f)){
+     warned=true;
+     if(audio.clip){
+#if UNITY_EDITOR
+      PrototypeAudio.JudgmentReviewAudio?.Invoke(audio.clip,.90f);
+#endif
+      audio.Play();
+     }
     }
-    float d=reduceStoryMotion?name=="Call"?1.6f:.5f:time<=1?time:Mathf.Max(1,time-pause);
+    if(warningCast&&shot?.ok==true&&!hornPlayed&&time>=(reduceStoryMotion?.05f:.65f)){
+     hornPlayed=true;
+     if(horn.clip){
+#if UNITY_EDITOR
+      PrototypeAudio.JudgmentReviewAudio?.Invoke(horn.clip,.36f);
+#endif
+      horn.Play();
+     }
+    }
+    if(shot?.def==true&&!touched&&time>=(reduceStoryMotion?.15f:.5f)){
+     touched=true;
+     if(hit?.warning>0||hit==null&&shot.warningHero>0)warning.Impact(false);
+     if(hit==null&&shot.warningAltar>0)warning.Impact(true);
+    }
+    if(insert){
+     bool on=sound=="Memory"?time>.52f&&time<5.37f:name=="Call"?time>1.18f&&time<2.05f:warningCast?sound!=null&&time>.35f&&time<1.48f:time>.19f&&time<2.58f;
+     insert.gameObject.SetActive(on);
+     if(on)words.text=sound=="Memory"?(time<3.22f?"Daddy? When are you coming home?":"I’m coming home, sweetheart."):name=="Call"?"REPENT!":warningCast?"STAND FAST!":"Lord… strengthen me, I pray thee.";
+    }
+    float d=reduceStoryMotion?name=="Call"?1.6f:warningCast?.65f:.5f:time<=1?time:Mathf.Max(1,time-pause);
     if(hit!=null&&hit.stop==hit.raw&&d>.5f)d=Mathf.Max(.5f,d-.067f);
     int frame=Math.Min(frames-1,(int)(d*30));
     if(prev!=frame){
@@ -253,6 +295,21 @@ public sealed partial class BoardPrototypeController {
      var marker=WatchAssets.Pose(track+frame.ToString("00"));
      float height=ActorHeight*foot.z,width=height*1.77778f*theater.rect.height/Mathf.Max(1,theater.rect.width);
      RpgUi.Place(img.rectTransform,foot.x-.234375f*width,foot.y-.27778f*height,foot.x+(tex.width-300)/1280f*width,foot.y+.72222f*height);
+     if(hero.BurdenAura is { } aura){
+      var hook=new Vector2(foot.x+(marker.x-300)/1280f*width,foot.y+(520-marker.y)/720f*height);
+      var fist=new Vector2(foot.x+(marker.fx-300)/1280f*width,foot.y+(520-marker.fy)/720f*height);
+      var root=(Vector2)foot;
+      if(warningCast)root.x+=width*(marker.bx-300)/1280f;
+      if(name is "Dodge" or "Hit")root.x+=Mathf.Clamp((marker.fx-361.91f)/1280f,-.16f,.16f)*width*.75f;
+      aura.Track(root,height*.36f,hook,fist);
+      if(warningCast&&shot?.ok==true)warning.Cast(d,fist);
+      if(shot?.def==true&&(hit==null||hit.stop>0)&&d>=.5f)aura.Contact();
+      if(shot?.spent>0&&(shot.id is not ("Live" or "Spirit")||name=="Strike")){
+       float contact=name switch{"Call"=>1.64f,"Snag"=>.78f,"Ball"=>1.25f,"Hurl"=>1.65f,
+        "Valor"=>.83f,"Pillars"=>1.49f,_=>.55f};
+       aura.Release(d,contact);
+      }
+     }
      if(arrows!=null){
       if(frame<15)FlyArrows(arrows,foe,hero,.21f+.177f*Mathf.Clamp01((d-.1f)/.37f),false);
       else foreach(var arrow in arrows)arrow.gameObject.SetActive(false);
@@ -321,7 +378,7 @@ public sealed partial class BoardPrototypeController {
    if(arrows!=null)foreach(var a in arrows)Destroy(a.gameObject);
    if(insert)Destroy(insert.gameObject);
    if(reaction)Destroy(reaction);
-   Destroy(ring);Destroy(wave.gameObject);Destroy(tex);Destroy(audio);
+   Destroy(ring);Destroy(wave.gameObject);Destroy(tex);Destroy(audio);if(horn)Destroy(horn);
   }
  }
 }

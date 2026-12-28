@@ -177,7 +177,7 @@ namespace InvisibleWars
                     var a=t.CoilTarget;
                     if(fig.Ward&&a.WardTier==0)RemoveWard(fig,true);
                     if(a.before<=result.Loss){
-                        fig.Image.gameObject.SetActive(false);fig.Shade.gameObject.SetActive(false);
+                        FinishDefeatedFigure(a, fig);
                         if(plates.TryGetValue(a,out var r))r.gameObject.SetActive(false);
                     }
                 }

@@ -13,6 +13,7 @@ namespace InvisibleWars
     public sealed class StartupLoadingView : MonoBehaviour
     {
         const float Duration=16f, Width=1672, Height=941;
+        const int SeatedWatchman=6;
         const string MotionKey="Threshold.ReducedMotion";
         const string Prompt="PRESS ANY KEY TO BEGIN";
         static readonly string[] History={"FirstGarden","NoahValley","AbrahamBasin","JosephEncampment","MosesExodus","FarShoreDeliverance","WildernessNeboPromise"};
@@ -20,9 +21,9 @@ namespace InvisibleWars
             "(For we walk by faith, not by sight:)   2 Corinthians 5:7  ·  KJV",
             "In the beginning God created the heaven and the earth.   Genesis 1:1  ·  KJV"
         };
-        static readonly float[] Scales={184,190,238,205,186,207};
-        static readonly float[] Positions={463,611,759,913,1209,1061};
-        static readonly float[] Ground={825,833,845,845,825,833};
+        static readonly float[] Scales={184,190,238,205,186,207,169};
+        static readonly float[] Positions={463,611,759,913,1209,1061,1359};
+        static readonly float[] Ground={825,833,845,845,825,833,851};
         readonly RawImage[] heroes=new RawImage[Positions.Length], echoes=new RawImage[Positions.Length], shadows=new RawImage[Positions.Length];
         readonly List<int> historyBag=new();
         readonly List<ResourceRequest> preloads=new();
@@ -115,9 +116,10 @@ namespace InvisibleWars
             {
                 float s=Scales[i],feet=Ground[i];
                 echoes[i]=Picture("Reflection "+i,Positions[i],feet+.38f*s*.64f,s,s*.64f);
-                shadows[i]=Picture("Contact "+i,Positions[i],feet-1,s*1.14f,40);
+                bool seated=i==SeatedWatchman;
+                shadows[i]=Picture("Contact "+i,Positions[i],feet-1,s*(seated?.92f:1.14f),seated?31:40);
                 shadows[i].texture=shadow;
-                heroes[i]=Picture("Watch "+i,Positions[i],feet-.401f*s,s,s);
+                heroes[i]=Picture(seated?"Drubles seated at the pillar":"Watch "+i,Positions[i],feet-.401f*s,s,s);
             }
             logo=Picture("Engraved title",836,104,662,662/3f);
             tagline=Text("Motto",motto,190,25,new Color32(255,233,176,255));
@@ -328,6 +330,16 @@ namespace InvisibleWars
             Draw();
         }
         static float Ease(float x)=>Mathf.SmoothStep(0,1,Mathf.Clamp01(x));
+
+        static int WatchmanRestFrame(float time)
+        {
+            const float breath=1.8f, wait=7.2f, glance=2.5f;
+            float elapsed=Mathf.Repeat(Mathf.Max(0,time-10),wait+glance+breath);
+            if(elapsed>=wait&&elapsed<wait+glance)
+                return 12+Mathf.Min(19,Mathf.FloorToInt((elapsed-wait)*8));
+            if(elapsed>=wait+glance)elapsed-=wait+glance;
+            return Mathf.Min(11,Mathf.FloorToInt(Mathf.Repeat(elapsed,breath)*12/breath));
+        }
         void Draw()
         {
             if(!stage)return;
@@ -356,7 +368,7 @@ namespace InvisibleWars
             }
             for(int i=0;i<heroes.Length;i++)
             {
-                int rows=i==2||i==3?8:6;
+                int rows=i==SeatedWatchman?4:i==2||i==3?8:6;
                 float cycle=Mathf.Repeat(t/(4.4f+.41f*i)+i*.213f,1)*48;
                 if(rows==8&&!reduced&&!inMenu)
                 {
@@ -367,7 +379,7 @@ namespace InvisibleWars
                     float destination=Mathf.Round(unwrapped+(anchor-age)/(4.4f+.41f*i));
                     cycle=Mathf.Repeat(Mathf.Lerp(unwrapped,destination,quiet),1)*48;
                 }
-                int frame=reduced?0:Mathf.Min(47,Mathf.FloorToInt(cycle));
+                int frame=reduced?0:i==SeatedWatchman?WatchmanRestFrame(t):Mathf.Min(47,Mathf.FloorToInt(cycle));
                 if(!reduced&&rows==8&&Omen>.01f)
                     frame=48+Mathf.RoundToInt(7.5f*Omen);
                 float u=(frame%8)/8f,v=1-(frame/8+1)/(float)rows;

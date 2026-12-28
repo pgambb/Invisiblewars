@@ -174,7 +174,7 @@ namespace InvisibleWars
                     foreach(var death in fallenCover){
                         var guard=cast[death.Key];float since=elapsed-death.Value;
                         guard.Image.texture=guard.Fall[Mathf.Min(guard.Fall.Length-1,(int)(since/.065f))]??guard.Idle;
-                        if(since>=guard.Fall.Length*.065f){guard.Image.gameObject.SetActive(false);guard.Shade.gameObject.SetActive(false);if(guard.Ward)guard.Ward.gameObject.SetActive(false);}
+                        if(since>=guard.Fall.Length*.065f){FinishDefeatedFigure(death.Key, guard);if(guard.Ward)guard.Ward.gameObject.SetActive(false);}
                     }
                     bool charging=!miss&&elapsed>=clip.hits[6].time-.35f&&elapsed<clip.hits[6].time;
                     burst.Charge=charging;
@@ -198,7 +198,7 @@ namespace InvisibleWars
                         target.Image.rectTransform.localRotation=Quaternion.Euler(0,0,reduceStoryMotion?0:(next%2==0?-1:1)*recoil*160);
                         if(defeated[n]){
                             target.Image.texture=target.Fall[Mathf.Min(target.Fall.Length-1,(int)(since/.065f))]??target.Idle;
-                            if(since>=target.Fall.Length*.065f){target.Image.gameObject.SetActive(false);target.Shade.gameObject.SetActive(false);}
+                            if(since>=target.Fall.Length*.065f)FinishDefeatedFigure(t.Events[indices[n]].to, target);
                         }else target.Image.texture=target.Hit[Mathf.Min(target.Hit.Length-1,(next+n)%target.Hit.Length)]??target.Idle;
                     }
                     yield return null;
@@ -207,10 +207,10 @@ namespace InvisibleWars
                 if(actor.Image&&theater){actor.Image.texture=actor.Idle;Position(actor,start);}
                 for(int n=0;n<targets.Length;n++)if(targets[n].Image){
                     var f=targets[n];f.Image.rectTransform.localRotation=Quaternion.identity;Position(f,f.Foot);f.Image.texture=f.Idle;
-                    if(defeated[n]){f.Image.gameObject.SetActive(false);f.Shade.gameObject.SetActive(false);}
+                    if(defeated[n])FinishDefeatedFigure(t.Events[indices[n]].to, f);
                 }
                 foreach(var unit in fallenCover.Keys){
-                    var guard=cast[unit];if(guard.Image)guard.Image.gameObject.SetActive(false);if(guard.Shade)guard.Shade.gameObject.SetActive(false);if(guard.Ward)guard.Ward.gameObject.SetActive(false);
+                    var guard=cast[unit];if(guard.Image)FinishDefeatedFigure(unit, guard);if(guard.Ward)guard.Ward.gameObject.SetActive(false);
                 }
                 if(theater)theater.anchoredPosition=stageOrigin;
                 if(panel)Destroy(panel.gameObject);if(burst)Destroy(burst.gameObject);if(dust)Destroy(dust.gameObject);

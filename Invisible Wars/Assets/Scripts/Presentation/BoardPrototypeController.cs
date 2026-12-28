@@ -2387,7 +2387,7 @@ namespace InvisibleWars
             bool griefBearer = isBoss && chapter == BoardChapter.Joseph;
             bool mosesCamp = isBoss && chapter == BoardChapter.Moses;
             string encounterId = mosesCamp ? "MosesCommander" : chapter == BoardChapter.Moses && encounter != null
-                ? encounter.IsPatrol ? "MosesChariot" : encounter.Enemy == BasicEnemy.Bowman ? "MosesArcher" : "MosesGuard" : isBoss ? (griefBearer ? "GriefBearer" : sower ? "SowerOfStrife" : falseWitness ? "FalseWitness" : cinderHerald ? "CinderHerald" : "FallenAngel") : encounter.Enemy.ToString();
+                ? BoardEncounters.EgyptEncounterId(encounter.Enemy, encounter.IsPatrol) : isBoss ? (griefBearer ? "GriefBearer" : sower ? "SowerOfStrife" : falseWitness ? "FalseWitness" : cinderHerald ? "CinderHerald" : "FallenAngel") : encounter.Enemy.ToString();
             if (spirit) encounterId = "FallenAngel";
             var source = Resources.Load<TextAsset>($"Encounters/{encounterId}");
             var intro = source == null ? null : JsonUtility.FromJson<EnemyIntro>(source.text);

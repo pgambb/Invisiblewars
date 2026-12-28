@@ -77,6 +77,11 @@ namespace InvisibleWars
             BoardSpace.RavineEnd, BoardSpace.RidgePath, BoardSpace.StandingStone
         };
 
+        private static readonly BasicEnemy[] EgyptRoster = { BasicEnemy.Warrior, BasicEnemy.Bowman };
+
+        internal static string EgyptEncounterId(BasicEnemy enemy, bool patrol) =>
+            patrol ? "MosesChariot" : enemy == BasicEnemy.Bowman ? "MosesArcher" : "MosesGuard";
+
         private static readonly BasicEnemy[] GenesisRoster = { BasicEnemy.Warrior, BasicEnemy.Bowman, BasicEnemy.FalseProphet, BasicEnemy.FutureThug };
         private static readonly BasicEnemy[] NoahRoster = { BasicEnemy.Firebrand, BasicEnemy.Hewer, BasicEnemy.RopeCutter,
             BasicEnemy.PitchBearer, BasicEnemy.ScaffoldWrecker, BasicEnemy.Overseer };
@@ -188,6 +193,7 @@ namespace InvisibleWars
                 BoardChapter.Jacob or BoardChapter.Joseph => JacobRoster,
                 BoardChapter.Abraham => AbrahamRoster,
                 BoardChapter.Noah => NoahRoster,
+                BoardChapter.Moses => EgyptRoster,
                 _ => GenesisRoster
             };
 
@@ -217,7 +223,7 @@ namespace InvisibleWars
                     BoardSpace.FernBend, BoardSpace.CreekBridge, BoardSpace.Reeds, BoardSpace.StoneCistern,
                     BoardSpace.DeerTrail, BoardSpace.DryCreek, BoardSpace.HollowLog, BoardSpace.TravelersTent,
                     BoardSpace.RopeStacks, BoardSpace.TimberRuts })
-                    encounters.Add(Make(space, random.Next(2) == 0 ? BasicEnemy.Warrior : BasicEnemy.Bowman));
+                    encounters.Add(Make(space, Draw()));
                 foreach (var space in new[] { BoardSpace.WadiShelf, BoardSpace.FoxTrail })
                     encounters.Add(Make(space, BasicEnemy.ArmedInfiltrator, isPatrol: true));
                 startingPatrolCount = 2;

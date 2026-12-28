@@ -1,6 +1,6 @@
 Shader "InvisibleWars/FieldDepth"
 {
- Properties { [PerRendererData] _MainTex("Environment",2D)="white"{} _Rain("Storm",Float)=0 _Band("Layer",Float)=0 _Night("Night",Float)=0 _Breeze("Time",Float)=0 _Offset("Pan",Float)=0 _IdolStrength("Idol influence",Float)=0 _IdolDrift("Idol drift",Float)=0 _Moon("Moon mask: centre, radius, aspect",Vector)=(0,0,0,0) }
+ Properties { [PerRendererData] _MainTex("Environment",2D)="white"{} _Rain("Storm",Float)=0 _Band("Layer",Float)=0 _Night("Night",Float)=0 _Breeze("Time",Float)=0 _Offset("Pan",Float)=0 _IdolStrength("Idol influence",Float)=0 _IdolDrift("Idol drift",Float)=0 _BurdenPressure("Burden surge",Vector)=(0,0,0,0) _WatchPressure("Watchman pressure",Vector)=(0,0,0,0) _WatchImpulse("Watchman impact",Float)=0 _Moon("Moon mask: centre, radius, aspect",Vector)=(0,0,0,0) }
  SubShader {
  Tags {"Queue"="Transparent" "RenderType"="Transparent"}
  Cull Off ZWrite Off ZTest [unity_GUIZTestMode] Blend SrcAlpha OneMinusSrcAlpha
@@ -11,7 +11,8 @@ Shader "InvisibleWars/FieldDepth"
  #include "UnityCG.cginc"
  sampler2D _MainTex;
  float _Rain,_Night,_Band,_Breeze,_Offset,_IdolStrength,_IdolDrift;
- float4 _Moon;
+ float4 _Moon,_WatchPressure,_BurdenPressure;
+ float _WatchImpulse;
  struct v2f {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;};
  v2f vert(appdata_base i){v2f o;o.pos=UnityObjectToClipPos(i.vertex);o.uv=i.texcoord.xy;return o;}
  half4 frag(v2f i):SV_Target {
@@ -27,6 +28,27 @@ Shader "InvisibleWars/FieldDepth"
     uv.x+=.007*sin(_Breeze*.14)*sky+.002*sin(uv.x*102+_Breeze*2.6)*grass;
     uv.x+=.0014*sin(uv.y*38+_Breeze)*edge;
     uv.x+=_Offset*(_Band-1)*.0025;
+    float warm=0;
+    if(_WatchPressure.w>0)
+    {
+        float2 v=(uv-_WatchPressure.xy)*float2(1,.64);
+        float r=length(v);
+        float band=exp(-pow((r-_WatchPressure.z)*22,2))*_WatchPressure.w;
+        float soil=1-smoothstep(.24,.56,uv.y);
+        float2 away=v/max(.03,r);
+        uv-=away*band*(.003+.012*soil);
+        uv.x+=_WatchImpulse;
+        uv.y+=_WatchImpulse*.32;
+        warm=band*(.016+.039*soil);
+    }
+    if(_BurdenPressure.w>0)
+    {
+        float2 v=(uv-_BurdenPressure.xy)*float2(1,2.7);
+        float radius=length(v);
+        float spread=exp(-pow((radius-_BurdenPressure.z)*13,2))*_BurdenPressure.w;
+        uv-=v/max(.026,radius)*float2(.019,.006)*spread;
+        warm+=spread*.066;
+    }
     half3 c=tex2D(_MainTex,clamp(uv,.002,.998)).rgb;
     float2 p=uv*float2(40,22)+float2(_Breeze*.3,-_Breeze*.55);
     float seed=frac(sin(dot(floor(p),float2(49.6,88.1)))*4145.3);
@@ -61,7 +83,7 @@ Shader "InvisibleWars/FieldDepth"
     float bank=.5+.5*sin(uv.y*17+1.9*sin(uv.x*8+_IdolDrift)+.7*sin(uv.x*22-_IdolDrift*.5));
     half3 dusk=lerp(c,luma*half3(.75,.86,1),.69);
     half3 fog=lerp(dusk,half3(.46,.53,.62),.09+.16*bank*bank);
-    c=lerp(c,fog,_IdolStrength);
+    c=lerp(c,fog,_IdolStrength)+warm*half3(1,.67,.23);
     return half4(c,alpha);
  }
  ENDHLSL

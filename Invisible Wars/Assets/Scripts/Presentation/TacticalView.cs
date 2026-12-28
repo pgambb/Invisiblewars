@@ -22,12 +22,15 @@ namespace InvisibleWars
         private TriviaAttempt timed;
         private float clock;
         private bool reviewing,playingMoves;
+        private Image formationAltar;
+        private int altarPose = -1;
         private string feedback;
         private readonly Dictionary<U,Figure> cast=new();
         private sealed class Figure
         {
             public RawImage Image,Shade,Pit,Ward;
             public TacticalLight Light;
+            public WatchmanBurdenAura BurdenAura;
             public StunnedVisual StunFx;
             public bool Knight,Elior,Ethereal;
             public string Creature;
@@ -67,6 +70,13 @@ namespace InvisibleWars
             currentLearning=null;readingExpanded=false;
             var t=tactics;
             projectile=null;reviewing=false;feedback="";
+            foreach (var figure in cast.Values)
+            {
+                if (!figure.Freed || !figure.released) continue;
+                figure.Freed = false;
+                figure.Image.gameObject.SetActive(false);
+                figure.Shade.gameObject.SetActive(false);
+            }
             while(true)
             {
                 if(t.LogPresentation){t.LogPresentation=false;StartCoroutine(PresentSwingingLog());return;}
@@ -138,9 +148,10 @@ namespace InvisibleWars
                     }else{
                     string prefix=ally?(a==t.Hero?EquippedCombatClip:a.Id==3?"LeatherBible":a==t.Shield?"KnightBladeBronze":"KnightBlade"):
                         t.TwinCaptors?(a==t.Foes[0]?"SinaiSpear":"SinaiShield"):
-                        boss?(chapter switch{BoardChapter.Noah=>"FurnaceHerald",BoardChapter.Abraham=>"DustWitness",BoardChapter.Jacob=>"BriarSower",BoardChapter.Joseph=>"RimeBearer",BoardChapter.Wilderness=>"StormAccuser",BoardChapter.Moses=>"MosesCommander",_=>"EarthSentinel"}):BoardActors.EnemyArtPrefix(a.Data.Type);
+                        boss?(chapter switch{BoardChapter.Noah=>"FurnaceHerald",BoardChapter.Abraham=>"DustWitness",BoardChapter.Jacob=>"BriarSower",BoardChapter.Joseph=>"RimeBearer",BoardChapter.Wilderness=>"StormAccuser",BoardChapter.Moses=>"MosesCommander",_=>"EarthSentinel"}):
+                        a.Data.EncounterId ?? BoardActors.EnemyArtPrefix(a.Data.Type);
                     f.Attack=PrototypeArt.ReadFrames(prefix+(boss&&!commander?"Swing":"Attack"),ally?(a==t.Hero&&occupation==HeroOccupation.Psalmist?18:a==t.Hero&&occupation==HeroOccupation.Minister?14:10):6);
-                    f.Idle=commander?Resources.Load<Texture2D>("Story/MosesCommander"):boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
+                    f.Idle=commander||a.Data?.EncounterId!=null?Resources.Load<Texture2D>("Story/"+prefix):boss?f.Attack[0]:PrototypeArt.ReadTexture(prefix+(ally?"Guard_00":""));
                     if(a==t.Hero)
                         f.StaffGuard=PrototypeArt.ReadFrames(prefix+"Guard",7);
                     if(a==t.Hero&&occupation==HeroOccupation.Minister)
@@ -202,6 +213,12 @@ namespace InvisibleWars
                         f.Light.Bind(f.Image,occupation,!ally,reduceStoryMotion);
                         if(!ally)f.Light.Identity=T.HostFor(a.Data) switch{T.Host.Spirit=>AngelicSpirit.Kind.Demon,T.Host.Fallen=>AngelicSpirit.Kind.Fallen,T.Host.Possessed=>AngelicSpirit.Kind.Possessed,_=>AngelicSpirit.Kind.Human};
                     }
+                    if (a == t.Hero && t.IsW)
+                    {
+                        f.BurdenAura = f.Image.gameObject.AddComponent<WatchmanBurdenAura>();
+                        f.BurdenAura.Bind(f.Image, theater, () => t.VisualBurden, () => t.VisualBurdenCapacity,
+                            () => reduceStoryMotion, () => MenuIsOpen || Time.timeScale == 0, () => a.Alive, battleStage.SetBurdenPressure);
+                    }
                     f.Knight=a==t.Hero&&occupation==HeroOccupation.FutureWarrior;
                     if(f.Knight)battleStage.KnightContacts(f.Shade);
                     // Keep facing across idle, attacks, reactions and defeat frames.
@@ -250,6 +267,7 @@ namespace InvisibleWars
             bool isSelah=occupation==HeroOccupation.Psalmist&&tactics!=null&&cast.TryGetValue(tactics.Hero,out var singer)&&f==singer;
             bool watch=occupation==HeroOccupation.Watchman&&tactics!=null&&cast.TryGetValue(tactics.Hero,out var drubles)&&f==drubles;
             float h=(watch?ActorHeight*.5f:isSelah?.236f:f.Celestial?.53f:f.Elior?.405f:.338f)*foot.z;
+            f.BurdenAura?.TrackGuard(foot, h * .72f);
             float w=h*f.Image.texture.width/f.Image.texture.height*theater.rect.height/Mathf.Max(1,theater.rect.width);
             // The Knight's mirrored boot centers are (.409,.216) and (.549,.250)
             // in every equipment set. Keep their midpoint on the formation anchor.
@@ -270,6 +288,17 @@ namespace InvisibleWars
         }
         private void TacticalTick()
         {
+            if(formationAltar && tactics.Siege)
+            {
+                formationAltar.enabled = run.AltarStanding;
+                int frame = reduceStoryMotion ? 0 : (int)(Time.time * 9) % 5;
+                if(altarPose != frame)
+                {
+                    formationAltar.sprite = SiegeFrame(3,frame);
+                    altarPose = frame;
+                }
+                formationAltar.color = Color.Lerp(new Color(.43f,.36f,.34f),Color.white,run.AltarHp/12f);
+            }
             UpdateLayoutSettings();
             TickTauntMarks();
             MaintainExitMenuFocus();
@@ -293,8 +322,8 @@ namespace InvisibleWars
                         int k=reduceStoryMotion?0:(int)Mathf.PingPong(Time.time*5,6);
                         f.Image.texture=WatchAssets.Actor("Watchman"+gear.Weapon+(tactics.Bank>=100*(3+(tactics.Level-1)/4)?"Lit":"Guard")+"_"+k.ToString("00"));
                         Position(f,f.Foot);
-                        if(!f.Image.TryGetComponent<BurdenGlow>(out var halo))halo=f.Image.gameObject.AddComponent<BurdenGlow>();
-                        halo.Pose(f.Image,tactics.Bank,3+(tactics.Level-1)/4,k,reduceStoryMotion);continue;
+                        f.BurdenAura?.TrackGuard(f.Foot, ActorHeight * .36f * f.Foot.z, k);
+                        continue;
                     }
                     f.Guard?.Tick(f.Image,f.Idle,Time.deltaTime,reduceStoryMotion);
                     if(f.Elior&&praying!=f.Image)f.Image.texture=reduceStoryMotion?EliorFrame(f.Spirit?"Ghost":"Guard",0):EliorPose(f.Spirit);
@@ -422,6 +451,7 @@ namespace InvisibleWars
             var p=(a.Id==0?3:a.Id==3?0:a.Id%4) switch {
                 0=>new Vector3(.681f,.643f,.83f),1=>new Vector3(.899f,.563f,.90f),
                 2=>new Vector3(.563f,.401f,.98f),_=>new Vector3(.788f,.374f,1.04f)};
+            if (a.Id == 4 && OrdinaryEgyptFormation) p.y -= .06f;
             if(a.Id<4)p.x=1-p.x;
             return p;
         }

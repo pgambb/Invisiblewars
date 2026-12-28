@@ -45,6 +45,7 @@ namespace InvisibleWars
                 public bool Supernatural;
                 internal Host? HostOverride;
                 public string Creature;
+                internal string EncounterId;
                 public Role Job;
                 public int Level, Rank;
                 public Spec(BasicEnemy type,int level,int rank=0,Role? role=null)
@@ -253,15 +254,22 @@ namespace InvisibleWars
             Unit Spawn(Spec data,TriviaBattle campaignBoss=null)
             {
                 bool boss=data.Rank==3;
-                string name=boss?"FallenAngel":data.Type.ToString();
-                int raw=(!boss && chapter==BoardChapter.Genesis && data.Type==BasicEnemy.Warrior && data.Level==1?16:ReadHP(name))+2*(data.Level-1);
+                string encounter = data.EncounterId ?? (boss ? "FallenAngel" : data.Type.ToString());
+                string name = data.EncounterId switch
+                {
+                    "MosesGuard" => "EgyptianGuard",
+                    "MosesArcher" => "EgyptianArcher",
+                    "MosesChariot" => "EgyptianChariot",
+                    _ => encounter
+                };
+                int raw=(!boss && chapter==BoardChapter.Genesis && data.Type==BasicEnemy.Warrior && data.Level==1?16:ReadHP(encounter))+2*(data.Level-1);
                 int hp=boss?BossStartingHealth:Scale(Scale(raw,B.rankHealth[data.Rank]),B.hp[4*data.Rank+initial-1]);
                 if(data.Creature!=null&&data.Rank==0)hp=Scale(hp,115);
                 var unit=Actor(4+Foes.Count,name,hp,data.Level);
                 unit.Name=(Foes.Count+1)+" "+(data.Creature??name);
                 unit.Data=data;
                 var card=unit.Card=new TriviaBattle(boss,hp,Hero.Max,Faith,Class,data.Level){Tabletop=true,Playtest=true};
-                card.ImmuneToPoison=PoisonProof(name);
+                card.ImmuneToPoison=PoisonProof(encounter);
                 card.ConfigureHero(Level,0,false,0);
                 card.ConfigureFearRank((FearRank)data.Rank);
                 card.AssignFearMoves(data.Type,chapter,rng.Next(),data.Type==BasicEnemy.Bowman && data.Job==Role.Archer);

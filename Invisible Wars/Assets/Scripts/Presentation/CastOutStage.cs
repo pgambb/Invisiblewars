@@ -171,7 +171,11 @@ namespace InvisibleWars
             var c=f.captive;
             if(c==null)yield break;
             var liberated=defeated&&T.HostFor(unit.Data)==T.Host.Possessed;
-            if(liberated)c.host.texture=PrototypeArt.ReadTexture(BoardActors.EnemyArtPrefix(unit.Data.Type)+"Freed")??c.idle;
+            if (liberated)
+            {
+                string prefix = unit.Data.EncounterId ?? BoardActors.EnemyArtPrefix(unit.Data.Type);
+                c.host.texture = PrototypeArt.ReadTexture(prefix + "Freed") ?? c.idle;
+            }
             var start=c.point;
             c.swine.gameObject.SetActive(true);
             c.veil.source=(Vector2)start+Vector2.up*.056f*start.z;
@@ -200,32 +204,68 @@ namespace InvisibleWars
             Destroy(c.swine.gameObject);Destroy(c.veil.gameObject);Destroy(c.shadow.gameObject);Destroy(c.spirit.gameObject);
         }
 
-        IEnumerator LiberateFallen()
+        static bool HasDepartingSpirit(U unit) => unit.Data != null && unit.before > 0 &&
+            T.HostFor(unit.Data) == T.Host.Possessed;
+
+        void FinishDefeatedFigure(U unit, Figure figure)
         {
-            var fallen=tactics.Foes.Where(x=>!x.Alive&&cast.ContainsKey(x)&&!cast[x].released).ToArray();
-            foreach(var x in fallen){
-                var f=cast[x];f.released=true;
-                if(f.captive!=null){yield return ReleaseHost(x,true);continue;}
-                if(T.HostFor(x.Data)!=T.Host.Possessed||x.before<=0)continue;
-                var freed=PrototypeArt.ReadTexture(BoardActors.EnemyArtPrefix(x.Data.Type)+"Freed");
-                RawImage villager=null;
-                if(freed&&!IdolBearerFormation){
-                    villager=battleStage.TacticalArt("Liberated host",freed);
-                    StageSprite(villager,(Vector2)f.Foot+Vector2.up*.096f*f.Foot.z,.338f*f.Foot.z);
-                    villager.raycastTarget=false;
+            if (figure.captive != null || figure.released) return;
+            // Keep the fallen host in place for the result and the spirit's departure.
+            figure.Freed = HasDepartingSpirit(unit) && !unit.InPit;
+            if (figure.Freed)
+            {
+                figure.Image.texture = figure.Fall.LastOrDefault(frame => frame) ?? figure.Idle;
+                figure.Image.color = figure.Tint;
+                Position(figure, figure.Foot);
+            }
+            figure.Image.gameObject.SetActive(figure.Freed);
+            figure.Shade.gameObject.SetActive(figure.Freed);
+        }
+
+        IEnumerator LiberateFallen(U[] fallen)
+        {
+            foreach (var unit in fallen)
+            {
+                var figure = cast[unit];
+                figure.released = true;
+                if (figure.captive != null)
+                {
+                    yield return ReleaseHost(unit, true);
+                    continue;
                 }
-                var spirit=battleStage.TacticalArt("Departing spirit",PrototypeArt.ReadTexture("DepartingSpirit"));
-                var fx=Trail();fx.size=.22f*f.Foot.z;
-                fx.source=(Vector2)f.Foot+Vector2.up*.06f;
-                fx.dest=fx.source+Vector2.up*(reduceStoryMotion?.045f:.33f);
-                for(float age=0;age<.64f;age+=Time.deltaTime){
-                    while(MenuIsOpen)yield return null;
-                    if(villager)villager.color=new Color(1,1,1,1-Mathf.SmoothStep(0,1,(age-.34f)/.30f));
-                    Transfer(spirit,fx,age/.46f);
-                    yield return null;
+                if (!HasDepartingSpirit(unit)) continue;
+
+                string prefix = unit.Data.EncounterId ?? BoardActors.EnemyArtPrefix(unit.Data.Type);
+                var freed = IdolBearerFormation && unit == tactics.Foes[0]
+                    ? battleStage.TacticalFreedVillager : PrototypeArt.ReadTexture(prefix + "Freed");
+                var spirit = battleStage.TacticalArt("Departing spirit", PrototypeArt.ReadTexture("DepartingSpirit"));
+                var fx = Trail();
+                fx.size = .22f * figure.Foot.z;
+                fx.source = (Vector2)figure.Foot + Vector2.up * .06f;
+                fx.dest = fx.source + Vector2.up * (reduceStoryMotion ? .045f : .33f);
+
+                if (figure.Freed && figure.Light)
+                {
+                    figure.Light.Identity = AngelicSpirit.Kind.Human;
+                    figure.Light.SetTaunt(false, false);
+                    figure.Light.SetLevel(0, false);
                 }
-                if(villager)Destroy(villager.gameObject);
-                Destroy(spirit.gameObject);Destroy(fx.gameObject);
+                try
+                {
+                    for (float age = 0; age < .64f; age += Time.deltaTime)
+                    {
+                        while (MenuIsOpen) yield return null;
+                        if (figure.Freed && freed && age >= .26f) figure.Image.texture = freed;
+                        Transfer(spirit, fx, age / .46f);
+                        yield return null;
+                    }
+                    if (figure.Freed && freed) figure.Image.texture = freed;
+                }
+                finally
+                {
+                    Destroy(spirit.gameObject);
+                    Destroy(fx.gameObject);
+                }
             }
         }
     }

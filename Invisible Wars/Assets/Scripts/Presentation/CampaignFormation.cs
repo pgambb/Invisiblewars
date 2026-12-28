@@ -14,9 +14,13 @@ namespace InvisibleWars
         // A roaming shadow is a single contact. Theft still follows the pickpocket sequence.
         private bool IdolBearerFormation => activeEncounter!=null&&activeEncounter==run.Idol?.Bearer;
         private bool ScriptedSoloFormation => IdolBearerFormation || battle?.GroveSpirit==true || battle?.IsPickpocket==true || battle?.IsAngelTrial==true || crossingSpirit>=0 || race!=null ||
-            altarDefense || !BoardRun.UsesExploration(chapter) || chapter==BoardChapter.Moses;
+            altarDefense || !BoardRun.UsesExploration(chapter) || chapter == BoardChapter.Moses && (nightOpponent || activeEncounter?.Darkness != null);
+
+        private bool OrdinaryEgyptFormation => chapter == BoardChapter.Moses && activeEncounter != null &&
+            battle?.IsBoss == false && battle.Frogs == null && !ScriptedSoloFormation;
+        private bool EgyptChariotFormation => OrdinaryEgyptFormation && activeEncounter.IsPatrol;
         private int FormationSize => battle?.TwinCaptors==true ? 2 : battle?.IsBoss==true || battle?.Frogs!=null ? 3 : nightOpponent || activeEncounter?.Darkness!=null ||
-            ScriptedSoloFormation ? 1 : T.Limit(run.HeroLevel);
+            ScriptedSoloFormation ? 1 : EgyptChariotFormation ? Math.Min(2, battle.EnemyHealth) : T.Limit(run.HeroLevel);
 
         private static T.Spec DarknessSpec(string creature,int level,int? rank=null,T.Role? role=null)=>
             new T.Spec(creature=="RoaringLion"?BasicEnemy.FutureThug:BasicEnemy.FalseProphet,level,rank??(creature=="RoaringLion"?1:0),role??(creature=="RoaringLion"?T.Role.Brute:T.Role.Corruptor)){Supernatural=true,Creature=creature};
@@ -41,6 +45,11 @@ namespace InvisibleWars
                 specs[0]=new T.Spec(BasicEnemy.Warrior,leader.Level,2,T.Role.Brute);
                 specs[1]=new T.Spec(BasicEnemy.Warrior,leader.Level,1,T.Role.Guardian);
             }
+            else if (EgyptChariotFormation)
+            {
+                for (int i = 0; i < specs.Length; i++)
+                    specs[i] = new T.Spec(leader.Enemy, leader.Level) { EncounterId = "MosesChariot" };
+            }
             else if(!boss){
                 specs[0]=leader.Darkness!=null?DarknessSpec(leader.Darkness,leader.Level):
                     new T.Spec(leader.Enemy,leader.Level,battle.GroveSpirit?2:ScriptedSoloFormation?battle.FormationRank:0,
@@ -48,6 +57,9 @@ namespace InvisibleWars
                 // Additional fighters belong to this contact only. Never consume another map token.
                 for(int i=1;i<specs.Length;i++)
                     specs[i]=new T.Spec(roster[random.Next(roster.Count)],Math.Max(1,leader.Level-1));
+                if (OrdinaryEgyptFormation)
+                    foreach (var soldier in specs)
+                        soldier.EncounterId = BoardEncounters.EgyptEncounterId(soldier.Type, false);
             }
             if(boss)
             {
@@ -68,8 +80,15 @@ namespace InvisibleWars
             t.MaxFaith=battle.MaxFaith;
             t.Faith=battle.Faith;
             if(battle.IsAngelTrial){t.Defense=false;t.NeedQuestion=true;}
+            if (EgyptChariotFormation)
+            {
+                // Preserve the patrol's total HP across its separately targetable riders.
+                for (int i = 0; i < specs.Length; i++)
+                    t.Foes[i].HP = t.Foes[i].Max = battle.EnemyHealth / specs.Length +
+                        (i < battle.EnemyHealth % specs.Length ? 1 : 0);
+            }
             // Creature contacts retain their rank-scaled profile; ordinary contacts retain campaign HP.
-            if(!battle.TwinCaptors&&specs[0].Creature==null)
+            else if(!battle.TwinCaptors&&specs[0].Creature==null)
                 t.Foes[0].HP=t.Foes[0].Max=Math.Max(1,(battle.EnemyHealth*(boss?80:balance.hp[specs.Length-1])+50)/100);
             tactics=t;
             if(occupation==HeroOccupation.Watchman)t.InitWatch(battle,seed);
@@ -86,6 +105,12 @@ namespace InvisibleWars
             battleStage.SetField(chapter,run.AtNight);
             prototypeAudio.SetCombat(true,boss||battle.GroveSpirit,crossingSpirit>=0);
             theater=battleStage.CreateTacticalField();
+            if(battle.Frogs!=null)
+            {
+                formationAltar=Motif(theater,.316f,.515f,.484f,.738f,Color.white,SiegeFrame(3,0));
+                formationAltar.raycastTarget=false;
+                altarPose=0;
+            }
             LogGenesis("formation",string.Join(", ",t.Foes.Select(Title)));
             LogGenesis("armor",$"trait={t.Armor.resistance} maxHP={t.Armor.MaxHP}");
             NewPhase();
@@ -175,7 +200,12 @@ namespace InvisibleWars
         {
             var t=tactics;
             int hp=t.Hero.HP,paid=t.Spent,armorBefore=gear.Worn(false).HP;
-            if(t.IsW&&!battle.IsAngelTrial)watchShot=t.Play(question?watchSkill:"Next",question?chosenValue:1,correct,battle.Protecting,true);
+            if(t.IsW&&!battle.IsAngelTrial)
+            {
+                watchShot=t.Play(question?watchSkill:"Next",question?chosenValue:1,correct,battle.Protecting,true);
+                if (watchShot?.asked == true && cast.TryGetValue(t.Hero, out var actor))
+                    actor.BurdenAura?.BeginShot(watchShot);
+            }
             else t.Resolve(tactic,question?chosenValue:1,correct);
             if(battle.IsPickpocket&&question)
             {

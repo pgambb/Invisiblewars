@@ -5,13 +5,17 @@ namespace InvisibleWars {
 public sealed partial class TriviaBattle {
  internal sealed partial class Tactical {
   internal sealed record PunchHit(Unit source,int raw,int stop,int residual,TableAttackKind kind){
-   internal int loss,counter;
+   internal int loss,counter,warning;
    internal string result=>stop==0?"Hit":stop>=raw?"Full":"Partial";
   }
   internal readonly List<PunchHit> punchHits=new();
   internal int Bank=>stored;
+  internal int VisualBurden=>reserved>0?-1:stored;
+  internal int VisualBurdenCapacity=>100*(3+(Level-1)/4);
   internal int Conviction=>w?.links??0;
   internal bool IsW=>w!=null;
+  internal bool WarningActive=>WarningOn;
+  int warningHeroImpact, warningAltarImpact;
   internal string ReserveStatus=>reserved>0?$"Wind {heart/100f:0.#} / {HeartCap/100}   •   Deposits {depositsSinceHit}/2":m.wind>0?"Wind used":"";
   internal string Specialty=>IsW?ReserveStatus:performance!=null?$"Crescendo   {Notes}/5":Guardian!=null?$"Elior   {Guardian.Faith}/{Guardian.Cap} Faith":Pair!=null?$"Azriel   {Pair.Sword.Fear}     Shamar   {Pair.Shield.Fear}":$"World Fear   {World}";
   internal void Pick(int i=-1){
@@ -67,6 +71,8 @@ public sealed partial class TriviaBattle {
    internal int links,bank,after,level,spent,index,loss,damage,q,round,armor;internal int[] hp;
    internal PunchHit[] hits;
    internal string note;internal bool missedPull;
+   internal int warningHero,warningAltar;
+   internal bool warned;
   }
   internal Shot Play(string id,int tier,bool ok,bool protect=true,bool campaign=false){
    var choice=Menu().First(c=>c.id==id&&c.legal);
@@ -82,6 +88,7 @@ public sealed partial class TriviaBattle {
    int hp=Hero.HP,oldQ=Questions,wear=Armor.HP,prev=m.discharged;
    var shot=new Shot{id=id,watch=IsW,round=Round,level=Level,def=def,asked=asked,ok=ok,links=Conviction,bank=Bank,index=Foes.IndexOf(primary),hp=Foes.Select(x=>x.HP).ToArray()};
    punchHits.Clear();
+   warningHeroImpact=warningAltarImpact=0;
    if(Siege){Book.Target=Foes.IndexOf(primary);if(def&&Book.CanRedirect)Book.SetProtection(protect);}
    Skill action=Skill.Block;
    if(IsW){
@@ -119,7 +126,8 @@ public sealed partial class TriviaBattle {
    }
    if(Questions-oldQ!=(asked?1:0))throw new Exception("Duplicate question");
    shot.hits=punchHits.ToArray();shot.spent=calling?committed/100:(m.discharged-prev)/100;
-   shot.after=Bank;shot.q=Questions;shot.loss=hp-Hero.HP;shot.armor=wear-Armor.HP;
+   shot.warningHero=warningHeroImpact;shot.warningAltar=warningAltarImpact;
+   shot.warned=WarningOn;shot.after=Bank;shot.q=Questions;shot.loss=hp-Hero.HP;shot.armor=wear-Armor.HP;
    shot.damage=shot.index<0?0:shot.hp[shot.index]-primary.HP;shot.landed=calling?callConnected:shot.damage>0;shot.dead=!primary.Alive;
    shot.charged=shot.landed&&Level>=14&&id=="Call"&&shot.spent==6;
    shot.note=string.Join("  ·  ",Events.Skip(Math.Max(0,Events.Count-2)).Select(e=>e.text));

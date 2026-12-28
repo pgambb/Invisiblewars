@@ -2,6 +2,12 @@
 
 The [Unity recording](../work/title/title6/Invisible-Wars-Threshold.mp4) shows work completed after release 96. Its footer inherits the last build's version. The portable release 96 still opens with the earlier title.
 
+## Current title cast
+
+The title and main menu now show all seven heroes. Drubles rests at the base of the right pillar with planted boots and his hook on the floor. The seated idle uses his existing articulated rig and occasionally turns his head toward the group. Reduced motion uses the seated still. The title uses one 1536 ? 768 atlas with 32 frames. Its source PNG adds approximately 0.55 MB to the project. The imported build and ZIP deltas have yet to be measured.
+
+Recreate the atlas with Blender 4.2 using `-b -P art/blender/Watchman/title_rest.py -- all`. The editable scene stays in `art/blender/Watchman/TitleRest.blend`. Run the Unity graphics review `InvisibleWars.Editor.CombatVisualReview.TitleWatchmanProof` for the seat, glance, reflection, reduced motion and menu. [Title glance](../work/WatchmanTitleReview/drubles-title-glance.png) ? [Main menu](../work/WatchmanTitleReview/drubles-main-menu.png)
+
 ## Watching the sequence
 
 The first 16 seconds reveal the hall, conduits, rings, vortex, heroes, logo and tagline. The recording then holds the title for 94 seconds. Look inside the ring around 0:40, 0:58, 1:16 and 1:32. The violet presence appears around 1:46. The review advances to the main menu at 1:50. See the [idle frame](../work/title/title6/frame-0384.png) and [menu](../work/title/title6/frame-2664.png).

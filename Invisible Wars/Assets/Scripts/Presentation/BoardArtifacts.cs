@@ -28,7 +28,7 @@ namespace InvisibleWars
         {
             if (!scouting || !ScoutEligible(e) || MenuIsOpen) return;
             var id = chapter != BoardChapter.Moses ? e.Enemy.ToString() :
-                e.IsPatrol ? "MosesChariot" : e.Enemy == BasicEnemy.Bowman ? "MosesArcher" : "MosesGuard";
+                BoardEncounters.EgyptEncounterId(e.Enemy, e.IsPatrol);
             var asset = Resources.Load<TextAsset>("Encounters/" + id);
             var intro = asset ? JsonUtility.FromJson<EnemyIntro>(asset.text) : null;
             if (!e.Scouted)

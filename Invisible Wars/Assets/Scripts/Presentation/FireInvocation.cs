@@ -76,7 +76,7 @@ namespace InvisibleWars
                     if(!cast.TryGetValue(a,out var fig)||!fig.Image)continue;
                     fig.Image.texture=fig.Idle;
                     if(t.Correct&&a.before<=t.FireLoss[a]){
-                        fig.Image.gameObject.SetActive(false);fig.Shade.gameObject.SetActive(false);
+                        FinishDefeatedFigure(a, fig);
                         if(plates.TryGetValue(a,out var r))r.gameObject.SetActive(false);
                     }
                 }

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
 
 namespace InvisibleWars {
@@ -19,40 +18,6 @@ public sealed partial class BoardPrototypeController {
    float f=Mathf.Clamp01(charge*.01f-i);
    if(f>0)GearPanel(slot,"Power",0,0,f,1,charge>=cap*100?Color.white:RpgUi.Gold);
   }
- }
-}
-internal sealed class BurdenGlow:MonoBehaviour {
- RawImage layer,actor;
- Material aura;
- Texture pose;
- static readonly Texture2D[] locks=new Texture2D[7];
- void OnDisable(){if(layer)layer.enabled=false;}
- void OnDestroy(){if(layer)Destroy(layer.gameObject);if(aura)Destroy(aura);}
- void LateUpdate(){
-  if(layer&&(!actor||actor.texture!=pose||!actor.enabled))layer.enabled=false;
- }
- internal void Pose(RawImage image,int charge,int cap,int frame,bool still){
-  if(charge<=0||!image.texture){OnDisable();return;}
-  if(!layer){
-   actor=image;
-   aura=new Material(Resources.Load<Shader>("BurdenLight"));
-   layer=new GameObject("Burden light",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
-   layer.transform.SetParent(transform.parent,false);
-   layer.material=aura;layer.raycastTarget=false;
-  }
-  if(layer.transform.GetSiblingIndex()+1!=transform.GetSiblingIndex()){
-   int i=transform.GetSiblingIndex();
-   layer.transform.SetSiblingIndex(layer.transform.GetSiblingIndex()<i?i-1:i);
-  }
-  var rt=image.rectTransform;
-  var margin=(rt.anchorMax-rt.anchorMin)*.18f;
-  var lo=rt.anchorMin-margin;var hi=rt.anchorMax+margin;
-  RpgUi.Place(layer.rectTransform,lo.x,lo.y,hi.x,hi.y);
-  layer.enabled=true;layer.texture=pose=image.texture;
-  if(!locks[frame])locks[frame]=Resources.Load<Texture2D>("WatchHair/Wave"+frame);
-  aura.SetTexture("_Locks",locks[frame]);
-  aura.SetFloat("_Power",Mathf.Clamp01(charge/(cap*100f)));
-  aura.SetFloat("_Clock",still?0:Time.time);
  }
 }
 }

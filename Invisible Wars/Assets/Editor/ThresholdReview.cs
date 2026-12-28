@@ -13,7 +13,7 @@ namespace InvisibleWars.Editor
 {
     public static partial class CombatVisualReview
     {
-        const string TitleKey="IW.ThresholdReview", FilmKey="IW.ThresholdFilm";
+        const string TitleKey="IW.ThresholdReview", FilmKey="IW.ThresholdFilm", WatchmanTitleKey="IW.SeatedWatchmanTitle";
         const int FPS=24, Rate=48000;
         static int frame, menuFrames, visionCount, titlesOpened;
         static double deadline;
@@ -204,6 +204,39 @@ namespace InvisibleWars.Editor
         }
         public static void TitleProof()=>OpenTitle(false);
         public static void TitleFilm()=>OpenTitle(true);
+        public static void TitleWatchmanProof()
+        {
+            SessionState.SetBool(WatchmanTitleKey,true);
+            OpenTitle(false);
+        }
+        static void CheckSeatedWatchman()
+        {
+            var heroes=(RawImage[])Get(screen,"heroes");
+            var reflection=((RawImage[])Get(screen,"echoes"))[6];
+            var actor=heroes[6];
+            if(actor.texture?.name!="Watch6"||reflection.texture!=actor.texture)
+                throw new Exception("Seated Watchman title texture or reflection missing");
+            var contact=actor.rectTransform.anchoredPosition;
+            float savedClock=(float)Get(screen,"clock");
+            screen.SetReduced(true);
+            Rect rest=actor.uvRect;
+            Grab("drubles-title-rest",1672,941);
+            screen.SetReduced(false);
+            Set(screen,"clock",18.55f);
+            screen.Step(0);
+            if(actor.uvRect==rest||actor.rectTransform.anchoredPosition!=contact||reflection.uvRect.height>=0)
+                throw new Exception("Seated Watchman glance changed the ground contact or failed to play");
+            Grab("drubles-title-glance",1672,941);
+            Grab("drubles-title-4x3",1024,768);
+            Grab("drubles-title-ultrawide",1680,720);
+            screen.SetReduced(true);
+            if(actor.uvRect!=rest)
+                throw new Exception("Seated Watchman must use the still pose in reduced motion");
+            Set(screen,"clock",savedClock);
+            screen.SetReduced(false);
+            screen.Step(0);
+            Debug.Log("PASS seated Watchman title art, still pose, glance, fixed contact, and reflection");
+        }
         static void OpenTitle(bool film)
         {
             SessionState.SetBool(TitleKey,true);SessionState.SetBool(FilmKey,film);
@@ -220,7 +253,7 @@ namespace InvisibleWars.Editor
         }
         static void FinishTitle(int code)
         {
-            SessionState.EraseBool(TitleKey);SessionState.EraseBool(FilmKey);
+            SessionState.EraseBool(TitleKey);SessionState.EraseBool(FilmKey);SessionState.EraseBool(WatchmanTitleKey);
             encoder?.Dispose();encoder=null;
             if(surface)Object.DestroyImmediate(surface);
             if(still)Object.DestroyImmediate(still);
@@ -269,6 +302,7 @@ namespace InvisibleWars.Editor
                     screen.SetReduced(true);Grab("still",1280,720);
                     screen.SetReduced(false);
                     Grab("standard",1024,768);Grab("wide",1680,720);
+                    if(SessionState.GetBool(WatchmanTitleKey,false))CheckSeatedWatchman();
                 }
                 if(reviewPad!=null)
                 {
@@ -325,7 +359,9 @@ namespace InvisibleWars.Editor
                     var board=Object.FindFirstObjectByType<BoardPrototypeController>();
                     if(!((GameObject)Get(board,"mainTitleMenu")).activeInHierarchy||!((Button)Get(board,"newGameButton")).interactable)
                         throw new Exception("Missing active menu");
-                    if(!film)CheckTitleMenu(board);
+                    if(SessionState.GetBool(WatchmanTitleKey,false))
+                        Grab("drubles-main-menu",1672,941);
+                    else if(!film)CheckTitleMenu(board);
                     if(film&&peak<.001f)throw new Exception("Silent track");
                     Debug.Log($"PASS title frames={frame}, visions={visionCount}, presence={disturbance}, peak={peak}, menu active");
                     FinishTitle(0);

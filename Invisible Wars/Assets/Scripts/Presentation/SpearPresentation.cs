@@ -68,7 +68,7 @@ namespace InvisibleWars
                 var actor=cast[unit];
                 if(unit.Alive)continue;
                 foreach(var pose in actor.Fall){actor.Image.texture=pose??actor.Idle;yield return new WaitForSeconds(.065f);}
-                actor.Image.gameObject.SetActive(false);actor.Shade.gameObject.SetActive(false);
+                FinishDefeatedFigure(unit, actor);
                 if(plates.TryGetValue(unit,out var plate))plate.gameObject.SetActive(false);
             }
         }

@@ -150,7 +150,7 @@ namespace InvisibleWars
                     f.Image.texture=pose??f.Idle;
                     yield return WaitWhilePlaying(.065f);
                 }
-                f.Image.gameObject.SetActive(false);f.Shade.gameObject.SetActive(false);
+                FinishDefeatedFigure(e.to, f);
             }
         }
     }
