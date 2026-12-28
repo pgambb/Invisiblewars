@@ -1,0 +1,151 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "7e001051bfd5ca542178e44f01c82bb742c073749afc7c5ba2768a101d685d0b",
+  "cards": {
+    "future-kjv.final-war.silence-after-seventh-seal": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.instruments-given-to-seven-angels": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.altar-angel-golden-censer": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.what-incense-came-with": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.mighty-angel-held-book": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.what-john-did-with-book": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.sweet-taste-bitter-belly": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.thunders-seal-not-write": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.john-command-after-eating-book": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.ark-seen-opened-heavenly-temple": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.seventh-trumpet-elders-response": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.kingdoms-name-after-seventh-trumpet": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.harps-victors-glass-and-fire": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.songs-moses-lamb-victors": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.vials-who-handed-out": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.what-filled-temple-before-vials": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.what-froglike-spirits-resemble": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.army-gathered-place-hebrew-name": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.what-stated-babylon-fallen": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.millstone-thrown-into-sea": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.why-command-to-leave-babylon": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.trumpets-sea-and-fresh-water": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.second-trumpet-and-second-vial": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.why-waters-given-blood": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.little-book-and-scroll-commissions": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.red-sea-and-glass-sea-singing": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.incense-vials-versus-censer": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.temple-seventh-trumpet-versus-vials": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.thessalonians-claimed-message-channels": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "4159a1ed40d40fc4b4be9fa2d0559b2d56df369bd7cade1bcf3cd1985b3cf464",
+  "cards": {
+    "future-kjv.mount-nebo.miriam-dies-in-wilderness": {
+      "state": "held",
+      "reason": "The existing Miriam burial question already covers her death at Kadesh. This candidate reverses the person and place around the same fact.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-and-aaron-fall-at-tabernacle": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.meribah-name-strove-with-lord": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.israel-will-pay-edom-for-water": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.aaron-dies-on-hor": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.fiery-serpents-come-when-people-complain": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.zelophehad-daughters-ask-for-land": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-brings-daughters-case-to-lord": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.inheritance-brothers-if-no-daughter": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.law-read-at-seven-year-interval": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-calls-joshua-before-israel": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-song-opens-heavens-and-earth": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-song-teaching-rain-and-dew": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-song-god-called-rock": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-song-parent-and-elders": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-song-eagle-carries-young": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-song-hoshea-joins": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.levi-teaches-law-in-blessing": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.eternal-god-refuge-everlasting-arms": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.nebo-opposite-jericho": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.nebo-moses-dies-in-moab": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.joshua-filled-with-wisdom": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.joshua-commanded-to-cross-jordan": {
+      "state": "held",
+      "reason": "The existing Jordan crossing question already tests the identity of the river. Asking which river Joshua was commanded to cross would repeat that answer for the same event.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.joshua-told-courage-for-gods-presence": {
+      "state": "held",
+      "reason": "The existing charge to Joshua asks about courage grounded in the Lord going with him. Joshua 1 reprises that assurance, and this candidate would test it again.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.joshua-officers-announce-three-days": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.joshua-sends-two-spies": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.rahab-hides-men-on-roof": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.jericho-pursuers-seek-at-jordan-fords": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.rahabs-house-on-wall": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.messengers-hide-three-days": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.rahab-must-not-reveal-mission": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.people-lodge-by-jordan": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.jordan-distance-from-ark": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.upstream-water-heaps-by-adam": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.twelve-carry-memorial-stones-shoulders": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.eastern-crossers-reuben-gad-manasseh": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.gilgal-reproach-of-egypt-rolled-away": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.joshua-falls-before-captain": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.jericho-gates-shut-against-israel": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.jericho-once-a-day-first-six": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.ark-follows-trumpet-priests": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.jericho-instructions-enter-after-wall-falls": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.rahab-lives-among-israel": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.joshua-fame-spreads": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.moses-asks-spies-bring-fruit": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.scouts-check-if-people-in-tents-or-walls": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.scouts-return-to-kadesh": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.congregation-weeps-at-report": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.moses-and-aaron-fall-before-assembly": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.glory-appears-when-caleb-threatened": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.god-pardons-at-moses-plea": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.rebellious-counted-twenty-upward": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.scouts-with-evil-report-die-plague": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.moses-warns-lord-not-among-would-be-fighters": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.moses-compares-care-to-father-bearing-son": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.spies-encourage-route-cities-according-to-deut": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.seir-land-reserved-to-esau": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.og-fortified-cities-had-bars": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.og-bed-in-rabbath": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.northern-kings-gather-at-merom": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.merom-armies-like-sand": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.gibeon-exception-at-northern-summary": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.caleb-speaks-to-joshua-at-gilgal": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.years-caleb-waits-forty-five": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.hebron-earlier-name-kirjath-arba": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.achsah-calebs-daughter": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.caleb-gives-achsah-south-land": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.levitical-cities-number": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.rest-given-to-israel-after-settlement": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.hebrews-unbelief-blocked-entry": {
+      "state": "held",
+      "reason": "The existing Psalm 95 and Hebrews question already asks for unbelief as the reason the wilderness generation missed God's rest.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.hebrews-rest-compares-creation": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

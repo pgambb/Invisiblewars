@@ -12,7 +12,9 @@ Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Tri
 
 The [Master Campaign Architecture](Master_Campaign_Architecture.md) records the shipped Nebo endpoint, the proposed campaign lineup, the Armor of God milestones and the seven hero-specific endings. Each ending converges on the trumpet and Luke 21:28 (KJV). The Appointed Hour and The Final War close the proposed campaign. Board implementation and asset production await individual story approval.
 
-The portable release requested for this checkpoint packages the already-pushed Egypt, Watchman, title and cutscene updates from `fbd212dd` in the regular seven-hero campaign. Use the Git-derived release marker and refreshed portable ZIPs to identify the delivered build.
+The Windows release after 105 includes the earlier Egypt, Watchman, title and cutscene updates, plus shared accessible and rolling contributor credits, the Pitch Bearer's Altar Call reaction and recovery time after ordinary battles. An ordinary victory returns control before nearby roamers can attack again. Use Items to repair or swap armor before the next roll. The [patrol regression](../work/patrol-recovery-two-roamers.log) exercised two nearby patrols, pouch repair and restored pursuit on the next normal phase. The [Altar Call review](../work/pitch-bearer-toss-unity-ground.log) covered the reaction in daylight, at night and with reduced motion. The [credits review](../work/credits-smoke.log) exercised the title and final epilogue views.
+
+The [trivia production dashboard](CampaignTrivia/Production_Dashboard.md) records 500 validated additions in batches 69–76. The SQL drafts remain inactive and unbanked. The published campaign retains its 1,200 approved questions. Batch 77 is the next trivia production checkpoint.
 
 ## Campaign playthrough checkpoint
 

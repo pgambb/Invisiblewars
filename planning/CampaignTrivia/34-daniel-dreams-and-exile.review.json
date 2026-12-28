@@ -1,0 +1,181 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "7354fcbc879607a7e0b1ab7e770fbe7f6d6698e22c578814ee4bb6d9e29db660",
+  "cards": {
+    "future-kjv.daniel-in-babylon.nebuchadnezzar-troubled-by-dream": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.dream-and-interpretation-both-required": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.why-wise-men-under-death-decree": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.daniel-requests-time-for-dream": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.daniel-stops-order-against-wise-men": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.god-reveals-secrets-not-daniels-reputation": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.image-head-of-gold-nebuchadnezzar": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.image-destroyed-by-stone": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.stone-grows-to-fill-earth": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.feet-iron-clay-explain-division": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.dream-kingdom-that-never-falls": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.two-visions-enduring-rule": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.chief-of-wise-men-after-dream": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.daniel-requests-place-for-companions": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.great-tree-in-second-dream": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.tree-represents-nebuchadnezzar": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.stump-left-kingdom-returns": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.daniel-advises-mercy-to-poor": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.king-boasts-of-building-babylon": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.king-dwells-with-beasts": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.king-looks-to-heaven-and-returns-to-reason": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.king-learns-proud-can-be-abased": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.pride-lesson-king-and-james": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.excellent-spirit-favours-daniel": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.prayer-continues-after-decree": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.king-labours-until-sundown": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.den-sealed-with-royal-signet": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.angel-shuts-lions-mouths": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.decree-shifts-to-living-god": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.exiles-to-build-and-plant": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.pray-for-city-of-exile": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.false-prophets-not-sent": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.seeking-god-with-whole-heart": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.daniel-response-to-seventy-years": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.shemaiah-letter-silence-jeremiah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

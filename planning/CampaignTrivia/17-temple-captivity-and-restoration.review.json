@@ -1,0 +1,146 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "d1cdde7475bcfff8fe6ddaeb1d3007b4359a01832e17d2aebbec0b95f3bd07da",
+  "cards": {
+    "future-kjv.solomons-temple.sidonian-timber-skill": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.hiram-timber-payment": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.timber-conveyed-by-sea": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.levy-work-home-rotation": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.fire-after-dedication-prayer": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.humbling-and-turning": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.warning-explains-temple-ruin": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.compassion-sends-warnings": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.land-sabbaths-in-desolation": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.meal-test-compares-appearance": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.wisdom-four-insight-daniel": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.vessels-used-at-feast": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.queen-recommends-daniel": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.daniel-sets-gifts-aside": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.belshazzar-knew-pride-lesson": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.writing-kingdom-divided-peres": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.haman-target-widens": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.haman-accusation-royal-law": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.shushan-response-first-decree": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.defence-without-taking-spoil": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.purim-gifts-to-poor": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.haggai-encourages-builders": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.haggai-compares-glory": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.haggai-signets-choice": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.ono-leaving-work": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.open-letter-alleges-rebellion": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.shemaiah-fear-and-reproach": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.enemies-recognize-gods-work": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

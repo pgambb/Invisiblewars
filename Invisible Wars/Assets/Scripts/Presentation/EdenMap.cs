@@ -299,19 +299,23 @@ namespace InvisibleWars
         }
 
         private int edenPreparedRoll = -1;
+        private int edenRecoveryRoll = -1;
         private bool firstEdenTravelHour;
         private bool EdenPatrolReady => !BoardRun.UsesExploration(chapter) || edenPreparedRoll == run.RollNumber;
+        private bool EdenRecoveryPending => run.Explores && edenRecoveryRoll == run.RollNumber;
 
         private System.Collections.IEnumerator PrepareEdenRoll()
         {
             moving = true;
             edenPreparedRoll = run.RollNumber;
             firstEdenTravelHour = true;
+            bool recovering = EdenRecoveryPending;
             UpdateControls();
             if (run.RollUnnaturalNight(Random.Range(0, 100)))
                 yield return PresentUnnaturalNight();
-            message.text = "Patrols are moving.";
-            run.MovePatrols(freezeNextPatrols, true);
+            if (!recovering) message.text = "Patrols are moving.";
+            run.MovePatrols(freezeNextPatrols, true, holdRoamingPatrols: recovering);
+            if (recovering) LogGenesis("patrol-recovery", $"{run.Position} | roll {run.RollNumber} | roaming patrols held");
             yield return PresentPatrolMove();
             moving = false;
             var enemy = run.Encounters.At(run.Position);

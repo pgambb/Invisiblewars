@@ -1,0 +1,167 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "53da7de186bee9e297197f759f916b2b356a6b2719e4daa009ba46802c06a7ba",
+  "cards": {
+    "future-kjv.jacob-and-esau.why-isaac-called-esau-for-meal": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.who-heard-isaacs-plan": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. This asks who overheard the original instruction to Esau. The earlier card concerns the later conversation when Jacob raised the possibility of a curse.",
+      "distinct_from": [
+        "jacob.expansion26.rebekah-curse"
+      ]
+    },
+    "future-kjv.jacob-and-esau.who-prepared-jacobs-food": {
+      "state": "held",
+      "reason": "Though preparation is a separate action, it repeats a Rebekah identification in this short scene. The batch keeps the earlier overhearing fact to preserve local variety.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.why-isaac-could-not-see": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.what-jacob-claimed-when-asked": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.plenty-of-corn-wine-in-blessing": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.what-jacob-used-for-pillow": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.jacobs-name-for-gate-in-dream-place": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.why-years-seemed-brief": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.whom-jacob-prayed-for-rescue-from": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.esau-first-answer-on-gift": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.where-esau-goes-jacob-heads-different": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.altar-command-at-bethel-return": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.where-household-gods-buried": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. This asks for the named location near which the objects were buried. The existing card asks for the kind of tree.",
+      "distinct_from": [
+        "jacob.expansion26.oak-idols"
+      ]
+    },
+    "future-kjv.jacob-and-esau.jabbok-and-bethel-same-name": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.where-brothers-first-expected-flock": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.pit-whether-water-inside": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.who-returned-to-empty-pit": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. This asks about the discovery after the sale and Reuben?s reaction. The existing card asks who first intervened before Joseph was put in the pit.",
+      "distinct_from": [
+        "joseph.genesis-37-21-22"
+      ]
+    },
+    "future-kjv.joseph.brothers-used-blood-to-coat": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.who-blessed-egyptian-house": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.what-joseph-did-when-seized": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.to-whom-interpretations-belong": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.cup-returned-butler-office": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.what-first-brothers-did-governor": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.what-joseph-did-at-first-confession": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.how-long-brothers-first-held": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.simeon-brought-out-steward": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.when-brothers-were-to-eat": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.seating-separated-from-egyptians": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.order-steward-opened-sacks": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.keepers-duties-house-and-prison": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

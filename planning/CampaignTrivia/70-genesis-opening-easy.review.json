@@ -1,0 +1,336 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "0bd2e6b13b7fcfe8f109436914bf32d4a32226a3c744f2cdde762f2cd0e10acf",
+  "cards": {
+    "future-kjv.cain-and-abel.light-before-greater-lights": {
+      "state": "held",
+      "reason": "The approved first-light question already tests the early appearance of light. The new prompt gives the day and adds only a chronology cue.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.which-day-humans-receive-plants": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.god-first-names-light-then-darkness": {
+      "state": "held",
+      "reason": "Existing creation cards teach both actions and their order. This adds a second question for the same short sequence.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.trees-in-garden-growing-from-ground": {
+      "state": "held",
+      "reason": "The comparison with the existing ground-and-animals card is distinct, but the fact as phrased adds little beyond ordinary knowledge of where trees grow.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.god-makes-first-human-before-garden-placement": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.adam-hears-before-he-hides": {
+      "state": "held",
+      "reason": "An approved Eden card already names what they heard in the stem and asks the consequence. The new prompt would reuse that same incident as an answer cue.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.cain-angry-before-lords-warning": {
+      "state": "held",
+      "reason": "Approved card directly tests Cain's anger over the offering.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.cain-and-abel-talk-in-field": {
+      "state": "held",
+      "reason": "Approved card directly tests the location of the attack.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.cain-denies-knowing-abel-whereabouts": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.eves-son-seth-instead-of-abel": {
+      "state": "held",
+      "reason": "Approved card directly asks about Seth taking Abel's place.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.metalwork-in-cain-family": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.lamech-speech-compares-cain": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.john-love-in-deed": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.paul-disobedience-obedience": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.continual-evil-before-flood": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.family-to-enter-instruction": {
+      "state": "held",
+      "reason": "Existing Genesis and Hebrews cards already test Noah's household as the intended passengers.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.animals-come-unto-noah": {
+      "state": "held",
+      "reason": "The approved builder question and the existing description of animals coming to Noah already establish Noah as the caretaker. The new prompt adds no distinct teaching fact.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.ark-moves-on-surface": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.what-visible-after-ark-rest": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.dove-returns-in-evening": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.noah-altar-before-covenant": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.cold-heat-remain-after-flood": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.cloud-bow-reminder-to-god": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.noah-drinks-after-planting": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.garment-on-shoulders": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.noah-blesses-lord-god-of-shem": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. The new card tests the recipient of the blessing in verse 26. The approved card tests where Japheth would dwell under the separate statement in verse 27.",
+      "distinct_from": [
+        "noah.japheth-tents"
+      ]
+    },
+    "future-kjv.noahs-ark.watch-after-noah-comparison": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.noah-lot-judgment-compared": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.isaiah-kindness-endures-even-if-hills-move": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.princes-speak-of-sarai": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.pharaoh-house-struck-over-sarai": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.sodom-king-offers-recovered-goods": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.god-brought-abram-out-of-ur": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.abram-falls-asleep-at-sunset": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.abram-promised-peace-in-old-age": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.hagar-from-egypt": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.hagar-found-by-water-source": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.abraham-runs-to-visit-mamre": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.abraham-offers-water-for-feet": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.sodom-first-number": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.abimelech-told-return-sarah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.hagar-sets-son-under-shrub": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.abimelech-asks-honest-dealing": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.abraham-sees-ram-behind-him": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.field-and-cave-offered-to-abraham": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.servant-rebekah-carries-pitcher": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.rebekah-nurse-travels-with-her": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.family-asks-rebekah-to-wait": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.isaac-field-at-eventide": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.philistines-fill-wells-with-earth": {
+      "state": "held",
+      "reason": "Approved Jacob card asks what material filled the wells.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.isaac-keeps-wells-old-names": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.rebekah-prepares-isaac-meal": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. Overhearing Isaac is the earlier event. This card tests who made the meal Jacob actually carried in. Bearing responsibility for the curse is a distinct offer. This question asks who cooked the meal Jacob took to Isaac.",
+      "distinct_from": [
+        "future-kjv.jacob-and-esau.who-heard-isaacs-plan",
+        "jacob.expansion26.rebekah-curse"
+      ]
+    },
+    "future-kjv.jacob-and-esau.esau-pairs-birthright-and-blessing": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.shepherds-tell-jacob-from-haran": {
+      "state": "held",
+      "reason": "Approved Jacob card asks where the same shepherds came from.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.laban-gives-bilhah-to-rachel": {
+      "state": "held",
+      "reason": "Approved Jacob card names the same handmaid in the same episode.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.laban-says-he-would-send-with-songs": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.laban-changed-wages-ten-times": {
+      "state": "held",
+      "reason": "Approved Jacob card directly asks for the same count.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.jacob-bears-loss-of-flock": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.god-witness-of-covenant-at-mizpah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.jacob-carried-staff-across-jordan": {
+      "state": "held",
+      "reason": "Approved Jacob card already asks what he carried on that crossing.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.jacob-stays-behind-the-gift": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.jacob-goes-before-household-to-meet-esau": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.family-bows-meeting-esau": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.earrings-hidden-with-strange-gods": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.god-promises-kings-from-jacob": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

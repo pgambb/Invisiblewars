@@ -1,0 +1,266 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "f106ae76de532eee0684a58d4ff2882b57026042f458f55c02574e7782d8312b",
+  "cards": {
+    "future-kjv.joseph.second-in-egypt": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.benjamin-required-return": {
+      "state": "held",
+      "reason": "Existing joseph.genesis-42-34 tests the same requirement.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.jacob-news-alive": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.brother-speaker": {
+      "state": "held",
+      "reason": "Existing moses-exodus-4-14 asks for Aaron in the same spokesman episode.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.midnight-firstborn": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.children-unleavened": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.returned-waters": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.calf-while-moses-away": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.face-covered": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.moses-views-not-enters": {
+      "state": "held",
+      "reason": "Existing wilderness.trail.11 tests the same privilege at the end of Moses' life.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.rahab-shelters-spies": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.city-shout-walls": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.commander-reassure-law": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.journey-scout-purpose": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.report-scare-children": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.gideon.oppressors-midian": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.gideon.night-signals-attack": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ruth.naomi-relationship": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ruth.return-harvest": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.philistine-champion": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-the-fugitive.enemy-king-pursuer": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-the-fugitive.jonathan-covenant-protection": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.heir-to-the-throne.brother-claims-kingship": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.heir-to-the-throne.anointed-by-zadok": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.son-built-house": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.ark-main-inner-room": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.carmel-answered-fire": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.widow-serves-first": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.king-prays-assyrian-threat": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.isaiah-assurance-city": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.which-empire-fell-city": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.after-siege-left": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.lions-penalty-for-prayer": {
+      "state": "held",
+      "reason": "Reverse of existing daniel.6.16.23.lions-den.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.death-decree-image": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.queen-risks-approach": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.sceptre-shown": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nerve-wall-project": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.ezra-scribe-purpose": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.first-hear-in-fields": {
+      "state": "held",
+      "reason": "Existing fallback.luke-2-8-12 asks the same fact.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.shepherds-sign-manger": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.warned-family-destination": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.baptizer-of-jesus": {
+      "state": "held",
+      "reason": "Existing matthew.3.13.17.jesus-baptism asks the same fact.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.voice-at-baptism": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.sermon-peacemakers": {
+      "state": "held",
+      "reason": "Existing grouped Matthew 5:9 verse cards include the same peacemakers/children of God association.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.prayer-father-hallowed": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.raising-of-lazarus.friend-raised": {
+      "state": "held",
+      "reason": "Existing john.11.41.44.called-out-of-tomb asks the same fact.",
+      "distinct_from": []
+    },
+    "future-kjv.raising-of-lazarus.take-away-stone": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.betrayer-kiss": {
+      "state": "held",
+      "reason": "Existing Matthew 26 fallback asks for the same betrayer; a future item can focus on the meaning of the signal.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.empty-tomb-message": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.letter-churches-how-many": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.new-creation-sees": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.new-city-bride-image": {
+      "state": "validated",
+      "reason": "Checked the key and alternatives against the cited KJV passage and reviewed the underlying fact for overlap. Authoring-only draft.",
+      "distinct_from": []
+    }
+  }
+}

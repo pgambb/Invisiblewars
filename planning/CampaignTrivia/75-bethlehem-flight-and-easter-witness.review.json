@@ -1,0 +1,451 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "3fe645e0ea00fa67892d79966cfa0e03b3719d5bae92779c930d0a0d0fe7d2b1",
+  "cards": {
+    "future-kjv.journey-to-bethlehem.zacharias-scheduled-by-lot": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.gabriel-at-altar-right": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.angel-identifies-self-zacharias": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. The temple identification before Zacharias tests the priest's encounter. The earlier card names the messenger to Mary in Nazareth.",
+      "distinct_from": [
+        "fallback.luke-1-26-28"
+      ]
+    },
+    "future-kjv.journey-to-bethlehem.zacharias-uses-gestures": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.zacharias-returns-home-after-service": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.elizabeth-glad-of-reproach-lifted": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.months-elizabeth-when-gabriel-mary": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.mary-troubled-at-greeting": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.gabriel-says-mary-to-name-jesus": {
+      "state": "held",
+      "reason": "A New Testament introduction should prioritize less self-answering facts than identifying which name Mary was told to give Jesus.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.gabriel-says-nothing-impossible": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.mary-goes-to-hill-country": {
+      "state": "held",
+      "reason": "The existing Elisabeth visit question gives the location in its stem. Withhold the parallel extraction.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.elizabeth-filled-with-spirit-at-greeting": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.mary-mighty-put-down-low-lifted": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.neighbors-rejoice-at-john-birth": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.zacharias-asks-for-writing-table": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.why-family-objects-to-name-john": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.zacharias-dayspring-guides-into-peace": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.john-grows-in-deserts": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.taxing-to-own-city": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.shepherds-watch-by-night": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.shepherds-terrified-after-glory": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.heavenly-host-proclaims-peace": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.listeners-wonder-at-shepherds-story": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.simeon-comes-by-holy-spirit": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.simeon-ready-to-depart-peace": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.anna-gives-thanks-on-arrival": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.what-feast-family-travels-each-year": {
+      "state": "held",
+      "reason": "Several existing questions on the same temple visit identify Passover directly in their prompts.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.jesus-hears-questions-teachers": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.jesus-grows-wisdom-stature": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.ruth-mother-of-obed-named-matthew": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. The earlier card tests what Bethlehem's women said to Naomi. This compares the recorded mother of Obed in Ruth and Matthew.",
+      "distinct_from": [
+        "future-kjv.ruth.women-compare-ruth-with-seven-sons"
+      ]
+    },
+    "future-kjv.flight-into-egypt.herod-sends-wise-men-to-bethlehem": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. This tests Herod's instruction to the wise men in verse 8. The older card asks where Jesus was born in verse 1.",
+      "distinct_from": [
+        "matthew.2.1.jesus-birthplace"
+      ]
+    },
+    "future-kjv.flight-into-egypt.wise-men-bow-when-see-child": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.hebrew-prophet-micah-bethlehem-small": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.what-family-members-joseph-takes": {
+      "state": "held",
+      "reason": "Prior Flight cards name Mary and Jesus in their stems while testing where and why they fled.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.how-joseph-learns-to-flee": {
+      "state": "held",
+      "reason": "Multiple existing Flight cards give the dream in their prompts while testing timing or what happened immediately before it.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.joseph-twice-arises-obeys": {
+      "state": "held",
+      "reason": "The recurring wording largely restates the family detail keyed in the opening of other eligible Flight cards.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.ramah-location-of-lament": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.nazareth-descriptor-quoted": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.archelaus-successor-is-son": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.judas-finds-opportunity": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.disciples-ask-is-it-i": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. The full inventory audit paired two prompts about Matthew 26:22. The original asks how the disciples felt, keyed to sorrow. This card asks what they said in turn, keyed to their question about themselves. Each tests a separate response recorded in the verse.",
+      "distinct_from": [
+        "future-kjv.appointed-hour.passover-disciples-sorrow"
+      ]
+    },
+    "future-kjv.appointed-hour.hymn-after-supper": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.jesus-fruit-vine-until-kingdom": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.room-prepared-upstairs-luke": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.disciples-break-bread-in-remembrance": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.jesus-prays-peter-faith-not-fail": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.simon-sift-as-wheat": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.jesus-lets-disciples-go-at-arrest": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.night-light-at-arrest-john": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.jesus-led-annas-first": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.disciples-flee-when-jesus-arrested": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.peter-speech-gives-him-away": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.pilate-knows-envy": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.who-persuasive-for-barabbas": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.pilate-what-is-truth": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.chief-priests-name-caesar": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.jesus-receives-clothes-back": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.refuses-vinegar-and-gall": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.why-soldiers-cast-lots-for-coat": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.both-gospels-and-psalm-garments-lots": {
+      "state": "held",
+      "reason": "The existing raiment comparison tests the same casting of lots and explicitly distinguishes the divided garments from the coat.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.why-soldiers-do-not-break-legs": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.john-blood-and-water": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.joseph-buries-with-linen-cloth": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.women-sit-opposite-tomb": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.appearance-angel-as-lightning": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.when-women-tomb-first-day": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.women-bow-faces-when-two-appear": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.women-reminded-of-jesus-words": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.disciples-cannot-recognize-jesus-on-road": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.heart-burns-hearing-scripture": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.jesus-vanishes-after-recognition": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.emmaus-group-reports-appeared-to-simon": {
+      "state": "held",
+      "reason": "The cross-passage Simon and Cephas card covers this witness with a more substantive reading task.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.luke-disciples-think-spirit": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.first-mary-reports-to-peter-other": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.earlier-disciple-reaches-tomb-first": {
+      "state": "held",
+      "reason": "The existing card asks for the first disciple to enter and refers to the first to arrive. The new card directly reverses the same two-person comparison.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.mary-requests-body-from-gardener": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.mary-says-rabboni": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.jesus-breathes-and-gives-spirit": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.thomas-misses-first-room-gathering": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. This asks who was absent from the first gathering, while the other card asks who voiced a condition for belief when told about it.",
+      "distinct_from": [
+        "fallback.john-20-24-25"
+      ]
+    },
+    "future-kjv.appointed-hour.how-many-days-until-thomas-appearance": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.disciples-catch-nothing-at-night": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.jesus-invites-disciples-to-dine": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.follow-me-to-peter": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.rumor-about-beloved-disciple": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.shared-claim-sheep-isaiah-and-peter": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.who-luke-simon-and-paul-cephas": {
+      "state": "held",
+      "reason": "Hold for later editorial consideration. The proposed question enumerates the textual equivalence in the stem, and the key needs only the familiar name Simon Peter.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.isaiah-silent-as-sheep": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

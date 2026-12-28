@@ -1,0 +1,256 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "934f79e21b0827c89446617e92ff4d18c566902099d4c9324cccc707e8fd8f84",
+  "cards": {
+    "future-kjv.cain-and-abel.door-and-sin": {
+      "state": "held",
+      "reason": "Existing genesis.4.7.sin-at-door tests the same warning.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.ground-refuses-strength": {
+      "state": "held",
+      "reason": "Existing genesis.4.11.12.ground-no-yield tests the same consequence.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.blood-and-witness": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.offering-after-exit": {
+      "state": "held",
+      "reason": "Existing noah.altar already tests Noah's altar after leaving the ark.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.covenant-every-creature": {
+      "state": "held",
+      "reason": "Existing noah.covenant-creatures asks the same covenant membership.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.hebrews-noah-warning": {
+      "state": "held",
+      "reason": "The combined response chiefly reuses noah.faith-and-household and noah.lord-warned.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.no-sodom-proceeds": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.ismael-established-isaac": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.purchased-burial-field": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.mahanaim-encounter": {
+      "state": "held",
+      "reason": "Reverse of jacob-058, which gives the encounter as its clue.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.esau-reason-take-gift": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.bethel-return-garments": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.rebuke-after-dream": {
+      "state": "held",
+      "reason": "Hold for phrasing review: replace the implausible claim that Jacob sent Joseph immediately to Egypt.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.reuben-hoped-restore": {
+      "state": "held",
+      "reason": "Existing joseph.genesis-37-21-22 includes Reuben's intent to rescue Joseph.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.judah-pledges-account": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.potiphar-trust": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.god-will-visit": {
+      "state": "held",
+      "reason": "Existing Joseph bones multiple choice and Exodus oath true/false already teach this pair of facts.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.blood-mark-purpose": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.tell-the-children": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.unchanged-law-for-stranger": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.corinthians-feast": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.pillar-between-camps": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalm-remembrance": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.marah-instruction": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.teach-as-eagles": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.hear-book-covenant": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.intercession-promises": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.hebrews-voice-trembling": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.joshua-hands-wisdom": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.meribah-sanctify": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.no-known-burial-place": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.rahab-city-heard": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.memorial-question": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.rahab-kept-oath": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.report-caleb-move": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.caleb-inheritance-why": {
+      "state": "held",
+      "reason": "Existing wilderness.trail.30 tests the same reason for Caleb receiving the land.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.limit-moab": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.gideon.army-reduced-cause": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.gideon.encouraged-by-dream": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.gideon.ephod-consequence": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ruth.boaz-protects-gleaning": {
+      "state": "held",
+      "reason": "Existing fallback.expansion26.ruth-handfuls tests the key instruction.",
+      "distinct_from": []
+    },
+    "future-kjv.ruth.redeemer-name-inheritance": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ruth.naomi-household-return": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.reason-no-saul-armor": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.kingship-from-folds": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.two-deliverances-confidence": {
+      "state": "held",
+      "reason": "Hold for difficulty review: the three near-identical animal pairs put undue weight on incidental recall.",
+      "distinct_from": []
+    },
+    "future-kjv.david-the-fugitive.abigail-restraint": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-the-fugitive.saul-twice-distinguished": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-the-fugitive.jonathan-strengthened-hand": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-the-fugitive.ziph-superscription": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    }
+  }
+}

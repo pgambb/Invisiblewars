@@ -32,6 +32,7 @@ namespace InvisibleWars
         private TMP_Text saveNameStatus;
         private Button loadGameButton;
         private Button newGameButton;
+        private Button titleCreditsButton;
         private const string CopyrightNotice = "Copyright \u00A9 2026 Tinmandesign.";
         private RectTransform titleActions;
         private void DrawTitleActions(RectTransform main,bool preview)
@@ -87,6 +88,8 @@ namespace InvisibleWars
             version.fontSizeMax = 24f;
             version.raycastTarget = false;
 
+            titleCreditsButton = Ribbon(startPage, "Credits", .865f, .093f, .975f, .158f,
+                () => ShowCredits(fromTitle: true), false, size: 22);
 
             titleActions=AddPanel("Title menu",startPage,Vector2.zero,Vector2.one);
             DrawTitleActions(titleActions,false);

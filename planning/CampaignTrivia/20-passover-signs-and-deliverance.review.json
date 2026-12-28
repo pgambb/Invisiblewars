@@ -1,0 +1,171 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "d465d26cf73d1aa32172139cc7bbb67762a79de6c029c3142d719cc42ffdfa66",
+  "cards": {
+    "future-kjv.passover.covenant-remembered-amid-bondage": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.anguish-blocks-listening": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.both-charged-with-leading-israel-out": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.aarons-role-in-two-audiences": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.aaron-casts-rod-at-court": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.purpose-serve-in-wilderness": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.digging-because-river-undrinkable": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.fish-death-in-psalm-and-exodus": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.cattle-plague-target": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.pharaoh-checks-israel-livestock": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.boils-stop-magicians": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.rod-sign-versus-boils": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.pharaoh-raised-purpose-romans": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.servants-heed-hail-warning": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.hail-fire-mingled": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.hail-admission-and-plea": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.hardens-again-when-hail-ceases": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.wheat-rie-not-yet-grown": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.final-plague-firstborn": {
+      "state": "held",
+      "reason": "The earlier Exodus 12:29?32 card already tests the death of the firstborn as the final judgment preceding departure.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.midnight-warning-fulfilled": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.silver-gold-and-abram-promise": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.passover-meal-with-travel-gear": {
+      "state": "held",
+      "reason": "The earlier Passover meal item already teaches haste, shoes, and staffs together.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.passover-door-stay-till-morning": {
+      "state": "held",
+      "reason": "The approved true/false item at Exodus 12:21?23 already tests the instruction to remain indoors until morning.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.passover-hear-and-worship": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.pharaoh-allows-flocks-and-herds": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.egyptians-urgent-to-send-away": {
+      "state": "held",
+      "reason": "The same reason is already keyed by future-kjv.passover.departure-urgency-reason.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.unleavened-dough-no-time": {
+      "state": "held",
+      "reason": "The same reason is already tested using Exodus 12 and Deuteronomy 16.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.one-law-sojourner-at-passover": {
+      "state": "held",
+      "reason": "The earlier Exodus 12:43?49 draft already teaches the same condition for a sojourner's household.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.firstborn-set-apart-after-exodus": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.firstling-ass-redeemed-with-lamb": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.two-memorials-one-deliverance": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.jesus-sends-peter-john-to-prepare": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.sincerity-truth-in-pauls-passover": {
+      "state": "held",
+      "reason": "The same application is already keyed by future-kjv.passover.corinthians-feast.",
+      "distinct_from": []
+    }
+  }
+}

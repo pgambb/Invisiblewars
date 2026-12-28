@@ -1,0 +1,186 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "d44ca33f24df82804ef1b7b75aed01e8d9414604052c73b9951d74b60f2c8930",
+  "cards": {
+    "future-kjv.siege-of-jerusalem.hezekiah-king-during-assyrian-threat": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.hezekiah-removes-high-places": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.serpent-from-healing-to-idol": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.samaria-capital-falls-during-hezekiah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.samaria-captivity-covenant-broken": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.hezekiah-temple-gold-tribute": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.sennacherib-ruler-of-assyria": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.egypt-like-bruised-reed": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.citizens-ordered-not-answer-rabshakeh": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.asks-isaiah-pray-for-remnant": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.letter-spread-before-lord": {
+      "state": "held",
+      "reason": "The existing 2 Kings 19:14?19 question tests the same action with the letter.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.wood-stone-gods-destroyable": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.hezekiah-wants-world-know-god": {
+      "state": "held",
+      "reason": "The existing 2 Kings 19:14?19 question already keys the Lord alone as God as the reason for Hezekiah's prayer.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.remnant-root-and-fruit": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.angel-strikes-assyrian-camp": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.isaiahs-word-king-dies-at-home": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.two-sieges-compare-outcomes": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.babylon-ruler-at-fall-of-judah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.jehoiachin-surrenders-to-nebuchadnezzar": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.babylon-takes-palace-and-temple-treasures": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.skilled-workers-exiled-with-royal-house": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.mattaniah-renamed-zedekiah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.zedekiah-rebels-against-babylon": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.famine-deprives-city-bread": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.zedekiah-caught-at-jericho": {
+      "state": "held",
+      "reason": "The same capture location is already tested by future-kjv.fall-of-jerusalem.where-king-caught from the parallel account.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.jerusalems-walls-broken-by-babylon": {
+      "state": "held",
+      "reason": "The existing 2 Kings 25:7?12 question already tests the destruction of the walls in the same siege.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.nebuzaradan-gives-poor-fields": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.babylon-commands-jeremiah-spared": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.ebed-melech-intercedes-for-jeremiah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.ebed-melech-help-and-promised-rescue": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.solitary-city-like-widow": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.zion-roads-mourn-for-feasts": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.lament-admits-lord-righteous": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.false-prophets-hide-iniquity": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.young-children-in-night-prayer": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.withdrawn-worship-lament-and-fall": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

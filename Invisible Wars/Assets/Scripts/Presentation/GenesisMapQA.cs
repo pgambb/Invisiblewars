@@ -1,7 +1,9 @@
 ﻿#if UNITY_EDITOR
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -82,6 +84,74 @@ namespace InvisibleWars
             Debug.Log($"GenesisMapQA PASS: {checkedRoads} directed traversals, reverse paths, speed, RNG, discovery, movement cost, concealed terrain. Rendered before/after discovery.");
             Debug.Log("GenesisHabitatQA PASS: placement, habitat boundaries, scenery exclusion, anchor references, isolated randomness, depth and concealment guard.");
         }
+        public static IEnumerator CheckPatrolRecovery(BoardPrototypeController controller)
+        {
+            const BoardSpace heroSpace = BoardSpace.Fork;
+            var moses = new BoardRun(33, BoardChapter.Moses);
+            var chariot = SetPatrolContacts(moses, heroSpace, BoardSpace.UpperRoute)[0];
+            moses.MovePatrols(false, true, holdRoamingPatrols: true);
+            Assert(chariot.Space == BoardSpace.UpperRoute && moses.Encounters.ChariotMoves.Count == 0,
+                "A chariot moved during the recovery phase.");
+            moses.MovePatrols(false, true);
+            Assert(moses.Encounters.At(heroSpace) == chariot, "The next normal phase should allow chariot contact.");
+
+            var type = typeof(BoardPrototypeController);
+            controller.enabled = false;
+            ((GameObject)type.GetField("occupationBackdrop", F).GetValue(controller)).SetActive(false);
+            type.GetMethod("RestoreBoardRenderers", F).Invoke(controller, null);
+            var run = (BoardRun)type.GetField("run", F).GetValue(controller);
+            Assert(run.Chapter == BoardChapter.Genesis && run.CanRoll, "Expected the Genesis board at its opening roll.");
+            var otherRoad = BoardRun.Roads(BoardChapter.Genesis)[(int)heroSpace].First(space => space != BoardSpace.Warrior);
+            var patrols = SetPatrolContacts(run, heroSpace, BoardSpace.Warrior, otherRoad);
+            type.GetField("edenPreparedRoll", F).SetValue(controller, -1);
+            var gearField = type.GetField("gear", F);
+            var gear = (HeroGear)gearField.GetValue(controller);
+            gearField.SetValue(controller, gear.WithWear(gear.Worn(false).MaxHP));
+            var items = (TreasureInventory)type.GetField("treasures", F).GetValue(controller);
+            Assert(items.TryAdd(Treasure.RepairKit), "Could not grant the repair kit in the isolated fixture.");
+
+            type.GetMethod("ResumeAfterOrdinaryVictory", F).Invoke(controller, new object[] { "Test victory." });
+            type.GetMethod("UpdateEdenMap", F).Invoke(controller, null);
+            var moving = type.GetField("moving", F);
+            while ((bool)moving.GetValue(controller)) yield return null;
+            var roll = (UnityEngine.UI.Button)type.GetField("rollButton", F).GetValue(controller);
+            Assert(roll.IsInteractable() && patrols[0].Space == BoardSpace.Warrior && patrols[1].Space == otherRoad &&
+                run.Encounters.At(heroSpace) == null, "Both patrols should hold while the player gets the board controls back.");
+            type.GetMethod("ShowPouch", F).Invoke(controller, null);
+            type.GetMethod("PressPouchUse", F).Invoke(controller, new object[] { Treasure.RepairKit });
+            Assert(((HeroGear)gearField.GetValue(controller)).Worn(false).HP > 0,
+                "The player should be able to repair broken armor before rolling.");
+            type.GetMethod("ClosePouch", F).Invoke(controller, null);
+            Assert(run.TryRoll(1), "The next roll should advance the roll number.");
+            run.FinishMovement();
+            var victoryWindow = type.GetProperty("EdenRecoveryPending", F);
+            Assert(!(bool)victoryWindow.GetValue(controller), "Protection carried over to a later roll.");
+            run.MovePatrols(false, true);
+            var attacker = run.Encounters.At(heroSpace);
+            Assert(patrols.Contains(attacker), "The next normal phase should allow foot patrol contact.");
+            attacker.Defeat();
+            var survivor = patrols.Single(patrol => patrol != attacker);
+            var survivorSpace = survivor.Space;
+            type.GetMethod("ResumeAfterOrdinaryVictory", F).Invoke(controller, new object[] { "Test patrol victory." });
+            type.GetMethod("UpdateEdenMap", F).Invoke(controller, null);
+            while ((bool)moving.GetValue(controller)) yield return null;
+            Assert(roll.IsInteractable() && (int)type.GetField("edenPreparedRoll", F).GetValue(controller) == run.RollNumber &&
+                survivor.Space == survivorSpace && run.Encounters.At(heroSpace) == null,
+                "The second patrol should hold after the player defeats the first.");
+            Debug.Log("PatrolRecovery PASS: two nearby patrols, repair from the pouch, refreshed protection after a patrol victory, and normal foot and chariot contact after the protected phase.");
+        }
+
+        private static BoardEncounter[] SetPatrolContacts(BoardRun run, BoardSpace hero, params BoardSpace[] origins)
+        {
+            typeof(BoardRun).GetProperty(nameof(BoardRun.Position), F).SetValue(run, hero);
+            var patrols = run.Encounters.All.Where(enemy => enemy.IsPatrol).Take(origins.Length).ToArray();
+            Assert(patrols.Length == origins.Length, "The fixture needs more active patrols.");
+            foreach (var enemy in run.Encounters.All)
+                if (!patrols.Contains(enemy)) enemy.Defeat();
+            for (int i = 0; i < patrols.Length; i++) patrols[i].MoveTo(origins[i]);
+            return patrols;
+        }
+
         static void Assert(bool condition,string message){if(!condition)throw new Exception(message);}
         static void Capture(Camera camera,string path)
         {

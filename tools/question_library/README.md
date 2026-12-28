@@ -60,6 +60,12 @@ The checker resolves ranges, split passages and cross-chapter citations. It veri
 
 The [December 20 KJV release](../../planning/KJV_Expansion_2026-12-20.md) records the approved expansion, tier counts and next coverage priorities. Run InvisibleWars.QuestionHistoryQA.CheckBattleReserve in Unity batch mode after publishing a batch to verify capacity and save history.
 
+## Future campaign authoring
+
+Continue from the [campaign coverage and database checkpoint](../../planning/CampaignTrivia/Campaign_Trivia_Coverage.md). The numbered candidate files and their hash-bound editorial manifests are in `planning/CampaignTrivia`. `campaign_trivia.py audit` reads the local SQL library with Windows authentication and regenerates the full CSVs under `work/CampaignTrivia`. `campaign_trivia.py review <batch.psv>` writes the inspected KJV passages and similarity candidates for that batch. After evaluating each keyed answer, distractor, difficulty and possible repeat, record the decision in `<batch>.review.json` before using `campaign_trivia.py insert <batch.psv>`.
+
+Use a verified SQL copy-only backup before first insertion. The batch writer checks that the approved readout and bank membership match before and after its transaction. Prepared cards appear as Draft under **All banks** in Question Manager. Their SQL topic tags identify future adventure associations without renumbering existing IDs or introducing a new bank to the approved export. Do not attach them to live Unity banks or approve them until the relevant chapter's publication is explicitly authorized.
+
 ## Five-book order format
 
 Select **Book order**, enter five canonical KJV book names, and assign positions 1?5 in their Bible order. Use `KJV book order` as the reference and `KJV` as the translation. There are no extra choices. The game supports dragging a book into a numbered position and swapping occupied positions, followed by Submit order. Review shows the correct sequence and canonical positions.

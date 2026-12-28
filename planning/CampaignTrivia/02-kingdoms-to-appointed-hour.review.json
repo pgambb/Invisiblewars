@@ -1,0 +1,241 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "3d6407b959f35cf94eb21e7e905193109a0d279290bd543244e21a0e5117d356",
+  "cards": {
+    "future-kjv.heir-to-the-throne.nathan-witness": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.heir-to-the-throne.king-own-mule": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.heir-to-the-throne.david-charge-king": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.hiram-blesses-lord": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.stranger-prayer-purpose": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.no-house-contains-god": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.widow-flour-promise": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.fire-prayer-purpose": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.horeb-new-work": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.letter-prayer-action": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.reason-city-defended": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.language-city-wall": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.jeremiah-surrender": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.release-of-jehoiachin": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.lament-hope": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.ashpenaz-fear": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.governors-found-none": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.darius-fast-night": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.mordecai-deliverance-elsewhere": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.royal-records-unrewarded": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.counter-decree-seal": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.cry-at-foundation": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.work-and-watch": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.haggai-house-neglect": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.zerubbabel-finish": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.joseph-considered-privily": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.simeon-revelation": {
+      "state": "held",
+      "reason": "Reverse of luke.2.25.32.simeons-promise.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.anna-spoke-to-waiters": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.wise-men-return-route": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.return-archelaus": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.hosea-matthew-egypt": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.john-refuses-identity": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.stones-to-bread-reply": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.isaiah-luke-salvation": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.house-foundations": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.forgive-and-heal": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.sower-care-riches": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.mercy-neighbor-lawyer": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.isaiah-nazareth-fulfilled": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.raising-of-lazarus.disciples-thought-sleep": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.raising-of-lazarus.martha-confession": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.raising-of-lazarus.prayer-people-believe": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.ear-servant-gospel": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.linen-burial-then-rest": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.isaiah-numbered-transgressors": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.john-pilate-kingdom": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.emmaus-opening-scripture": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    }
+  }
+}

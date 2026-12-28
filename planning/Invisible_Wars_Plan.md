@@ -831,7 +831,23 @@ A weapon upgrade can add its bonus on a correct answer. Armor can subtract its b
 
 All heroes start with capacity for 8 Faith. Each promotion adds 1 for the Future Warrior, 2 for the Archaeologist, 3 for the Bible Scholar, and 4 for the Minister.
 
-The end credits roll after the last chapter's epilogue. Adding another chapter to the campaign sequence moves the credits to the new final chapter. Boss battles use the dedicated Boss Assault loop.
+The end credits roll after the last chapter's epilogue. Adding another chapter to the campaign sequence moves the credits to the new final chapter. The title screen's **Credits** button opens the same acknowledgments for manual reading. Boss battles use the dedicated Boss Assault loop.
+
+### Contributor credits
+
+Keep these acknowledgments in both credits views for future releases, alongside the existing creator, creative ideas, production and music credits.
+
+**Creative Contributors & Playtesters**
+
+- **Sarah Gamble** — Adventure board concepts, story development, character ability ideas, gameplay feedback and playtesting.
+- **Drubles** — Creative direction, gameplay design and feedback, character development, spiritual themes, the Armor of God concept and playtesting. [YouTube](https://www.youtube.com/@drubles_1) · [Twitch](https://www.twitch.tv/drubles_64) · [TikTok](https://www.tiktok.com/@drubles4)
+
+**Playtesters**
+
+- **Kelly Dierker**
+- **Josh Dierker**
+
+Drubles' links open in the player's default browser. Close both credits views with special thanks to Jesus Christ for all He has done in our lives and for making this game possible.
 
 ## 14. Code architecture
 

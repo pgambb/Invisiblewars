@@ -1,0 +1,171 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "bb513d8732478d6f026a7dad15acbdc85517714e190965ed8e7ed4938eb73bf5",
+  "cards": {
+    "future-kjv.cain-and-abel.confounded-one-speech": {
+      "state": "held",
+      "reason": "Reverse of noah.babel-confusion.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.city-against-scattering": {
+      "state": "held",
+      "reason": "Existing noah.stay-together tests the same motive.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.call-blessing-families": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.hebrews-country-call": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.moriah-substitute": {
+      "state": "held",
+      "reason": "Existing linked Genesis and Jacob cards both identify the ram offered in Isaac's place.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.isaac-resurrection-faith": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.balaam-blessing-not-curse": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.balaam-word-constrained": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.benjamin-added-seating": {
+      "state": "held",
+      "reason": "Existing joseph.genesis-43-33 tests how the brothers were seated.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.judah-in-place-benjamin": {
+      "state": "held",
+      "reason": "Existing joseph.genesis-44-33 tests Judah's offer to stay in Benjamin's place.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.famine-interpretation-repeat": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.comfort-after-jacob": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.shepherds-in-goshen": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.plague-goshen-distinction": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.permission-leave-with-flocks": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.unleavened-hurry": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.tablets-second-written": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.aaron-what-god": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.presence-criterion": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.jordan-priests-first": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.samaritan-worship-place": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.parables-prayer-perseverance": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.lost-son-brother-answer": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.multiply-answer-needs": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.trust-shield-and-darts": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.word-discerns-intents": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.matthew-ready-servant": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.revelation-message-endurance": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.bowls-prayers": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.revelation-peoples-tears": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.inheritance-no-curse": {
+      "state": "held",
+      "reason": "Hold for revision: separate the shared throne from what the servants do and make choices grammatically parallel.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.day-joel-call-on-lord": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.jeremiah-hebrews-covenant-heart": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    }
+  }
+}

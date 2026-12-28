@@ -1,0 +1,343 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "23f7eb104d3bb03c7f798b0f296eaea9f7cb1aac37885d8c85db9940849916ea",
+  "cards": {
+    "future-kjv.passover.who-invites-north-and-south-passover": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.jerusalem-hosts-restored-feast": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.hezekiah-message-tells-israel-return": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.how-northern-towns-treat-messengers": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.where-jerusalem-throws-incense-altars": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.hezekiah-responds-to-uncleansed-worshippers": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.hezekiah-extends-the-celebration": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.priests-bless-at-close-of-hezekiah-feast": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.josiah-provides-passover-flocks": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.josiah-keeps-passover-after-preparation": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.what-josiah-tells-levites-to-set-in-house": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.josiah-porters-keep-posts": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.why-hezekiah-delays-month": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.two-passovers-exodus-josiah-month": {
+      "state": "held",
+      "reason": "The existing Passover calendar question already keys the fourteenth day of the first month in the original account. Use stronger connections to later observances in this milestone.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.second-month-from-wilderness-to-hezekiah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.josiah-roast-matches-first-passover": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.joshua-recalls-chariots-and-horsemen": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.joshua-darkness-between-the-camps": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.deuteronomy-remembering-eyewitnesses": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.sea-flees-in-psalm": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalm114-mountains-skip-like-rams": {
+      "state": "held",
+      "reason": "The existing hills-and-lambs question tests the matching half of the same poetic comparison in the same verse.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalm114-tremble-at-lords-presence": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalm136-refrain-at-deliverance": {
+      "state": "held",
+      "reason": "The proposed choices give away the repeated refrain too easily. Keep the more substantive Psalm questions in this milestone.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalm77-two-leaders-at-sea": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalm77-steps-in-sea-unseen": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalm78-links-sea-to-wilderness-water": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.at-sea-israel-fears-after-rescue": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.song15-name-lord-strength-and-song": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.sea-and-jordan-two-scenes-psalm114": {
+      "state": "held",
+      "reason": "The existing memorial inventory tests both crossings and the shared dry ground detail. The new Psalm association adds a reference without enough new substance.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.hezekiah-opens-temple-doors": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.what-hezekiah-tells-levites-to-clean": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.hezekiah-plans-a-covenant": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.what-priests-play-reopened-temple": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.what-congregation-brings-for-thanks": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.priests-get-help-from-levites": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.which-son-follows-hezekiah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.two-pieces-of-defense-equipment": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.rabshakeh-whom-he-cries-to": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.hezekiah-humbles-himself": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.babylon-messengers-ask-hezekiah-about-wonder": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.how-hezekiah-treats-two-sets-of-doors": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.offering-and-song-begin-together": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.whose-words-levites-sing": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.what-divine-attention-assyria-rage": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.what-hezekiah-keeps-in-gihon-account": {
+      "state": "held",
+      "reason": "This list of royal storehouse goods does not directly develop the siege or reforms compared with other candidates.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.first-two-harvests-after-assyria": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.hezekiah-restores-ahaz-vessels": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.paul-jesus-revealed-with-angels": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.new-testament-hope-rise-first": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.comfort-where-living-meet-lord": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.fig-tree-season-recognized": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.a-snare-on-all-the-earth": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.final-revelation-reward-according-work": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.return-ends-with-come-lord-jesus": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.peace-safety-before-sudden-destruction": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.shout-voice-trump-thessalonian-account": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.awake-sober-two-admonitions": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.figurative-day-and-literal-season": {
+      "state": "held",
+      "reason": "The fig-tree and thief images already have coverage in the finale inventory. The composite would mainly combine two cues that active readers can separately recall.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.same-dead-rising-corinth-and-thessalonica": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.assurances-after-deception-letter": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.hezekiah-leads-levites-with-encouragement": {
+      "state": "held",
+      "reason": "Both accepted and proposed lines in this cluster would key the Levites. The other question teaches their distinct service for unclean worshippers.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.joy-compared-to-solomon-era": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.passover-priests-levites-at-initial-offerings": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. Verse 17 gives the Levites responsibility for offerings on behalf of those not cleansed. The held candidate tests whom the king encouraged for teaching in verse 22.",
+      "distinct_from": [
+        "future-kjv.passover.hezekiah-leads-levites-with-encouragement"
+      ]
+    },
+    "future-kjv.passover.when-josiah-held-passover-in-reign": {
+      "state": "held",
+      "reason": "The reign-year recall is less instructive than the account of Josiah preparing the people, supplying offerings and preserving the ordinance.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.when-nehemiahs-prayer-looks-back": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.hezekiah-sends-elder-priests-to-isaiah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.jesus-holds-revelation-title-as-davids-descendant": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

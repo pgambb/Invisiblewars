@@ -599,7 +599,7 @@ namespace InvisibleWars
             return camouflaged ? null : Encounters.At(Position);
         }
 
-        internal void MovePatrols(bool frozen, bool allowInterception)
+        internal void MovePatrols(bool frozen, bool allowInterception, bool holdRoamingPatrols = false)
         {
             Encounters.EdenMoves.Clear();
             BoardSpace? target = AltarStanding && Position != AltarSpace ? AltarSpace : null;
@@ -610,8 +610,11 @@ namespace InvisibleWars
                 bool traveling = idol?.Standing == true;
                 idol?.BuildDay(this);
                 Encounters.IdolBearer = idol?.Broken == true ? null : idol?.Bearer;
-                if (Chapter == BoardChapter.Moses) Encounters.MoveChariotsOnLoop(Position, target);
-                else Encounters.AdvancePatrols(Position, trail, allowInterception, target);
+                if (!holdRoamingPatrols)
+                {
+                    if (Chapter == BoardChapter.Moses) Encounters.MoveChariotsOnLoop(Position, target);
+                    else Encounters.AdvancePatrols(Position, trail, allowInterception, target);
+                }
                 idol?.Travel(this, traveling);
             }
             CheckAltarAfterPatrols();

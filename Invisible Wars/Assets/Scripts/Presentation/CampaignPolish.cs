@@ -29,8 +29,12 @@ namespace InvisibleWars
         private Action<string> rewardNext;
         private Action acknowledgeReward;
         private GameObject creditsPanel;
-        private RectTransform creditsText;
+        private ScrollRect creditsScroll;
+        private RectTransform creditsLinks;
         private Button creditsReturn;
+        private Button creditsRollToggle;
+        private bool creditsFromTitle;
+        private bool creditsRolling;
 
         private void CreateLocationDisplay(RectTransform controls)
         {
@@ -250,16 +254,64 @@ namespace InvisibleWars
             panel.GetComponent<Image>().color = new Color32(16, 21, 35, 255);
             creditsPanel = panel.gameObject;
             var viewport = AddPanel("Credits window", panel, new Vector2(0.15f, 0.17f), new Vector2(0.85f, 0.94f));
-            viewport.GetComponent<Image>().enabled = false;
+            viewport.GetComponent<Image>().color = Color.clear;
             viewport.gameObject.AddComponent<RectMask2D>();
-            var text = AddText("Game credits", viewport, new Vector2(0.06f, 0f), new Vector2(0.94f, 0f));
-            text.enableAutoSizing = false;
-            text.fontSize = 26;
-            text.color = new Color32(242, 229, 204, 255);
-            text.text = "<size=42><b>INVISIBLE WARS</b></size>\n\n\n" +
+            var content = new GameObject("Credits content", typeof(RectTransform)).GetComponent<RectTransform>();
+            content.SetParent(viewport, false);
+            content.anchorMin = new Vector2(0.06f, 1f);
+            content.anchorMax = new Vector2(0.94f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = Vector2.zero;
+            content.anchoredPosition = Vector2.zero;
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 20, 32);
+            layout.spacing = 16f;
+            layout.childControlHeight = true;
+            layout.childControlWidth = true;
+            layout.childForceExpandHeight = false;
+            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            creditsScroll = viewport.gameObject.AddComponent<ScrollRect>();
+            creditsScroll.viewport = viewport;
+            creditsScroll.content = content;
+            creditsScroll.horizontal = false;
+            creditsScroll.movementType = ScrollRect.MovementType.Clamped;
+            creditsScroll.inertia = false;
+            creditsScroll.scrollSensitivity = 48f;
+
+            var track = AddPanel("Credits scrollbar", panel, new Vector2(0.85f, 0.17f), new Vector2(0.85f, 0.94f));
+            track.sizeDelta = new Vector2(14f, 0f);
+            track.GetComponent<Image>().color = RpgUi.Deep;
+            var thumb = AddPanel("Thumb", track, Vector2.zero, Vector2.one);
+            thumb.GetComponent<Image>().color = RpgUi.Gold;
+            var scrollbar = track.gameObject.AddComponent<Scrollbar>();
+            scrollbar.handleRect = thumb;
+            scrollbar.targetGraphic = thumb.GetComponent<Image>();
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            creditsScroll.verticalScrollbar = scrollbar;
+
+            AddCreditsText(content, "Contributors",
+                "<size=42><b>INVISIBLE WARS</b></size>\n\n\n" +
                 "Created by\n<b>Peter Gamble</b>\n\n\n" +
                 "Game concept and design\n<b>Peter Gamble</b>\n\n\n" +
-                "Creative Ideas\n<b>Sarah Gamble</b>\n<b>Drew Bowels</b>\n\n\n" +
+                "<size=34><b>Creative Contributors & Playtesters</b></size>\n\n" +
+                "<size=30><b>Sarah Gamble</b></size>\n" +
+                "Adventure board concepts, story development, character ability ideas, gameplay feedback and playtesting.\n\n" +
+                "<size=30><b>Drubles</b></size>\n" +
+                "Creative direction, gameplay design and feedback, character development, spiritual themes, the Armor of God concept and playtesting.");
+
+            creditsLinks = new GameObject("Drubles social links", typeof(RectTransform), typeof(LayoutElement))
+                .GetComponent<RectTransform>();
+            creditsLinks.SetParent(content, false);
+            creditsLinks.GetComponent<LayoutElement>().preferredHeight = 48f;
+            var youtube = AddCreditsLink("YouTube", "https://www.youtube.com/@drubles_1", 0.17f, 0.38f);
+            var twitch = AddCreditsLink("Twitch", "https://www.twitch.tv/drubles_64", 0.395f, 0.605f);
+            var tiktok = AddCreditsLink("TikTok", "https://www.tiktok.com/@drubles4", 0.62f, 0.83f);
+
+            AddCreditsText(content, "Production credits",
+                "<size=34><b>Playtesters</b></size>\n\n<b>Kelly Dierker</b>\n<b>Josh Dierker</b>\n\n\n" +
+                "Creative Ideas\n<b>Drew Bowels</b>\n\n\n" +
                 "Development assistance\nCodex\n\n\n" +
                 "<size=34><b>Voice Production</b></size>\n\n" +
                 "<b>AI-Generated Voice Performances</b>\n" +
@@ -285,36 +337,115 @@ namespace InvisibleWars
                 "O Come, All Ye Faithful ? Silent Night\nThe First Noel ? We Three Kings ? Deck the Halls\n\n" +
                 "Original game music\n<b>The First Gate</b>\nBoard Travel\nBattle Action\n" +
                 "Bearer’s Lament (idol procession)\nBoss Assault\nBattle Victory\nBattle Defeat\n\n\n" +
-                "Built with Unity\n\n\nThank you for playing!\n\n" + CopyrightNotice;
-            creditsText = text.rectTransform;
-            creditsText.pivot = new Vector2(0.5f, 1f);
-            creditsReturn = AddButton("Return to title", panel, 0.38f, 0.62f, ReturnToTitle, 0.045f, 0.13f);
+                "Built with Unity\n\n\nThank you for playing!\n\n" + CopyrightNotice + "\n\n\n" +
+                "<size=34><b>Special Thanks</b></size>\n\n<size=30><b>Jesus Christ</b></size>\n" +
+                "For all He has done in our lives and for making this game possible.");
+            creditsReturn = AddButton("Return to title", panel, 0.38f, 0.62f, CloseCredits, 0.045f, 0.13f);
+            creditsRollToggle = AddButton("Pause roll", panel, 0.16f, 0.35f,
+                () => SetCreditsRolling(!creditsRolling), 0.045f, 0.13f);
+            SetExitNavigation(creditsReturn, youtube, null, creditsRollToggle, scrollbar);
+            SetExitNavigation(creditsRollToggle, youtube, null, null, creditsReturn);
+            SetExitNavigation(scrollbar, null, null, creditsReturn);
+            SetExitNavigation(youtube, scrollbar, creditsReturn, null, twitch);
+            SetExitNavigation(twitch, scrollbar, creditsReturn, youtube, tiktok);
+            SetExitNavigation(tiktok, scrollbar, creditsReturn, twitch);
             creditsPanel.SetActive(false);
         }
 
-        private void ShowCredits()
+        private void AddCreditsText(RectTransform content, string label, string copy)
         {
-            creditsText.anchoredPosition = Vector2.zero;
+            var text = AddText(label, content, Vector2.zero, Vector2.one);
+            text.enableAutoSizing = false;
+            text.fontSize = 26;
+            text.color = new Color32(242, 229, 204, 255);
+            text.alignment = TextAlignmentOptions.Top;
+            text.text = copy;
+        }
+
+        private Button AddCreditsLink(string label, string url, float left, float right)
+        {
+            return AddButton(label, creditsLinks, left, right, () =>
+            {
+                SetCreditsRolling(false);
+                Application.OpenURL(url);
+            }, 0f, 1f);
+        }
+
+        private void ShowCredits(bool fromTitle = false)
+        {
+            creditsFromTitle = fromTitle;
+            if (fromTitle) mainTitleMenu.SetActive(false);
+            creditsPanel.transform.SetAsLastSibling();
             creditsPanel.SetActive(true);
+            creditsRollToggle.gameObject.SetActive(!fromTitle && !reduceStoryMotion);
+            SetCreditsRolling(creditsRollToggle.gameObject.activeSelf);
+            Canvas.ForceUpdateCanvases();
+            creditsScroll.StopMovement();
+            creditsScroll.verticalNormalizedPosition = 1f;
             EventSystem.current?.SetSelectedGameObject(creditsReturn.gameObject);
             StartCoroutine(ScrollCredits());
         }
 
+        private void SetCreditsRolling(bool rolling)
+        {
+            creditsRolling = rolling;
+            creditsRollToggle.GetComponentInChildren<TMP_Text>().text = rolling ? "Pause roll" : "Resume roll";
+        }
+
+        private void CloseCredits()
+        {
+            creditsPanel.SetActive(false);
+            if (creditsFromTitle)
+            {
+                ShowTitleMenu();
+                EventSystem.current?.SetSelectedGameObject(titleCreditsButton.gameObject);
+            }
+            else
+                ReturnToTitle();
+        }
+
         private IEnumerator ScrollCredits()
         {
-            var viewport = (RectTransform)creditsText.parent;
-            Canvas.ForceUpdateCanvases();
-            var text = creditsText.GetComponent<TMPro.TMP_Text>();
-            float height = text.GetPreferredValues(text.text, creditsText.rect.width, Mathf.Infinity).y;
-            creditsText.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height + 24f);
-            float end = viewport.rect.height + creditsText.rect.height;
-            while (creditsText.anchoredPosition.y < end)
+            var content = creditsScroll.content;
+            var viewport = creditsScroll.viewport;
+            float closingHold = 0f;
+            GameObject lastSelection = null;
+            while (creditsPanel.activeSelf)
             {
-                if (!MenuIsOpen)
-                    creditsText.anchoredPosition += Vector2.up * (54f * Time.unscaledDeltaTime);
                 yield return null;
+                if (!creditsPanel.activeSelf) yield break;
+                var selected = EventSystem.current?.currentSelectedGameObject;
+                if (selected != lastSelection)
+                {
+                    lastSelection = selected;
+                    if (selected != null && selected.transform.IsChildOf(creditsLinks))
+                    {
+                        SetCreditsRolling(false);
+                        float top = -(creditsLinks.localPosition.y + creditsLinks.rect.yMax);
+                        float bottom = -(creditsLinks.localPosition.y + creditsLinks.rect.yMin);
+                        float reveal = Mathf.Clamp(content.anchoredPosition.y, bottom - viewport.rect.height, top);
+                        content.anchoredPosition = new Vector2(0f, Mathf.Max(0f, reveal));
+                    }
+                    else if (selected == creditsScroll.verticalScrollbar.gameObject)
+                        SetCreditsRolling(false);
+                }
+
+                if (!creditsRolling || !Application.isFocused)
+                {
+                    closingHold = 0f;
+                    continue;
+                }
+
+                float end = Mathf.Max(0f, content.rect.height - viewport.rect.height);
+                float next = Mathf.Min(end, content.anchoredPosition.y + 54f * Time.unscaledDeltaTime);
+                content.anchoredPosition = new Vector2(0f, next);
+                closingHold = next >= end ? closingHold + Time.unscaledDeltaTime : 0f;
+                if (closingHold >= 6f)
+                {
+                    CloseCredits();
+                    yield break;
+                }
             }
-            ReturnToTitle();
         }
     }
 }

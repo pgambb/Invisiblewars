@@ -1,5 +1,5 @@
 """Binding, inversion, ground shock and kick. Uses local evaluated guard rigs."""
-import bpy as b,math
+import bpy as b,math,sys
 from mathutils import Vector as V,Matrix as M
 from pathlib import Path
 base=Path(__file__).resolve().parent
@@ -8,7 +8,12 @@ target.mkdir(exist_ok=True)
 def smooth(x):
  x=min(1,max(0,x));return x*x*(3-2*x)
 def change(i,a,b):return smooth((i-a)/(b-a))
-for key in ['AngelSwing_00','Warrior','BoardBowman','BoardThug','BoardFirebrand','BoardProphet','BoardRopeCutter','BoardHewer','BoardOverseer']:
+roster=['AngelSwing_00','Warrior','BoardBowman','BoardThug','BoardFirebrand','BoardProphet','BoardRopeCutter','BoardHewer','BoardOverseer','BoardPitchBearer']
+requested=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+unknown=set(requested)-set(roster)
+if unknown:
+ raise ValueError(f"Unknown toss reaction rigs: {', '.join(sorted(unknown))}")
+for key in requested or roster:
  path=base.parent/'Guard'/(key+'.blend')
  if not path.exists():continue
  b.ops.wm.open_mainfile(filepath=str(path),use_scripts=False)

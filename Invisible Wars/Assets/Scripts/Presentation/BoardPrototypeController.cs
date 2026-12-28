@@ -735,6 +735,7 @@ namespace InvisibleWars
             boardPanel.SetActive(true);
             edenPlan.Clear();
             edenPreparedRoll = -1;
+            edenRecoveryRoll = -1;
             edenPausedRoute = null;
             declinedEdenChest = false;
             edenChestOffer = chestTrapReward = false;
@@ -2041,7 +2042,15 @@ namespace InvisibleWars
                 $"No loot at {result.Chance}%. Voucher carried forward.";
             Treasure? drop = result.Found ? CampaignLoot.DrawRegularEnemy(chapter, level, Random.Range(0, 100), Random.Range(0, 100), treasures) : null;
             if (drop is Treasure rolled && treasures.OwnsArtifact(rolled)) loot = "";
-            ShowVictoryRewards(drop, $"{summary}\n{loot}", DropUpgradeChance, idolVictory ? ReturnAfterBearer : ResumeAfterEncounter);
+            ShowVictoryRewards(drop, $"{summary}\n{loot}", DropUpgradeChance, idolVictory ? ReturnAfterBearer : ResumeAfterOrdinaryVictory);
+        }
+
+        private void ResumeAfterOrdinaryVictory(string result)
+        {
+            if (run.Explores && run.CanRoll)
+                // The next roll ends this recovery window, even if patrols had already moved.
+                edenRecoveryRoll = run.RollNumber;
+            ResumeAfterEncounter(result);
         }
 
         private void ResumeAfterEncounter(string result)
@@ -2087,6 +2096,8 @@ namespace InvisibleWars
             }
 
             message.text = string.IsNullOrWhiteSpace(result) ? "Roll the die to continue." : result;
+            if (EdenRecoveryPending)
+                message.text += "\nPatrols hold. Open Items to repair or swap armor before rolling.";
             UpdateControls();
 
             LogGenesis("board-resumed", $"{run.Position} | can roll {run.CanRoll} | patrol ready {EdenPatrolReady}");

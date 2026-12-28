@@ -1,0 +1,171 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "c931ad90ec91b614fea94e772a23bbe2b2c7ad552043ee788b3ff80b7f9f097b",
+  "cards": {
+    "future-kjv.final-war.isaiah-nations-disputes": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.isaiah-swallow-death": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.jeremiah-remember-sin": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.ezekiel-for-name": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.ezekiel-bones-interpreted": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.daniel-kingdom-not-destroyed": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.daniel-shine-turn-righteousness": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.joel-heart-garments": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.joel-peter-spirit": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.amos-lion-bear": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.zephaniah-seek-meekness": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.zechariah-one-king": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.malachi-sun-righteousness": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.matthew-hunger-response": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.mark-watch-servants": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.luke-look-up": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.thessalonians-comfort": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.day-and-light": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.letter-do-not-be-shaken": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.peter-patience-promise": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.lamb-worthy-book": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.overcame-testimony": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.new-city-no-temple": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.river-tree-healing": {
+      "state": "held",
+      "reason": "Existing kjv-backfill-revelation-22-2-choice tests what the leaves heal.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.faith-shield-darts": {
+      "state": "held",
+      "reason": "Existing kjv-backfill-ephesians-6-16-choice tests the same identification.",
+      "distinct_from": []
+    },
+    "future-kjv.david-the-fugitive.righteousness-other-letter": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.truth-and-lie": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.peace-as-footwear": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.salvation-hope-helmet": {
+      "state": "held",
+      "reason": "Existing kjv-backfill-1-thessalonians-5-8-choice uses the same armor image and answer.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.word-spirit-sword": {
+      "state": "held",
+      "reason": "Existing ephesians.6.17.spirit-sword tests the same identification.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.prayer-for-others": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.wrestle-not-flesh": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.when-evil-day": {
+      "state": "validated",
+      "reason": "Passage and context support this key; the alternatives are incompatible with the cited question. Store as an inactive draft.",
+      "distinct_from": []
+    }
+  }
+}

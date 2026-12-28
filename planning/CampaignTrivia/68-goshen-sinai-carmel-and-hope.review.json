@@ -1,0 +1,388 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "f9e7d450e8c838d27ad4c70ce970f47e46e4c5f245d197507ac5a021c0576aa8",
+  "cards": {
+    "future-kjv.joseph.brought-cattle-and-goods-to-egypt": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.joseph-goes-to-meet-jacob-in-chariot": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. The new prompt asks about the method and preparation of Joseph's trip before the encounter. The approved card asks how Joseph greeted his father during the encounter.",
+      "distinct_from": [
+        "joseph.genesis-46-29"
+      ]
+    },
+    "future-kjv.joseph.jacob-may-die-after-seeing-joseph-alive": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.grain-money-to-pharaoh-house": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.pharaoh-fifth-of-harvest": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.joseph-bows-before-blessing": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.jacob-kisses-and-embraces-grandsons": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.which-son-first-in-jacobs-final-words": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.physicians-embalm-jacob": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.goshen-children-and-livestock-stayed": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.family-cave-sarah-jacob": {
+      "state": "held",
+      "reason": "Existing campaign card already connects Abraham's purchase with Jacob's burial in the same family cave. The change in framing gives away the key linkage.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.blessing-rachel-burial-road-to-ephrath": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.people-ask-moses-to-speak": {
+      "state": "held",
+      "reason": "Existing Sinai card asks which mediator the Israelites wanted for the same incident.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.moses-draws-near-darkness": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.no-steps-to-altar": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.uncovered-pit-pays-animal-owner": {
+      "state": "held",
+      "reason": "Existing card tests the same pit-owner compensation requirement by asking who must pay.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.lenders-do-not-charge-poor-interest": {
+      "state": "held",
+      "reason": "Existing Sinai card directly asks the same rule forbidding interest on loans to the poor.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.enemy-wandering-animal-returned": {
+      "state": "held",
+      "reason": "Existing Sinai card asks the same required response to finding an enemy's wandering animal.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.rest-day-animals-and-strangers": {
+      "state": "held",
+      "reason": "An existing Sabbath comparison already tests who was given rest by the seventh-day requirement.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.joshua-stays-at-tabernacle": {
+      "state": "held",
+      "reason": "Existing card asks who stayed at the meeting tent after Moses returned to camp.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.people-worship-at-tent-doors": {
+      "state": "held",
+      "reason": "Existing card asks the same location of worship when the cloud stood at the meeting tent.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.no-flocks-at-mount-second-tablets": {
+      "state": "held",
+      "reason": "Existing card directly asks the restriction on grazing at the mountain.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.moses-asks-to-see-glory": {
+      "state": "held",
+      "reason": "The existing question about what passed before Moses already gives this request in its stem. This would repeat the encounter with a key exposed by another prompt.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.moses-place-in-clift": {
+      "state": "held",
+      "reason": "Existing card asks where God sheltered Moses as his glory passed.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.paul-compares-glories-with-moses": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.jesse-son-called-after-eliab": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.samuel-anoints-with-horn-of-oil": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.saul-asks-jesse-to-let-david-stay": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.valley-between-two-armies": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.goliath-helm-of-brass": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.jesse-cheeses-for-captain": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.armies-shout-as-david-reaches-camp": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.david-puts-stones-in-shepherd-bag": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.goliath-compares-himself-to-dog": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.stone-hits-forehead": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.sword-taken-from-goliath": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.nathan-contrasts-saul-and-davids-heir": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.elijah-from-gilead": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.ravens-feed-morning-and-evening": {
+      "state": "held",
+      "reason": "An approved release card asks the same feeding schedule for the ravens at the brook.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.widow-gathers-sticks-to-cook": {
+      "state": "held",
+      "reason": "An approved release card asks the same material the widow was gathering.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.obadiah-falls-on-face": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.obadiah-feeds-prophets-with-bread-and-water": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.no-fire-under-offerings": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.servant-to-look-toward-sea": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.elijah-rests-under-juniper": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.elijah-spends-night-in-cave": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.elisha-feeds-people-before-following": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.fire-carmel-versus-horeb": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.compare-horeb-protection-mantle-and-hand": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.john-writes-on-patmos": {
+      "state": "held",
+      "reason": "An existing Final War card asks where John received the command to write to the churches.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.heard-voice-like-trumpet": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.seven-candlesticks-are-churches": {
+      "state": "held",
+      "reason": "An existing Final War card asks what the candlesticks represent.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.john-weeps-for-sealed-book": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.white-robes-under-altar": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.woman-crowned-with-twelve-stars": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.sea-beast-authority-from-dragon": {
+      "state": "held",
+      "reason": "An existing draft directly asks who gave the sea beast authority.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.everlasting-gospel-by-flying-angel": {
+      "state": "held",
+      "reason": "The existing question about the angel's audience supplies the everlasting gospel in its stem. The new question turns that same prompt into a cue.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.heaven-earth-pass-words-remain": {
+      "state": "held",
+      "reason": "An existing draft directly asks the same teaching about what endures.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.food-exception-on-convocation-days": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.departure-abib-month-name": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.clothing-taken-from-egypt": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.divine-presence-promise-of-rest": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.middle-bar-extends-from-end-to-end": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.pure-olive-oil-for-the-lamp": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.sons-of-aaron-care-for-lamps": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.urim-and-thummim-in-breastplate": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.holiness-engraved-on-gold-plate": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.aholiab-from-dan": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.joseph-in-final-words-fruitful-bough": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.joseph-returns-after-burial": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.elijah-tells-ahab-eat-and-drink": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.elijah-covers-face-after-small-voice": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.black-horse-rider-holds-balances": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.heavens-like-rolled-scroll": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.city-angel-holds-golden-reed": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.angel-stands-in-sun-to-call-birds": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

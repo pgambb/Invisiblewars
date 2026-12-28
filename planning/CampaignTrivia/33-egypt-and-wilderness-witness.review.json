@@ -1,0 +1,198 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "80cba810d221952f68072fc7334df05b175771b250a2e5bce4f48c0b1a1a3369",
+  "cards": {
+    "future-kjv.flight-into-egypt.east-wise-men-arrive-at-jerusalem": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.reaction-to-news-in-jerusalem": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.bethlehem-as-rulers-origin-in-micah": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.herod-claims-he-wants-to-worship": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.what-leads-wise-men-to-child": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.wise-men-enter-house": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.why-flight-is-necessary": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft. The existing item tests the destination, Egypt. This card tests Herod's threat as the reason the family had to flee.",
+      "distinct_from": [
+        "future-kjv.flight-into-egypt.warned-family-destination"
+      ]
+    },
+    "future-kjv.flight-into-egypt.joseph-departs-at-night": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.herod-anger-wise-men-avoid-return": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.herods-death-allows-return": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.nazareth-home-after-journey": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.israel-called-son-in-exodus-and-hosea": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.hosea-childhood-and-matthew-return": {
+      "state": "held",
+      "reason": "The established Hosea 11:1/Matthew 2 card already keys the quoted call of the son out of Egypt. This candidate would present the same link with the question reversed.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.ramah-hope-in-jeremiah-after-lament": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.john-calls-people-to-repent": {
+      "state": "held",
+      "reason": "The existing Matthew 3:1?6 draft already tests John's call to repent.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.jordan-river-baptism": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.johns-food-locusts-and-wild-honey": {
+      "state": "held",
+      "reason": "The existing Matthew 3:4 question keys locusts and names the honey in the prompt. This version largely repeats that diet.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.johns-clothing-camel-hair": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.spirit-like-dove-at-baptism": {
+      "state": "held",
+      "reason": "The established Matthew 3:13?17 question keys the same likeness from the parallel account.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.voice-calls-jesus-beloved-son": {
+      "state": "held",
+      "reason": "The existing Matthew 3 question already keys the beloved Son as part of the same heavenly declaration.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.john-too-unworthy-even-to-undo-shoe": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.water-versus-holy-ghost-in-baptism": {
+      "state": "held",
+      "reason": "The existing Matthew 3:9?12 answer already contrasts water with baptism with the Holy Ghost and fire.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.publicans-only-collect-appointed": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.soldiers-content-with-wages": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.repentance-fruit-abraham-claim": {
+      "state": "held",
+      "reason": "The Matthew 3 repentance question already contrasts fruit of repentance with relying on Abraham as an ancestor. This candidate reverses that comparison.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.who-imprisons-john": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.jesus-led-by-spirit-to-wilderness": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.kingdoms-offered-for-worship": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.psalm-protection-and-temptation-response": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.deuteronomy-loyalty-answers-worship-demand": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.who-ministers-after-temptations": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.devil-departs-for-a-season-luke": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.capernaum-settlement": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.galilee-isaiah-light": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.john-identifies-jesus-as-lamb": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.andrew-brings-simon-to-jesus": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.philip-tells-nathanael-about-jesus": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.jacobs-ladder-and-son-of-man": {
+      "state": "validated",
+      "reason": "Reviewed the KJV passage, keyed fact, alternatives, tier and concept overlap. Inactive campaign draft.",
+      "distinct_from": []
+    }
+  }
+}

@@ -88,6 +88,7 @@ namespace InvisibleWars
             exitShortcut.performed += context =>
             {
                 if(titleGate&&titleGate.Blocking)return;
+                if (creditsPanel != null && creditsPanel.activeSelf) { CloseCredits(); return; }
                 if (GuideIsOpen) { CloseGameGuide(); return; }
                 if(flyout){CloseFlyout();return;}
                 if (context.control.device is Gamepad && !skillsOpen && !(mapDrawer && mapDrawer.gameObject.activeInHierarchy)) return;

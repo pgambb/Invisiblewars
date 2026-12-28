@@ -26,6 +26,7 @@ namespace InvisibleWars.Editor
         public static void RunLegacyResume(){SessionState.SetBool("IW.GenesisLegacyResume",true);Run();}
         public static void RunGroveTransition(){SessionState.SetBool("IW.GenesisGroveTransition",true);Run();}
         public static void RunPerformance(){SessionState.SetBool("IW.GenesisPerformance",true);Run();}
+        public static void RunPatrolRecovery(){SessionState.SetBool("IW.PatrolRecovery",true);Run();}
         [MenuItem("Invisible Wars/Adventure Maps/Verify Genesis campaign playback")]
         public static void Run()
         {
@@ -379,6 +380,13 @@ namespace InvisibleWars.Editor
         }
         static IEnumerator Check(BoardPrototypeController c)
         {
+            if (SessionState.GetBool("IW.PatrolRecovery", false))
+            {
+                SessionState.EraseBool("IW.PatrolRecovery");
+                var test = GenesisMapQA.CheckPatrolRecovery(c);
+                while (test.MoveNext()) yield return null;
+                yield break;
+            }
             bool twins=SessionState.GetBool("IW.TwinsReview",false);
             if (twins||SessionState.GetBool("IW.VolleyReview",false))
             {

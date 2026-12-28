@@ -1,0 +1,176 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "024820746dfc95c88c8d688fe8a7aaf3c51bc9accd6dcc4652b3e48e95bccc92",
+  "cards": {
+    "future-kjv.cain-and-abel.two-trees-two-purposes": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.cain-field-words": {
+      "state": "held",
+      "reason": "Existing 1.john.3.12.cains-motive tests the same contrast.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.same-pattern-genesis-peter": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.abraham.promise-abraham-galatians": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jacob-and-esau.send-gifts-and-prays": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.jacob-crossed-hands": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.joseph.judah-guarantee-two-offers": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.pharaoh-relent-frogs": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.command-night-watch": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.miriam-response": {
+      "state": "held",
+      "reason": "Held because the compound option partially reuses moses-exodus-15-20; prefer a future question focused on the meaning of Miriam's answer.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.altar-unhewn-instruction": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-sinai.jesus-love-command": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-nebo.jordan-lead-successor": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.jordan-jericho.manna-ceased-canaan": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.land-of-giants.inheritance-not-strength": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.gideon.angel-gideon-question": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ruth.kindness-before-after": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-and-goliath.samuel-looks-eliab": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.david-the-fugitive.ephod-keilah-departure": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.heir-to-the-throne.david-answer-bathsheba-oath": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.prayer-exile-return": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.two-opinions-appeal": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.siege-of-jerusalem.trust-rebuke-lord": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.fall-of-jerusalem.chronicles-persia-word": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.daniel-in-babylon.daniel-remembered-god": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.three-day-fast-request": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.understand-the-reading": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.journey-to-bethlehem.mary-response-hears-word": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.flight-into-egypt.warned-stay-until-word": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.voice-in-the-wilderness.john-shares-food": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.ministry-of-christ.prayer-for-enemies": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.raising-of-lazarus.effect-of-witnesses": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.appointed-hour.burial-vs-arrest-nicodemus": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    },
+    "future-kjv.final-war.psalm-matthew-stone": {
+      "state": "validated",
+      "reason": "The cited KJV account supports the keyed fact and excludes the other choices; authoring-only draft.",
+      "distinct_from": []
+    }
+  }
+}
