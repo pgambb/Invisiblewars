@@ -40,6 +40,16 @@ namespace InvisibleWars
         }
         internal sealed partial class Tactical
         {
+#if UNITY_EDITOR
+            internal void ReviewActiveSong(S song,int rounds)
+            {
+                performance.Song=song;performance.Life=rounds;
+            }
+            internal void PrepareFinaleReview()
+            {
+                performance.Notes=5;performance.FirstNote=false;
+            }
+#endif
             internal static void CheckPerformance()
             {
                 void Require(bool valid,string label){if(!valid)throw new Exception(label);}
@@ -51,17 +61,32 @@ namespace InvisibleWars
                 Require((int)H.Psalmist==5&&H.FutureWarrior==0&&(int)H.ProdigalSon==4,"id");
                 for(int l=1;l<=15;l++){
                     var z=Encounter(H.Psalmist,l,42);
-                    Require(z.Hero.Max==9+l*2&&z.MaxFaith==9+l*3&&z.Faith==6&&z.Armor.HP==10,"progression "+l);
+                    Require(z.Hero.Max==9+l*2&&z.MaxFaith==9+l*3&&z.Faith==6,"progression "+l);
+                    Require(z.Armor.HP==GearPiece.Durability(0),"full starting armor "+l);
                     z.Faith=z.MaxFaith;
                     foreach(var song in Psalmist.Songs)
                         if(song.Id!=S.Finale&&song.Id!=S.Breath)
                             Require((z.SongReason(song.Id)==null)==(l>=song.Level),"unlock "+l+" "+song.Name);
                     Require(z.SongReason(S.Breath)!=null,"no opening ultimate");
                 }
+                foreach(int level in new[]{12,13}){
+                    var trial=Encounter(H.Psalmist,level,42);
+                    trial.Defense=false;trial.First=true;trial.NeedQuestion=true;trial.Focus=trial.Foes[0];
+                    trial.performance.Notes=5;trial.performance.FirstNote=false;
+                    int fp=trial.Faith;
+                    Require(trial.Cost(S.Finale)==0,"Free Finale");
+                    trial.Resolve(S.Finale,1,false);
+                    Require(trial.Faith==fp&&trial.Notes==(level>=13?5:4)&&trial.Foes.All(x=>x.before==x.HP),"Finale miss");
+                    if(level==13){
+                        trial.FinishPerformance(S.Finale,1,false,true);
+                        Require(trial.Notes==4,"Unbroken Praise protects only the first miss");
+                    }
+                }
                 var t=Encounter(H.Psalmist,15,42);
                 var p=t.performance;var a=t.Foes[0];var b=t.Foes[1];
                 a.HP=b.HP=a.Max=b.Max=40;
                 p.Song=S.Refuge;p.Life=2;p.Notes=4;
+                Require(t.SongLabel(S.Refuge).Contains("Active · 2")&&!t.SongLabel(S.JudgmentSong).Contains("Active"),"Refuge count");
                 t.PrepareRefuge();
                 Require(t.Shelter(2)==0&&t.Shelter(3)==1&&p.Energy==3,"Refuge pool attribution");
                 t.PrepareRefuge();t.Shelter(1);
@@ -70,6 +95,7 @@ namespace InvisibleWars
                 a.before=41;t.Focus=a;
                 t.FinishPerformance(S.Attack,4,true,true);Require(a.HP==38&&p.Energy==0,"Reprisal amount");
                 p.Energy=4;t.PlaySong(S.JudgmentSong,1,true);Require(p.Energy==0,"replacement");
+                Require(!t.SongLabel(S.Refuge).Contains("Active")&&t.SongLabel(S.JudgmentSong).Contains("Active · 3"),"Judgment count");
                 t.PlaySong(S.Chorus,4,true);t.FinishPerformance(S.Chorus,4,true,true);
                 Require(b.HP==40,"delayed choir");
                 t.FinishPerformance(S.Attack,4,true,true);Require(b.HP==38,"choir pulse");

@@ -48,6 +48,7 @@ namespace InvisibleWars
         public bool IsPatrol { get; private set; }
         public bool Defeated { get; private set; }
         internal string Darkness;
+        internal int StartingAttackers { get; set; }
         public bool Fought { get; internal set; }
         public bool Rewarded { get; internal set; }
         public bool Untouched => !Fought && !Rewarded;

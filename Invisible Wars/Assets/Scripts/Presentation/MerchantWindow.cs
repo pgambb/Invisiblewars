@@ -278,6 +278,12 @@ namespace InvisibleWars
         }
 
         private int SaleLimit(Treasure item)=>TreasureInventory.IsTreasure(item)?1:treasures.Count(item);
+        private string SaleRestriction(Treasure item)
+        {
+            return item == activeBoonItem || item == Treasure.JonathanRobe && robeActive
+                ? "This treasure is active." : "";
+        }
+
         private string BuyRestriction(Treasure item)
         {
             if(!merchantStock.Contains(item))return "Out of stock";
@@ -379,7 +385,8 @@ namespace InvisibleWars
             if(merchantSelection is not Treasure item)return;
             if(tradeTab==TradeTab.Sell)
             {
-                if(!merchantHeld.Contains(item) || sellCount<1 || sellCount>SaleLimit(item))return;
+                if (!merchantHeld.Contains(item) || SaleRestriction(item) != "" || sellCount < 1 || sellCount > SaleLimit(item))
+                    return;
                 int before = campaignLoot.Silver;
                 int sold=0;
                 while(sold<sellCount && campaignLoot.TrySell(item,treasures))sold++;
@@ -564,11 +571,15 @@ namespace InvisibleWars
                     fewer.interactable=sellCount>1;
                     more.interactable=sellCount<limit;
                     shopQuantity.text=$"Quantity   {sellCount}";
-                    if(TreasureInventory.IsTreasure(entry))shopReason.text="Sells the treasure with all charges";
+                    shopReason.text = SaleRestriction(entry);
+                    if (shopReason.text == "" && TreasureInventory.IsTreasure(entry))
+                        shopReason.text = "Sells the treasure with all charges";
                     merchantTradeLabel.text=$"Sell for {CampaignLoot.SellPrice(entry)*sellCount} Silver";
                 }
             }
-            merchantTrade.interactable=tradeTab==TradeTab.Sell || shopReason.text=="";
+            merchantTrade.interactable = tradeTab == TradeTab.Sell
+                ? SaleRestriction(merchantSelection.Value) == ""
+                : shopReason.text == "";
             if(shopReason.text=="Not enough silver" && feedback=="")merchantMessage.text="Perhaps something a little less costly?";
         }
     }

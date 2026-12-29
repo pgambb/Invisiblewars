@@ -324,7 +324,9 @@ namespace InvisibleWars
                     if(choice.Name=="Cast Out")SwineIcon(icon);
                     icon.color=enabled?Color.white:Color.gray;
                 }
-                var label=ShopText(r,choice.Name,.182f,.05f,.709f,.95f,24,Parchment,TextAlignmentOptions.Left);
+                string caption=!preview&&choice.Preview is S.Refuge or S.JudgmentSong
+                    ?tactics.SongLabel(choice.Preview.Value):choice.Name;
+                var label=ShopText(r,caption,.182f,.05f,.709f,.95f,24,Parchment,TextAlignmentOptions.Left);
                 var cost=ShopText(r,choice.Cost+" Faith",.710f,.05f,.886f,.95f,21,RpgUi.Gold,TextAlignmentOptions.Right);
                 label.fontStyle=cost.fontStyle=FontStyles.Bold;
                 btn.Bind(InkSprite("row"),InkSprite("row-selected"),label,cost,cursor,glow);

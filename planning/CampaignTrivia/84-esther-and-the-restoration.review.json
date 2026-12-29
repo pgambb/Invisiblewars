@@ -1,0 +1,281 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "8747bd59e6ce79f61d1aabfb18416ef923c8faefa60504f64a428b8102b451b4",
+  "cards": {
+    "future-kjv.esther.esther-1-1-3-between-which-two-lands-did-ahasuerus-reign-at-the-o": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-1-3-how-many-provinces-were-under-ahasuerus-in-esther": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-1-4-in-which-year-of-his-reign-did-ahasuerus-feast-his-p": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-3-5-how-long-did-ahasuerus-display-the-riches-of-his-kin": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-4-6-where-did-ahasuerus-hold-his-feast-for-everyone-pres": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-5-7-what-supported-the-silver-rings-and-hangings-at-the": {
+      "state": "held",
+      "reason": "The text does not describe the precise arrangement of rings and pillars.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-6-7-what-distinguished-the-gold-drinking-vessels-at-the": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-7-8-what-rule-governed-drinking-at-the-feast-in-shushan": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-8-10-for-whom-did-vashti-hold-a-separate-feast": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-9-11-how-many-chamberlains-did-ahasuerus-send-to-fetch-v": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-10-12-what-did-ahasuerus-specifically-command-vashti-to": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-13-17-which-prince-advised-ahasuerus-about-vashti-s-refu": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-16-19-what-consequence-did-memucan-predict-if-news-of-va": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-19-21-what-did-memucan-recommend-concerning-vashti-s-acc": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-1-20-22-how-were-the-royal-letters-about-households-adapte": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-8-8-10-on-what-day-of-sivan-were-the-scribes-summoned-for": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-8-9-10-alongside-horses-mules-and-camels-what-young-animal": {
+      "state": "held",
+      "reason": "Wording gives too much away and the animal names overlap.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-8-13-15-what-did-mordecai-wear-on-his-head-when-leaving-th": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-8-15-17-why-did-many-people-of-the-land-become-jews-after": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-9-16-19-when-did-the-jews-in-shushan-rest-compared-with-th": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-9-18-22-besides-gifts-to-the-poor-what-exchange-did-the-da": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-9-19-22-who-wrote-to-jews-near-and-far-to-establish-the-tw": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-9-28-30-whose-daughter-was-queen-esther-according-to-the-c": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-9-29-31-what-two-qualities-describe-the-words-sent-to-the": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-10-1-2-besides-the-mainland-where-did-ahasuerus-impose-tri": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.esther.esther-10-2-3-how-close-was-mordecai-to-royal-power-at-the-conclu": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-1-1-3-in-what-month-did-nehemiah-receive-news-of-jerusal": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-1-1-3-which-of-nehemiah-s-brethren-brought-men-from-juda": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-3-5-nehemiah-1-1-why-were-indebted-families-in-judah-u": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-6-8-nehemiah-1-1-how-did-judah-s-leaders-respond-when": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-10-12-nehemiah-1-1-what-fraction-of-money-and-produce": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-11-13-nehemiah-1-1-what-action-illustrated-nehemiah-s": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-12-13-nehemiah-1-1-how-did-the-congregation-respond-to": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-14-15-nehemiah-1-1-how-many-years-did-nehemiah-and-his": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-14-15-nehemiah-1-1-besides-bread-and-wine-how-much-sil": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-16-18-nehemiah-1-1-how-many-jews-and-rulers-ate-at-neh": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-17-18-nehemiah-1-1-how-many-choice-sheep-accompanied-t": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-5-17-19-nehemiah-1-1-how-often-was-a-supply-of-different": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-1-3-nehemiah-1-1-what-remained-unfinished-when-the-ene": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-1-3-nehemiah-1-1-who-invited-nehemiah-to-a-meeting-in": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-2-5-nehemiah-1-1-how-many-similar-invitations-did-nehe": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-4-6-nehemiah-1-1-what-was-unusual-about-the-letter-san": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-6-8-nehemiah-1-1-whom-did-the-letter-accuse-nehemiah-o": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-8-9-nehemiah-1-1-what-did-nehemiah-ask-god-to-strength": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-10-12-nehemiah-1-1-whose-house-did-nehemiah-visit-when": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-10-12-nehemiah-1-1-where-did-shemaiah-urge-nehemiah-to": {
+      "state": "held",
+      "reason": "The existing question about Shemaiah gives the location.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-11-13-nehemiah-1-1-who-had-paid-shemaiah-to-frighten-n": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-13-15-nehemiah-1-1-which-prophetess-did-nehemiah-name": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-15-16-nehemiah-1-1-in-what-month-did-the-workers-finis": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-17-19-nehemiah-1-1-which-group-exchanged-numerous-lett": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.nehemiah-6-17-19-nehemiah-1-1-whose-son-in-law-was-tobiah-accordi": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.haggai-2-1-4-which-two-offices-did-zerubbabel-and-joshua-respecti": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.haggai-2-2-5-what-earlier-event-did-god-recall-when-assuring-the": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.haggai-2-6-9-which-two-metals-did-god-claim-as-his-own-when-promi": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    },
+    "future-kjv.restoration-of-jerusalem.haggai-2-7-9-what-blessing-did-god-promise-to-give-in-the-place-o": {
+      "state": "validated",
+      "reason": "Reviewed the KJV royal decrees, remembrances and rebuilding accounts. Included Nehemiah 1:1 with first-person testimony. Checked tiers, keys, options and existing facts.",
+      "distinct_from": []
+    }
+  }
+}

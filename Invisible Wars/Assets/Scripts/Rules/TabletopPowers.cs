@@ -49,7 +49,7 @@ namespace InvisibleWars
 
         internal static HeroAbility PowerDefenseFor(HeroOccupation hero, int level) => hero switch
         {
-            HeroOccupation.Psalmist => new HeroAbility("Harmonic Barrier", 1, "Absorb 2 additional damage on a correct Block."),
+            HeroOccupation.Psalmist => new HeroAbility("Harmonic Barrier", 1, "On a correct Block, absorb 2 additional attack damage total this defense phase. Stacks with Song of Refuge."),
             HeroOccupation.Minister => new HeroAbility("Greater Shield", 6, "Absorb a heavy hit on a correct answer."),
             HeroOccupation.FutureWarrior => new HeroAbility("Brace", 3, "Reinforce Block. Lose 5 seconds on your next question."),
             HeroOccupation.ProdigalSon => new HeroAbility("Redirect", 2, "Melee Parry with more protection and higher counter chance. Counter damage reduced by 1."),

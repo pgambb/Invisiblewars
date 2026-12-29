@@ -109,7 +109,7 @@ namespace InvisibleWars
                 int kept = TreasureInventory.IsTreasure(item) && !owned.Add(item)
                     ? 0 : Math.Min(count, TreasureInventory.StackLimit(item));
                 extra += (long)(TreasureInventory.IsTreasure(item) ? (kept == 0 ? 1 : 0) : count-kept)
-                    * CampaignLoot.SellPrice(item);
+                    * CampaignLoot.ExcessItemSilver(item);
                 return kept;
             }
             if (inventory != null)

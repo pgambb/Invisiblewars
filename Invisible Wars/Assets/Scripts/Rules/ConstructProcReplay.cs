@@ -247,6 +247,41 @@ namespace InvisibleWars
             Debug.Log($"PASS Phase 2B: {rows} hero/level recovery pairs, {draws} stock fixtures, per-serving sales, tent checkpoint and interrupted recovery, one-action formation supplies.");
         }
 
+        public static void ReplayCampaignRewards()
+        {
+            void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
+            var loot = new CampaignLoot(HeroOccupation.FutureWarrior);
+            Require(!loot.RollVictory(1, false, 99).Found && loot.Silver == 1, "Level 1 silver even on an item miss");
+            loot.RollVictory(2, false, 99, startingAttackers: 2);
+            Require(loot.Silver == 3, "Level 2 pays two silver");
+            loot.RollVictory(3, false, 99, startingAttackers: 3);
+            Require(loot.Silver == 6, "Three initial attackers add one silver per win");
+            loot.RollVictory(9, false, 0, startingAttackers: 4);
+            Require(loot.Silver == 9, "Four initial attackers earn the same bonus");
+            loot.RollVictory(9, false, 0, awardSilver: false, startingAttackers: 4);
+            Require(loot.Silver == 9, "Artifact clears earn no victory silver");
+            loot.RollVictory(0, true, 99, startingAttackers: 4);
+            Require(loot.Silver == 13, "Boss clear pays four silver");
+            int vouchers = loot.FightChance;
+            var stashes = Enumerable.Range(0, 100).Select(loot.RollChestSilver).ToArray();
+            Require(stashes.Count(value => value == 0) == 75 && stashes.Count(value => value == 2) == 13
+                && stashes.Count(value => value == 3) == 12 && loot.Silver == 75 && loot.FightChance == vouchers,
+                "Random chests award a separate stash on 25 of 100 rolls");
+
+            var bag = new TreasureInventory();
+            Require(CampaignLoot.BuyPrice(Treasure.BuddingRod) == 24 && CampaignLoot.SellPrice(Treasure.BuddingRod) == 16,
+                "Budding Rod has premium trade values");
+            Require(loot.TryBuy(Treasure.BuddingRod, bag) && loot.Silver == 51 &&
+                loot.TrySell(Treasure.BuddingRod, bag) && loot.Silver == 67 && bag.Count(Treasure.BuddingRod) == 0,
+                "Treasure sale uses the quoted price without a profitable round trip");
+            Require(TreasureInventory.Pool.Where(TreasureInventory.IsTreasure).All(item =>
+                CampaignLoot.BuyPrice(item) >= 9 && CampaignLoot.SellPrice(item) < CampaignLoot.BuyPrice(item)),
+                "Every treasure has a premium price and a lower resale value");
+            Require(CampaignLoot.ExcessItemSilver(Treasure.BuddingRod) == 1 &&
+                CampaignLoot.SellPrice(Treasure.OilAndWine) == 3, "Merchant resale and duplicate conversion have distinct rates");
+            Debug.Log("PASS campaign silver, cache stash odds, and item and treasure prices.");
+        }
+
         public static void ReplaySanctuary()
         {
             void Require(bool ok, string message) { if (!ok) throw new Exception(message); }
@@ -263,6 +298,7 @@ namespace InvisibleWars
                 "legacy overflow and duplicates");
             Require(legacy.TryRead(out _,out _,out _) && legacy.lootProgress.silver==7,"load twice");
             ReplaySuppliesAndTents();
+            ReplayCampaignRewards();
             var inventory = new TreasureInventory();
             for (int i=0;i<5;i++) Require(inventory.TryAdd(Treasure.OilAndWine),"five oils");
             Require(!inventory.TryAdd(Treasure.OilAndWine),"sixth oil");

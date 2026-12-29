@@ -1,0 +1,283 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "22eeb7030694ef62bb96d1a507d2b469bdcf10516edd2c1be7abd13d45e9fb77",
+  "cards": {
+    "future-kjv.solomons-temple.1-kings-7-13-15-from-which-city-did-solomon-bring-hiram-the-brass": {
+      "state": "held",
+      "reason": "Existing craftsman question supplies Tyre.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-14-16-how-high-was-each-brass-pillar-before-the-tops-we": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-16-18-what-decoration-surrounded-the-network-on-the-top": {
+      "state": "held",
+      "reason": "Existing pomegranate decoration question.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-19-22-which-flower-inspired-the-work-on-the-tops-of-sol": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-20-22-where-did-solomon-set-up-the-two-named-brass-pill": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-23-24-how-did-the-width-of-the-molten-sea-compare-with": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-23-26-how-thick-was-the-molten-sea-at-solomon-s-temple": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-25-26-what-household-vessel-did-the-rim-of-solomon-s-mo": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-27-29-which-figures-appeared-beside-lions-and-oxen-on-t": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-29-33-what-provided-the-pattern-for-the-wheels-on-the-t": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-32-34-how-many-wheels-supported-each-base-under-the-tem": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-35-37-which-trees-were-engraved-beside-cherubims-and-li": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-37-39-how-much-did-one-of-solomon-s-smaller-brass-laver": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.1-kings-7-38-39-on-which-side-of-the-temple-did-solomon-place-the": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-4-1-2-which-measurement-did-the-brass-altar-s-height": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-4-5-6-how-did-the-purpose-of-the-lavers-differ-from": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-4-7-8-how-did-the-number-of-golden-candlesticks-comp": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-4-7-9-how-many-gold-basons-did-solomon-make-accordin": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-4-8-10-what-covered-the-court-doors-at-solomon-s-tem": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-7-8-10-what-limits-describe-the-great-gathering-at-s": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-7-8-9-how-long-did-the-altar-dedication-last-apart-f": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-7-9-10-on-what-day-of-the-seventh-month-did-solomon": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-7-11-12-what-kind-of-house-did-god-call-the-chosen-p": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-7-12-14-what-calamity-did-god-mention-alongside-drou": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.solomons-temple.2-chronicles-7-15-16-what-did-god-say-would-remain-perpetually-at": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-1-3-who-told-jezebel-what-elijah-had-done-to-the-proph": {
+      "state": "held",
+      "reason": "Mirror of existing Ahab report question.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-1-3-what-deadline-did-jezebel-set-in-her-threat-to-eli": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-3-5-how-far-into-the-wilderness-did-elijah-travel-alon": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-4-6-what-comparison-did-elijah-make-when-asking-the-lo": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-5-7-how-was-the-cake-by-elijah-s-head-prepared": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-5-8-how-many-times-did-the-angel-touch-elijah-and-urge": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-9-11-what-did-elijah-say-israel-had-done-to-the-lord-s": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-11-13-what-came-between-the-strong-wind-and-the-fire-a": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-9-14-what-question-did-elijah-hear-both-at-the-cave-an": {
+      "state": "held",
+      "reason": "Question wording can be improved in later review.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-14-16-to-which-wilderness-was-elijah-directed-to-retur": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-15-16-who-was-elisha-s-father": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": [
+        "future-kjv.jordan-jericho.joshua-7-17-18-who-was-achan-s-father",
+        "jacob.expansion26.bethuel",
+        "noah.shem-abram-line",
+        "future-kjv.gideon.joash-father-of-gideon"
+      ]
+    },
+    "future-kjv.mount-carmel.1-kings-19-15-17-who-was-to-slay-anyone-escaping-jehu-s-sword-in": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-17-18-besides-refusing-to-bow-what-had-the-seven-thous": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-18-20-with-which-yoke-of-oxen-was-elisha-working-when": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-19-19-21-what-did-elisha-use-to-cook-the-oxen-before-foll": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": [
+        "future-kjv.mount-carmel.elisha-asks-to-kiss-parents"
+      ]
+    },
+    "future-kjv.mount-carmel.1-kings-21-1-3-where-was-naboth-s-vineyard-beside-ahab-s-palace": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-1-3-besides-paying-money-what-exchange-did-ahab-offer": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-3-5-how-did-ahab-respond-at-home-to-naboth-s-refusal": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-7-11-to-whom-did-jezebel-send-the-sealed-letters-conce": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-8-12-what-public-observance-did-jezebel-order-before-n": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-9-13-how-many-false-witnesses-were-seated-before-nabot": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-12-14-where-was-naboth-stoned": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-14-16-who-urged-ahab-to-take-possession-once-naboth-wa": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-16-19-which-prophet-did-god-send-to-confront-ahab-in-n": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-18-20-what-did-ahab-call-elijah-when-the-prophet-found": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-20-22-which-two-royal-houses-illustrated-the-judgment": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-22-24-where-did-the-prophecy-say-dogs-would-eat-jezebe": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-23-24-what-would-eat-those-of-ahab-s-house-who-died-in": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    },
+    "future-kjv.mount-carmel.1-kings-21-25-26-which-displaced-people-s-idolatry-does-the-accou": {
+      "state": "validated",
+      "reason": "Reviewed temple furnishings and dedication against Kings and Chronicles, and Elijah's calls and confrontation in Kings. Cooking equipment differs from Elisha's farewell request. The Shaphat relationship differs from other fathers.",
+      "distinct_from": []
+    }
+  }
+}

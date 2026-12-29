@@ -2033,10 +2033,15 @@ namespace InvisibleWars
             run.AddVictoryScore(level);
             string promotion = ApplyPromotion(previousLevel);
             int silverBefore = campaignLoot.Silver;
-            var result = campaignLoot.RollVictory(level, false, Random.Range(0, 100));
+            int qualifyingAttackers = race != null || opponent.IsPatrol ? 0 : opponent.StartingAttackers;
+            var result = campaignLoot.RollVictory(level, false, Random.Range(0, 100), startingAttackers: qualifyingAttackers);
             string source = race != null ? "runner" : opponent.IsPatrol ? "patrol" : "contact";
-            LogSilverChange(source, silverBefore, $"origin={opponent.Origin} enemy={opponent.Enemy} level={level}");
-            string summary = $"+{CampaignLoot.VictoryPoints(level)} victory score | +{CampaignLoot.SilverAward(level, false)} silver" + promotion;
+            int silverEarned = campaignLoot.Silver - silverBefore;
+            int formationBonus = CampaignLoot.SilverAward(level, false, qualifyingAttackers) - CampaignLoot.SilverAward(level, false);
+            LogSilverChange(source, silverBefore,
+                $"origin={opponent.Origin} enemy={opponent.Enemy} level={level} attackers={opponent.StartingAttackers} formationBonus={formationBonus}");
+            string bonusNote = formationBonus > 0 && silverEarned > CampaignLoot.SilverAward(level, false) ? " (includes formation bonus)" : "";
+            string summary = $"+{CampaignLoot.VictoryPoints(level)} victory score | +{silverEarned} silver{bonusNote}" + promotion;
             if (capacityGained) summary += $"\nFaith capacity increased to {BoardMaxFaith}.";
             string loot = result.Found ? $"Loot found at {result.Chance}%." :
                 $"No loot at {result.Chance}%. Voucher carried forward.";

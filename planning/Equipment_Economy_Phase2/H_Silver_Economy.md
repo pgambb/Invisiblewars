@@ -1,8 +1,18 @@
 # Silver economy proposal
 
-## Current award and cost structure
+## Current playtest rules
 
-The production rule is **per cleared campaign contact**, even when that contact generates a formation. Levels 1–2 pay 1 silver, level 3+ pays 2, and chapter clear pays 4 independently of the item draw. A lieutenant inside a formation is not a second payable contact. Cache/search items may convert to silver if a treasure duplicates one already owned. Repeatable patrols and ordinary Wilderness runners hit the same standard reward path. Detailed verified flows and merchant prices remain in the [Phase 1 audit](../../work/EquipmentEconomyAudit/Silver_and_Merchants.md).
+Each regular win awards 1 silver at encounter level 1 and 2 silver from level 2 onward. A fixed contact pays 1 extra silver when its initial formation contains at least three living attackers. Dedicated menders, reinforcements, patrols and race runners do not qualify for the bonus. Chapter clear pays 4 silver. The item roll has no effect on these awards.
+
+Each randomly placed exploration chest has a 25% chance to award a stash of 2 or 3 silver in addition to the existing reward. Opening a trapped chest uses the same reward path after resolving its trap. Fixed caches, treasure-summoning abilities and chapter rewards use their existing rules. The playtest log records chest silver separately.
+
+Merchant resale rounds two-thirds of an item's purchase value to the nearest silver. Treasure values account for how often an effect can be used, its resource cost and comparable ordinary supplies. Aaron's Budding Rod has a purchase value of 24 silver and sells for 16. It can restore up to 10 HP across 40 eligible steps when HP is missing. A Hearth Cake has a purchase value of 5 and sells for 3, with one use recovering 15–30% of maximum HP. The Rod, other named relics and special provisions remain discoveries. Automatic duplicate conversion and old save migration use the previous rates. Turn off an active Rod before selling it.
+
+Compare first-merchant repair-kit affordability, formation rewards, stash income and resale proceeds using the wallet and encounter logs.
+
+## Previous award and cost structure
+
+The previous rule paid **per cleared campaign contact**, even when that contact generated a formation. Levels 1–2 pay 1 silver, level 3+ pays 2, and chapter clear pays 4 independently of the item draw. A lieutenant inside a formation is not a second payable contact. Cache/search items may convert to silver if a treasure duplicates one already owned. Repeatable patrols and ordinary Wilderness runners hit the same standard reward path. Detailed verified flows and merchant prices remain in the [Phase 1 audit](../../work/EquipmentEconomyAudit/Silver_and_Merchants.md).
 
 A one- or four-foe encounter can therefore pay the same 2 silver while four pending enemies use up substantially more questions, expended Faith or armor. For standard armor, a shared defensive question can be followed by several wear events, one per damaging eligible attacker. Paying per defeated portrait would improve yield from hard formations, but would also reward easy support-heavy or repeatedly spawned groups and would complicate split/reinforcement kills and boss support. Evaluate effort as a one-time bonus on the contact. Use the on-entry legal attacker composition, major threat and rank plus the source of the fight. Do not change payouts through temporary summons, pre-fight weakening, later reinforcements, last-hit effect, or repeated contact with the same formation.
 
@@ -14,7 +24,7 @@ A one- or four-foe encounter can therefore pay the same 2 silver while four pend
 | B. Targeted risk premium | Same base | For a fixed optional or scripted regular contact only, +1 for highest lieutenant, +2 for sub-boss, or +1 for a four-foe threat. Apply only the highest qualifying bonus, maximum +2. Discount low-threat/support cases in authoring and inspect during calibration. | 6 only for clear. Supports use the boss award. | Repeatable contacts retain 1/2. Optional fixed exploration can add a one-time small future cash prize or an equivalent supply. The illustration excludes these extra exploration awards. |
 | C. Additional band growth | Option B, plus +1 on eligible finite level 6+ contacts, with another +1 from level 11+ as a future parameter | Same capped risk bonus | 6 in this comparison | Repeat cash remains flat. Test later-board award only after route budgets and vendor stock exist. |
 
-**Option A is the approved starting baseline.** Record transaction costs and resource use before revisiting income. Options B and C remain scenario comparisons for later review, especially as new boards change spending and progression. Give a finite challenge its worth through class-appropriate loot, a rare material or a deliberate fixed cash reward. Duplicate relic cash remains a fallback. It should not become the main reason to farm relic outcomes. Capture rank- and formation-related resource demand in structured logging before assigning a new risk premium.
+**Option A was the baseline before the current playtest.** Record transaction costs and resource use before revisiting income. Options B and C remain scenario comparisons for later review, especially as new boards change spending and progression. Give a finite challenge its worth through class-appropriate loot, a rare material or a deliberate fixed cash reward. Duplicate relic cash remains a fallback. It should not become the main reason to farm relic outcomes. Capture rank- and formation-related resource demand in structured logging before assigning a new risk premium.
 
 ## Proposed prices and what they buy
 

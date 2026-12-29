@@ -7,7 +7,7 @@ namespace InvisibleWars
 {
     internal static class Psalmist
     {
-        internal const string Actions = "<b>Resonance</b>   Ranged lyre strike\n\n<b>Song of Refuge</b>   3 Faith\nAbsorb 2 damage each defense, or 3 with three notes.\n\n<b>Song of Judgment</b>   5 Faith\nStrike all enemies at round end.\n\nMaintain one song. Correct offense extends it up to three rounds.\n\n<b>Grand Finale</b>   Spend five notes to strike the formation and restore 2 Faith.";
+        internal const string Actions = "<b>Resonance</b>   Ranged lyre strike\n\n<b>Song of Refuge</b>   3 Faith\nAbsorb up to 2 attack damage per defense phase, or 3 at 3+ notes.\n\n<b>Song of Judgment</b>   5 Faith\nHit all enemies once at round end.\n\nMaintain one song. Recasting refreshes it. Correct offense extends it up to three rounds.\n\n<b>Grand Finale</b>   Spend five notes to strike the formation and restore 2 Faith.";
         internal const string Passives = "Start with 11 HP and 6/12 Faith. Gain 2 HP and 3 maximum Faith per level.\n\n<b>Crescendo</b>\nBuild a note with each correct answer. Miss and lose one.\n\n1   Gain 1 Faith once per battle\n2   +1 Resonance damage\n3   Strengthen your song\n4   Absorb 1 extra damage per phase\n5   Grand Finale ready\n\nAt level 4, three stones may answer when Selah is in danger.";
         internal static readonly string[] Growth = { "", "Resonance, Refuge, Judgment and Grand Finale", "Psalm of Restoration",
             "Echo", "Rock Band", "Midnight Praise", "The Walls of Jericho and Divine Reprisal", "Greater Judgment",
@@ -23,8 +23,8 @@ namespace InvisibleWars
             { Id=id; Level=level; Cost=cost; Wait=wait; Name=name; Hint=hint; }
         }
         internal static readonly Song[] Songs = {
-            new(S.Refuge,1,3,0,"Song of Refuge","Three rounds. Absorb 2 per defense or 3 with three notes. Replaces Judgment."),
-            new(S.JudgmentSong,1,5,0,"Song of Judgment","Three rounds. Deal 1 to all at round end. Replaces Refuge."),
+            new(S.Refuge,1,3,0,"Song of Refuge","3 rounds. Absorb up to 2 attack damage total per defense phase, or 3 at 3+ notes. Stacks with Harmonic Barrier. Replaces Judgment."),
+            new(S.JudgmentSong,1,5,0,"Song of Judgment","3 rounds. Deal 1 damage to all enemies once at round end, or 2 at level 7+ with 3+ notes. Recasting refreshes it. Replaces Refuge."),
             new(S.Finale,1,0,0,"Grand Finale","Spend five notes. Deal 6 to the target and 3 to others. Restore 2 Faith."),
             new(S.Restoration,2,4,3,"Psalm of Restoration","Deal 1/2/2/3 to all. Heal 25/35/50/60% of damage, up to 40% HP. Stronger against fewer foes."),
             new(S.Midnight,5,5,4,"Midnight Praise","Cleanse two effects, regain 2 Faith and resist Fear effects for two rounds."),
@@ -65,12 +65,18 @@ namespace InvisibleWars
             bool FearImmune=>performance!=null&&Round<=performance.Immune;
             bool Quiet(Unit x)=>performance!=null&&performance.Quiet.TryGetValue(x,out int end)&&end>=Round;
             internal void EnterAtHealth(){if(performance!=null)performance.LowEntry=4*Hero.HP<Hero.Max;}
+            internal string SongLabel(S id)
+            {
+                var name=Psalmist.Find(id).Name;
+                if(performance==null||performance.Life<=0||performance.Song!=id)return name;
+                return $"{name}\n{(Performing?"Active":"Silenced")} · {performance.Life} {(performance.Life==1?"round":"rounds")}";
+            }
             internal string MusicStatus {
                 get {
                     var z=performance;
                     if(z==null)return "";
                     string name=z.Life==0?"":z.Song==S.Refuge?"Refuge ":"Judgment ";
-                    return $"{Notes}/5  "+(z.Life>0?name+z.Life:"")+(z.Choir>0?"  Choir "+z.Choir:"")+(z.Barrier>0?"  Ward "+z.Barrier:"")+
+                    return $"{Notes}/5  "+(z.Life>0?name+z.Life+(z.Life==1?" round":" rounds")+(Performing?"":" (silenced)"):"")+(z.Choir>0?"  Choir "+z.Choir:"")+(z.Barrier>0?"  Ward "+z.Barrier:"")+
                         (z.Energy>0?"  Gem "+z.Energy+"/4":"")+(FearImmune?"  Fear ward":"");
                 }
             }

@@ -8,7 +8,7 @@ using S=InvisibleWars.TriviaBattle.Tactical.Skill;
 namespace InvisibleWars
 {
     // Local normalized coordinates let the performance play in either a formation or a resizable preview.
-    internal sealed class LyreLight : MaskableGraphic
+    internal sealed partial class LyreLight : MaskableGraphic
     {
         internal S skill;
         internal bool stones,reduced;
@@ -56,6 +56,7 @@ namespace InvisibleWars
             if(h<=0)return;
             Vector2 At(Vector2 uv)=>rect.min+Vector2.Scale(rect.size,uv);
             var a=At(start);var b=At(end);
+            if(finaleTargets!=null){DrawFinale(a,h);return;}
             if(charge>0){
                 Ring(a,h*.029f,Mint,h*.003f,1,.17f*charge);
                 Star(a,h*(.016f+charge*.007f),Mint);return;
@@ -118,8 +119,8 @@ namespace InvisibleWars
                     Stroke(p,p+v*(.12f+.22f*bloom)+u*(.05f*i),h*.004f,new Color(.13f,.85f,1,.6f));
                     Star(p+v*(.12f+.22f*bloom)+u*(.05f*i),h*.012f,Color.white);
                 }
-            if(skill is S.Breath or S.Finale or S.JudgmentSong){
-                int m=skill==S.Finale?5:skill==S.Breath?7:1;
+            if(skill is S.Breath or S.JudgmentSong){
+                int m=skill==S.Breath?7:1;
                 for(int j=0;j<m;j++){
                     var p=b+u*(j-(m-1)*.5f)*.047f;
                     Stroke(p+v*.52f,p,h*.006f*bloom,new Color(1,.83f,.38f,.53f));

@@ -119,8 +119,15 @@ namespace InvisibleWars
         private bool chestTrapReward;
         private void AwardExplorationChest(string result)
         {
-            ShowVictoryRewards(CampaignLoot.Draw(LootSource.Cache, Random.Range(0, 100), Random.Range(0, 100)),
-                result, CacheUpgradeChance, ResumeBoard);
+            var item = CampaignLoot.Draw(LootSource.Cache, Random.Range(0, 100), Random.Range(0, 100));
+            int silverBefore = campaignLoot.Silver;
+            int stash = campaignLoot.RollChestSilver(Random.Range(0, 100));
+            if (stash > 0)
+            {
+                LogSilverChange("chest", silverBefore, $"position={run.Position}");
+                result += $" Found a stash of {stash} silver.";
+            }
+            ShowVictoryRewards(item, result, CacheUpgradeChance, ResumeBoard);
         }
         private static readonly float[] EdenZoomLevels = { 1f, 1.5f, 2f, 3f };
         private readonly Dictionary<BoardSpace,List<Renderer>> edenLandmarks = new();

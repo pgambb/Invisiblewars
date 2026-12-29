@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: kjv-backfill-philippians-2-27-choice
   m_EditorClassIdentifier: Assembly-CSharp::InvisibleWars.BibleQuestion
   id: kjv-backfill-philippians-2-27-choice
-  prompt: Who wrote that God had spared him sorrow upon sorrow by showing mercy to
-    Epaphroditus?
+  prompt: Who is named first in the greeting of the letter that recounts God's mercy
+    to Epaphroditus?
   difficulty: 2
   choices:
   - id: a
@@ -26,10 +26,10 @@ MonoBehaviour:
   - id: d
     text: John
   correctAnswerId: a
-  scriptureReference: Philippians 2:25-27
+  scriptureReference: Philippians 1:1; Philippians 2:25-27
   translation: KJV
-  explanation: 'For indeed he was sick nigh unto death: but God had mercy on him;
-    and not on him only, but on me also, lest I should have sorrow upon sorrow.'
+  explanation: Philippians 1:1 names Paul before Timotheus. Philippians 2:25-27 recounts
+    Epaphroditus's illness and God's mercy.
   review: 1
   format: 0
   wordOrder: []

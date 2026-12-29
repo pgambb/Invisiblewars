@@ -286,7 +286,25 @@ namespace InvisibleWars.Editor
                 Check(preview.GetComponent<Image>().sprite != null &&
                     preview.GetComponentsInChildren<Button>(true).All(button => !button.enabled && !button.image.raycastTarget),
                     "settlement Arrange UI preview shares the styled panel and leaves drag input available");
-                Debug.Log("PASS settlement UI, fresh roll, in-shop armor swap and sale, Genesis armor purchase, Arrange UI, backpack, Vault retirement and repair");
+                Check(inventory.TryAdd(Treasure.BuddingRod), "add the Rod for the merchant sale test");
+                Call("SelectTradeTab", Enum.Parse(type.GetNestedType("TradeTab", BindingFlags.NonPublic), "Sell"), "");
+                int rodRow = Get<System.Collections.Generic.List<Treasure>>("merchantHeld").IndexOf(Treasure.BuddingRod);
+                Check(rodRow >= 0, "Rod is listed in the merchant sell tab");
+                Set("activeBoonItem", Treasure.BuddingRod);
+                Call("InspectMerchantItem", rodRow, false);
+                var activeWallet = Get<CampaignLoot>("campaignLoot");
+                int beforeRodSale = activeWallet.Silver;
+                Check(!Get<Button>("merchantTrade").interactable, "active Rod cannot be sold");
+                Call("TradeMerchantSelection");
+                Check(activeWallet.Silver == beforeRodSale && inventory.Count(Treasure.BuddingRod) == 1,
+                    "a blocked sale preserves the Rod and wallet");
+                Set("activeBoonItem", null);
+                Call("InspectMerchantItem", rodRow, false);
+                Check(Get<TMP_Text>("merchantTradeLabel").text == "Sell for 16 Silver", "Rod shows its premium sale price");
+                Call("TradeMerchantSelection");
+                Check(activeWallet.Silver == beforeRodSale + 16 && inventory.Count(Treasure.BuddingRod) == 0,
+                    "merchant applies the displayed price for the Rod");
+                Debug.Log("PASS settlement UI, fresh roll, armor swap and sale, Genesis armor purchase, Arrange UI, backpack, Vault retirement, repair, and treasure resale");
             }
             finally
             {
@@ -308,6 +326,7 @@ namespace InvisibleWars.Editor
             System.IO.Directory.CreateDirectory(fixtures);
             InventoryOnly(System.IO.Path.Combine(fixtures, "CampaignCombat-qa.tsv"));
             TriviaBattle.ReplaySuppliesAndTents();
+            TriviaBattle.ReplayCampaignRewards();
             using var writer = System.IO.File.CreateText(System.IO.Path.Combine(folder, "rules.tsv"));
             writer.WriteLine("board\titem\tquantity\tprice");
             foreach (BoardChapter chapter in Enum.GetValues(typeof(BoardChapter)))
@@ -325,7 +344,7 @@ namespace InvisibleWars.Editor
             var armorPrice = controller.GetField("CampArmorPrice", fees).GetRawConstantValue();
             writer.WriteLine($"Genesis\tCampArmor\t1\t{armorPrice}");
             writer.WriteLine($"*\tInn\t1\t{innPrice}");
-            writer.WriteLine($"*\tLowContact\t0\t{CampaignLoot.SilverAward(2, false)}");
+            writer.WriteLine($"*\tLowContact\t0\t{CampaignLoot.SilverAward(1, false)}");
             writer.WriteLine($"*\tContact\t0\t{CampaignLoot.SilverAward(3, false)}");
             writer.WriteLine($"*\tClear\t0\t{CampaignLoot.SilverAward(0, true)}");
             Debug.Log("PASS Phase 2D: runtime stock, approved prices, per-serving purchases, full repair, pack and save compatibility");
@@ -335,6 +354,7 @@ namespace InvisibleWars.Editor
         {
             TriviaBattle.ReplayBackpackUpgrades();
             TriviaBattle.ReplaySuppliesAndTents();
+            TriviaBattle.ReplayCampaignRewards();
             TriviaBattle.ArmorQA();
             TriviaBattle.CompanionQA();
             InventoryOnly();

@@ -227,6 +227,11 @@ namespace InvisibleWars
                         if(next.from!=t.Hero||!cast.ContainsKey(next.to)||Song(next.text).cue!=cue)break;
                         index++;
                     }
+                    if(cue=="GrandFinale"&&e.cue is T.Cue.Cast or T.Cue.CastMiss)
+                    {
+                        yield return PlayGrandFinale(first,index);
+                        continue;
+                    }
                     void Land()
                     {
                         for(int j=first;j<=index;j++){

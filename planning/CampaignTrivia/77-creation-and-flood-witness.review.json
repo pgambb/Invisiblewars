@@ -1,0 +1,166 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "354cacddb323b80c3cbcece05a0e1ffd292b9512c16d0c00ac366b37b515b634",
+  "cards": {
+    "future-kjv.cain-and-abel.psalms-8-1-4-what-does-psalm-8-call-the-work-of-god-s-fingers": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-8-3-5-whom-does-psalm-8-say-god-remembers-and-visits": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-8-5-8-which-creatures-of-the-sea-does-psalm-8-place-under": {
+      "state": "held",
+      "reason": "Sea in the stem gives away the only aquatic choice.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-19-1-3-what-do-the-heavens-declare-in-psalm-19": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-19-1-4-how-far-does-the-message-of-the-heavens-reach-in-ps": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-19-4-6-what-does-psalm-19-compare-to-a-bridegroom-and-a-ru": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-33-4-6-what-fills-the-earth-according-to-psalm-33": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-33-6-9-how-does-psalm-33-say-the-lord-made-the-heavens": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-33-6-9-who-should-stand-in-awe-of-the-creator-according-to": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-104-1-3-what-does-psalm-104-picture-god-wearing-like-a-gar": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-104-1-3-what-does-psalm-104-picture-as-god-s-chariot": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-104-10-12-what-do-the-springs-in-psalm-104-provide-for-wil": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-104-10-12-which-creatures-sing-among-the-branches-near-the": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-104-13-14-what-does-god-grow-for-cattle-in-psalm-104": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-104-19-22-when-do-forest-animals-come-out-in-psalm-104": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-104-20-22-from-whom-do-young-lions-seek-food-in-psalm-104": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-104-23-24-what-quality-does-psalm-104-praise-in-the-making": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-148-1-5-what-does-psalm-148-call-on-the-sun-moon-and-stars": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-148-7-10-what-does-the-stormy-wind-obey-in-psalm-148": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.cain-and-abel.psalms-148-11-13-which-age-groups-does-psalm-148-call-to-praise-t": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.psalms-29-3-5-what-does-the-god-of-glory-do-over-the-waters-in-ps": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.psalms-29-9-11-who-sits-as-king-forever-over-the-flood-in-psalm-2": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.psalms-29-10-11-what-blessing-accompanies-strength-at-the-close-o": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.psalms-104-5-9-what-stood-above-the-mountains-when-the-deep-cover": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.psalms-104-7-9-why-did-god-set-a-boundary-for-the-waters-in-psalm": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.2-peter-3-3-6-who-questions-the-promise-of-christ-s-coming-in-the": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.2-peter-3-5-8-in-the-passage-recalling-the-flood-how-long-is-one": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.2-peter-3-8-9-what-does-god-want-everyone-to-come-to-in-the-passa": {
+      "state": "held",
+      "reason": "Existing 2 Peter 3:9 answer already includes repentance.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.matthew-24-36-39-in-the-warning-comparing-christ-s-coming-to-noah": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.matthew-24-37-41-in-the-warning-about-noah-s-days-where-are-the-t": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.luke-17-26-30-from-which-city-did-lot-escape-in-the-account-paire": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    },
+    "future-kjv.noahs-ark.ezekiel-14-18-20-whose-lives-could-noah-daniel-and-job-save-by-th": {
+      "state": "validated",
+      "reason": "Checked the creation and Flood witnesses against the local KJV, choices, tier and existing concepts. Inactive only.",
+      "distinct_from": []
+    }
+  }
+}

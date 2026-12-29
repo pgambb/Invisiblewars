@@ -1,0 +1,298 @@
+{
+  "kjv_sha256": "f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41",
+  "batch_sha256": "dc8570ca989f404b57385eb28d5584c29e62a505430c9993b8fdf5b4f1059b62",
+  "cards": {
+    "future-kjv.passover.exodus-5-1-3-where-did-moses-and-aaron-ask-to-hold-a-feast-for-go": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-5-1-3-what-dangers-did-moses-and-aaron-mention-if-the-hebr": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-5-4-9-what-did-pharaoh-want-the-israelites-to-do-instead-o": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-5-6-12-how-soon-after-the-request-to-worship-did-pharaoh-o": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-5-10-14-what-happened-to-the-israelite-officers-when-the-w": {
+      "state": "held",
+      "reason": "Reverse of the existing officers and quota card.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-5-14-16-whom-did-the-hebrew-officers-blame-when-they-appea": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-5-18-21-whom-did-the-israelite-officers-meet-after-leaving": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-5-20-21-what-weapon-pictured-the-danger-in-the-officers-co": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-5-21-23-to-whom-did-moses-turn-when-the-brickmakers-burden": {
+      "state": "held",
+      "reason": "Same petition to God already covered.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-6-1-4-which-three-ancestors-did-god-name-when-reminding-mo": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-6-4-6-what-sound-did-god-hear-from-the-israelites-in-bonda": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-6-5-7-what-accompanies-the-outstretched-arm-in-god-s-promi": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-6-23-25-which-son-of-aaron-married-a-daughter-of-putiel": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-6-25-27-which-levite-s-maternal-grandfather-was-putiel": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-6-28-30-how-did-moses-describe-his-lips-when-questioning-w": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-7-1-2-how-were-moses-and-aaron-related-when-god-sent-them": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-7-3-5-what-would-the-egyptians-learn-when-god-brought-isra": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-7-7-how-much-older-was-aaron-than-moses-when-they-spoke-to": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-7-9-12-whom-did-pharaoh-call-to-imitate-the-sign-of-aaron": {
+      "state": "held",
+      "reason": "Existing card identifies wise men and sorcerers.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-7-14-16-which-rod-was-moses-told-to-carry-when-meeting-pha": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-13-3-5-what-does-moses-call-egypt-when-asking-israel-to-re": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-13-5-7-what-two-foods-describe-the-richness-of-the-land-pr": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-13-6-10-where-was-the-memorial-of-the-exodus-to-be-besides": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-13-9-10-what-was-to-be-in-israel-s-mouth-as-the-people-kep": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.exodus-13-11-13-what-happened-to-a-firstborn-donkey-if-its-owner": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.psalms-105-23-27-what-other-name-does-psalm-105-use-for-egypt-whe": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.psalms-105-29-30-which-plague-reached-the-chambers-of-egypt-s-kin": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.psalms-105-31-33-what-does-psalm-105-say-god-gave-egypt-in-place": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.psalms-105-32-35-which-fruit-trees-does-psalm-105-name-alongside": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.psalms-105-34-35-what-came-without-number-alongside-the-locusts-i": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.passover.psalms-105-36-38-what-does-psalm-105-say-about-the-health-of-the": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-105-41-43-whose-name-appears-with-the-promise-god-remember": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-105-42-43-how-does-psalm-105-describe-the-mood-as-god-brou": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-106-6-8-what-did-israel-fail-to-remember-at-the-red-sea-ac": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-106-7-9-what-did-god-make-known-by-saving-israel-at-the-re": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-106-9-10-to-what-journey-does-psalm-106-compare-israel-s-p": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-106-11-13-how-did-israel-respond-when-the-waters-covered-t": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-106-12-14-what-did-israel-soon-forget-after-singing-god-s": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-77-15-17-how-does-psalm-77-picture-the-waters-reacting-whe": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-77-14-16-whose-sons-does-psalm-77-name-as-the-people-redee": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-77-17-19-what-lit-the-world-as-the-earth-shook-in-psalm-77": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-77-19-20-what-group-of-animals-illustrates-how-god-led-isr": {
+      "state": "held",
+      "reason": "Flock comparison covered by parallel Psalm 78.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-136-13-16-what-does-psalm-136-celebrate-after-each-act-of": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.exodus-15-4-6-what-does-the-song-at-the-sea-describe-as-glorious": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.exodus-15-6-8-in-the-song-at-the-sea-what-are-those-consumed-by-g": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.exodus-15-7-8-where-does-the-song-at-the-sea-say-the-depths-were": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.exodus-15-8-10-what-did-the-enemy-boast-of-dividing-in-the-song-a": {
+      "state": "held",
+      "reason": "Existing pursuit and spoil answer covers this.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.exodus-15-9-10-what-weapon-did-the-enemy-boast-of-drawing-in-the": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": [
+        "future-kjv.red-sea.exodus-15-8-10-what-did-the-enemy-boast-of-dividing-in-the-song-a"
+      ]
+    },
+    "future-kjv.red-sea.exodus-15-11-13-what-swallowed-the-enemy-when-the-lord-stretched": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.exodus-15-13-16-in-the-song-at-the-sea-whose-dukes-would-be-amaze": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.exodus-15-14-16-whose-mighty-men-would-tremble-upon-hearing-of-th": {
+      "state": "held",
+      "reason": "Retain Edom contrast without a reciprocal clue.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.exodus-16-1-3-on-which-day-of-the-second-month-did-israel-reach-t": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.exodus-16-2-4-in-which-country-did-the-hungry-israelites-remember": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.acts-13-16-18-what-image-does-paul-use-for-god-s-power-in-bringin": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-78-11-13-in-which-field-does-psalm-78-place-god-s-wonders": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-78-17-20-where-did-the-israelites-doubt-god-could-set-a-ta": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-78-20-22-why-did-anger-rise-against-israel-after-the-peopl": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    },
+    "future-kjv.red-sea.psalms-78-23-25-what-does-psalm-78-call-the-manna-rained-down-for": {
+      "state": "validated",
+      "reason": "Checked local KJV Exodus narrative and later witness, explanations, distractors and tiers. The sword is a different detail from the spoil in the same boast.",
+      "distinct_from": []
+    }
+  }
+}

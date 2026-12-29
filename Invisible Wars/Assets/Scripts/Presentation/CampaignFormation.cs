@@ -93,7 +93,11 @@ namespace InvisibleWars
             tactics=t;
             if(occupation==HeroOccupation.Watchman)t.InitWatch(battle,seed);
             battle.SyncFormation(t);
-            if(leader!=null)leader.Fought=true;
+            if (leader != null)
+            {
+                leader.Fought = true;
+                leader.StartingAttackers = t.Foes.Count(foe => foe.Alive && foe.Data.Job != T.Role.Mender);
+            }
             HideBoardRenderers();
             boardPanel.SetActive(false);
             battlePanel.SetActive(false);

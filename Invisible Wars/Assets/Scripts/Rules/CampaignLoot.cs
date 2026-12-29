@@ -61,9 +61,11 @@ namespace InvisibleWars
             _ => throw new ArgumentOutOfRangeException(nameof(level))
         });
 
-        public static int SilverAward(int level, bool boss) => boss ? 4 : level >= 3 ? 2 : 1;
+        public static int SilverAward(int level, bool boss, int startingAttackers = 0) =>
+            boss ? 4 : (level >= 2 ? 2 : 1) + (startingAttackers >= 3 ? 1 : 0);
 
-        public (bool Found, int Chance, int Voucher) RollVictory(int level, bool boss, int roll, bool awardSilver = true)
+        public (bool Found, int Chance, int Voucher) RollVictory(int level, bool boss, int roll,
+            bool awardSilver = true, int startingAttackers = 0)
         {
             CheckRoll(roll);
             int voucher = boss ? 30 : level switch
@@ -77,9 +79,19 @@ namespace InvisibleWars
             bool found = roll < chance;
             state.fightVouchers = found ? 0 : chance - FightBase(occupation);
             if (awardSilver)
-                state.silver += SilverAward(level, boss);
+                state.silver = (int)Math.Min(int.MaxValue, (long)state.silver + SilverAward(level, boss, startingAttackers));
             Progress = state;
             return (found, chance, voucher);
+        }
+
+        // One in four randomly placed chests has extra silver, independent of its item.
+        internal int RollChestSilver(int roll)
+        {
+            CheckRoll(roll);
+            int stash = roll < 25 ? 2 + roll % 2 : 0;
+            int before = Silver;
+            ChangeSilver(stash);
+            return Silver - before;
         }
 
         public (bool Found, int Chance, int Voucher) RollSearch(int voucher, int roll)
@@ -116,11 +128,12 @@ namespace InvisibleWars
 
         public bool TrySell(Treasure item, TreasureInventory inventory)
         {
-            if (item == Treasure.Fieldstone || !inventory.RemoveCopy(item, track: false))
+            int price = SellPrice(item);
+            if (price == 0 || Silver > int.MaxValue - price || !inventory.RemoveCopy(item, track: false))
                 return false;
             if (TreasureInventory.IsTreasure(item))
                 while (inventory.RemoveCopy(item, track: false)) { }
-            ChangeSilver(SellPrice(item));
+            ChangeSilver(price);
             return true;
         }
 
@@ -146,12 +159,29 @@ namespace InvisibleWars
         internal void ChangeSilver(int amount)
         {
             var state = Progress;
-            state.silver += amount;
+            state.silver = (int)Math.Min(int.MaxValue, (long)state.silver + amount);
             Progress = state;
         }
 
         public static int BuyPrice(Treasure item) => item switch
         {
+            // One-time supplies are priced per serving. Reusable or board-long effects
+            // are worth several uses of the equivalent common supplies.
+            Treasure.Fieldstone => 0,
+            Treasure.BuddingRod or Treasure.FloatingAxe => 24,
+            Treasure.ProvisionBasket or Treasure.BoardManna or Treasure.WidowOil or Treasure.WidowMeal
+                or Treasure.JonathanRobe => 18,
+            Treasure.GideonsTrumpet or Treasure.ElijahMantle or Treasure.PaulHandkerchief
+                or Treasure.TravelersPrayerCloth or Treasure.MosesRod or Treasure.DavidSling => 15,
+            Treasure.GideonsFleece or Treasure.AlabasterBox or Treasure.PrayerCloth or Treasure.BrassSerpent
+                or Treasure.SeamlessCoat or Treasure.JosephCoat or Treasure.ElijahGirdle or Treasure.JerichoHorn
+                or Treasure.RunningShoes or Treasure.PaulApron => 12,
+            Treasure.GoliathSword or Treasure.PiercingSpear or Treasure.SamsonJawbone or Treasure.AaronSerpentRod
+                or Treasure.HemToken => 9,
+            Treasure.ElishaOil => 8,
+            Treasure.CanaWaterpot or Treasure.ScarletCord => 6,
+            Treasure.HearthCake or Treasure.ElijahWater or Treasure.RavensBread or Treasure.HolyOil => 5,
+            Treasure.FigPoultice => 4,
             Treasure.RepairKit => 5,
             Treasure.SafePassage => 9,
             Treasure.Bread => 2,
@@ -167,7 +197,21 @@ namespace InvisibleWars
             _ => 3
         };
 
-        public static int SellPrice(Treasure item) => BuyPrice(item) / 2;
+        public static int SellPrice(Treasure item) => (2 * BuyPrice(item) + 1) / 3;
+
+        // Keep duplicate drops and migration of old excess inventory at their historical values.
+        internal static int ExcessItemSilver(Treasure item) => item switch
+        {
+            Treasure.Fieldstone => 0,
+            Treasure.RepairKit or Treasure.PilgrimsSalve or Treasure.OilAndWine
+                or Treasure.HealingScroll or Treasure.CakeAndWater => 2,
+            Treasure.SafePassage or Treasure.CampingGear or Treasure.TravelersCloak or Treasure.SmallBackpack => 4,
+            Treasure.MediumCampingGear => 6,
+            Treasure.MediumBackpack => 7,
+            Treasure.LargeCampingGear => 8,
+            Treasure.LargeBackpack => 11,
+            _ => 1
+        };
 
         internal static List<Treasure> SanctuaryStock(int seed, BoardChapter chapter = BoardChapter.Genesis) =>
             MerchantStock(seed, chapter);

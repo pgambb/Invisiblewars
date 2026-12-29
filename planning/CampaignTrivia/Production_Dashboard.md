@@ -1,36 +1,125 @@
 # KJV campaign production dashboard
 
-28 December 2026 · Release 105 authoring baseline `9b361dfd` · Production checkpoint after batch 76
+28 December 2026 · **500 of 500 validated inactive drafts** · 541 screened · 41 held · 4,699 SQL cards · 4,687 repeat identities
 
-The [30-position adventure syllabus](Adventure_Syllabus.psv) sets the production scope. The [Release 105 coverage study](Campaign_Trivia_Coverage.md) records the original discovery, observed play data and modeled demand. Batch 76 covered Passover remembrance, Jerusalem’s siege and the Final War. The feasibility model measures gains against batch 75.
+Advanced gained 435 selections, moving from 63.1% to 78.4%. The Efficient profile now fills its full modeled demand. The new Bible student profile has the largest remaining gap. The opening work added 65 Easy questions, while the rest of this run added 273 Hard and 162 Very Hard questions. Medium supply stayed unchanged.
+
+[Milestone report and adventure shortages](Production_Report_Batches_77_to_86.md) · [Batches 69–76](Production_Report_Batches_69_to_76.md) · [Batches 61–68](Production_Report_500_Questions.md) · [Original coverage study](Campaign_Trivia_Coverage.md)
 
 ## Production checkpoint
 
-| Metric | At batch 75 | Added or held in batch 76 | At batch 76 |
-|---|---:|---:|---:|
-| Approved cards | 1,200 | 0 | 1,200 |
-| Inactive campaign drafts | 2,940 | 59 | 2,999 |
-| Total SQL cards | 4,140 | 59 | 4,199 |
-| Candidates screened since first campaign batch | 3,133 | 67 | 3,200 |
-| Validated and inserted since first campaign batch | 2,940 | 59 | 2,999 |
-| Candidates held in manifests | 193 | 8 | 201 |
-| Proposed positions with associated drafts | 30 | 4 received new drafts | 30 |
-| Positions with an empty local difficulty tier | 0 | 0 | 0 |
+| Tier | Approved | Drafts at 76 | Added | Drafts at 86 | SQL total |
+| --- | --- | --- | --- | --- | --- |
+| Easy | 165 | 1152 | 65 | 1217 | 1382 |
+| Medium | 282 | 938 | 0 | 938 | 1220 |
+| Hard | 456 | 621 | 273 | 894 | 1350 |
+| Very Hard | 297 | 288 | 162 | 450 | 747 |
+| Total | 1200 | 2999 | 500 | 3499 | 4699 |
 
-### 500-question production run
+Across all campaign batches, 3,741 candidates yielded 3,499 inactive drafts and 242 holds. 21 adventures received new drafts this run. All 30 have modeled local supply at every tier.
 
-The batch 68 baseline was 2,499 inactive drafts and 3,699 total SQL cards. The milestone is complete with **500 of 500** validated drafts. Full modeled coverage for the seven mixed-difficulty profiles across the 30 provisional adventures is the production target. The four single-difficulty profiles are informational stress tests. [Milestone report for batches 69–76](Production_Report_Batches_69_to_76.md) · [Batch 68 demand](../../work/CampaignTrivia/planned-demand-scenarios-batch68.csv) · [Batch 76 demand](../../work/CampaignTrivia/planned-demand-scenarios-batch76.csv) · [Completed batches 61–68](Production_Report_500_Questions.md)
+| Batch review | E / M / H / VH | Inserted | Held | Run total | Recovery |
+| --- | --- | --- | --- | --- | --- |
+| [77](77-creation-and-flood-witness.review.json) | 29 / 0 / 1 / 0 | 30 | 2 | 30 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch77-20261228-195452.bak) |
+| [78](78-egypt-and-the-song-at-the-sea.review.json) | 21 / 0 / 22 / 9 | 52 | 6 | 82 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch78-20261228-195726.bak) |
+| [79](79-sinai-justice-and-sanctuary.review.json) | 7 / 0 / 26 / 16 | 49 | 2 | 131 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch79-20261228-195900.bak) |
+| [80](80-tribal-blessings-and-jericho.review.json) | 5 / 0 / 26 / 20 | 51 | 6 | 182 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch80-20261228-200058.bak) |
+| [81](81-jonathan-david-and-the-psalms.review.json) | 2 / 0 / 32 / 20 | 54 | 2 | 236 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch81-20261228-200300.bak) |
+| [82](82-solomons-temple-and-elijah.review.json) | 1 / 0 / 28 / 21 | 50 | 4 | 286 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch82-20261228-200436.bak) |
+| [83](83-jeremiahs-remnant-and-daniels-visions.review.json) | 0 / 0 / 32 / 23 | 55 | 4 | 341 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch83-20261228-200621.bak) |
+| [84](84-esther-and-the-restoration.review.json) | 0 / 0 / 31 / 21 | 52 | 3 | 393 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch84-20261228-200827.bak) |
+| [85](85-bethlehem-witness-and-the-jordan.review.json) | 0 / 0 / 32 / 19 | 51 | 5 | 444 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch85-20261228-201041.bak) |
+| [86](86-ministry-bethany-and-the-appointed-hour.review.json) | 0 / 0 / 43 / 13 | 56 | 7 | 500 | [Verified backup](../../work/CampaignTrivia/InvisibleWars-after-batch86-20261228-201327.bak) |
 
-| Batch | Inserted | Held | Run total added | Recovery checkpoint |
-|---:|---:|---:|---:|---|
-| [69](69-passover-and-red-sea-easy.review.json) | 54 | 3 | 54 | [Verified SQL backup](../../work/CampaignTrivia/InvisibleWars-after-batch69-20261228-160054.bak) |
-| [70](70-genesis-opening-easy.review.json) | 51 | 14 | 105 | [Verified SQL backup](../../work/CampaignTrivia/InvisibleWars-after-batch70-20261228-160451.bak) |
-| [71](71-joseph-sinai-and-nebo.review.json) | 55 | 10 | 160 | [Verified SQL backup](../../work/CampaignTrivia/InvisibleWars-after-batch71-20261228-160845.bak) |
-| [72](72-jordan-giants-gideon-and-ruth.review.json) | 61 | 5 | 221 | [Verified SQL backup](../../work/CampaignTrivia/InvisibleWars-after-batch72-20261228-161206.bak) |
-| [73](73-david-solomon-and-carmel.review.json) | 70 | 5 | 291 | [Verified SQL backup](../../work/CampaignTrivia/InvisibleWars-after-batch73-20261228-161732.bak) |
-| [74](74-daniel-esther-and-restoration.review.json) | 73 | 5 | 364 | [Verified SQL backup](../../work/CampaignTrivia/InvisibleWars-after-batch74-20261228-162133.bak) |
-| [75](75-bethlehem-flight-and-easter-witness.review.json) | 77 | 10 | 441 | [Verified SQL backup](../../work/CampaignTrivia/InvisibleWars-after-batch75-20261228-162727.bak) |
-| [76](76-passover-remembrance-siege-and-final-war.review.json) | 59 | 8 | 500 | [Verified SQL backup](../../work/CampaignTrivia/InvisibleWars-after-batch76-20261228-163201.bak) |
+## Modeled campaign feasibility
+
+The approved target is full modeled coverage for seven mixed profiles across the [30-adventure syllabus](Adventure_Syllabus.psv). Each profile draws each repeat identity at most once. The model draws local questions first, then unused eligible material from earlier adventures. New drafts contribute only to the model. These results describe planned selection capacity, not current player availability. The calculation reproduced every batch 76 demand row before the 500 additions were counted.
+
+[Before](../../work/CampaignTrivia/planned-demand-scenarios-batch76.csv) · [After](../../work/CampaignTrivia/planned-demand-scenarios-batch86.csv) · [SQL workflow](../../tools/question_library/README.md)
+
+| Profile | At 76 | At 86 | Filled / demand | Extra selections | Short E / M / H / VH |
+| --- | --- | --- | --- | --- | --- |
+| New | 68.6% | 70.9% | 2017 / 2846 | 65 | 829 / 0 / 0 / 0 |
+| Developing | 90.8% | 93.1% | 2650 / 2847 | 65 | 152 / 45 / 0 / 0 |
+| Experienced | 85.5% | 94.7% | 2697 / 2847 | 264 | 0 / 150 / 0 / 0 |
+| Advanced | 63.1% | 78.4% | 2231 / 2845 | 435 | 0 / 0 / 343 / 271 |
+| Struggling | 79.7% | 81.5% | 2899 / 3557 | 65 | 650 / 8 / 0 / 0 |
+| Efficient Hero | 97.8% | 100.0% | 2283 / 2283 | 50 | 0 / 0 / 0 / 0 |
+| Question-Intensive Hero | 72.6% | 80.3% | 2857 / 3557 | 273 | 0 / 439 / 261 / 0 |
+
+### Specialist stress tests
+
+| Profile | At 76 | At 86 | Filled / demand | Extra selections | Short E / M / H / VH |
+| --- | --- | --- | --- | --- | --- |
+| Specialist Easy | 43.6% | 45.9% | 1306 / 2847 | 65 | 1541 / 0 / 0 / 0 |
+| Specialist Medium | 38.5% | 38.5% | 1097 / 2847 | 0 | 0 / 1750 / 0 / 0 |
+| Specialist Hard | 31.8% | 41.4% | 1179 / 2847 | 273 | 0 / 0 / 1668 / 0 |
+| Specialist Very Hard | 15.8% | 21.5% | 613 / 2847 | 162 | 0 / 0 / 0 / 2234 |
+
+## Next production priorities
+
+| Profile | Tier | Largest gaps |
+| --- | --- | --- |
+| New | Easy | David the Fugitive (50), The Fall of Jerusalem (42), Solomon’s Temple (42), The Restoration of Jerusalem (40) |
+| Question-Intensive Hero | Medium | David and Goliath (31), The Siege of Jerusalem (26), The Voice in the Wilderness (25), The Fall of Jerusalem (24) |
+| Question-Intensive Hero | Hard | Ruth and Boaz (23), The Voice in the Wilderness (22), The Flight into Egypt (19), David the Fugitive (19) |
+| Advanced | Hard | Ruth and Boaz (25), The Voice in the Wilderness (24), David the Fugitive (22), The Siege of Jerusalem (21) |
+| Advanced | Very Hard | Elijah and Mount Carmel (18), The Ministry of Christ (17), Gideon’s Three Hundred (17), The Siege of Jerusalem (16) |
+
+**Batch 87** starts the next milestone. Continue Easy in the opening adventures, then focus Hard and Very Hard on the Advanced profile and Medium and Hard on the question-intensive profile. Recheck the gaps by adventure before drafting. Experienced now has only Medium shortages. Keep the four specialist profiles as stress tests. Stop at 500 further validated drafts, complete mixed-profile coverage or a genuine blocker. Keep the approved banks unchanged.
+
+Taking the largest campaign shortfall in each tier across the seven mixed profiles gives a lower bound of **1,882 more distinct questions**, down from 2,382. All 500 additions reduced that bound. The remaining split is **829 / 439 / 343 / 271** in Easy, Medium, Hard and Very Hard order. The adventure table uses separate maxima per cell, so its column sums can differ.
+
+If 85–100% of future validated cards remove a limiting selection, budget **1,882–2,215 additional drafts**. With this run's median of 51.5 per batch, that is roughly **37–43 batches**. This is a planning estimate. Difficulty review, repeat identities, publication and the actual routes can affect coverage.
+
+## Adventure reserves
+
+New counts draft associations added since batch 76. Drafts includes all inactive associations. The reserve gaps compare local identities to broad local reserve targets. For production decisions use the [mixed-profile shortages](Production_Report_Batches_77_to_86.md#remaining-adventure-shortages) after earlier material is considered.
+
+| Position | Adventure | Budget | New | Drafts | Local E / M / H / VH | Reserve gaps |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Cain and Abel | 95 | 19 | 49 | 63 / 45 / 72 / 69 | 9 / 12 / 10 / 0 |
+| 2 | Noah’s Ark | 90 | 11 | 54 | 52 / 45 / 44 / 15 | 16 / 9 / 34 / 39 |
+| 3 | Abraham | 130 | 0 | 110 | 87 / 61 / 61 / 26 | 11 / 17 / 51 / 52 |
+| 4 | Jacob and Esau | 100 | 0 | 93 | 69 / 51 / 90 / 34 | 6 / 9 / 0 / 26 |
+| 5 | Joseph | 125 | 0 | 173 | 79 / 68 / 42 / 16 | 15 / 7 / 66 / 59 |
+| 6 | The Passover | 105 | 28 | 177 | 69 / 49 / 44 / 34 | 10 / 14 / 47 / 29 |
+| 7 | Red Sea Crossing | 115 | 24 | 145 | 74 / 42 / 48 / 35 | 13 / 27 / 51 / 34 |
+| 8 | Mount Sinai | 115 | 49 | 197 | 55 / 51 / 64 / 38 | 32 / 18 / 35 / 31 |
+| 9 | Race to Mount Nebo | 100 | 16 | 121 | 49 / 56 / 55 / 43 | 26 / 4 / 31 / 17 |
+| 10 | Crossing of Jordan and Jericho | 90 | 35 | 157 | 41 / 43 / 44 / 29 | 27 / 11 / 34 / 25 |
+| 11 | The Land of Giants | 85 | 0 | 117 | 33 / 37 / 36 / 21 | 31 / 14 / 38 / 30 |
+| 12 | Gideon’s Three Hundred | 72 | 0 | 82 | 29 / 24 / 23 / 6 | 25 / 20 / 39 / 38 |
+| 13 | Ruth and Boaz | 65 | 0 | 67 | 28 / 25 / 9 / 5 | 21 / 14 / 47 / 34 |
+| 14 | David and Goliath | 95 | 43 | 109 | 31 / 20 / 38 / 20 | 41 / 37 / 44 / 37 |
+| 15 | David the Fugitive | 108 | 11 | 130 | 33 / 42 / 35 / 20 | 48 / 23 / 58 / 45 |
+| 16 | The Heir to the Throne | 62 | 0 | 64 | 17 / 19 / 24 / 4 | 30 / 19 / 30 / 34 |
+| 17 | Solomon’s Temple | 80 | 23 | 89 | 18 / 20 / 24 / 27 | 42 / 28 / 45 / 21 |
+| 18 | Elijah and Mount Carmel | 96 | 27 | 116 | 33 / 35 / 35 / 13 | 39 / 23 / 48 / 45 |
+| 19 | The Siege of Jerusalem | 85 | 0 | 90 | 33 / 21 / 25 / 11 | 31 / 30 / 49 / 40 |
+| 20 | The Fall of Jerusalem | 85 | 26 | 90 | 22 / 22 / 28 / 18 | 42 / 29 / 46 / 33 |
+| 21 | Daniel in Babylon | 100 | 29 | 141 | 38 / 40 / 42 / 21 | 37 / 20 / 44 / 39 |
+| 22 | Esther | 86 | 24 | 102 | 28 / 30 / 30 / 14 | 37 / 22 / 44 / 38 |
+| 23 | The Restoration of Jerusalem | 95 | 28 | 136 | 32 / 38 / 40 / 26 | 40 / 19 / 42 / 31 |
+| 24 | The Journey to Bethlehem | 86 | 36 | 124 | 43 / 24 / 38 / 19 | 22 / 28 / 36 / 33 |
+| 25 | The Flight into Egypt | 62 | 9 | 47 | 13 / 11 / 12 / 11 | 34 / 27 / 42 / 27 |
+| 26 | The Voice in the Wilderness | 70 | 6 | 61 | 23 / 13 / 15 / 12 | 30 / 29 / 46 / 30 |
+| 27 | The Ministry of Christ | 105 | 26 | 142 | 46 / 33 / 43 / 20 | 33 / 30 / 48 / 43 |
+| 28 | The Raising of Lazarus | 70 | 16 | 72 | 16 / 19 / 26 / 11 | 37 / 23 / 35 / 31 |
+| 29 | The Appointed Hour | 130 | 14 | 213 | 73 / 60 / 48 / 32 | 25 / 18 / 64 / 46 |
+| 30 | The Final War | 145 | 0 | 350 | 107 / 85 / 98 / 64 | 2 / 2 / 27 / 23 |
+
+The Final War retains 350 directly associated drafts. The Armor of God retains 47 directly tagged drafts across the campaign.
+
+## Verification and resumption
+
+The [local 66-book KJV](../../work/question-library/KJV-f627b3c2.json) has SHA-256 `f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41`. The numbered manifests bind the candidate and source hashes. Together the new cards cite 72 chapters. The SQL inventory now cites 557 chapters across 66 books.
+
+All 500 new IDs are inactive, outside all banks, and absent from the approved export. The original 4,199 cards and bank memberships matched their pre-run values. All references resolved. SQL integrity checks passed and replaying batch 86 added zero rows. The approved readout matches the published release 6 SQL snapshot and the local approved JSON, SHA-256 `42e337ece0e4cfa1d6e013a5c80559d40d5b08dae94a783c86047a1ccbf96775`. The only change from the older release 5 snapshot was the previously approved Philippians 2 clarification. No Unity questions were imported or activated in this run.
+
+[Verified batch 86 backup](../../work/CampaignTrivia/InvisibleWars-after-batch86-20261228-201327.bak) · SHA-256 `2c1a7ed6b64b1afaeb7f6dd90681ba3c6fc7b5677c9ccf7c730bd52809f3b093`
+
+## Batch history
 
 | Batch | KJV passage groups and focus | Candidates | Validated and inserted | Held |
 |---|---|---:|---:|---:|
@@ -104,110 +193,13 @@ The batch 68 baseline was 2,499 inactive drafts and 3,699 total SQL cards. The m
 | [74](74-daniel-esther-and-restoration.psv) | Expanded both court narratives and protection and restoration accounts, using direct Easy and Medium scenes alongside carefully sourced comparisons. | 78 | 73 | 5 |
 | [75](75-bethlehem-flight-and-easter-witness.psv) | Expanded Gospel openings, Jesus' arrest, crucifixion and the witnesses to the empty tomb and the Resurrection. Withheld ten candidates for editorial or concept overlap. | 87 | 77 | 10 |
 | [76](76-passover-remembrance-siege-and-final-war.psv) | Reviewed later Passover observances in Chronicles, biblical recollections of the Red Sea, Hezekiah’s restoration of worship and defense of Jerusalem, and the Final War’s passages on readiness and hope. | 67 | 59 | 8 |
-
-| Difficulty | Approved | Inactive at batch 75 | New inactive | Inactive at batch 76 | SQL total |
-|---|---:|---:|---:|---:|---:|
-| Easy | 165 | 1122 | 30 | 1152 | 1317 |
-| Medium | 282 | 925 | 13 | 938 | 1220 |
-| Hard | 456 | 610 | 11 | 621 | 1077 |
-| Very Hard | 297 | 283 | 5 | 288 | 585 |
-
-**The Final War** has **350 directly associated drafts**, with 107 Easy, 84 Medium, 96 Hard, 63 Very Hard. The current advanced profile leaves 0 Very Hard selections unfilled there. The new Bible student profile leaves 9 Easy selections unfilled.
-
-**Armor of God** has **47 directly tagged drafts**, with 14 Easy, 11 Medium, 11 Hard, 11 Very Hard. Cards shared across milestones and earlier episodes retain one identity. [Subject tags](../../work/CampaignTrivia/subject-coverage.csv)
-
-## Passage coverage
-
-Batch 76 cites **24 chapters in 14 books**. The combined inventory cites **549 chapters in 66 books**, and approved cards cite 337 chapters. Of 224 primary syllabus chapters, **4** have no citations. Including support, **10 of 298** have no citations. [Chapter coverage](../../work/CampaignTrivia/chapter-coverage.csv) · [Book coverage](../../work/CampaignTrivia/book-coverage.csv)
-
-## Adventure reserves
-
-**Budget** is the planned question volume for a successful route. **New** counts associations from batch 76. **Drafts** includes all inactive associations. A draft can support several adventures. **Local stock** counts eligible approved and inactive identities. **Gap** counts remaining local reserve slots under the broader stock targets. The four values are Easy / Medium / Hard / Very Hard. The demand model below also accounts for earlier use of the same question identities. [Adventure coverage](../../work/CampaignTrivia/adventure-coverage.csv)
-
-| Position | Adventure | Budget | New | Drafts | Local stock E/M/H/VH | Gap E/M/H/VH |
-|---:|---|---:|---:|---:|---|---|
-| 1 | Cain and Abel | 95 | 0 | 30 | 45/47/72/70 | 27/10/10/0 |
-| 2 | Noah’s Ark | 90 | 0 | 43 | 42/45/43/15 | 26/9/35/39 |
-| 3 | Abraham | 130 | 0 | 110 | 87/61/61/26 | 11/17/51/52 |
-| 4 | Jacob and Esau | 100 | 0 | 93 | 69/51/90/34 | 6/9/0/26 |
-| 5 | Joseph | 125 | 0 | 173 | 79/68/42/16 | 15/7/66/59 |
-| 6 | The Passover | 105 | 17 | 149 | 59/53/34/29 | 20/10/57/34 |
-| 7 | Red Sea Crossing | 115 | 11 | 121 | 65/47/43/32 | 22/22/56/37 |
-| 8 | Mount Sinai | 115 | 0 | 148 | 48/51/38/22 | 39/18/61/47 |
-| 9 | Race to Mount Nebo | 100 | 0 | 105 | 49/57/57/38 | 26/3/29/22 |
-| 10 | Crossing of Jordan and Jericho | 90 | 0 | 122 | 36/43/24/19 | 32/11/54/35 |
-| 11 | The Land of Giants | 85 | 0 | 117 | 33/37/36/21 | 31/14/38/30 |
-| 12 | Gideon’s Three Hundred | 72 | 0 | 82 | 29/24/23/6 | 25/20/39/38 |
-| 13 | Ruth and Boaz | 65 | 0 | 67 | 28/25/9/5 | 21/14/47/34 |
-| 14 | David and Goliath | 95 | 0 | 66 | 30/20/11/5 | 42/37/71/52 |
-| 15 | David the Fugitive | 108 | 0 | 119 | 32/42/30/15 | 49/23/63/50 |
-| 16 | The Heir to the Throne | 62 | 0 | 64 | 17/19/24/4 | 30/19/30/34 |
-| 17 | Solomon’s Temple | 80 | 0 | 66 | 18/20/15/13 | 42/28/54/35 |
-| 18 | Elijah and Mount Carmel | 96 | 0 | 89 | 32/35/16/6 | 40/23/67/52 |
-| 19 | The Siege of Jerusalem | 85 | 23 | 90 | 33/21/25/11 | 31/30/49/40 |
-| 20 | The Fall of Jerusalem | 85 | 0 | 64 | 22/22/12/8 | 42/29/62/43 |
-| 21 | Daniel in Babylon | 100 | 0 | 112 | 38/40/26/8 | 37/20/60/52 |
-| 22 | Esther | 86 | 0 | 78 | 28/30/15/5 | 37/22/59/47 |
-| 23 | The Restoration of Jerusalem | 95 | 0 | 108 | 32/38/24/14 | 40/19/58/43 |
-| 24 | The Journey to Bethlehem | 86 | 0 | 88 | 43/24/13/8 | 22/28/61/44 |
-| 25 | The Flight into Egypt | 62 | 0 | 38 | 13/11/9/5 | 34/27/45/33 |
-| 26 | The Voice in the Wilderness | 70 | 0 | 55 | 23/13/11/10 | 30/29/50/32 |
-| 27 | The Ministry of Christ | 105 | 0 | 116 | 46/33/21/16 | 33/30/70/47 |
-| 28 | The Raising of Lazarus | 70 | 0 | 56 | 16/19/15/6 | 37/23/46/36 |
-| 29 | The Appointed Hour | 130 | 0 | 199 | 73/60/38/28 | 25/18/74/50 |
-| 30 | The Final War | 145 | 13 | 350 | 107/85/98/64 | 2/2/27/23 |
-
-| Difficulty | Total local reserve target | Gap at batch 75 | Gap at batch 76 |
-|---|---:|---:|---:|
-| Easy | 2,146 | 907 | 874 |
-| Medium | 1,712 | 585 | 571 |
-| Hard | 2,460 | 1,501 | 1,489 |
-| Very Hard | 1,712 | 1,171 | 1,166 |
-
-## Modeled campaign feasibility
-
-| Profile | Presentations requested | Filled by local stock | Filled by earlier boards | Unfilled | New selections filled since batch 75 |
-|---|---:|---:|---:|---:|---:|
-| New Bible student | 2,846 | 1,950 | 2 | 894 | 30 |
-| Developing | 2,847 | 2,444 | 141 | 262 | 36 |
-| Experienced | 2,847 | 2,298 | 135 | 414 | 18 |
-| Advanced | 2,845 | 1,710 | 86 | 1,049 | 10 |
-| Efficient hero | 2,283 | 2,015 | 218 | 50 | 7 |
-| Question-intensive hero | 3,557 | 2,516 | 68 | 973 | 18 |
-| Struggling or retry exposure | 3,557 | 2,729 | 105 | 723 | 41 |
-| Easy specialist | 2,847 | 1,241 | 0 | 1,606 | 30 |
-| Medium specialist | 2,847 | 1,097 | 0 | 1,750 | 13 |
-| Hard specialist | 2,847 | 906 | 0 | 1,941 | 11 |
-| Very Hard specialist | 2,847 | 451 | 0 | 2,396 | 5 |
-
-The new Bible student profile fills **1,952 of 2,846** selections. The experienced profile fills **2,433 of 2,847**. The model uses each identity once per profile, prioritizes local stock, then draws from earlier eligible groups. Observed play informs demand. Future routes and eligibility remain modeled. [Current draws](../../work/CampaignTrivia/planned-demand-scenarios.csv) · [Previous draws](../../work/CampaignTrivia/planned-demand-scenarios-batch75.csv) · [Observed clears and attempts](../../work/CampaignAudit101/Clears_and_Wilderness.csv)
-
-### Latest batch demand
-
-Each profile column gives the additional selections filled and the selections still unfilled on that adventure.
-
-| Adventure | New associated drafts E/M/H/VH | New Bible student Easy | Experienced Medium | Advanced Hard | Advanced Very Hard |
-|---|---:|---:|---:|---:|---:|
-| The Passover | 11/3/1/2 | +11 / 20 | 0 / 0 | +1 / 18 | +2 / 6 |
-| Red Sea Crossing | 5/4/2/0 | +5 / 25 | 0 / 0 | +2 / 30 | 0 / 15 |
-| The Siege of Jerusalem | 12/5/5/1 | +9 / 34 | +4 / 17 | +4 / 21 | +1 / 16 |
-| The Final War | 5/2/4/2 | +5 / 9 | 0 / 0 | 0 / 0 | 0 / 0 |
-
-The batch filled 30 Easy selections for new and struggling players. It also filled 11 Medium and seven Hard selections for experienced and question-intensive players. Across the route, advanced players filled seven additional Hard and three additional Very Hard selections.
-
-## Verification and resumption
-
-The passages used the reviewed [local 66-book KJV source](../../work/question-library/KJV-f627b3c2.json), SHA-256 `f627b3c24a617013a4514ab24b6dd1bb305b09af237994c018f74cb9c7e71f41`. The [batch 76 review manifest](76-passover-remembrance-siege-and-final-war.review.json) binds the candidate and source hashes and records the editorial decisions.
-
-The [pre-run batch 75 SQL backup](../../work/CampaignTrivia/InvisibleWars-after-batch75-20261228-162727.bak) and the [batch 76 recovery checkpoint](../../work/CampaignTrivia/InvisibleWars-after-batch76-20261228-163201.bak) passed `RESTORE VERIFYONLY WITH CHECKSUM`. The latest backup's SHA-256 is `88c0c79afaa43ffc646f4b6cfe59d015f070d574f82581df80b1f42bfe2fb096`. SQL integrity checks passed and replaying batch 76 inserted zero rows.
-
-The audit found no reference failures. Its approved export matches the published SHA-256 `d0e9213c273be82ace5c7553732ff150af80cccd80de91fbb1c90f1a2d86fe5f`. All 2,999 campaign drafts are inactive and unbanked. The latest manifest records 8 held candidates. [Inventory summary](../../work/CampaignTrivia/inventory-summary.json) · [Authoring workflow](../../tools/question_library/README.md)
-
-The 500-question milestone is complete. **Batch 77** is the next production checkpoint. Verify the SQL totals and source hash before continuing. The milestone report lists the remaining shortages by adventure and difficulty.
-
-| Queue | Adventure and tier emphasis | KJV passages and focus |
-|---:|---|---|
-| 77 | Opening Easy and the largest remaining mixed-profile gaps | Use the batch 76 adventure and tier shortages. Continue distinct scriptural coverage of Passover and the Red Sea, plus the remaining opening Easy gaps. Develop Medium and Hard material where experienced and question-intensive players still run short. |
-| 78 | Advanced Hard and Very Hard gaps | Develop contextual and cross-passage material in the largest underfilled pools. Retain the four specialist profiles as stress tests. |
-
-The full campaign route is still modeled. Drafts require editorial approval before publication.
+| [77](77-creation-and-flood-witness.psv) | Creation and Flood witness | 32 | 30 | 2 |
+| [78](78-egypt-and-the-song-at-the-sea.psv) | Egypt and the song at the sea | 58 | 52 | 6 |
+| [79](79-sinai-justice-and-sanctuary.psv) | Sinai justice and sanctuary | 51 | 49 | 2 |
+| [80](80-tribal-blessings-and-jericho.psv) | Tribal blessings and Jericho | 57 | 51 | 6 |
+| [81](81-jonathan-david-and-the-psalms.psv) | Jonathan, David and the Psalms | 56 | 54 | 2 |
+| [82](82-solomons-temple-and-elijah.psv) | Solomon's temple and Elijah | 54 | 50 | 4 |
+| [83](83-jeremiahs-remnant-and-daniels-visions.psv) | Jeremiah's remnant and Daniel's visions | 59 | 55 | 4 |
+| [84](84-esther-and-the-restoration.psv) | Esther and the restoration | 55 | 52 | 3 |
+| [85](85-bethlehem-witness-and-the-jordan.psv) | Bethlehem witness and the Jordan | 56 | 51 | 5 |
+| [86](86-ministry-bethany-and-the-appointed-hour.psv) | Ministry, Bethany and the appointed hour | 63 | 56 | 7 |

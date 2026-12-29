@@ -49,7 +49,7 @@ namespace InvisibleWars
             constructFighting=true;constructRules=4;constructLevel=6;constructHero=reviewHero;
             constructChapter=0;testTier=4;readyFixture=!escort;playtestQuestions=false;
             if(escort)escortMode=0;
-            if(n==1)testSeed=FindFixture();
+            if(n==1&&reviewHero==HeroOccupation.ProdigalSon)testSeed=FindFixture();
             if(tactics!=null){ClearTacticalUI();cast.Clear();}
             squad=flurryBoss?new[]{new T.Spec(BasicEnemy.Warrior,9,3,T.Role.Invoker)}:ReviewGroup(n);
             if(reviewSupportCaster)squad[0]=new T.Spec(BasicEnemy.FalseProphet,9);

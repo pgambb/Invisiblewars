@@ -138,7 +138,7 @@ namespace InvisibleWars
         {
             reward = "";
             if (!treasures.OwnsArtifact(item)) return false;
-            int silver = CampaignLoot.SellPrice(item);
+            int silver = CampaignLoot.ExcessItemSilver(item);
             int before = campaignLoot.Silver;
             campaignLoot.ChangeSilver(silver);
             LogSilverChange("duplicate", before, $"item={item} position={run.Position}");

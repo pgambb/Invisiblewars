@@ -460,7 +460,7 @@ namespace InvisibleWars
             Treasure.BoardManna => "10 Faith · Heal per step on this board",
             Treasure.WidowOil => "10 Faith · Recover Faith per step on this board",
             Treasure.WidowMeal => "10 Faith · Heal per step on this board",
-            Treasure.BuddingRod => "4 Faith · Heal every four steps",
+            Treasure.BuddingRod => "Spend 4 Faith to activate. Restore 1 HP every four steps while active. Reserves 4 maximum Faith and can be turned off.",
             Treasure.ElijahMantle => "When a board Fear effect is about to activate, you can spend 8 Faith to prevent it",
             Treasure.TravelersPrayerCloth => "Heal every eight spaces, twice per board",
             Treasure.HearthCake => "Restore 15%, 20%, 25% or 30% of maximum HP (d4)",
