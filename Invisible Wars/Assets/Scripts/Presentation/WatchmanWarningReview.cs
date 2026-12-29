@@ -94,6 +94,7 @@ namespace InvisibleWars
                 if (!wave || !shield || !t.WarningActive || t.Bank != amount)
                     throw new Exception($"Warning failed to preserve Burden and surface its barrier at {amount}");
 
+                yield return $"Warning-{amount / 100f:0.0}-active";
                 for (int phase = 0; phase < 3; phase++)
                 {
                     reviewing = false;
@@ -118,8 +119,7 @@ namespace InvisibleWars
                             foe.Done = foe != attacker;
                             foe.Target = t.Hero;
                             foe.Plan = T.Move.Strike;
-                            foe.Power = FearSpecial.None;
-                            foe.Card.TableMove = FearSpecial.None;
+                            foe.Power = foe.Card.TableMove = phase == 1 ? FearSpecial.AccusingVoice : FearSpecial.None;
                             foe.Damage = foe.Ordinary = 5;
                             foe.Strike = 3;
                         }
@@ -127,10 +127,18 @@ namespace InvisibleWars
 
                     // Stop the hero-facing swarm with the normal correct Block so the
                     // shared Warning pool is available at the altar.
-                    Answer("Block", siege, siege ? 4 : 1);
+                    if (!siege && phase == 1){
+                        var model = typeof(T).GetField("w", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(t);
+                        model.GetType().GetField("links", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(model, 3);
+                    }
+                    Answer("Block", siege || phase == 2, siege ? 4 : 1);
                     var shot = watchShot;
                     bool ripple = false;
-                    if (!siege && shot.warningHero == 0)
+                    if (shot.warningPhases != 2-phase || !siege && phase == 1 &&
+                        (shot.warningHero!=2 || shot.hits.All(h=>h.kind!=TableAttackKind.Area)) ||
+                        !siege && phase==2 && !shot.hits.Any(h=>h.warningCheck))
+                        throw new Exception($"Warning phase {phase} saved {shot.warningHero}, count {shot.warningPhases}");
+                    if (!siege && phase!=2 && shot.warningHero == 0)
                         throw new Exception("An eligible hero attack used no Warning protection");
                     while (playingMoves)
                     {
@@ -138,11 +146,11 @@ namespace InvisibleWars
                         if (!ripple && atContact)
                         {
                             ripple = true;
-                            if (phase == 0)
+                            if (phase <= 1)
                             {
                                 yield return null;
                                 yield return null;
-                                yield return $"Warning-{amount / 100f:0.0}-impact";
+                                yield return $"Warning-{amount / 100f:0.0}-"+(phase==0?"impact":"area");
                             }
                         }
                         yield return null;
@@ -151,7 +159,9 @@ namespace InvisibleWars
                         throw new Exception($"Warning contact missing: siege={siege} hero={shot.warningHero} altar={shot.warningAltar}");
                     for (int i = 0; i < 8; i++) yield return null;
                 }
-                for (int i = 0; i < 16; i++) yield return null;
+                // The ward fades in seconds, independently of the editor frame rate.
+                float fadeDeadline = Time.realtimeSinceStartup + 1.0f;
+                while (ward.VisibleWard && Time.realtimeSinceStartup < fadeDeadline) yield return null;
                 if (t.WarningActive || ward.VisibleWard) throw new Exception("Warning continued after expiry");
                 yield return $"Warning-{amount / 100f:0.0}-expired";
                 Debug.Log($"PASS Watchman's Warning at {amount / 100f:0.0} Burden, siege={siege}, capture, contact and three-phase expiry");

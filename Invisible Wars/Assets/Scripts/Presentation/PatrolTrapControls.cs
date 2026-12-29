@@ -170,11 +170,19 @@ namespace InvisibleWars
             }));
         }
 
-        private HeroAbility TrapProtection => occupation is HeroOccupation.FutureWarrior or HeroOccupation.BibleScholar
-            ? HeroOccupations.Defense(occupation, run.HeroLevel)
-            : HeroOccupations.SustainedAbility(occupation == HeroOccupation.Minister ? CombatTechnique.DivineIntervention : CombatTechnique.Fieldcraft);
+        private HeroAbility? TrapProtection => occupation switch
+        {
+            HeroOccupation.FutureWarrior or HeroOccupation.BibleScholar => HeroOccupations.Defense(occupation, run.HeroLevel),
+            HeroOccupation.Archaeologist => HeroOccupations.SustainedAbility(CombatTechnique.Fieldcraft),
+            HeroOccupation.Minister => HeroOccupations.SustainedAbility(CombatTechnique.DivineIntervention),
+            _ => null
+        };
 
-        private bool CanSacrificeToTrap => occupation == HeroOccupation.BibleScholar && run.HeroLevel >= 6 && warriorFaith < TrapProtection.Cost &&
+        private bool CanProtectTrap => TrapProtection is HeroAbility protection && trapDamage > 0 &&
+            (CanSacrificeToTrap || warriorFaith >= protection.Cost) &&
+            (occupation != HeroOccupation.Minister || trapDamage >= warriorHealth);
+
+        private bool CanSacrificeToTrap => occupation == HeroOccupation.BibleScholar && run.HeroLevel >= 6 && warriorFaith < TrapProtection.Value.Cost &&
             System.Array.Exists(TreasureInventory.Pool, treasures.InBackpack);
 
         private System.Collections.IEnumerator ShowTrapSurvival(string effect, string result)
@@ -186,12 +194,14 @@ namespace InvisibleWars
 
         private void ShowTrapProtection(bool takeHedge)
         {
-            trapNotice.text = $"Trap triggered Â· {trapDamage} HP incoming.";
+            trapNotice.text = $"Trap triggered · {trapDamage} HP incoming.";
             trapPanel.gameObject.SetActive(true);
             trapContinue.gameObject.SetActive(false);
-            trapProtect.gameObject.SetActive(occupation != HeroOccupation.ProdigalSon && trapDamage > 0 && (CanSacrificeToTrap || warriorFaith >= TrapProtection.Cost) &&
-                (occupation != HeroOccupation.Minister || trapDamage >= warriorHealth));
-            trapProtect.GetComponentInChildren<TMP_Text>(true).text = CanSacrificeToTrap ? "Sacrifice a random backpack item" : $"{TrapProtection.Name} Â· {TrapProtection.Cost} Faith";
+            trapProtect.gameObject.SetActive(CanProtectTrap);
+            trapProtect.GetComponentInChildren<TMP_Text>(true).text = TrapProtection is HeroAbility protection
+                ? CanSacrificeToTrap ? "Sacrifice a random backpack item" : $"{protection.Name} · {protection.Cost} Faith"
+                : string.Empty;
+            RpgUi.Place(trapTakeHit.GetComponent<RectTransform>(), CanProtectTrap ? .62f : .25f, .10f, CanProtectTrap ? .95f : .75f, .32f);
             trapTakeHit.gameObject.SetActive(true);
             trapTakeHit.GetComponentInChildren<TMP_Text>(true).text = trapDamage > 0 ? "Take the hit" : "Continue";
             trapHedge.gameObject.SetActive(takeHedge && trapDamage > 0);
@@ -211,7 +221,7 @@ namespace InvisibleWars
         private void ResolveTrapDamage(bool protect)
         {
             if (MenuIsOpen || !trapPanel.gameObject.activeSelf || trapQuestion == null ||
-                protect && !trapProtect.gameObject.activeSelf)
+                protect && (!trapProtect.gameObject.activeSelf || !CanProtectTrap))
                 return;
             int damage = trapDamage;
             if (protect && CanSacrificeToTrap)
@@ -225,7 +235,7 @@ namespace InvisibleWars
             }
             if (protect)
             {
-                PayBoardFaith(TrapProtection.Cost);
+                PayBoardFaith(TrapProtection.Value.Cost);
                 int roll = Random.Range(0, 100);
                 damage = occupation switch
                 {

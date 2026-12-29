@@ -310,9 +310,15 @@ namespace InvisibleWars
                     if(performance!=null&&s==Skill.Attack&&n>0)n+=ResonanceBonus;
                     if(s==Skill.Team&&angel>0&&n>0)n+=Scale(n+angel,B.teamBonus);
                     if(w!=null&&w.act==Act.Call&&pullFailed){Log(Hero,x,"Hook missed",Cue.Swing);continue;}
+                    ChainContact contact=null;
+                    if(chainShot!=null && x.Alive){
+                        contact=new ChainContact{target=x,primary=x==Focus,remaining=x.HP,cover=x.ProtectedBy,
+                            coverRemaining=x.ProtectedBy?.HP??0,guardLowered=w.act==Act.Ball&&w.links>=3&&x.Guard>1};
+                        chainShot.contacts.Add(contact);
+                    }
                     if(w!=null)n=LabDamage(x,v,strike,weapon);
                     if(w!=null&&w.act==Act.Call&&n<=0){Log(Hero,x,"Guarded",Cue.Swing);continue;}
-                    if(!SpearAction&&!TruthStrike(s)&&x.Evade&&strike<2*x.Guard){Log(Hero,x,"Evaded",Cue.Swing);continue;}
+                    if(!SpearAction&&!TruthStrike(s)&&x.Evade&&strike<2*x.Guard){if(contact!=null)contact.evaded=true;Log(Hero,x,"Evaded",Cue.Swing);continue;}
                     if(n>0&&Book!=null)
                     {
                         if(Book.ScholarScan&&Scanned==x&&Book.ScanActive)n=(3*n+1)/2;
@@ -323,6 +329,14 @@ namespace InvisibleWars
                     if(w!=null)n=Bonus(x,n);
                     bool landed=Hit(Hero,x,n,team?"Finisher":Label(s),cue:s==Skill.Truth?Cue.Cast:Cue.Attack,
                         bypassProtection:s==Skill.Power&&Class==H.FutureWarrior)>0;
+                    if(contact!=null){
+                        contact.damage=contact.remaining-x.HP;
+                        contact.remaining=x.HP;
+                        if(contact.cover!=null){
+                            contact.covered=contact.coverRemaining-contact.cover.HP;
+                            contact.coverRemaining=contact.cover.HP;
+                        }
+                    }
                     if(x.Alive&&x.Pending&&x.Plan is Move.Taunt or Move.Haste&&v>=(int)x.Card.FearCounterTier+1){
                         Cancel(x);Log(Hero,x,x.Plan==Move.Haste?"Haste interrupted":"Provoking Roar interrupted",Cue.Rebuke);
                     }

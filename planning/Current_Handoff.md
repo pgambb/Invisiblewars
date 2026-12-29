@@ -22,6 +22,8 @@ Use the regular seven-hero Windows build made from this check-in. Start a fresh 
 
 The settlement departure exception was reproduced in the editor and fixed by copying patrol routes before animation. The merchant review passed the fresh-roll check after the fix. A level-7 Elior's settled Hard roll of 4 met Guard 4 in the Egypt fixtures. Campaign logging records his inputs and hit result if the reported miss occurs again.
 
+**Watchman test build 108.** [Combat changes, test evidence and reproduction](Watchman/Release108.md). Scaffold Wrecker and False Guide now react to Altar Call. The same pass covers Camp Infiltrator and Ravine Ambusher and rechecks Pitch Bearer. Valor and Ball now target the actual formation and Warning reports its remaining phases and real protection. Trap protection offers Fieldcraft only to the Archaeologist.
+
 **Playthrough backlog | Inn affordability.** Hide paid Rest when the player has fewer than 4 silver. Keep the settlement open and show the cost, so an unaffordable stay cannot send the player back to the board. Preserve the existing Fish Coin option when eligible.
 
 ## Phase 2 economy | Approved planning direction

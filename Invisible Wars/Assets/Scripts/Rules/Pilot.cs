@@ -6,6 +6,7 @@ public sealed partial class TriviaBattle {
  internal sealed partial class Tactical {
   internal sealed record PunchHit(Unit source,int raw,int stop,int residual,TableAttackKind kind){
    internal int loss,counter,warning;
+   internal bool warningCheck;
    internal string result=>stop==0?"Hit":stop>=raw?"Full":"Partial";
   }
   internal readonly List<PunchHit> punchHits=new();
@@ -15,6 +16,7 @@ public sealed partial class TriviaBattle {
   internal int Conviction=>w?.links??0;
   internal bool IsW=>w!=null;
   internal bool WarningActive=>WarningOn;
+  internal int WarningPhases=>w?.warning??0;
   int warningHeroImpact, warningAltarImpact;
   internal string ReserveStatus=>reserved>0?$"Wind {heart/100f:0.#} / {HeartCap/100}   •   Deposits {depositsSinceHit}/2":m.wind>0?"Wind used":"";
   internal string Specialty=>IsW?ReserveStatus:performance!=null?$"Crescendo   {Notes}/5":Guardian!=null?$"Elior   {Guardian.Faith}/{Guardian.Cap} Faith":Pair!=null?$"Azriel   {Pair.Sword.Fear}     Shamar   {Pair.Shield.Fear}":$"World Fear   {World}";
@@ -31,7 +33,7 @@ public sealed partial class TriviaBattle {
   internal record Choice(string id,string title,int price=0,bool legal=true,bool free=false);
   internal int GateHP=>w?.wall>0?w.wallHP:0;
   internal bool Divine=>w?.spiritDef>0||w?.spirit>0;
-  internal string Buffs=>!IsW?"":string.Join("  ",new[]{WarningOn?"Warning "+w.warning:"",w.live>0?"Live "+w.live:"",GateHP>0?$"Gate {GateHP} HP/{w.wall}":"",Divine?$"Spirit {w.spirit}/{w.spiritDef}":"",w.cd>Round?"Pillars R"+w.cd:""}.Where(x=>x!=""));
+  internal string Buffs=>!IsW?"":string.Join("  ",new[]{WarningOn?"Warning · "+w.warning+(w.warning==1?" phase":" phases"):"",w.live>0?"Live "+w.live:"",GateHP>0?$"Gate {GateHP} HP/{w.wall}":"",Divine?$"Spirit {w.spirit}/{w.spiritDef}":"",w.cd>Round?"Pillars R"+w.cd:""}.Where(x=>x!=""));
   internal void CyclePair(){var list=Living.Where(u=>u!=Focus&&!u.InPit).ToList();if(list.Count>0)Second=list[(list.IndexOf(Second)+1)%list.Count];}
   Choice MoveChoice(Act a,string name)=>new Choice(a.ToString(),name,Price(a),Can(a));
   internal IEnumerable<Choice> Menu(){
@@ -57,16 +59,28 @@ public sealed partial class TriviaBattle {
       yield return new("Cancel","Cancel Wind",0,true,true);
      }
     }
-    if(Level>=3)yield return MoveChoice(Act.Warning,"Warning");
+    if(Level>=3)yield return MoveChoice(Act.Warning,"Watchman’s Warning");
     if(Level>=4)yield return MoveChoice(Act.Live,"Going Live");
-    if(Level>=5)yield return MoveChoice(Act.Valor,"Valor");
+    if(Level>=5)yield return MoveChoice(Act.Valor,"Mighty Man of Valor");
     if(Level>=7)yield return MoveChoice(Act.Ball,"Wrecking Ball");
     if(Level>=9){yield return MoveChoice(Act.Wall,"Gaza · Barricade");yield return MoveChoice(Act.Hurl,"Gaza · Hurl");}
     if(Level>=10)yield return MoveChoice(Act.Pillars,"Pillars");
     if(Level>=15)yield return MoveChoice(Act.Spirit,"Spirit  5C");
    }
   }
+  // Presentation snapshots are populated only by the actual resolution, before
+  // Going Live, a second strike or a new phase can change the same unit again.
+  internal sealed class ChainContact {
+   internal Unit target,cover;
+   internal bool primary,stunned,guardLowered,evaded;
+   internal int damage,remaining,covered,coverRemaining;
+  }
+  Shot chainShot;
   internal sealed class Shot {
+   internal readonly List<ChainContact> contacts=new();
+   internal bool warningCheck;
+   internal Unit liveRecipient;
+   internal int warningPhases;
    internal string id;internal bool def,ok,asked,watch,charged,landed,dead;
    internal int links,bank,after,level,spent,index,loss,damage,q,round,armor;internal int[] hp;
    internal PunchHit[] hits;
@@ -110,7 +124,10 @@ public sealed partial class TriviaBattle {
    pullFailed=calling&&ok&&w.roll.Next(100)>=PullChance(primary);
    shot.missedPull=pullFailed;
    physicalLanded=false;
-   Resolve(action,tier,ok);
+   if(IsW && !def && ok && w.act is (Act.Ball or Act.Valor or Act.Warning))chainShot=shot;
+   try {Resolve(action,tier,ok);}
+   finally {chainShot=null;}
+   shot.warningCheck=IsW&&def&&Siege&&asked&&ok&&WarningOn&&Questions>oldQ;
    // ApplyCharge already spent a landed cast. A failed cast spends its whole points
    // without crediting a physical hit or refreshing Hold Ground or Wind.
    if(calling&&!callConnected){
@@ -127,7 +144,7 @@ public sealed partial class TriviaBattle {
    if(Questions-oldQ!=(asked?1:0))throw new Exception("Duplicate question");
    shot.hits=punchHits.ToArray();shot.spent=calling?committed/100:(m.discharged-prev)/100;
    shot.warningHero=warningHeroImpact;shot.warningAltar=warningAltarImpact;
-   shot.warned=WarningOn;shot.after=Bank;shot.q=Questions;shot.loss=hp-Hero.HP;shot.armor=wear-Armor.HP;
+   shot.warningPhases=w?.warning??0;shot.warned=WarningOn;shot.after=Bank;shot.q=Questions;shot.loss=hp-Hero.HP;shot.armor=wear-Armor.HP;
    shot.damage=shot.index<0?0:shot.hp[shot.index]-primary.HP;shot.landed=calling?callConnected:shot.damage>0;shot.dead=!primary.Alive;
    shot.charged=shot.landed&&Level>=14&&id=="Call"&&shot.spent==6;
    shot.note=string.Join("  ·  ",Events.Skip(Math.Max(0,Events.Count-2)).Select(e=>e.text));

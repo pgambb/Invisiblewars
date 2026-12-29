@@ -193,7 +193,7 @@ namespace InvisibleWars
             for(int i=0;i<names.Count;i++)
             {
                 string key=names[i];
-                bool basic=i==0,selected=tactic!=Basic;
+                bool basic=i==0,selected=t.IsW?watchSkill is not ("Hook" or "Block"):tactic!=Basic;
                 string caption=basic&&selected?"Cancel":i==1&&selected?(tactic==S.Chains?"Chains":t.Label(tactic))+" · "+t.Cost(tactic):key=="Skills"?"Specials":key;
                 if(basic&&!selected&&!t.Defense&&occupation==HeroOccupation.Psalmist)caption="Resonance";
                 if(t.IsW&&i==1)caption=watchSkill is "Hook" or "Block"?"Watchman":WatchAssets.Name(watchSkill);

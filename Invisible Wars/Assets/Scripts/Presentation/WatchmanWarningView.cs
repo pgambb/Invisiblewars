@@ -198,11 +198,11 @@ namespace InvisibleWars
             float fade = 1 - impact;
             Vector2 contact = at + new Vector2(radius.x * .84f, radius.y * .18f);
             Disk(mesh, contact, h * new Vector2(.033f + grow * .035f, .038f + grow * .065f),
-                Alpha(Light, .66f * fade));
+                Alpha(new Color(.32f,.76f,1f), .66f * fade));
             for (int i = 0; i < 2; i++)
                 Arc(mesh, contact, radius * (.12f + grow * .82f + .12f * i),
                     .12f + i * .23f, Mathf.PI * 2 - .16f, h * .0043f,
-                    Alpha(i == 0 ? Light : Gold, fade * (.87f - .31f * i)), 22);
+                    Alpha(i == 0 ? Light : new Color(.32f,.76f,1f), fade * (.87f - .31f * i)), 22);
         }
 
         void Return(VertexHelper mesh, Vector2 to, float p, float height)

@@ -204,7 +204,7 @@ namespace InvisibleWars
                         var jewel=LyreLight.Add(f.Image.rectTransform);
                         jewel.start=new Vector2(.656f,.523f);
                     }
-                    f.StunFx=StunnedVisual.Attach(f.Image,()=>a.Alive&&(a.Stun>0||a.StunPose||a.NeedsCleanse)&&WaveStunVisible(t,a),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
+                    f.StunFx=StunnedVisual.Attach(f.Image,()=>a.Alive&&(a.Stun>0||a.StunPose||a.NeedsCleanse)&&!waitingForChainHit.Contains(a)&&WaveStunVisible(t,a),()=>MenuIsOpen||Time.timeScale==0,()=>reduceStoryMotion);
                     f.StunFx.Identity=f.Creature??(a==t.Sword?"Azriel":a==t.Shield?"Shamar":a==t.Companion?"Elior":StunnedVisual.Key(f.Idle));
                     if(!ally&&nightOpponent&&!constructFighting&&f.Creature==null)f.Image.color=f.Tint=BattleStage.NightTint;
                     if(a==t.Hero||!ally)
@@ -423,6 +423,8 @@ namespace InvisibleWars
             ClearTacticalUI();SyncCast();SyncDummy();
             var t=tactics;
             tagLayer=GearPanel(layoutScreen,"Intentions",0,0,1,1,Color.clear);
+            if(t.IsW&&!t.Defense&&t.Taunter==null&&(t.Second==t.Focus||t.Second==null||!t.Second.Alive||t.Second.InPit))
+                t.Second=t.Living.FirstOrDefault(x=>x!=t.Focus&&!x.InPit);
             MakePlates();
             ShowTauntStatus();
             ShowTurnOrder();

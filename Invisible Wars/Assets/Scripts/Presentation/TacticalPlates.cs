@@ -282,6 +282,8 @@ namespace InvisibleWars
         }
         private bool Highlighted(U a,S? preview=null)
         {
+            if(tactics.IsW&&!tactics.Defense&&watchSkill is ("Valor" or "Ball"))
+                return tactics.ChainTargetsFor(watchSkill=="Ball").Contains(a);
             var skill=preview??tactic;
             return a==tactics.Focus&&(tactics.Defense||skill!=S.Darkness)||
                 !tactics.Defense&&a.Id>=4&&tactics.Affected(skill).Contains(a);
@@ -301,6 +303,11 @@ namespace InvisibleWars
                 var hit=GearPanel(tagLayer,"Model "+Title(a),f.x-.052f*f.z,f.y,f.x+.052f*f.z,f.y+.205f*f.z,Color.clear);BindUnit(hit,a);
                 var r=plates[a]=GearPanel(tagLayer,"Nameplate "+Title(a),0,0,1,1,Color.clear);
                 PlateArt(r,Title(a),a,IntentArt(a));
+                if(a==t.Hero&&t.WarningActive&&!t.Finished){
+                    var ward=GearPanel(r,"Warning phases",.03f,1.03f,1.04f,1.58f,new Color(.045f,.15f,.26f,.96f));
+                    ShopText(ward,"Warning · "+t.WarningPhases+(t.WarningPhases==1?" phase":" phases"),.01f,0,.99f,1,20,new Color(.7f,.93f,1));
+                    foreach(var graphic in ward.GetComponentsInChildren<Graphic>())graphic.raycastTarget=false;
+                }
                 if(a.Poison!=null)PoisonBadge(r,a.Poison);
                 if(a.Chained||a==t.Companion&&t.Guardian.Maintaining>0)
                 {

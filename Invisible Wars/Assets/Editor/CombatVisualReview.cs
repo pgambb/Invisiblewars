@@ -328,6 +328,29 @@ namespace InvisibleWars.Editor
             SessionState.SetBool("IW.TacticalSmoke",true);
             Tactical();
         }
+        public static void WatchChainDemo(){
+            SessionState.SetBool("IW.WatchChain",true);
+            Tactical();
+        }
+        static System.Collections.IEnumerator WatchChainFrames(BoardPrototypeController c){
+            var check=(System.Collections.IEnumerator)Call(c,"WatchChainCheck");
+            int lastFrame=-1;
+            while(true){
+                if(lastFrame==Time.frameCount){yield return null;continue;}
+                lastFrame=Time.frameCount;
+                if(!check.MoveNext())break;
+                if(check.Current is string stamp){
+                    Capture(c,stamp,1280,720);
+                    if(stamp.Contains("-four-")||stamp.Contains("Warning-0.0")){
+                        Capture(c,stamp+"-classic",1024,768);
+                        Capture(c,stamp+"-wide",2560,1080);
+                        Capture(c,stamp+"-qhd",2560,1440);
+                    }
+                }
+                yield return null;
+            }
+            SessionState.EraseBool("IW.WatchChain");
+        }
         public static void Tactical(){SessionState.SetBool(TacKey,true);Run();}
         public static void WidowOilDemo(){SessionState.SetBool("IW.WidowOil",true);Tactical();}
         private const string GuideReviewKey = "IW.GuideReview";
@@ -880,7 +903,8 @@ namespace InvisibleWars.Editor
                 AudioListener.pause=!SessionState.GetBool("IW.Feedback",false)&&!SessionState.GetBool("IW.AtmosphereAudio",false);
                 if(SessionState.GetBool(TacKey,false))
                 {
-                    playbackCheck??=SessionState.GetBool("IW.HudReview",false)?HudReview(c):
+                    playbackCheck??=SessionState.GetBool("IW.WatchChain",false)?WatchChainFrames(c):
+                        SessionState.GetBool("IW.HudReview",false)?HudReview(c):
                         SessionState.GetBool(BurdenReviewKey,false)?RecordBurdenDemo(c):
                         SessionState.GetBool(WarningReviewKey,false)?RecordWarningDemo(c):TacticalFilm(c);
                     if(playbackCheck.MoveNext()){EditorApplication.QueuePlayerLoopUpdate();return;}
@@ -1343,7 +1367,7 @@ namespace InvisibleWars.Editor
                     }
                     else if (!name.EndsWith("-arrange")) Call(c, "CheckWindowBounds");
                 }
-                if(name.StartsWith("defense-faith-")||name.StartsWith("initiative-"))
+                if(SessionState.GetBool("IW.WatchChain",false)||name.StartsWith("defense-faith-")||name.StartsWith("initiative-"))
                 {
                     canvas.sortingOrder=short.MaxValue;
                     if(Get(c,"tactics")!=null)Call(c,"ArrangePlates");
@@ -1417,7 +1441,7 @@ namespace InvisibleWars.Editor
                     foreach(var label in panel.GetComponentsInChildren<TMPro.TMP_Text>()){label.ForceMeshUpdate();if(label.isTextOverflowing)throw new Exception("Book-order label overflow: "+label.text);}
                 }
                 if(name.StartsWith("thief-") && !name.EndsWith("question"))Call(c,"CheckTacticalDockBounds");
-                if(width==2560 && !name.StartsWith("judgment-") && !name.StartsWith("window-") && !name.StartsWith("book-order-") && !name.StartsWith("thief-") && !name.StartsWith("aid-") && !name.StartsWith("hud-"))
+                if(width==2560 && !SessionState.GetBool("IW.WatchChain",false) && !name.StartsWith("judgment-") && !name.StartsWith("window-") && !name.StartsWith("book-order-") && !name.StartsWith("thief-") && !name.StartsWith("aid-") && !name.StartsWith("hud-"))
                 {
                     var frame=(RectTransform)((GameObject)Get(c,name.StartsWith("question")?"questionPanel":"battlePanel")).transform;
                     Vector2 pixels=frame.rect.size*frame.localScale.x*canvas.scaleFactor;

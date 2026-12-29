@@ -12,13 +12,17 @@ internal static class WatchAssets {
  internal static readonly string[] Growth={"","Burden Bearer, Stand Firm and Hold Ground","Altar Call","Watchman’s Warning","Going Live","Mighty Man of Valor","Greater Stand Firm","Wrecking Ball","Unshakeable","Gates of Gaza","Pillars of Strength","Iron Grip","Sixth Conviction link","Second Wind","Greater Altar Call","The Spirit of the Lord"};
  internal const string Actions="<b>Hook Strike</b> deals physical damage and spends whole points from your chain on the primary target.\n\n<b>Stand Firm</b> costs 2 Faith. Block and counter the selected attacker. At level 6 a complete stop adds 1 damage.\n\n<b>Hold Ground</b> gives up an attack. Repeat until Burden is full. On repeats, correct defenses earn only Burden. Land a physical hit to reset.\n\n<b>Altar Call</b> finishes weakened foes. Answer correctly, then roll for the hook. Commit Faith and whole Burden even on failure. Guard and evasion still apply.";
  internal static string Passives=>"<b>Burden Bearer</b> stores half of active prevention, up to 3/4/5/6. Each whole Burden absorbs 1 damage per direct hit, up to 3. A wrong attack answer pauses defensive rewards until a physical hit or Hold Ground.\n\n<b>Conviction</b> rewards correct defense, perfect phases and interrupts. Gain at most two per round.\n\n"+string.Join("\n",Growth.Select((s,i)=>i+"   "+s).Skip(2));
- internal static string Name(string id)=>id switch{"Call"=>"Altar Call","Hook"=>"Hook Strike","Stand"=>"Stand Firm","Hold"=>"Hold Ground","Live"=>"Going Live","Unshake"=>"Unshakeable","Wall"=>"Barricade","Spirit"=>"Spirit","Ball"=>"Wrecking Ball",_=>id};
+ internal static string Name(string id)=>id switch{"Call"=>"Altar Call","Hook"=>"Hook Strike","Stand"=>"Stand Firm","Hold"=>"Hold Ground","Live"=>"Going Live","Unshake"=>"Unshakeable","Wall"=>"Barricade","Spirit"=>"Spirit","Ball"=>"Wrecking Ball","Valor"=>"Mighty Man of Valor","Warning"=>"Watchman’s Warning",_=>id};
  internal static string Forecast(string id,int v,T t){
   if(id=="Call"){
    int low=t.CallForecast(t.Focus,v),high=t.CallForecast(t.Focus,v,t.Weapon);
    return high>low?$"{low}-{high} HP":low==0?"Blocked":low+" HP";
   }
-  string raw=id switch{"Stand"=>"Counter","Dodge"=>"Evade","Block"=>"Block","Unshake"=>"Pool 8","Warning"=>"3 phases","Wall"=>"10 HP","Valor"=>t.Second==null?"6":"5 / 3","Ball"=>(v+2)+" / "+v,"Hurl"=>"5 / 3","Pillars"=>(v+1)+" / "+(v==1?1:v==4?3:2),_=>"Hook"};
+  string raw=id switch{"Stand"=>"Counter","Dodge"=>"Evade","Block"=>"Block","Unshake"=>"Pool 8","Warning"=>"3 phases","Wall"=>"10 HP","Valor"=>t.Second==null?"6":"5 / 3","Ball"=>t.ChainTargetsFor(true).Length>1?(v+2)+" / "+v:(v+2).ToString(),"Hurl"=>"5 / 3","Pillars"=>(v+1)+" / "+(v==1?1:v==4?3:2),_=>"Hook"};
+  if(id=="Valor"){
+   string odds=t.ValorChance(t.Focus,v)+"%"+(t.Second==null?"":" / "+t.ValorChance(t.Second,v)+"%");
+   return raw+(t.PullBank>0?$" (+{t.PullBank})":"")+" · Stun "+odds;
+  }
   return !t.Defense&&id!="Wall"&&id!="Warning"&&t.Bank>=100&&!t.ReserveStatus.Contains("Deposits")?raw+" +"+t.Bank/100:raw;
  }
  [Serializable] internal class Marker{public string id;public float x,y,fx,fy,bx,by;}
@@ -88,10 +92,10 @@ public sealed partial class BoardPrototypeController {
     "Stand"=>"Counter the selected attacker. A perfect stop adds one at level 6.",
     "Unshake"=>"Spend 5 Conviction for up to 8 prevention across this defense. Return up to 4 per source.",
     "Call"=>$"{t.PullChance(t.Focus)}% pull. Spend {t.PullBank} Burden even if you miss. Weaken foes to improve odds.",
-    "Warning"=>"Three defenses with +1 and a shared pool of 1, or 2 with three links.",
+    "Warning"=>"3 Faith. Answer correctly for 3 enemy phases. Correct defenses reduce enemy Strike by 1. Each phase absorbs 1 damage (2 at 3+ links), shared with the altar even on a miss.",
     "Live"=>"Hook plus three rounds of extra damage and eligible Faith. Mistakes shorten it.",
-    "Valor"=>"Six solo or 5 and 3. May stun. "+(t.Second!=null?"Second target  "+Title(t.Second):""),
-    "Ball"=>"Hit the primary and one neighbor. Lower Guard at three links.",
+    "Valor"=>"Deal 6 base damage solo or 5 to the primary and 3 to the second enemy. Each hit may stun a survivor for one action. See the odds for each difficulty.",
+    "Ball"=>"Deal 3–6 base damage by difficulty and 1–4 to one adjacent enemy. At 3+ links, test against 1 less Guard (minimum 1) for this attack only.",
     "Wall"=>"Protect yourself and an active altar with a shared 10 HP gate for three phases.",
     "Hurl"=>"Strike two neighbors and remove temporary wards.",
     "Pillars"=>"Strike up to four, break wards and test stun resistance. Three-round cooldown.",
@@ -103,7 +107,9 @@ public sealed partial class BoardPrototypeController {
    };
    list.Add(new Choice{Name=o.title,Icon=9,Cost=o.price,Hint=details,Reason=o.legal?null:o.id=="Hold"?t.HoldReason:"Unavailable this phase",Run=()=>WatchSelect(o)});
   }
-  if(!t.Defense&&t.Level>=5&&t.Living.Count()>2)list.Add(new Choice{Name="Change Valor partner",Hint="Cycle the second enemy.",Icon=9,Run=()=>{CloseFlyout();t.CyclePair();DisplayTactics();ToggleList("Skills");}});
+  if(!t.Defense&&t.Level>=5&&t.Taunter==null&&t.Living.Count(x=>!x.InPit)>2)
+   list.Add(new Choice{Name="Select Second Target",Hint="Cycle Valor’s second enemy without spending a turn. Primary: "+Title(t.Focus)+" · Second: "+Title(t.Second),Icon=9,
+    Run=()=>{t.CyclePair();if(t.Menu().Any(x=>x.id=="Valor"&&x.legal)){watchSkill="Valor";tactic=S.Attack;}DisplayTactics();ToggleList("Skills");}});
   return list;
  }
  void WatchSelect(T.Choice o){
@@ -131,7 +137,10 @@ public sealed partial class BoardPrototypeController {
    gate.uvRect=new Rect(.299f,.266f,.136f,.372f);
    RpgUi.Place(gate.rectTransform,p.x+ww*.6f,p.y,p.x+ww*1.6f,p.y+height);
   }
-  if(!t.Defense&&(t.Second==t.Focus||t.Second==null||!t.Second.Alive))t.Second=t.Living.FirstOrDefault(x=>x!=t.Focus&&!x.InPit);
+  if(!t.Defense&&watchSkill is ("Valor" or "Ball")){
+   var second=t.ChainTargetsFor(watchSkill=="Ball").FirstOrDefault(x=>x!=t.Focus);
+   dock.Intent.text=second==null?"Single target":(watchSkill=="Ball"?"Adjacent · ":"Second · ")+Title(second);
+  }
   if(!t.Menu().Any(x=>x.id==watchSkill&&x.legal)){watchSkill=t.Defense?"Block":"Hook";tactic=Basic;}
   if(cast.TryGetValue(t.Hero,out var bearer))BurdenPlate(bearer.Foot,t.Bank,3+(t.Level-1)/4);
   if(!t.Defense&&watchSkill=="Call"&&t.Focus!=null){
@@ -155,7 +164,7 @@ public sealed partial class BoardPrototypeController {
   }
   dock.Hero.text="Drubles   "+t.Conviction+"/"+(t.Level>=12?6:5)+" links";
   var label=dock.Extra;label.enableAutoSizing=true;label.fontSizeMin=10;
-  label.richText=true;label.text=$"<b><color=#FFFFFF>Burden  {t.Bank/100f:0.##}/{3+(t.Level-1)/4}</color></b> ? Soak {t.BurdenSoak}  "+(t.pausedGains?(t.CanHold?"Gains paused · hit or hold":"Gains paused · land a hit"):t.chainOnly&&t.ReserveStatus==""?"Burden only":t.ReserveStatus)+"  "+t.Buffs+(t.Siege?"  Altar "+run.AltarHp:"");
+  label.richText=true;label.text=$"<b><color=#FFFFFF>Burden  {t.Bank/100f:0.##}/{3+(t.Level-1)/4}</color></b> · Soak {t.BurdenSoak}  "+(t.pausedGains?(t.CanHold?"Gains paused · hit or hold":"Gains paused · land a hit"):t.chainOnly&&t.ReserveStatus==""?"Burden only":t.ReserveStatus)+"  "+t.Buffs+(t.Siege?"  Altar "+run.AltarHp:"");
  }
  IEnumerator PresentWatch(T.Shot shot){
   var t=tactics;
@@ -168,8 +177,37 @@ public sealed partial class BoardPrototypeController {
    if(id=="Call"&&!shot.landed)id="Snag";else if(!shot.ok)id="Strike";
    if(id=="Hook")id="Strike";
    var n=id switch{"Call"=>78,"Snag"=>51,"Warning"=>72,"Live"=>45,"Valor"=>66,"Ball"=>69,"Wall"=>63,"Hurl"=>66,"Pillars"=>69,"Spirit"=>114,_=>36};
-   yield return WatchClip(id,n,shot,null,!shot.ok||id=="Snag"?null:shot.charged?"Charged":id);
+   if(!shot.ok&&shot.id is ("Valor" or "Ball" or "Warning")){
+    var missed=WatchNotice(WatchAssets.Name(shot.id)+" · Failed",.5f,.28f,.36f);
+    try{
+     for(float elapsed=0;elapsed<.85f;){
+      if(!MenuIsOpen&&Time.timeScale>0)elapsed+=Time.unscaledDeltaTime;
+      yield return null;
+     }
+    }finally{if(missed)Destroy(missed.gameObject);}
+   }
+   else if(shot.contacts.Count>0)yield return PresentChain(shot,n);
+   else yield return WatchClip(id,n,shot,null,!shot.ok||id=="Snag"?null:shot.charged?"Charged":id);
    if(id=="Live"||id=="Spirit")yield return WatchClip("Strike",36,shot,null,null);
+   if(shot.liveRecipient is T.Unit recipient&&cast.TryGetValue(recipient,out var liveFigure)){
+    var p=liveFigure.Foot;
+    SetHealth(recipient,recipient.HP);
+    var extra=WatchNotice("Going Live · −1 HP",p.x,Mathf.Min(.965f,p.y+.366f*p.z),.19f);
+    try{
+     for(float elapsed=0;elapsed<.68f;){
+      if(!MenuIsOpen&&Time.timeScale>0){
+       if(!recipient.Alive&&liveFigure.Fall?.Length>0)
+        liveFigure.Image.texture=liveFigure.Fall[reduceStoryMotion?liveFigure.Fall.Length-1:Mathf.Min(liveFigure.Fall.Length-1,(int)(elapsed*12))]??liveFigure.Idle;
+       else if(!reduceStoryMotion)WatchHurt(liveFigure,elapsed);
+       elapsed+=Time.unscaledDeltaTime;
+      }
+      yield return null;
+     }
+    }finally{
+     if(extra)Destroy(extra.gameObject);
+     if(recipient.Alive&&liveFigure.Image)liveFigure.Image.texture=liveFigure.Idle;
+    }
+   }
   }else{
    int k=0;
    if(shot.hits.Length==0&&t.Siege&&shot.asked)yield return WatchClip(shot.ok?"Straight":"Failed",34,shot,null,shot.ok?"Full":"Failed");
@@ -227,7 +265,8 @@ public sealed partial class BoardPrototypeController {
    words=ShopText(insert,"",.015f,.012f,.985f,picture?.23f:.99f,picture?23:31,RpgUi.Gold);
    words.raycastTarget=false;insert.gameObject.SetActive(false);
   }
-  float duration=reduceStoryMotion?.5f:frames/30f+pause;
+  RectTransform benefit=null;
+  float duration=reduceStoryMotion?(warningCast||hit?.warning>0||shot?.warningCheck==true||hit?.warningCheck==true||shot?.warningAltar>0?.95f:.5f):frames/30f+pause;
   var target=hit?.source??(shot!=null&&shot.index>=0?t.Foes[shot.index]:null);
   Figure foe=null;if(target!=null)cast.TryGetValue(target,out foe);
   var wave=new GameObject("Impact",typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
@@ -266,6 +305,7 @@ public sealed partial class BoardPrototypeController {
     }
     if(warningCast&&shot?.ok==true&&!hornPlayed&&time>=(reduceStoryMotion?.05f:.65f)){
      hornPlayed=true;
+     benefit=WatchNotice($"Watchman’s Warning Active · {shot.warningPhases} phases",.5f,.28f,.39f);
      if(horn.clip){
 #if UNITY_EDITOR
       PrototypeAudio.JudgmentReviewAudio?.Invoke(horn.clip,.36f);
@@ -277,6 +317,11 @@ public sealed partial class BoardPrototypeController {
      touched=true;
      if(hit?.warning>0||hit==null&&shot.warningHero>0)warning.Impact(false);
      if(hit==null&&shot.warningAltar>0)warning.Impact(true);
+     int stopped=hit?.warning??shot.warningHero;
+     string effect=hit?.warningCheck==true||hit==null&&shot.warningCheck?"Enemy Strike −1":"";
+     if(stopped>0)effect+=(effect==""?"":" · ")+$"{stopped} damage prevented";
+     if(hit==null&&shot.warningAltar>0)effect+=(effect==""?"":" · ")+$"Altar saved {shot.warningAltar} HP";
+     if(effect!="")benefit=WatchNotice("Warning · "+effect,.5f,.28f,.49f);
     }
     if(insert){
      bool on=sound=="Memory"?time>.52f&&time<5.37f:name=="Call"?time>1.18f&&time<2.05f:warningCast?sound!=null&&time>.35f&&time<1.48f:time>.19f&&time<2.58f;
@@ -305,8 +350,8 @@ public sealed partial class BoardPrototypeController {
       if(warningCast&&shot?.ok==true)warning.Cast(d,fist);
       if(shot?.def==true&&(hit==null||hit.stop>0)&&d>=.5f)aura.Contact();
       if(shot?.spent>0&&(shot.id is not ("Live" or "Spirit")||name=="Strike")){
-       float contact=name switch{"Call"=>1.64f,"Snag"=>.78f,"Ball"=>1.25f,"Hurl"=>1.65f,
-        "Valor"=>.83f,"Pillars"=>1.49f,_=>.55f};
+       float contact=name switch{"Call"=>1.64f,"Snag"=>.78f,"Hurl"=>1.65f,
+        "Pillars"=>1.49f,_=>.55f};
        aura.Release(d,contact);
       }
      }
@@ -326,10 +371,18 @@ public sealed partial class BoardPrototypeController {
       RpgUi.Place(wave.rectTransform,center-.375f*width,top-.5f*height,center+.375f*width,top+.5f*height);
      }else wave.enabled=false;
      if(shot!=null&&!shot.def&&name!="Call"&&name!="Strike"&&!reduceStoryMotion){
-      float impact=name switch{"Ball"=>1.25f,"Hurl"=>1.65f,"Valor"=>.83f,"Pillars"=>1.49f,_=>100f};
+      float impact=name switch{"Hurl"=>1.65f,"Pillars"=>1.49f,_=>100f};
       if(d>=impact&&d<impact+.43f)for(int i=0;i<Math.Min(shot.hp.Length,t.Foes.Count);i++){
        var unit=t.Foes[i];if(unit.HP<shot.hp[i]&&cast.TryGetValue(unit,out var harmed))WatchHurt(harmed,d-impact);
       }
+     }
+     if(foe!=null&&reduceStoryMotion&&reaction){
+      // Use one grounded pose at the actor's own slot without the flying arc.
+      reaction.LoadImage(File.ReadAllBytes(Path.Combine(WatchAssets.Root,"Toss",toss+"Toss_52.png")),false);
+      foe.Image.texture=reaction;
+      var at=foe.Foot;
+      float half=.255f*at.z,wide=half*theater.rect.height/Mathf.Max(1,theater.rect.width);
+      RpgUi.Place(foe.Image.rectTransform,at.x-wide,at.y+.046f*at.z-half,at.x+wide,at.y+.046f*at.z+half);
      }
      if(foe!=null&&!reduceStoryMotion){
       var p=foe.Foot;
@@ -376,6 +429,7 @@ public sealed partial class BoardPrototypeController {
    if(foe!=null&&foe.Image){foe.Image.texture=foe.Idle;Position(foe,foe.Foot);}
    if(shot!=null&&!shot.def)foreach(var u in t.Foes)if(cast.TryGetValue(u,out var victim)&&victim.Image)victim.Image.texture=victim.Idle;
    if(arrows!=null)foreach(var a in arrows)Destroy(a.gameObject);
+   if(benefit)Destroy(benefit.gameObject);
    if(insert)Destroy(insert.gameObject);
    if(reaction)Destroy(reaction);
    Destroy(ring);Destroy(wave.gameObject);Destroy(tex);Destroy(audio);if(horn)Destroy(horn);

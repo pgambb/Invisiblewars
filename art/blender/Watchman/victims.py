@@ -8,7 +8,7 @@ target.mkdir(exist_ok=True)
 def smooth(x):
  x=min(1,max(0,x));return x*x*(3-2*x)
 def change(i,a,b):return smooth((i-a)/(b-a))
-roster=['AngelSwing_00','Warrior','BoardBowman','BoardThug','BoardFirebrand','BoardProphet','BoardRopeCutter','BoardHewer','BoardOverseer','BoardPitchBearer']
+roster=['AngelSwing_00','Warrior','BoardBowman','BoardThug','BoardFirebrand','BoardProphet','BoardRopeCutter','BoardHewer','BoardOverseer','BoardPitchBearer','BoardScaffoldWrecker','BoardFalseGuide','BoardRavineAmbusher','BoardCampInfiltrator']
 requested=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 unknown=set(requested)-set(roster)
 if unknown:

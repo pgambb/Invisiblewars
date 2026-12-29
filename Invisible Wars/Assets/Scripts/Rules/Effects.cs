@@ -85,10 +85,13 @@ internal sealed partial class Tactical {
             Act.Wall=>w.wall==0,Act.Ball=>true,
             _=>true};
     }
+    internal Unit[] ChainTargetsFor(bool ball)=>ball
+        ?Targets(Aim.Adjacent,Focus).Take(2).ToArray()
+        :Targets(Aim.Selected,Focus,Second).ToArray();
     Unit[] LabTargets()=>w.act switch{
         Act.Pillars=>Targets(Aim.All,Focus).Take(4).ToArray(),
-        Act.Ball=>Targets(Aim.Adjacent,Focus).Take(2).ToArray(),Act.Hurl=>Targets(Aim.Adjacent,Focus).Take(2).ToArray(),
-        Act.Valor=>Targets(Aim.Selected,Focus,Second).ToArray(),_=>new[]{Focus}};
+        Act.Ball=>ChainTargetsFor(true),Act.Hurl=>Targets(Aim.Adjacent,Focus).Take(2).ToArray(),
+        Act.Valor=>ChainTargetsFor(false),_=>new[]{Focus}};
     bool Basic=>w.act is Act.Hook or Act.Live or Act.Spirit;
     int LabDamage(Unit x,int v,int strike,int weapon){
         if(Basic){
@@ -116,6 +119,15 @@ internal sealed partial class Tactical {
         }
         return Math.Max(0,raw-x.Soak);
     }
+    static bool CanStunFromChain(Unit x)=>x.Alive&&x.Stun==0&&!x.StunPose&&!x.NeedsCleanse&&!x.Chained;
+    static readonly int[] StunBases={60,40,20,5};
+    int ChainStunPower(Unit x,int tier,bool pillars)=>StunBases[x.Data.Rank]/(pillars?2:1)+(tier-3)*5+2*(Level-x.Level);
+    internal int ValorChance(Unit x,int tier){
+        if(!CanStunFromChain(x))return 0;
+        int p=ChainStunPower(x,tier,false);
+        if(SpiritOn&&x.Data.Rank==0)p=Math.Max(25,p);
+        return p<=0?0:Math.Clamp(p-x.Card.ResistanceTo("Stun"),0,95);
+    }
     void LabLanded(Unit x,int v){
         if(Basic&&w.links==6){w.links--;m.six++;}
         if(w.act==Act.Call){
@@ -126,16 +138,13 @@ internal sealed partial class Tactical {
                 Cancel(x);x.Wait=2;m.interrupt++;Gain(1,ref m.fromCall);
             }
         }
-        if(!x.Alive||x.Stun>0||x.StunPose||x.NeedsCleanse||x.Chained)return;
-        int p=0;
-        if(w.act is Act.Valor or Act.Pillars){
-            int basis=new[]{60,40,20,5}[x.Data.Rank];
-            p=basis/(w.act==Act.Valor?1:2)+(v-3)*5+2*(Level-x.Level);
-        }
+        if(!CanStunFromChain(x))return;
+        int p=w.act is Act.Valor or Act.Pillars?ChainStunPower(x,v,w.act==Act.Pillars):0;
         if(SpiritOn&&x.Data.Rank==0)p=Math.Max(25,p);
         if(p>0&&w.roll.Next(100)<Math.Clamp(p-x.Card.ResistanceTo("Stun"),0,95)){
             if(x.Pending)Cancel(x);else x.Stun=1;
             x.StunPose=true;m.stuns++;
+            if(chainShot!=null)chainShot.contacts[^1].stunned=true;
         }
     }
     void LabOffense(int v,bool ok){
@@ -161,7 +170,13 @@ internal sealed partial class Tactical {
             }
             if(w.live>0){
                 var target=Living.FirstOrDefault(x=>x!=Focus&&!x.InPit)??Living.FirstOrDefault(x=>!x.InPit);
-                if(target!=null)m.liveDmg+=Hit(Hero,target,1,"Live");
+                if(target!=null){
+                    var cover=target.ProtectedBy;
+                    int previous=cover?.HP??0;
+                    int damage=Hit(Hero,target,1,"Live");
+                    m.liveDmg+=damage;
+                    if(chainShot!=null)chainShot.liveRecipient=damage>0?target:cover!=null&&cover.HP<previous?cover:null;
+                }
             }
         }
         if(SpiritOn){m.spiritTurns++;if(--w.spirit==0)m.fullSpirit++;}

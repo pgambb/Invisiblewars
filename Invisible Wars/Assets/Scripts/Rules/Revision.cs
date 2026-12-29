@@ -153,7 +153,7 @@ public sealed partial class TriviaBattle {
         }
         // Apply passive Soak after active prevention. It cannot charge Burden or Second Wind.
         n = ApplyBurdenSoak(n, x.Card.IncomingAttackKind);
-        punchHits.Add(new PunchHit(x,x.Damage,caught,n,x.Card.IncomingAttackKind){warning=warningHeroImpact-previousWarning});active+=caught;
+        punchHits.Add(new PunchHit(x,x.Damage,caught,n,x.Card.IncomingAttackKind){warning=warningHeroImpact-previousWarning,warningCheck=WarningOn&&ok});active+=caught;
         return n;
     }
     void AfterHit(Unit x,int loss,bool ok){
