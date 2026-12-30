@@ -422,6 +422,10 @@ namespace InvisibleWars
             tactics.EnforceTaunt();
             ClearTacticalUI();SyncCast();SyncDummy();
             var t=tactics;
+            if(t.IsW&&t.NeedQuestion&&!reviewing&&!cardQuestion&&!t.Menu().Any(x=>x.id==watchSkill&&x.legal)){
+                watchSkill=t.Defense?"Block":"Hook";
+                tactic=Basic;
+            }
             tagLayer=GearPanel(layoutScreen,"Intentions",0,0,1,1,Color.clear);
             if(t.IsW&&!t.Defense&&t.Taunter==null&&(t.Second==t.Focus||t.Second==null||!t.Second.Alive||t.Second.InPit))
                 t.Second=t.Living.FirstOrDefault(x=>x!=t.Focus&&!x.InPit);

@@ -43,7 +43,7 @@ namespace InvisibleWars
         }
         private sealed class Choice
         {
-            public string Name,Hint,Reason;
+            public string Name,Hint,Reason,WatchPreview;
             public int Cost,Icon;
             public Action Run;
             public Treasure? Item;
@@ -56,11 +56,11 @@ namespace InvisibleWars
         private ManuscriptButton flyPrimary;
         private readonly Vector3[] flyCorners=new Vector3[4];
         private bool previewingTargets;
-        private void PreviewTargets(S? skill)
+        private void PreviewTargets(S? skill,string watch=null)
         {
             if(tactics==null||tactics.Defense||playingMoves||reviewing||cardQuestion)return;
             foreach(var pair in rings)
-                if(pair.Value&&pair.Key.Id>=4)pair.Value.gameObject.SetActive(Highlighted(pair.Key,skill));
+                if(pair.Value&&pair.Key.Id>=4)pair.Value.gameObject.SetActive(Highlighted(pair.Key,skill,watch));
         }
         private void CloseFlyout()
         {
@@ -335,12 +335,13 @@ namespace InvisibleWars
                 var hook=r.gameObject.AddComponent<CommandHover>();
                 hook.Show=on=>{
                     if(!panel||panel!=flyout)return;
-                    if(enabled&&choice.Preview is S.Chains or S.CastOut or S.Cleave or S.Darkness or S.Fire or S.Trap)
+                    if(enabled&&(choice.WatchPreview!=null||choice.Preview is S.Chains or S.CastOut or S.Cleave or S.Darkness or S.Fire or S.Trap))
                     {
-                        PreviewTargets(on?choice.Preview:null);
+                        PreviewTargets(on?choice.Preview:null,on?choice.WatchPreview:null);
                         previewingTargets=on;
                     }
-                    text.text=enabled?choice.Hint:"<color=#FFCE91>"+choice.Reason+"</color>\n"+choice.Hint;
+                    string heading=choice.WatchPreview==null?"":$"<b>{(choice.WatchPreview==watchSkill?"Selected":"Preview")} · {choice.Name}</b>\n";
+                    text.text=enabled?heading+choice.Hint:"<color=#FFCE91>"+choice.Reason+"</color>\n"+choice.Hint;
                     hint.gameObject.SetActive(on);
                 };
             }

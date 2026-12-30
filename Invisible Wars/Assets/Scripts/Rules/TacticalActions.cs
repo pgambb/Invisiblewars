@@ -298,6 +298,7 @@ namespace InvisibleWars
                 int reward=Math.Max(0,v-1-(Hero.Curse>0?1:0));
                 int ability=AbilityBonus(s,v,ref reward);
                 var affected=w==null?Affected(s).ToArray():LabTargets();
+                if(chainShot!=null&&w.act==Act.Ball)chainShot.formation=affected;
                 foreach(var x in affected)
                 {
                     int extra=s==Skill.Darkness?2:s==Skill.Truth?HeroOccupations.ActionDamageBonus(Class,1,Level):0;
@@ -313,7 +314,8 @@ namespace InvisibleWars
                     ChainContact contact=null;
                     if(chainShot!=null && x.Alive){
                         contact=new ChainContact{target=x,primary=x==Focus,remaining=x.HP,cover=x.ProtectedBy,
-                            coverRemaining=x.ProtectedBy?.HP??0,guardLowered=w.act==Act.Ball&&w.links>=3&&x.Guard>1};
+                            coverRemaining=x.ProtectedBy?.HP??0,guardLowered=w.act==Act.Ball&&w.links>=3&&x.Guard>1,
+                            guarded=strike<ChainGuard(x)};
                         chainShot.contacts.Add(contact);
                     }
                     if(w!=null)n=LabDamage(x,v,strike,weapon);

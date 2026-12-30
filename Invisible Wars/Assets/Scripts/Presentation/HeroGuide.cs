@@ -88,7 +88,7 @@ namespace InvisibleWars
             Row(4, "Going Live", 4, "Hook, then gain extra damage and eligible Faith for three rounds. Mistakes shorten it.");
             Row(5, "Mighty Man of Valor", 5, "6 base damage solo or 5 primary and 3 secondary. Each eligible survivor can lose one action. Base stun odds by rank are 60/40/20/5%. Difficulty, level and resistance modify the displayed chances.");
             Row(6, "Greater Stand Firm", 2, "Stopping the selected attack completely adds 1 damage to its counter.");
-            Row(7, "Wrecking Ball", 6, "Deal 3/4/5/6 base damage and 1/2/3/4 to one adjacent enemy from Easy to Very Hard. At 3+ links, ignore 1 Guard for this hit check only (minimum 1).");
+            Row(7, "Wrecking Ball", 6, WatchAssets.BallDescription);
             Row(8, "Unshakeable", 0, "Spend five Conviction for up to 8 damage prevention across the defense. Return up to 4 to each source.");
             Row(9, "Gates of Gaza", 6, "Barricade protects Drubles and an active altar with 10 shared HP for three phases. Hurl strikes two enemies and removes temporary wards.");
             Row(10, "Pillars of Strength", 7, "Strike up to four foes, break wards and check stun resistance. Three-round cooldown.");

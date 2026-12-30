@@ -82,17 +82,21 @@ internal sealed partial class Tactical {
         return a switch{
             Act.Spirit=>!w.used&&w.links>=(w.mode=="FourLinks"?4:5),
             Act.Shout=>Round>=w.shoutReady,Act.Unshake=>w.links>=5,Act.Pillars=>Round>=w.cd,
-            Act.Wall=>w.wall==0,Act.Ball=>true,
+            Act.Wall=>w.wall==0,Act.Ball=>Living.Any(x=>!x.InPit),
             _=>true};
     }
     internal Unit[] ChainTargetsFor(bool ball)=>ball
-        ?Targets(Aim.Adjacent,Focus).Take(2).ToArray()
+        ?Targets(Aim.All,Focus).OrderByDescending(x=>x==Focus).ToArray()
         :Targets(Aim.Selected,Focus,Second).ToArray();
     Unit[] LabTargets()=>w.act switch{
         Act.Pillars=>Targets(Aim.All,Focus).Take(4).ToArray(),
         Act.Ball=>ChainTargetsFor(true),Act.Hurl=>Targets(Aim.Adjacent,Focus).Take(2).ToArray(),
         Act.Valor=>ChainTargetsFor(false),_=>new[]{Focus}};
     bool Basic=>w.act is Act.Hook or Act.Live or Act.Spirit;
+    internal static int BallBaseDamage(int tier)=>tier+1;
+    internal static int BallBaseStun(int tier)=>10+5*tier;
+    int ChainGuard(Unit x)=>Math.Max(1,x.Guard-((w.act==Act.Call&&Level>=14||w.act==Act.Ball&&w.links>=3)?1:0));
+
     int LabDamage(Unit x,int v,int strike,int weapon){
         if(Basic){
             if(SpiritOn)strike=Math.Max(strike,x.Guard);
@@ -104,9 +108,8 @@ internal sealed partial class Tactical {
         bool main=x==Focus;
         int printed=w.act switch{
             Act.Call=>v+1,Act.Valor=>Second==null?6:main?5:3,
-            Act.Ball=>v+(main?2:0),Act.Hurl=>main?5:3,Act.Pillars=>main?v+1:v==1?1:v==4?3:2,_=>throw new Exception()};
-        int lower=(w.act==Act.Call&&Level>=14||w.act==Act.Ball&&w.links>=3)?1:0;
-        if(strike<Math.Max(1,x.Guard-lower))return 0;
+            Act.Ball=>BallBaseDamage(v),Act.Hurl=>main?5:3,Act.Pillars=>main?v+1:v==1?1:v==4?3:2,_=>throw new Exception()};
+        if(strike<ChainGuard(x))return 0;
         if(w.act==Act.Pillars&&!main&&w.mode is ("Lighter" or "Test"))printed=Math.Max(1,printed-1);
         int upgrade=main?weapon-BaseDamage:0;
         bool crit=strike>=2*x.Guard;
@@ -128,6 +131,12 @@ internal sealed partial class Tactical {
         if(SpiritOn&&x.Data.Rank==0)p=Math.Max(25,p);
         return p<=0?0:Math.Clamp(p-x.Card.ResistanceTo("Stun"),0,95);
     }
+    internal int BallStunChance(Unit x,int tier){
+        if(!CanStunFromChain(x))return 0;
+        int power=Math.Min(BallBaseStun(tier),StunBases[x.Data.Rank])+2*(Level-x.Level);
+        if(SpiritOn&&x.Data.Rank==0)power=Math.Max(25,power);
+        return Math.Clamp(power-x.Card.ResistanceTo("Stun"),0,95);
+    }
     void LabLanded(Unit x,int v){
         if(Basic&&w.links==6){w.links--;m.six++;}
         if(w.act==Act.Call){
@@ -139,12 +148,18 @@ internal sealed partial class Tactical {
             }
         }
         if(!CanStunFromChain(x))return;
+        bool ball=w.act==Act.Ball;
         int p=w.act is Act.Valor or Act.Pillars?ChainStunPower(x,v,w.act==Act.Pillars):0;
         if(SpiritOn&&x.Data.Rank==0)p=Math.Max(25,p);
-        if(p>0&&w.roll.Next(100)<Math.Clamp(p-x.Card.ResistanceTo("Stun"),0,95)){
+        int chance=ball?BallStunChance(x,v):Math.Clamp(p-x.Card.ResistanceTo("Stun"),0,95);
+        bool stunned=(ball?chance:p)>0&&w.roll.Next(100)<chance;
+        if(stunned){
             if(x.Pending)Cancel(x);else x.Stun=1;
             x.StunPose=true;m.stuns++;
-            if(chainShot!=null)chainShot.contacts[^1].stunned=true;
+        }
+        if(chainShot!=null&&(ball||stunned)){
+            chainShot.contacts[^1].stunned=stunned;
+            chainShot.contacts[^1].stunResisted=ball&&!stunned;
         }
     }
     void LabOffense(int v,bool ok){

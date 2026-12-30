@@ -13,12 +13,20 @@ internal static class WatchAssets {
  internal const string Actions="<b>Hook Strike</b> deals physical damage and spends whole points from your chain on the primary target.\n\n<b>Stand Firm</b> costs 2 Faith. Block and counter the selected attacker. At level 6 a complete stop adds 1 damage.\n\n<b>Hold Ground</b> gives up an attack. Repeat until Burden is full. On repeats, correct defenses earn only Burden. Land a physical hit to reset.\n\n<b>Altar Call</b> finishes weakened foes. Answer correctly, then roll for the hook. Commit Faith and whole Burden even on failure. Guard and evasion still apply.";
  internal static string Passives=>"<b>Burden Bearer</b> stores half of active prevention, up to 3/4/5/6. Each whole Burden absorbs 1 damage per direct hit, up to 3. A wrong attack answer pauses defensive rewards until a physical hit or Hold Ground.\n\n<b>Conviction</b> rewards correct defense, perfect phases and interrupts. Gain at most two per round.\n\n"+string.Join("\n",Growth.Select((s,i)=>i+"   "+s).Skip(2));
  internal static string Name(string id)=>id switch{"Call"=>"Altar Call","Hook"=>"Hook Strike","Stand"=>"Stand Firm","Hold"=>"Hold Ground","Live"=>"Going Live","Unshake"=>"Unshakeable","Wall"=>"Barricade","Spirit"=>"Spirit","Ball"=>"Wrecking Ball","Valor"=>"Mighty Man of Valor","Warning"=>"Watchman’s Warning",_=>id};
+ internal static string BallDescription=>
+  $"Ground slam targets all enemies. Base damage {string.Join("/",Enumerable.Range(1,4).Select(T.BallBaseDamage))} each. " +
+  $"Base stun {string.Join("/",Enumerable.Range(1,4).Select(T.BallBaseStun))}% for one action. At 3+ links, Guard −1 for the hit check.";
  internal static string Forecast(string id,int v,T t){
   if(id=="Call"){
    int low=t.CallForecast(t.Focus,v),high=t.CallForecast(t.Focus,v,t.Weapon);
    return high>low?$"{low}-{high} HP":low==0?"Blocked":low+" HP";
   }
-  string raw=id switch{"Stand"=>"Counter","Dodge"=>"Evade","Block"=>"Block","Unshake"=>"Pool 8","Warning"=>"3 phases","Wall"=>"10 HP","Valor"=>t.Second==null?"6":"5 / 3","Ball"=>t.ChainTargetsFor(true).Length>1?(v+2)+" / "+v:(v+2).ToString(),"Hurl"=>"5 / 3","Pillars"=>(v+1)+" / "+(v==1?1:v==4?3:2),_=>"Hook"};
+  if(id=="Ball"){
+   var odds=t.ChainTargetsFor(true).Select(x=>t.BallStunChance(x,v)).ToArray();
+   int low=odds.Length==0?0:odds.Min(),high=odds.Length==0?0:odds.Max();
+   return $"{T.BallBaseDamage(v)} base each · Stun {(low==high?$"{low}%":$"{low}–{high}%")}";
+  }
+  string raw=id switch{"Stand"=>"Counter","Dodge"=>"Evade","Block"=>"Block","Unshake"=>"Pool 8","Warning"=>"3 phases","Wall"=>"10 HP","Valor"=>t.Second==null?"6":"5 / 3","Hurl"=>"5 / 3","Pillars"=>(v+1)+" / "+(v==1?1:v==4?3:2),_=>"Hook"};
   if(id=="Valor"){
    string odds=t.ValorChance(t.Focus,v)+"%"+(t.Second==null?"":" / "+t.ValorChance(t.Second,v)+"%");
    return raw+(t.PullBank>0?$" (+{t.PullBank})":"")+" · Stun "+odds;
@@ -95,7 +103,7 @@ public sealed partial class BoardPrototypeController {
     "Warning"=>"3 Faith. Answer correctly for 3 enemy phases. Correct defenses reduce enemy Strike by 1. Each phase absorbs 1 damage (2 at 3+ links), shared with the altar even on a miss.",
     "Live"=>"Hook plus three rounds of extra damage and eligible Faith. Mistakes shorten it.",
     "Valor"=>"Deal 6 base damage solo or 5 to the primary and 3 to the second enemy. Each hit may stun a survivor for one action. See the odds for each difficulty.",
-    "Ball"=>"Deal 3–6 base damage by difficulty and 1–4 to one adjacent enemy. At 3+ links, test against 1 less Guard (minimum 1) for this attack only.",
+    "Ball"=>WatchAssets.BallDescription,
     "Wall"=>"Protect yourself and an active altar with a shared 10 HP gate for three phases.",
     "Hurl"=>"Strike two neighbors and remove temporary wards.",
     "Pillars"=>"Strike up to four, break wards and test stun resistance. Three-round cooldown.",
@@ -105,7 +113,8 @@ public sealed partial class BoardPrototypeController {
     "Release"=>"Restore stored whole HP once. Resume the chain without spending your attack.",
     _=>"Avoid incoming attacks with a shared defense answer."
    };
-   list.Add(new Choice{Name=o.title,Icon=9,Cost=o.price,Hint=details,Reason=o.legal?null:o.id=="Hold"?t.HoldReason:"Unavailable this phase",Run=()=>WatchSelect(o)});
+   list.Add(new Choice{Name=o.title,Icon=9,Cost=o.price,Hint=details,WatchPreview=o.id is "Ball" or "Valor"?o.id:null,
+    Reason=o.legal?null:o.id=="Hold"?t.HoldReason:"Unavailable this phase",Run=()=>WatchSelect(o)});
   }
   if(!t.Defense&&t.Level>=5&&t.Taunter==null&&t.Living.Count(x=>!x.InPit)>2)
    list.Add(new Choice{Name="Select Second Target",Hint="Cycle Valor’s second enemy without spending a turn. Primary: "+Title(t.Focus)+" · Second: "+Title(t.Second),Icon=9,
@@ -137,11 +146,13 @@ public sealed partial class BoardPrototypeController {
    gate.uvRect=new Rect(.299f,.266f,.136f,.372f);
    RpgUi.Place(gate.rectTransform,p.x+ww*.6f,p.y,p.x+ww*1.6f,p.y+height);
   }
-  if(!t.Defense&&watchSkill is ("Valor" or "Ball")){
-   var second=t.ChainTargetsFor(watchSkill=="Ball").FirstOrDefault(x=>x!=t.Focus);
-   dock.Intent.text=second==null?"Single target":(watchSkill=="Ball"?"Adjacent · ":"Second · ")+Title(second);
+  if(!t.Defense&&watchSkill=="Ball"){
+   int faith=t.Menu().First(x=>x.id=="Ball").price;
+   dock.Intent.text=$"All Enemies · {faith} Faith";
+  }else if(!t.Defense&&watchSkill=="Valor"){
+   var second=t.ChainTargetsFor(false).FirstOrDefault(x=>x!=t.Focus);
+   dock.Intent.text=second==null?"Single target":"Second · "+Title(second);
   }
-  if(!t.Menu().Any(x=>x.id==watchSkill&&x.legal)){watchSkill=t.Defense?"Block":"Hook";tactic=Basic;}
   if(cast.TryGetValue(t.Hero,out var bearer))BurdenPlate(bearer.Foot,t.Bank,3+(t.Level-1)/4);
   if(!t.Defense&&watchSkill=="Call"&&t.Focus!=null){
    int odds=t.PullChance(t.Focus);

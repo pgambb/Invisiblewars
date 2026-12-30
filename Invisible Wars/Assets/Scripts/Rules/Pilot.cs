@@ -72,12 +72,13 @@ public sealed partial class TriviaBattle {
   // Going Live, a second strike or a new phase can change the same unit again.
   internal sealed class ChainContact {
    internal Unit target,cover;
-   internal bool primary,stunned,guardLowered,evaded;
+   internal bool primary,stunned,stunResisted,guardLowered,guarded,evaded;
    internal int damage,remaining,covered,coverRemaining;
   }
   Shot chainShot;
   internal sealed class Shot {
    internal readonly List<ChainContact> contacts=new();
+   internal Unit[] formation=Array.Empty<Unit>();
    internal bool warningCheck;
    internal Unit liveRecipient;
    internal int warningPhases;

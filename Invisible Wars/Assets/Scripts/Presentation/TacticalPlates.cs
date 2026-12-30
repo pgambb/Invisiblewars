@@ -280,10 +280,11 @@ namespace InvisibleWars
             ShopText(box,$"{Title(a)}   ·   Lv {a.Level}    {MeterText(a)}",.04f,.689f,.96f,.97f,23,Parchment,TextAlignmentOptions.Left);
             ShopText(box,role+"\n"+stat+"\n"+plan+(target==null||target==a||a.Done?"":"   ›   "+Title(target))+a.State+known+((a.Done&&t.CanSelectEnemy(a))||explanation==""?"":"\n"+explanation),.04f,.036f,.96f,.709f,21,RpgUi.Ivory,TextAlignmentOptions.Left);
         }
-        private bool Highlighted(U a,S? preview=null)
+        private bool Highlighted(U a,S? preview=null,string watchPreview=null)
         {
-            if(tactics.IsW&&!tactics.Defense&&watchSkill is ("Valor" or "Ball"))
-                return tactics.ChainTargetsFor(watchSkill=="Ball").Contains(a);
+            var watch=watchPreview??watchSkill;
+            if(tactics.IsW&&!tactics.Defense&&watch is ("Valor" or "Ball"))
+                return tactics.ChainTargetsFor(watch=="Ball").Contains(a);
             var skill=preview??tactic;
             return a==tactics.Focus&&(tactics.Defense||skill!=S.Darkness)||
                 !tactics.Defense&&a.Id>=4&&tactics.Affected(skill).Contains(a);

@@ -43,6 +43,7 @@ public static class WatchCheck {
    Debug.Log("WATCH held "+holds+" times and released "+cap/100+" at L"+level);
   }
  }
+ public static void VerifyCombatRefinements()=>T.VerifyWatchCasts();
  public static void Verify(){
   TriviaBattle.JudgmentQA();
   TestCharging();
@@ -89,6 +90,102 @@ public sealed partial class TriviaBattle
 {
     internal sealed partial class Tactical
     {
+        internal static void VerifyWatchCasts()
+        {
+            static Tactical Fight(int count,int rank,int links,int seed,int level=9)
+            {
+                var group=Enumerable.Range(0,count)
+                    .Select(i=>new Spec(BasicEnemy.Warrior,level,i==0?rank:0)).ToArray();
+                var t=new Tactical(HeroOccupation.Watchman,level,BoardChapter.Genesis,group,2,seed,new Balance());
+                t.Connect(null,new BoardRun(seed,BoardChapter.Genesis));
+                t.InitWatch(t.Book,seed);
+                t.Defense=false;
+                t.First=t.NeedQuestion=true;
+                t.w.links=links;
+                foreach(var foe in t.Foes)
+                {
+                    foe.HP=foe.Max=40;
+                    foe.Soak=foe.WardTier=foe.Stun=0;
+                    foe.ProtectedBy=null;
+                    foe.Evade=foe.StunPose=foe.NeedsCleanse=foe.Prepared=false;
+                    foe.Done=true;
+                    foe.Plan=Move.Hold;
+                }
+                t.Pick(0);
+                return t;
+            }
+
+            static void Check(bool valid,string issue)
+            {
+                if(!valid)throw new Exception("Watchman cast: "+issue);
+            }
+
+            int tested=0,stuns=0,resisted=0;
+            for(int count=1;count<=4;count++)
+            for(int tier=1;tier<=4;tier++)
+            for(int links=0;links<=5;links++)
+            for(int rank=0;rank<=3;rank++)
+            foreach(bool correct in new[]{false,true})
+            {
+                var t=Fight(count,rank,links,105+7*tested++);
+                int strike=t.Strike(tier,Skill.Attack);
+                foreach(var foe in t.Foes)foe.Guard=strike;
+                if(links>=3)t.Focus.Guard++;
+                int cost=t.Menu().Single(choice=>choice.id=="Ball").price;
+                int faith=t.Faith,spent=t.Spent,recovered=t.Recovered,questions=t.Questions;
+                var targetOdds=t.Foes.ToDictionary(foe=>foe,foe=>t.BallStunChance(foe,tier));
+                var roll=new System.Random(271+tested);
+                var expectedStun=t.Foes.ToDictionary(foe=>foe,foe=>correct&&targetOdds[foe]>0&&roll.Next(100)<targetOdds[foe]);
+                t.w.roll=new System.Random(271+tested);
+                t.SetQuestion(Skill.Attack);
+                var shot=t.Play("Ball",tier,correct,campaign:true);
+                Check(cost==6&&t.Spent-spent==6&&t.Recovered-recovered==(correct?tier-1:0)&&
+                    t.Faith==faith-6+(correct?tier-1:0)&&t.Questions==questions+1&&t.Conviction==links,"one payment and answer reward");
+                Check(shot.contacts.Count==(correct?count:0),"eligible targets match the whole formation");
+                foreach(var contact in shot.contacts)
+                {
+                    Check(contact.damage==tier+1&&contact.remaining==40-contact.damage&&contact.guardLowered==(links>=3),
+                        $"damage, Guard and difficulty, {rank}/{tier}/{links}");
+                    Check(contact.stunned==expectedStun[contact.target] && contact.target.Stun==(contact.stunned?1:0),
+                        $"one independent stun check per survivor, {rank}/{tier}/{links}");
+                    stuns+=contact.stunned?1:0;
+                    resisted+=contact.stunResisted?1:0;
+                }
+            }
+            var special=Fight(4,3,0,900);
+            foreach(var foe in special.Foes)foe.Guard=special.Strike(3,Skill.Attack);
+            special.Foes[0].Card.SkillResistances=new[]{new SkillResistance{skill="Stun",points=100}};
+            special.Foes[1].HP=1;
+            special.Foes[2].PitRound=1;
+            special.Foes[3].Guard=99;
+            special.Foes[3].Evade=true;
+            special.stored=300;
+            special.SetQuestion(Skill.Attack);
+            var blast=special.Play("Ball",3,true,campaign:true);
+            Check(blast.contacts.Count==3&&blast.contacts[0].stunResisted&&!blast.contacts[0].stunned&&
+                blast.contacts[1].remaining==0&&!blast.contacts[1].stunned&&
+                !blast.contacts.Any(c=>c.target==special.Foes[2])&&blast.contacts[2].evaded&&blast.contacts[2].damage==0&&
+                blast.spent==3&&special.Bank==0,"immunity, lethal hit, isolation, evasion and one Burden discharge");
+            int valorCasts=0;
+            for(int count=1;count<=4;count++)
+            for(int tier=1;tier<=4;tier++)
+            for(int links=0;links<=5;links++)
+            for(int rank=0;rank<=3;rank++)
+            foreach(bool correct in new[]{false,true})
+            {
+                var valor=Fight(count,rank,links,105+7*valorCasts++);
+                foreach(var foe in valor.Foes)foe.Guard=valor.Strike(tier,Skill.Attack);
+                valor.SetQuestion(Skill.Attack);
+                var shot=valor.Play("Valor",tier,correct,campaign:true);
+                var expectedDamage=!correct?Array.Empty<int>():count==1?new[]{6}:new[]{5,3};
+                Check(valor.Spent==5&&valor.Questions==1&&valor.Recovered==(correct?tier-1:0)&&valor.Conviction==links&&
+                    shot.contacts.Select(c=>c.damage).SequenceEqual(expectedDamage),
+                    $"Valor keeps its original cost, targets and damage, {rank}/{tier}/{links}");
+            }
+            Check(stuns>0&&resisted>0,"coverage includes stuns and resistance");
+            Debug.Log($"PASS Watchman combat refinements: {tested} Wrecking Ball casts, {valorCasts} Mighty Man of Valor casts, {stuns} Ball stuns, {resisted} Ball stuns resisted; 1–4 enemies, all ranks, 0–5 links, Guard, evasion, lethal hits, immunity and Burden.");
+        }
+
         internal static void VerifyBurdenSoak()
         {
             Shot Defend(int charge, bool correct)

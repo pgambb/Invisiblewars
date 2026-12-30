@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -36,26 +37,47 @@ namespace InvisibleWars
             view.transform.SetParent(theater,false);
             RpgUi.Place(view.rectTransform,0,0,1,1);
             view.raycastTarget=false;
-            var notices=new System.Collections.Generic.List<RectTransform>();
-            float first=ball?1.49f:.78f,second=ball?1.85f:1.49f;
-            float duration=still?1.15f:ball?2.78f:2.37f;
-            float time=0;
-            bool frozen=false;
-            int last=-1,shown=0;
-            Vector2 Center(T.ChainContact c){
-                var p=cast[c.target].Foot;
+            var notices=new List<RectTransform>();
+            var reactions=new Dictionary<T.Unit,(float start,int hp)>();
+            var shownHealth=new Dictionary<T.Unit,int>();
+            for(int i=0;i<shot.hp.Length;i++)shownHealth[t.Foes[i]]=shot.hp[i];
+
+            Vector2 Foot(T.Unit unit)=>cast[unit].Foot;
+            Vector2 Center(T.Unit unit){
+                var p=cast[unit].Foot;
                 return new Vector2(p.x,p.y+.106f*p.z);
             }
-            void Feedback(T.Unit unit,int damage,int hp,string status,int row){
+            var firstTarget=Center(hits[0].target);
+            var secondTarget=hits.Length>1?Center(hits[1].target):firstTarget;
+            Vector2 ground=Vector2.zero;
+            if(ball)
+            {
+                var formation=shot.formation.Length==0?hits.Select(c=>c.target).ToArray():shot.formation;
+                foreach(var unit in formation)ground+=Foot(unit);
+                ground/=formation.Length;
+            }
+            float castAspect=theater.rect.height/Mathf.Max(1,theater.rect.width);
+            var timings=new float[hits.Length];
+            for(int i=0;i<hits.Length;i++)
+                timings[i]=still?.08f:ball?WatchChainView.SlamTime+WatchChainView.WaveDelay(ground,Foot(hits[i].target),castAspect):
+                    i==0?WatchChainView.WhipContact:WatchChainView.WhipSecond;
+            var schedule=Enumerable.Range(0,hits.Length).OrderBy(i=>timings[i]).ToArray();
+            float duration=still?1.12f:ball?3.12f:hits.Length>1?2.37f:1.85f;
+            float time=0;
+            bool frozen=false,slamSound=false,quieted=false;
+            int last=-1,shown=0;
+
+            void Feedback(T.Unit unit,int damage,string status,bool cover=false){
                 var p=cast[unit].Foot;
+                int hp=shownHealth[unit]=Mathf.Max(0,shownHealth[unit]-damage);
                 SetHealth(unit,hp);
+                if(damage>0)reactions[unit]=(time,hp);
                 string number=damage>0?$"−{damage} HP":status=="Evaded"?"":"0 HP";
                 string line=number+(status.Length==0?"":number.Length==0?status:" · "+status);
-                notices.Add(WatchNotice(line,p.x,Mathf.Min(.965f,p.y+.366f*p.z)+(row==2?-.066f:0),
+                notices.Add(WatchNotice(line,p.x,Mathf.Min(.965f,p.y+.366f*p.z)-(cover?.066f:0),
                     Mathf.Clamp(.0104f*line.Length,.087f,.208f)));
             }
-            void React(T.Unit unit,int damage,int hp,float age){
-                if(damage<=0)return;
+            void React(T.Unit unit,int hp,float age){
                 var figure=cast[unit];
                 var p=figure.Foot;
                 if(figure.Ward&&unit.WardTier==0)RemoveWard(figure,false);
@@ -68,13 +90,17 @@ namespace InvisibleWars
                 }else figure.Image.texture=figure.Idle;
                 Position(figure,p);
             }
-            try{
+            try
+            {
                 foreach(var c in hits)if(c.stunned)waitingForChainHit.Add(c.target);
                 view.Initialize(ball);
+                view.SetContacts(hits.Select(c=>Center(c.target)).ToArray(),timings,hits.Select(c=>c.damage>0).ToArray());
                 sound.clip=Resources.Load<AudioClip>("PrototypeAudio/Drubles/"+shot.id);
+                var whipImpact=ball?null:Resources.Load<AudioClip>("PrototypeAudio/CleaveImpact");
                 sound.volume=prototypeAudio.MusicMuted?0:prototypeAudio.MusicVolume;
                 if(sound.clip&&!still)sound.Play();
-                while(time<duration){
+                while(time<duration)
+                {
                     if(MenuIsOpen||Time.timeScale==0){
                         if(!frozen)sound.Pause();
                         frozen=true;
@@ -82,11 +108,31 @@ namespace InvisibleWars
                         continue;
                     }
                     if(frozen){sound.UnPause();frozen=false;}
-                    float d=still?first:time;
-                    int frame=Mathf.Min(frames-1,(int)(30*d));
+                    float d=still?(ball?WatchChainView.SlamTime:WatchChainView.WhipContact):time;
+                    if(ball&&!still&&sound.clip&&!quieted&&d>=1.17f)
+                    {
+                        sound.Stop();
+                        quieted=true;
+                    }
+                    if(ball&&!still&&sound.clip&&!slamSound&&d>=WatchChainView.SlamTime)
+                    {
+                        sound.Play();
+                        sound.time=1.23f;
+                        slamSound=true;
+                    }
+                    float frameTime=d*30;
+                    if(ball)
+                        frameTime=d<.44f?Mathf.Lerp(0,15,Mathf.InverseLerp(0,.44f,d)):
+                            d<1.36f?Mathf.Lerp(15,36,Mathf.InverseLerp(.44f,1.36f,d)):
+                            d<WatchChainView.SlamTime?Mathf.Lerp(36,46,Mathf.InverseLerp(1.36f,WatchChainView.SlamTime,d)):
+                            Mathf.Lerp(46,frames-1,Mathf.InverseLerp(WatchChainView.SlamTime,3.04f,d));
+                    else if(hits.Length==1&&d>WatchChainView.WhipContact)
+                        frameTime=Mathf.Lerp(23,frames-1,Mathf.InverseLerp(WatchChainView.WhipContact,1.72f,d));
+                    int frame=Mathf.Min(frames-1,(int)frameTime);
                     string key=shot.id+frame.ToString("00");
                     var pose=WatchAssets.Pose(key);
-                    if(last!=frame){
+                    if(last!=frame)
+                    {
                         tex.LoadImage(File.ReadAllBytes(Path.Combine(WatchAssets.Root,"Drubles",key+".png")),false);
                         img.texture=tex;
                         last=frame;
@@ -97,34 +143,35 @@ namespace InvisibleWars
                     RpgUi.Place(img.rectTransform,foot.x-300*scale*ratio,foot.y-200*scale,
                         foot.x+(tex.width-300)*scale*ratio,foot.y+520*scale);
                     Vector2 Project(float x,float y)=>new(foot.x+(x-300)*scale*ratio,foot.y+(520-y)*scale);
-                    Vector2 hand=Project(pose.x,pose.y);
-                    view.Animate(d,still,ratio,hand,foot,Center(hits[0]),hits.Length>1?Center(hits[1]):Center(hits[0]),
-                        hits.Length>1,first,second,hits[0].damage>0,hits.Length>1&&hits[1].damage>0);
-                    if(ball&&!still){
-                        float age=d-(d<first?.43f:d<second||hits.Length==1?first:second);
-                        if(d>=view.CrashTime)age=d-view.CrashTime;
-                        float impulse=age<0?0:.0026f*Mathf.Sin(86*age)*(1-Mathf.Clamp01(age/.16f));
-                        battleStage.SetWatchPressure(view.GripEnd,0,0,impulse);
+                    view.Animate(d,still,ratio,Project(pose.x,pose.y),foot,firstTarget,secondTarget,ground,hits.Length>1);
+                    if(ball&&!still)
+                    {
+                        float age=d-WatchChainView.SlamTime;
+                        float impulse=age<0?0:.0038f*Mathf.Sin(78*age)*(1-Mathf.Clamp01(age/.24f));
+                        battleStage.SetWatchPressure(ground,0,0,impulse);
                     }
                     hero.BurdenAura?.Track(foot,height*.36f,view.GripEnd,Project(pose.fx,pose.fy));
-                    if(shot.spent>0)hero.BurdenAura?.Release(d,first);
-                    for(int i=0;i<hits.Length;i++){
+                    if(shot.spent>0)hero.BurdenAura?.Release(still?time:d,timings[0]);
+                    while(shown<schedule.Length&&time>=timings[schedule[shown]])
+                    {
+                        int i=schedule[shown++];
                         var c=hits[i];
-                        float age=still?time:d-(i==0?first:second);
-                        if(age<0)continue;
-                        if(shown==i){
-                            waitingForChainHit.Remove(c.target);
-                            string effect=c.evaded?"Evaded":c.stunned?"Stunned":"";
-                            if(c.guardLowered)effect+=(effect==""?"":" · ")+"Guard −1";
-                            Feedback(c.target,c.damage,c.remaining,effect,i);
-                            if(c.covered>0)Feedback(c.cover,c.covered,c.coverRemaining,"Cover",2);
-                            shown++;
-                        }
-                        if(c.covered>0)React(c.cover,c.covered,c.coverRemaining,age);
-                        React(c.target,c.damage,c.remaining,age);
+                        view.MarkContact(i);
+                        waitingForChainHit.Remove(c.target);
+                        if(i==1&&!ball&&!still&&whipImpact&&(c.damage>0||c.covered>0))
+                            sound.PlayOneShot(whipImpact,.65f);
+                        string effect=c.evaded?"Evaded":c.guarded?"Guarded":c.stunned?"Stunned":
+                            c.stunResisted?"Stun resisted":c.damage==0&&c.covered==0?"Absorbed":"";
+                        if(c.guardLowered)effect+=(effect==""?"":" · ")+"Guard −1";
+                        Feedback(c.target,c.damage,effect);
+                        if(c.covered>0)Feedback(c.cover,c.covered,"Cover",true);
                     }
+                    foreach(var reaction in reactions)
+                        React(reaction.Key,reaction.Value.hp,time-reaction.Value.start);
                     yield return null;
-                    time+=Mathf.Min(.045f,Time.unscaledDeltaTime);
+                    float limit=ball&&!still&&time<WatchChainView.SlamTime?WatchChainView.SlamTime:duration;
+                    if(shown<schedule.Length)limit=Mathf.Min(limit,timings[schedule[shown]]);
+                    time=Mathf.Min(limit,time+Mathf.Min(.045f,Time.unscaledDeltaTime));
                 }
             }finally{
                 if(ball&&!still)battleStage.SetWatchPressure(Vector2.zero,0,0,0);
@@ -148,13 +195,40 @@ namespace InvisibleWars
     {
         static Texture2D hookArt,rockArt;
         RawImage hook,rock;
-        Vector2 hand,tip,center,origin,target,other,ground,crash;
-        float clock,ratio,slack,first,second,shatter;
-        bool ball,two,still,landed,alsoLanded;
+        Vector2 hand,tip,center,crash;
+        Vector2[] contactPoints;
+        float[] contactTimes;
+        bool[] contactHits,delivered,aligned;
+        float clock,ratio,slack,whipBend;
+        bool ball,still;
+        internal const float WhipContact=.78f,WhipSecond=1.49f,SlamTime=1.97f;
+        const float ShockSpeed=1.8f,GroundDepth=.40f,BallSize=.245f,BallRadius=.091f;
         internal Vector2 GripEnd=>new(tip.x*ratio,tip.y);
-        internal float CrashTime=>shatter;
+        internal Vector2 SlamPoint=>new(crash.x*ratio,crash.y);
+        internal float CrashTime=>SlamTime;
         internal float TimeInCast=>clock;
-        internal bool AtTarget(int index)=>clock>=(index==0?first:second)&&Vector2.Distance(center,index==0?target:other)<.002f;
+        internal bool AtTarget(int index)=>delivered[index];
+        internal bool AlignedAtContact(int index)=>aligned[index];
+        internal bool BallAtGround=>ball&&rock.enabled&&Vector2.Distance(center-Up*BallRadius,crash)<.017f;
+        internal void MarkContact(int index)
+        {
+            delivered[index]=true;
+            aligned[index]=still||ball||Vector2.Distance(center,Field(contactPoints[index]))<.045f;
+        }
+        internal static float WaveDelay(Vector2 origin,Vector2 target,float aspect)
+        {
+            var delta=target-origin;
+            return new Vector2(delta.x/aspect,delta.y/GroundDepth).magnitude/ShockSpeed;
+        }
+        internal void SetContacts(Vector2[] points,float[] times,bool[] hits)
+        {
+            contactPoints=points;
+            contactTimes=times;
+            contactHits=hits;
+            delivered=new bool[points.Length];
+            aligned=new bool[points.Length];
+        }
+        Vector2 Field(Vector2 point)=>new(point.x/ratio,point.y);
         static readonly Color Gold=new(1,.75f,.25f);
         static readonly Color Ink=new(.066f,.071f,.097f);
         static readonly Color Steel=new(.84f,.82f,.75f);
@@ -184,55 +258,94 @@ namespace InvisibleWars
         static float Ease(float p)=>p*p*(3-2*p);
         static Vector2 Arc(Vector2 a,Vector2 b,float p,float lift)=>
             Vector2.Lerp(a,b,p)+Up*(4*p*(1-p)*lift);
+        static Vector2 Bezier(Vector2 a,Vector2 b,Vector2 c,Vector2 d,float p)
+        {
+            var first=Vector2.Lerp(a,b,p);
+            var middle=Vector2.Lerp(b,c,p);
+            var last=Vector2.Lerp(c,d,p);
+            return Vector2.Lerp(Vector2.Lerp(first,middle,p),Vector2.Lerp(middle,last,p),p);
+        }
+
         internal void Animate(float d,bool reduced,float aspect,Vector2 grip,Vector2 foot,
-            Vector2 a,Vector2 b,bool pair,float primaryTime,float secondaryTime,bool hitA,bool hitB){
-            ratio=aspect;clock=d;two=pair;still=reduced;first=primaryTime;second=secondaryTime;
-            landed=hitA;alsoLanded=hitB;
-            Vector2 Field(Vector2 p)=>new(p.x/ratio,p.y);
-            hand=Field(grip);origin=Field(foot);target=Field(a);other=Field(b);
+            Vector2 primary,Vector2 secondary,Vector2 ground,bool pair)
+        {
+            ratio=aspect;clock=d;still=reduced;
+            hand=Field(grip);
+            var origin=Field(foot);
+            var rest=hand-Up*.049f;
             float P(float start,float end)=>Mathf.InverseLerp(start,end,d);
-            Vector2 rest=hand-Up*.049f;
-            ground=origin+new Vector2(.174f,.012f);
-            var rear=origin+new Vector2(-.158f,.184f);
-            var crest=origin+new Vector2(.015f,.351f);
-            var last=two?other:target;
-            shatter=two?2.13f:1.96f;
-            crash=new Vector2(Mathf.Clamp(last.x+.065f,.132f,1/ratio-.132f),last.y-.036f);
             slack=.009f;
-            if(ball){
-                float emerge=Ease(P(.43f,.94f));
-                var lifted=origin+new Vector2(.148f,.188f);
-                var crown=origin+new Vector2(-.029f,.377f);
-                if(d<.43f)center=Arc(rest,ground,Mathf.Pow(P(.04f,.43f),2),.048f);
-                else if(d<.94f)center=Arc(ground,lifted,emerge,-.011f);
-                else if(d<1.24f)center=Arc(lifted,crown,Ease(P(.94f,1.24f)),.046f);
-                else if(d<first)center=Arc(crown,target,Mathf.Pow(P(1.24f,first),1.65f),.052f);
-                else if(two&&d<second)center=Arc(target,other,P(first+.075f,second),.086f);
-                else center=Arc(last,crash,Mathf.Pow(P((two?second:first)+.075f,shatter),1.7f),.013f);
-                float size=.298f*emerge;
-                rock.enabled=d>.43f&&d<shatter;
-                // The leading edge makes contact. Keep the struck actor visible.
-                var surface=Vector2.MoveTowards(center,hand,size*.25f*P(1.29f,first)*(1-P(two?second:first,shatter)));
-                PlacePart(rock,surface,size,still?-45:-265*d*d*.55f);
-                tip=Vector2.MoveTowards(surface,hand,size*.31f);
-                if(d>shatter)tip=Arc(crash,rest,Ease(P(shatter,shatter+.44f)),.084f);
-                slack+=.036f*(1-emerge)+.055f*Mathf.Sin(Mathf.PI*P(shatter,shatter+.44f));
-            }else{
-                if(d<.34f)center=Arc(rest,rear,Ease(P(0,.34f)),.03f);
-                else if(d<.52f)center=Arc(rear,crest,P(.34f,.52f),.033f);
-                else if(d<first)center=Arc(crest,target,Mathf.Pow(P(.52f,first),1.7f),.055f);
-                else if(two&&d<second){
-                    float p=P(first+.08f,second);
-                    var redirect=Vector2.Lerp(hand,Vector2.Lerp(target,other,.5f),.55f)+Up*.166f;
-                    center=p<.5f?Arc(target,redirect,Ease(2*p),.04f):Arc(redirect,other,Mathf.Pow(p*2-1,1.65f),.02f);
-                    slack+=.085f*Mathf.Sin(Mathf.PI*p);
-                }else center=Arc(last,rest,Ease(P(two?second+.09f:first+.12f,2.12f)),-.058f);
+            whipBend=0;
+            if(ball)
+            {
+                crash=Field(ground);
+                var groundBall=crash+Up*BallRadius;
+                var orbit=origin+new Vector2(.134f,.245f);
+                Vector2 Swing(float phase)=>orbit+Vector2.Scale(Dir(phase),new Vector2(.179f,.141f));
+                float windup=P(.43f,1.36f);
+                float angle=-Mathf.PI*.5f-3*Mathf.PI*(.35f*windup+.65f*windup*windup);
+                var atFeet=Swing(-Mathf.PI*.5f);
+                var crest=Swing(-Mathf.PI*3.5f);
+                if(d<.43f)center=Arc(atFeet-new Vector2(.057f,.009f),atFeet,Ease(P(0,.43f)),.013f);
+                else if(d<1.36f)center=Swing(angle);
+                else if(d<SlamTime)
+                {
+                    float p=P(1.36f,SlamTime);
+                    var apex=new Vector2(Mathf.Lerp(crest.x,groundBall.x,.67f),Mathf.Max(crest.y+.20f,groundBall.y+.22f));
+                    center=Bezier(crest,crest+new Vector2(.27f,.023f),apex,groundBall,p);
+                }
+                else
+                {
+                    float recovery=Ease(P(SlamTime+.20f,3.05f));
+                    center=Arc(groundBall,atFeet, recovery,.068f);
+                    center.y+=.027f*Mathf.Sin(Mathf.PI*P(SlamTime,SlamTime+.20f));
+                }
+                float margin=BallSize*.48f;
+                center.x=Mathf.Clamp(center.x,margin,1/ratio-margin);
+                center.y=Mathf.Clamp(center.y,margin,1-margin);
+                float roll=d<SlamTime?
+                    Mathf.Lerp(-35,-720,windup)* (1-Ease(P(1.36f,SlamTime))) -720*Ease(P(1.36f,SlamTime)):
+                    -720-180*Ease(P(SlamTime+.20f,3.05f));
+                PlacePart(rock,center,BallSize,roll);
+                float opacity=Ease(P(0,.15f))*(1-Ease(P(2.96f,3.12f)));
+                rock.color=new Color(1,1,1,opacity);
+                rock.enabled=opacity>.001f;
+                tip=Vector2.Lerp(rest,Vector2.MoveTowards(center,hand,BallSize*.36f),opacity);
+                slack+=.027f*(1-P(.43f,1.36f))+.034f*Mathf.Sin(Mathf.PI*P(SlamTime,3.11f));
+            }
+            else
+            {
+                var target=Field(primary);
+                var other=Field(secondary);
+                var rear=origin+new Vector2(-.158f,.184f);
+                var crest=origin+new Vector2(.015f,.351f);
+                var direction=new Vector2(Mathf.Sign(target.x-crest.x),.12f).normalized;
+                if(d<.36f)center=Arc(rest,rear,Ease(P(0,.36f)),.035f);
+                else if(d<.52f)center=Arc(rear,crest,Ease(P(.36f,.52f)),.032f);
+                else if(d<WhipContact)
+                    center=Bezier(crest,crest+direction*.145f,target-direction*.10f,target,P(.52f,WhipContact));
+                else if(pair&&d<WhipSecond)
+                {
+                    float p=P(WhipContact,WhipSecond);
+                    var through=target+direction*.235f;
+                    var across=new Vector2(other.x+direction.x*.12f,Mathf.Max(target.y,other.y)+.32f);
+                    center=Bezier(target,through,across,other,p);
+                    whipBend=.14f*Mathf.Sin(Mathf.PI*p);
+                }
+                else
+                {
+                    float p=P(pair?WhipSecond:WhipContact,pair?2.17f:1.74f);
+                    var last=pair?other:target;
+                    var follow=pair?new Vector2(-direction.x*.06f,-.14f):direction*.19f;
+                    center=Bezier(last,last+follow,rest-Up*.09f,rest,Ease(p));
+                    slack+=.075f*Mathf.Sin(Mathf.PI*p);
+                }
                 tip=center;
-                slack+=.042f*(1-P(.46f,first))+.069f*Mathf.Sin(Mathf.PI*P(two?second:first,2.12f));
+                slack+=.042f*(1-P(.46f,WhipContact));
             }
             Vector2 aim=(tip-hand).normalized;
-            float hookSize=ball?.066f:.062f;
-            PlacePart(hook,tip+aim*hookSize*.31f,hookSize,Vector2.SignedAngle(Vector2.down,aim));
+            float hookSize=ball?.043f:.062f;
+            PlacePart(hook,tip+aim*hookSize*.26f,hookSize,Vector2.SignedAngle(Vector2.down,aim));
             SetVerticesDirty();
         }
 
@@ -272,23 +385,31 @@ namespace InvisibleWars
         protected override void OnPopulateMesh(VertexHelper mesh){
             mesh.Clear();
             if(!hook)return;
-            if(ball){
-                Burst(mesh,ground,clock-.42f,true);
-                Burst(mesh,ground,clock-.67f,true);
-                Burst(mesh,crash,clock-shatter,true);
-                if(!still&&clock>1.26f&&clock<shatter){
-                    var tail=(hand-center).normalized;
-                    for(int j=-2;j<=2;j++){
-                        var p=center+Vector2.Perpendicular(tail)*(.035f*j);
-                        var edge=Vector2.Perpendicular(tail)*.006f;
-                        Quad(mesh,p-edge,p+edge,p+tail*(.32f-.022f*j*j),p-edge,new Color(1,.83f,.56f,.47f));
+            if(ball&&!still)
+            {
+                float age=clock-SlamTime;
+                Burst(mesh,crash,age,true);
+                if(age>=0&&age<.52f)
+                {
+                    float radius=Mathf.Max(.014f,ShockSpeed*age);
+                    float alpha=1-age/.52f;
+                    for(int i=0;i<48;i++)
+                    {
+                        Vector2 a=Vector2.Scale(Dir(i*Mathf.PI/24),new Vector2(1,GroundDepth));
+                        Vector2 b=Vector2.Scale(Dir((i+1)*Mathf.PI/24),new Vector2(1,GroundDepth));
+                        Quad(mesh,crash+a*radius,crash+b*radius,crash+b*(radius+.027f),crash+a*(radius+.027f),
+                            new Color(.89f,.73f,.46f,.30f*alpha));
+                        Line(mesh,crash+a*(radius+.009f),crash+b*(radius+.009f),.005f,new Color(1,.88f,.61f,.76f*alpha));
                     }
+                    if(age<.12f)Burst(mesh,crash,age*2.6f,false);
                 }
             }
-            if(landed)Burst(mesh,target,clock-first,false);
-            if(two&&alsoLanded)Burst(mesh,other,clock-second,false);
-            int n=Mathf.Clamp(Mathf.RoundToInt((Vector2.Distance(hand,tip)+slack)*63),3,150);
-            Vector2 Point(float f)=>Vector2.Lerp(hand,tip,f)-Up*(slack*Mathf.Sin(Mathf.PI*f));
+            if(contactPoints!=null)
+                for(int i=0;i<contactPoints.Length;i++)
+                    if(contactHits[i])Burst(mesh,Field(contactPoints[i]),clock-contactTimes[i],false);
+            int n=Mathf.Clamp(Mathf.RoundToInt((Vector2.Distance(hand,tip)+slack+whipBend*.6f)*63),3,150);
+            Vector2 Point(float f)=>Vector2.Lerp(hand,tip,f)+Up*((whipBend-slack)*Mathf.Sin(Mathf.PI*f)
+                +whipBend*.24f*Mathf.Sin(2*Mathf.PI*f));
             for(int i=0;i<n;i++){
                 var a=Point(i/(float)n);var b=Point((i+1f)/n);
                 var tangent=(b-a).normalized;
