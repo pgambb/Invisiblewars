@@ -24,6 +24,8 @@ Peter supplied the final Lucifer painting for *The Enemy’s Design* around 0:23
 
 Peter flagged Mateo's missing legs in the closing threshold shot. The revised illustration shows his whole figure, both boots planted on the church flagstones and the field rod touching the floor. The final two crops retain that framing. [Illustration record](../work/CinematicReview/MateoThreshold/Artwork.md)
 
+Peter also reviewed the Elias alley sequence. The visitor now matches his recorded male voice and wears contemporary military clothing. The entrance and kneeling action have distinct paintings. Elias stays in his field uniform before the armor reveal, and the bread insert shows the meal set on the stone. [Elias art record](../work/CinematicReview/EliasAlley/Artwork.md)
+
 ## Hero introductions
 
 | Review order | Introduction | First sequence to screen | Candidate change |
