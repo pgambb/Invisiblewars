@@ -318,6 +318,7 @@ namespace InvisibleWars
         private void LateUpdate()
         {
             if(!initializationComplete||titleGate&&titleGate.Blocking)return;
+            UpdateItemsShortcut();
             TickElior();
             TickAngels();
             UpdateIdolAtmosphere();
@@ -346,6 +347,7 @@ namespace InvisibleWars
             }
             UpdateHedgeVisual();
             UpdateVitalsCues();
+            UpdateMapPointer();
             UpdateRoutePresentation();
             AnimateMapEffect();
             PositionTrapMarkers();
@@ -504,7 +506,7 @@ namespace InvisibleWars
                                 focus = tile = i;
                     }
                 }
-                if (tile >= 0 && mouse.leftButton.wasPressedThisFrame)
+                if (tile >= 0 && mapClickReleased)
                 {
                     ChooseRouteAt(tile);
                     return;
@@ -650,7 +652,7 @@ namespace InvisibleWars
             }
             if (BoardRun.UsesExploration(chapter) && run.NeedsRoute)
             {
-                message.text = $"{rollMessage}Plan a route, then press Proceed. Moves left: {run.RemainingSteps}.";
+                message.text = $"{rollMessage}Plan a route or double-click a space to travel there. Moves left: {run.RemainingSteps}.";
                 UpdateControls();
                 yield break;
             }
@@ -722,6 +724,8 @@ namespace InvisibleWars
             if(tactics!=null)ClearFormation();
             StopItemRecovery();
             CancelHeldRoll();
+            CancelMapGesture();
+            mapCameraCenter = null;
             slowedPreview = null;
 
             battle = null;
@@ -928,7 +932,7 @@ namespace InvisibleWars
                 CreateClearPanel(screen.transform);
                 CreateBoardEffects(screen.transform);
                 CreateFieldActions(screen.transform, rect);
-                boardPouchButton = AddButton("Items", rect, 0.632f, 0.746f, ShowPouch, DockButtonBottom, DockButtonTop);
+                boardPouchButton = AddButton("Items [I]", rect, 0.632f, 0.746f, ShowPouch, DockButtonBottom, DockButtonTop);
                 RpgUi.Icon(boardPouchButton, "pouch");
                 CreateEnemyIntro(screen.transform);
                 if(staged)yield return null;
@@ -3508,7 +3512,7 @@ namespace InvisibleWars
             takeHitButton = AddButton("Take the hit", panel, 0.53f, 0.92f, () => ResolveDefense(false), 0.19f, 0.44f);
             takeHitButton.GetComponentInChildren<TMP_Text>().text = "Take the hit\nKeep your Faith";
             pouchButton = AddButton("Treasure pouch", panel, .886f, .976f, ShowPouch, .045f, .34f);
-            SetCommand(pouchButton, "Items", "Open the treasure pouch.", "pouch");
+            SetCommand(pouchButton, "Items", "Open the treasure pouch [I].", "pouch");
 
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
             CreateCommandTabs(panel);

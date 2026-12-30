@@ -14,6 +14,10 @@ namespace InvisibleWars
         private Vector3 edenCameraHome;
         private Bounds edenMapBounds;
         private bool followingEden;
+        private Vector3? mapCameraCenter;
+        private Mouse mapGestureMouse;
+        private Vector2 mapPressPoint, mapLastPoint;
+        private bool mapDragging, mapClickReleased;
         private int edenZoom = EdenZoomLevels.Length - 1;
         private bool edenChestOffer;
         private bool declinedEdenChest;
@@ -140,22 +144,106 @@ namespace InvisibleWars
 
         private readonly List<BoardSpace> edenPlan = new();
         private Button edenProceed, edenUndo, edenEnd;
+        private const double TravelDoubleClickSeconds = .45;
+        private BoardSpace? lastTravelClick;
+        private double lastTravelClickAt;
         private BoardSpace PlanTip => edenPlan.Count == 0 ? run.Position : edenPlan[edenPlan.Count - 1];
         private bool PlanningTravel => run != null && run.NeedsRoute && !moving && !edenChestOffer
             && boardPanel.activeInHierarchy && !MenuIsOpen && !AdvancementOpen && !pouchPanel.activeSelf
             && !storyRunning && !onBattleStage && trivia == null;
 
+        private void CancelMapGesture()
+        {
+            mapGestureMouse = null;
+            mapDragging = mapClickReleased = false;
+            lastTravelClick = null;
+        }
+
+        private void UpdateMapPointer()
+        {
+            mapClickReleased = false;
+            bool autoFollow = (moving && !wildChoosing) || holdingRoll || storyRunning ||
+                onBattleStage || frameExodus || seaSequence;
+            if (autoFollow) mapCameraCenter = null;
+            var mouse = Mouse.current;
+            if (autoFollow || mouse == null || boardCamera == null || !boardPanel.activeInHierarchy ||
+                MenuIsOpen || AdvancementOpen || Arranging || GuideIsOpen || trivia != null ||
+                pouchPanel.activeSelf || boardEffectPrompt.activeSelf || fieldActionPanel && fieldActionPanel.activeSelf ||
+                slingTargets && slingTargets.gameObject.activeSelf)
+            {
+                CancelMapGesture();
+                return;
+            }
+
+            Vector2 point = mouse.position.ReadValue();
+            var events = EventSystem.current;
+            bool overUI = events?.IsPointerOverGameObject(mouse.deviceId) == true;
+            bool onMap = boardCamera.pixelRect.Contains(point) && !overUI;
+            if (mouse.rightButton.wasPressedThisFrame && onMap)
+            {
+                mapCameraCenter = null;
+                CancelMapGesture();
+                if (race != null) FollowWilderness(true);
+                return;
+            }
+            if (mouse.leftButton.wasPressedThisFrame)
+            {
+                if (!onMap)
+                {
+                    CancelMapGesture();
+                    return;
+                }
+                mapDragging = false;
+                mapGestureMouse = mouse;
+                mapPressPoint = mapLastPoint = point;
+            }
+            if (mapGestureMouse != mouse) return;
+
+            float threshold = events?.pixelDragThreshold ?? 5;
+            mapDragging |= (point - mapPressPoint).sqrMagnitude > threshold * threshold;
+            if (mapDragging)
+            {
+                lastTravelClick = null;
+                Vector3 shift = boardCamera.ScreenToWorldPoint(mapLastPoint) - boardCamera.ScreenToWorldPoint(point);
+                mapCameraCenter = boardCamera.transform.position + shift;
+                mapLastPoint = point;
+            }
+            if (mouse.leftButton.isPressed) return;
+
+            if (mouse.leftButton.wasReleasedThisFrame && !mapDragging && onMap)
+            {
+                mapGestureMouse = null;
+                mapClickReleased = true;
+            }
+            else CancelMapGesture();
+        }
+
         private void UpdateEdenPlanner(bool choosing)
         {
-            var tip = PlanTip;
-            bool extend = choosing && edenPlan.Count < run.RemainingSteps && tip != BoardSpace.Boss;
-            var neighbors = BoardRun.Roads(chapter)[(int)tip];
-            var pointer = Pointer.current;
-            if (extend && pointer != null && pointer.press.wasPressedThisFrame &&
-                EventSystem.current?.IsPointerOverGameObject() != true)
+            if (!choosing) lastTravelClick = null;
+            else if (mapClickReleased)
             {
+                Vector2 world = boardCamera.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+                var target = HitDiscoveredSpace(world);
+                double now = Time.unscaledTimeAsDouble;
+                bool doubleClick = target.HasValue && target == lastTravelClick && now - lastTravelClickAt <= TravelDoubleClickSeconds;
+                lastTravelClick = doubleClick ? null : target;
+                lastTravelClickAt = now;
+                if (target is BoardSpace clicked)
+                {
+                    if (doubleClick)
+                    {
+                        if (TravelToClickedSpace(clicked)) return;
+                    }
+                    else AppendEdenHex(clicked);
+                }
+            }
+            else if (Pointer.current is { } pointer && pointer is not Mouse && pointer.press.wasPressedThisFrame &&
+                EventSystem.current?.IsPointerOverGameObject(pointer.deviceId) != true)
+            {
+                lastTravelClick = null;
                 Vector2 world = boardCamera.ScreenToWorldPoint(pointer.position.ReadValue());
-                foreach (var neighbor in neighbors)
+                foreach (var neighbor in BoardRun.Roads(chapter)[(int)PlanTip])
                     if (run.EdenSeen.Contains(neighbor) && boardPath.Contains(neighbor, world))
                     {
                         AppendEdenHex(neighbor);
@@ -163,6 +251,39 @@ namespace InvisibleWars
                     }
             }
             boardPath.ShowEdenPlan(choosing, run.Position, edenPlan, edenPlan.Count < run.RemainingSteps, run.EdenSeen);
+        }
+
+        private BoardSpace? HitDiscoveredSpace(Vector2 world)
+        {
+            BoardSpace? hit = null;
+            float nearest = float.PositiveInfinity;
+            foreach (var space in run.EdenSeen)
+            {
+                if (!boardPath.Contains(space, world)) continue;
+                float distance = (world - (Vector2)spaces[(int)space].position).sqrMagnitude;
+                if (distance >= nearest) continue;
+                hit = space;
+                nearest = distance;
+            }
+            return hit;
+        }
+
+        private bool TravelToClickedSpace(BoardSpace destination)
+        {
+            if (!PlanningTravel || !run.Explores || destination == run.Position) return false;
+            if (edenPlan.Count == 0 || PlanTip != destination)
+            {
+                var route = run.FindExploredRoute(destination);
+                if (route == null)
+                {
+                    message.text = "That space cannot be reached with the moves left.";
+                    return false;
+                }
+                edenPlan.Clear();
+                edenPlan.AddRange(route);
+            }
+            CommitEdenRoute(false);
+            return true;
         }
 
         private void AppendEdenHex(BoardSpace space)
@@ -176,7 +297,7 @@ namespace InvisibleWars
         private void RefreshEdenPlanText()
         {
             message.text = $"Route: {edenPlan.Count} of {run.RemainingSteps} moves. " +
-                (edenPlan.Count == 0 ? "Click a connected hex." : "Proceed to walk, or End Turn to walk and finish.");
+                (edenPlan.Count == 0 ? "Click a connected space or double-click to travel." : "Proceed to walk, or End Turn to walk and finish.");
             RefreshEdenPlanButtons();
         }
 
@@ -200,6 +321,7 @@ namespace InvisibleWars
         private void CommitEdenRoute(bool endTurn)
         {
             if (!PlanningTravel || edenPlan.Count == 0) return;
+            lastTravelClick = null;
             var committed = edenPlan.ToArray();
             if (endTurn) run.EndTurnAfterRoute(committed.Length);
             edenPlan.Clear();
@@ -209,6 +331,7 @@ namespace InvisibleWars
         private void UndoEdenHex()
         {
             if (!PlanningTravel || edenPlan.Count == 0) return;
+            lastTravelClick = null;
             edenPlan.RemoveAt(edenPlan.Count - 1);
             RefreshEdenPlanText();
         }
@@ -395,7 +518,7 @@ namespace InvisibleWars
             // Near the southern edge leave the token above the bottom action dock.
             const float dockClearance = .18f;
             float dockSafeSize = Mathf.Max(1f, (target.y - edenMapBounds.min.y) / (2f * dockClearance));
-            FrameInsideMap(target, Mathf.Min(requestedSize, dockSafeSize));
+            FrameInsideMap(mapCameraCenter ?? target, Mathf.Min(requestedSize, dockSafeSize));
             boardPath.RevealEdenPaths(run.EdenSeen);
             boardActors.RevealEdenActors(run);
             foreach(var landmark in edenLandmarks)

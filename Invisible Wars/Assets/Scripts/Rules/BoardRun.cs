@@ -69,6 +69,38 @@ namespace InvisibleWars
             return distances;
         }
 
+        internal List<BoardSpace> FindExploredRoute(BoardSpace destination)
+        {
+            if (!Explores || !NeedsRoute || destination == Position || !EdenSeen.Contains(destination))
+                return null;
+
+            var roads = Roads(Chapter);
+            var previous = new Dictionary<BoardSpace, BoardSpace> { [Position] = Position };
+            var frontier = new Queue<(BoardSpace Space, int Steps)>();
+            frontier.Enqueue((Position, 0));
+            while (frontier.Count > 0)
+            {
+                var (space, steps) = frontier.Dequeue();
+                if (space == destination)
+                {
+                    var path = new List<BoardSpace>(steps);
+                    for (var next = space; next != Position; next = previous[next])
+                        path.Add(next);
+                    path.Reverse();
+                    return path;
+                }
+                if (steps == RemainingSteps || space == BoardSpace.Boss ||
+                    Chapter == BoardChapter.Moses &&
+                    (space == ExodusRoute.Shore || space == ExodusRoute.LastCamp && !LastCampCleared))
+                    continue;
+
+                foreach (var next in roads[(int)space])
+                    if (EdenSeen.Contains(next) && previous.TryAdd(next, space))
+                        frontier.Enqueue((next, steps + 1));
+            }
+            return null;
+        }
+
         internal int EdenMinutes { get; private set; } = 13*60;
         internal HashSet<BoardSpace> EdenSeen { get; } = new();
         internal HashSet<BoardSpace> EdenInSight { get; } = new();

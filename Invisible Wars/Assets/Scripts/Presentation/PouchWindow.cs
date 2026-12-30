@@ -3,6 +3,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace InvisibleWars
@@ -271,6 +272,24 @@ namespace InvisibleWars
             float top = index * PouchRowHeight;
             offset.y = Mathf.Clamp(offset.y, Mathf.Max(0,top+PouchRowHeight-pouchScroll.viewport.rect.height),top);
             pouchContent.anchoredPosition = offset;
+        }
+
+        private void UpdateItemsShortcut()
+        {
+            if (Keyboard.current?.iKey.wasPressedThisFrame != true || PouchCovered || AdvancementOpen ||
+                GuideIsOpen || Arranging || holdingRoll ||
+                EventSystem.current?.currentSelectedGameObject?.GetComponentInParent<TMP_InputField>() != null)
+                return;
+
+            if (CharacterIsOpen && openedFromItems)
+            {
+                if (characterTab == 1) CloseCharacterWindow();
+                else SelectCharacterTab(1);
+            }
+            else if (journeyItems && journeyItems.isActiveAndEnabled && journeyItems.interactable)
+                OpenJourneyItems();
+            else if (CanOpenItems)
+                ShowPouch();
         }
 
         private void ShowPouch() => OpenInventory(1);

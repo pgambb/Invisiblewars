@@ -70,7 +70,10 @@ namespace InvisibleWars
         private void OnApplicationFocus(bool focused)
         {
             if (!focused)
+            {
                 CancelHeldRoll();
+                CancelMapGesture();
+            }
         }
 
         private void UpdateHeldRoll()

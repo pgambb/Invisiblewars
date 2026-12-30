@@ -68,6 +68,8 @@ namespace InvisibleWars
             Vector3 focus = hero.position;
             if (wildChoosing && race.hero<40 && race.hero%10==0)
                 focus = Vector3.Lerp(focus, spaces[race.hero+4].position, .38f);
+            focus = mapCameraCenter ?? focus;
+            snap |= mapCameraCenter.HasValue;
             var target=new Vector3(Mathf.Clamp(focus.x,-x,x),Mathf.Clamp(focus.y,-y,y),boardCamera.transform.position.z);
             var p=boardCamera.transform.position;
             if(reduceStoryMotion && !snap && Mathf.Abs(target.x-p.x)<1.4f && Mathf.Abs(target.y-p.y)<.8f)return;

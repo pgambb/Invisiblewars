@@ -8,6 +8,9 @@ using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace InvisibleWars
 {
@@ -84,6 +87,160 @@ namespace InvisibleWars
             Debug.Log($"GenesisMapQA PASS: {checkedRoads} directed traversals, reverse paths, speed, RNG, discovery, movement cost, concealed terrain. Rendered before/after discovery.");
             Debug.Log("GenesisHabitatQA PASS: placement, habitat boundaries, scenery exclusion, anchor references, isolated randomness, depth and concealment guard.");
         }
+        public static IEnumerator CheckMapInput(BoardPrototypeController c)
+        {
+            object Get(object obj,string name) => obj.GetType().GetField(name,F).GetValue(obj);
+            void Call(object obj,string name,params object[] args) => obj.GetType().GetMethod(name,F).Invoke(obj,args);
+            Call(c,"FinishStory");
+            c.enabled=false;
+            if (Get(c,"occupationBackdrop") is GameObject backdrop) backdrop.SetActive(false);
+            var board = (GameObject)Get(c,"boardPanel");
+            board.SetActive(true);
+            Call(c,"RestoreBoardRenderers");
+            var run = (BoardRun)Get(c,"run");
+            bool wilderness = run.Chapter == BoardChapter.Wilderness;
+            var camera = (Camera)Get(c,"boardCamera");
+            var pouch = (GameObject)Get(c,"pouchPanel");
+            typeof(BoardPrototypeController).GetField("edenPreparedRoll",F).SetValue(c,run.RollNumber);
+            typeof(BoardPrototypeController).GetField("edenZoom",F).SetValue(c,0);
+            Call(c,"UpdateControls");
+
+            void FrameMap() => Call(c,wilderness ? "UpdateWildView" : "UpdateEdenMap");
+            FrameMap();
+            var start = camera.transform.position;
+            var center = camera.pixelRect.center;
+            var inputSettings = InputSystem.settings;
+            var editorInputBehavior = inputSettings.editorInputBehaviorInPlayMode;
+            var backgroundBehavior = inputSettings.backgroundBehavior;
+            inputSettings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            inputSettings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            EventSystem.current.SetSelectedGameObject(null);
+            var keys = InputSystem.AddDevice<Keyboard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                foreach (var device in new InputDevice[] { keys, mouse })
+                    if (!device.enabled) InputSystem.EnableDevice(device);
+                void PressItems(params Key[] held)
+                {
+                    InputSystem.QueueStateEvent(keys,new KeyboardState(held));
+                    InputSystem.Update();
+                    Assert(keys.iKey.isPressed==held.Contains(Key.I),"The test keyboard state was not delivered.");
+                    Call(c,"UpdateItemsShortcut");
+                }
+
+                PressItems(Key.I);
+                Assert(pouch.activeInHierarchy && !board.activeInHierarchy && (int)Get(c,"characterTab")==1,
+                    "I did not open the Items tab.");
+                InputSystem.Update();
+                Call(c,"UpdateItemsShortcut");
+                Assert(pouch.activeInHierarchy,"Holding I closed the pouch.");
+                PressItems();
+                PressItems(Key.I);
+                Assert(!pouch.activeInHierarchy && board.activeInHierarchy,"I did not return to the board.");
+                PressItems();
+                Call(c,"OpenExitMenu");
+                PressItems(Key.I);
+                Assert(!pouch.activeInHierarchy,"I opened Items behind the pause menu.");
+                PressItems();
+                Call(c,"CloseExitMenu");
+
+                var selection = (System.Collections.Generic.List<BoardSpace>)Get(c,"edenPlan");
+                if (!wilderness)
+                {
+                    Assert(run.TryRoll(3),"Could not enter route planning.");
+                    Call(c,"UpdateControls");
+                    FrameMap();
+                }
+                var seen = new System.Collections.Generic.HashSet<BoardSpace>(run.EdenSeen);
+                var heroSpace = run.Position;
+                var roll = run.RollNumber;
+                var steps = run.RemainingSteps;
+                var events = EventSystem.current;
+                Canvas.ForceUpdateCanvases();
+                void Point(Vector2 point, ushort buttons = 0)
+                {
+                    InputSystem.QueueStateEvent(mouse,new MouseState { position=point, buttons=buttons });
+                    InputSystem.Update();
+                    events.currentInputModule.Process();
+                    Call(c,"UpdateMapPointer");
+                    Call(c,"UpdateRoutePresentation");
+                    FrameMap();
+                }
+
+                var next = wilderness ? BoardSpace.Start : BoardRun.Roads(run.Chapter)[(int)heroSpace][0];
+                var nodes = (Transform[])Get(c,"spaces");
+                var press = wilderness ? center : (Vector2)camera.WorldToScreenPoint(nodes[(int)next].position);
+                Point(press);
+                Assert(!events.IsPointerOverGameObject(mouse.deviceId),"Route fixture is under the HUD.");
+                Point(press,1);
+                Assert(selection.Count==0,"Press committed a route before release.");
+                float direction = start.x < 0 ? -1 : 1;
+                var moved = press + Vector2.right * direction * 90;
+                Point(moved,1);
+                Point(moved);
+                Assert(Vector3.Distance(start,camera.transform.position)>.2f && selection.Count==0,
+                    "Dragging did not pan or changed the route.");
+                var panned = camera.transform.position;
+                Point(center);
+                Assert(Vector3.Distance(panned,camera.transform.position)<.01f,"Panned view did not persist.");
+                Point(center,2);
+                Assert(Get(c,"mapCameraCenter")==null && Vector3.Distance(start,camera.transform.position)<.02f,
+                    "Right-click did not restore normal framing.");
+                Point(center);
+
+                if (!wilderness)
+                {
+                    Point(press,1);
+                    Point(press);
+                    Assert(selection.Count==1 && selection[0]==next,"A short click did not select the expected road.");
+                }
+                Assert(run.Position==heroSpace && run.RollNumber==roll && run.RemainingSteps==steps && seen.SetEquals(run.EdenSeen),
+                    "Viewing the map changed travel, dice allowance or discovery.");
+                Debug.Log($"PASS {run.Chapter} map input: I opens and closes Items, pause blocks I, drag pans, right-click recenters, travel and discovery preserved.");
+
+                if (wilderness) yield break;
+
+                var shortRoll = new BoardRun(33, BoardChapter.Genesis);
+                Assert(shortRoll.TryRoll(1) && shortRoll.FindExploredRoute(BoardSpace.Fork)==null,
+                    "Quick travel offered a route beyond the current roll.");
+                Assert(run.FindExploredRoute(BoardSpace.Inn)==null, "Quick travel offered an undiscovered destination.");
+                run.EdenSeen.Remove(next);
+                Assert(run.FindExploredRoute(BoardSpace.Fork)==null, "Quick travel planned through an undiscovered space.");
+                run.EdenSeen.Add(next);
+                Assert(run.FindExploredRoute(BoardSpace.Fork).SequenceEqual(new[] { next, BoardSpace.Fork }),
+                    "Quick travel did not find the two-step route.");
+
+                Call(c,"UndoEdenHex");
+                foreach (var encounter in run.Encounters.All) encounter.Defeat();
+                Assert(!run.ChestSpaces.Contains(next) && !run.ChestSpaces.Contains(BoardSpace.Fork),
+                    "The quick-travel fixture starts on a chest route.");
+                var destination = nodes[(int)BoardSpace.Fork].position;
+                typeof(BoardPrototypeController).GetField("mapCameraCenter",F).SetValue(c,(Vector3?)destination);
+                FrameMap();
+                var farther = (Vector2)camera.WorldToScreenPoint(destination);
+                Point(farther,1);
+                Point(farther);
+                Assert(selection.Count==0 && !(bool)Get(c,"moving"), "A single distant click started travel.");
+                Point(farther,1);
+                Point(farther);
+                Assert((bool)Get(c,"moving") && run.Position==next && run.RemainingSteps==steps-1,
+                    "The double-click did not begin the route from its first step.");
+                double deadline = Time.realtimeSinceStartupAsDouble + 12;
+                while ((bool)Get(c,"moving") && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                Assert(!(bool)Get(c,"moving") && run.Position==BoardSpace.Fork && run.RemainingSteps==steps-2,
+                    "Quick travel did not walk to the destination and preserve the spare move.");
+                Debug.Log("PASS Genesis double-click travel: single click waits, two clicks walk both roads, unseen spaces and over-budget routes are rejected, spare move preserved.");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(keys);
+                inputSettings.backgroundBehavior = backgroundBehavior;
+                inputSettings.editorInputBehaviorInPlayMode = editorInputBehavior;
+            }
+        }
+
         public static IEnumerator CheckPatrolRecovery(BoardPrototypeController controller)
         {
             const BoardSpace heroSpace = BoardSpace.Fork;

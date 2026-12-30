@@ -27,6 +27,12 @@ namespace InvisibleWars.Editor
         public static void RunGroveTransition(){SessionState.SetBool("IW.GenesisGroveTransition",true);Run();}
         public static void RunPerformance(){SessionState.SetBool("IW.GenesisPerformance",true);Run();}
         public static void RunPatrolRecovery(){SessionState.SetBool("IW.PatrolRecovery",true);Run();}
+        public static void RunMapInput(){SessionState.SetBool("IW.MapInput",true);Run();}
+        public static void RunSinaiMapInput()
+        {
+            SessionState.SetString("IW.WalkScene","WildernessPursuit");
+            RunMapInput();
+        }
         [MenuItem("Invisible Wars/Adventure Maps/Verify Genesis campaign playback")]
         public static void Run()
         {
@@ -380,6 +386,14 @@ namespace InvisibleWars.Editor
         }
         static IEnumerator Check(BoardPrototypeController c)
         {
+            if (SessionState.GetBool("IW.MapInput",false))
+            {
+                SessionState.EraseBool("IW.MapInput");
+                SessionState.EraseString("IW.WalkScene");
+                var input = GenesisMapQA.CheckMapInput(c);
+                while(input.MoveNext()) yield return input.Current;
+                yield break;
+            }
             if (SessionState.GetBool("IW.PatrolRecovery", false))
             {
                 SessionState.EraseBool("IW.PatrolRecovery");
