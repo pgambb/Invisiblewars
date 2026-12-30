@@ -45,8 +45,11 @@ namespace InvisibleWars
 
     internal sealed class MotionComic
     {
-        const string Config = "Story/LastBroadcastMotion";
+        internal const string WatchmanConfig = "Story/LastBroadcastMotion";
+        internal const string DanielConfig = "Story/DanielFarewellMotion";
+        internal const int DanielFinaleFirstLine = 33;
 #if UNITY_EDITOR
+        internal const string DanielOption = "InvisibleWars.Daniel.MotionComic";
         internal const string Option = "InvisibleWars.Watchman.MotionComic";
         const string Menu = "Tools/Invisible Wars/Motion Comic/Use Watchman motion comic";
         [MenuItem(Menu)]
@@ -58,7 +61,17 @@ namespace InvisibleWars
             return true;
         }
         [MenuItem("Tools/Invisible Wars/Motion Comic/Select storyboard")]
-        static void Select() => Selection.activeObject = Resources.Load<TextAsset>(Config);
+        static void Select() => Selection.activeObject = Resources.Load<TextAsset>(WatchmanConfig);
+
+        const string DanielMenu = "Tools/Invisible Wars/Motion Comic/Use Daniel farewell preview";
+        [MenuItem(DanielMenu)]
+        static void ToggleDaniel() => SessionState.SetBool(DanielOption, !SessionState.GetBool(DanielOption, true));
+        [MenuItem(DanielMenu, true)]
+        static bool CheckDaniel()
+        {
+            UnityEditor.Menu.SetChecked(DanielMenu, SessionState.GetBool(DanielOption, true));
+            return true;
+        }
 #endif
 
         readonly ComicBook book;
@@ -70,19 +83,20 @@ namespace InvisibleWars
         internal float Seconds { get; private set; }
         int lastLine = -1;
 
-        internal MotionComic(RectTransform parent, int sibling, RectTransform dialogue, string voices, int lines)
+        internal MotionComic(RectTransform parent, int sibling, RectTransform dialogue, string voices, int lines,
+            string config, int firstLine)
         {
-            var data = Resources.Load<TextAsset>(Config);
-            if (!data) throw new FormatException("Missing Watchman storyboard");
+            var data = Resources.Load<TextAsset>(config);
+            if (!data) throw new FormatException("Missing motion comic storyboard");
             book = JsonUtility.FromJson<ComicBook>(data.text);
             if (!Resources.Load<TextAsset>(book.subtitles) || book.voiceFolder != voices || book.seconds.Length != lines ||
-                book.beats[0].line != 0 || book.beats[0].at != 0)
+                book.beats[0].line != firstLine || book.beats[0].at != 0)
                 throw new FormatException("Storyboard does not match narration");
             offsets = new float[lines + 1];
             for (int i = 0; i < lines; i++)
                 offsets[i + 1] = offsets[i] + book.seconds[i] + .72f;
 
-            sheets = Array.ConvertAll(book.sheets, path => Resources.Load<Texture2D>(path));
+            sheets = Array.ConvertAll(book.sheets, Resources.Load<Texture2D>);
             if (Array.Exists(sheets, t => !t)) throw new FormatException("Missing painted sheet");
             float end = offsets[lines];
             int capacity = 0;
@@ -243,13 +257,18 @@ namespace InvisibleWars
         static void ReviewVision() => ReviewFrom(53);
         [MenuItem(ComicMenu + "Hook and boulder")]
         static void ReviewBoulder() => ReviewFrom(107);
-        static void ReviewFrom(int line)
+        static void ReviewFrom(int line) => ReviewHeroFrom(line, HeroOccupation.Watchman);
+
+        [MenuItem(ComicMenu + "Daniel at the arch")]
+        static void ReviewDaniel() => ReviewHeroFrom(MotionComic.DanielFinaleFirstLine, HeroOccupation.ProdigalSon);
+
+        static void ReviewHeroFrom(int line, HeroOccupation hero)
         {
             var c = FindFirstObjectByType<BoardPrototypeController>();
             if (!Application.isPlaying || !c || !c.previewingOrigin || !c.breadPlaying ||
-                c.StoryHero != HeroOccupation.Watchman || c.breadTransition || c.MenuIsOpen)
+                c.StoryHero != hero || c.breadTransition || c.MenuIsOpen)
             {
-                Debug.Log("Start the Watchman story preview from class selection and wait for the fade.");
+                Debug.Log("Start the selected hero’s story from class selection and wait for the fade.");
                 return;
             }
             if (c.storyIndex == line) return;
@@ -269,11 +288,24 @@ namespace InvisibleWars
 
         void SyncComic(bool held, float remaining)
         {
-            bool available = !comicFailed && breadVoice.clip;
+            string config = null;
+            int firstLine = 0;
+            if (StoryHero == HeroOccupation.Watchman)
+            {
 #if UNITY_EDITOR
-            available &= SessionState.GetBool(MotionComic.Option, true);
+                if (SessionState.GetBool(MotionComic.Option, true))
 #endif
-            if (!available)
+                    config = MotionComic.WatchmanConfig;
+            }
+            else if (StoryHero == HeroOccupation.ProdigalSon && breadLine >= MotionComic.DanielFinaleFirstLine)
+            {
+#if UNITY_EDITOR
+                if (SessionState.GetBool(MotionComic.DanielOption, true))
+#endif
+                    config = MotionComic.DanielConfig;
+                firstLine = MotionComic.DanielFinaleFirstLine;
+            }
+            if (config == null || comicFailed || !breadVoice.clip)
             {
                 if (comic != null) CloseComic();
                 return;
@@ -281,7 +313,7 @@ namespace InvisibleWars
             try
             {
                 comic ??= new MotionComic(storyRoot, storyImage.transform.parent.GetSiblingIndex()+1,
-                    storyDialogue, FlashbackAudio.narration, storyPages.Length);
+                    storyDialogue, FlashbackAudio.narration, storyPages.Length, config, firstLine);
                 comic.Follow(breadVoice, breadLine, held, remaining, reduceStoryMotion || scanningStory);
             }
             catch (Exception error)

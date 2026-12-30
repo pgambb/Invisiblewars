@@ -1462,7 +1462,8 @@ namespace InvisibleWars.Editor
                 Call(Get(c,"battleStage"),"RefreshField");
                 camera.Render();
                 var active=RenderTexture.active;RenderTexture.active=target;
-                var image=new Texture2D(width,height,name=="tactical-film"?TextureFormat.RGBA32:TextureFormat.RGB24,false);
+                bool recordFrame = name is "tactical-film" or "daniel-film";
+                var image=new Texture2D(width,height,recordFrame?TextureFormat.RGBA32:TextureFormat.RGB24,false);
                 image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();
                 if (name == "tactical-film" && burdenCloseup != null)
                 {
@@ -1471,7 +1472,7 @@ namespace InvisibleWars.Editor
                     if (!burdenCloseup.AddFrame(burdenCrop)) throw new Exception("Watchman close-up frame rejected");
                 }
                 RenderTexture.active=active;
-                if(name=="tactical-film"){if(!movie.AddFrame(image))throw new Exception("Frame rejected");}
+                if(recordFrame){if(!movie.AddFrame(image))throw new Exception("Frame rejected");}
                 else File.WriteAllBytes(Path.Combine(Folder,$"{name}-{width}.png"),image.EncodeToPNG());
                 UnityEngine.Object.DestroyImmediate(image);
             }
