@@ -48,8 +48,12 @@ namespace InvisibleWars
         internal const string WatchmanConfig = "Story/LastBroadcastMotion";
         internal const string DanielConfig = "Story/DanielFarewellMotion";
         internal const int DanielFinaleFirstLine = 33;
+        internal const string SelahConfig = "Story/SelahFarewellMotion";
+        internal const int SelahFinaleFirstLine = 40;
+        internal const int SelahFinaleLastLine = 61;
 #if UNITY_EDITOR
         internal const string DanielOption = "InvisibleWars.Daniel.MotionComic";
+        internal const string SelahOption = "InvisibleWars.Selah.MotionComic";
         internal const string Option = "InvisibleWars.Watchman.MotionComic";
         const string Menu = "Tools/Invisible Wars/Motion Comic/Use Watchman motion comic";
         [MenuItem(Menu)]
@@ -70,6 +74,18 @@ namespace InvisibleWars
         static bool CheckDaniel()
         {
             UnityEditor.Menu.SetChecked(DanielMenu, SessionState.GetBool(DanielOption, true));
+            return true;
+        }
+#endif
+
+#if UNITY_EDITOR
+        const string SelahMenu = "Tools/Invisible Wars/Motion Comic/Use Selah motion comic";
+        [MenuItem(SelahMenu)]
+        static void ToggleSelah() => SessionState.SetBool(SelahOption, !SessionState.GetBool(SelahOption, true));
+        [MenuItem(SelahMenu, true)]
+        static bool CheckSelah()
+        {
+            UnityEditor.Menu.SetChecked(SelahMenu, SessionState.GetBool(SelahOption, true));
             return true;
         }
 #endif
@@ -262,6 +278,9 @@ namespace InvisibleWars
         [MenuItem(ComicMenu + "Daniel at the arch")]
         static void ReviewDaniel() => ReviewHeroFrom(MotionComic.DanielFinaleFirstLine, HeroOccupation.ProdigalSon);
 
+        [MenuItem(ComicMenu + "Selah at the church")]
+        static void ReviewSelah() => ReviewHeroFrom(MotionComic.SelahFinaleFirstLine, HeroOccupation.Psalmist);
+
         static void ReviewHeroFrom(int line, HeroOccupation hero)
         {
             var c = FindFirstObjectByType<BoardPrototypeController>();
@@ -304,6 +323,15 @@ namespace InvisibleWars
 #endif
                     config = MotionComic.DanielConfig;
                 firstLine = MotionComic.DanielFinaleFirstLine;
+            }
+            else if (StoryHero == HeroOccupation.Psalmist &&
+                breadLine >= MotionComic.SelahFinaleFirstLine && breadLine <= MotionComic.SelahFinaleLastLine)
+            {
+#if UNITY_EDITOR
+                if (SessionState.GetBool(MotionComic.SelahOption, true))
+#endif
+                    config = MotionComic.SelahConfig;
+                firstLine = MotionComic.SelahFinaleFirstLine;
             }
             if (config == null || comicFailed || !breadVoice.clip)
             {

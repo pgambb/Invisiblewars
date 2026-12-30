@@ -13,13 +13,17 @@ namespace InvisibleWars.Editor
 {
     public static partial class CombatVisualReview
     {
-        const int DanielFirstLine = 33;
-        const int DanielLastLine = 56;
         const int ScreeningFps = 24;
         const int ScreeningSampleRate = 48000;
 
-        static IEnumerator RecordDanielFarewell(BoardPrototypeController controller)
+        static IEnumerator RecordOpeningFarewell(BoardPrototypeController controller, bool selah)
         {
+            string name = selah ? "Selah" : "Daniel";
+            var hero = selah ? HeroOccupation.Psalmist : HeroOccupation.ProdigalSon;
+            string voiceFolder = selah ? "SelahVoice" : "ProdigalVoice";
+            int firstLine = selah ? 40 : 33;
+            int lastLine = selah ? 62 : 56;
+            string filmName = selah ? "Selah-at-the-Church.mp4" : "Daniel-at-the-Arch.mp4";
             bool Flag(string member) => (bool)Get(controller, member);
             int Line() => (int)Get(controller, "breadLine");
             object Comic() => Get(controller, "comic");
@@ -30,10 +34,10 @@ namespace InvisibleWars.Editor
                 ((GameObject)Get(controller, "mainTitleMenu")).SetActive(false);
                 ((GameObject)Get(controller, "occupationBackdrop")).SetActive(true);
                 ((GameObject)Get(controller, "classMenu")).SetActive(true);
-                Set(controller, "previewOccupation", HeroOccupation.ProdigalSon);
+                Set(controller, "previewOccupation", hero);
                 Call(controller, "PreviewHeroStory");
-                RequireComic(Flag("breadPlaying") && Line()==0, "Could not start Daniel’s class preview.");
-                ShowLine(DanielFirstLine);
+                RequireComic(Flag("breadPlaying") && Line()==0, $"Could not start {name}’s class preview.");
+                ShowLine(firstLine);
             }
 
             void ShowLine(int line)
@@ -42,15 +46,15 @@ namespace InvisibleWars.Editor
                 Call(controller, "ShowStoryPage");
             }
 
-            AudioClip[] original = new AudioClip[DanielLastLine-DanielFirstLine+1];
+            AudioClip[] original = new AudioClip[lastLine-firstLine+1];
             for (int i=0;i<original.Length;i++)
-                original[i] = Resources.Load<AudioClip>($"PrototypeAudio/ProdigalVoice/{DanielFirstLine+i}");
+                original[i] = Resources.Load<AudioClip>($"PrototypeAudio/{voiceFolder}/{firstLine+i}");
 
             int beforeFramerate = Application.targetFrameRate;
             float beforeVolume = AudioListener.volume;
             Application.targetFrameRate = 60;
             AudioListener.volume = 0;
-            SessionState.SetBool("InvisibleWars.Daniel.MotionComic", true);
+            SessionState.SetBool($"InvisibleWars.{name}.MotionComic", true);
             Set(controller, "reduceStoryMotion", false);
             Directory.CreateDirectory(Folder);
             var offset = new double[original.Length];
@@ -60,38 +64,42 @@ namespace InvisibleWars.Editor
                 var clock = Stopwatch.StartNew();
                 StartFarewell();
                 yield return null;
-                RequireComic(Line()==DanielFirstLine && Comic()!=null, "Daniel’s finale did not open.");
+                RequireComic(Line()==firstLine && Comic()!=null, $"{name}’s finale did not open.");
                 var cues = (Array)Get(Get(Comic(), "book"), "beats");
-                int line = DanielFirstLine-1, cueIndex = -1;
+                int line = firstLine-1, cueIndex = -1;
                 float maxCueLag = 0, lineTime = 0, clipLength = 0;
                 using (var timing = new StreamWriter(Path.Combine(Folder, "CueTiming.tsv")) { AutoFlush=true })
                 {
                     timing.WriteLine("Event\tPage\tCue\tElapsedSeconds\tVoiceSeconds\tExpectedSeconds");
                     while (Flag("breadPlaying"))
                     {
-                        RequireComic(clock.Elapsed.TotalSeconds<175, "Daniel’s farewell did not finish playing.");
+                        RequireComic(clock.Elapsed.TotalSeconds<(selah?255:175), $"{name}’s farewell did not finish playing.");
                         int currentLine = Line();
                         if (line!=currentLine)
                         {
-                            RequireComic(currentLine==line+1 && currentLine<=DanielLastLine,
+                            RequireComic(currentLine==line+1 && currentLine<=lastLine,
                                 $"Unexpected narration page {currentLine+1}.");
-                            if (line>=DanielFirstLine)
+                            if (line>=firstLine)
                                 RequireComic(lineTime>=clipLength-.17f, $"Narration page {line+1} ended early.");
                             line = currentLine;
                             var clip = Voice().clip;
-                            RequireComic(clip && clip==original[line-DanielFirstLine],
+                            RequireComic(clip && clip==original[line-firstLine],
                                 $"Wrong original voice on page {line+1}.");
                             clipLength = clip.length;
                             lineTime = 0;
-                            offset[line-DanielFirstLine] = clock.Elapsed.TotalSeconds -
+                            offset[line-firstLine] = clock.Elapsed.TotalSeconds -
                                 (double)Voice().timeSamples/clip.frequency;
                             timing.WriteLine(FormattableString.Invariant(
-                                $"page\t{line+1}\t\t{offset[line-DanielFirstLine]:F3}\t0\t0"));
+                                $"page\t{line+1}\t\t{offset[line-firstLine]:F3}\t0\t0"));
                         }
                         var comic = Comic();
-                        RequireComic(comic!=null, $"Daniel panel missing on page {line+1}.");
-                        lineTime = Mathf.Max(lineTime, Mathf.Min(clipLength, (float)Get(comic,"Seconds")));
-                        int liveCue = (int)Get(comic,"BeatIndex");
+                        bool originalPsalm = selah && line==lastLine;
+                        RequireComic(originalPsalm ? comic==null && ((RawImage)Get(controller,"storyImage")).texture.name=="SelahOrigin6"
+                            : comic!=null, $"Wrong {name} presentation on page {line+1}.");
+                        float position = originalPsalm ? Voice().timeSamples/(float)Voice().clip.frequency
+                            : (float)Get(comic,"Seconds");
+                        lineTime = Mathf.Max(lineTime, Mathf.Min(clipLength, position));
+                        int liveCue = originalPsalm ? cueIndex : (int)Get(comic,"BeatIndex");
                         if (liveCue!=cueIndex)
                         {
                             RequireComic(liveCue==cueIndex+1 && liveCue<cues.Length, "A storyboard cue was skipped.");
@@ -100,7 +108,7 @@ namespace InvisibleWars.Editor
                             float at = (float)Get(expected,"at");
                             float lag = lineTime-at;
                             RequireComic(line==(int)Get(expected,"line") && lag>=-.015f && lag<=.20f,
-                                $"Daniel cue {liveCue+1} at {line+1}/{lineTime:F3}, expected {at:F3}.");
+                                $"{name} cue {liveCue+1} at {line+1}/{lineTime:F3}, expected {at:F3}.");
                             maxCueLag = Mathf.Max(maxCueLag,lag);
                             timing.WriteLine(FormattableString.Invariant(
                                 $"cue\t{line+1}\t{cueIndex+1}\t{clock.Elapsed.TotalSeconds:F3}\t{lineTime:F3}\t{at:F3}"));
@@ -109,21 +117,21 @@ namespace InvisibleWars.Editor
                     }
                 }
                 duration = clock.Elapsed.TotalSeconds-offset[0];
-                RequireComic(line==DanielLastLine && lineTime>=clipLength-.17f && cueIndex==cues.Length-1,
+                RequireComic(line==lastLine && lineTime>=clipLength-.17f && cueIndex==cues.Length-1,
                     "The final narration or illustration was truncated.");
                 RequireComic(!Flag("storyRunning") && Comic()==null &&
                     ((GameObject)Get(controller,"occupationBackdrop")).activeSelf &&
                     ((Image)Get(controller,"breadCurtain")).color.a==0,
                     "The continuous preview did not cleanly return to class selection.");
                 Debug.Log(FormattableString.Invariant(
-                    $"PASS Daniel continuous farewell. 24 original clips, {cueIndex+1} cues, {duration:F3}s, maximum cue lag {maxCueLag*1000:F1}ms."));
+                    $"PASS {name} continuous farewell. {original.Length} original clips, {cueIndex+1} cues, {duration:F3}s, maximum cue lag {maxCueLag*1000:F1}ms."));
 
                 // Render the previously observed timing on a fixed frame grid. Mix the original
-                // voice files and in-game hymn rather than tying their playback to GPU readback speed.
+                // voice files and in-game accompaniment at the measured page times.
                 double origin = offset[0];
                 for(int i=0;i<offset.Length;i++) offset[i]-=origin;
                 var narration = Array.ConvertAll(original, clip=>new ScreeningAudio(clip));
-                var hymn = new ScreeningAudio(Resources.Load<AudioClip>("PrototypeAudio/JustAsIAm"));
+                var hymn = new ScreeningAudio(Resources.Load<AudioClip>("PrototypeAudio/"+(selah ? "SelahLyre" : "JustAsIAm")));
                 StartFarewell();
                 Set(controller,"storyPaused",true);
                 yield return null;
@@ -138,7 +146,7 @@ namespace InvisibleWars.Editor
                 {
                     channelCount=2, sampleRate=new MediaRational(ScreeningSampleRate), language="eng"
                 };
-                using (movie = new MediaEncoder(Path.Combine(Folder,"Daniel-at-the-Arch.mp4"),video,audio))
+                using (movie = new MediaEncoder(Path.Combine(Folder,filmName),video,audio))
                 using (var buffer = new NativeArray<float>(perFrame*2,Allocator.Persistent))
                 {
                     int page = 0;
@@ -150,14 +158,25 @@ namespace InvisibleWars.Editor
                         while(page+1<offset.Length && seconds>=offset[page+1])
                         {
                             page++;
-                            ShowLine(DanielFirstLine+page);
+                            ShowLine(firstLine+page);
                         }
-                        RequireComic(Comic()!=null,"Daniel overlay disappeared during review recording.");
-                        Call(Comic(),"Seek",DanielFirstLine+page,(float)(seconds-offset[page]),false);
+                        float pageTime = (float)(seconds-offset[page]);
+                        bool originalPsalm = selah && page==original.Length-1;
+                        if(originalPsalm)
+                            Call(controller,"RevealStrings",pageTime);
+                        else
+                        {
+                            RequireComic(Comic()!=null,$"{name} overlay disappeared during review recording.");
+                            Call(Comic(),"Seek",firstLine+page,pageTime,false);
+                        }
                         double fadeStart = offset[^1]+original[^1].length+.72;
-                        ((Image)Get(controller,"breadCurtain")).color = new Color(0,0,0,
-                            Mathf.Clamp01((float)((seconds-fadeStart)/.65)));
-                        Capture(controller,"daniel-film",1280,720);
+                        float curtain = Mathf.Clamp01((float)((seconds-fadeStart)/.65));
+                        if(selah && page==original.Length-2)
+                            curtain = Mathf.Max(curtain,Mathf.Clamp01((float)((pageTime-original[page].length-.72)/.65)));
+                        if(originalPsalm)
+                            curtain = Mathf.Max(curtain,1-Mathf.Clamp01(pageTime/.65f));
+                        ((Image)Get(controller,"breadCurtain")).color = new Color(0,0,0,curtain);
+                        Capture(controller,"origin-film",1280,720);
                         var samples = buffer;
                         for(int i=0;i<perFrame;i++)
                         {
@@ -174,13 +193,13 @@ namespace InvisibleWars.Editor
                             }
                         }
                         movie.AddSamples(buffer);
-                        if(frame%600==599) Debug.Log($"Daniel screening rendered {(frame+1)/ScreeningFps}s");
+                        if(frame%600==599) Debug.Log($"{name} screening rendered {(frame+1)/ScreeningFps}s");
                         yield return null;
                     }
                     RequireComic(totalFrames>3000 && voicePeak>.1f && peak<1,
                         $"Review audio peaks are out of range. Voice {voicePeak:F4}, mix {peak:F4}.");
                     Debug.Log(FormattableString.Invariant(
-                        $"PASS Daniel review movie. {totalFrames} frames at {ScreeningFps}fps, peak {peak:F4}, original narration and hymn."));
+                        $"PASS {name} review movie. {totalFrames} frames at {ScreeningFps}fps, peak {peak:F4}, original narration and accompaniment."));
                 }
                 // Clear the Editor preview after the fixed-frame export.
                 Set(controller, "storyPaused", false);

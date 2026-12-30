@@ -93,7 +93,10 @@ namespace InvisibleWars
             float remaining = breadVoice.clip ? breadVoice.clip.length + 0.72f : float.PositiveInfinity;
             bool watchman = StoryHero == HeroOccupation.Watchman;
             bool daniel = StoryHero == HeroOccupation.ProdigalSon;
-            bool useComicClock = watchman || daniel && breadLine >= MotionComic.DanielFinaleFirstLine;
+            bool selah = StoryHero == HeroOccupation.Psalmist;
+            bool followComic = watchman || daniel || selah;
+            bool useComicClock = watchman || daniel && breadLine >= MotionComic.DanielFinaleFirstLine ||
+                selah && breadLine >= MotionComic.SelahFinaleFirstLine && breadLine <= MotionComic.SelahFinaleLastLine;
             bool paused = false;
             while (breadPlaying && (remaining > 0 || storyPaused || scanningStory || MenuIsOpen || paused || breadVoice.isPlaying))
             {
@@ -111,7 +114,7 @@ namespace InvisibleWars
                     remaining -= Time.unscaledDeltaTime;
                     if (useComicClock && breadVoice.isPlaying) remaining = Mathf.Max(remaining, .72f);
                 }
-                if (watchman || daniel) SyncComic(menu, remaining);
+                if (followComic) SyncComic(menu, remaining);
                 if(scene=="SelahOrigin6"&&!reduceStoryMotion&&breadVoice.clip)
                     RevealStrings(breadVoice.clip.length+.72f-remaining);
                 yield return null;

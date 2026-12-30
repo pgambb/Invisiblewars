@@ -21,6 +21,8 @@ namespace InvisibleWars.Editor
         public static void MotionBroadcast()=>StartReview("motion");
         public static void DanielFarewell()=>StartReview("daniel");
         public static void ScreenDanielFarewell()=>StartReview("daniel-screen");
+        public static void SelahFarewell()=>StartReview("selah");
+        public static void ScreenSelahFarewell()=>StartReview("selah-screen");
         static void StartReview(string mode)
         {
             SessionState.SetString(ComicReview,mode);
@@ -46,8 +48,10 @@ namespace InvisibleWars.Editor
                 if(!c||Get(c,"boardActors")==null||Get(c,"mainTitleMenu") is not GameObject title||!title.activeSelf&&comicTest==null)return;
                 comicTest??=mode switch
                 {
-                    "daniel" => ReviewDanielFarewell(c),
-                    "daniel-screen" => RecordDanielFarewell(c),
+                    "daniel" => ReviewOpeningFarewell(c, false),
+                    "selah" => ReviewOpeningFarewell(c, true),
+                    "daniel-screen" => RecordOpeningFarewell(c, false),
+                    "selah-screen" => RecordOpeningFarewell(c, true),
                     _ => ReviewBroadcast(c,mode)
                 };
                 if(comicTest.MoveNext())return;
@@ -271,16 +275,23 @@ namespace InvisibleWars.Editor
                 Get(c,"chapter").ToString()=="Genesis","Genesis start failed");
             Debug.Log($"PASS all {pages.Length} lines, {beats.Length} cues, cleanup, Eden briefing, Genesis checkpoint");
         }
-        static IEnumerator ReviewDanielFarewell(BoardPrototypeController c)
+        static IEnumerator ReviewOpeningFarewell(BoardPrototypeController c, bool selah)
         {
             AudioListener.volume = 0;
             Application.targetFrameRate = 60;
-            const int firstLine = 33;
-            const string option = "InvisibleWars.Daniel.MotionComic";
+            var hero = selah ? HeroOccupation.Psalmist : HeroOccupation.ProdigalSon;
+            int firstLine = selah ? 40 : 33;
+            int lastComicLine = selah ? 61 : 56;
+            int voiceCount = selah ? 63 : 57;
+            int cueCount = selah ? 20 : 17;
+            string name = selah ? "Selah" : "Daniel";
+            string voiceFolder = selah ? "SelahVoice" : "ProdigalVoice";
+            string option = $"InvisibleWars.{name}.MotionComic";
             bool Flag(string name) => (bool)Get(c, name);
             object Comic() => Get(c, "comic");
             int BeatIndex() => (int)Get(Comic(), "BeatIndex");
             AudioSource Voice() => (AudioSource)Get(c, "breadVoice");
+            string ContinueLabel() => ((Button)Get(c,"storyContinue")).GetComponentInChildren<TMPro.TMP_Text>(true).text;
             void Show(int line)
             {
                 Set(c, "storyIndex", line);
@@ -297,22 +308,22 @@ namespace InvisibleWars.Editor
             ((GameObject)Get(c, "occupationBackdrop")).SetActive(true);
             ((GameObject)Get(c, "mainTitleMenu")).SetActive(false);
             ((GameObject)Get(c, "classMenu")).SetActive(true);
-            Set(c, "previewOccupation", HeroOccupation.ProdigalSon);
+            Set(c, "previewOccupation", hero);
             Call(c, "PreviewHeroStory");
             for (int i=0; i<4; i++) yield return null;
             var pages = (Array)Get(c, "storyPages");
-            RequireComic(pages.Length==57 && Comic()==null && Voice().isPlaying, "Daniel original opening");
+            RequireComic(pages.Length==voiceCount && Comic()==null && Voice().isPlaying, name+" original opening");
             for (int i=0; i<pages.Length; i++)
-                RequireComic(Resources.Load<AudioClip>("PrototypeAudio/ProdigalVoice/"+i), "Daniel voice missing "+i);
+                RequireComic(Resources.Load<AudioClip>("PrototypeAudio/"+voiceFolder+"/"+i), name+" voice missing "+i);
 
             Show(firstLine);
-            foreach (var frame in Until(()=>Comic()!=null, "Daniel scene did not open")) yield return frame;
+            foreach (var frame in Until(()=>Comic()!=null, name+" scene did not open")) yield return frame;
             var beats = (Array)Get(Get(Comic(), "book"), "beats");
-            RequireComic(beats.Length==17, "Unexpected Daniel cue count");
+            RequireComic(beats.Length==cueCount, "Unexpected "+name+" cue count");
             var root = (RectTransform)Get(Comic(), "root");
             var sheets = (Texture2D[])Get(Comic(), "sheets");
             foreach (var t in sheets.Skip(3))
-                Debug.Log($"Daniel art {t.name} {t.width}x{t.height} {t.format} runtime estimate {UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t)} bytes");
+                Debug.Log($"{name} art {t.name} {t.width}x{t.height} {t.format} runtime estimate {UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t)} bytes");
 
             for (int i=0; i<beats.Length; i++)
             {
@@ -322,78 +333,97 @@ namespace InvisibleWars.Editor
                 Show(line);
                 yield return null;
                 Voice().time = at + .06f;
-                foreach (var frame in Until(()=>Comic()!=null && BeatIndex()==i, "Daniel cue skipped "+i)) yield return frame;
-                RequireComic(Voice().clip==Resources.Load<AudioClip>("PrototypeAudio/ProdigalVoice/"+line), "Daniel audio cursor changed");
+                foreach (var frame in Until(()=>Comic()!=null && BeatIndex()==i, name+" cue skipped "+i)) yield return frame;
+                RequireComic(Voice().clip==Resources.Load<AudioClip>("PrototypeAudio/"+voiceFolder+"/"+line), name+" audio cursor changed");
                 var next = i+1<beats.Length ? beats.GetValue(i+1) : null;
                 float end = next!=null && (int)Get(next,"line")==line
                     ? (float)Get(next,"at") : Voice().clip.length;
                 float sample = Mathf.Min(end-.01f, at+1.1f);
                 Call(Comic(), "Seek", line, sample, false);
                 var picture = root.GetComponentsInChildren<Graphic>().First(g=>g.name=="Illustration"&&g.enabled);
-                RequireComic(picture.mainTexture==sheets[(int)Get(((Array)Get(beat,"panels")).GetValue(0),"cell")/4], "Wrong Daniel panel "+i);
-                string name = $"daniel-{i:00}-page-{line+1:00}";
-                Capture(c, name, 1280, 720);
-                if (line is 48 or 52 or 56)
+                RequireComic(picture.mainTexture==sheets[(int)Get(((Array)Get(beat,"panels")).GetValue(0),"cell")/4], "Wrong "+name+" panel "+i);
+                string shot = $"{name.ToLowerInvariant()}-{i:00}-page-{line+1:00}";
+                Capture(c, shot, 1280, 720);
+                if (selah ? line is 43 or 54 or 57 or 61 : line is 48 or 52 or 56)
                 {
                     Call(Comic(), "Seek", line, sample, true);
-                    Capture(c, name+"-still", 1024, 768);
+                    Capture(c, shot+"-still", 1024, 768);
                 }
             }
 
-            Show(48);
+            int pauseCue = selah ? 13 : 11;
+            Show(selah ? 54 : 48);
             yield return null;
-            Voice().time = 2.35f;
-            foreach (var frame in Until(()=>BeatIndex()==11, "Daniel silver cue missing")) yield return frame;
+            Voice().time = selah ? 6.25f : 2.35f;
+            foreach (var frame in Until(()=>BeatIndex()==pauseCue, name+" focus cue missing")) yield return frame;
             Call(c, "PauseStory");
-            foreach (var frame in Until(()=>Flag("storyPaused") && !Voice().isPlaying, "Daniel pause did not stop voice"))
+            foreach (var frame in Until(()=>Flag("storyPaused") && !Voice().isPlaying, name+" pause did not stop voice"))
                 yield return frame;
             float held = (float)Get(Comic(), "Seconds");
             for (int i=0; i<4; i++) yield return null;
-            RequireComic(BeatIndex()==11 && Mathf.Approximately((float)Get(Comic(),"Seconds"),held),
-                "Daniel artwork advanced during pause");
+            RequireComic(BeatIndex()==pauseCue && Mathf.Approximately((float)Get(Comic(),"Seconds"),held),
+                name+" artwork advanced during pause");
             Call(c, "PauseStory");
-            foreach (var frame in Until(()=>!Flag("storyPaused") && Voice().isPlaying, "Daniel voice did not resume"))
+            foreach (var frame in Until(()=>!Flag("storyPaused") && Voice().isPlaying, name+" voice did not resume"))
                 yield return frame;
 
             Show(firstLine);
             yield return null;
             Call(c, "StepBackStory");
             foreach (var frame in Until(()=>Comic()==null && (int)Get(c,"breadLine")==firstLine-1,
-                "Daniel Back left an overlay in the earlier chapter")) yield return frame;
+                name+" Back left an overlay in the earlier chapter")) yield return frame;
             Show(firstLine);
-            foreach (var frame in Until(()=>Comic()!=null, "Daniel replay did not reopen the scene")) yield return frame;
+            foreach (var frame in Until(()=>Comic()!=null, name+" replay did not reopen the scene")) yield return frame;
             SessionState.SetBool(option, false);
-            foreach (var frame in Until(()=>Comic()==null && Voice().isPlaying, "Daniel comparison interrupted voice")) yield return frame;
+            foreach (var frame in Until(()=>Comic()==null && Voice().isPlaying, name+" comparison interrupted voice")) yield return frame;
             SessionState.SetBool(option, true);
-            foreach (var frame in Until(()=>Comic()!=null && Voice().isPlaying, "Daniel comparison did not return")) yield return frame;
+            foreach (var frame in Until(()=>Comic()!=null && Voice().isPlaying, name+" comparison did not return")) yield return frame;
             Call(c, "SkipStory");
-            foreach (var frame in Until(()=>Comic()==null && !Flag("breadPlaying"), "Daniel preview skip leaked the overlay")) yield return frame;
+            foreach (var frame in Until(()=>Comic()==null && !Flag("breadPlaying"), name+" preview skip leaked the overlay")) yield return frame;
 
             Set(c, "saveId", Guid.NewGuid().ToString("N"));
-            Set(c, "saveName", "Daniel farewell QA");
+            Set(c, "saveName", name+" farewell QA");
             Set(c, "checkpointAttempted", false);
             ((GameObject)Get(c, "boardPanel")).SetActive(false);
-            Call(c, "SelectOccupation", HeroOccupation.ProdigalSon);
+            Call(c, "SelectOccupation", hero);
             for (int i=0;i<30 && !Flag("breadPlaying");i++)
             {
                 yield return null;
                 Call(c,"AdvanceStory");
             }
-            RequireComic(Flag("breadPlaying"), "Daniel fresh campaign skipped his origin");
-            Show(56);
-            foreach (var frame in Until(()=>Comic()!=null, "Daniel fresh campaign did not open the comic")) yield return frame;
-            Voice().time = 4.9f;
-            foreach (var frame in Until(()=>BeatIndex()==16, "Daniel threshold cue missing")) yield return frame;
+            RequireComic(Flag("breadPlaying"), name+" fresh campaign skipped the origin");
+            Show(lastComicLine);
+            foreach (var frame in Until(()=>Comic()!=null, name+" fresh campaign did not open the comic")) yield return frame;
+            Voice().time = selah ? 3.96f : 4.9f;
+            foreach (var frame in Until(()=>BeatIndex()==cueCount-1, name+" threshold cue missing")) yield return frame;
             Call(c,"AdvanceStory");
-            foreach (var frame in Until(()=>!Flag("breadPlaying"), "Daniel last page did not complete")) yield return frame;
+            if (selah)
+            {
+                foreach (var frame in Until(()=>!Flag("breadTransition") && (int)Get(c,"breadLine")==62,
+                    "Selah closing Psalm did not open")) yield return frame;
+                RequireComic(Comic()==null && Voice().clip==Resources.Load<AudioClip>("PrototypeAudio/SelahVoice/62") &&
+                    ((RawImage)Get(c,"storyImage")).texture.name=="SelahOrigin6" &&
+                    Get(c,"reveal") is RectTransform strings && strings && strings.gameObject.activeInHierarchy,
+                    "Selah original Psalm card, voice or seven-string reveal was replaced.");
+                RequireComic(ContinueLabel()=="Continue to Eden briefing","Selah farewell shows the wrong next destination.");
+                var psalmReveal = (RectTransform)Get(c,"reveal");
+                RequireComic(psalmReveal.childCount==7, "Selah's Psalm effect is missing strings.");
+                foreach (var frame in Until(()=>psalmReveal && psalmReveal.GetComponent<Image>().color.a<.01f,
+                    "Selah's seven strings did not reveal the portrait.")) yield return frame;
+                Capture(c,"selah-closing-psalm",1280,720);
+                Call(c,"AdvanceStory");
+            }
+            foreach (var frame in Until(()=>!Flag("breadPlaying"), name+" last page did not complete")) yield return frame;
             var arrival = (Array)Get(c,"storyPages");
             RequireComic(Comic()==null && Flag("storyRunning") && arrival.Length==1 &&
-                (string)Get(arrival.GetValue(0),"scene")=="FirstGarden", "Daniel Eden briefing or overlay cleanup failed");
+                (string)Get(arrival.GetValue(0),"scene")=="FirstGarden", name+" Eden briefing or overlay cleanup failed");
             yield return null;
+            RequireComic(ContinueLabel()=="Enter Genesis","Eden briefing shows the wrong next destination.");
             Call(c,"AdvanceStory");
             foreach (var frame in Until(()=>Flag("checkpointAttempted") && ((GameObject)Get(c,"boardPanel")).activeInHierarchy,
-                "Daniel Genesis checkpoint did not open")) yield return frame;
-            Debug.Log("PASS Daniel 57 original clips, 17 timed cues, pause/resume, Back, comparison, preview skip, fresh origin and Genesis checkpoint");
+                name+" Genesis checkpoint did not open")) yield return frame;
+            Debug.Log($"PASS {name} {voiceCount} original clips, {cueCount} timed cues, pause/resume, Back, comparison, preview skip, fresh origin and Genesis checkpoint"+
+                (selah ? ", original Psalm and seven-string reveal" : ""));
         }
 
         const string ComicOption="InvisibleWars.Watchman.MotionComic";

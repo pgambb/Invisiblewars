@@ -1462,7 +1462,7 @@ namespace InvisibleWars.Editor
                 Call(Get(c,"battleStage"),"RefreshField");
                 camera.Render();
                 var active=RenderTexture.active;RenderTexture.active=target;
-                bool recordFrame = name is "tactical-film" or "daniel-film";
+                bool recordFrame = name is "tactical-film" or "origin-film";
                 var image=new Texture2D(width,height,recordFrame?TextureFormat.RGBA32:TextureFormat.RGB24,false);
                 image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();
                 if (name == "tactical-film" && burdenCloseup != null)

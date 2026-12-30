@@ -281,8 +281,9 @@ namespace InvisibleWars
 
             bool final = storyIndex == compiledStory.Count - 1;
             storyContinue.GetComponentInChildren<TMP_Text>(true).text = !final ? "Continue"
-                : breadPlaying ? NextChapterLabel
-                : afterStory != null ? "Continue to the shore"
+                : breadPlaying ? "Continue to Eden briefing"
+                : afterStory != null && chapter == BoardChapter.Genesis && page.scene != "FirstGarden" ? "Continue to your story"
+                : afterStory != null && chapter == BoardChapter.Moses ? "Continue to the shore"
                 : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the Waystation" : chapter == BoardChapter.Joseph ? "Hear from the household" : "View credits")
                 : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" :
                     chapter == BoardChapter.Jacob ? "Follow the messengers" : chapter == BoardChapter.Joseph ? "Follow the rumors" : chapter == BoardChapter.Moses ? "Leave Egypt" : chapter == BoardChapter.Wilderness ? "Follow the fallen staff" : "Enter the Valley");
