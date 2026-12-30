@@ -40,7 +40,7 @@ namespace InvisibleWars.Editor
             if(mode==""||!EditorApplication.isPlaying)return;
             try{
                 if(comicStart==0)comicStart=EditorApplication.timeSinceStartup;
-                if(EditorApplication.timeSinceStartup-comicStart>840)throw new Exception("Review timeout");
+                if(EditorApplication.timeSinceStartup-comicStart>(mode=="campaign-screen"?3600:840))throw new Exception("Review timeout");
                 EditorApplication.QueuePlayerLoopUpdate();
                 if(Time.frameCount==comicFrame)return;
                 comicFrame=Time.frameCount;
@@ -52,6 +52,7 @@ namespace InvisibleWars.Editor
                     "selah" => ReviewOpeningFarewell(c, true),
                     "daniel-screen" => RecordOpeningFarewell(c, false),
                     "selah-screen" => RecordOpeningFarewell(c, true),
+                    "campaign-screen" => RecordRemainingCinematics(c),
                     _ => ReviewBroadcast(c,mode)
                 };
                 if(comicTest.MoveNext())return;
@@ -215,12 +216,9 @@ namespace InvisibleWars.Editor
             RequireComic(Beat()==0,"Replay failed");
             Call(c,"SkipStory");
             yield return null;
-            string id=Guid.NewGuid().ToString("N");
-            Set(c,"saveId",id);Set(c,"saveName","Comic QA");Set(c,"checkpointAttempted",false);
-            ((GameObject)Get(c,"boardPanel")).SetActive(false);
-            Call(c,"SelectOccupation",HeroOccupation.Watchman);
-            while(!Flag("breadPlaying")){ yield return null; Call(c,"AdvanceStory"); }
-            Debug.Log("PASS preview skip and replay. Starting Watchman origin.");
+            Preview();
+            yield return null;
+            Debug.Log("PASS preview skip and replay. Starting full optional Watchman origin.");
             if(mode=="proof"){
                 int count=0;
                 for(int i=0;i<pages.Length;i++){
@@ -265,15 +263,11 @@ namespace InvisibleWars.Editor
                 RequireComic(lastLine==pages.Length-1&&lastBeat==beats.Length-1&&largestLag<.2f,"Timeline coverage");
             }
             yield return null;
-            var arrival=(Array)Get(c,"storyPages");
-            RequireComic(Flag("storyRunning")&&arrival.Length==1&&(string)Get(arrival.GetValue(0),"scene")=="FirstGarden","Missing Eden briefing");
+            RequireComic(!Flag("storyRunning") && !Flag("previewingOrigin") &&
+                ((GameObject)Get(c,"classMenu")).activeInHierarchy,"Optional origin did not return to class");
             RequireComic(Comic()==null&&((Image)Get(c,"breadCurtain")).color.a==0&&!Voice().isPlaying&&
                 !((RectTransform)Get(c,"storyRoot")).Find("The Last Broadcast"),"Leaked overlay, curtain or voice");
-            Call(c,"AdvanceStory");
-            yield return null;
-            RequireComic(!Flag("storyRunning")&&Flag("checkpointAttempted")&&((GameObject)Get(c,"boardPanel")).activeInHierarchy&&
-                Get(c,"chapter").ToString()=="Genesis","Genesis start failed");
-            Debug.Log($"PASS all {pages.Length} lines, {beats.Length} cues, cleanup, Eden briefing, Genesis checkpoint");
+            Debug.Log($"PASS all {pages.Length} lines, {beats.Length} cues, cleanup and return to class");
         }
         static IEnumerator ReviewOpeningFarewell(BoardPrototypeController c, bool selah)
         {
@@ -381,17 +375,9 @@ namespace InvisibleWars.Editor
             Call(c, "SkipStory");
             foreach (var frame in Until(()=>Comic()==null && !Flag("breadPlaying"), name+" preview skip leaked the overlay")) yield return frame;
 
-            Set(c, "saveId", Guid.NewGuid().ToString("N"));
-            Set(c, "saveName", name+" farewell QA");
-            Set(c, "checkpointAttempted", false);
-            ((GameObject)Get(c, "boardPanel")).SetActive(false);
-            Call(c, "SelectOccupation", hero);
-            for (int i=0;i<30 && !Flag("breadPlaying");i++)
-            {
-                yield return null;
-                Call(c,"AdvanceStory");
-            }
-            RequireComic(Flag("breadPlaying"), name+" fresh campaign skipped the origin");
+            Call(c,"PreviewHeroStory");
+            yield return null;
+            RequireComic(Flag("previewingOrigin") && Flag("breadPlaying"), name+" replay did not open");
             Show(lastComicLine);
             foreach (var frame in Until(()=>Comic()!=null, name+" fresh campaign did not open the comic")) yield return frame;
             Voice().time = selah ? 3.96f : 4.9f;
@@ -405,7 +391,7 @@ namespace InvisibleWars.Editor
                     ((RawImage)Get(c,"storyImage")).texture.name=="SelahOrigin6" &&
                     Get(c,"reveal") is RectTransform strings && strings && strings.gameObject.activeInHierarchy,
                     "Selah original Psalm card, voice or seven-string reveal was replaced.");
-                RequireComic(ContinueLabel()=="Continue to Eden briefing","Selah farewell shows the wrong next destination.");
+                RequireComic(ContinueLabel()=="Return to class","Selah farewell shows the wrong next destination.");
                 var psalmReveal = (RectTransform)Get(c,"reveal");
                 RequireComic(psalmReveal.childCount==7, "Selah's Psalm effect is missing strings.");
                 foreach (var frame in Until(()=>psalmReveal && psalmReveal.GetComponent<Image>().color.a<.01f,
@@ -414,15 +400,9 @@ namespace InvisibleWars.Editor
                 Call(c,"AdvanceStory");
             }
             foreach (var frame in Until(()=>!Flag("breadPlaying"), name+" last page did not complete")) yield return frame;
-            var arrival = (Array)Get(c,"storyPages");
-            RequireComic(Comic()==null && Flag("storyRunning") && arrival.Length==1 &&
-                (string)Get(arrival.GetValue(0),"scene")=="FirstGarden", name+" Eden briefing or overlay cleanup failed");
-            yield return null;
-            RequireComic(ContinueLabel()=="Enter Genesis","Eden briefing shows the wrong next destination.");
-            Call(c,"AdvanceStory");
-            foreach (var frame in Until(()=>Flag("checkpointAttempted") && ((GameObject)Get(c,"boardPanel")).activeInHierarchy,
-                name+" Genesis checkpoint did not open")) yield return frame;
-            Debug.Log($"PASS {name} {voiceCount} original clips, {cueCount} timed cues, pause/resume, Back, comparison, preview skip, fresh origin and Genesis checkpoint"+
+            RequireComic(Comic()==null && !Flag("storyRunning") && !Flag("previewingOrigin") &&
+                ((GameObject)Get(c,"classMenu")).activeInHierarchy, name+" return to class or overlay cleanup failed");
+            Debug.Log($"PASS {name} {voiceCount} original clips, {cueCount} timed cues, pause/resume, Back, comparison and optional preview"+
                 (selah ? ", original Psalm and seven-string reveal" : ""));
         }
 

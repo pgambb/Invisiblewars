@@ -276,15 +276,17 @@ namespace InvisibleWars
                 storyDialogue.sizeDelta = new Vector2(storyDialogue.sizeDelta.x,
                     Mathf.Max(StoryMinimumHeight, NarrationHeight(slice.Text) + StoryFooter + 22f));
             }
+            PaintChapterStory(slice.Scene);
             storyPageNumber.gameObject.SetActive(compiledStory.Count > 1);
             storyPageNumber.text = $"{storyIndex + 1} / {compiledStory.Count}";
 
             bool final = storyIndex == compiledStory.Count - 1;
             storyContinue.GetComponentInChildren<TMP_Text>(true).text = !final ? "Continue"
+                : campaignPrelude ? "Enter Genesis"
                 : breadPlaying ? "Continue to Eden briefing"
                 : afterStory != null && chapter == BoardChapter.Genesis && page.scene != "FirstGarden" ? "Continue to your story"
                 : afterStory != null && chapter == BoardChapter.Moses ? "Continue to the shore"
-                : storyIsEpilogue ? (NextChapter.HasValue ? "Visit the Waystation" : chapter == BoardChapter.Joseph ? "Hear from the household" : "View credits")
+                : storyIsEpilogue ? (NextChapter.HasValue ? "Return to the church" : chapter == BoardChapter.Joseph ? "Hear from the household" : "View credits")
                 : (chapter == BoardChapter.Genesis ? "Enter Genesis" : chapter == BoardChapter.Abraham ? "Begin the search" :
                     chapter == BoardChapter.Jacob ? "Follow the messengers" : chapter == BoardChapter.Joseph ? "Follow the rumors" : chapter == BoardChapter.Moses ? "Leave Egypt" : chapter == BoardChapter.Wilderness ? "Follow the fallen staff" : "Enter the Valley");
             SyncStoryControls();

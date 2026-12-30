@@ -2,6 +2,14 @@
 
 **Planning only.** This package starts from Release 102 (`9b4fe604`), the separately pending equipment work, and the completed [inventory and silver audit](../../work/EquipmentEconomyAudit/Inventory_Equipment_and_Silver_Audit.md). Mount Nebo is board seven. The campaign ends immediately before the Crucifixion, with the intended level-15 milestone one or two boards before that finale. The total board count remains open.
 
+## Release 113 status
+
+- The regular settlement shop sells the basic supplies, repairs selected armor, lets players swap and sell gear, and limits stock. Water Cruse enters regular stock at Abraham. Lentil Pottage and Pilgrim’s Salve enter at Jacob. Medium Camping Gear enters at Moses. Small and Medium Backpacks have shop gates. Large Backpacks are rare drops across the developed campaign. The Genesis armor pilot remains the only gear purchase offer, priced at 12 silver for the Future Warrior.
+- The relic resale pass shipped. Aaron’s Budding Rod has a valuation of 24 silver and a resale payout of 16. The regular stock policy keeps named relics in discoveries.
+- The local Church of Beginnings pass brings the shared settlement services to all six between-board transitions. The service and handoff checks passed. It is awaiting a playtest package.
+- The full rank and class equipment catalogue, later region stock and paid inn affordance remain open. The inn should keep its service screen visible when the player has fewer than 4 silver and offer Fish Coin when eligible. The current retirement of the Vault and individual gear ranks remain in place.
+- A refreshed local log review found 31 wallet segments, of which six reconciled through the recorded exit and 25 were partial. Three segments recorded supply purchases, six recorded repairs and none recorded a gear purchase. This supports testing the current offers in real play before finalizing prices. [Observed wallet segments](../../work/CinematicReview/Economy/observed_wallets.csv)
+
 ## Approved direction and test scope
 
 1. Use the existing Inn/Sanctuary stop as the settlement menu. Passing keeps remaining moves. Choosing a service ends the roll, and leaving offers a fresh roll. Keep rest and encounter priority. Offer services that fit each board.

@@ -1,0 +1,257 @@
+{
+  "id": "Joseph · Opening",
+  "voiceFolder": "",
+  "subtitles": "Story/Joseph",
+  "sheets": [
+    "Story/JosephCanaan",
+    "Story/JosephEncampment"
+  ],
+  "seconds": [
+    10.550746268656715,
+    15.028358208955224,
+    10.849253731343282,
+    11.446268656716416,
+    12.04328358208955,
+    12.938805970149252
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Canaan in famine",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The road Israel’s sons must travel",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.67,
+            "y": 0.48,
+            "z": 1.38
+          },
+          "to": {
+            "x": 0.67,
+            "y": 0.46399999999999997,
+            "z": 1.46
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Stay in Canaan while Joseph’s whereabouts are explained",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.45,
+            "y": 0.62,
+            "z": 1.5
+          },
+          "to": {
+            "x": 0.45,
+            "y": 0.604,
+            "z": 1.58
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The household across generations",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.29,
+            "y": 0.44,
+            "z": 1.35
+          },
+          "to": {
+            "x": 0.29,
+            "y": 0.424,
+            "z": 1.4300000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 4,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Take the false report to the village road",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.29,
+            "y": 0.57,
+            "z": 1.46
+          },
+          "to": {
+            "x": 0.29,
+            "y": 0.5539999999999999,
+            "z": 1.54
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Locate Israel’s camp",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

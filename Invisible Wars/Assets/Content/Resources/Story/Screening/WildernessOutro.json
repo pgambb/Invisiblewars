@@ -1,0 +1,276 @@
+{
+  "id": "Mount Nebo · Ending",
+  "voiceFolder": "",
+  "subtitles": "Story/Wilderness",
+  "sheets": [
+    "Story/WildernessRiverRoad",
+    "Story/WildernessNeboFarewell",
+    "Story/WildernessNeboPromise",
+    "Story/WildernessNeboGate"
+  ],
+  "seconds": [
+    20.7,
+    60.99850746268657,
+    37.1179104477612,
+    6.073134328358209
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The enemy defeat and the river road",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Make the farewell a conversation between two people",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.35,
+            "y": 0.49,
+            "z": 1.33
+          },
+          "to": {
+            "x": 0.35,
+            "y": 0.474,
+            "z": 1.4100000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.69,
+            "y": 0.5,
+            "z": 1.43
+          },
+          "to": {
+            "x": 0.69,
+            "y": 0.484,
+            "z": 1.51
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 43.919,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Settle on the blessing at the foot of the ascent",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Moses sees the land from Nebo",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 13.734,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Give the view of the land its own beat",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.72,
+            "y": 0.55,
+            "z": 1.38
+          },
+          "to": {
+            "x": 0.72,
+            "y": 0.534,
+            "z": 1.46
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The gate opens behind the hero after the mourning",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

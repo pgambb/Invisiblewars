@@ -332,7 +332,7 @@ namespace InvisibleWars
             var cue = scene switch
             {
                 "Threshold" => "IntroGate",
-                "Interference" => "IntroInterference",
+                "InterferenceRevised" => "IntroInterference",
                 "FirstGarden" => "IntroArrival",
                 _ => null
             };

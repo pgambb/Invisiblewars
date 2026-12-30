@@ -1,0 +1,1127 @@
+{
+  "id": "When the Shepherd Must Leave",
+  "voiceFolder": "MinisterVoice",
+  "subtitles": "Story/WhenTheShepherdMustLeave",
+  "sheets": [
+    "Story/MinisterOrigin1",
+    "Story/MinisterOrigin2",
+    "Story/JonahReceiver",
+    "Story/FutureChurch",
+    "Story/MinisterOrigin3",
+    "Story/MinisterOrigin4",
+    "Story/FirstGarden",
+    "Story/InterferenceRevised",
+    "Story/MinisterOrigin5"
+  ],
+  "seconds": [
+    31.68,
+    23.36,
+    10.305,
+    7.295,
+    27.84,
+    9.44,
+    0.96,
+    1.28,
+    3.19,
+    2.49,
+    1.175,
+    8.638,
+    2.507,
+    9.04,
+    29.96,
+    2.84,
+    15.68,
+    7.056,
+    1.699,
+    1.36,
+    3.965,
+    1.06,
+    9.378,
+    2.202,
+    16.8,
+    3.555,
+    3.325,
+    16.0,
+    21.2,
+    1.425,
+    6.415,
+    14.0,
+    1.603,
+    3.037,
+    13.03,
+    2.91,
+    4.52,
+    1.76,
+    4.82,
+    3.84,
+    19.265,
+    10.655,
+    11.28
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The congregation Jonah knows by name",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.69,
+            "y": 0.51,
+            "z": 1.48
+          },
+          "to": {
+            "x": 0.69,
+            "y": 0.494,
+            "z": 1.56
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 13.082,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The underground refuge and his Bible",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.39,
+            "y": 0.52,
+            "z": 1.33
+          },
+          "to": {
+            "x": 0.39,
+            "y": 0.504,
+            "z": 1.4100000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Pastor and congregation",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.31,
+            "y": 0.46,
+            "z": 1.42
+          },
+          "to": {
+            "x": 0.31,
+            "y": 0.444,
+            "z": 1.5
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.82,
+            "y": 0.56,
+            "z": 1.6
+          },
+          "to": {
+            "x": 0.82,
+            "y": 0.544,
+            "z": 1.6800000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "A pause during the sermon",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.3,
+            "y": 0.35,
+            "z": 1.5
+          },
+          "to": {
+            "x": 0.3,
+            "y": 0.33399999999999996,
+            "z": 1.58
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 4,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Rising water and families before the call",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.57,
+            "y": 0.73,
+            "z": 1.52
+          },
+          "to": {
+            "x": 0.57,
+            "y": 0.714,
+            "z": 1.6
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The disconnected telephone",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 7,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Jonah answers the voice",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.26,
+            "y": 0.35,
+            "z": 1.75
+          },
+          "to": {
+            "x": 0.26,
+            "y": 0.33399999999999996,
+            "z": 1.83
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Instruction from the receiver",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 11,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The line goes quiet",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.56,
+            "y": 0.59,
+            "z": 1.33
+          },
+          "to": {
+            "x": 0.56,
+            "y": 0.574,
+            "z": 1.4100000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 12,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Calling the congregation across the water",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.53,
+            "y": 0.62,
+            "z": 1.38
+          },
+          "to": {
+            "x": 0.53,
+            "y": 0.604,
+            "z": 1.46
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 13,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The opening beneath the east platform",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.77,
+            "y": 0.35,
+            "z": 1.82
+          },
+          "to": {
+            "x": 0.77,
+            "y": 0.33399999999999996,
+            "z": 1.9000000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 14,
+      "at": 11.684,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Inside the Church of Beginnings after the walk",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.57,
+            "y": 0.56,
+            "z": 1.2
+          },
+          "to": {
+            "x": 0.57,
+            "y": 0.544,
+            "z": 1.28
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 14,
+      "at": 22.77,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Count the congregation",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.84,
+            "y": 0.64,
+            "z": 1.67
+          },
+          "to": {
+            "x": 0.84,
+            "y": 0.624,
+            "z": 1.75
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 15,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Jonah kneels",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.62,
+            "y": 0.59,
+            "z": 1.7
+          },
+          "to": {
+            "x": 0.62,
+            "y": 0.574,
+            "z": 1.78
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 16,
+      "at": 7.683,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Show the wings when they unfold",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 17,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Theangel and Jonah",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.39,
+            "y": 0.38,
+            "z": 1.38
+          },
+          "to": {
+            "x": 0.39,
+            "y": 0.364,
+            "z": 1.46
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.65,
+            "y": 0.53,
+            "z": 1.66
+          },
+          "to": {
+            "x": 0.65,
+            "y": 0.514,
+            "z": 1.74
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "You must leave them",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.66,
+            "y": 0.56,
+            "z": 1.78
+          },
+          "to": {
+            "x": 0.66,
+            "y": 0.544,
+            "z": 1.86
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The people who depend on him",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.81,
+            "y": 0.64,
+            "z": 1.55
+          },
+          "to": {
+            "x": 0.81,
+            "y": 0.624,
+            "z": 1.6300000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 23,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "And upon whom do you depend",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.4,
+            "y": 0.42,
+            "z": 1.6
+          },
+          "to": {
+            "x": 0.4,
+            "y": 0.40399999999999997,
+            "z": 1.6800000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 24,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Look back at the people",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.87,
+            "y": 0.64,
+            "z": 1.51
+          },
+          "to": {
+            "x": 0.87,
+            "y": 0.624,
+            "z": 1.59
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 26,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The promise",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.49,
+            "y": 0.49,
+            "z": 1.65
+          },
+          "to": {
+            "x": 0.49,
+            "y": 0.474,
+            "z": 1.73
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 27,
+      "at": 5.12,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Show the ancient valley inside the vision",
+      "panels": [
+        {
+          "cell": 24,
+          "whole": true,
+          "from": {
+            "x": 0.55,
+            "y": 0.58,
+            "z": 1.26
+          },
+          "to": {
+            "x": 0.55,
+            "y": 0.564,
+            "z": 1.34
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.41,
+            "y": 0.5,
+            "z": 1.63
+          },
+          "to": {
+            "x": 0.41,
+            "y": 0.484,
+            "z": 1.71
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 28,
+      "at": 10.388,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The threat comes through the past",
+      "panels": [
+        {
+          "cell": 28,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 30,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "His ministry continues",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.59,
+            "y": 0.47,
+            "z": 1.55
+          },
+          "to": {
+            "x": 0.59,
+            "y": 0.45399999999999996,
+            "z": 1.6300000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 32,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Jonah asks about the congregation",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.71,
+            "y": 0.57,
+            "z": 1.57
+          },
+          "to": {
+            "x": 0.71,
+            "y": 0.5539999999999999,
+            "z": 1.6500000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 34,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The final goodbye before the threshold",
+      "panels": [
+        {
+          "cell": 32,
+          "whole": true,
+          "from": {
+            "x": 0.22,
+            "y": 0.58,
+            "z": 1.68
+          },
+          "to": {
+            "x": 0.22,
+            "y": 0.564,
+            "z": 1.76
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 35,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The girl and her pastor",
+      "panels": [
+        {
+          "cell": 32,
+          "whole": true,
+          "from": {
+            "x": 0.24,
+            "y": 0.65,
+            "z": 1.8
+          },
+          "to": {
+            "x": 0.24,
+            "y": 0.634,
+            "z": 1.8800000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 32,
+          "whole": true,
+          "from": {
+            "x": 0.62,
+            "y": 0.51,
+            "z": 1.64
+          },
+          "to": {
+            "x": 0.62,
+            "y": 0.494,
+            "z": 1.72
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 38,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Stay with the child through his answer",
+      "panels": [
+        {
+          "cell": 32,
+          "whole": true,
+          "from": {
+            "x": 0.25,
+            "y": 0.59,
+            "z": 1.9
+          },
+          "to": {
+            "x": 0.25,
+            "y": 0.574,
+            "z": 1.98
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 40,
+      "at": 8.862,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reveal Michael at the arch",
+      "panels": [
+        {
+          "cell": 32,
+          "whole": true,
+          "from": {
+            "x": 0.63,
+            "y": 0.45,
+            "z": 1.4
+          },
+          "to": {
+            "x": 0.63,
+            "y": 0.434,
+            "z": 1.48
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 41,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Return briefly to the opened Bible",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.34,
+            "y": 0.64,
+            "z": 1.81
+          },
+          "to": {
+            "x": 0.34,
+            "y": 0.624,
+            "z": 1.8900000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 42,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Begin the next sermon",
+      "panels": [
+        {
+          "cell": 32,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

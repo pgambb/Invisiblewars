@@ -30,7 +30,8 @@ namespace InvisibleWars.Editor
                 }
                 yield return null;
             }
-            Call(c,"FinishRestStop");
+            int silver=((CampaignLoot)Get(c,"campaignLoot")).Silver;
+            ((Button)Get(c,"sanctuaryLeave")).onClick.Invoke();
             var veil=GameObject.Find("Chapter travel");
             if(!veil||!veil.GetComponentInChildren<RawImage>().texture)throw new Exception("Missing travel illustration");
             while(c)
@@ -42,8 +43,11 @@ namespace InvisibleWars.Editor
             while(veil)yield return null;
             if(!next||(BoardChapter)Get(next,"chapter")!=BoardChapter.Noah||!(bool)Get(next,"storyRunning")||(bool)Get(next,"breadPlaying"))
                 throw new Exception("Expected Noah prologue");
+            if(((CampaignLoot)Get(next,"campaignLoot")).Silver!=silver ||
+                (int)Get(Call(Get(next,"gear"),"Worn",false),"wear")!=0)
+                throw new Exception("Noah did not receive the Waystation balance and repaired armor.");
             Capture(next,"victory-noah",1920,1080);
-            Debug.Log("PASS illustrated Waystation transition to Noah");
+            Debug.Log("PASS illustrated Waystation transition to Noah with silver and repaired armor carried forward");
             SessionState.EraseBool("IW.VictoryReview");
             PlayerPrefs.DeleteKey(ReviewPrefs);
         }
@@ -136,11 +140,9 @@ namespace InvisibleWars.Editor
             Debug.Log("PASS field tent selector, three tiers and off");
             Enable("boardPanel",false);
             Set(c,"chapter",BoardChapter.Noah);
-            Set(c,"betweenBoards",true);
             Call(c,"HideBoardRenderers");
-            Enable("innBackdrop");Enable("innPanel");
-            ((GameObject)Get(c,"innBackdrop")).GetComponent<RawImage>().texture=Resources.Load<Texture2D>("Story/FutureChurch");
-            Call(c,"OpenMerchant");
+            Call(c,"StartWaystation");
+            Press("sanctuaryShop");
             Check(((GameObject)Get(c,"merchantPanel")).activeSelf,"open");
             var tabs=(Button[])Get(c,"tradeTabs");
             void Tab(int index)=>tabs[index].onClick.Invoke();
@@ -178,18 +180,19 @@ namespace InvisibleWars.Editor
             yield return null;
             Shot("merchant-sell");
             Press("merchantTrade");
-            Check(bag.Count(Treasure.Remedy)==0 && loot.Silver==42,"sale");
+            int afterSale = 40 + 2 * CampaignLoot.SellPrice(Treasure.Remedy);
+            Check(bag.Count(Treasure.Remedy)==0 && loot.Silver==afterSale,"sale");
             Tab(2);
             yield return null;
             Shot("merchant-repair");
             int Wear(int slot)=>(int)Get(Call(c,"RepairTarget",slot),"wear");
             Press("merchantTrade");
-            Check(Wear(-2) == 0 && loot.Silver == 39, "equipped armor repaired in one transaction");
+            Check(Wear(-2) == 0 && loot.Silver == afterSale - 3, "equipped armor repaired in one transaction");
             Row(1);
             Press("merchantTrade");
-            Check(Wear(-3) == 0 && loot.Silver == 37 && !Btn("merchantTrade").interactable, "carried armor repaired in one transaction");
+            Check(Wear(-3) == 0 && loot.Silver == afterSale - 5 && !Btn("merchantTrade").interactable, "carried armor repaired in one transaction");
             Set(c, "gear", Call(Get(c, "gear"), "WithWear", 4));
-            Call(loot, "ChangeSilver", -37);
+            Call(loot, "ChangeSilver", -loot.Silver);
             Tab(2);
             Row(0);
             Press("merchantTrade");
@@ -199,8 +202,8 @@ namespace InvisibleWars.Editor
             Debug.Log("PASS merchant selection, capacity, stacking, multi-sale, equipped and carried repair, silver checks");
             Call(loot,"ChangeSilver",46);
             Press("merchantBack");
-            Check(((GameObject)Get(c,"innPanel")).activeSelf,"return to Waystation");
-            Enable("innPanel",false);Enable("innBackdrop",false);
+            Check(((GameObject)Get(c,"sanctuary")).activeSelf,"return to Waystation");
+            Enable("sanctuary",false);Enable("innBackdrop",false);
             Set(c,"betweenBoards",false);Enable("boardPanel");
             Call(c,"OpenExitMenu");Press("arrangeButton");
             var part=Get(c,"editingPart").GetType();
@@ -227,14 +230,54 @@ namespace InvisibleWars.Editor
             var saved=Get(c,"layout");Set(c,"layout",Activator.CreateInstance(saved.GetType(),true));Call(c,"LoadLayout");
             Check(JsonUtility.ToJson(saved)==JsonUtility.ToJson(Get(c,"layout")),"layout persistence");
             PlayerPrefs.DeleteKey(ReviewPrefs);
-            Set(c,"betweenBoards",true);Enable("boardPanel",false);Enable("innBackdrop");Enable("innPanel");
-            Call(c,"OpenMerchant");
+            Call(c,"StartWaystation");
+            Press("sanctuaryShop");
             Check(((RectTransform)Get(c,"merchantWindow")).localScale.x>1.05f,"scale");
             Shot("merchant-resized");
             Set(c,"layout",Activator.CreateInstance(saved.GetType(),true));
             Debug.Log("PASS saved layout drag and resize, all four new controls");
-            Press("merchantBack");Enable("innPanel",false);Enable("innBackdrop",false);
-            Set(c,"betweenBoards",false);Set(c,"chapter",BoardChapter.Genesis);
+            Press("merchantBack");Enable("sanctuary",false);Enable("innBackdrop",false);
+            Set(c,"betweenBoards",false);
+            Set(c,"waystationStock",null);
+            foreach(var chapter in new[]{BoardChapter.Genesis,BoardChapter.Noah,BoardChapter.Abraham,
+                BoardChapter.Jacob,BoardChapter.Joseph,BoardChapter.Moses})
+            {
+                Set(c,"chapter",chapter);
+                Call(c,"StartWaystation");
+                Check(((GameObject)Get(c,"sanctuary")).activeSelf &&
+                    ((TMPro.TMP_Text)Get(c,"sanctuaryTitle")).text=="The Church of Beginnings" &&
+                    Btn("sanctuaryLeave").GetComponentInChildren<TMPro.TMP_Text>().text==(string)Get(c,"NextChapterLabel"),
+                    $"Waystation and travel label for {chapter}");
+                Press("sanctuaryShop");
+                Check(((GameObject)Get(c,"merchantPanel")).activeSelf &&
+                    ((TMPro.TMP_Text)Get(c,"merchantTitle")).text=="The Church of Beginnings" &&
+                    Btn("merchantBack").GetComponentInChildren<TMPro.TMP_Text>().text=="Back to the church" &&
+                    ((string)Get(c,"MerchantSite"))=="waystation" && StockIndex(Treasure.Bread)>=0,
+                    $"provisions for {chapter}");
+                var shelf=Get(c,"merchantStock");
+                Press("merchantBack");
+                var services=((RectTransform)Get(c,"settlementWindow")).GetComponentsInChildren<Button>();
+                foreach(var service in new[]{"Equipment","Armor repair"})
+                {
+                    var button=Array.Find(services,b=>b.GetComponentInChildren<TMPro.TMP_Text>(true)?.text==service);
+                    Check(button,"shared settlement service "+service);
+                    button.onClick.Invoke();
+                    Check(((GameObject)Get(c,"merchantPanel")).activeSelf &&
+                        ReferenceEquals(Get(c,"merchantStock"),shelf) &&
+                        Get(c,"tradeTab").ToString()==(service=="Equipment"?"Sell":"Repair"),
+                        $"shared {service} controls and retained stock for {chapter}");
+                    Press("merchantBack");
+                }
+                Enable("sanctuary",false);
+                Set(c,"betweenBoards",false);
+                Set(c,"waystationStock",null);
+            }
+            Set(c,"chapter",BoardChapter.Wilderness);
+            Call(c,"StartWaystation");
+            Check(!(bool)Get(c,"betweenBoards") && !((GameObject)Get(c,"sanctuary")).activeSelf,"Nebo ends at credits");
+            Debug.Log("PASS all six campaign Waystations share the settlement menu, merchant stock and travel labels");
+            Enable("innBackdrop",false);
+            Set(c,"chapter",BoardChapter.Genesis);
             Call(c,"RestoreBoardRenderers");
             Set(c, "moving", false);
             Hide(Get(c, "shopFarewell"));
@@ -270,10 +313,14 @@ namespace InvisibleWars.Editor
             Press("sanctuaryLeave");
             Check(((GameObject)Get(c,"boardPanel")).activeSelf && settlementRun.CanRoll,
                 "leaving after a stop returns to the board without leftover moves");
+            Call(c,"UpdateEdenMap");
             double rollDeadline = EditorApplication.timeSinceStartup + 8;
             while (!Btn("rollButton").interactable && EditorApplication.timeSinceStartup < rollDeadline)
+            {
+                EditorApplication.QueuePlayerLoopUpdate();
                 yield return null;
-            Check(Btn("rollButton").interactable, "fresh roll is available after normal patrol preparation");
+            }
+            Check(Btn("rollButton").interactable, $"fresh roll after patrol preparation (prepared {Get(c,"EdenPatrolReady")}, moving {Get(c,"moving")}, modal {((GameObject)Get(c,"boardEffectPrompt")).activeSelf}, battle {Get(c,"battle") != null})");
             Debug.Log("PASS Settlement and Waystation return, fresh roll, stock scrolling, equip and sale controls");
             Enable("boardPanel",false);
             Prepare(c,"minister-ready");

@@ -1,0 +1,132 @@
+{
+  "id": "Abraham · Ending",
+  "voiceFolder": "",
+  "subtitles": "Story/Abraham",
+  "sheets": [
+    "Story/AbrahamWilderness"
+  ],
+  "seconds": [
+    16.819402985074625,
+    6.96865671641791
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Sarai returns to the household",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Hold a quiet camp view for the later birth",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.39,
+            "y": 0.53,
+            "z": 1.31
+          },
+          "to": {
+            "x": 0.39,
+            "y": 0.514,
+            "z": 1.3900000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

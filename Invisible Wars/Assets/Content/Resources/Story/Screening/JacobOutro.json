@@ -1,0 +1,134 @@
+{
+  "id": "Jacob · Ending",
+  "voiceFolder": "",
+  "subtitles": "Story/Jacob",
+  "sheets": [
+    "Story/JacobFord",
+    "Story/JacobNight",
+    "Story/JacobReunion"
+  ],
+  "seconds": [
+    7.565671641791044,
+    9.95373134328358
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The enemy has been driven from the ford",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Esau embraces Jacob after the fictional ambush is stopped.",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.04
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.478,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1004 @@
+{
+  "id": "What the Earth Could Not Keep",
+  "voiceFolder": "MateoVoice",
+  "subtitles": "Story/WhatTheEarthCouldNotKeep",
+  "sheets": [
+    "Story/Mateo1",
+    "Story/Mateo2",
+    "Story/MateoAidStation",
+    "Story/Mateo3",
+    "Story/Mateo4",
+    "Story/InterferenceRevised",
+    "Story/FutureChurch",
+    "Story/MateoThreshold"
+  ],
+  "seconds": [
+    17.12,
+    19.691,
+    9.789,
+    3.865,
+    4.84,
+    1.89,
+    2.475,
+    6.17,
+    17.32,
+    16.44,
+    8.56,
+    3.6,
+    8.76,
+    1.16,
+    13.12,
+    9.52,
+    13.12,
+    6.235,
+    3.445,
+    1.28,
+    11.935,
+    3.585,
+    1.36,
+    4.64,
+    7.6,
+    16.605,
+    4.115,
+    2.64,
+    5.6,
+    10.295,
+    3.785,
+    3.76,
+    7.84,
+    3.345,
+    2.335,
+    14.23,
+    12.17,
+    1.12
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Present-day memory of Elena and Mateo",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Mateo leaves for university",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.24,
+            "y": 0.49,
+            "z": 1.48
+          },
+          "to": {
+            "x": 0.24,
+            "y": 0.474,
+            "z": 1.56
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Two sides of the argument",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.28,
+            "y": 0.43,
+            "z": 1.43
+          },
+          "to": {
+            "x": 0.28,
+            "y": 0.414,
+            "z": 1.51
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.76,
+            "y": 0.49,
+            "z": 1.62
+          },
+          "to": {
+            "x": 0.76,
+            "y": 0.474,
+            "z": 1.7000000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 4,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Elena remembers a different conversation",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.72,
+            "y": 0.46,
+            "z": 1.73
+          },
+          "to": {
+            "x": 0.72,
+            "y": 0.444,
+            "z": 1.81
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The coffee on the table",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.59,
+            "y": 0.76,
+            "z": 1.8
+          },
+          "to": {
+            "x": 0.59,
+            "y": 0.744,
+            "z": 1.8800000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 7,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Leave on Mateo’s silence",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.26,
+            "y": 0.56,
+            "z": 1.58
+          },
+          "to": {
+            "x": 0.26,
+            "y": 0.544,
+            "z": 1.6600000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The jar and the dig",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.27,
+            "y": 0.64,
+            "z": 1.5
+          },
+          "to": {
+            "x": 0.27,
+            "y": 0.624,
+            "z": 1.58
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "at": 9.006,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Open the horizon when he lifts his gaze",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 9,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Move to the aid station",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 10,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The borrowed phone",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.51,
+            "y": 0.64,
+            "z": 1.8
+          },
+          "to": {
+            "x": 0.51,
+            "y": 0.624,
+            "z": 1.8800000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 11,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Hold through the last failed call",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.38,
+            "y": 0.43,
+            "z": 1.56
+          },
+          "to": {
+            "x": 0.38,
+            "y": 0.414,
+            "z": 1.6400000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 12,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The route home",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 14,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The blocked valley",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.63,
+            "y": 0.59,
+            "z": 1.48
+          },
+          "to": {
+            "x": 0.63,
+            "y": 0.574,
+            "z": 1.56
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 15,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Searching for a familiar road",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.55,
+            "y": 0.48,
+            "z": 1.7
+          },
+          "to": {
+            "x": 0.55,
+            "y": 0.46399999999999997,
+            "z": 1.78
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 16,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "After nightfall",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.8,
+            "y": 0.6,
+            "z": 1.43
+          },
+          "to": {
+            "x": 0.8,
+            "y": 0.584,
+            "z": 1.51
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 17,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The coffee as a memory",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.61,
+            "y": 0.77,
+            "z": 1.8
+          },
+          "to": {
+            "x": 0.61,
+            "y": 0.754,
+            "z": 1.8800000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 18,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Mateo addresses God",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.76,
+            "y": 0.55,
+            "z": 1.54
+          },
+          "to": {
+            "x": 0.76,
+            "y": 0.534,
+            "z": 1.62
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Frame Mateo’s recognition before showing Elena",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.24,
+            "y": 0.46,
+            "z": 1.77
+          },
+          "to": {
+            "x": 0.24,
+            "y": 0.444,
+            "z": 1.85
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The voice in the trees",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.88,
+            "y": 0.34,
+            "z": 1.82
+          },
+          "to": {
+            "x": 0.88,
+            "y": 0.324,
+            "z": 1.9000000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 24,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reveal Elena when Christ says he carried her",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.74,
+            "y": 0.43,
+            "z": 1.62
+          },
+          "to": {
+            "x": 0.74,
+            "y": 0.414,
+            "z": 1.7000000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 25,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Hold the detail of her hand",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.7,
+            "y": 0.52,
+            "z": 1.86
+          },
+          "to": {
+            "x": 0.7,
+            "y": 0.504,
+            "z": 1.9400000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 28,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "End the vision on the farewell",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 29,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The new threat and the family of Adam",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.51,
+            "y": 0.44,
+            "z": 1.25
+          },
+          "to": {
+            "x": 0.51,
+            "y": 0.424,
+            "z": 1.33
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 30,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "A memory of the work he understands",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.33,
+            "y": 0.54,
+            "z": 1.49
+          },
+          "to": {
+            "x": 0.33,
+            "y": 0.524,
+            "z": 1.57
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 32,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The hands that know the layers",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.4,
+            "y": 0.68,
+            "z": 1.73
+          },
+          "to": {
+            "x": 0.4,
+            "y": 0.664,
+            "z": 1.81
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 34,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Christ sends Mateo",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.87,
+            "y": 0.33,
+            "z": 1.69
+          },
+          "to": {
+            "x": 0.87,
+            "y": 0.314,
+            "z": 1.77
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 35,
+      "at": 4.981,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "He finds the Church of Beginnings",
+      "panels": [
+        {
+          "cell": 24,
+          "whole": true,
+          "from": {
+            "x": 0.54,
+            "y": 0.43,
+            "z": 1.45
+          },
+          "to": {
+            "x": 0.54,
+            "y": 0.414,
+            "z": 1.53
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 36,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Mateo stands at the threshold with both boots and the field rod grounded",
+      "panels": [
+        {
+          "cell": 28,
+          "whole": true,
+          "from": {
+            "x": 0.51,
+            "y": 0.5,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.52,
+            "y": 0.5,
+            "z": 1.09
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 37,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Hold Mateo and the riverbank trail in the closing frame",
+      "panels": [
+        {
+          "cell": 28,
+          "whole": true,
+          "from": {
+            "x": 0.53,
+            "y": 0.51,
+            "z": 1.04
+          },
+          "to": {
+            "x": 0.55,
+            "y": 0.51,
+            "z": 1.1
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "id": "Joseph · Ending",
+  "voiceFolder": "",
+  "subtitles": "Story/Joseph",
+  "sheets": [
+    "Story/JosephEncampment",
+    "Story/JosephCanaan",
+    "Story/JosephWagons"
+  ],
+  "seconds": [
+    12.640298507462685,
+    10.550746268656715,
+    15.32686567164179,
+    12.938805970149252,
+    6.670149253731343
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The witnesses turn back from the road",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.25,
+            "y": 0.58,
+            "z": 1.4
+          },
+          "to": {
+            "x": 0.25,
+            "y": 0.564,
+            "z": 1.48
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Look down the returning road",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.67,
+            "y": 0.55,
+            "z": 1.37
+          },
+          "to": {
+            "x": 0.67,
+            "y": 0.534,
+            "z": 1.4500000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Israel sees the wagons that confirm his sons' report.",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.04
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.478,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The road onward to Egypt",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.66,
+            "y": 0.5,
+            "z": 1.42
+          },
+          "to": {
+            "x": 0.66,
+            "y": 0.484,
+            "z": 1.5
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 4,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "End at the camp before the gate",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

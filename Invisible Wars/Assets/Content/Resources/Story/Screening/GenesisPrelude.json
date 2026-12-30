@@ -1,0 +1,398 @@
+{
+  "id": "The Threshold",
+  "voiceFolder": "PreludeVoice",
+  "subtitles": "Story/Genesis",
+  "sheets": [
+    "Threshold/Prologue",
+    "Story/PreludeReverseGate",
+    "Story/InterferenceRevised",
+    "Story/FirstGarden",
+    "Story/FutureChurch",
+    "Story/PreludeFreedTraveler"
+  ],
+  "seconds": [
+    16.8,
+    18.48,
+    17.2,
+    21.04
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The first gate and observers",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 0,
+      "at": 5.712,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The observers cross",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.52,
+            "y": 0.71,
+            "z": 1.45
+          },
+          "to": {
+            "x": 0.52,
+            "y": 0.694,
+            "z": 1.53
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 0,
+      "at": 9.576,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "A different gate opens from the other side",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Satan and the attempted interference",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.34,
+            "y": 0.49,
+            "z": 1.36
+          },
+          "to": {
+            "x": 0.34,
+            "y": 0.48,
+            "z": 1.44
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 4.805,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The enemy threatens the generations",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.35,
+            "y": 0.515,
+            "z": 1.15
+          },
+          "to": {
+            "x": 0.35,
+            "y": 0.505,
+            "z": 1.22
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.68,
+            "y": 0.52,
+            "z": 1.45
+          },
+          "to": {
+            "x": 0.68,
+            "y": 0.504,
+            "z": 1.53
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 12.197,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The travelers are chosen",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Evil spirits are sent into the valley",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.3,
+            "y": 0.56,
+            "z": 1.42
+          },
+          "to": {
+            "x": 0.3,
+            "y": 0.544,
+            "z": 1.5
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 10.148,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The person and the departing influence",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.4,
+            "y": 0.54,
+            "z": 1.32
+          },
+          "to": {
+            "x": 0.4,
+            "y": 0.524,
+            "z": 1.4000000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The hero arrives east of Eden",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "at": 8.837,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Turn toward the ridge and the fictional ambush",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.57,
+            "y": 0.51,
+            "z": 1.46
+          },
+          "to": {
+            "x": 0.57,
+            "y": 0.494,
+            "z": 1.54
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

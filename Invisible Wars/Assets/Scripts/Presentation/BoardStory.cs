@@ -105,6 +105,7 @@ namespace InvisibleWars
 
         private void StartStory(bool epilogue, StoryPage[] pages = null, System.Action finished = null)
         {
+            CloseChapterComic();
             storyIsEpilogue = epilogue;
             if (chapter == BoardChapter.Wilderness && epilogue) prototypeAudio.SetNeboFarewell(true);
             afterStory = finished;
@@ -169,6 +170,7 @@ namespace InvisibleWars
             scanningStory = storyPaused = false;
             prototypeAudio?.HoldStoryAudio(false);
             if (breadPlaying) EndBreadPlayback();
+            CloseChapterComic();
             if(chapter==BoardChapter.Wilderness && storyIsEpilogue)prototypeAudio.SetNeboFarewell(false);
             prototypeAudio?.SetIntroStory(false);
             storySpace.Disable();
@@ -198,6 +200,7 @@ namespace InvisibleWars
 
         private void StartWaystation()
         {
+            if (betweenBoards || !NextChapter.HasValue) return;
             if (battle != null)
             {
                 warriorHealth = battle.WarriorHealth;
@@ -205,12 +208,19 @@ namespace InvisibleWars
                 battle = null;
             }
             betweenBoards = true;
+            visitingSanctuary = false;
+            waystationRestUsed = false;
+            waystationPrayerFaith = Mathf.Clamp(BoardMaxFaith - warriorFaith, 0, 4);
+            warriorFaith += waystationPrayerFaith;
+            run.RemoveWorldFear(waystationPrayerFaith);
 
             var illustration = Resources.Load<Texture2D>("Story/FutureChurch");
             if (illustration != null)
                 SetStoryImage(innBackdrop.GetComponent<RawImage>(), illustration);
 
-            OpenRestStop(CanBenefitFromRest && HasRestQuestions(itemQuestionDeck));
+            boardPanel.SetActive(false);
+            innBackdrop.SetActive(true);
+            RefreshSanctuary();
         }
 
         private string PickRestScripture()

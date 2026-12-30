@@ -28,8 +28,9 @@ namespace InvisibleWars
         private int selectedGear = NoGear, draggedGear = NoGear;
         private static readonly Color Brass = new Color32(159,115,68,255);
         private static readonly Color Highlight = new Color32(255,208,97,255);
-        private bool GearUnlocked => battle == null && !moving && !betweenBoards &&
-            (boardPanel.activeSelf || pouchPanel.activeSelf || visitingSanctuary);
+        private bool GearUnlocked => battle == null && !moving &&
+            (betweenBoards ? merchantPanel && merchantPanel.activeInHierarchy :
+                boardPanel.activeSelf || pouchPanel.activeSelf || visitingSanctuary);
         private GearCell Cell(int slot) => gearCells[slot+2];
 
         private static RectTransform GearPanel(Transform parent,string title,float x,float y,float right,float top,Color tint)

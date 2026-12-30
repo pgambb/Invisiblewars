@@ -298,6 +298,50 @@ namespace InvisibleWars
 
 #endif
         MotionComic comic;
+        MotionComic chapterComic;
+        int chapterComicLine = -1;
+        float chapterComicAge;
+
+        void CloseChapterComic()
+        {
+            chapterComic?.Close();
+            chapterComic = null;
+            chapterComicLine = -1;
+        }
+
+        void PaintChapterStory(int scene)
+        {
+            if (breadPlaying || story == null || (storyPages != story.prologue && storyPages != story.epilogue))
+                return;
+            if (chapterComic == null && chapterComicLine < 0)
+            {
+                string phase = storyIsEpilogue ? "Outro" : "Intro";
+                string path = $"Story/Screening/{chapter}{phase}";
+                if (Resources.Load<TextAsset>(path))
+                {
+                    try
+                    {
+                        chapterComic = new MotionComic(storyRoot, storyImage.transform.parent.GetSiblingIndex()+1,
+                            storyDialogue, "", storyPages.Length, path, 0);
+                    }
+                    catch (FormatException error) { Debug.LogWarning("Using original board story art. " + error.Message); }
+                }
+            }
+            if (chapterComicLine != scene)
+            {
+                chapterComicLine = scene;
+                chapterComicAge = 0f;
+            }
+            chapterComic?.Seek(scene, chapterComicAge, reduceStoryMotion || scanningStory);
+        }
+
+        void TickChapterComic()
+        {
+            if (chapterComic == null || !storyRunning || MenuIsOpen || storyPaused || scanningStory)
+                return;
+            chapterComicAge += Time.unscaledDeltaTime;
+            chapterComic.Seek(chapterComicLine, chapterComicAge, reduceStoryMotion);
+        }
         bool comicFailed;
         void CloseComic()
         {
@@ -309,7 +353,9 @@ namespace InvisibleWars
         {
             string config = null;
             int firstLine = 0;
-            if (StoryHero == HeroOccupation.Watchman)
+            if (campaignPrelude)
+                config = "Story/Screening/GenesisPrelude";
+            else if (StoryHero == HeroOccupation.Watchman)
             {
 #if UNITY_EDITOR
                 if (SessionState.GetBool(MotionComic.Option, true))
@@ -333,6 +379,15 @@ namespace InvisibleWars
                     config = MotionComic.SelahConfig;
                 firstLine = MotionComic.SelahFinaleFirstLine;
             }
+            else
+                config = StoryHero switch
+                {
+                    HeroOccupation.FutureWarrior => "Story/Screening/EliasOrigin",
+                    HeroOccupation.Archaeologist => "Story/Screening/MateoOrigin",
+                    HeroOccupation.BibleScholar => "Story/Screening/MairiOrigin",
+                    HeroOccupation.Minister => "Story/Screening/JonahOrigin",
+                    _ => null
+                };
             if (config == null || comicFailed || !breadVoice.clip)
             {
                 if (comic != null) CloseComic();

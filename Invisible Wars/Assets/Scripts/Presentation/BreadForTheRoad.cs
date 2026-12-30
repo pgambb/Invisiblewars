@@ -12,7 +12,7 @@ namespace InvisibleWars
         private Image breadCurtain;
         private Coroutine breadReading;
 
-        private (string hymn, string narration) FlashbackAudio => StoryHero switch
+        private (string hymn, string narration) FlashbackAudio => campaignPrelude ? ("", "PreludeVoice") : StoryHero switch
         {
             HeroOccupation.BibleScholar => ("BeThouMyVision", "MairiVoice"),
             HeroOccupation.Archaeologist => ("AbideWithMe", "MateoVoice"),
@@ -51,7 +51,7 @@ namespace InvisibleWars
             {
                 prototypeAudio.SetBreadMix(true);
                 breadMusic.volume = 0;
-                breadMusic.clip = StoryHero==HeroOccupation.Watchman?null:Resources.Load<AudioClip>("PrototypeAudio/" + FlashbackAudio.hymn);
+                breadMusic.clip = string.IsNullOrEmpty(FlashbackAudio.hymn) ? null : Resources.Load<AudioClip>("PrototypeAudio/" + FlashbackAudio.hymn);
                 if(breadMusic.clip)breadMusic.Play();
             }
             storyImage.color = Color.white;
@@ -94,8 +94,9 @@ namespace InvisibleWars
             bool watchman = StoryHero == HeroOccupation.Watchman;
             bool daniel = StoryHero == HeroOccupation.ProdigalSon;
             bool selah = StoryHero == HeroOccupation.Psalmist;
-            bool followComic = watchman || daniel || selah;
-            bool useComicClock = watchman || daniel && breadLine >= MotionComic.DanielFinaleFirstLine ||
+            bool fullComic = campaignPrelude || StoryHero is HeroOccupation.FutureWarrior or HeroOccupation.Archaeologist or HeroOccupation.BibleScholar or HeroOccupation.Minister;
+            bool followComic = fullComic || watchman || daniel || selah;
+            bool useComicClock = fullComic || watchman || daniel && breadLine >= MotionComic.DanielFinaleFirstLine ||
                 selah && breadLine >= MotionComic.SelahFinaleFirstLine && breadLine <= MotionComic.SelahFinaleLastLine;
             bool paused = false;
             while (breadPlaying && (remaining > 0 || storyPaused || scanningStory || MenuIsOpen || paused || breadVoice.isPlaying))
@@ -115,7 +116,7 @@ namespace InvisibleWars
                     if (useComicClock && breadVoice.isPlaying) remaining = Mathf.Max(remaining, .72f);
                 }
                 if (followComic) SyncComic(menu, remaining);
-                if(scene=="SelahOrigin6"&&!reduceStoryMotion&&breadVoice.clip)
+                if(!campaignPrelude&&scene=="SelahOrigin6"&&!reduceStoryMotion&&breadVoice.clip)
                     RevealStrings(breadVoice.clip.length+.72f-remaining);
                 yield return null;
             }
@@ -138,7 +139,7 @@ namespace InvisibleWars
 
         private IEnumerator DissolveBread(int next, bool final)
         {
-            if (displayedArt == "Bread4") yield return WaitWhilePlaying(2f);
+            if (!campaignPrelude && displayedArt == "Bread4") yield return WaitWhilePlaying(2f);
             yield return FadeBread(0, 1);
             if (final)
             {
@@ -172,10 +173,9 @@ namespace InvisibleWars
             breadReading = null;
             breadVoice.Stop();
             breadMusic.Stop();
-            // The Eden briefing reuses this story panel immediately after the final fade.
             breadCurtain.color = Color.clear;
             prototypeAudio.SetBreadMix(false);
-            breadPlaying = breadTransition = false;
+            breadPlaying = breadTransition = campaignPrelude = false;
         }
     }
 }

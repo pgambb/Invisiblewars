@@ -1,0 +1,990 @@
+{
+  "id": "Bread for the Road",
+  "voiceFolder": "BreadVoice",
+  "subtitles": "Story/BreadForTheRoad",
+  "sheets": [
+    "Story/Bread1",
+    "Story/Bread2",
+    "Story/InterferenceRevised",
+    "Story/EliasBread",
+    "Story/Bread3",
+    "Story/FutureChurch",
+    "Story/Bread4",
+    "Story/Bread5",
+    "Story/FirstGarden"
+  ],
+  "seconds": [
+    5.67,
+    8.01,
+    3.56,
+    12.28,
+    12.8,
+    4.56,
+    11.215,
+    3.67,
+    5.035,
+    5.0,
+    3.695,
+    12.985,
+    2.12,
+    5.76,
+    4.52,
+    1.28,
+    9.28,
+    6.86,
+    3.805,
+    18.535,
+    4.64,
+    1.8,
+    7.72,
+    9.72,
+    13.32,
+    13.2,
+    4.96,
+    10.09,
+    10.501,
+    2.819,
+    1.675,
+    4.155,
+    1.08,
+    7.04
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The ruined street before the graves",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.53,
+            "y": 0.48,
+            "z": 1.33
+          },
+          "to": {
+            "x": 0.53,
+            "y": 0.46399999999999997,
+            "z": 1.4100000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Give the distant blast room to register",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.64,
+            "y": 0.39,
+            "z": 1.29
+          },
+          "to": {
+            "x": 0.64,
+            "y": 0.374,
+            "z": 1.37
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The ruined approach home",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.46,
+            "y": 0.66,
+            "z": 1.41
+          },
+          "to": {
+            "x": 0.46,
+            "y": 0.644,
+            "z": 1.49
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reveal the graves at nightfall",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 4,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Hold on the graves",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.63,
+            "y": 0.72,
+            "z": 1.55
+          },
+          "to": {
+            "x": 0.63,
+            "y": 0.704,
+            "z": 1.6300000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Elias prays from the wall",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.27,
+            "y": 0.54,
+            "z": 1.67
+          },
+          "to": {
+            "x": 0.27,
+            "y": 0.524,
+            "z": 1.75
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 6,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Elias looks up before the tracing hand appears",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.22,
+            "y": 0.47,
+            "z": 1.51
+          },
+          "to": {
+            "x": 0.22,
+            "y": 0.45399999999999996,
+            "z": 1.59
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 7,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The visitor speaks",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.66,
+            "y": 0.39,
+            "z": 1.64
+          },
+          "to": {
+            "x": 0.66,
+            "y": 0.374,
+            "z": 1.72
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Elias answers",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.19,
+            "y": 0.44,
+            "z": 1.46
+          },
+          "to": {
+            "x": 0.19,
+            "y": 0.424,
+            "z": 1.54
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 10,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reveal the line only as the angel draws it",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.58,
+            "y": 0.78,
+            "z": 1.68
+          },
+          "to": {
+            "x": 0.58,
+            "y": 0.764,
+            "z": 1.76
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 11,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The line in the ash and the threat it describes",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.62,
+            "y": 0.7,
+            "z": 1.64
+          },
+          "to": {
+            "x": 0.62,
+            "y": 0.6839999999999999,
+            "z": 1.72
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.37,
+            "y": 0.48,
+            "z": 1.48
+          },
+          "to": {
+            "x": 0.37,
+            "y": 0.46399999999999997,
+            "z": 1.56
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 13,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The meaning of the cross",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.67,
+            "y": 0.42,
+            "z": 1.65
+          },
+          "to": {
+            "x": 0.67,
+            "y": 0.40399999999999997,
+            "z": 1.73
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 14,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Elias says he has nothing left",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.21,
+            "y": 0.47,
+            "z": 1.61
+          },
+          "to": {
+            "x": 0.21,
+            "y": 0.45399999999999996,
+            "z": 1.6900000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 16,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reveal the bread after the invitation",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 17,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The memory of the warm piece",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.52,
+            "y": 0.54,
+            "z": 1.36
+          },
+          "to": {
+            "x": 0.52,
+            "y": 0.524,
+            "z": 1.4400000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 18,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "He finishes the bread and drinks",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.52,
+            "y": 0.48,
+            "z": 1.32
+          },
+          "to": {
+            "x": 0.52,
+            "y": 0.46399999999999997,
+            "z": 1.4000000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "at": 5.746,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reveal standing, armor and scarf after the meal",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 20,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The cross-marked shield",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.83,
+            "y": 0.62,
+            "z": 1.47
+          },
+          "to": {
+            "x": 0.83,
+            "y": 0.604,
+            "z": 1.55
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "On the bell, look toward the next scene",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.65,
+            "y": 0.39,
+            "z": 1.41
+          },
+          "to": {
+            "x": 0.65,
+            "y": 0.374,
+            "z": 1.49
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 23,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The doors of the church",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.44,
+            "z": 1.4
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.424,
+            "z": 1.48
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 24,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Silas speaks to Elias",
+      "panels": [
+        {
+          "cell": 24,
+          "whole": true,
+          "from": {
+            "x": 0.32,
+            "y": 0.42,
+            "z": 1.57
+          },
+          "to": {
+            "x": 0.32,
+            "y": 0.40399999999999997,
+            "z": 1.6500000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 25,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The pastor and grieving soldier",
+      "panels": [
+        {
+          "cell": 24,
+          "whole": true,
+          "from": {
+            "x": 0.36,
+            "y": 0.47,
+            "z": 1.47
+          },
+          "to": {
+            "x": 0.36,
+            "y": 0.45399999999999996,
+            "z": 1.55
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 24,
+          "whole": true,
+          "from": {
+            "x": 0.77,
+            "y": 0.55,
+            "z": 1.55
+          },
+          "to": {
+            "x": 0.77,
+            "y": 0.534,
+            "z": 1.6300000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 26,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Pale light beyond the arch",
+      "panels": [
+        {
+          "cell": 28,
+          "whole": true,
+          "from": {
+            "x": 0.75,
+            "y": 0.38,
+            "z": 1.66
+          },
+          "to": {
+            "x": 0.75,
+            "y": 0.364,
+            "z": 1.74
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 27,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reveal Michael and the ancient horizon",
+      "panels": [
+        {
+          "cell": 28,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 28,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The valley he is going to defend",
+      "panels": [
+        {
+          "cell": 32,
+          "whole": true,
+          "from": {
+            "x": 0.55,
+            "y": 0.54,
+            "z": 1.24
+          },
+          "to": {
+            "x": 0.55,
+            "y": 0.524,
+            "z": 1.32
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 29,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Elias grips the shield",
+      "panels": [
+        {
+          "cell": 28,
+          "whole": true,
+          "from": {
+            "x": 0.61,
+            "y": 0.62,
+            "z": 1.59
+          },
+          "to": {
+            "x": 0.61,
+            "y": 0.604,
+            "z": 1.6700000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 31,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Michael directs him toward the opening",
+      "panels": [
+        {
+          "cell": 28,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.51,
+            "z": 1.4
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.494,
+            "z": 1.48
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 33,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Hold the crossing for the first rain-scented air",
+      "panels": [
+        {
+          "cell": 28,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

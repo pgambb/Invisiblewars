@@ -92,7 +92,7 @@ namespace InvisibleWars
         private TMP_Text innMessage;
         private TMP_Text innButtonLabel;
         private Button innButton;
-        private Button skipWaystationButton;
+        private Button returnToWaystationButton;
         private bool betweenBoards;
         private RestScripture[] restScriptures;
         private int lastRestScripture = -1;
@@ -377,6 +377,7 @@ namespace InvisibleWars
             {
                 RefreshStoryLayout();
                 TickStoryScan();
+                TickChapterComic();
             }
         }
 
@@ -1320,7 +1321,7 @@ namespace InvisibleWars
             string difficulty = activeQuestion.Difficulty == QuestionDifficulty.VeryHard
                 ? "Very Hard" : activeQuestion.Difficulty.ToString();
             questionHeading.text = innStay != null
-                ? $"{(healingScroll ? "Healing scroll" : betweenBoards ? "Waystation" : chapter == BoardChapter.Noah ? "Supply shelter" : "Inn")} {innStay.Answered + 1}/{InnStay.QuestionCount}  ·  {difficulty}"
+                ? $"{(healingScroll ? "Healing scroll" : betweenBoards ? "Church rest" : chapter == BoardChapter.Noah ? "Supply shelter" : "Inn")} {innStay.Answered + 1}/{InnStay.QuestionCount}  ·  {difficulty}"
                 : $"{(battle?.Defending == true ? "Defend question" : "Attack question")}  ·  {difficulty}";
             if (altarQuestion) questionHeading.text = run.AltarStanding ? $"Repair altar · {difficulty}" : $"Building the altar · Day {run.AltarStages + 1}/4 · {difficulty}";
             if (InMosesQuiz)
@@ -2147,7 +2148,7 @@ namespace InvisibleWars
             coinRecovery = default;
             innStay = !offerQuiz ? null : new InnStay(warriorHealth, HeroMaxHealth, warriorFaith, BoardMaxFaith);
             boardPanel.SetActive(false);
-            skipWaystationButton.gameObject.SetActive(false);
+            returnToWaystationButton.gameObject.SetActive(false);
             innBackdrop.SetActive(true);
             if (edenPaidStay && offerQuiz && !betweenBoards && treasures.Count(Treasure.FishCoin) == 0)
                 OpenInnQuestion();
@@ -2182,26 +2183,16 @@ namespace InvisibleWars
                 yield return null;
         }
 
-        private bool churchPrayerReceived;
         private IEnumerator RevealInnkeeper()
         {
             yield return WaitWhilePlaying(0.35f);
             innkeeperPortrait.SetActive(false);
             string keeper = betweenBoards ? "Pastor Silas Ward" : "Keeper of the refuge";
-            if (betweenBoards && !churchPrayerReceived)
-            {
-                churchPrayerReceived = true;
-                int gift = Mathf.Clamp(BoardMaxFaith - warriorFaith, 0, 4);
-                warriorFaith += gift;
-                if (innStay != null)
-                    innStay = CanBenefitFromRest
-                        ? new InnStay(warriorHealth, HeroMaxHealth, warriorFaith, BoardMaxFaith) : null;
-                run.RemoveWorldFear(gift);
-                keeper += $" · Church prayer +{gift} Faith";
-            }
             if (innStay == null)
             {
-                string greetingLine = warriorHealth >= HeroMaxHealth
+                string greetingLine = betweenBoards && CanBenefitFromRest
+                    ? "There are no unused rest questions available. Take these words with you on the road."
+                    : warriorHealth >= HeroMaxHealth
                     ? "You’re in good health. Take these words with you on the road."
                     : edenPaidStay ? "No healing quiz is available. Use a Fish Coin to recover, or leave with your 4 silver."
                     : "The gate is ready. Take these words with you on the road.";
@@ -2210,11 +2201,11 @@ namespace InvisibleWars
             }
             string rule = "\nEach correct answer restores 25% of maximum HP and Faith.";
             string greeting = betweenBoards
-                ? "Welcome to the church. Rest here is free between chapters, even if you stayed at a map inn today. Try four questions to recover HP and Faith, or travel onward."
+                ? "Welcome to the church. Rest here is free between chapters, even if you stayed at a map inn today. Try four questions to recover HP and Faith."
                 : chapter == BoardChapter.Noah
                     ? "There is shade and water here. Answer four questions for me. Get at least one right and you may rest."
                     : "Looking for a bed, traveler? Answer four questions for me. Get at least one right, and the room is yours.";
-            ShowInnPanel($"{keeper}\n“{greeting}”{rule}", "Begin questions", allowTravel: betweenBoards);
+            ShowInnPanel($"{keeper}\n“{greeting}”{rule}", "Begin questions", allowReturn: betweenBoards);
         }
 
         private string ResolveInnQuestion(bool correct)
@@ -2242,17 +2233,17 @@ namespace InvisibleWars
             ShowInnPanel(result, "Continue on board");
         }
 
-        private string RestContinueLabel => betweenBoards ? NextChapterLabel : "Continue on board";
+        private string RestContinueLabel => betweenBoards ? BackToChurch : "Continue on board";
 
-        private void ShowInnPanel(string text, string buttonLabel, bool allowTravel = false)
+        private void ShowInnPanel(string text, string buttonLabel, bool allowReturn = false)
         {
             innMessage.rectTransform.anchorMax = new Vector2(.94f, .95f);
             innMessage.text = text;
             innButtonLabel.text = buttonLabel;
             var buttonRect = (RectTransform)innButton.transform;
-            buttonRect.anchorMin = new Vector2(allowTravel ? 0.15f : 0.27f, buttonRect.anchorMin.y);
-            buttonRect.anchorMax = new Vector2(allowTravel ? 0.48f : 0.73f, buttonRect.anchorMax.y);
-            skipWaystationButton.gameObject.SetActive(allowTravel);
+            buttonRect.anchorMin = new Vector2(allowReturn ? 0.15f : 0.27f, buttonRect.anchorMin.y);
+            buttonRect.anchorMax = new Vector2(allowReturn ? 0.48f : 0.73f, buttonRect.anchorMax.y);
+            returnToWaystationButton.gameObject.SetActive(allowReturn);
             bool useCoin = !betweenBoards && !healingScroll && !innPaidWithCoin && treasures.Count(Treasure.FishCoin) > 0 &&
                 (warriorHealth < HeroMaxHealth || warriorFaith < BoardMaxFaith);
             innCoinButton.gameObject.SetActive(useCoin);
@@ -2260,16 +2251,6 @@ namespace InvisibleWars
             {
                 buttonRect.anchorMin = new Vector2(.05f, buttonRect.anchorMin.y);
                 buttonRect.anchorMax = new Vector2(.47f, buttonRect.anchorMax.y);
-            }
-            bool shopAvailable = HasWaystationMerchant;
-            merchantDoor.gameObject.SetActive(shopAvailable);
-            if (shopAvailable)
-            {
-                buttonRect.anchorMin = new Vector2(allowTravel ? 0.06f : 0.15f, buttonRect.anchorMin.y);
-                buttonRect.anchorMax = new Vector2(allowTravel ? 0.33f : 0.58f, buttonRect.anchorMax.y);
-                var skip = (RectTransform)skipWaystationButton.transform;
-                skip.anchorMin = new Vector2(0.36f, skip.anchorMin.y);
-                skip.anchorMax = new Vector2(0.62f, skip.anchorMax.y);
             }
             innPanel.SetActive(true);
             EventSystem.current?.SetSelectedGameObject(innButton.gameObject);
@@ -2294,12 +2275,6 @@ namespace InvisibleWars
         private void FinishRestStop()
         {
             if (chapterLoading) return;
-            if (betweenBoards && NextChapter is BoardChapter next &&
-                !Application.CanStreamedLevelBeLoaded(ChapterScene(next)))
-            {
-                ShowInnPanel($"The game could not load {ChapterScene(next)}. Check that the full game folder was extracted together, then retry.", RestContinueLabel, allowTravel: true);
-                return;
-            }
             int hpBefore = warriorHealth, faithBefore = warriorFaith, silverBefore = campaignLoot.Silver;
             bool granted = innPaidWithCoin || (innStay?.CanStay ?? (edenPaidStay && edenTimeOnlyStay));
             bool stayed = false;
@@ -2315,6 +2290,7 @@ namespace InvisibleWars
             }
             if (stayed)
                 LogSilverChange("inn", silverBefore, $"timeOnly={edenTimeOnlyStay}");
+            if (betweenBoards && innStay?.IsComplete == true) waystationRestUsed = true;
             if (betweenBoards || stayed)
                 LogEconomyRecovery(betweenBoards ? "waystation" : "inn", warriorHealth - hpBefore,
                     warriorFaith - faithBefore, $"coin={innPaidWithCoin} timeOnly={edenTimeOnlyStay}");
@@ -2331,7 +2307,7 @@ namespace InvisibleWars
             if (!betweenBoards) innBackdrop.SetActive(false);
             innkeeperPortrait.SetActive(false);
             if (betweenBoards)
-                TravelToNextChapter();
+                RefreshSanctuary();
             else
             {
                 ResumeBoard(result);
@@ -3831,12 +3807,12 @@ namespace InvisibleWars
             innPanel = panel.gameObject;
             innMessage = AddText("Inn Message", panel, new Vector2(0.06f, 0.43f), new Vector2(0.94f, 0.95f));
             innButton = AddButton("Inn Continue", panel, 0.27f, 0.73f, AdvanceInn, 0.08f, 0.38f);
-            skipWaystationButton = AddButton("Travel onward", panel, 0.52f, 0.85f, FinishRestStop, 0.08f, 0.38f);
-            skipWaystationButton.gameObject.SetActive(false);
+            returnToWaystationButton = AddButton(BackToChurch, panel, 0.52f, 0.85f, FinishRestStop, 0.08f, 0.38f);
+            returnToWaystationButton.gameObject.SetActive(false);
             innButtonLabel = innButton.GetComponentInChildren<TMP_Text>();
             innCoinButton = AddButton("Pay with the Fish’s Coin", panel, .52f, .95f, UseFishCoin, .08f, .38f);
             innCoinButton.gameObject.SetActive(false);
-            CreateWaystationMerchant(screen, panel);
+            CreateMerchant(screen);
             CreateSanctuary(screen);
             innPanel.SetActive(false);
             innBackdrop.SetActive(false);

@@ -1,0 +1,507 @@
+{
+  "id": "Moses · Ending",
+  "voiceFolder": "",
+  "subtitles": "Story/Moses",
+  "sheets": [
+    "Story/FarShoreRidge",
+    "Story/FarShoreOffer",
+    "Story/FarShoreRefusal",
+    "Story/FarShoreGate",
+    "Story/FarShoreDeliverance"
+  ],
+  "seconds": [
+    14.431343283582088,
+    18.908955223880596,
+    16.819402985074625,
+    10.550746268656715,
+    16.819402985074625,
+    20.7,
+    17.117910447761194,
+    19.50597014925373,
+    14.13283582089552,
+    20.102985074626865,
+    18.013432835820893,
+    16.819402985074625,
+    12.341791044776118
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The families reach the bank",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The attack comes from the ridge",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.83,
+            "y": 0.32,
+            "z": 1.62
+          },
+          "to": {
+            "x": 0.83,
+            "y": 0.304,
+            "z": 1.7000000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Lucifer speaks from the shore",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.71,
+            "y": 0.41,
+            "z": 1.28
+          },
+          "to": {
+            "x": 0.71,
+            "y": 0.39399999999999996,
+            "z": 1.36
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "His gaze moves toward the families",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.39,
+            "y": 0.55,
+            "z": 1.32
+          },
+          "to": {
+            "x": 0.39,
+            "y": 0.534,
+            "z": 1.4000000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 4,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The temptation begins",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The offered hand",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.69,
+            "y": 0.53,
+            "z": 1.39
+          },
+          "to": {
+            "x": 0.69,
+            "y": 0.514,
+            "z": 1.47
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 6,
+      "at": 0.0,
+      "layout": "bleed",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Match the existing hero overlay at ground scale",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 7,
+      "at": 0.0,
+      "layout": "bleed",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Keep the answering hero upright and readable",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "at": 0.0,
+      "layout": "bleed",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Hold on the refusal",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 1
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 9,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Hear the last threat before showing the gate",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.69,
+            "y": 0.4,
+            "z": 1.3
+          },
+          "to": {
+            "x": 0.69,
+            "y": 0.384,
+            "z": 1.3800000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 9,
+      "at": 11.66,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "A gate forms after the threat",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 10,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The retreat through the gate",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.62,
+            "y": 0.42,
+            "z": 1.36
+          },
+          "to": {
+            "x": 0.62,
+            "y": 0.40399999999999997,
+            "z": 1.4400000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 11,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Return to the recorded deliverance",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 12,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "End among the families",
+      "panels": [
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.27,
+            "y": 0.58,
+            "z": 1.35
+          },
+          "to": {
+            "x": 0.27,
+            "y": 0.564,
+            "z": 1.4300000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

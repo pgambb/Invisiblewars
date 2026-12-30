@@ -25,6 +25,7 @@ namespace InvisibleWars.Editor
         static int heroIndex, stage, previousController;
         static double started;
         static string id, checkpointBeforeLoad;
+        static readonly HashSet<int> preludePages = new();
         static readonly HashSet<int> seen = new();
         static readonly HashSet<string> scenes = new();
         static OriginData data;
@@ -77,8 +78,8 @@ namespace InvisibleWars.Editor
             ((GameObject)Get(c, "classMenu")).SetActive(true);
             ((GameObject)Get(c, "boardPanel")).SetActive(false);
             Call(c, "SelectOccupation", Enum.Parse(typeof(HeroOccupation), Heroes[heroIndex]));
-            Check(Flag(c, "storyRunning") && !Flag(c, "breadPlaying"), "New game must start with the general prologue");
-            Check(PageScenes(c).Length == 3 && !PageScenes(c).Contains("FirstGarden"), "Arrival briefing appeared before the origin");
+            Check(Flag(c, "storyRunning") && Flag(c,"campaignPrelude"), "New game must start with the narrated prelude");
+            Check(PageScenes(c).Length == 4 && PageScenes(c).Last() == "FirstGarden", "Prelude requires the Genesis arrival");
         }
         static void BoardReady(BoardPrototypeController c)
         {
@@ -103,39 +104,57 @@ namespace InvisibleWars.Editor
                 {
                     case 0:
                         data = JsonUtility.FromJson<OriginData>(Resources.Load<TextAsset>("Story/" + Stories[heroIndex]).text);
-                        seen.Clear(); scenes.Clear(); NewCharacter(c); stage = 1; break;
+                        seen.Clear(); scenes.Clear(); preludePages.Clear();
+                        Set(c,"saveId",null);
+                        Set(c,"checkpointAttempted",false);
+                        Set(c,"reduceStoryMotion",heroIndex!=0);
+                        ((GameObject)Get(c,"mainTitleMenu")).SetActive(false);
+                        ((GameObject)Get(c,"occupationBackdrop")).SetActive(true);
+                        ((GameObject)Get(c,"classMenu")).SetActive(true);
+                        Set(c,"previewOccupation",Enum.Parse(typeof(HeroOccupation),Heroes[heroIndex]));
+                        Call(c,"PreviewHeroStory");
+                        Check(Flag(c,"previewingOrigin") && Flag(c,"breadPlaying"),"Origin preview did not open");
+                        stage=1; break;
                     case 1:
-                    case 5:
-                        if (Flag(c, "breadPlaying")) { stage++; break; }
-                        Check(!File.Exists(Path.Combine(Folder, id + ".json")), "Saved before opening sequence completed");
-                        Call(c, stage == 1 ? "AdvanceStory" : "SkipStory"); break;
-                    case 2:
-                        if (!Flag(c, "breadPlaying"))
+                        if (!Flag(c,"breadPlaying"))
                         {
-                            Check(seen.Count == data.epilogue.Length && scenes.SetEquals(data.epilogue.Select(p => p.scene)), "Missing voiced pages or stills: " + seen.Count);
-                            stage = 3; break;
+                            Check(seen.Count==data.epilogue.Length && scenes.SetEquals(data.epilogue.Select(p=>p.scene)),
+                                "Missing optional voiced pages or stills: "+seen.Count);
+                            Check(!Flag(c,"previewingOrigin") && ((GameObject)Get(c,"classMenu")).activeInHierarchy &&
+                                !Flag(c,"checkpointAttempted"),"Origin preview created a checkpoint or missed class selection");
+                            NewCharacter(c); stage=2; break;
                         }
-                        if (Flag(c, "breadTransition")) break;
-                        int line = (int)Get(c, "breadLine");
-                        var voice = (AudioSource)Get(c, "breadVoice");
-                        var music = (AudioSource)Get(c, "breadMusic");
-                        Check(line >= 0 && line < data.epilogue.Length, "Invalid origin page");
-                        Check(voice.clip && voice.clip == Resources.Load<AudioClip>($"PrototypeAudio/{Voices[heroIndex]}/{line}"), "Wrong narration on page " + line);
-                        Check(music.clip && music.clip.name == Hymns[heroIndex], "Wrong origin hymn");
-                        Check(((RawImage)Get(c, "storyImage")).texture == Resources.Load<Texture2D>("Story/" + data.epilogue[line].scene), "Wrong origin still on page " + line);
-                        seen.Add(line); scenes.Add(data.epilogue[line].scene);
-                        Call(c, "AdvanceStory"); break;
-                    case 3:
-                    case 7:
-                        if (!Flag(c, "storyRunning")) { stage++; break; }
-                        Check(!Flag(c, "breadPlaying") && PageScenes(c).SequenceEqual(new[] { "FirstGarden" }), "Missing post-origin Eden briefing");
-                        var curtain = (Image)Get(c, "breadCurtain");
-                        Check(((GameObject)Get(c, "storyPanel")).activeInHierarchy && (!curtain.isActiveAndEnabled || curtain.color.a == 0f),
-                            "Eden briefing hidden after " + Heroes[heroIndex] + " origin at stage " + stage);
-                        Call(c, stage == 3 ? "AdvanceStory" : "SkipStory"); break;
+                        if (Flag(c,"breadTransition")) break;
+                        int line=(int)Get(c,"breadLine");
+                        var voice=(AudioSource)Get(c,"breadVoice");
+                        var music=(AudioSource)Get(c,"breadMusic");
+                        Check(line>=0 && line<data.epilogue.Length,"Invalid optional origin page");
+                        Check(voice.clip==Resources.Load<AudioClip>($"PrototypeAudio/{Voices[heroIndex]}/{line}"),"Wrong origin narration");
+                        Check(music.clip && music.clip.name==Hymns[heroIndex],"Wrong origin hymn");
+                        Check(((RawImage)Get(c,"storyImage")).texture==Resources.Load<Texture2D>("Story/"+data.epilogue[line].scene),
+                            "Wrong origin still on page "+line);
+                        seen.Add(line);scenes.Add(data.epilogue[line].scene);
+                        Call(c,"AdvanceStory");break;
+                    case 2:
+                        if (!Flag(c,"storyRunning"))
+                        {
+                            Check(preludePages.Count==4,"Incomplete shared prelude");
+                            stage=4;break;
+                        }
+                        if (Flag(c,"breadTransition")) break;
+                        int preludeLine=(int)Get(c,"breadLine");
+                        Check(Flag(c,"campaignPrelude") && !File.Exists(Path.Combine(Folder,id+".json")),
+                            "Origin replay or checkpoint before the prelude ended");
+                        Check(((AudioSource)Get(c,"breadVoice")).clip==
+                            Resources.Load<AudioClip>($"PrototypeAudio/PreludeVoice/{preludeLine}"),"Wrong prelude clip");
+                        preludePages.Add(preludeLine);
+                        Call(c,"AdvanceStory");break;
+                    case 5:
+                        if (Flag(c,"storyRunning")) {Call(c,"SkipStory");break;}
+                        stage=8;break;
                     case 4:
                         BoardReady(c);
-                        Debug.Log($"PASS opening full playback {Heroes[heroIndex]}: {seen.Count} voiced pages, {scenes.Count} stills, correct hymn, Eden briefing, Genesis checkpoint.");
+                        Debug.Log($"PASS optional origin {Heroes[heroIndex]}: {seen.Count} voiced pages, {scenes.Count} stills, original hymn. Four-page prelude and Genesis checkpoint passed.");
                         if (SessionState.GetString(Key + ".only", "") != "FutureWarrior")
                         {
                             NewCharacter(c); stage = 5; break;
@@ -178,9 +197,6 @@ namespace InvisibleWars.Editor
                             "Empty End Turn moved or consumed time");
                         Debug.Log("PASS queued End Turn, chest interruption and resume, Proceed and empty End Turn");
                         SessionState.EraseBool(Key); EditorApplication.Exit(0); return;
-                    case 6:
-                        if (!Flag(c, "breadPlaying")) { stage = 7; break; }
-                        Call(c, "SkipStory"); break;
                     case 8:
                         BoardReady(c);
                         checkpointBeforeLoad = File.ReadAllText(Path.Combine(Folder, id + ".json"));

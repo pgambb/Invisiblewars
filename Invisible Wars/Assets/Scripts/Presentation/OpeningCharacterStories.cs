@@ -7,17 +7,18 @@ namespace InvisibleWars
 {
     public sealed partial class BoardPrototypeController
     {
-        // Only new-character selection enters this chain. Loading/restarting a board bypasses it.
+        private bool campaignPrelude;
+
+        // New campaigns share one prelude. Character origins are replayed from class selection.
         private void StartOpeningStory()
         {
             if (chapter != BoardChapter.Genesis) { StartStory(false); return; }
             var prologue = story?.prologue ?? Array.Empty<StoryPage>();
-            // Keep the existing arrival briefing after the origin, without rewriting either script.
-            int arrivalIndex = Array.FindIndex(prologue, page => page.scene == "FirstGarden");
-            var setup = arrivalIndex < 0 ? prologue : prologue.Take(arrivalIndex).ToArray();
-            var arrival = arrivalIndex < 0 ? Array.Empty<StoryPage>() : prologue.Skip(arrivalIndex).ToArray();
-            StartStory(false, setup, () => StartCharacterOrigin(
-                () => StartStory(false, arrival, BeginStoryBoard)));
+            campaignPrelude = prologue.Length > 0 &&
+                Enumerable.Range(0, prologue.Length).All(line => Resources.Load<AudioClip>($"PrototypeAudio/PreludeVoice/{line}"));
+            breadPlaying = campaignPrelude;
+            breadLine = -1;
+            StartStory(false, prologue, BeginStoryBoard);
         }
 
         private void StartCharacterOrigin(Action finished)

@@ -106,7 +106,8 @@ namespace InvisibleWars
         private void DrawShop(RectTransform page, bool preview)
         {
             ManuscriptPage(page, preview);
-            var title = PageTitle(page, "Waystation Merchant", .046f, .85f, .703f, .958f);
+            var title = PageTitle(page, ChurchOfBeginnings, .046f, .85f, .703f, .958f);
+            title.textWrappingMode = TextWrappingModes.NoWrap;
             MerchantArt(PouchIcon(page, .743f, .905f, 46), 0);
             var balance = ShopText(page, "35 Silver", .775f, .863f, .945f, .951f, 25, PageInk, TextAlignmentOptions.Left);
             balance.fontStyle = FontStyles.Bold;
@@ -139,7 +140,7 @@ namespace InvisibleWars
             var capacity = ShopText(page, "Items  6/6      Treasures  3/3", .057f, .046f, .322f, .124f, 19, PageInk, TextAlignmentOptions.Left);
             var message = ShopText(page, "Welcome, traveler. The road ahead is a dangerous one.", .327f, .042f, .661f, .125f, 18, Rubric);
             message.fontStyle = FontStyles.Italic;
-            var back = Ribbon(page, "Back to Waystation", .665f, .033f, .954f, .129f, CloseMerchant, preview, size:21);
+            var back = Ribbon(page, BackToChurch, .665f, .033f, .954f, .129f, CloseMerchant, preview, size:21);
             if (preview)
             {
                 // No ScrollRect or active buttons to intercept Arrange UI drags.

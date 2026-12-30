@@ -80,12 +80,25 @@ namespace InvisibleWars
             Check(json==JsonUtility.ToJson(layout)&&layout.victorySteps==1,"persist");
             Debug.Log("PASS victory layout persistence");
             boardPanel.SetActive(false);warriorHealth=HeroMaxHealth;warriorFaith=0;
+            int minute = run.EdenMinutes;
+            int silver = campaignLoot.Silver;
             StartWaystation();
-            deadline=Time.realtimeSinceStartup+1;
-            while(Time.realtimeSinceStartup<deadline)yield return null;
             Check(warriorFaith==Math.Min(4,BoardMaxFaith),"church gift");
+            Check(sanctuary.activeSelf && innStay==null,"Waystation opens on the settlement menu");
             Check(BoardMaxFaith>4,"test requires headroom");
-            Check(innStay!=null,"faith-only rest");
+            StartWaystation();
+            Check(warriorFaith==Math.Min(4,BoardMaxFaith),"church gift is given once");
+            yield return "waystation-services";
+            LeaveSanctuary(true);
+            deadline=Time.realtimeSinceStartup+2;
+            while(!innPanel.activeSelf && Time.realtimeSinceStartup<deadline)yield return null;
+            Check(innPanel.activeSelf && innStay!=null && returnToWaystationButton.gameObject.activeSelf,"faith-only rest");
+            returnToWaystationButton.onClick.Invoke();
+            Check(sanctuary.activeSelf && sanctuaryRest.interactable && innStay==null,"declining rest returns to services");
+            LeaveSanctuary(true);
+            deadline=Time.realtimeSinceStartup+2;
+            while(!innPanel.activeSelf && Time.realtimeSinceStartup<deadline)yield return null;
+            Check(innPanel.activeSelf && innStay!=null,"rest is available after going back");
             for(int i=0;i<4;i++)ResolveInnQuestion(true);
             Check(warriorFaith+innStay.FaithRecovered==BoardMaxFaith,"recovery cap");
             for(int answers=0;answers<=4;answers++){
@@ -93,7 +106,19 @@ namespace InvisibleWars
                 for(int i=0;i<4;i++)rest.TryRecordAnswer(i<answers);
                 Check(rest.Healing==Math.Min(18,(19*answers+2)/4)&&rest.FaithRecovered==Math.Min(18,(22*answers+2)/4),"rest ratio");
             }
-            Debug.Log("PASS church healing and Faith");
+            ShowInnResult();
+            AdvanceInn();
+            Check(sanctuary.activeSelf && !sanctuaryRest.interactable && warriorFaith==BoardMaxFaith &&
+                run.EdenMinutes==minute && campaignLoot.Silver==silver && !chapterLoading,"completed rest stays free and returns to services");
+            gear=gear.WithWear(5);
+            int fee=gear.Worn(false).FullRepairPrice;
+            StopForMerchant(TradeTab.Repair);
+            Check(merchantPanel.activeSelf,"repair after resting");
+            TradeMerchantSelection();
+            Check(gear.Worn(false).wear==0 && campaignLoot.Silver==silver-fee,"paid Waystation repair");
+            CloseMerchant();
+            Check(sanctuary.activeSelf && !sanctuaryRest.interactable,"shop return keeps the completed rest");
+            Debug.Log("PASS Waystation prayer, optional free rest, repair and return to services");
         }
     }
 }

@@ -1,0 +1,886 @@
+{
+  "id": "The Long Road to Beginnings",
+  "voiceFolder": "MairiVoice",
+  "subtitles": "Story/TheLongRoadToBeginnings",
+  "sheets": [
+    "Story/Mairi1",
+    "Story/Mairi2",
+    "Story/MairiRoad",
+    "Story/Mairi3",
+    "Story/FirstGarden",
+    "Story/Mairi4",
+    "Story/Mairi5"
+  ],
+  "seconds": [
+    3.84,
+    20.56,
+    10.6,
+    2.245,
+    3.235,
+    14.891,
+    3.709,
+    5.88,
+    4.065,
+    2.815,
+    8.56,
+    15.526,
+    2.474,
+    3.84,
+    22.64,
+    3.665,
+    7.815,
+    9.32,
+    5.76,
+    4.145,
+    8.255,
+    9.12,
+    10.96,
+    5.44,
+    9.76,
+    2.23,
+    1.69,
+    12.89,
+    3.43,
+    7.76,
+    15.74,
+    2.56,
+    15.7
+  ],
+  "layouts": [
+    {
+      "name": "poster",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "bleed",
+      "slots": [
+        {
+          "left": 0,
+          "bottom": 0,
+          "right": 1,
+          "top": 1
+        }
+      ]
+    },
+    {
+      "name": "cut",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.02,
+          "right": 0.65,
+          "top": 0.98
+        },
+        {
+          "left": 0.66,
+          "bottom": 0.06,
+          "right": 0.98,
+          "top": 0.94
+        }
+      ]
+    },
+    {
+      "name": "reply",
+      "slots": [
+        {
+          "left": 0.02,
+          "bottom": 0.08,
+          "right": 0.36,
+          "top": 0.92
+        },
+        {
+          "left": 0.37,
+          "bottom": 0.02,
+          "right": 0.98,
+          "top": 0.98
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": 0,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reading in the village church",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 1,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "A life spent teaching from the Bible",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.6,
+            "y": 0.64,
+            "z": 1.55
+          },
+          "to": {
+            "x": 0.6,
+            "y": 0.624,
+            "z": 1.6300000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The six waiting in their coats",
+      "panels": [
+        {
+          "cell": 0,
+          "whole": true,
+          "from": {
+            "x": 0.25,
+            "y": 0.47,
+            "z": 1.45
+          },
+          "to": {
+            "x": 0.25,
+            "y": 0.45399999999999996,
+            "z": 1.53
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "A hand goes toward the latch",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.9,
+            "y": 0.62,
+            "z": 1.67
+          },
+          "to": {
+            "x": 0.9,
+            "y": 0.604,
+            "z": 1.75
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Recognize the pupil",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.65,
+            "y": 0.54,
+            "z": 1.57
+          },
+          "to": {
+            "x": 0.65,
+            "y": 0.524,
+            "z": 1.6500000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 6,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Let his reflection appear after he does",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.8,
+            "y": 0.43,
+            "z": 2.05
+          },
+          "to": {
+            "x": 0.8,
+            "y": 0.414,
+            "z": 2.13
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Listen through the bolted door",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.67,
+            "y": 0.47,
+            "z": 1.55
+          },
+          "to": {
+            "x": 0.67,
+            "y": 0.45399999999999996,
+            "z": 1.6300000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.25,
+            "y": 0.5,
+            "z": 1.7
+          },
+          "to": {
+            "x": 0.25,
+            "y": 0.484,
+            "z": 1.78
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 10,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Remember the pupil behind the expression",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.24,
+            "y": 0.46,
+            "z": 1.51
+          },
+          "to": {
+            "x": 0.24,
+            "y": 0.444,
+            "z": 1.59
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 11,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Leave without opening to him",
+      "panels": [
+        {
+          "cell": 4,
+          "whole": true,
+          "from": {
+            "x": 0.86,
+            "y": 0.65,
+            "z": 1.85
+          },
+          "to": {
+            "x": 0.86,
+            "y": 0.634,
+            "z": 1.9300000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 13,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Establish the months of travel",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 14,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Staff and Bible on the long road",
+      "panels": [
+        {
+          "cell": 8,
+          "whole": true,
+          "from": {
+            "x": 0.47,
+            "y": 0.65,
+            "z": 1.61
+          },
+          "to": {
+            "x": 0.47,
+            "y": 0.634,
+            "z": 1.6900000000000002
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 16,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Rest and conversation under the bridge",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 17,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The guardian speaks",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.37,
+            "y": 0.47,
+            "z": 1.52
+          },
+          "to": {
+            "x": 0.37,
+            "y": 0.45399999999999996,
+            "z": 1.6
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 18,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Màiri finds Genesis under her thumb",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.23,
+            "y": 0.57,
+            "z": 1.88
+          },
+          "to": {
+            "x": 0.23,
+            "y": 0.5539999999999999,
+            "z": 1.96
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 19,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The passage and the land it describes",
+      "panels": [
+        {
+          "cell": 12,
+          "whole": true,
+          "from": {
+            "x": 0.213,
+            "y": 0.45,
+            "z": 1.78
+          },
+          "to": {
+            "x": 0.213,
+            "y": 0.434,
+            "z": 1.86
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 16,
+          "whole": true,
+          "from": {
+            "x": 0.66,
+            "y": 0.56,
+            "z": 1.43
+          },
+          "to": {
+            "x": 0.66,
+            "y": 0.544,
+            "z": 1.51
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 21,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The empty church before the wounded angel",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.71,
+            "y": 0.48,
+            "z": 1.42
+          },
+          "to": {
+            "x": 0.71,
+            "y": 0.46399999999999997,
+            "z": 1.5
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 22,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reveal the wounded figure",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.22,
+            "y": 0.67,
+            "z": 1.64
+          },
+          "to": {
+            "x": 0.22,
+            "y": 0.654,
+            "z": 1.72
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 24,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "His hand against the stones",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.31,
+            "y": 0.76,
+            "z": 1.72
+          },
+          "to": {
+            "x": 0.31,
+            "y": 0.744,
+            "z": 1.8
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 25,
+      "at": 0.0,
+      "layout": "cut",
+      "transition": "ink",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Both men watch the gate",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.28,
+            "y": 0.6,
+            "z": 1.42
+          },
+          "to": {
+            "x": 0.28,
+            "y": 0.584,
+            "z": 1.5
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.73,
+            "y": 0.51,
+            "z": 1.49
+          },
+          "to": {
+            "x": 0.73,
+            "y": 0.494,
+            "z": 1.57
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 27,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Màiri falters before continuing",
+      "panels": [
+        {
+          "cell": 20,
+          "whole": true,
+          "from": {
+            "x": 0.73,
+            "y": 0.6,
+            "z": 1.48
+          },
+          "to": {
+            "x": 0.73,
+            "y": 0.584,
+            "z": 1.56
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 29,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "One last look at the wounded angel",
+      "panels": [
+        {
+          "cell": 24,
+          "whole": true,
+          "from": {
+            "x": 0.21,
+            "y": 0.65,
+            "z": 1.52
+          },
+          "to": {
+            "x": 0.21,
+            "y": 0.634,
+            "z": 1.6
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 30,
+      "at": 6.768,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Reveal morning in the arch",
+      "panels": [
+        {
+          "cell": 24,
+          "whole": true,
+          "from": {
+            "x": 0.5,
+            "y": 0.49,
+            "z": 1.03
+          },
+          "to": {
+            "x": 0.5,
+            "y": 0.474,
+            "z": 1.11
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 31,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "The guardian leads the way",
+      "panels": [
+        {
+          "cell": 24,
+          "whole": true,
+          "from": {
+            "x": 0.65,
+            "y": 0.57,
+            "z": 1.56
+          },
+          "to": {
+            "x": 0.65,
+            "y": 0.5539999999999999,
+            "z": 1.6400000000000001
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "line": 32,
+      "at": 0.0,
+      "layout": "poster",
+      "transition": "fade",
+      "fx": "",
+      "ease": "smooth",
+      "note": "Follow with staff and register",
+      "panels": [
+        {
+          "cell": 24,
+          "whole": true,
+          "from": {
+            "x": 0.73,
+            "y": 0.63,
+            "z": 1.46
+          },
+          "to": {
+            "x": 0.73,
+            "y": 0.614,
+            "z": 1.54
+          },
+          "delay": 0,
+          "drift": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    }
+  ]
+}

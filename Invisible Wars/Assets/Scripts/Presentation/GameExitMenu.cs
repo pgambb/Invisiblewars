@@ -118,7 +118,7 @@ namespace InvisibleWars
                     BackAdvancement();
                 else if (merchantPanel != null && merchantPanel.activeSelf)
                     CloseMerchant();
-                else if (sanctuary && sanctuary.activeSelf)
+                else if (sanctuary && sanctuary.activeSelf && !betweenBoards)
                     LeaveSanctuary(false);
                 else if (fieldActionPanel != null && fieldActionPanel.activeSelf)
                     CloseFieldActions();
