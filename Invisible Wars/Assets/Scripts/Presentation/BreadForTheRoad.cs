@@ -108,6 +108,7 @@ namespace InvisibleWars
                     remaining -= Time.unscaledDeltaTime;
                     if (StoryHero==HeroOccupation.Watchman && breadVoice.isPlaying) remaining = Mathf.Max(remaining, .72f);
                 }
+                if (StoryHero == HeroOccupation.Watchman) SyncComic(menu, remaining);
                 if(scene=="SelahOrigin6"&&!reduceStoryMotion&&breadVoice.clip)
                     RevealStrings(breadVoice.clip.length+.72f-remaining);
                 yield return null;
@@ -158,6 +159,8 @@ namespace InvisibleWars
 
         private void EndBreadPlayback()
         {
+            CloseComic();
+            comicFailed = false;
             if(reveal)Destroy(reveal.gameObject);
             if (breadReading != null) StopCoroutine(breadReading);
             breadReading = null;

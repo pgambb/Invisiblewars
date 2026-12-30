@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 7f33504f4675bc54d9237f01f0ada64a
+guid: e510d7f99bd4f324da334a9879949ba6
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7603229873844140789
-    second: WatchOrigin7_0
+      213: -4267250179074866246
+    second: WatchOrigin10_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,7 +100,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WatchOrigin7_0
+      name: WatchOrigin10_0
       rect:
         serializedVersion: 2
         x: 0
@@ -110,34 +110,34 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b05c1ef96b6eb7690800000000000000
-      internalID: -7603229873844140789
+      spriteID: ab3458c229ea7c4c0800000000000000
+      internalID: -4267250179074866246
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     outline: []
-    customData:
+    customData: 
     physicsShape: []
     bones: []
-    spriteID:
+    spriteID: 
     internalID: 0
     vertices: []
-    indices:
+    indices: 
     edges: []
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      WatchOrigin7_0: -7603229873844140789
-  mipmapLimitGroupName:
+      WatchOrigin10_0: -4267250179074866246
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
