@@ -164,6 +164,7 @@ namespace InvisibleWars
                         S.Serpent=>$"Ready in {t.SerpentWait} rounds.",S.Fire=>$"Ready in {t.FireWait} rounds.",S.FaultLine=>t.Usage.ContainsKey(s)?"Already used this encounter.":"Select a non-boss enemy.",S.Team=>"Requires Sword.",S.Triple=>"Requires Sword and Shield.",S.Dodge=>"No dodgeable strike.",
                         S.Parry=>"Select an eligible melee strike targeting you.",S.Rebuke=>"Select an interruptible Fear action.",
                         S.ExposeII=>"Readiness roll failed.",S.Disrupt=>"Target has no Fear.",S.Power or S.Drive or S.Throw or S.Offer=>"Used or disabled this encounter.",
+                        S.Flurry=>"Unavailable against a chapter boss.",
                         S.Bearer=>"Requires an incoming attack without a summoned Shield.",_=>"Select an eligible attack or target."};
                 string desc=s switch{
                     S.Truth=>$"One foe. Ignore Guard and evasion. +{HeroOccupations.ActionDamageBonus(occupation,1,t.Level)} damage.",

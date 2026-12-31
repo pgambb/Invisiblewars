@@ -118,6 +118,7 @@ namespace InvisibleWars
             }
 
             storyIndex = 0;
+            PrepareChapterNarration();
             compiledStory.Clear();
             displayedArt = null;
             prototypeAudio?.SetIntroStory(chapter == BoardChapter.Genesis && !epilogue);
@@ -284,21 +285,27 @@ namespace InvisibleWars
                 fit.aspectRatio=(float)art.texture.width/art.texture.height;
             }
             var band=GearPanel(background,"Journey",0,0,1,.12f,RpgUi.Leather);
-            ShopText(band,NextChapterLabel+" …",.05f,.1f,.95f,.9f,32,RpgUi.Gold);
+            string destination = NextChapter == BoardChapter.Noah ? "Noah’s Valley" :
+                NextChapterLabel.Replace("Travel to ", "").Replace("Enter ", "");
+            var status = ShopText(band, $"Loading {destination}…", .05f, .3f, .95f, .91f, 32, RpgUi.Gold);
+            var track = GearPanel(band, "Loading track", .18f, .17f, .82f, .24f, RpgUi.Deep);
+            var progress = GearPanel(track, "Loading progress", 0, 0, 0, 1, RpgUi.Gold);
             DontDestroyOnLoad(veil);
-            StartCoroutine(Depart(veil));
+            StartCoroutine(Depart(veil, destination, status, progress));
         }
 
-        private System.Collections.IEnumerator Depart(GameObject veil)
+        private System.Collections.IEnumerator Depart(GameObject veil, string destination, TMP_Text status, RectTransform progress)
         {
+            // Render the loading panel before asking Unity to begin scene work.
             yield return null;
-            EnterNextChapter(veil);
-        }
-
-        private void EnterNextChapter(GameObject veil)
-        {
+            yield return null;
             if (NextChapter is not BoardChapter next)
-                return;
+            {
+                Destroy(veil);
+                chapterLoading = false;
+                RefreshSanctuary();
+                yield break;
+            }
             FinishBoardBoon();
             LogGenesis("economy-exit", $"silver={campaignLoot.Silver} next={next}");
             nextChapterEntry = new ChapterEntry
@@ -322,8 +329,18 @@ namespace InvisibleWars
                 LeadershipVictories = leadershipVictories.ToArray(),
                 HipInjury = hipInjury
             };
-            var loading=SceneManager.LoadSceneAsync(ChapterScene(next));
-            loading.completed += _ => Destroy(veil,.15f);
+            var loading = SceneManager.LoadSceneAsync(ChapterScene(next));
+            loading.allowSceneActivation = false;
+            loading.completed += _ => Destroy(veil, .15f);
+            while (loading.progress < .9f)
+            {
+                progress.anchorMax = new Vector2(Mathf.Clamp01(loading.progress / .9f), 1);
+                yield return null;
+            }
+            progress.anchorMax = Vector2.one;
+            status.text = $"Preparing {destination}…";
+            yield return null;
+            loading.allowSceneActivation = true;
         }
 
         private void ShowChapterEpilogue()

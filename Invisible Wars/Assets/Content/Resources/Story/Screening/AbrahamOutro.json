@@ -1,13 +1,13 @@
 {
   "id": "Abraham · Ending",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/AbrahamOutro",
   "subtitles": "Story/Abraham",
   "sheets": [
     "Story/AbrahamWilderness"
   ],
   "seconds": [
-    16.819402985074625,
-    6.96865671641791
+    20.72,
+    8.16
   ],
   "layouts": [
     {

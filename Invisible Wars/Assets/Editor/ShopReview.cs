@@ -34,6 +34,14 @@ namespace InvisibleWars.Editor
             ((Button)Get(c,"sanctuaryLeave")).onClick.Invoke();
             var veil=GameObject.Find("Chapter travel");
             if(!veil||!veil.GetComponentInChildren<RawImage>().texture)throw new Exception("Missing travel illustration");
+            if (!Array.Exists(veil.GetComponentsInChildren<TMPro.TMP_Text>(), text => text.text == "Loading Noah’s Valley…") ||
+                !veil.transform.Find("Waystation/Journey/Loading track/Loading progress"))
+                throw new Exception("Noah travel loading status or progress meter is missing.");
+            var travelCanvas = veil.GetComponent<Canvas>();
+            travelCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+            travelCanvas.worldCamera = (Camera)Get(c,"boardCamera");
+            Capture(c,"victory-noah-loading",1280,720);
+            travelCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             while(c)
             {
                 if(!veil)throw new Exception("Travel artwork disappeared before activation");
@@ -46,7 +54,19 @@ namespace InvisibleWars.Editor
             if(((CampaignLoot)Get(next,"campaignLoot")).Silver!=silver ||
                 (int)Get(Call(Get(next,"gear"),"Worn",false),"wear")!=0)
                 throw new Exception("Noah did not receive the Waystation balance and repaired armor.");
+            var voice = (AudioSource)Get(next,"chapterVoice");
+            if (!voice || voice.clip != Resources.Load<AudioClip>("PrototypeAudio/BoardNarration/NoahIntro/0"))
+                throw new Exception($"Noah’s live opening did not start page one. Page {Get(next,"storyIndex")}, " +
+                    $"folder {Get(next,"chapterVoiceFolder")}, clip {(voice && voice.clip ? voice.clip.name : "missing")}.");
+            Call(next,"PauseStory");
+            if (!(bool)Get(next,"storyPaused") || !(bool)Get(next,"chapterVoiceHeld"))
+                throw new Exception("Pausing Noah's opening did not pause the narrator.");
+            yield return null;
+            Call(next,"PauseStory");
+            if ((bool)Get(next,"storyPaused") || (bool)Get(next,"chapterVoiceHeld"))
+                throw new Exception("Resuming Noah's opening did not release the narrator.");
             Capture(next,"victory-noah",1920,1080);
+            Debug.Log("PASS Noah loading status and progress, live narration, pause and resume.");
             Debug.Log("PASS illustrated Waystation transition to Noah with silver and repaired armor carried forward");
             SessionState.EraseBool("IW.VictoryReview");
             PlayerPrefs.DeleteKey(ReviewPrefs);

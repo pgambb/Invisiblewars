@@ -1,6 +1,6 @@
 {
   "id": "Moses · Opening",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/MosesIntro",
   "subtitles": "Story/Moses",
   "sheets": [
     "Story/MosesExodus",
@@ -8,12 +8,12 @@
     "Story/ExodusFamilies"
   ],
   "seconds": [
-    19.207462686567162,
-    11.744776119402983,
-    11.446268656716416,
-    15.028358208955224,
-    15.32686567164179,
-    19.207462686567162
+    24.72,
+    15.52,
+    15.36,
+    19.04,
+    16.8,
+    22.64
   ],
   "layouts": [
     {
@@ -106,7 +106,7 @@
     },
     {
       "line": 0,
-      "at": 4.034,
+      "at": 5.192,
       "layout": "poster",
       "transition": "fade",
       "fx": "",

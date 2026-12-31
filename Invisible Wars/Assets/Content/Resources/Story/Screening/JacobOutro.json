@@ -1,6 +1,6 @@
 {
   "id": "Jacob · Ending",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/JacobOutro",
   "subtitles": "Story/Jacob",
   "sheets": [
     "Story/JacobFord",
@@ -8,8 +8,8 @@
     "Story/JacobReunion"
   ],
   "seconds": [
-    7.565671641791044,
-    9.95373134328358
+    10.16,
+    13.04
   ],
   "layouts": [
     {

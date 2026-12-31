@@ -77,9 +77,9 @@ namespace InvisibleWars
                     _=>new[]{P(),P(),P(Role.Invoker)} };
             }
             internal static int Limit(int level)=>level<3?2:level<5?3:4;
-            internal static Spec[] Generate(BoardChapter chapter,int level,int tier,int seed,Balance b)
+            internal static Spec[] Generate(BoardChapter chapter,int level,int tier,int seed,Balance b,IReadOnlyList<BasicEnemy> roster=null)
             {
-                var roster=BoardEncounters.RosterFor(chapter);
+                roster??=BoardEncounters.RosterFor(chapter);
                 var random=new Random(seed);
                 var result=new List<Spec>();
                 int budget=b.budgets[tier];

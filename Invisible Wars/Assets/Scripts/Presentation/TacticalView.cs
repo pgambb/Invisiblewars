@@ -48,6 +48,10 @@ namespace InvisibleWars
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
         private void BeginTactics()
         {
+            if (ConstructPlayer && chapter == BoardChapter.Moses)
+                foreach (var spec in squad)
+                    if (spec.Rank < (int)TriviaBattle.FearRank.ChapterBoss)
+                        spec.EncounterId = BoardEncounters.EgyptEncounterId(spec.Type, patrol: false);
             T.Escort escort=null;
             if(occupation==HeroOccupation.ProdigalSon&&!readyFixture&&escortMode!=2){
                 if(escortMode==0||travelingPair==null)travelingPair=new T.Escort();
@@ -56,7 +60,7 @@ namespace InvisibleWars
             }
             tactics=new T(occupation,constructLevel,chapter,squad,testTier,testSeed,ruleset,testHealth,testFaith,testWorld,weaponRank,armorRank,(ChestResistance)resistanceIndex,occupation==HeroOccupation.BibleScholar?new EliorState(constructLevel):null,escort)
                 {Pack=treasures,Gift=spiritGift,Learned=escort!=null&&firstAdvancedSkill==AdvancedSkill.None?AdvancedSkill.HoldTheLine:firstAdvancedSkill,Ready=readyFixture&&occupation==HeroOccupation.ProdigalSon};
-            if(playtestQuestions)tacticalDeck=new QuestionDeck(questions,new System.Random(testSeed),null,
+            if(playtestQuestions&&!ConstructUsesCampaignCombat)tacticalDeck=new QuestionDeck(questions,new System.Random(testSeed),null,
                 (archiveQuestions??Array.Empty<BibleQuestion>()).Where(q=>q.Format==QuestionFormat.MultipleChoice&&q.Review==QuestionReview.Reviewed));
             HideBoardRenderers();boardPanel.SetActive(false);SetBattleStageLayout(true);
             battleStage.Show(run.Position,occupation,BasicEnemy.Warrior,chapter,equipmentClip:EquippedCombatClip);
@@ -83,6 +87,7 @@ namespace InvisibleWars
                 if(cast.Any(pair=>pair.Value.Pit&&!pair.Key.InPit)){StartCoroutine(RestorePit());return;}
                 if(t.Book==null){
                     t.Connect(constructFighting?null:battle,run);
+                    if (ConstructUsesCampaignCombat) battle = t.Book;
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
                     if(constructFighting&&occupation==HeroOccupation.Watchman)t.InitWatch(t.Book,testSeed);
 #endif

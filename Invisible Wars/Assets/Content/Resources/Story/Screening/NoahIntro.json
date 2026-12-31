@@ -1,14 +1,14 @@
 {
   "id": "Noah · Opening",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/NoahIntro",
   "subtitles": "Story/Noah",
   "sheets": [
     "Story/NoahValley",
     "Story/NoahForecourt"
   ],
   "seconds": [
-    19.804477611940296,
-    12.938805970149252
+    22.0,
+    15.68
   ],
   "layouts": [
     {
@@ -101,7 +101,7 @@
     },
     {
       "line": 0,
-      "at": 10.298,
+      "at": 11.44,
       "layout": "poster",
       "transition": "fade",
       "fx": "",

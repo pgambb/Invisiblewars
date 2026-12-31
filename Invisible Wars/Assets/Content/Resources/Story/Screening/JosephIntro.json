@@ -1,18 +1,18 @@
 {
   "id": "Joseph · Opening",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/JosephIntro",
   "subtitles": "Story/Joseph",
   "sheets": [
     "Story/JosephCanaan",
     "Story/JosephEncampment"
   ],
   "seconds": [
-    10.550746268656715,
-    15.028358208955224,
-    10.849253731343282,
-    11.446268656716416,
-    12.04328358208955,
-    12.938805970149252
+    13.04,
+    18.4,
+    13.12,
+    14.48,
+    16.96,
+    15.76
   ],
   "layouts": [
     {

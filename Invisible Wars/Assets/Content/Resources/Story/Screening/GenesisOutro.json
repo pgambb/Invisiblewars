@@ -1,13 +1,13 @@
 {
   "id": "Genesis · Ending",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/GenesisOutro",
   "subtitles": "Story/Genesis",
   "sheets": [
     "Story/FirstGarden",
     "Story/NoahValley"
   ],
   "seconds": [
-    15.32686567164179
+    18.88
   ],
   "layouts": [
     {
@@ -100,7 +100,7 @@
     },
     {
       "line": 0,
-      "at": 9.962,
+      "at": 12.271,
       "layout": "cut",
       "transition": "ink",
       "fx": "",

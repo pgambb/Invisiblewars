@@ -1,6 +1,6 @@
 {
   "id": "Mount Nebo · Opening",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/WildernessIntro",
   "subtitles": "Story/Wilderness",
   "sheets": [
     "Story/WildernessJordanCamp",
@@ -9,9 +9,9 @@
     "Story/WildernessPursuit"
   ],
   "seconds": [
-    29.655223880597013,
-    31.744776119402985,
-    29.655223880597013
+    39.6,
+    38.64,
+    37.12
   ],
   "layouts": [
     {
@@ -134,7 +134,7 @@
     },
     {
       "line": 1,
-      "at": 11.111,
+      "at": 13.524,
       "layout": "poster",
       "transition": "fade",
       "fx": "",
@@ -164,7 +164,7 @@
     },
     {
       "line": 1,
-      "at": 21.586,
+      "at": 26.275,
       "layout": "poster",
       "transition": "fade",
       "fx": "",

@@ -26,6 +26,16 @@ Peter flagged Mateo's missing legs in the closing threshold shot. The revised il
 
 Peter also reviewed the Elias alley sequence. The visitor now matches his recorded male voice and wears contemporary military clothing. The entrance and kneeling action have distinct paintings. Elias stays in his field uniform before the armor reveal, and the bread insert shows the meal set on the stone. [Elias art record](../work/CinematicReview/EliasAlley/Artwork.md)
 
+## Board narration and chapter travel
+
+The campaign prelude already narrates the Genesis opening. The board narration pass voices the remaining 13 approved introductions and endings across Genesis, Noah, Abraham, Jacob, Joseph, the Red Sea Crossing and Mount Nebo. All 51 passages use the ElevenLabs narrator from the shared prelude and the existing captions and illustrations. The motion comic timings follow each recording. Passages advance between pages with the existing pause, Back, fast-forward and Continue controls. The last page leaves the handoff to the player.
+
+The recordings total 18 minutes and 51,847,818 source WAV bytes. Unity verified all 62 board cues with the recordings in place, and all seven MP4s passed full playback decoding. [Narrated films](../work/BoardNarration/Screenings/Watch.html) · [Render log](../work/BoardNarration/screening.log) · [MP4 verification](../work/BoardNarration/mp4-verification.txt)
+
+A playtest log measured 10.7 seconds from the Church of Beginnings departure to Noah’s board-start event. The chapter transition now shows the destination, a loading progress bar and a preparation message during activation. The Church artwork remains visible through the transition.
+
+The live Unity transition verified the loading panel, the first narrated page, Pause and Resume, and carryover of silver and repaired armor. The extracted Windows playtest passed graphics startup. Its ZIP is 1,205,221,912 bytes and its installed payload is 3,512,172,764 bytes. Compared with Release 115, that is an increase of 23,285,387 and 6,630,165 bytes respectively across the local snapshot. Unity reported about 6,599,575 bytes for the 51 imported voice clips. [Windows playtest](<../Invisible Wars/Builds/Invisible Wars v0.0.0.115 (05e3b4d8) - narrated boards playtest.zip>) · [Travel acceptance](../work/BoardNarration/travel-recheck.log) · [Package verification](../work/BoardNarration/package-verification.json)
+
 ## Hero introductions
 
 | Review order | Introduction | First sequence to screen | Candidate change |

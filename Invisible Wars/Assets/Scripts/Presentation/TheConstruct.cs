@@ -10,15 +10,28 @@ namespace InvisibleWars
     public sealed partial class BoardPrototypeController
     {
         private static bool constructFighting;
-        private static int constructRules;
+        private const int TacticalRules = 4;
+        private static int constructRules = TacticalRules;
         private const int PlaytestRules = 3;
         private static bool playtestQuestions;
         private static int fixtureSeedIndex;
         private static bool UseFixtureSeed => constructFighting && constructRules != 0 && fixtureSeedIndex != 0;
         private bool RealConstructQuestions => constructFighting && battle?.Playtest == true && playtestQuestions;
+        private bool ConstructUsesCampaignCombat =>
+#if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+            ConstructPlayer && constructFighting && tactics != null;
+#else
+            false;
+#endif
+        private bool ConstructOutcomePicker => ConstructUsesCampaignCombat && !playtestQuestions;
+        private bool UntimedConstructQuestion => constructFighting && (!ConstructUsesCampaignCombat || !playtestQuestions);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetConstructSession() => constructFighting = false;
+        private static void ResetConstructSession()
+        {
+            constructFighting = false;
+            constructRules = TacticalRules;
+        }
 
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
         private static bool ConstructPlayer =>
@@ -65,35 +78,25 @@ namespace InvisibleWars
             Row(0, 2, "Weapon", () => HeroOccupations.WeaponName(constructHero) + " +" + weaponRank, d => weaponRank = Cycle(weaponRank, d, 5));
             Row(0, 3, "Armor", () => HeroOccupations.ArmorName(constructHero) + " +" + armorRank, d => armorRank = Cycle(armorRank, d, 5));
             Row(0, 4, "Chest resistance", () => ((ChestResistance)resistanceIndex).ToString(), d => resistanceIndex = Cycle(resistanceIndex, d, 3));
-            Row(1, 0, "Chapter", () => constructChapter.ToString(), d => { constructChapter = (BoardChapter)Cycle((int)constructChapter, d, 7); opponentIndex = 0; });
-            Row(1, 1, "Opponent", () => System.Text.RegularExpressions.Regex.Replace(constructOpponent, "(?<=[a-z])(?=[A-Z])", " "), d => opponentIndex = Cycle(opponentIndex, d, ConstructRoster().Length));
-            Row(1, 2, "Enemy level", () => constructEnemyLevel.ToString(), d => constructEnemyLevel = 1 + Cycle(constructEnemyLevel - 1, d, 15));
-            Row(1, 3, "First advanced skill", () => AdvancedSkills.Name(ConstructSkill()), d => skillChoice = Cycle(skillChoice, d, 3));
-            Row(1, 4, "Gift", () => SpiritGifts.Name((SpiritGift)giftIndex), d => giftIndex = Cycle(giftIndex, d, Enum.GetValues(typeof(SpiritGift)).Length));
+            Row(1, 0, "Chapter", () => ChapterDisplayName(constructChapter), d => constructChapter = (BoardChapter)Cycle((int)constructChapter, d, 7));
+            Row(1, 1, "First advanced skill", () => AdvancedSkills.Name(ConstructSkill()), d => skillChoice = Cycle(skillChoice, d, 3));
+            Row(1, 2, "Gift", () => SpiritGifts.Name((SpiritGift)giftIndex), d => giftIndex = Cycle(giftIndex, d, Enum.GetValues(typeof(SpiritGift)).Length));
             Row(0, 5, "Items", () => packItem == 0 ? "None" : packItem > TreasureInventory.Pool.Length
                 ? "Oil and Wine x" + (packItem - TreasureInventory.Pool.Length + 1)
                 : TreasureInventory.Name(TreasureInventory.Pool[packItem - 1]), d => packItem = Cycle(packItem, d, TreasureInventory.Pool.Length + 5));
-            Row(1, 5, "Shield style", () => constructHero == HeroOccupation.FutureWarrior ? (shieldStyle == 0 ? "Kite" : "Round") : "Class defense", d => shieldStyle = Cycle(shieldStyle, d, 2));
-            var rules = AddButton("Rules", constructMenu, .33f, .61f, () => { constructRules = Cycle(constructRules, 1, 5); foreach (var refresh in constructRefresh) refresh(); }, .035f, .13f);
-            constructRefresh.Add(() => rules.GetComponentInChildren<TMPro.TMP_Text>().text = new[] { "Rules: Legacy", "Rules: Tabletop", "Tabletop: board-only Faith", "Tabletop Playtest", "Tabletop — Tactical Encounters" }[constructRules]);
-            var seed = AddButton("Fixture seed", constructMenu, .03f, .28f, () => {
-                fixtureSeedIndex = Cycle(fixtureSeedIndex, 1, 4);
-                foreach (var refresh in constructRefresh) refresh();
-            }, .885f, .97f);
-            constructRefresh.Add(() => {
-                seed.gameObject.SetActive(constructRules != 0);
-                seed.GetComponentInChildren<TMPro.TMP_Text>().text = fixtureSeedIndex == 0 ? "Seed: Random" : $"Seed: {33 + fixtureSeedIndex}";
-            });
+            Row(1, 3, "Shield style", () => constructHero == HeroOccupation.FutureWarrior ? (shieldStyle == 0 ? "Kite" : "Round") : "Class defense", d => shieldStyle = Cycle(shieldStyle, d, 2));
             var questions = AddButton("Questions", constructMenu, .69f, .97f, () => {
                 playtestQuestions = !playtestQuestions;
                 foreach (var refresh in constructRefresh) refresh();
             }, .885f, .97f);
-            constructRefresh.Add(() => {
-                questions.gameObject.SetActive(constructRules >= PlaytestRules);
-                questions.GetComponentInChildren<TMPro.TMP_Text>().text = playtestQuestions ? "Questions: Real" : "Questions: Simulated";
-            });
+            constructRefresh.Add(() => questions.GetComponentInChildren<TMPro.TMP_Text>().text =
+                playtestQuestions ? "Questions: Real" : "Questions: Simulated");
             AddButton("Exit", constructMenu, .08f, .32f, QuitGame, .035f, .13f);
-            constructStart = AddButton("Start mock battle", constructMenu, .62f, .92f, () => { if(constructRules==4||constructHero is HeroOccupation.Watchman or HeroOccupation.Psalmist){constructRules=4; OpenTacticalSetup();} else LaunchConstruct(); }, .035f, .13f);
+            constructStart = AddButton("Set up encounter", constructMenu, .62f, .92f, () =>
+            {
+                constructRules = TacticalRules;
+                OpenTacticalSetup();
+            }, .035f, .13f);
             constructMenu.gameObject.SetActive(false);
         }
 #endif
@@ -148,8 +151,10 @@ namespace InvisibleWars
             warriorHealth = HeroMaxHealth;
             warriorFaith = BaseBoardFaith;
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
-            if(constructRules==4){BeginTactics();return;}
+            if (ConstructPlayer || constructRules == TacticalRules) { BeginTactics(); return; }
 #endif
+#if UNITY_EDITOR
+            // Retain isolated editor fixtures for archived animation reviews.
             string name = constructOpponent;
             if (name == "Altar Siege") { run.RaiseAltar(); OpenSiege(); return; }
             if (name == ConstructBosses[(int)chapter]) { StartBattle(null); return; }
@@ -185,6 +190,7 @@ namespace InvisibleWars
             }
             if (grove) { groveSummoned = true; groveOpponent = foe; }
             StartBattle(foe);
+#endif
         }
         private void FinishConstructBattle()
         {

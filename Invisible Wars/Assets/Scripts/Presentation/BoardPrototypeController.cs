@@ -161,7 +161,7 @@ namespace InvisibleWars
         private double questionTime;
         private bool timedCounter;
         private double counterElapsed;
-        private double AnswerClock => constructFighting ? 0 : counterElapsed;
+        private double AnswerClock => UntimedConstructQuestion ? 0 : counterElapsed;
         private int litTimerDots;
 
         public void Configure(Transform heroMarker, Transform[] boardSpaces, TMP_FontAsset boardFont,
@@ -1176,6 +1176,10 @@ namespace InvisibleWars
             {
                 OpenConstructMenu();
                 Debug.Log("The Construct battle setup opened.");
+#if INVISIBLE_WARS_CONSTRUCT && !UNITY_EDITOR
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-constructUiSmoke") >= 0)
+                    StartCoroutine(RunConstructUiSmoke());
+#endif
                 return;
             }
 #endif
@@ -1328,7 +1332,8 @@ namespace InvisibleWars
                 questionHeading.text = MosesQuestionTitle + "  |  " + difficulty;
             if (terrainProvision.HasValue)
                 questionHeading.text = (terrainProvision.Value ? "Wilderness provision" : "Serpent trail") + "  |  " + difficulty;
-            questionPoints.transform.parent.gameObject.SetActive(!terrainProvision.HasValue);
+            questionPoints.transform.parent.gameObject.SetActive(!terrainProvision.HasValue && !ConstructUsesCampaignCombat);
+            if (ConstructUsesCampaignCombat) questionTimerFill.parent.gameObject.SetActive(!UntimedConstructQuestion);
             if (trapQuestion != null)
                 questionHeading.text = threatenedItem.HasValue ? $"Stop the pickpocket  |  {difficulty}" : $"Patrol trap · {difficulty}";
             if (mosesQuiz == TriviaBattle.JourneyQuiz.Crossing)
@@ -1365,7 +1370,7 @@ namespace InvisibleWars
             if (battle != null && activeQuestion.Format != QuestionFormat.TrueFalse && battle.BookmarkReady &&
                 (activeQuestion.Format==QuestionFormat.CompleteVerse || !battle.HalvesChoices && shownChoices < displayedChoiceCount)) battle.ApplyBookmark();
             if (wisdomButton != null)
-                wisdomButton.gameObject.SetActive(battle?.WisdomAvailable == true && activeQuestion.Difficulty > QuestionDifficulty.Easy &&
+                wisdomButton.gameObject.SetActive(!ConstructOutcomePicker && battle?.WisdomAvailable == true && activeQuestion.Difficulty > QuestionDifficulty.Easy &&
                     WisdomCount((QuestionDifficulty)((int)activeQuestion.Difficulty - 1)) > 0);
             if (IsCombatFallback(activeQuestion)) questionHeading.text = "Bible-wide | " + questionHeading.text;
             if (!terrainProvision.HasValue) boardPanel.SetActive(false);
@@ -1375,9 +1380,9 @@ namespace InvisibleWars
             LayoutCombatAnswers(shownChoices, verse);
             questionPanel.SetActive(true);
             if(insight>0)InsightCue(insight);
-            if (constructFighting)
+            if (UntimedConstructQuestion)
             {
-                questionHeading.text = "The Construct  |  " + difficulty;
+                if (!ConstructUsesCampaignCombat) questionHeading.text = "The Construct  |  " + difficulty;
                 questionClock.text = "";
                 questionTimerFill.parent.gameObject.SetActive(false);
                 trivia.StartTimer(0);
@@ -1681,7 +1686,8 @@ namespace InvisibleWars
             else
                 questionPoints.text = "<b>0</b> pts";
             LogTriviaCoverage("resolved", activeQuestion, $"{(attempt.HasTimedOut ? "timeout" : attempt.IsCorrect ? "correct" : "wrong")} | {questionPoints.text}");
-            CaptureLearning(activeQuestion, attempt);
+            if (ConstructOutcomePicker) currentLearning = null;
+            else CaptureLearning(activeQuestion, attempt);
             if(tactics!=null)
             {
                 ResolveFormationAnswer(attempt,result);

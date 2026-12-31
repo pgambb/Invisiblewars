@@ -1,6 +1,6 @@
 {
   "id": "Joseph · Ending",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/JosephOutro",
   "subtitles": "Story/Joseph",
   "sheets": [
     "Story/JosephEncampment",
@@ -8,11 +8,11 @@
     "Story/JosephWagons"
   ],
   "seconds": [
-    12.640298507462685,
-    10.550746268656715,
-    15.32686567164179,
-    12.938805970149252,
-    6.670149253731343
+    17.92,
+    14.56,
+    18.8,
+    16.64,
+    8.24
   ],
   "layouts": [
     {

@@ -1,6 +1,6 @@
 {
   "id": "Mount Nebo · Ending",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/WildernessOutro",
   "subtitles": "Story/Wilderness",
   "sheets": [
     "Story/WildernessRiverRoad",
@@ -9,10 +9,10 @@
     "Story/WildernessNeboGate"
   ],
   "seconds": [
-    20.7,
-    60.99850746268657,
-    37.1179104477612,
-    6.073134328358209
+    26.72,
+    76.48,
+    47.84,
+    7.2
   ],
   "layouts": [
     {
@@ -154,7 +154,7 @@
     },
     {
       "line": 1,
-      "at": 43.919,
+      "at": 55.066,
       "layout": "poster",
       "transition": "fade",
       "fx": "",
@@ -214,7 +214,7 @@
     },
     {
       "line": 2,
-      "at": 13.734,
+      "at": 17.701,
       "layout": "poster",
       "transition": "fade",
       "fx": "",

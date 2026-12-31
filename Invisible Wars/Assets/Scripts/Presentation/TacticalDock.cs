@@ -213,8 +213,14 @@ namespace InvisibleWars
                 bool locked=t.Book?.IsPickpocket==true&&t.Book.LocksTier(tier,QuestionDifficulty.VeryHard);
                 locked|=t.Book?.IsAngelTrial==true&&tier!=QuestionDifficulty.VeryHard;
                 if(locked)btn.GetComponentInChildren<TMP_Text>().text=label+"\nLocked";
-                btn.interactable=(!t.IsW||t.Menu().Any(m=>m.id==watchSkill&&m.legal))&&!locked&&(tactic!=S.Chains||t.ChainReason()==null)&&!t.Locked(tactic)&&(tactic!=S.Drive||v>=3)&&t.Faith>=t.Cost(tactic)&&(!constructFighting?CombatCountAt(tier)>0:tacticalDeck==null||tacticalDeck.CountAt(tier)>0);
+                btn.interactable=(!t.IsW||t.Menu().Any(m=>m.id==watchSkill&&m.legal))&&!locked&&(tactic!=S.Chains||t.ChainReason()==null)&&!t.Locked(tactic)&&(tactic!=S.Drive||v>=3)&&t.Faith>=t.Cost(tactic)&&HasTacticalQuestion(tier);
             }
+        }
+        private bool HasTacticalQuestion(QuestionDifficulty tier)
+        {
+            if (ConstructOutcomePicker) return true;
+            if (!constructFighting || ConstructUsesCampaignCombat) return CombatCountAt(tier) > 0;
+            return tacticalDeck == null || tacticalDeck.CountAt(tier) > 0;
         }
         private QuestionDifficulty QuestionTier(int v)=>(QuestionDifficulty)Math.Max(0,v-1-(tactic==S.Survey||tactics.Survey?1:0));
     }

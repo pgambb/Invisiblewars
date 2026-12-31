@@ -150,7 +150,7 @@ namespace InvisibleWars
             if(trivia!=null||playingMoves||reviewing)return;
             string choice=GenesisLogging?FormationChoice():null;
             tactics.SetQuestion(tactic);
-            var q=DrawCombatQuestion(tier);
+            var q=ConstructOutcomePicker?SimulatedQuestion(tier):DrawCombatQuestion(tier);
             if(!q){DisplayTactics();return;}
             if(choice!=null)LogGenesis("skill-choice",choice);
             if(tactic==T.Skill.Throw)treasures.TryConsume(projectile.Value);
@@ -163,8 +163,8 @@ namespace InvisibleWars
         private void ResolveFormationAnswer(TriviaAttempt attempt,string result)
         {
             chosenValue=(int)(wisdomOriginalTier??activeQuestion.Difficulty)+1;
-            feedback=result+"   ·   "+activeQuestion.ScriptureReference;
-            if(!attempt.IsCorrect && !activeQuestion.IsOrdered)
+            feedback=ConstructOutcomePicker?result:result+"   ·   "+activeQuestion.ScriptureReference;
+            if(!ConstructOutcomePicker && !attempt.IsCorrect && !activeQuestion.IsOrdered)
                 feedback+="   ·   "+activeQuestion.Choices.First(c=>c.Id==activeQuestion.CorrectAnswerId).Text;
             tactics.Hero.HP=battle.WarriorHealth;
             tactics.Hero.Max=battle.HeroMaxHealth;
@@ -174,7 +174,7 @@ namespace InvisibleWars
             int previousHP=tactics.Foes.Sum(x=>x.HP);
             int spent=tactics.Spent;
             // Before resolution, since a siege answer can roll the next block immediately.
-            if(!battle.IsAngelTrial)
+            if(!battle.IsAngelTrial && !ConstructOutcomePicker)
             {
                 var order=tactics.Initiative;
                 order.RecordAnswer(attempt);

@@ -31,6 +31,9 @@ namespace InvisibleWars
             return button;
         }
 #if UNITY_EDITOR || INVISIBLE_WARS_CONSTRUCT
+        private IReadOnlyList<BasicEnemy> ConstructFormationRoster =>
+            constructChapter == BoardChapter.Wilderness ? WildFoes : BoardEncounters.RosterFor(constructChapter);
+
         private void OpenTacticalSetup()
         {
             #if UNITY_EDITOR
@@ -46,7 +49,7 @@ namespace InvisibleWars
             }
             foreach(Transform child in constructMenu)child.gameObject.SetActive(false);
             testHealth=testFaith=-1;
-            squad=T.Generate(constructChapter,constructLevel,testTier,testSeed,ruleset);
+            squad=T.Generate(constructChapter,constructLevel,testTier,testSeed,ruleset,ConstructFormationRoster);
             DrawPlanner();
         }
         private void DrawPlanner()
@@ -56,9 +59,8 @@ namespace InvisibleWars
             p.GetComponent<Image>().raycastTarget=true;
             RpgUi.Frame(p,RpgUi.Gold);
             int level=constructLevel;
-            var roster=BoardEncounters.RosterFor(constructChapter).ToList();
+            var roster=ConstructFormationRoster.ToList();
             bool genesis=constructChapter==BoardChapter.Genesis;
-            bool customChapter=constructChapter is BoardChapter.Wilderness or BoardChapter.Moses;
             ShopText(p,"TABLETOP    /    TACTICAL ENCOUNTERS        ·        "+HeroOccupations.Name(constructHero)+"   Lv "+level+"     /     "+constructChapter,.03f,.89f,.97f,.99f,30,RpgUi.Gold);
             void Field(float x,float y,float w,string label,Action cycle)
             {
@@ -77,9 +79,9 @@ namespace InvisibleWars
             Field(.79f,.79f,.19f,"Budget   "+ruleset.budgets[testTier],()=>testTier=(testTier+1)%7);
             Field(.025f,.68f,.19f,"Enemies   "+squad.Length,()=>{
                 int n=squad.Length%4+1;Array.Resize(ref squad,n);squad[n-1]??=new T.Spec(roster[0],level);});
-            Field(.215f,.68f,.22f,"Roll formation",()=>squad=T.Generate(constructChapter,level,testTier,testSeed,ruleset));
+            Field(.215f,.68f,.22f,"Roll formation",()=>squad=T.Generate(constructChapter,level,testTier,testSeed,ruleset,roster));
             if(genesis)Field(.435f,.68f,.29f,"Load   /   "+T.Themes[theme],()=>{squad=T.Formation(theme,level);testTier=theme==4?6:2;theme=(theme+1)%6;});
-            if(constructHero==HeroOccupation.ProdigalSon)Field(.725f,.68f,.255f,new[]{"Angels / Fresh","Angels / Continue","Classic / Call for Aid"}[escortMode],()=>{escortMode=(escortMode+1)%3;readyFixture=false;});
+            if(constructHero==HeroOccupation.ProdigalSon)Field(.725f,.68f,.255f,new[]{"Angels / Fresh","Angels / Continue","Solo / Call for Aid"}[escortMode],()=>{escortMode=(escortMode+1)%3;readyFixture=false;});
             for(int i=0;i<squad.Length;i++)
             {
                 var f=squad[i];float y=.55f-.105f*i;
@@ -92,14 +94,14 @@ namespace InvisibleWars
             }
             int sum=squad.Sum(x=>ruleset.costs[x.Rank]);
             bool invalid=squad.Any(x=>x.Rank==2)&&squad.Any(x=>x.Rank==3)||squad.GroupBy(x=>x.Rank).Any(g=>g.Count()>Math.Min(ruleset.caps[g.Key],new[]{4,2,1,1}[g.Key]));
-            string msg=customChapter?"Scripted chapter · choose an exploration roster":invalid?"Rank limit exceeded":
+            string msg=invalid?"Rank limit exceeded":
                 $"Threat   {sum} / {ruleset.budgets[testTier]}     ·     "+(sum>ruleset.budgets[testTier]||squad.Length>T.Limit(level)?"Manual override":"Within budget");
             ShopText(p,msg,.03f,.13f,.97f,.226f,22,RpgUi.Gold);
             TacButton(p,"Back",.03f,.03f,.21f,.12f,()=>{planner.gameObject.SetActive(false);Destroy(planner.gameObject);
                 foreach(Transform child in constructMenu)if(child!=planner)child.gameObject.SetActive(true);
                 OpenConstructMenu();});
             ShopText(p,"Select a field to cycle its value",.22f,.03f,.68f,.12f,19,RpgUi.Ivory);
-            TacButton(p,"Begin encounter",.71f,.03f,.97f,.12f,LaunchConstruct,true).interactable=!invalid&&!customChapter;
+            TacButton(p,"Begin encounter",.71f,.03f,.97f,.12f,LaunchConstruct,true).interactable=!invalid;
         }
 #endif
     }

@@ -159,7 +159,7 @@ namespace InvisibleWars
 
         private void RefreshStoryLayout(bool force = false)
         {
-            bool shore = FarShoreDialogue || breadPlaying;
+            bool shore = FarShoreDialogue || breadPlaying || ChapterNarrated;
             float panelWidth = shore ? Mathf.Min(1050f, storyRoot.rect.width * .92f)
                 : Mathf.Min(880f, storyRoot.rect.width * .86f);
             float textWidth = Mathf.Max(100f, panelWidth - 2 * StoryPadding);
@@ -265,7 +265,7 @@ namespace InvisibleWars
             }
 
             if (breadPlaying) PlayBreadPassage(slice.Scene, page.scene);
-            if (FarShoreDialogue || breadPlaying)
+            if (FarShoreDialogue || breadPlaying || ChapterNarrated)
                 ShowFarShorePassage(slice.Text, page.scene);
             else
             {

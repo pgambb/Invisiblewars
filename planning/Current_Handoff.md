@@ -8,6 +8,18 @@ Use E:\InvisibleWars and feature/tabletop-strike-parry-dodge. Run `git -c safe.d
 
 Read AGENTS.md first. Before any trivia content work read [KJV standard](KJV_Trivia_Standard.md) in full and follow the [SQL library workflow](../tools/question_library/README.md). Keep the complete KJV text. Five-book questions use canonical KJV order. The Scholar change below edits gameplay only.
 
+## The Construct | Local Windows playtest
+
+The Windows Construct uses the campaign formation HUD and question screen. Select a hero and question mode, then choose **Set up encounter** to configure the formation, starting HP, Faith and seed. **Questions: Real** uses the campaign timer and Scripture review. **Questions: Simulated** gives an untimed choice of correct or incorrect. The legacy rules picker has been retired.
+
+The extracted Windows player passed combat-menu checks for all seven heroes at levels 1, 5 and 15, planner checks for all seven developed chapters, a split Flurry against two enemies, and a real question with a Prophecy retry and Scripture review. Flurry appears at level 1, costs 2 Faith and is disabled when the hero has less. The level-2 test applied both hits and charged Faith once.
+
+The local v0.0.0.115 (05e3b4d8) snapshot includes uncommitted changes. Package verification matched all 4,991 files. The ZIP is 1,198,680,788 bytes and the packaged payload is 3,505,643,613 bytes. Compared with the prior Construct snapshot, the ZIP grew by 3,277 bytes and the installed payload by 8,712 bytes. The UI update reused the existing runtime art. [Construct ZIP](<../Invisible Wars/Builds/The Construct v0.0.0.115 (05e3b4d8) - campaign combat UI.zip>) · [Package verification](../work/ConstructUiRefresh/package-verification.json) · [Windows acceptance log](../work/ConstructUiRefresh/player-ui.log)
+
+## Board narration | Local Windows campaign playtest
+
+The 13 newly voiced board sequences cover the remaining openings and endings through Mount Nebo. The shared campaign prelude voices Genesis's opening. Travel from the Church of Beginnings now shows the destination and scene-load progress. The live Noah transition, first narrated passage, Pause and Resume passed in Unity. All seven review films decoded and the extracted Windows player passed graphics startup. This local snapshot is based on v0.0.0.115 (05e3b4d8) and includes pending checkout changes. [Campaign ZIP](<../Invisible Wars/Builds/Invisible Wars v0.0.0.115 (05e3b4d8) - narrated boards playtest.zip>) · [Narrated screenings](../work/BoardNarration/Screenings/Watch.html) · [Cinematic notes and size measurements](Cutscene_Clarity_Review.md#board-narration-and-chapter-travel)
+
 ## Campaign planning checkpoint
 
 The [Master Campaign Architecture](Master_Campaign_Architecture.md) records the shipped Nebo endpoint, the proposed campaign lineup, the Armor of God milestones and the seven hero-specific endings. Each ending converges on the trumpet and Luke 21:28 (KJV). The Appointed Hour and The Final War close the proposed campaign. Board implementation and asset production await individual story approval.

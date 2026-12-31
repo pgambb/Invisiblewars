@@ -803,31 +803,20 @@ namespace InvisibleWars.Editor
             if(SessionState.GetBool("IW.TacticalSmoke",false))
             {
                 SessionState.EraseBool("IW.TacticalSmoke");
-                Set(c,"constructRules",4);
-                Set(c,"constructHero",HeroOccupation.ProdigalSon);
-                Set(c,"constructLevel",6);
-                Set(c,"playtestQuestions",true);
-                Call(c,"OpenConstructMenu");
-                ((Button)Get(c,"constructStart")).onClick.Invoke();
-                while(Time.frameCount<=last+4)yield return null;
-                Capture(c,"tactical-planner",1280,720);
-                Set(c,"constructFighting",true);
-                Call(c,"StartConstructBattle");
-                last=Time.frameCount;
-                while(Time.frameCount<=last+4)yield return null;
-                Call(c,"AskTactics",3);
-                last=Time.frameCount;
-                while(Time.frameCount<=last+4)yield return null;
-                var q=(BibleQuestion)Get(c,"cardQuestion");
-                if(!q||q.Choices.Count is not (4 or 6)||q.Difficulty!=QuestionDifficulty.Hard)
-                    throw new Exception("Hard deck "+(q?q.Choices.Count+" "+q.Difficulty:"no question"));
-                Capture(c,"tactical-trivia",1280,720);
-                var answer=((RectTransform)Get(c,"control")).GetComponentsInChildren<Button>()
-                    .First(b=>b.name==q.Choices.First(x=>x.Id==q.CorrectAnswerId).Text);
-                answer.onClick.Invoke();
-                while(!(bool)Get(c,"reviewing"))yield return null;
-                Capture(c,"tactical-result",1280,720);
-                Debug.Log("PASS real tactical setup, trivia and review");
+                var check=(System.Collections.IEnumerator)Call(c,"CheckConstructCampaignUi");
+                try
+                {
+                    while(check.MoveNext())
+                    {
+                        if(check.Current is string still)
+                        {
+                            yield return null;
+                            Capture(c,still,1280,720);
+                        }
+                        yield return null;
+                    }
+                }
+                finally { (check as IDisposable)?.Dispose(); }
                 SessionState.EraseBool("InvisibleWars.PlayConstruct");
                 yield break;
             }
@@ -1334,9 +1323,9 @@ namespace InvisibleWars.Editor
                 Canvas.ForceUpdateCanvases();Call(c,"UpdateLayoutSettings");
                 for(int i=0;i<3;i++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);}
                 // Match the overlay canvas above high-order scenery when rendering into a camera.
-                if(name=="tactical-film"||name.StartsWith("motion-")||name.StartsWith("judgment-")){
+                if(name=="tactical-film"||name.StartsWith("motion-")||name.StartsWith("judgment-")||name.StartsWith("construct-")){
                     Call(c,"TrackFlyout");
-                    if(name.StartsWith("judgment-")||Get(c,"judgment")!=null){
+                    if(name.StartsWith("judgment-")||name.StartsWith("construct-")||Get(c,"judgment")!=null){
                         Call(c,"ArrangePlates");
                         if(name.StartsWith("judgment-layout-")&&!name.EndsWith("-result")&&!name.EndsWith("-contact")){
                             Call(c,"CheckTacticalDockBounds");

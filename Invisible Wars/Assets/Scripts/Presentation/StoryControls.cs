@@ -60,7 +60,11 @@ namespace InvisibleWars
                 storySkip.gameObject.SetActive(!last);
                 if (last) storyContinue.GetComponentInChildren<TMP_Text>(true).text = "Return to class";
             }
-            if (!breadPlaying) prototypeAudio?.HoldStoryAudio(storyPaused || scanningStory);
+            if (!breadPlaying)
+            {
+                prototypeAudio?.HoldStoryAudio(storyPaused || scanningStory);
+                HoldChapterNarration(storyPaused || scanningStory || MenuIsOpen);
+            }
         }
 
         private void StepBackStory()

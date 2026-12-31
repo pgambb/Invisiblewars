@@ -301,28 +301,71 @@ namespace InvisibleWars
         MotionComic chapterComic;
         int chapterComicLine = -1;
         float chapterComicAge;
+        string chapterVoiceFolder;
+        AudioSource chapterVoice;
+        bool chapterVoiceHeld, chapterVoiceAudible;
+
+        private bool ChapterNarrated => chapterVoiceFolder != null;
+        private string ChapterStoryKey => chapter + (storyIsEpilogue ? "Outro" : "Intro");
+
+        private bool IsChapterStory => !breadPlaying && story != null &&
+            (storyPages == story.prologue || storyPages == story.epilogue);
+
+        private void PrepareChapterNarration()
+        {
+            if (!IsChapterStory) return;
+            string folder = "BoardNarration/" + ChapterStoryKey;
+            if (!Resources.Load<AudioClip>($"PrototypeAudio/{folder}/0")) return;
+            chapterVoiceFolder = folder;
+        }
+
+        private void PlayChapterNarration(int line)
+        {
+            if (!ChapterNarrated) return;
+            if (!chapterVoice) chapterVoice = BreadSource("Board narration");
+            chapterVoice.Stop();
+            chapterVoice.clip = Resources.Load<AudioClip>($"PrototypeAudio/{chapterVoiceFolder}/{line}");
+            chapterVoiceHeld = chapterVoiceAudible = false;
+            if (!chapterVoice.clip) return;
+            chapterVoice.volume = prototypeAudio.MusicMuted ? 0 : prototypeAudio.MusicVolume;
+            chapterVoice.Play();
+            HoldChapterNarration(storyPaused || scanningStory || MenuIsOpen);
+        }
+
+        private void HoldChapterNarration(bool hold)
+        {
+            if (!chapterVoice || !chapterVoice.clip || hold == chapterVoiceHeld) return;
+            chapterVoiceHeld = hold;
+            if (hold) chapterVoice.Pause();
+            else chapterVoice.UnPause();
+        }
 
         void CloseChapterComic()
         {
             chapterComic?.Close();
             chapterComic = null;
             chapterComicLine = -1;
+            chapterVoiceFolder = null;
+            chapterVoiceHeld = chapterVoiceAudible = false;
+            if (chapterVoice)
+            {
+                chapterVoice.Stop();
+                chapterVoice.clip = null;
+            }
         }
 
         void PaintChapterStory(int scene)
         {
-            if (breadPlaying || story == null || (storyPages != story.prologue && storyPages != story.epilogue))
-                return;
+            if (!IsChapterStory) return;
             if (chapterComic == null && chapterComicLine < 0)
             {
-                string phase = storyIsEpilogue ? "Outro" : "Intro";
-                string path = $"Story/Screening/{chapter}{phase}";
+                string path = $"Story/Screening/{ChapterStoryKey}";
                 if (Resources.Load<TextAsset>(path))
                 {
                     try
                     {
                         chapterComic = new MotionComic(storyRoot, storyImage.transform.parent.GetSiblingIndex()+1,
-                            storyDialogue, "", storyPages.Length, path, 0);
+                            storyDialogue, chapterVoiceFolder ?? "", storyPages.Length, path, 0);
                     }
                     catch (FormatException error) { Debug.LogWarning("Using original board story art. " + error.Message); }
                 }
@@ -331,16 +374,37 @@ namespace InvisibleWars
             {
                 chapterComicLine = scene;
                 chapterComicAge = 0f;
+                PlayChapterNarration(scene);
             }
             chapterComic?.Seek(scene, chapterComicAge, reduceStoryMotion || scanningStory);
         }
 
         void TickChapterComic()
         {
-            if (chapterComic == null || !storyRunning || MenuIsOpen || storyPaused || scanningStory)
-                return;
-            chapterComicAge += Time.unscaledDeltaTime;
+            if (!storyRunning) return;
+            bool held = MenuIsOpen || storyPaused || scanningStory;
+            if (ChapterNarrated && chapterVoice)
+            {
+                chapterVoice.volume = prototypeAudio.MusicMuted ? 0 : prototypeAudio.MusicVolume;
+                HoldChapterNarration(held);
+            }
+            if (chapterComic == null || held) return;
+            if (ChapterNarrated && chapterVoice && chapterVoice.clip)
+            {
+                if (chapterVoice.isPlaying)
+                {
+                    chapterComicAge = chapterVoice.time;
+                    chapterVoiceAudible |= chapterVoice.timeSamples > 0;
+                }
+                else if (chapterVoiceAudible)
+                    chapterComicAge += Mathf.Min(Time.unscaledDeltaTime, .1f);
+            }
+            else
+                chapterComicAge += Time.unscaledDeltaTime;
             chapterComic.Seek(chapterComicLine, chapterComicAge, reduceStoryMotion);
+            if (chapterVoiceAudible && chapterVoice && chapterVoice.clip && !chapterVoice.isPlaying &&
+                chapterComicAge >= chapterVoice.clip.length + .72f && storyIndex + 1 < compiledStory.Count)
+                AdvanceStory();
         }
         bool comicFailed;
         void CloseComic()

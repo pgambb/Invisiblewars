@@ -1,13 +1,13 @@
 {
   "id": "Noah · Ending",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/NoahOutro",
   "subtitles": "Story/Noah",
   "sheets": [
     "Story/NoahForecourt",
     "Story/AbrahamWilderness"
   ],
   "seconds": [
-    13.535820895522386
+    16.16
   ],
   "layouts": [
     {
@@ -100,7 +100,7 @@
     },
     {
       "line": 0,
-      "at": 9.61,
+      "at": 11.473,
       "layout": "poster",
       "transition": "fade",
       "fx": "",

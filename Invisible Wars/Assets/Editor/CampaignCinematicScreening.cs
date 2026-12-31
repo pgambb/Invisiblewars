@@ -63,6 +63,8 @@ namespace InvisibleWars.Editor
                 {
                     foreach (var scene in group)
                     {
+                        bool heroOrigin = scene.book.EndsWith("Origin", StringComparison.Ordinal);
+                        bool usesOriginPlayer = heroOrigin || scene.book == "GenesisPrelude";
                         string data = Resources.Load<TextAsset>("Story/" + scene.source).text;
                         object story = JsonUtility.FromJson(data, chapterType);
                         var pages = (Array)Get(story, scene.section);
@@ -95,7 +97,7 @@ namespace InvisibleWars.Editor
                                 RequireComic(((Array)Get(c,"storyPages")).Length==scene.pages,
                                     "Hero origin is still in the automatic campaign route.");
                             }
-                            else if (voiced)
+                            else if (heroOrigin)
                             {
                                 SelectClass();
                                 Set(c,"previewOccupation", scene.book switch {
@@ -120,7 +122,7 @@ namespace InvisibleWars.Editor
                             Call(c,"RefreshStoryLayout",true);
                             yield return null;
 
-                            object comic = Get(c,voiced?"comic":"chapterComic");
+                            object comic = Get(c,usesOriginPlayer?"comic":"chapterComic");
                             RequireComic(comic!=null, "Storyboard did not load for "+scene.book);
                             object book = Get(comic,"book");
                             var seconds = (float[])Get(book,"seconds");
@@ -166,7 +168,7 @@ namespace InvisibleWars.Editor
                                 }
                                 if (voiced)
                                 {
-                                    var applied = (AudioSource)Get(c,"breadVoice");
+                                    var applied = (AudioSource)Get(c,usesOriginPlayer?"breadVoice":"chapterVoice");
                                     RequireComic(applied.clip==clips[line] &&
                                         Mathf.Abs(clips[line].length-seconds[line])<.08,
                                         "Narration mapping changed in "+scene.book+" page "+(line+1));
@@ -213,10 +215,16 @@ namespace InvisibleWars.Editor
                             Call(c,"FinishStory");
                             RequireComic(!Flag("storyRunning") && Get(c,"comic")==null && Get(c,"chapterComic")==null,
                                 "Story overlay leaked after "+scene.book);
+                            if (voiced && !usesOriginPlayer)
+                            {
+                                var narration = (AudioSource)Get(c,"chapterVoice");
+                                RequireComic(narration && !narration.isPlaying && !narration.clip,
+                                    "Board narration continued after leaving " + scene.book);
+                            }
                             if (scene.book=="GenesisPrelude")
                                 RequireComic(((GameObject)Get(c,"boardPanel")).activeInHierarchy && Flag("checkpointAttempted"),
                                     "Shared prelude did not lead straight to the Genesis checkpoint.");
-                            if (voiced && scene.book!="GenesisPrelude")
+                            if (heroOrigin)
                                 RequireComic(!Flag("previewingOrigin") && ((GameObject)Get(c,"classMenu")).activeInHierarchy,
                                     "Optional origin preview did not return to class selection.");
                             Debug.Log($"PASS {scene.book}: {scene.pages} authored pages, {scene.cues} cues, {slices.Length} rendered caption pages.");

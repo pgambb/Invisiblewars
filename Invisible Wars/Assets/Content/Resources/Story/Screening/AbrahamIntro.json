@@ -1,6 +1,6 @@
 {
   "id": "Abraham · Opening",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/AbrahamIntro",
   "subtitles": "Story/Abraham",
   "sheets": [
     "Story/AbrahamWilderness",
@@ -8,9 +8,9 @@
     "Story/AbrahamBasin"
   ],
   "seconds": [
-    12.04328358208955,
-    20.7,
-    14.13283582089552
+    14.8,
+    22.64,
+    17.76
   ],
   "layouts": [
     {
@@ -103,7 +103,7 @@
     },
     {
       "line": 0,
-      "at": 6.022,
+      "at": 7.4,
       "layout": "poster",
       "transition": "fade",
       "fx": "",

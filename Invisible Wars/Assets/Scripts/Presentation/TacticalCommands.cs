@@ -35,7 +35,7 @@ namespace InvisibleWars
             if(t.Book?.IsPickpocket==true&&t.Book.LocksTier(tier,QuestionDifficulty.VeryHard))return;
             chosenValue=(int)tier+1;
             if(tactic==S.Throw&&(!projectile.HasValue||treasures.Count(projectile.Value)<1))return;
-            if(!constructFighting){AskFormation(tier);return;}
+            if(!constructFighting || ConstructUsesCampaignCombat){AskFormation(tier);return;}
             t.SetQuestion(tactic);
             cardQuestion=tacticalDeck==null?SimulatedQuestion(tier):tacticalDeck.Draw(tier);
             if(!cardQuestion)return;

@@ -1,6 +1,6 @@
 {
   "id": "Jacob · Opening",
-  "voiceFolder": "",
+  "voiceFolder": "BoardNarration/JacobIntro",
   "subtitles": "Story/Jacob",
   "sheets": [
     "Story/JacobNight",
@@ -8,9 +8,9 @@
     "Story/JacobFord"
   ],
   "seconds": [
-    14.431343283582088,
-    14.729850746268655,
-    13.237313432835819
+    18.8,
+    19.68,
+    16.48
   ],
   "layouts": [
     {
@@ -133,7 +133,7 @@
     },
     {
       "line": 1,
-      "at": 7.218,
+      "at": 9.644,
       "layout": "poster",
       "transition": "fade",
       "fx": "",
